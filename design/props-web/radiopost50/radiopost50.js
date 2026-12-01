@@ -138,7 +138,35 @@ vec4 rp50Coarse( sampler2D t, vec2 uv, float w ) {
 	}
 `;
   const DETAIL_NORMAL = ` { vec2 pm = rp50Mask( vNormalMapUv ); mapN.xy += pm.y * ( ( rp50Fine( detailN, vNormalMapUv, pm.x ).xy * 2.0 - 1.0 ) * detailK.x + ( rp50Coarse( detailN, vNormalMapUv, pm.x ).xy * 2.0 - 1.0 ) * detailK.z ); }`;
-  function addDetail(mat, tex, sizeM, kN, kR, k2 = [0, 0], tile = TILE) {
+  // Износ кромок рамок (вид TR-C, слова автора 01.12: «чуть больше износа у рамок, у окантовки»): краска или анодировка стёрта до
+  // металла неровными пятнами у наружного края и у окон. Расстояние до края считается по форме рамки (прямоугольник с окнами),
+  // пятна — шумом; на фасках и боках стёрто сильнее всего. wear = { outer: [полуширина, полувысота, радиус], holes: [[cx, cy, hw, hh]],
+  // width — ширина зоны, м; k — сила; col — цвет металла под покрытием }.
+  const WEAR_VERT = `
+varying vec3 rpPos;
+`;
+  const WEAR_GLSL = `
+varying vec3 rpPos;
+uniform vec4 wearOuter;
+uniform vec4 wearHoleA;
+uniform vec4 wearHoleB;
+uniform vec4 wearK;
+uniform vec3 wearCol;
+float rpW = 0.0;
+float rpBox( vec2 p, vec2 b, float r ) { vec2 q = abs( p ) - b + r; return length( max( q, 0.0 ) ) + min( max( q.x, q.y ), 0.0 ) - r; }
+float rpHash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
+float rpNoise( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
+	return mix( mix( rpHash( i ), rpHash( i + vec2( 1.0, 0.0 ) ), f.x ), mix( rpHash( i + vec2( 0.0, 1.0 ) ), rpHash( i + vec2( 1.0, 1.0 ) ), f.x ), f.y ); }
+float rpWear() {
+	float d = - rpBox( rpPos.xy, wearOuter.xy, wearOuter.z );
+	if ( wearHoleA.z > 0.0 ) d = min( d, rpBox( rpPos.xy - wearHoleA.xy, wearHoleA.zw, 0.001 ) );
+	if ( wearHoleB.z > 0.0 ) d = min( d, rpBox( rpPos.xy - wearHoleB.xy, wearHoleB.zw, 0.001 ) );
+	float e = 1.0 - clamp( d * wearK.x, 0.0, 1.0 );
+	float n = 0.45 * rpNoise( rpPos.xy * 140.0 + rpPos.z * 90.0 + 3.1 ) + 0.35 * rpNoise( rpPos.xy * 420.0 + rpPos.z * 300.0 ) + 0.2 * rpNoise( rpPos.xy * 1500.0 + 7.3 );
+	return smoothstep( 0.90, 1.02, e * 0.5 + n * 0.75 ) * wearK.y;
+}
+`;
+  function addDetail(mat, tex, sizeM, kN, kR, k2 = [0, 0], tile = TILE, wear = null) {
     if (!tex || !mat.normalMap) return mat;
     const chunk = THREE.ShaderChunk.normal_fragment_maps, mark = 'mapN.xy *= normalScale;';
     if (!chunk.includes(mark)) { console.warn('[radiopost50] слой мелкой фактуры не подключён: другой шейдер three.js'); return mat; }
@@ -150,8 +178,19 @@ vec4 rp50Coarse( sampler2D t, vec2 uv, float w ) {
         .replace('#include <common>', '#include <common>' + DETAIL_GLSL)
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>' + DETAIL_ROUGH)
         .replace('#include <normal_fragment_maps>', chunk.replace(mark, mark + DETAIL_NORMAL));
+      if (wear) {
+        const hl = (i) => { const q = wear.holes && wear.holes[i]; return new THREE.Vector4(q ? q[0] : 0, q ? q[1] : 0, q ? q[2] : 0, q ? q[3] : 0); };
+        sh.uniforms.wearOuter = { value: new THREE.Vector4(wear.outer[0], wear.outer[1], wear.outer[2], 0) }; sh.uniforms.wearHoleA = { value: hl(0) }; sh.uniforms.wearHoleB = { value: hl(1) };
+        sh.uniforms.wearK = { value: new THREE.Vector4(1 / wear.width, wear.k, 0, 0) }; sh.uniforms.wearCol = { value: wear.col };
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>' + WEAR_VERT).replace('#include <begin_vertex>', '#include <begin_vertex>\n\trpPos = position;');
+        sh.fragmentShader = sh.fragmentShader
+          .replace('#include <common>', '#include <common>' + WEAR_GLSL)
+          .replace('#include <color_fragment>', '#include <color_fragment>\n\trpW = rpWear(); diffuseColor.rgb = mix( diffuseColor.rgb, wearCol, rpW );')
+          .replace(DETAIL_ROUGH, DETAIL_ROUGH + '\n\troughnessFactor = mix( roughnessFactor, 0.38, rpW );')
+          .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n\tmetalnessFactor = mix( metalnessFactor, 1.0, rpW );');
+      }
     };
-    mat.customProgramCacheKey = () => 'rp50-detail';
+    mat.customProgramCacheKey = () => (wear ? 'rp50-detail-wear' : 'rp50-detail');
     return mat;
   }
   // Крашеная сталь с общей картой (set) на плоскости размером sizeM; без карт — ровная краска.
@@ -162,7 +201,13 @@ vec4 rp50Coarse( sampler2D t, vec2 uv, float w ) {
       wrinkle ? M.wrinkle : M.paint, sizeM, wrinkle ? 0.5 : 1.0, wrinkle ? 0.16 : 0.24, wrinkle ? [0.10, 0.04] : [0.35, 0.10], wrinkle ? 0.025 : 0.012);   // «муар» — мягко
   // шлифованный анодированный алюминий (окантовка, юбка ручки); UV детали — в метрах
   const flatN = (() => { const c = mkCanvas(4, 4), q = c.getContext('2d'); q.fillStyle = 'rgb(128,128,255)'; q.fillRect(0, 0, 4, 4); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; disposables.push(t); return t; })();
-  const tiled = (tex, sizeM, base, kN, kR) => !M ? phys(base) : addDetail(phys(Object.assign({ normalMap: flatN }, base)), tex, sizeM, kN, kR, [kN * 0.4, kR * 0.4]);
+  const tiled = (tex, sizeM, base, kN, kR, wear = null) => !M ? phys(base) : addDetail(phys(Object.assign({ normalMap: flatN }, base)), tex, sizeM, kN, kR, [kN * 0.4, kR * 0.4], TILE, wear);
+  // Вид TR-C (выбор автора 01.12): рамки приборов (шкала с прибором, экран, вольтметр) — бирюзовый анодированный алюминий, как кольца ручек;
+  // тонкая окантовка секций — оливковая эмаль, как боковины. У кромок покрытие стёрто до металла.
+  const BARE = new THREE.Color(0.46, 0.46, 0.48);
+  const tealFrame = (hw, hh, r, holes) => tiled(M && M.alu, [1, 1], { color: new THREE.Color(0.010, 0.072, 0.088), roughness: 0.38, metalness: 1 }, 0.45, 0.2, { outer: [hw, hh, r], holes, width: 0.0016, k: 0.9, col: BARE });
+  const trimFrame = (hw, hh, r, band) => o.trim === 'steel' ? tiled(M && M.alu, [1, 1], { color: new THREE.Color(0.22, 0.22, 0.23), roughness: 0.42, metalness: 1 }, 0.5, 0.22)
+    : tiled(M && M.paint, [1, 1], { color: new THREE.Color(0.040, 0.038, 0.014), roughness: 0.5, metalness: 0 }, 0.5, 0.2, { outer: [hw, hh, r], holes: [[0, 0, hw - band, hh - band]], width: 0.0009, k: 0.8, col: BARE });
   const mAlu = tiled(M && M.alu, [1, 1], { color: new THREE.Color(0.74, 0.74, 0.75), roughness: 0.34, metalness: 1 }, 0.5, 0.22);
   const mKnob = tiled(M && M.paint, [1, 1], { color: 0x0b0b0c, roughness: 0.38, metalness: 0 }, 0.35, 0.16);
   // Вид AC-F (выбор автора 01.12). Клавиши: чёрный корпус и линза одной картой (клетка — 24 × 15 мм), свечение — отдельная карта,
@@ -240,7 +285,7 @@ vec4 rp50Coarse( sampler2D t, vec2 uv, float w ) {
     { const e = L.screwsFront * MM; for (const sx of [-1, 1]) for (const sy of [-1, 1]) {                            // винты панелей: спереди чёрные, сзади оцинкованные
         screw(g, name + '_screw_f', 0, 0.0028, new THREE.Vector3(sx * (W / 2 - e), sy * (h / 2 - e), zF + 0.0001));
         screw(g, name + '_screw_b', 1, 0.0028, new THREE.Vector3(sx * (W / 2 - e), sy * (h / 2 - e), -zF - 0.0001), new THREE.Euler(0, Math.PI, 0)); } }
-    mesh(frameGeo(W + 0.0012, h + 0.0012, 0.0046, 0.0016, 0.0012), mAlu, name + '_trim', g).position.z = zF + 0.0005;   // тонкая серебристая окантовка лица
+    mesh(frameGeo(W + 0.0012, h + 0.0012, 0.0046, 0.0016, 0.0012), trimFrame((W + 0.0012) / 2, (h + 0.0012) / 2, 0.0046, 0.0016), name + '_trim', g).position.z = zF + 0.0005;   // тонкая окантовка лица: оливковая эмаль
     return g;
   };
   const yLow = (yREC + L.rec * MM / 2 + yPSU - L.psu * MM / 2) / 2, hLow = (L.rec + L.gap + L.psu) * MM;   // общая карта двух нижних панелей
@@ -282,7 +327,7 @@ vec4 rp50Coarse( sampler2D t, vec2 uv, float w ) {
     const B = L.bezel, bw = (B.x1 - B.x0) * MM, bh = (B.y1 - B.y0) * MM, bc = rx((B.x0 + B.x1) / 2, (B.y0 + B.y1) / 2);
     // окантовка окна: рамка с перемычкой между шкалой и прибором
     const S = L.scale, Mt = L.meterSig, win = (x0, x1, y0, y1, r) => { const p = rr((x1 - x0) * MM, (y1 - y0) * MM, r); const q = new THREE.Path(p.getPoints(24).map((v) => new THREE.Vector2(v.x + ((x0 + x1) / 2 - (B.x0 + B.x1) / 2) * MM, v.y + ((y0 + y1) / 2 - (B.y0 + B.y1) / 2) * MM))); return q; };
-    const bz = mesh(plateGeo(bw, bh, 0.0045, 0.005, 0.0008, [win(S.x0, S.x1, S.y0, S.y1, 0.002), win(Mt.x0, Mt.x1, Mt.y0, Mt.y1, 0.002)], true), mAlu, 'bezel', gRX); bz.position.copy(bc).setZ(zF + 0.0027);
+    const bz = mesh(plateGeo(bw, bh, 0.0045, 0.005, 0.0008, [win(S.x0, S.x1, S.y0, S.y1, 0.002), win(Mt.x0, Mt.x1, Mt.y0, Mt.y1, 0.002)], true), tealFrame(bw / 2, bh / 2, 0.005, [[((S.x0 + S.x1) / 2 - (B.x0 + B.x1) / 2) * MM, ((S.y0 + S.y1) / 2 - (B.y0 + B.y1) / 2) * MM, (S.x1 - S.x0) / 2 * MM, (S.y1 - S.y0) / 2 * MM], [((Mt.x0 + Mt.x1) / 2 - (B.x0 + B.x1) / 2) * MM, ((Mt.y0 + Mt.y1) / 2 - (B.y0 + B.y1) / 2) * MM, (Mt.x1 - Mt.x0) / 2 * MM, (Mt.y1 - Mt.y0) / 2 * MM]]), 'bezel', gRX); bz.position.copy(bc).setZ(zF + 0.0027);
     // шкала: карта за стеклом, красная стрелка перед ней, карандашные метки — на стекле
     const sw = (S.x1 - S.x0) * MM, sh = (S.y1 - S.y0) * MM, sc = rx((S.x0 + S.x1) / 2, (S.y0 + S.y1) / 2);
     mScaleMat = new THREE.MeshStandardMaterial({ map: M ? M.scale : null, color: M ? 0xcfcfcf : 0xe8e0c8, roughness: 0.7, metalness: 0, emissive: new THREE.Color(1.0, 0.86, 0.62), emissiveMap: M ? M.scale : null, emissiveIntensity: 0 }); disposables.push(mScaleMat);
@@ -353,7 +398,7 @@ vec4 rp50Coarse( sampler2D t, vec2 uv, float w ) {
   let screenCanvas = null, screenTex = null;
   {
     const S = L.screen, sw = (S.x1 - S.x0) * MM, sh = S.h * MM, p = new THREE.Vector3((S.x0 + S.x1) / 2 * MM, 0, zF);
-    mesh(frameGeo(sw + 0.012, sh + 0.012, 0.003, 0.0055, 0.0022), mAlu, 'screen_bezel', gREC).position.copy(p).setZ(zF + 0.0012);
+    mesh(frameGeo(sw + 0.012, sh + 0.012, 0.003, 0.0055, 0.0022), tealFrame(sw / 2 + 0.006, sh / 2 + 0.006, 0.003, [[0, 0, sw / 2 + 0.0005, sh / 2 + 0.0005]]), 'screen_bezel', gREC).position.copy(p).setZ(zF + 0.0012);
     screenCanvas = mkCanvas(1024, Math.round(1024 * S.h / (S.x1 - S.x0))); { const q = screenCanvas.getContext('2d'); q.fillStyle = '#0a140c'; q.fillRect(0, 0, screenCanvas.width, screenCanvas.height); }
     screenTex = new THREE.CanvasTexture(screenCanvas); screenTex.colorSpace = THREE.SRGBColorSpace; screenTex.anisotropy = o.anisotropy; disposables.push(screenTex);
     mScreen = basic({ map: screenTex, toneMapped: false }); const sm = mesh(face(sw + 0.002, sh + 0.002), mScreen, 'screen', gREC, false); sm.position.copy(p).setZ(zF - 0.0012);
@@ -390,7 +435,7 @@ vec4 rp50Coarse( sampler2D t, vec2 uv, float w ) {
     for (const ry of S.rows) for (let i = 0; i < S.n; i++) { m4.makeTranslation((S.x0 + i * S.pitch) * MM, ry * MM, zF + 0.00012); im.setMatrixAt(k++, m4); }
     im.name = 'psu_slots'; im.raycast = () => {}; gPSU.add(im); disposables.push(sg); tris += n * 12; meshes++;
     const Mp = L.meterPsu, mw = Mp.w * MM, mh = Mp.h * MM, mc = new THREE.Vector3(Mp.x * MM, Mp.y * MM, zF);
-    mesh(frameGeo(mw + 0.008, mh + 0.008, 0.003, 0.004, 0.003), mAlu, 'meter_psu_frame', gPSU).position.copy(mc).setZ(zF + 0.0022);
+    mesh(frameGeo(mw + 0.008, mh + 0.008, 0.003, 0.004, 0.003), tealFrame(mw / 2 + 0.004, mh / 2 + 0.004, 0.003, [[0, 0, mw / 2, mh / 2]]), 'meter_psu_frame', gPSU).position.copy(mc).setZ(zF + 0.0022);
     mMeterPsu = new THREE.MeshStandardMaterial({ map: M ? M.meterPsu : null, color: M ? 0xffffff : 0xe9e6dc, roughness: 0.7, emissive: new THREE.Color(1.0, 0.95, 0.85), emissiveMap: M ? M.meterPsu : null, emissiveIntensity: 0 }); disposables.push(mMeterPsu);
     mesh(face(mw + 0.002, mh + 0.002), mMeterPsu, 'meter_psu', gPSU, false).position.copy(mc).setZ(zF - 0.005);
     mesh(new THREE.BoxGeometry(mw + 0.004, mh + 0.004, 0.0005), mHole, 'meter_psu_well', gPSU, false).position.copy(mc).setZ(zF - 0.0058);

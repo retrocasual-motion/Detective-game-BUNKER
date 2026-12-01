@@ -98,7 +98,7 @@ function setLight(mode) {
 let dirty = true; function invalidate() { dirty = true; }
 setLight(lightMode);
 const thing = buildRadiopost50(THREE, { anisotropy: Math.min(16, renderer.capabilities.getMaxAnisotropy()), onChange: invalidate,
-  pbr: params.get('pbr') !== '0', lowPower: params.get('low') ? params.get('low') === '1' : (coarse || small), mapSet: params.get('set') || ((coarse || small) ? 'low' : 'full'), label: params.get('label') !== '0',
+  pbr: params.get('pbr') !== '0', lowPower: params.get('low') ? params.get('low') === '1' : (coarse || small), mapSet: params.get('set') || ((coarse || small) ? 'low' : 'full'), label: params.get('label') !== '0', trim: params.get('trim') === 'steel' ? 'steel' : 'olive',
   power: params.get('power') !== '0', antenna: params.get('ant') !== '0', mode: params.get('mode') === 'manual' ? 'manual' : 'search' });
 const holder = new THREE.Group(), inner = new THREE.Group(); inner.add(thing); holder.add(inner); scene.add(holder);
 const U = thing.userData, L = RADIO50; built = true; U.setEnv(ownEnv, lightMode === 'warm' ? 0.5 : null);
