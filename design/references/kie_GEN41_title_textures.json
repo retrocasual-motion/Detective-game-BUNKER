@@ -1,0 +1,19 @@
+{
+  "outDir": "E:\\Projects\\bunker-media\\design_ui\\pc\\gen\\tex",
+  "resolution": "2K",
+  "aspect": "16:9",
+  "jobs": [
+    {
+      "label": "TX_concrete_wall",
+      "prompt": "Flat frontal texture photograph of an old painted concrete bunker wall, pale grey paint worn and flaking, water stains, fine cracks, small holes and pits, scuffs, even soft light, no perspective, fills the whole frame, high detail, black and white. No text, no objects."
+    },
+    {
+      "label": "TX_rusted_steel",
+      "prompt": "Flat frontal texture photograph of an old painted steel blast door surface, grey-green paint worn through to rust at the edges of scratches, rust streaks, rivet-free flat area, fine pitting, even soft light, no perspective, fills the whole frame, high detail. No text, no objects."
+    },
+    {
+      "label": "TX_spray_stencil",
+      "prompt": "Close photograph of the Russian word БУНКЕР spray-painted in white through a military stencil on a dark rough concrete wall: block stencil letters with the typical bridges (gaps) inside the letters, slight overspray halo, a few thin paint drips running down, paint partly worn off by time, raking light from the side showing the concrete texture, black and white noir photograph, dark surroundings, lots of empty dark wall around. The word must be exactly БУНКЕР in Cyrillic, nothing else written."
+    }
+  ]
+}

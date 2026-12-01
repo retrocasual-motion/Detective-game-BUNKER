@@ -1,0 +1,11 @@
+{
+  "outDir": "E:\\Projects\\bunker-media\\design_ui\\pc\\gen",
+  "resolution": "1K",
+  "aspect": "1:1",
+  "jobs": [
+    {
+      "label": "PIN_red_pushpin",
+      "prompt": "Product macro photograph of a single red plastic map push pin with a round glossy head, seen from above at a slight angle as if pinned into a cork board, short visible steel needle neck, realistic plastic with a sharp specular highlight and subtle scratches, soft natural shadow, isolated on a perfectly flat solid pure green background (#00FF00), centred, sharp focus. No text, no logos."
+    }
+  ]
+}
