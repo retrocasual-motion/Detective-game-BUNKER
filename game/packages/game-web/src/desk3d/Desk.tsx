@@ -187,6 +187,7 @@ export function Desk({
   enabled,
   folders,
   hide,
+  focusId = null,
 }: {
   room: Room;
   pose: RefObject<Pose>;
@@ -224,6 +225,8 @@ export function Desk({
    * открыт лист, — закрыли лист, и всё на месте сразу.
    */
   hide: string | null;
+  /** Вещь выбрана с клавиатуры (RV-12) — подсвечена, как при наведении мышью. */
+  focusId?: string | null;
 }) {
   const { camera, scene, invalidate } = useThree();
   const { p } = room;
@@ -236,6 +239,9 @@ export function Desk({
 
   const [pieces, setPieces] = useState<Piece[]>([]);
   const folderLabel = useMemo(() => new Map(folders.map((f) => [f.id, f.label])), [folders]);
+  // Выбрали с клавиатуры — кадр (холст рисует по требованию).
+  // biome-ignore lint/correctness/useExhaustiveDependencies: кадр — когда сменился выбор
+  useEffect(() => invalidate(), [focusId]);
   const ps = useRef<Piece[]>([]);
   ps.current = pieces;
   const targets = useRef(new Map<string, PaperTarget>());
@@ -986,7 +992,7 @@ export function Desk({
       const t = target(pc.id);
       t.forbidden = false;
       t.minY = Number.NEGATIVE_INFINITY;
-      t.hover = !d && (hoverId.current === pc.id || pile.includes(pc.id));
+      t.hover = !d && (hoverId.current === pc.id || focusId === pc.id || pile.includes(pc.id));
       const fly = flying.current.get(pc.id);
       if (fly) {
         if (now < fly.since) continue;

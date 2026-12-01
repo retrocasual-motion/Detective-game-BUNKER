@@ -92,3 +92,20 @@ for (const vp of [
     await expect(page.getByTestId('computer-monitor')).toBeInViewport();
   });
 }
+
+test('стол с клавиатуры (RV-12): Tab по вещам стола — вещь подсвечена, подпись внизу; Enter — в руки', async ({
+  page,
+}) => {
+  const key = page.getByTestId('desk-key-49');
+  await expect(key).toBeAttached();
+  await key.focus();
+  await expect(page.locator('.desk-key-hint')).toContainText('49.');
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('held')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('held')).toBeHidden();
+  // Газета со стола — Enter: читать.
+  await page.getByTestId('desk-key-15').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('viewer')).toContainText('Вестник');
+});
