@@ -221,15 +221,17 @@ describe('вещдоки до звонка (AUD-6)', () => {
       { action: 'ПАРОЛЬ', target: 'ноутбук', value: '2-4-8-6' },
       labApp(),
     );
-    const body = (await pw.json()) as { result: string; released: Material[] };
-    expect(body.result).toBe('нет доступа');
+    const body = (await pw.json()) as { result: string; reply: string; released: Material[] };
+    expect(body.result).toBe('нет правила');
+    // Ответ общий — о вещдоках и камере хранения игроку ничего не говорят.
+    expect(body.reply).not.toMatch(/камер|вещдок/i);
     expect(body.released).toEqual([]);
     const zoom = await post(
       '/api/action',
       { action: 'ОСМОТР', target: '47 наклейка на дне ноутбука', value: 'увеличить' },
       labApp(),
     );
-    expect(((await zoom.json()) as { result: string }).result).toBe('нет доступа');
+    expect(((await zoom.json()) as { result: string }).result).toBe('нет правила');
     // Попытка не считается: поле замка не на паузе.
     const [row] = await db.select().from(playerProgress);
     expect(Object.keys(row?.progress.fails ?? {})).toEqual([]);
