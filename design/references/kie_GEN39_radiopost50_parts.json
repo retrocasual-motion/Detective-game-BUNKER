@@ -1,0 +1,42 @@
+{
+  "_about": "GEN39 — стойка радиопоста (50), вторая проба. Отзыв автора 01.12: «основной материал слабый, не хватает фактурности… клавиши серые, плоские… табличка плоская… винтики не очень… всё на 50 %». Фото фактурной краски радиоаппаратуры (два вида), клавиш, пустой таблички и головок винтов. Запуск: design/tools/kie/kie_batch.ps1 -JobFile <этот файл>.",
+  "outDir": "E:\\Projects\\bunker-media\\probes\\3d\\50_radiopost_web\\gen39",
+  "resolution": "4K",
+  "aspect": "1:1",
+  "refs": {
+    "PANA": "E:\\Projects\\bunker-media\\references\\real\\R13_radiopost_views\\R13-01_panasonic_dr48_commons.jpg"
+  },
+  "jobs": [
+    {
+      "label": "M3_texture_paint",
+      "refs": [],
+      "prompt": "M3 (file label, not part of the image, never draw it). Extreme macro photograph at 1:1 magnification of the fine textured dark charcoal grey paint used on the front panels of professional radio receivers and test equipment (a fine sand-texture satin enamel), a flat area about 12 by 12 millimetres that fills the whole frame. Lit by one hard lamp at a low raking angle from the top of the frame in a dark studio, so the surface texture stands out strongly: a dense, even, fine grainy pebbled texture of tiny rounded bumps, with a soft satin sheen on the tops of the bumps. The texture is even from edge to edge with the same density everywhere, like a seamless material sample: no large unique features, no reflections of objects, no bright hot spot, no gradient, no vignette, no edges, no background. No text, no letters, no numbers. Everything in sharp focus, real photograph, not a render."
+    },
+    {
+      "label": "M4_wrinkle_paint",
+      "refs": [],
+      "prompt": "M4 (file label, not part of the image, never draw it). Extreme macro photograph of black wrinkle finish paint (crinkle paint) on a steel equipment cabinet, the classic finish of radio and laboratory instrument cases, a flat area about 25 by 25 millimetres that fills the whole frame. Lit by one hard lamp at a low raking angle from the top of the frame in a dark studio, so the texture stands out strongly: a dense even pattern of small irregular wrinkles and ridges, slightly glossy on the ridges, very dark charcoal black. The texture is even from edge to edge with the same density everywhere, like a seamless material sample: no large unique features, no reflections of objects, no bright hot spot, no gradient, no vignette, no edges, no background. No text, no letters, no numbers. Everything in sharp focus, real photograph, not a render."
+    },
+    {
+      "label": "K1_keys",
+      "aspect": "21:9",
+      "resolution": "2K",
+      "refs": [],
+      "prompt": "K1 (file label, not part of the image, never draw it). Macro photograph of exactly FOUR identical rectangular push-button keycaps of professional audio rack equipment, arranged in one horizontal row with small equal gaps, filling the frame from left to right. Each keycap is about 24 by 15 millimetres, moulded from very dark graphite grey ABS plastic with a fine matte texture, softly rounded corners, a narrow bevelled edge all around and a very slightly concave top. Light honest wear: the centres of the keys are a little smoother and shinier from fingers, a little dust in the gaps and corners, a few tiny scratches. The second key from the left is slightly more worn than the others. Photographed from directly above, perfectly straight-on, no perspective, soft even diffuse light from a light tent, no hard shadows, no reflections of objects, plain mid-grey seamless background. No text, no letters, no numbers, no symbols, no logo anywhere. Everything in sharp focus, real macro photograph, not a render."
+    },
+    {
+      "label": "N1_nameplate",
+      "aspect": "21:9",
+      "resolution": "2K",
+      "refs": [],
+      "prompt": "N1 (file label, not part of the image, never draw it). Macro photograph of one BLANK small equipment nameplate filling most of the frame: a thin rectangular plate of satin anodised aluminium, three times wider than tall (about 66 by 22 millimetres), with softly rounded corners, a narrow raised embossed border line running all around near the edge, and four small aluminium dome-head rivets, one in each corner. The whole middle field is empty brushed aluminium with fine horizontal brushing. Light wear: a few fine scratches, slightly dulled areas, a little dark grime around the rivets and along the embossed border. Photographed from directly above, perfectly straight-on, no perspective, soft even diffuse light from a light tent, no hard shadows, no reflections of objects, plain mid-grey seamless background. No text, no letters, no numbers, no symbols, no logo anywhere. Everything in sharp focus, real macro photograph, not a render."
+    },
+    {
+      "label": "S1_screws",
+      "aspect": "21:9",
+      "resolution": "2K",
+      "refs": [],
+      "prompt": "S1 (file label, not part of the image, never draw it). Macro photograph of exactly THREE machine screw heads seen exactly from above, in one horizontal row with wide equal gaps, each filling about a quarter of the frame height... each large and perfectly round. Left: a black oxide Phillips pan-head screw. Middle: a zinc-plated bright steel Phillips pan-head screw. Right: a black oxide hex socket (Allen) cap screw. All three show light use: slightly burred cross recesses, tiny bright wear marks on the edges, a little dust in the recesses. Photographed from directly above, perfectly straight-on, no perspective, soft even diffuse light from a light tent, no hard shadows, no reflections of objects, plain mid-grey seamless background. No text, no letters, no numbers, no symbols, no logo anywhere. Everything in sharp focus, real macro photograph, not a render."
+    }
+  ]
+}

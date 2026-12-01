@@ -21,7 +21,7 @@
 5. **laptop47 VSCODE_TASK → LAPTOP_SCREEN_TASK**: модель ноутбука, затем его экраны. Экраны берут мини-ОС из п. 4.
 6. **phone48 VSCODE_TASK → PHONE_SCREEN_TASK**: модель телефона, затем его экраны.
 7. **camera24 VSCODE_TASK → CAMERA_SCREEN_TASK**: модель камеры, затем её экран.
-8. **recorder462, pen49 VSCODE_TASK** — вещи осмотра, без экранов ОС; можно в любое время после п. 2.
+8. **recorder462, pen49, radiopost50 VSCODE_TASK** — вещи осмотра, без экранов ОС; можно в любое время после п. 2.
 9. **LANDING_TASK** — страница игры: отдельный сайт, к выпуску ждёт трейлера, снимков игры и текстов оферты.
    До них — с заглушками из п. 1.
 
@@ -45,6 +45,7 @@
 | [`design/props-web/camera24/VSCODE_TASK.md`](../design/props-web/camera24/VSCODE_TASK.md) | Камера 24 — 3D-модель из `design/props-web/camera24` в игру (класс Sony W210 / W220): металлический корпус, экран с глубиной, двенадцать нажимаемых кнопок, ярлык бюро на стороне объектива (ART-74–77) | готово |
 | [`design/props-web/recorder462/VSCODE_TASK.md`](../design/props-web/recorder462/VSCODE_TASK.md) | Проигрыватель микрокассет L462 — 3D-модель из `design/props-web/recorder462` в игру (класс Sony M-470 / M-679V, чёрный): окно с кассетой, вращающиеся втулки, клавиши на грани, счётчик ленты, лампочка, наклейка бюро (ART-87–90) | готово |
 | [`design/props-web/pen49/VSCODE_TASK.md`](../design/props-web/pen49/VSCODE_TASK.md) | Ручка-диктофон 49 — 3D-модель из `design/props-web/pen49` в игру: чёрный лак и хром, три кнопки, лампочка, флажок вещдока; номер записи — в интерфейсе (ART-110–113) | готово |
+| [`design/props-web/radiopost50/VSCODE_TASK.md`](../design/props-web/radiopost50/VSCODE_TASK.md) | Стойка радиопоста 50 — 3D-модель из `design/props-web/radiopost50` в игру: приёмник со шкалой и стрелкой, регистратор RL-2 со светящимися клавишами и колесом, блок питания, оливковые боковины, антенна; граница приближения (ART-119–122) | готово |
 | [`game/docs/ACCESS_REDESIGN_TASK.md`](../game/docs/ACCESS_REDESIGN_TASK.md) | Переделка доступов | см. файл |
 | [`game/docs/RV_FIX_WAVES_TASK.md`](../game/docs/RV_FIX_WAVES_TASK.md) | Волны исправлений большой проверки | см. файл |
 
