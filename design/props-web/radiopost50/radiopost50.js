@@ -43,6 +43,13 @@ export const RADIO50 = {
   antenna: { x: 196, z: -131, len: 400, n: 5 },
   socket: { x: -150, y: 40 },
   label: { w: 70, h: 40, x: -150, z: 80 },
+  // зад: bx — вправо, если смотреть сзади; by — вверх от центра своего прибора (мм)
+  back: {
+    rx: { ant: [-185, 55], gnd: [-140, 55], coil: [-150, -32, 40], clamp: [-150, 14], out: [160, 55], dc: [200, 55], plate: [40, -52, 92, 34], vents: { x0: -45, n: 16, pitch: 10, w: 3, h: 22, rows: [58, 28] } },
+    rec: { in1: [160, 6], in2: [125, 6], dc: [200, 6], plate: [-10, 0, 72, 26] },
+    psu: { sink: [-110, 0, 200, 92, 26, 18], posts: [[40, 12], [62, 12]], fuse: [112, 12], iec: [176, 0], plate: [70, -34, 84, 24] },
+  },
+  screwsFront: 9,   // винты по углам лицевых панелей — отступ от края, мм
 };
 
 function rngFactory(seed) {
@@ -89,11 +96,13 @@ export function buildRadiopost50(THREE, opts = {}) {
   }
   const set3 = (p) => ({ a: loadTex(p + '_a.jpg', true), n: loadTex(p + '_n.png', false), o: loadTex(p + '_orm.jpg', false) });
   const M = o.pbr ? {
-    rx: set3('rx'), low: set3('low'), cheek: set3('cheek'), cover: set3('cover'),
+    rx: set3('rx'), low: set3('low'), cheek: set3('cheek'), cover: set3('cover'), back: set3('back'), keys: set3('keys'), plateSet: set3('plate'),
+    screws: { a: loadTex('screws_a.jpg', true), n: loadTex('screws_n.png', false) },
+    wrinkle: { n: loadTex('mwrinkle_n.png', false, true), o: loadTex('mwrinkle_o.jpg', false, true) },
     paint: { n: loadTex('mpaint_n.png', false, true), o: loadTex('mpaint_o.jpg', false, true) },
     alu: { n: loadTex('malu_n.png', false, true), o: loadTex('malu_o.jpg', false, true) },
     scale: loadTex('scale_a.jpg', true), marks: loadTex('scale_marks.png', true), meterSig: loadTex('meter_sig_a.jpg', true), meterPsu: loadTex('meter_psu_a.jpg', true),
-    plate: loadTex('plate_a.jpg', true), label: o.label !== false ? loadTex('label_a.jpg', true) : null,
+    label: o.label !== false ? loadTex('label_a.jpg', true) : null,
   } : null;
   const phys = (p) => { const m = new THREE.MeshPhysicalMaterial(p); disposables.push(m); return m; };
   const basic = (p) => { const m = new THREE.MeshBasicMaterial(p); disposables.push(m); return m; };
@@ -129,13 +138,13 @@ vec4 rp50Coarse( sampler2D t, vec2 uv, float w ) {
 	}
 `;
   const DETAIL_NORMAL = ` { vec2 pm = rp50Mask( vNormalMapUv ); mapN.xy += pm.y * ( ( rp50Fine( detailN, vNormalMapUv, pm.x ).xy * 2.0 - 1.0 ) * detailK.x + ( rp50Coarse( detailN, vNormalMapUv, pm.x ).xy * 2.0 - 1.0 ) * detailK.z ); }`;
-  function addDetail(mat, tex, sizeM, kN, kR, k2 = [0, 0]) {
+  function addDetail(mat, tex, sizeM, kN, kR, k2 = [0, 0], tile = TILE) {
     if (!tex || !mat.normalMap) return mat;
     const chunk = THREE.ShaderChunk.normal_fragment_maps, mark = 'mapN.xy *= normalScale;';
     if (!chunk.includes(mark)) { console.warn('[radiopost50] слой мелкой фактуры не подключён: другой шейдер three.js'); return mat; }
     mat.onBeforeCompile = (sh) => {
       sh.uniforms.detailN = { value: tex.n }; sh.uniforms.detailO = { value: tex.o };
-      sh.uniforms.detailRep = { value: new THREE.Vector2(sizeM[0] / TILE, sizeM[1] / TILE) }; sh.uniforms.detailK = { value: new THREE.Vector4(kN, kR, k2[0], k2[1]) };
+      sh.uniforms.detailRep = { value: new THREE.Vector2(sizeM[0] / tile, sizeM[1] / tile) }; sh.uniforms.detailK = { value: new THREE.Vector4(kN, kR, k2[0], k2[1]) };
       sh.uniforms.detailMask = { value: new THREE.Vector2(sizeM[0] / 0.09, sizeM[1] / 0.09) };
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', '#include <common>' + DETAIL_GLSL)
@@ -145,15 +154,22 @@ vec4 rp50Coarse( sampler2D t, vec2 uv, float w ) {
     mat.customProgramCacheKey = () => 'rp50-detail';
     return mat;
   }
-  // крашеная сталь с общей картой (set) на плоскости размером sizeM; без карт — ровная краска
-  const painted = (set, sizeM, col = 0x2a2b2d) => !M ? phys({ color: col, roughness: 0.5, metalness: 0 })
-    : addDetail(phys({ map: set.a, normalMap: set.n, normalScale: new THREE.Vector2(0.8, 0.8), roughnessMap: set.o, roughness: 1, metalnessMap: set.o, metalness: 1, aoMap: set.o, aoMapIntensity: 1 }), M.paint, sizeM, 0.55, 0.18, [0.3, 0.08]);
+  // Крашеная сталь с общей картой (set) на плоскости размером sizeM; без карт — ровная краска.
+  // Лицевые панели — мелкофактурная эмаль радиоаппаратуры (плитка 12 мм); корпус (боковины, крышка, зад) — «муар»,
+  // морщинистая чёрная краска приборных корпусов (плитка 25 мм). Фактура видна и вплотную, и с расстояния.
+  const painted = (set, sizeM, col = 0x2a2b2d, wrinkle = false) => !M ? phys({ color: col, roughness: 0.5, metalness: 0 })
+    : addDetail(phys({ map: set.a, normalMap: set.n, normalScale: new THREE.Vector2(0.9, 0.9), roughnessMap: set.o, roughness: 1, metalnessMap: set.o, metalness: 1, aoMap: set.o, aoMapIntensity: 1 }),
+      wrinkle ? M.wrinkle : M.paint, sizeM, wrinkle ? 1.25 : 1.0, wrinkle ? 0.30 : 0.24, wrinkle ? [0.25, 0.08] : [0.35, 0.10], wrinkle ? 0.025 : 0.012);
   // шлифованный анодированный алюминий (окантовка, юбка ручки); UV детали — в метрах
   const flatN = (() => { const c = mkCanvas(4, 4), q = c.getContext('2d'); q.fillStyle = 'rgb(128,128,255)'; q.fillRect(0, 0, 4, 4); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; disposables.push(t); return t; })();
   const tiled = (tex, sizeM, base, kN, kR) => !M ? phys(base) : addDetail(phys(Object.assign({ normalMap: flatN }, base)), tex, sizeM, kN, kR, [kN * 0.4, kR * 0.4]);
   const mAlu = tiled(M && M.alu, [1, 1], { color: new THREE.Color(0.74, 0.74, 0.75), roughness: 0.34, metalness: 1 }, 0.5, 0.22);
   const mKnob = tiled(M && M.paint, [1, 1], { color: 0x0b0b0c, roughness: 0.42, metalness: 0 }, 0.35, 0.16);
-  const mKey = tiled(M && M.paint, [1, 1], { color: 0x3a3b3d, roughness: 0.5, metalness: 0 }, 0.4, 0.16);
+  const mKey = M ? addDetail(phys({ map: M.keys.a, normalMap: M.keys.n, normalScale: new THREE.Vector2(1.0, 1.0), roughnessMap: M.keys.o, roughness: 1, metalness: 0 }), M.paint, [0.096, 0.015], 0.3, 0.1)
+    : phys({ color: 0x232426, roughness: 0.5, metalness: 0 });
+  const mBlackMetal = tiled(M && M.alu, [1, 1], { color: 0x0e0e0f, roughness: 0.42, metalness: 0.75 }, 0.35, 0.14);   // чёрный анодированный алюминий (рёбра охлаждения)
+  const mCable = phys({ color: 0x0c0c0c, roughness: 0.6, metalness: 0 }), mCableGrey = phys({ color: 0x4a4c4f, roughness: 0.55, metalness: 0 });
+  const mRed = phys({ color: 0x7a0f0c, roughness: 0.4, metalness: 0 }), mWhite = phys({ color: 0xcfccc4, roughness: 0.5, metalness: 0 });
   const mBlack = tiled(M && M.paint, [1, 1], { color: 0x101011, roughness: 0.5, metalness: 0 }, 0.4, 0.14);
   const mChrome = tiled(M && M.alu, [1, 1], { color: new THREE.Color(0.86, 0.86, 0.87), roughness: 0.16, metalness: 1 }, 0.3, 0.1);
   const mHole = basic({ color: 0x030303 });
@@ -175,7 +191,7 @@ vec4 rp50Coarse( sampler2D t, vec2 uv, float w ) {
     const g = new THREE.ExtrudeGeometry(s, { depth: t - 2 * bev, bevelEnabled: bev > 0, bevelThickness: bev, bevelSize: bev, bevelSegments: 2, curveSegments: 8 });
     g.translate(0, 0, -(t - bev));
     const uv = g.attributes.uv, p = g.attributes.position;
-    for (let i = 0; i < uv.count; i++) uvMeters ? uv.setXY(i, p.getX(i), p.getY(i)) : uv.setXY(i, p.getX(i) / w + 0.5, p.getY(i) / h + 0.5);
+    for (let i = 0; i < uv.count; i++) uvMeters ? uv.setXY(i, p.getX(i) + p.getZ(i), p.getY(i) + p.getZ(i) * 0.7) : uv.setXY(i, (p.getX(i) + p.getZ(i)) / w + 0.5, (p.getY(i) + p.getZ(i) * 0.7) / h + 0.5);   // на торце UV идёт по толщине: фактура не тянется полосами
     return g;
   };
   const frameGeo = (w, h, r, band, t) => plateGeo(w, h, t, r, 0.0003, [rr(w - 2 * band, h - 2 * band, Math.max(0.0005, r - band))], true);
@@ -184,15 +200,36 @@ vec4 rp50Coarse( sampler2D t, vec2 uv, float w ) {
   const lathe = (pts, seg = SEG) => { const g = new THREE.LatheGeometry(pts.map((p) => new THREE.Vector2(p[0] * MM, p[1] * MM)), seg); g.rotateX(Math.PI / 2);
     const uv = g.attributes.uv, p = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, Math.atan2(p.getY(i), p.getX(i)) / 6.2832 * 0.2 + 0.5, p.getZ(i) + Math.hypot(p.getX(i), p.getY(i))); return g; };
 
+  // Винт: головка телом вращения, сверху — фото головки (клетка карты screws_*: 0 — чёрный крестовой, 1 — оцинкованный
+  // крестовой, 2 — чёрный под шестигранник). Каждый винт повёрнут по-своему.
+  const mScrew = [0, 1, 2].map((k) => M ? phys({ map: M.screws.a, normalMap: M.screws.n, normalScale: new THREE.Vector2(1.4, 1.4), roughness: k === 1 ? 0.34 : 0.48, metalness: k === 1 ? 0.9 : 0.4 })
+    : phys({ color: k === 1 ? 0xb8b8b4 : 0x141414, roughness: 0.45, metalness: k === 1 ? 0.9 : 0.4 }));
+  const screwGeo = {};
+  const screw = (parent, name, kind, r, pos, rot) => {            // r — радиус головки, м; rot — куда смотрит головка (по умолчанию +Z)
+    const key = kind + ':' + r;
+    if (!screwGeo[key]) { const prof = kind === 2 ? [[r, 0], [r, r * 0.86], [r * 0.9, r * 0.98], [0, r * 0.98]] : [[r, 0], [r, r * 0.12], [r * 0.93, r * 0.36], [r * 0.7, r * 0.52], [r * 0.3, r * 0.6], [0, r * 0.6]];
+      const g = new THREE.LatheGeometry(prof.map((p) => new THREE.Vector2(p[0], p[1])), 22); g.rotateX(Math.PI / 2);
+      const uv = g.attributes.uv, p = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, (kind + 0.5 + p.getX(i) / (2.15 * r)) / 3, 0.5 + p.getY(i) / (2.15 * r)); screwGeo[key] = g; disposables.push(g); }
+    const m = new THREE.Mesh(screwGeo[key], mScrew[kind]); m.name = name; m.position.copy(pos); if (rot) m.rotation.copy(rot); m.rotateZ(rng() * 6.2832); m.castShadow = true; m.receiveShadow = true;
+    m.raycast = () => {}; parent.add(m); tris += 88; meshes++; return m;
+  };
+  // кабель: труба по плавной кривой через точки
+  const cable = (pts, r, mat, name, parent = root) => { const c = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.5); const m = mesh(new THREE.TubeGeometry(c, Math.max(24, pts.length * 14), r, 10, false), mat, name, parent); m.raycast = () => {}; return m; };
+
   // ---------- корпуса трёх приборов ----------
-  const mCover = painted(M && M.cover, [W, D]);
+  const mCover = painted(M && M.cover, [W, D], 0x161718, true);
+  const mBack = painted(M && M.back, [W, H], 0x161718, true);
+  const backUV = (m, yc, h) => { const uv = m.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, (uv.getY(i) - 0.5) * h / H + 0.5 + yc / H); };
   const mBody = M ? phys({ color: 0x1a1b1c, roughness: 0.6, metalness: 0 }) : phys({ color: 0x1f2022, roughness: 0.6 });
   const hole = (x0, x1, y0, y1, r = 0.002) => { const p = rr((x1 - x0) * MM, (y1 - y0) * MM, r); return new THREE.Path(p.getPoints(16).map((v) => new THREE.Vector2(v.x + (x0 + x1) / 2 * MM, v.y + (y0 + y1) / 2 * MM))); };
   const unit = (name, yc, hmm, set, holes = []) => {
     const h = hmm * MM, g = new THREE.Group(); g.name = name; g.position.set(0, yc, 0); root.add(g);
     mesh(new THREE.BoxGeometry(W - 0.04, h - 0.002, D - 0.026), mBody, name + '_body', g).position.z = -0.011;   // перед корпуса утоплен: за панелью — шкала, приборы, экран
     mesh(plateGeo(W, h, 0.003, 0.004, 0.0005, holes), painted(set, [W, h]), name + '_front', g).position.z = zF;
-    const back = mesh(plateGeo(W, h, 0.002, 0.002), mCover, name + '_back', g); back.rotation.y = Math.PI; back.position.z = -zF;
+    const back = mesh(plateGeo(W, h, 0.002, 0.002), mBack, name + '_back', g); back.rotation.y = Math.PI; back.position.z = -zF; backUV(back, yc, h);
+    { const e = L.screwsFront * MM; for (const sx of [-1, 1]) for (const sy of [-1, 1]) {                            // винты панелей: спереди чёрные, сзади оцинкованные
+        screw(g, name + '_screw_f', 0, 0.0028, new THREE.Vector3(sx * (W / 2 - e), sy * (h / 2 - e), zF + 0.0001));
+        screw(g, name + '_screw_b', 1, 0.0028, new THREE.Vector3(sx * (W / 2 - e), sy * (h / 2 - e), -zF - 0.0001), new THREE.Euler(0, Math.PI, 0)); } }
     mesh(frameGeo(W + 0.0012, h + 0.0012, 0.0046, 0.0016, 0.0012), mAlu, name + '_trim', g).position.z = zF + 0.0005;   // тонкая серебристая окантовка лица
     return g;
   };
@@ -216,13 +253,12 @@ vec4 rp50Coarse( sampler2D t, vec2 uv, float w ) {
       const s = rr(d, h, 0.006); s.holes.push(hs);
       const g = new THREE.ExtrudeGeometry(s, { depth: L.tC * MM - 0.001, bevelEnabled: true, bevelThickness: 0.0005, bevelSize: 0.0005, bevelSegments: 2, curveSegments: 10 });
       g.translate(0, 0, -(L.tC * MM - 0.0005));
-      const uv = g.attributes.uv, p = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, side * p.getX(i) / d + 0.5, p.getY(i) / h + 0.5);
-      const m = mesh(g, painted(M && M.cheek, [d, h], 0x161718), side > 0 ? 'cheek_right' : 'cheek_left');
+      const uv = g.attributes.uv, p = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, side * (p.getX(i) + p.getZ(i)) / d + 0.5, (p.getY(i) + p.getZ(i) * 0.7) / h + 0.5);
+      const m = mesh(g, painted(M && M.cheek, [d, h], 0x161718, true), side > 0 ? 'cheek_right' : 'cheek_left');
       m.rotation.y = side * Math.PI / 2; m.position.set(side * (W / 2 + L.tC * MM), 0, 0.004);
       // винты заподлицо
       for (const [zz, yy] of [[0.11, 0.17], [-0.11, 0.17], [0.11, 0.02], [-0.11, 0.02], [0.11, -0.16], [-0.11, -0.16]]) {
-        const sc = mesh(new THREE.CylinderGeometry(0.0042, 0.0042, 0.0008, 20), mBlack, 'cheek_screw'); sc.rotation.z = Math.PI / 2; sc.position.set(side * (W / 2 + L.tC * MM + 0.0002), yy, zz + 0.004);
-        const sl = mesh(new THREE.BoxGeometry(0.0003, 0.0052, 0.0009), mHole, 'cheek_screw_slot', root, false); sl.position.set(side * (W / 2 + L.tC * MM + 0.0006), yy, zz + 0.004); sl.rotation.x = rng() * 3; }
+        screw(root, 'cheek_screw', 2, 0.0042, new THREE.Vector3(side * (W / 2 + L.tC * MM + 0.0001), yy, zz + 0.004), new THREE.Euler(0, side * Math.PI / 2, 0)); }
     };
     mk(1); mk(-1);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) mesh(new THREE.CylinderGeometry(0.011, 0.012, 0.006, 24), mRubber, 'foot').position.set(sx * (W / 2 - 0.03), -H / 2 - 0.005, sz * (D / 2 - 0.035));
@@ -274,11 +310,11 @@ vec4 rp50Coarse( sampler2D t, vec2 uv, float w ) {
   const lever = new THREE.Group();
   {
     const p = rx(L.sw.x, L.sw.y), g = new THREE.Group(); g.name = 'sw_mode'; g.position.copy(p); gRX.add(g);
-    mesh(new THREE.CylinderGeometry(0.0062, 0.0062, 0.0022, 6).rotateX(Math.PI / 2), mChrome, 'sw_mode_nut', g).position.z = 0.0011;
-    mesh(new THREE.CylinderGeometry(0.0034, 0.0038, 0.005, 20).rotateX(Math.PI / 2), mChrome, 'sw_mode_bush', g).position.z = 0.0035;
-    lever.position.z = 0.0045; g.add(lever);
-    mesh(new THREE.CylinderGeometry(0.0021, 0.0015, 0.013, 16).rotateX(Math.PI / 2).translate(0, 0, 0.0065), mChrome, 'sw_mode_lever', lever);
-    mesh(new THREE.SphereGeometry(0.0021, 14, 10).translate(0, 0, 0.013), mChrome, 'sw_mode_tip', lever);
+    mesh(lathe([[8.2, 0], [8.2, 0.5], [7.6, 0.7], [4.2, 0.7]], 28), mChrome, 'sw_mode_washer', g);                                  // шайба
+    mesh(lathe([[6.6, 0.7], [6.6, 2.4], [5.9, 3.0], [3.9, 3.0]], 6), mChrome, 'sw_mode_nut', g);                                      // гайка с фаской
+    { const th = [[3.7, 3.0]]; for (let i = 0; i < 6; i++) th.push([3.75, 3.1 + i * 0.55], [3.35, 3.38 + i * 0.55]); th.push([3.2, 6.6], [2.4, 6.9], [0, 6.9]); mesh(lathe(th, 24), mChrome, 'sw_mode_bush', g); }   // резьбовая втулка
+    lever.position.z = 0.0058; g.add(lever);
+    mesh(lathe([[1.25, 0], [1.2, 2.5], [1.5, 6.0], [2.25, 10.5], [2.45, 12.6], [2.2, 14.0], [1.4, 14.9], [0, 15.2]], 20), mChrome, 'sw_mode_lever', lever);   // рычажок-«бита»
   }
   // решётка динамика: отверстия (тёмные донышки), кромки — в карте панели
   {
@@ -290,9 +326,12 @@ vec4 rp50Coarse( sampler2D t, vec2 uv, float w ) {
   }
   // табличка монтажника
   { const P = L.plate, g = new THREE.Group(); g.name = 'plate_installer'; g.position.copy(rx(P.x, P.y, 0.9)); gRX.add(g);
-    const pm = M ? phys({ map: M.plate, roughness: 0.38, metalness: 0.85 }) : phys({ color: 0xb9b9b4, roughness: 0.4, metalness: 0.85 });
-    mesh(plateGeo(P.w * MM, P.h * MM, 0.0009, 0.0015, 0.0002), pm, 'plate_installer_face', g);
-    for (const sx of [-1, 1]) for (const sy of [-1, 1]) mesh(new THREE.SphereGeometry(0.0013, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2), mAlu, 'plate_rivet', g).position.set(sx * (P.w / 2 - 3) * MM, sy * (P.h / 2 - 3) * MM, 0); }
+    const pm = M ? addDetail(phys({ map: M.plateSet.a, normalMap: M.plateSet.n, normalScale: new THREE.Vector2(1.2, 1.2), roughnessMap: M.plateSet.o, roughness: 1, metalnessMap: M.plateSet.o, metalness: 1 }), M.alu, [P.w * MM, P.h * MM], 0.35, 0.14)
+      : phys({ color: 0xb9b9b4, roughness: 0.4, metalness: 0.85 });
+    mesh(plateGeo(P.w * MM, P.h * MM, 0.0012, 0.002, 0.0003), pm, 'plate_installer_face', g);
+    mesh(frameGeo(P.w * MM - 0.0016, P.h * MM - 0.0016, 0.0014, 0.0009, 0.00035), mAlu, 'plate_installer_border', g).position.z = 0.0003;   // выпуклый бортик
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) { const rp = new THREE.Vector3(sx * (P.w / 2 - 3.6) * MM, sy * (P.h / 2 - 3.6) * MM, 0);
+      mesh(lathe([[1.75, 0], [1.7, 0.35], [1.3, 0.7], [0.6, 0.88], [0, 0.92]], 16), mAlu, 'plate_rivet', g).position.copy(rp); } }
 
   // ---------- регистратор RL-2 ----------
   const keys = {}, K = L.keys;
@@ -306,7 +345,9 @@ vec4 rp50Coarse( sampler2D t, vec2 uv, float w ) {
     mesh(face(sw + 0.002, sh + 0.002), mGlass, 'screen_glass', gREC, false).position.copy(p).setZ(zF + 0.0002);
     for (const [i, name] of [[0, 'btn_prev'], [1, 'btn_play'], [2, 'btn_next'], [3, 'btn_mark']]) {
       const g = new THREE.Group(); g.name = name; g.position.set(K.x[i] * MM, K.y * MM, zF); gREC.add(g);
-      mesh(plateGeo(K.w * MM, K.h * MM, 0.0046, 0.0018, 0.0005, [], true), mKey, name + '_cap', g).position.z = 0.0026;
+      { const kg = new THREE.ExtrudeGeometry(rr(K.w * MM - 0.0022, K.h * MM - 0.0022, 0.0016), { depth: 0.0030, bevelEnabled: true, bevelThickness: 0.0011, bevelSize: 0.0011, bevelSegments: 4, curveSegments: 8 });
+        kg.translate(0, 0, -0.0030); const uv = kg.attributes.uv, p = kg.attributes.position; for (let q = 0; q < uv.count; q++) uv.setXY(q, (i + p.getX(q) / (K.w * MM) + 0.5) / 4, p.getY(q) / (K.h * MM) + 0.5);
+        mesh(kg, mKey, name + '_cap', g).position.z = 0.0034; }
       mesh(face(K.w * MM + 0.0014, K.h * MM + 0.0014), mHole, name + '_well', gREC, false).position.set(K.x[i] * MM, K.y * MM, zF + 0.00012);
       keys[name] = { obj: g, travel: K.travel * MM };
     }
@@ -345,18 +386,73 @@ vec4 rp50Coarse( sampler2D t, vec2 uv, float w ) {
       mesh(new THREE.CylinderGeometry(r, r, secL, 16).translate(0, secL / 2, 0), mChrome, 'antenna_sec' + i + '_tube', g); antSec.push(g); }
     mesh(new THREE.SphereGeometry(0.0026, 14, 10), mChrome, 'antenna_tip', antSec[A.n - 1]).position.y = secL + 0.0018;
   }
-  // гнездо наружной антенны сзади и отсоединённый кабель: короткий хвост с разъёмом, свёрнут и прихвачен скобой
+  // ---------- зад: разъёмы, рёбра охлаждения, сетевой ввод, клеммы, кабели ----------
+  // Как у настоящей стойки: у приёмника — гнездо наружной антенны (кабель отсоединён, A-267), клемма земли, линейный выход и
+  // вход питания; у регистратора — два входа (1 — эфир, 2 — AUX, пуст) и питание; у блока питания — рёбра охлаждения,
+  // клеммы 13,8 В, предохранитель и сетевой ввод (шнур снят). Координаты: bx — вправо, если смотреть сзади; by — вверх.
   {
-    const S = L.socket, p = new THREE.Vector3(-S.x * MM, yRX + S.y * MM, -zF);
-    const g = new THREE.Group(); g.name = 'antenna_socket'; g.position.copy(p); g.rotation.y = Math.PI; root.add(g);
-    mesh(new THREE.BoxGeometry(0.025, 0.025, 0.0016), mChrome, 'socket_flange', g).position.z = 0.0008;
-    mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.013, 24).rotateX(Math.PI / 2), mChrome, 'socket_barrel', g).position.z = 0.008;
-    mesh(new THREE.CircleGeometry(0.0055, 20), mHole, 'socket_hole', g, false).position.z = 0.0146;
-    const cg = new THREE.Group(); cg.name = 'antenna_cable'; cg.position.set(p.x - 0.11, p.y - 0.04, -zF - 0.012); root.add(cg);
-    const mCable = phys({ color: 0x0d0d0d, roughness: 0.55, metalness: 0 });
-    for (let i = 0; i < 3; i++) mesh(new THREE.TorusGeometry(0.045 + i * 0.0015, 0.0031, 10, 64), mCable, 'antenna_cable_loop', cg).position.z = -i * 0.0062;
-    mesh(new THREE.CylinderGeometry(0.0085, 0.0085, 0.03, 20), mChrome, 'antenna_cable_plug', cg).position.set(0.048, 0.022, -0.006);
-    mesh(new THREE.BoxGeometry(0.012, 0.02, 0.022), mAlu, 'antenna_cable_clip', cg).position.set(0, 0.046, -0.004);
+    const Bk = L.back, RB = new THREE.Euler(0, Math.PI, 0), G = new THREE.Group(); G.name = 'back_parts'; root.add(G);
+    const bp = (yc, bx, by, off = 0) => new THREE.Vector3(-bx * MM, yc + by * MM, -zF - off * MM);
+    const put = (geo, mat, name, p) => { const m = mesh(geo, mat, name, G); m.position.copy(p); m.rotation.copy(RB); m.raycast = () => {}; return m; };
+    const rca = (name, p) => { put(lathe([[6.2, 0], [6.2, 1.6], [5.6, 2.0], [4.3, 2.0]], 6), mChrome, name + '_nut', p); put(lathe([[4.2, 2.0], [4.2, 9.5], [3.8, 10.0], [3.1, 10.0]], 20), mChrome, name + '_barrel', p);
+      put(new THREE.CircleGeometry(0.003, 16), mHole, name + '_hole', p.clone().setZ(p.z - 0.0101)); put(lathe([[3.0, 9.2], [1.7, 9.2]], 16), mWhite, name + '_ins', p); };
+    const dcJack = (name, p) => { put(lathe([[6.4, 0], [6.4, 1.4], [5.6, 1.8], [4.6, 1.8]], 20), mBlack, name + '_body', p); put(new THREE.CircleGeometry(0.0038, 16), mHole, name + '_hole', p.clone().setZ(p.z - 0.0019)); };
+    const plugRca = (name, p, mat) => { put(lathe([[4.9, 10], [4.9, 22], [4.4, 30], [2.6, 33]], 18), mat, name + '_body', p); put(lathe([[4.6, 9.6], [4.6, 12.5]], 18), mChrome, name + '_ring', p); };
+    const plugDc = (name, p) => put(lathe([[3.9, 1.8], [4.6, 3.0], [4.6, 13], [3.0, 17]], 16), mCable, name + '_body', p);
+    // --- приёмник ---
+    { const R = Bk.rx, a = bp(yRX, R.ant[0], R.ant[1]);
+      put(plateGeo(0.0254, 0.0254, 0.0018, 0.0022, 0.0004, [], true), mChrome, 'ant_flange', a.clone().setZ(a.z - 0.0018));
+      for (const sx of [-1, 1]) for (const sy of [-1, 1]) screw(G, 'ant_flange_screw', 1, 0.0019, new THREE.Vector3(a.x + sx * 0.0091, a.y + sy * 0.0091, a.z - 0.0019), RB);
+      { const th = [[7.9, 1.8]]; for (let i = 0; i < 9; i++) th.push([8.0, 2.2 + i * 1.05], [7.45, 2.7 + i * 1.05]); th.push([7.6, 12.2], [6.6, 12.6]); put(lathe(th, 28), mChrome, 'ant_barrel', a); }
+      put(lathe([[6.6, 12.4], [2.2, 12.4]], 24), mWhite, 'ant_insulator', a); put(new THREE.CircleGeometry(0.0022, 14), mHole, 'ant_pin_hole', a.clone().setZ(a.z - 0.01245));
+      const gp = bp(yRX, R.gnd[0], R.gnd[1]);                                                     // клемма земли: шпилька с барашком
+      put(lathe([[5.0, 0], [5.0, 0.8], [2.4, 0.8], [2.4, 11], [0, 11]], 16), mChrome, 'gnd_stud', gp); put(lathe([[4.6, 3.2], [4.6, 6.6], [2.5, 6.6]], 6), mChrome, 'gnd_nut', gp);
+      put(new THREE.BoxGeometry(0.019, 0.0058, 0.0032), mChrome, 'gnd_wing', gp.clone().setZ(gp.z - 0.0052));
+      rca('rx_out', bp(yRX, R.out[0], R.out[1])); dcJack('rx_dc', bp(yRX, R.dc[0], R.dc[1]));
+      // вентиляционные прорези
+      const V = R.vents, sg = new THREE.ShapeGeometry(rr(V.w * MM, V.h * MM, V.w * MM / 2), 6), im = new THREE.InstancedMesh(sg, mHole, V.n * V.rows.length), m4 = new THREE.Matrix4(), qb = new THREE.Quaternion().setFromEuler(RB); let k = 0;
+      for (const ry of V.rows) for (let i = 0; i < V.n; i++) { m4.compose(bp(yRX, V.x0 + i * V.pitch, ry, 0.12), qb, new THREE.Vector3(1, 1, 1)); im.setMatrixAt(k++, m4); }
+      im.name = 'rx_back_vents'; im.raycast = () => {}; G.add(im); disposables.push(sg); tris += V.n * 2 * 12; meshes++;
+      // отсоединённый кабель наружной антенны: хвост с разъёмом свёрнут в три витка, стянут стяжкой и висит на скобе
+      const cc = R.coil, pts = [], turns = 2.75, n = 90;
+      for (let i = 0; i <= n; i++) { const t = i / n, ang = Math.PI * 0.5 + t * turns * Math.PI * 2, rad = cc[2] - 1.5 + 3 * Math.sin(t * 9);
+        pts.push(bp(yRX, cc[0] + Math.cos(ang) * rad, cc[1] + Math.sin(ang) * rad, 9 + t * turns * 6.6)); }
+      const end = pts[pts.length - 1].clone(); pts.push(end.clone().add(new THREE.Vector3(-0.012, -0.03, -0.003)), end.clone().add(new THREE.Vector3(-0.016, -0.062, -0.004)));   // хвост вниз, к разъёму
+      cable(pts, 0.0031, mCable, 'antenna_cable', G);
+      const pe = pts[pts.length - 1], pl = new THREE.Group(); pl.name = 'antenna_plug'; pl.position.copy(pe); pl.rotation.set(Math.PI / 2 + 0.08, 0, 0.25); G.add(pl);   // разъём PL-259 смотрит вниз
+      mesh(lathe([[4.2, -2], [5.6, 0], [5.6, 9], [8.9, 9.6], [8.9, 21], [8.2, 21.6], [6.0, 21.6]], 28), mChrome, 'antenna_plug_body', pl).raycast = () => {};
+      mesh(lathe([[5.9, 21.6], [5.9, 27], [1.2, 27], [1.2, 33], [0, 33.4]], 20), mChrome, 'antenna_plug_tip', pl).raycast = () => {};
+      const cl = bp(yRX, R.clamp[0], R.clamp[1]);                                                 // скоба на винте и стяжка вокруг витков
+      put(plateGeo(0.016, 0.03, 0.0012, 0.003, 0.0003, [], true), mAlu, 'cable_clamp_base', cl.clone().setZ(cl.z - 0.0012)); screw(G, 'cable_clamp_screw', 1, 0.0026, bp(yRX, R.clamp[0], R.clamp[1] + 9, 1.3), RB);
+      { const t = new THREE.Mesh(new THREE.TorusGeometry(0.0125, 0.0012, 8, 28), mWhite); t.name = 'cable_tie'; t.position.copy(bp(yRX, cc[0], cc[1] + cc[2] - 0.5, 18)); t.rotation.set(0, Math.PI / 2, 0); t.scale.set(1.25, 0.62, 1); t.raycast = () => {}; G.add(t); disposables.push(t.geometry); meshes++; tris += 448; }
+      put(new THREE.BoxGeometry(0.0052, 0.0044, 0.0036), mWhite, 'cable_tie_lock', bp(yRX, cc[0], cc[1] + cc[2] + 7.6, 18));
+    }
+    // --- регистратор ---
+    { const R = Bk.rec; rca('rec_in1', bp(yREC, R.in1[0], R.in1[1])); rca('rec_in2', bp(yREC, R.in2[0], R.in2[1])); dcJack('rec_dc', bp(yREC, R.dc[0], R.dc[1])); }
+    // --- блок питания ---
+    { const R = Bk.psu, S = R.sink, sc = bp(yPSU, S[0], S[1]);
+      put(new THREE.BoxGeometry(S[2] * MM, S[3] * MM, 0.004), mBlackMetal, 'sink_base', sc.clone().setZ(sc.z - 0.002));
+      const fg = new THREE.BoxGeometry(0.0024, S[3] * MM, S[4] * MM), im = new THREE.InstancedMesh(fg, mBlackMetal, S[5]), m4 = new THREE.Matrix4();
+      for (let i = 0; i < S[5]; i++) { m4.makeTranslation(sc.x + (i / (S[5] - 1) - 0.5) * (S[2] - 3) * MM, sc.y, sc.z - 0.004 - S[4] * MM / 2); im.setMatrixAt(i, m4); }
+      im.name = 'sink_fins'; im.castShadow = true; im.receiveShadow = true; im.raycast = () => {}; G.add(im); disposables.push(fg); tris += S[5] * 12; meshes++;
+      R.posts.forEach((q, i) => { const p = bp(yPSU, q[0], q[1]);                                  // клеммы 13,8 В: красная и чёрная
+        put(lathe([[6.4, 0], [6.4, 2.2], [5.6, 2.6], [3.6, 2.6]], 6), i ? mBlack : mRed, 'post_base' + i, p); put(lathe([[2.2, 2.6], [2.2, 9]], 14), mChrome, 'post_stud' + i, p);
+        put(lathe([[5.2, 8.6], [5.6, 9.4], [5.6, 16.5], [4.6, 17.6], [0, 17.6]], 18), i ? mBlack : mRed, 'post_cap' + i, p); });
+      const fp = bp(yPSU, R.fuse[0], R.fuse[1]); put(lathe([[7.4, 0], [7.4, 1.6], [6.2, 2.2], [6.2, 7.2], [5.4, 8.0], [0, 8.0]], 22), mBlack, 'fuse_cap', fp);
+      put(new THREE.BoxGeometry(0.0076, 0.0013, 0.0008), mHole, 'fuse_slot', fp.clone().setZ(fp.z - 0.0081));
+      const ip = bp(yPSU, R.iec[0], R.iec[1]);                                                   // сетевой ввод: рамка, колодец, три штыря; шнур снят
+      put(frameGeo(0.032, 0.026, 0.003, 0.0042, 0.0026), mBlack, 'iec_frame', ip.clone().setZ(ip.z - 0.0026)); put(new THREE.PlaneGeometry(0.0236, 0.0176), mHole, 'iec_well', ip.clone().setZ(ip.z - 0.0002));
+      for (const [dx, dy] of [[-0.007, -0.0025], [0.007, -0.0025], [0, 0.0035]]) put(new THREE.BoxGeometry(0.0038, 0.0014, 0.009), mChrome, 'iec_pin', new THREE.Vector3(ip.x + dx, ip.y + dy, ip.z + 0.0035));
+      for (const sx of [-1, 1]) screw(G, 'iec_screw', 0, 0.002, new THREE.Vector3(ip.x + sx * 0.0195, ip.y, ip.z - 0.0001), RB);
+    }
+    // --- кабели: питание от клемм к регистратору и приёмнику, звук от приёмника на вход 1 регистратора ---
+    { const P = Bk.psu.posts, pc = bp(yPSU, (P[0][0] + P[1][0]) / 2, P[0][1], 12), rd = Bk.rec.dc, xd = Bk.rx.dc, ro = Bk.rx.out, ri = Bk.rec.in1;
+      plugDc('plug_dc_rec', bp(yREC, rd[0], rd[1])); plugDc('plug_dc_rx', bp(yRX, xd[0], xd[1]));
+      cable([bp(yPSU, P[0][0], P[0][1], 6), bp(yPSU, P[0][0] + 6, P[0][1] + 16, 20), bp(yPSU, 120, 50, 27), bp(yREC, 178, -26, 30), bp(yREC, rd[0] - 2, rd[1] - 10, 26), bp(yREC, rd[0], rd[1], 17)], 0.0021, mCable, 'cable_dc_rec', G);
+      cable([bp(yPSU, P[1][0], P[1][1], 6), bp(yPSU, P[1][0] + 10, P[1][1] + 18, 22), bp(yPSU, 150, 52, 31), bp(yREC, 222, -20, 34), bp(yREC, 224, 30, 36), bp(yRX, 222, -70, 36), bp(yRX, 214, 20, 32), bp(yRX, xd[0] + 2, xd[1] - 12, 26), bp(yRX, xd[0], xd[1], 17)], 0.0021, mCable, 'cable_dc_rx', G);
+      plugRca('plug_out', bp(yRX, ro[0], ro[1]), mCableGrey); plugRca('plug_in1', bp(yREC, ri[0], ri[1]), mCableGrey);
+      cable([bp(yRX, ro[0], ro[1], 33), bp(yRX, ro[0] - 3, ro[1] - 14, 44), bp(yRX, ro[0] - 14, -20, 48), bp(yRX, ro[0] - 12, -90, 46), bp(yREC, ri[0] - 3, ri[1] + 16, 44), bp(yREC, ri[0], ri[1], 33)], 0.0023, mCableGrey, 'cable_audio', G);
+    }
   }
   // ярлык бюро на крышке (гладкая наклейка, ART-76)
   if (M && M.label) { const B = L.label, g = mesh(face(B.w * MM, B.h * MM), phys({ map: M.label, roughness: 0.78, metalness: 0 }), 'label_bureau', root, false);
@@ -374,7 +470,7 @@ vec4 rp50Coarse( sampler2D t, vec2 uv, float w ) {
   function apply() {
     for (const n in keys) keys[n].obj.position.z = kst[n].z0 - keys[n].travel * ease(kst[n].t);
     pointer.position.x = (S.x0 + (S.x1 - S.x0) * st.tune) * MM; knob.rotation.z = -(st.tune - S.t0) / (S.t1 - S.t0) * L.knob.turns * Math.PI * 2;
-    lever.rotation.x = (ease(st.mode) - 0.5) * 2 * 0.42;                          // вниз — «ПОИСК», вверх — «РУЧН.»
+    lever.rotation.x = (ease(st.mode) - 0.5) * 2 * 0.36;                          // вниз — «ПОИСК», вверх — «РУЧН.»
     jog.rotation.z = -st.jog;
     const a = ease(st.ant), secL = L.antenna.len / L.antenna.n * MM;
     ant.rotation.z = (90 - 25 * a) * Math.PI / 180;                              // сложена — лежит вдоль заднего края, выдвинута — вверх и влево

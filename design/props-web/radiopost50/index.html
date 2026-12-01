@@ -28,7 +28,7 @@
   <div id="top"><h1>Материал № 50 · стойка радиопоста</h1><p>проба WEB-C: форма — кодом, поверхности — фото-карты</p></div>
   <div id="panel">
     <div id="rec" aria-live="polite"></div>
-    <div id="hint">Один палец — поворот, два — ближе-дальше и сдвиг. Ручку настройки и колесо регистратора ведут пальцем; переключатель, клавиши и антенна — нажатием. Мышь: колесо — ближе, над ручкой — крутить её; правая кнопка — как было.</div>
+    <div id="hint">Один палец — поворот, два — ближе-дальше и сдвиг. Ручку настройки и колесо регистратора ведут по кругу; переключатель, клавиши и антенна — нажатием. Мышь: колесо — ближе, над ручкой — крутить её; правая кнопка — как было.</div>
     <div id="buttons"><button id="bPart" type="button">Приёмник</button><button id="bBack" type="button">Сзади</button><button id="bLight" type="button">Свет: белый</button><button id="bPower" type="button">Питание: вкл</button><button id="bHome" type="button">Как было</button></div>
   </div>
 </div>
@@ -139,6 +139,15 @@ const VIEWS = {
   socket: { q: qOf(-0.44, PI - 0.3, 0), zoom: 0.36, focus: v3(0.09, yRX + 0.02, -zF) },
   label: { q: qOf(0.75, -0.15, 0), zoom: 0.26, focus: v3(-0.15, H / 2, 0.08) },
   trim: { q: qOf(-0.45, -0.6, 0), zoom: 0.12, focus: v3(-0.215, yRX + 0.055, zF + 0.003) },
+  backface: { q: qOf(-0.56, PI, 0), zoom: 0.92 },
+  backrx: { q: qOf(-0.50, PI - 0.25, 0), zoom: 0.5, focus: v3(0.06, yRX, -zF) },
+  coil: { q: qOf(-0.46, PI - 0.4, 0), zoom: 0.24, focus: v3(0.15, yRX - 0.02, -zF - 0.01) },
+  antsock: { q: qOf(-0.42, PI - 0.5, 0), zoom: 0.13, focus: v3(0.165, yRX + 0.052, -zF - 0.006) },
+  jacks: { q: qOf(-0.44, PI + 0.4, 0), zoom: 0.2, focus: v3(-0.18, yRX - 0.05, -zF - 0.01) },
+  backpsu: { q: qOf(-0.46, PI - 0.3, 0), zoom: 0.42, focus: v3(0, yPSU, -zF - 0.01) },
+  posts: { q: qOf(-0.42, PI + 0.45, 0), zoom: 0.17, focus: v3(-0.09, yPSU + 0.005, -zF - 0.008) },
+  screwf: { q: qOf(-0.46, -0.5, 0), zoom: 0.07, focus: v3(-0.226, yRX - 0.091, zF) },
+  cheekscrew: { q: qOf(-0.40, -1.2, 0), zoom: 0.12, focus: v3(0.243, 0.02, 0.114) },
 };
 const CENTER = v3(0, 0, 0);
 const st = { q: new THREE.Quaternion(), zoom: 1, focus: new THREE.Vector3(), pan: new THREE.Vector2() }, tg = { q: new THREE.Quaternion(), zoom: 1, focus: new THREE.Vector3(), pan: new THREE.Vector2() };
@@ -203,7 +212,7 @@ const ZMIN = 0.07, ZMAX = 1.6, PAN_LIM = 0.3;
 const clampZ = (z) => Math.min(ZMAX, Math.max(ZMIN, z));
 const ptr = new Map(); let pinch = 0, mid = null, panBtn = false;
 // части вещи: луч от пальца до первой поверхности. Клавиши уходят вниз, пока палец на них; ручку и колесо ведут — вещь при этом не вращается
-const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let held = null, downAt = null, turning = null;
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let held = null, downAt = null, turning = null, dial = null;
 function partAt(e) {
   const r = canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   scene.updateMatrixWorld(); ray.setFromCamera(ndc, camera);
@@ -211,6 +220,15 @@ function partAt(e) {
 }
 window.__partAt = partAt;
 const isKey = (p) => U.keys.includes(p);
+// Ручка и колесо идут за указателем по кругу (слова автора 01.12: «я кручу по кругу, и оно следует за мышкой»):
+// берётся угол указателя вокруг центра детали на экране; на сколько градусов обвели — на столько она и повернулась.
+const dialC = new THREE.Vector3();
+function dialAt(name, e) { const o = thing.getObjectByName(name); o.updateWorldMatrix(true, false); o.localToWorld(dialC.set(0, 0, (name === 'jog' ? L.jog.h : L.knob.h) / 1000)).project(camera);   // центр — середина лица ручки
+  const r = canvas.getBoundingClientRect(), cx = r.left + (dialC.x + 1) / 2 * r.width, cy = r.top + (1 - dialC.y) / 2 * r.height;
+  return { cx, cy, a: Math.atan2(e.clientY - cy, e.clientX - cx) }; }
+function dialTurn(e) { const dx = e.clientX - dial.cx, dy = e.clientY - dial.cy; if (dx * dx + dy * dy < 36) return 0;   // у самого центра угол не определён
+  const a = Math.atan2(dy, dx); let d = a - dial.a; if (d > Math.PI) d -= 2 * Math.PI; else if (d < -Math.PI) d += 2 * Math.PI; dial.a = a; return d; }   // по часовой — плюс
+const KNOB_K = (L.scale.t1 - L.scale.t0) / (2 * Math.PI * L.knob.turns);
 const release = () => { if (held && isKey(held)) U.setKeyPressed(held, false); held = null; turning = null; };
 function click(p) {   // действие части при отпускании на месте
   if (isKey(p)) onKey(p);
@@ -230,7 +248,7 @@ canvas.addEventListener('pointerdown', (e) => {
   if (e.button === 2) { home(); return; }
   panBtn = e.button === 1 || e.shiftKey; canvas.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); pinch = 0; mid = null;
   release();
-  if (ptr.size === 1 && !panBtn) { held = partAt(e); downAt = [e.clientX, e.clientY]; if (held && isKey(held)) U.setKeyPressed(held, true); if (held === 'knob_tune' || held === 'jog') turning = held; }
+  if (ptr.size === 1 && !panBtn) { held = partAt(e); downAt = [e.clientX, e.clientY]; if (held && isKey(held)) U.setKeyPressed(held, true); if (held === 'knob_tune' || held === 'jog') { turning = held; dial = dialAt(held, e); } }
 });
 canvas.addEventListener('pointermove', (e) => {
   const p = ptr.get(e.pointerId); if (!p) return;
@@ -238,8 +256,8 @@ canvas.addEventListener('pointermove', (e) => {
   ptr.set(e.pointerId, [e.clientX, e.clientY]);
   if (ptr.size === 1) {
     if (panBtn) { panBy(dx, dy); return; }
-    if (turning === 'knob_tune') { U.turnKnob((dx - dy) / 900); held = null; return; }      // вправо или вверх — стрелка вправо
-    if (turning === 'jog') { const a = (dx - dy) / 60; U.turnJog(a); zoomTimeline(Math.exp(-a * 0.5)); held = null; return; }   // по часовой — крупнее
+    if (turning === 'knob_tune') { U.turnKnob(dialTurn(e) * KNOB_K); held = null; return; }                       // по часовой — стрелка вправо
+    if (turning === 'jog') { const a = dialTurn(e); U.turnJog(a); zoomTimeline(Math.exp(-a * 0.4)); held = null; return; }   // по часовой — крупнее
     if (held) { if (Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) < 7) return; release(); }   // палец поехал — это уже поворот вещи
     const k = 0.008 * Math.min(1, Math.max(0.3, st.zoom * 1.6));
     tg.q.premultiply(new THREE.Quaternion().setFromAxisAngle(v3(0, 1, 0), dx * k)).premultiply(new THREE.Quaternion().setFromAxisAngle(v3(1, 0, 0), dy * k)); invalidate();

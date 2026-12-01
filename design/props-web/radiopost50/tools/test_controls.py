@@ -23,6 +23,13 @@ with sync_playwright() as p:
         bad += 0 if ok else 1; print(('ok  ' if ok else 'ПЛОХО ') + text)
     def go(view):
         pg.goto(base + 'index.html#view=' + view); pg.reload(); pg.wait_for_function('window.__ready===true'); pg.wait_for_timeout(900)
+    def arc(name, off, deg, steps=12, rad=46):
+        # обвести указателем дугу вокруг центра детали: deg > 0 — по часовой стрелке (на экране)
+        import math
+        c = at(name, off); a0 = -math.pi / 2; pg.mouse.move(c[0] + rad * math.cos(a0), c[1] + rad * math.sin(a0)); pg.mouse.down()
+        for i in range(1, steps + 1):
+            a = a0 + math.radians(deg) * i / steps; pg.mouse.move(c[0] + rad * math.cos(a), c[1] + rad * math.sin(a))
+        pg.wait_for_timeout(150)
     def click(xy, hold=250):
         pg.mouse.move(*xy); pg.mouse.down(); pg.wait_for_timeout(hold); pg.mouse.up(); pg.wait_for_timeout(350)
 
@@ -35,16 +42,17 @@ with sync_playwright() as p:
     click(at('btn_next', (0, 0, 0.005))); r3 = rp(); say(r3['pos'] > r2['pos'], f'к следующему звуку: {round(r2["pos"])} → {round(r3["pos"])} с')
     click(at('btn_prev', (0, 0, 0.005))); r4 = rp(); say(r4['pos'] < r3['pos'], f'к предыдущему звуку: {round(r3["pos"])} → {round(r4["pos"])} с')
     click(at('btn_mark', (0, 0, 0.005))); r5 = rp(); say(r5['marks'] == 1, f'метка: меток {r5["marks"]}')
-    # колесо масштаба: ведём — шкала крупнее, вещь не вращается
-    xy = at('jog', (0, 0, 0.016)); h = part(xy); q0 = quat(); v0 = rp()['view']; pg.mouse.move(*xy); pg.mouse.down(); pg.mouse.move(xy[0] + 90, xy[1], steps=6); pg.wait_for_timeout(200); pg.screenshot(path=f'{out}/k_jog.png'); pg.mouse.up(); pg.wait_for_timeout(300); r6 = rp()
-    say(h == 'jog' and (r6['view'][1] - r6['view'][0]) < (v0[1] - v0[0]) * 0.7 and not turned(q0, quat()) and abs(r6['jog']) > 0.5, f'колесо: луч попал в {h} | отрезок на экране {round((v0[1] - v0[0]) / 60)} → {round((r6["view"][1] - r6["view"][0]) / 60)} мин | вещь не повернулась')
-    # приёмник: ручка настройки ведёт стрелку, вещь не вращается
+    # колесо масштаба: обводим по кругу — оно идёт за указателем, шкала крупнее, вещь не вращается
+    q0 = quat(); v0 = rp()['view']; j0 = rp()['jog']; arc('jog', (0, 0, 0.016), 120); pg.screenshot(path=f'{out}/k_jog.png'); pg.mouse.up(); pg.wait_for_timeout(300); r6 = rp()
+    say(abs((r6['jog'] - j0) - 2.094) < 0.12 and (r6['view'][1] - r6['view'][0]) < (v0[1] - v0[0]) * 0.6 and not turned(q0, quat()), f'колесо: обвели 120° по часовой — повернулось на {round((r6["jog"] - j0) * 57.3)}° | отрезок на экране {round((v0[1] - v0[0]) / 60)} → {round((r6["view"][1] - r6["view"][0]) / 60)} мин | вещь не повернулась')
+    arc('jog', (0, 0, 0.016), -120); pg.mouse.up(); pg.wait_for_timeout(200); say(abs(rp()['jog'] - j0) < 0.12, f'колесо обратно на 120°: вернулось ({round((rp()["jog"] - j0) * 57.3)}°)')
+    # приёмник: ручку настройки обводим по кругу — она идёт за указателем и ведёт стрелку, вещь не вращается
     go('rx')
-    xy = at('knob_tune', (0, 0, 0.03)); h = part(xy); q0 = quat(); x0 = pg.evaluate("window.__phone.getObjectByName('pointer').position.x")
-    pg.mouse.move(*xy); pg.mouse.down(); pg.mouse.move(xy[0] + 180, xy[1], steps=8); pg.wait_for_timeout(200); pg.screenshot(path=f'{out}/k_knob.png'); pg.mouse.up(); pg.wait_for_timeout(300); r7 = rp()
-    x1 = pg.evaluate("window.__phone.getObjectByName('pointer').position.x")
-    say(h == 'knob_tune' and r7['tune'] > 0.5 and x1 > x0 + 0.03 and not turned(q0, quat()), f'ручка настройки: луч попал в {h} | стрелка 0.38 → {round(r7["tune"], 2)} (на {round((x1 - x0) * 1000)} мм) | вещь не повернулась')
-    pg.mouse.move(*xy); pg.mouse.down(); pg.mouse.move(xy[0] - 900, xy[1], steps=10); pg.mouse.up(); pg.wait_for_timeout(200); say(abs(rp()['tune'] - 0.10) < 1e-6, f'ручку до упора влево: стрелка {round(rp()["tune"], 2)} (край делений 0.10)')
+    q0 = quat(); x0 = pg.evaluate("window.__phone.getObjectByName('pointer').position.x"); k0 = pg.evaluate("window.__phone.getObjectByName('knob_tune').rotation.z")
+    arc('knob_tune', (0, 0, 0.03), 180, 16, 60); pg.screenshot(path=f'{out}/k_knob.png'); pg.mouse.up(); pg.wait_for_timeout(300); r7 = rp()
+    x1 = pg.evaluate("window.__phone.getObjectByName('pointer').position.x"); k1 = pg.evaluate("window.__phone.getObjectByName('knob_tune').rotation.z")
+    say(abs((k0 - k1) - 3.1416) < 0.15 and abs(r7['tune'] - 0.466) < 0.01 and x1 > x0 + 0.02 and not turned(q0, quat()), f'ручка настройки: обвели 180° по часовой — повернулась на {round((k0 - k1) * 57.3)}° | стрелка 0.38 → {round(r7["tune"], 3)} (на {round((x1 - x0) * 1000)} мм) | вещь не повернулась')
+    arc('knob_tune', (0, 0, 0.03), -360 * 4, 96, 60); pg.mouse.up(); pg.wait_for_timeout(200); say(abs(rp()['tune'] - 0.10) < 1e-6, f'четыре оборота против часовой: стрелка {round(rp()["tune"], 2)} (упор — край делений 0.10)')
     # переключатель: щелчок — режим меняется, рычажок перекидывается за ~0,1 с
     xy = at('sw_mode', (0, 0, 0.012)); h = part(xy); t0 = round(U('modeT()'), 2); pg.mouse.move(*xy); pg.screenshot(path=f'{out}/f_sw_00.png'); pg.mouse.down(); pg.mouse.up(); seq = []
     for i in range(1, 5): pg.wait_for_timeout(25); seq.append(round(U('modeT()'), 2)); pg.screenshot(path=f'{out}/f_sw_{i:02d}.png')

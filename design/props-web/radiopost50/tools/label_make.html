@@ -5,7 +5,7 @@
 <p>Всё, что на стойке читают, — вёрсткой, не генерацией: шкала приёмника 304 × 54 мм (4096 × 728), карандашные метки Ника (прозрачный слой
 на стекле), лица двух стрелочных приборов, табличка монтажника 66 × 22 мм, шелкография панелей (прозрачные слои 4096 × 1744 и 4096 × 1552).
 Снять: <code>python tools/label_make.py http://127.0.0.1:8750/ textures/pbr/src</code>.</p>
-<canvas id="scale"></canvas><canvas id="marks"></canvas><canvas id="meter_sig"></canvas><canvas id="meter_psu"></canvas><canvas id="plate"></canvas><canvas id="print_rx"></canvas><canvas id="print_low"></canvas>
+<canvas id="scale"></canvas><canvas id="marks"></canvas><canvas id="meter_sig"></canvas><canvas id="meter_psu"></canvas><canvas id="plate"></canvas><canvas id="print_rx"></canvas><canvas id="print_low"></canvas><canvas id="print_back"></canvas>
 <script type="module">
 import { RADIO50 as L } from '../radiopost50.js';
 // Канон (02 E07, A-252, A-267) и нынешняя шкала игры (`hold/radioFace.ts`): три ряда — СВ 530–1600 кГц, УКВ 88–108 МГц, КВ 3–22 МГц;
@@ -95,6 +95,23 @@ async function build() {
     { const cx = X(K.x[3]); x.beginPath(); x.moveTo(cx - s * 0.7, y - s * 0.62); x.lineTo(cx + s * 0.7, y - s * 0.62); x.lineTo(cx, y + s * 0.62); x.fill(); }   // метка: треугольник вершиной вниз, как на шкале экрана
     x.textAlign = 'right'; x.textBaseline = 'middle'; x.font = `700 ${4.0 * MMP}px ${FONT}`; x.fillText('RL-2', X(L.W / 2 - 14), YR(L.rec / 2 - 11));
     x.textAlign = 'center'; x.font = `600 ${3.0 * MMP}px ${FONT}`; x.fillText('СЕТЬ', X(L.lamp.x), YP(L.lamp.y - 10)); }
+  // ================= 6. зад: шелкография у разъёмов и три заводские наклейки (серебристая плёнка) =================
+  // Без заводских номеров: автор просит меньше номеров; названия и питание — без марок.
+  { const WB = 3072, MB = WB / L.W, Ht = L.rx + L.rec + L.psu + 2 * L.gap, c = mk('print_back', WB, Ht * MB), x = c.getContext('2d'); out.print_back = c;
+    const yRX = Ht / 2 - L.rx / 2, yREC = -Ht / 2 + L.psu + L.gap + L.rec / 2, yPSU = -Ht / 2 + L.psu / 2, B = L.back;
+    const X = (bx) => (L.W / 2 + bx) * MB, Y = (yc, by) => (Ht / 2 - (yc + by)) * MB;
+    const text = (t, yc, bx, by, size = 3.0, w = 600) => { x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `${w} ${size * MB}px ${FONT}`; x.fillText(t, X(bx), Y(yc, by)); };
+    text('АНТ. 50 Ом', yRX, B.rx.ant[0], B.rx.ant[1] - 19); text('ЗЕМЛЯ', yRX, B.rx.gnd[0], B.rx.gnd[1] - 12); text('ВЫХОД', yRX, B.rx.out[0], B.rx.out[1] - 12); text('13,8 В', yRX, B.rx.dc[0], B.rx.dc[1] - 12);
+    text('1 ЭФИР', yREC, B.rec.in1[0], B.rec.in1[1] - 12, 2.8); text('2 AUX', yREC, B.rec.in2[0], B.rec.in2[1] - 12, 2.8); text('13,8 В', yREC, B.rec.dc[0], B.rec.dc[1] - 12, 2.8);
+    text('+   13,8 В   −', yPSU, (B.psu.posts[0][0] + B.psu.posts[1][0]) / 2, B.psu.posts[0][1] + 14); text('ПРЕДОХР. 10 А', yPSU, B.psu.fuse[0], B.psu.fuse[1] - 13, 2.6); text('СЕТЬ 120 В ~', yPSU, B.psu.iec[0], B.psu.iec[1] - 19);
+    const sticker = (yc, p, lines) => { const [bx, by, w, h] = p, x0 = X(bx - w / 2), y0 = Y(yc, by + h / 2), ww = w * MB, hh = h * MB;
+      const g = x.createLinearGradient(x0, y0, x0 + ww, y0 + hh); g.addColorStop(0, '#c9c9c4'); g.addColorStop(0.5, '#dcdcd8'); g.addColorStop(1, '#bdbdb8'); x.fillStyle = g; x.beginPath(); x.roundRect(x0, y0, ww, hh, 1.2 * MB); x.fill();
+      x.strokeStyle = '#1a1a1c'; x.lineWidth = 0.25 * MB; x.strokeRect(x0 + 1.4 * MB, y0 + 1.4 * MB, ww - 2.8 * MB, hh - 2.8 * MB);
+      x.fillStyle = '#1a1a1c'; x.textAlign = 'center'; x.textBaseline = 'middle'; lines.forEach(([t, size, wt], i) => { x.font = `${wt} ${size * MB}px ${FONT}`; x.fillText(t, x0 + ww / 2, y0 + hh * (i + 0.9) / (lines.length + 0.8)); });
+      for (let i = 0; i < 60; i++) { x.fillStyle = `rgba(210,210,206,${rr(0.3, 0.8)})`; x.fillRect(rr(x0, x0 + ww), rr(y0, y0 + hh), rr(1, 3), rr(1, 3)); } };
+    sticker(yRX, B.rx.plate, [['ПРИЁМНИК ОБЩЕГО ПОКРЫТИЯ', 4.2, 700], ['0,5–30 МГц   88–108 МГц', 3.4, 500], ['13,8 В  1,5 А', 3.4, 500]]);
+    sticker(yREC, B.rec.plate, [['РЕГИСТРАТОР RL-2', 3.9, 700], ['2 канала   13,8 В  0,8 А', 3.0, 500]]);
+    sticker(yPSU, B.psu.plate, [['БЛОК ПИТАНИЯ', 3.8, 700], ['120 В ~ 60 Гц   13,8 В  12 А', 2.9, 500]]); }
   window.__label = out; document.documentElement.dataset.ready = '1';
 }
 build();
