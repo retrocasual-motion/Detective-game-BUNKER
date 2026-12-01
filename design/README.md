@@ -58,7 +58,7 @@
 | 12 | Аудио | запись, синтез, сведение | 10 |
 | 13 | Знаки и фирменные стили | рисунок | 16 |
 | 14 | Персонажи | листы персонажей, «паспорт голоса», почерк | 6 |
-| 15 | Интерфейс самой игры | вёрстка | 11 — вид решён (ART-78…86), задание `vscode-tasks/UI_S11_TASK.md`; компьютер следователя — решён (ART-92…100, 104), задание `vscode-tasks/PC_SCREEN_TASK.md`; ноутбук — решён (ART-101…103), задание `vscode-tasks/LAPTOP_SCREEN_TASK.md`; телефон — решён (ART-105…107), задание `vscode-tasks/PHONE_SCREEN_TASK.md`; камера — решена (ART-108, 109), задание `vscode-tasks/CAMERA_SCREEN_TASK.md`; страница игры — решена (ART-114, 115), задание `vscode-tasks/LANDING_TASK.md` |
+| 15 | Интерфейс самой игры | вёрстка | 11 — вид решён (ART-78…86), задание `vscode-tasks/UI_S11_TASK.md`; компьютер следователя — решён (ART-92…100, 104), задание `vscode-tasks/PC_SCREEN_TASK.md`; ноутбук — решён (ART-101…103), задание `vscode-tasks/LAPTOP_SCREEN_TASK.md`; телефон — решён (ART-105…107), задание `vscode-tasks/PHONE_SCREEN_TASK.md`; камера — решена (ART-108, 109), задание `vscode-tasks/CAMERA_SCREEN_TASK.md`; страница игры — решена (ART-114, 115), задание `vscode-tasks/LANDING_TASK.md`; звонок без звука — решён (ART-118), задание `vscode-tasks/CALL_SIGNAL_TASK.md` |
 
 ## Структура
 
@@ -80,6 +80,7 @@
 | `documents/layouts/`, `documents/recipes/` | вёрстки документов (HTML, слои) и рецепты сборки (следы, бумага, руки) | акт 11 (22.11) |
 | `references/traces/CATALOG.md` | каталог референсов следов: вердикт, что взяли | есть (22.11), 28 Texturelabs разобраны |
 | `research/document-design.md` | дизайн документов: кино, игры, настоящие служебные формы США | есть (22.11) |
+| `research/call-signal.md` | звонок без звука: референсы из игр и офиса, варианты RG-A…RG-D (картинки — `bunker-media/design_ui/call/`) | выбран RG-D (ART-118, 02.12) |
 | `tools/doc_aging/` | сборка документов DOC-A v2: слои, библиотека следов, рельеф (`README.md` там) | есть (22.11) |
 | `tools/kie/` | пачка генераций Nano Banana Pro через kie.ai: параллельный запуск, цена до запуска, журнал (`README.md` там) | есть (26.11) |
 | `references/README.md` | референсы и пробы: что берём, что избегаем, итог каждой пробы (картинки — в папке медиа) | есть (21.11) |
