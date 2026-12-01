@@ -343,7 +343,8 @@ export function buildPhone48(THREE, opts = {}) {
   const mGlass = phys({ map: M.front.a, normalMap: M.front.n, roughnessMap: M.front.o, roughness: 1, metalness: 0, color: new THREE.Color(0.42, 0.42, 0.42),
     transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
   // бока в режиме фото-карт: полоса по периметру (матовость литья, продольные потёртости, затёртые углы, пыль в швах)
-  const mSide = M.side ? phys({ map: M.side.a, roughnessMap: M.side.o, aoMap: M.side.o, normalMap: M.side.n, normalScale: new THREE.Vector2(0.8, 0.8), roughness: 1, metalness: 0 }) : null;
+  // рамка — тот же тёмно-синий металлик, что спинка (PG-B, tools/accent_maps.py): металл берётся из карты (канал B)
+  const mSide = M.side ? phys({ map: M.side.a, roughnessMap: M.side.o, aoMap: M.side.o, normalMap: M.side.n, normalScale: new THREE.Vector2(0.8, 0.8), roughness: 1, metalness: 1, metalnessMap: M.side.o }) : null;
   const mRimSide = M.side ? phys({ color: new THREE.Color(0.40, 0.42, 0.47), roughnessMap: M.side.o, normalMap: M.side.n, normalScale: new THREE.Vector2(0.5, 0.5), roughness: 0.85, metalness: 1 }) : null;
   const mKeys = M.keys ? faceMat(M.keys) : null;
   // боковые кнопки и заглушка: тот же пластик, чуть матовее зеркального (их трогают пальцами)

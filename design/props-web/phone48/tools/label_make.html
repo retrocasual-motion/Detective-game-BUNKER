@@ -57,7 +57,7 @@ async function build() {
   fit('ВЕЩЕСТВЕННОЕ ДОКАЗАТЕЛЬСТВО', `700 ${3.75 * MM}px Bahnschrift, "Arial Narrow", Arial, sans-serif`, 13.2 * MM, 8.1 * MM, 53.6 * MM);
   try { c.letterSpacing = '0px'; } catch (e) {}
   c.lineWidth = 0.3 * MM; c.beginPath(); c.moveTo(13.2 * MM, 10.2 * MM); c.lineTo(66.8 * MM, 10.2 * MM); c.stroke();
-  const rows = [['Дело №', '09-1128'], ['Предмет №', '48'], ['Описание:', 'телефон, чёрный'], ['Дата изъятия:', '28.10.2009'], ['Изъял:', null]];
+  const rows = [['Дело №', '09-1128'], ['Предмет №', '48'], ['Описание:', 'телефон, синий'], ['Дата изъятия:', '28.10.2009'], ['Изъял:', null]];
   const Y0 = 16.0, DY = 5.0, lines = [];
   rows.forEach(([lab, val], i) => {
     const y = (Y0 + DY * i) * MM;
@@ -113,7 +113,7 @@ async function build() {
   };
   hand('09-1128', lines[0].x0 + 3.0 * MM, lines[0].y - 0.5 * MM, 3.55 * MM);
   hand('48', lines[1].x0 + 3.6 * MM, lines[1].y - 0.55 * MM, 3.75 * MM);
-  hand('телефон, чёрный', lines[2].x0 + 2.2 * MM, lines[2].y - 0.6 * MM, 3.35 * MM);
+  hand('телефон, синий', lines[2].x0 + 2.2 * MM, lines[2].y - 0.6 * MM, 3.35 * MM);
   hand('28.10.2009', lines[3].x0 + 2.6 * MM, lines[3].y - 0.45 * MM, 3.5 * MM);
   { // подпись-росчерк: петли и хвост, ни одной читаемой буквы
     const x = lines[4].x0 + 5.5 * MM, y = lines[4].y - 0.3 * MM, u = MM;
