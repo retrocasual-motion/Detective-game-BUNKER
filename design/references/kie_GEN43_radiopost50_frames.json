@@ -1,0 +1,32 @@
+{
+  "_about": "GEN43 — стойка радиопоста (50), вид AC-F: рамки секций и приборов «в цвет». Слова автора 01.12: «белая окантовка, белая рамочка… у каждой секции… давай попробуем сделать эти рамки у секций и у различных показателей тоже в цвет — зелёный, оливковый… она сейчас как будто выделяется… либо рамки синего цвета, как у крутящихся… давай два варианта посмотрим… пока в 3D можешь не делать». TR-A — оливковые, TR-B — бирюзовые, TR-C (добавлен Claude) — рамки секций оливковые, рамки приборов бирюзовые. Образец — снимок нынешней модели. Запуск: design/tools/kie/kie_batch.ps1 -JobFile <этот файл>.",
+  "outDir": "E:\\Projects\\bunker-media\\probes\\3d\\50_radiopost_web\\gen43",
+  "resolution": "2K",
+  "aspect": "4:3",
+  "refs": {
+    "FACE": "E:\\Projects\\bunker-media\\probes\\3d\\50_radiopost_web\\gen43\\REF_face.jpg"
+  },
+  "jobs": [
+    {
+      "label": "TR-A_olive_frames",
+      "refs": [
+        "FACE"
+      ],
+      "prompt": "TR-A (file label, not part of the image, never draw it). The reference image is a render of a desktop radio monitoring stand: a radio receiver on top (wide cream tuning scale with coloured band blocks and a red pointer, a needle meter, one big black tuning knob on a teal ring with an ochre arc, a toggle switch, a speaker grille, a nameplate), a thin recorder in the middle (green screen, four softly lit keys — amber, teal, amber, cream — and a black jog wheel on a teal ring) and a power supply at the bottom (ventilation slots, a needle meter, a green lamp); olive drab side plates, dark charcoal front panels with a thin olive stripe along the lower edge of each. Redraw it as a real studio product photograph of exactly this object: the same straight-on front view, the same layout, the same number and position of every element, the same colours of everything listed above, nothing added and nothing removed. Dark neutral studio background, soft light, light honest wear from use. In the reference, thin FRAMES are bright silver aluminium: the thin frame around the edge of each of the three front panels, the wide bezel around the tuning scale and its meter, the bezel around the recorder screen, and the frame of the power supply meter. Change ONLY these frames as described below; keep screws, the nameplate, the toggle switch and the antenna as they are. The colour red is NOT used anywhere except the thin pointer of the tuning scale. No brand names and no logos. ALL these frames are painted the same olive drab enamel (hex 5f5f40) as the side plates — satin paint over metal, slightly rubbed on the edges. There is no bright silver frame left anywhere on the front."
+    },
+    {
+      "label": "TR-B_teal_frames",
+      "refs": [
+        "FACE"
+      ],
+      "prompt": "TR-B (file label, not part of the image, never draw it). The reference image is a render of a desktop radio monitoring stand: a radio receiver on top (wide cream tuning scale with coloured band blocks and a red pointer, a needle meter, one big black tuning knob on a teal ring with an ochre arc, a toggle switch, a speaker grille, a nameplate), a thin recorder in the middle (green screen, four softly lit keys — amber, teal, amber, cream — and a black jog wheel on a teal ring) and a power supply at the bottom (ventilation slots, a needle meter, a green lamp); olive drab side plates, dark charcoal front panels with a thin olive stripe along the lower edge of each. Redraw it as a real studio product photograph of exactly this object: the same straight-on front view, the same layout, the same number and position of every element, the same colours of everything listed above, nothing added and nothing removed. Dark neutral studio background, soft light, light honest wear from use. In the reference, thin FRAMES are bright silver aluminium: the thin frame around the edge of each of the three front panels, the wide bezel around the tuning scale and its meter, the bezel around the recorder screen, and the frame of the power supply meter. Change ONLY these frames as described below; keep screws, the nameplate, the toggle switch and the antenna as they are. The colour red is NOT used anywhere except the thin pointer of the tuning scale. No brand names and no logos. ALL these frames are deep teal anodised aluminium (hex 1f5c63), the same finish as the rings under the two knobs — satin coloured metal, slightly rubbed to bare aluminium on the edges. There is no bright silver frame left anywhere on the front."
+    },
+    {
+      "label": "TR-C_olive_panels_teal_instruments",
+      "refs": [
+        "FACE"
+      ],
+      "prompt": "TR-C (file label, not part of the image, never draw it). The reference image is a render of a desktop radio monitoring stand: a radio receiver on top (wide cream tuning scale with coloured band blocks and a red pointer, a needle meter, one big black tuning knob on a teal ring with an ochre arc, a toggle switch, a speaker grille, a nameplate), a thin recorder in the middle (green screen, four softly lit keys — amber, teal, amber, cream — and a black jog wheel on a teal ring) and a power supply at the bottom (ventilation slots, a needle meter, a green lamp); olive drab side plates, dark charcoal front panels with a thin olive stripe along the lower edge of each. Redraw it as a real studio product photograph of exactly this object: the same straight-on front view, the same layout, the same number and position of every element, the same colours of everything listed above, nothing added and nothing removed. Dark neutral studio background, soft light, light honest wear from use. In the reference, thin FRAMES are bright silver aluminium: the thin frame around the edge of each of the three front panels, the wide bezel around the tuning scale and its meter, the bezel around the recorder screen, and the frame of the power supply meter. Change ONLY these frames as described below; keep screws, the nameplate, the toggle switch and the antenna as they are. The colour red is NOT used anywhere except the thin pointer of the tuning scale. No brand names and no logos. The thin frames around the edges of the three front panels are painted olive drab enamel (hex 5f5f40), the same as the side plates. The bezels of the instruments — around the tuning scale and its meter, around the recorder screen, and the frame of the power supply meter — are deep teal anodised aluminium (hex 1f5c63), the same finish as the rings under the two knobs. There is no bright silver frame left anywhere on the front."
+    }
+  ]
+}
