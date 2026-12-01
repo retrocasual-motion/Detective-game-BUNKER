@@ -19,6 +19,9 @@
 #   каждой лицевой панели — оливковая полоса; клавиши — чёрный корпус и светящаяся линза (GEN42: K2 — линзы без света, K3 — со светом;
 #   знаки на линзах — вёрстка keys_sym.png); лицо чёрной ручки с фото (KN1); юбка ручки и кольцо колеса — бирюзовый анодированный
 #   алюминий (T1, развёрнут по кругу: шлифовка идёт вокруг оси) с охристой дугой. Новые карты: keys_e (свечение), knobtop_*, skirt_*.
+# Сжатие после приёма вида (02.12): плотность считается от границы приближения 0,16 мм на пиксель (6,25 пикс/мм): лица приёмника и
+#   нижних панелей — 3072 пикс (6,5 пикс/мм); плитки мелкой фактуры — 256 пикс (эмаль, алюминий: 21–26 пикс/мм) и 1024 («муар»: на боковины смотрят под углом — при 512 резкость падала на четверть)
+#   вместо 1024; нормали и ORM зада — втрое реже цвета, клавиш и таблички — вдвое; ярлык — 1024. Шкала остаётся 4096 (её читают).
 # Запуск:  python tools/make_maps.py <gen38> <gen39> <textures/pbr> <gen42>
 import sys, os, json
 import numpy as np
@@ -54,7 +57,7 @@ report = {}
 
 # =============================================================== 1. плитки мелкой фактуры
 TS = 1024
-def micro(src, name, slope, r_fine, r_band, clip=3.5, box=(160, 160, 1888, 1888), med=0, tile_mm=10.0, gen=None):
+def micro(src, name, slope, r_fine, r_band, clip=3.5, box=(160, 160, 1888, 1888), med=0, tile_mm=10.0, gen=None, out=256):
     T_PX = tile_mm / TS
     Lm = lum(cv2.resize(cv2.imread(os.path.join(gen or GEN, src)), (2048, 2048), interpolation=cv2.INTER_AREA))
     Lm = Lm[box[1]:box[3], box[0]:box[2]]; Lm = cv2.resize(Lm, (2048, 2048), interpolation=cv2.INTER_CUBIC)      # без краёв кадра (затемнение у края)
@@ -66,12 +69,12 @@ def micro(src, name, slope, r_fine, r_band, clip=3.5, box=(160, 160, 1888, 1888)
     band = tile2(blur(d, 5)); band = band / (band.std() + 1e-6)
     n = normal_from(d * T_PX * slope, T_PX)
     o = 0.5 + 0.5 * np.clip((r_fine * d + r_band * band) / 2.6, -1, 1)
-    for dname, s_ in (('pack', TS), ('pack_low', TS // 2)):
+    for dname, s_ in (('pack', out), ('pack_low', max(256, out // 2))):
         cv2.imwrite(os.path.join(OUT, dname, name + '_n.png'), n_img(resize_n(n, (s_, s_))), [cv2.IMWRITE_PNG_COMPRESSION, 9])
         cv2.imwrite(os.path.join(OUT, dname, name + '_o.jpg'), u8(cv2.merge([cv2.resize(o, (s_, s_), interpolation=cv2.INTER_AREA)] * 3)), [cv2.IMWRITE_JPEG_QUALITY, 93])
     report[name] = {'slope_rms': round(float(np.sqrt((n[..., 0] ** 2 + n[..., 1] ** 2).mean())), 3)}
 micro('M3_texture_paint.png', 'mpaint', 0.20, 0.9, 0.35, 2.6, (420, 900, 1640, 1960), 0, 12.0, GEN2)      # мелкофактурная эмаль: участок кадра без блика и перспективы
-micro('M4_wrinkle_paint.png', 'mwrinkle', 0.42, 1.0, 0.5, 2.8, (90, 90, 1958, 1958), 0, 25.0, GEN2)     # «муар» корпуса
+micro('M4_wrinkle_paint.png', 'mwrinkle', 0.42, 1.0, 0.5, 2.8, (90, 90, 1958, 1958), 0, 25.0, GEN2, 1024)     # «муар» корпуса: на боковину смотрят под углом, плотность нужна полная
 micro('M2_aluminium_micro.png', 'malu', 0.085, 1.0, 0.5, 2.6)
 
 # =============================================================== 2. общие карты
@@ -143,10 +146,10 @@ class Panel:
             alb = alb * (1 - a[..., None]) + self.stk * a[..., None]; rough = rough * (1 - a) + 0.45 * a; metal = np.maximum(metal * (1 - a), 0.55 * foil); h = h + 0.004 * blur(a, 0.8)
         ao = np.clip(1 - self.ao, 0, 1); alb = alb * (0.72 + 0.28 * ao[..., None])
         return np.clip(alb, 0, 1), np.clip(rough, 0.06, 1), metal, ao, normal_from(blur(h, 0.7), 1.0 / p)
-    def save(self, name):
+    def save(self, name, nk=2):
         alb, rough, metal, ao, nrm = self.build(); orm = np.dstack([metal, rough, ao])
         for d, k in (('pack', 1.0), ('pack_low', 0.5)):
-            size = (int(self.W * k), int(self.H * k)); half = (size[0] // 2, size[1] // 2)
+            size = (int(self.W * k), int(self.H * k)); half = (size[0] // nk, size[1] // nk)
             cv2.imwrite(os.path.join(OUT, d, name + '_a.jpg'), cv2.resize(u8(alb), size, interpolation=cv2.INTER_AREA), [cv2.IMWRITE_JPEG_QUALITY, 92])
             cv2.imwrite(os.path.join(OUT, d, name + '_orm.jpg'), cv2.resize(u8(orm), half, interpolation=cv2.INTER_AREA), [cv2.IMWRITE_JPEG_QUALITY, 92])
             cv2.imwrite(os.path.join(OUT, d, name + '_n.png'), n_img(resize_n(nrm, half)), [cv2.IMWRITE_PNG_COMPRESSION, 9])
@@ -168,7 +171,7 @@ PAINT = [0.060, 0.058, 0.056]                                                   
 OLIVE = [0.125, 0.215, 0.220]                                                                       # BGR: олива служебных зон бункера (#5f5f40), чуть темнее — старая эмаль
 ST = L['stripe']                                                                                    # оливковая полоса по низу лицевой панели: от и до, мм от нижней кромки
 # ---------------- лицо приёмника ----------------
-P = Panel('P1_panel_receiver.png', L['W'], L['rx'], 4096, PAINT, 0.46)
+P = Panel('P1_panel_receiver.png', L['W'], L['rx'], 3072, PAINT, 0.46)
 B, K, S, G, T = L['bezel'], L['knob'], L['sw'], L['grille'], L['plate']
 P.part(P.d_rect(B['x0'], B['x1'], B['y0'], B['y1'], 5), shadow=2.6, depth=0.55)
 dk = P.d_circle(K['x'], K['y']) - K['skirt']; P.part(dk, shadow=3.2, depth=0.6); P.touch(dk, 1.5, 34, 1.0)       # пальцы скользят по панели вокруг ручки
@@ -185,7 +188,7 @@ P.corner_screws(L['W'], L['rx']); P.printed('print_rx.png'); P.save('rx')
 
 # ---------------- лица регистратора и блока питания (одна карта: регистратор сверху) ----------------
 hlow = L['rec'] + L['gap'] + L['psu']
-P = Panel('P2_panel_lower.png', L['W'], hlow, 4096, PAINT, 0.46)
+P = Panel('P2_panel_lower.png', L['W'], hlow, 3072, PAINT, 0.46)
 yR = hlow / 2 - L['rec'] / 2; yP = -hlow / 2 + L['psu'] / 2                                         # центры двух панелей на общей карте, мм
 gap = P.d_rect(-L['W'] / 2 - 5, L['W'] / 2 + 5, yP + L['psu'] / 2, yR - L['rec'] / 2); P.ao = np.maximum(P.ao, 0.6 * np.exp(-np.clip(gap, 0, 99) / 1.2))   # щель между приборами
 Sc, Ky, J, Sl, Mp, Lp = L['screen'], L['keys'], L['jog'], L['slots'], L['meterPsu'], L['lamp']
@@ -242,7 +245,7 @@ P.part(P.d_circle(R['fuse'][0], R['fuse'][1], yPSU) - 7.4, shadow=1.8, depth=0.5
 P.part(P.d_rect(R['iec'][0] - 16, R['iec'][0] + 16, R['iec'][1] - 13, R['iec'][1] + 13, 3, yPSU), shadow=2.0, depth=0.55)
 for yc, hh in ((yRX, L['rx']), (yREC, L['rec']), (yPSU, L['psu'])): P.corner_screws(L['W'], hh, yc)
 P.dust = np.maximum(P.dust, 0.35 * (0.4 + 0.6 * P.nz2))                                             # сзади пыли больше
-P.sticker('print_back.png'); P.save('back')
+P.sticker('print_back.png'); P.save('back', 3)
 
 # ---------------- клавиши (вид AC-F): чёрный корпус и светящаяся линза ----------------
 # Клетка карты — 24 × 15 мм (место клавиши на панели); в середине — линза, вокруг — чёрный пластик корпуса.
@@ -293,8 +296,9 @@ for d, k in (('pack', 1.0), ('pack_low', 0.5)):
     sz = (int(KW * 4 * k), int(KH * k))
     cv2.imwrite(os.path.join(OUT, d, 'keys_a.jpg'), cv2.resize(u8(ka ** (1 / 2.2)), sz, interpolation=cv2.INTER_AREA), [cv2.IMWRITE_JPEG_QUALITY, 93])
     cv2.imwrite(os.path.join(OUT, d, 'keys_e.jpg'), cv2.resize(u8(np.clip(ke, 0, 1) ** (1 / 2.2)), sz, interpolation=cv2.INTER_AREA), [cv2.IMWRITE_JPEG_QUALITY, 93])
-    cv2.imwrite(os.path.join(OUT, d, 'keys_orm.jpg'), cv2.resize(u8(np.dstack([np.zeros_like(kr), kr, np.ones_like(kr)])), sz, interpolation=cv2.INTER_AREA), [cv2.IMWRITE_JPEG_QUALITY, 93])
-    cv2.imwrite(os.path.join(OUT, d, 'keys_n.png'), n_img(resize_n(kn, sz)), [cv2.IMWRITE_PNG_COMPRESSION, 9])
+    hz = (sz[0] // 2, sz[1] // 2)
+    cv2.imwrite(os.path.join(OUT, d, 'keys_orm.jpg'), cv2.resize(u8(np.dstack([np.zeros_like(kr), kr, np.ones_like(kr)])), hz, interpolation=cv2.INTER_AREA), [cv2.IMWRITE_JPEG_QUALITY, 93])
+    cv2.imwrite(os.path.join(OUT, d, 'keys_n.png'), n_img(resize_n(kn, hz)), [cv2.IMWRITE_PNG_COMPRESSION, 9])
 cv2.imwrite(os.path.join(SRC, 'keys_view.jpg'), np.vstack([u8(ka ** (1 / 2.2)), u8(np.clip(ke, 0, 1) ** (1 / 2.2)), u8(cv2.merge([kr] * 3))]))
 report['keys'] = {'lenses': 4, 'lens_px': [lw, lh]}
 
@@ -372,8 +376,9 @@ pn = normal_from(blur(0.05 * rel - 0.05 * blur(ta, 1.0), 1.0), 1.0 / pm)
 for d, k in (('pack', 1.0), ('pack_low', 0.5)):
     sz = (int(PW * k), int(PH * k))
     cv2.imwrite(os.path.join(OUT, d, 'plate_a.jpg'), cv2.resize(u8(pa), sz, interpolation=cv2.INTER_AREA), [cv2.IMWRITE_JPEG_QUALITY, 93])
-    cv2.imwrite(os.path.join(OUT, d, 'plate_orm.jpg'), cv2.resize(u8(np.dstack([pmt, pr, 1 - 0.4 * grime])), sz, interpolation=cv2.INTER_AREA), [cv2.IMWRITE_JPEG_QUALITY, 93])
-    cv2.imwrite(os.path.join(OUT, d, 'plate_n.png'), n_img(resize_n(pn, sz)), [cv2.IMWRITE_PNG_COMPRESSION, 9])
+    hz = (sz[0] // 2, sz[1] // 2)
+    cv2.imwrite(os.path.join(OUT, d, 'plate_orm.jpg'), cv2.resize(u8(np.dstack([pmt, pr, 1 - 0.4 * grime])), hz, interpolation=cv2.INTER_AREA), [cv2.IMWRITE_JPEG_QUALITY, 93])
+    cv2.imwrite(os.path.join(OUT, d, 'plate_n.png'), n_img(resize_n(pn, hz)), [cv2.IMWRITE_PNG_COMPRESSION, 9])
 
 # ---------------- головки винтов: три клетки с фото (S1) ----------------
 img = cv2.imread(os.path.join(GEN2, 'S1_screws.png')); g8 = cv2.medianBlur(cv2.resize(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY), None, fx=0.25, fy=0.25, interpolation=cv2.INTER_AREA), 7)
@@ -401,7 +406,7 @@ def put(src, dst, width, alpha=False):
         w = int(width * k); h = int(round(im.shape[0] * w / im.shape[1])); r = cv2.resize(im, (w, h), interpolation=cv2.INTER_AREA)
         cv2.imwrite(os.path.join(OUT, d, dst), r, [cv2.IMWRITE_PNG_COMPRESSION, 9] if dst.endswith('.png') else [cv2.IMWRITE_JPEG_QUALITY, 93])
 put('scale.png', 'scale_a.jpg', 4096); put('marks.png', 'scale_marks.png', 2048, True); put('meter_sig.png', 'meter_sig_a.jpg', 1024); put('meter_psu.png', 'meter_psu_a.jpg', 768)
-put('label.png', 'label_a.jpg', 1540)
+put('label.png', 'label_a.jpg', 1024)
 for d in ('pack', 'pack_low'):
     fs = os.listdir(os.path.join(OUT, d)); report['files_' + d] = len(fs); report['size_' + d + '_MB'] = round(sum(os.path.getsize(os.path.join(OUT, d, f)) for f in fs) / 1048576, 2)
 json.dump(report, open(os.path.join(OUT, '_maps_report.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
