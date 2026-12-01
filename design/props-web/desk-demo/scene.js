@@ -1,0 +1,152 @@
+// scene.js — демо стола следователя, вариант DM-1: формы кодом (02.12.2026).
+// Цель автора: «максимальный реализм и красота, как на референсе» (эталон K7, ART-49). Устройство — по образцу «Room at Dawn»:
+// у каждой кромки фаска, свет комнаты запечён слоями (отражённый), отражения привязаны к стенам, сверху — плёночный слой.
+// Здесь — только формы и имена материалов; поверхности (фото-карты) надевает страница по имени материала (mats.js).
+// Единицы — метры. Оси: X — вправо, Y — вверх, +Z — к сидящему. Столешница — y = 0,77; стена с доской — z = −0,5.
+// buildScene(THREE) → { group, lights, parts } ; меш с userData.noBake в запекание не идёт (стекло, свечение, цепочка).
+export const S = {
+  top: 0.77, deskW: 2.2, deskD: 0.9, wallZ: -0.5, half: 2.1, back: 3.0, h: 2.7,
+  // board.sheets: пустые листы на булавках формой; иначе доска — картинка по эталону (фон демо)
+  board: { w: 1.9, h: 1.07, y: 1.62, sheets: false }, lamp: { x: -0.60, z: -0.10 }, mon: { x: 0.44, z: -0.2, ry: -0.13 },
+  eye: [0, 1.34, 1.95], look: [0, 1.10, -0.5], box: { min: [-2.1, 0, -0.5], max: [2.1, 2.7, 3.0], pos: [0, 1.15, 0.4] },
+};
+// имя материала → цвет (sRGB, средний цвет поверхности — он же даёт цвет отражённому свету), шероховатость, металл
+export const MATS = {
+  wall: [0x565b51, 0.93, 0], floor: [0x2a2622, 0.8, 0], ceil: [0x6a6a64, 0.95, 0], wood_top: [0x3d2a1c, 0.38, 0], wood_dark: [0x2a1c12, 0.5, 0],
+  cork: [0xa87e4f, 0.95, 0], frame: [0x4a3322, 0.5, 0], paper: [0xe6dfcc, 0.82, 0], note: [0xd9c65a, 0.85, 0], photo: [0x7b7972, 0.5, 0],
+  card: [0xc9b384, 0.78, 0], brass: [0xb08d57, 0.26, 1], shade_glass: [0x12843a, 0.12, 0], shade_in: [0xf2efe6, 0.55, 0],
+  plastic: [0x161718, 0.55, 0], plastic_btn: [0x232425, 0.45, 0], screen: [0x050607, 0.3, 0], steel: [0x6d7072, 0.5, 0.6], binder: [0x8b8a84, 0.7, 0],
+  binder2: [0x7a5a3a, 0.7, 0], coat: [0x8a7a5c, 0.9, 0], chair: [0x151312, 0.6, 0], pin: [0xd8d2c0, 0.35, 0],
+};
+
+export function buildScene(THREE) {
+  const g = new THREE.Group(); g.name = 'desk_demo';
+  const M = {}; for (const k in MATS) { M[k] = new THREE.MeshStandardMaterial({ color: MATS[k][0], roughness: MATS[k][1], metalness: MATS[k][2] }); M[k].name = k; }
+  let n = 0, seed = 2009;
+  const rnd = () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const rr = (a, b) => a + (b - a) * rnd();
+  const add = (geo, m, name, x = 0, y = 0, z = 0, o = {}) => { const e = new THREE.Mesh(geo, m); e.name = name + '_' + (n++); e.position.set(x, y, z); if (o.rot) e.rotation.set(...o.rot); e.castShadow = o.cast !== false; e.receiveShadow = true; if (o.noBake) e.userData.noBake = true; (o.parent || g).add(e); return e; };
+
+  // ---------- помощники формы
+  const rrect = (w, h, r) => { const s = new THREE.Shape(), x = -w / 2, y = -h / 2; r = Math.min(r, w / 2 - 1e-5, h / 2 - 1e-5);
+    s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.absarc(x + w - r, y + r, r, -Math.PI / 2, 0, false); s.lineTo(x + w, y + h - r); s.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2, false);
+    s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI, false); s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5, false); return s; };
+  // UV в метрах по главной оси нормали — для плиток поверхности (доля плитки задаёт материал)
+  const uvMeters = (geo) => { geo.computeVertexNormals(); const p = geo.attributes.position, nn = geo.attributes.normal, uv = new THREE.BufferAttribute(new Float32Array(p.count * 2), 2);
+    for (let i = 0; i < p.count; i++) { const ax = Math.abs(nn.getX(i)), ay = Math.abs(nn.getY(i)), az = Math.abs(nn.getZ(i));
+      if (ay >= ax && ay >= az) uv.setXY(i, p.getX(i), -p.getZ(i)); else if (ax >= az) uv.setXY(i, p.getZ(i), p.getY(i)); else uv.setXY(i, p.getX(i), p.getY(i)); }
+    geo.setAttribute('uv', uv); return geo; };
+  // ящик w × h × d со скруглёнными рёбрами (фаска b по всем кромкам; r — радиус углов в плане, по умолчанию = b)
+  const rbox = (w, h, d, b = 0.003, r = b, seg = 3) => { b = Math.min(b, w / 2.2, h / 2.2, d / 2.2);
+    const geo = new THREE.ExtrudeGeometry(rrect(w - 2 * b, d - 2 * b, Math.max(r - b, 0.0005)), { depth: h - 2 * b, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: seg, curveSegments: 6 });
+    geo.rotateX(-Math.PI / 2); geo.translate(0, -h / 2 + b, 0); return uvMeters(geo); };           // плоскость выдавливания — XZ, высота — по Y
+  const lathe = (pts, seg = 48) => uvMeters(new THREE.LatheGeometry(pts.map((p) => new THREE.Vector2(p[0], p[1])), seg));
+  const T = S.top, WZ = S.wallZ, H = S.h;
+
+  // ---------- комната (фон и отражённый свет): пол, потолок, стены, окно справа, дверь слева
+  add(uvMeters(new THREE.BoxGeometry(2 * S.half, 0.1, S.back - WZ)), M.floor, 'floor', 0, -0.05, (S.back + WZ) / 2);
+  add(uvMeters(new THREE.BoxGeometry(2 * S.half, 0.1, S.back - WZ)), M.ceil, 'ceiling', 0, H + 0.05, (S.back + WZ) / 2);
+  add(uvMeters(new THREE.BoxGeometry(2 * S.half + 0.2, H, 0.1)), M.wall, 'wall_board', 0, H / 2, WZ - 0.05);
+  add(uvMeters(new THREE.BoxGeometry(2 * S.half + 0.2, H, 0.1)), M.wall, 'wall_door', 0, H / 2, S.back + 0.05);
+  add(uvMeters(new THREE.BoxGeometry(0.1, H, S.back - WZ)), M.wall, 'wall_left', -S.half - 0.05, H / 2, (S.back + WZ) / 2);
+  { const zc = 0.9, ww = 1.2, y0 = 0.95, y1 = 2.25, len = S.back - WZ, x = S.half + 0.05, wb = (w, h, d) => uvMeters(new THREE.BoxGeometry(w, h, d));
+    add(wb(0.1, y0, len), M.wall, 'wall_right_low', x, y0 / 2, (S.back + WZ) / 2); add(wb(0.1, H - y1, len), M.wall, 'wall_right_top', x, (H + y1) / 2, (S.back + WZ) / 2);
+    add(wb(0.1, y1 - y0, zc - ww / 2 - WZ), M.wall, 'wall_right_a', x, (y0 + y1) / 2, (WZ + zc - ww / 2) / 2); add(wb(0.1, y1 - y0, S.back - zc - ww / 2), M.wall, 'wall_right_b', x, (y0 + y1) / 2, (S.back + zc + ww / 2) / 2); }
+  add(rbox(0.05, 2.05, 0.9, 0.004), M.wood_dark, 'door', -S.half + 0.03, 1.025, 2.2);
+
+  // ---------- доска: рама, пробка, листы на булавках (в игре карточки — слой интерфейса; здесь — пустые листы для вида)
+  { const B = S.board, z = WZ + 0.004, fw = 0.045;
+    add(uvMeters(new THREE.BoxGeometry(B.w, B.h, 0.012)), M.cork, 'board_cork', 0, B.y, z + 0.006);
+    for (const s of [-1, 1]) { add(rbox(B.w + 2 * fw, fw, 0.03, 0.004), M.frame, 'board_frame_h', 0, B.y + s * (B.h + fw) / 2, z + 0.015); add(rbox(fw, B.h, 0.03, 0.004), M.frame, 'board_frame_v', s * (B.w + fw) / 2, B.y, z + 0.015); }
+    for (let i = 0; i < (B.sheets ? 24 : 0); i++) { const k = rnd(), w = k < 0.3 ? 0.076 : k < 0.72 ? 0.15 : 0.21, h = k < 0.3 ? 0.076 : k < 0.72 ? 0.105 : 0.297, m = k < 0.3 ? M.note : k < 0.72 ? M.photo : M.paper;
+      const x = rr(-1, 1) * (B.w - 0.34) / 2, y = B.y + rr(-1, 1) * (B.h - 0.34) / 2, gz = z + 0.0135 + i * 0.0003, rot = rr(-0.07, 0.07);
+      const pg = new THREE.PlaneGeometry(w, h, 6, 6), pp = pg.attributes.position; for (let q = 0; q < pp.count; q++) { const v = (pp.getY(q) / h + 0.5); pp.setZ(q, 0.004 * (1 - v) * (1 - v) + 0.0015 * Math.sin(pp.getX(q) / w * 3 + i)); }   // низ листа отходит от доски
+      pg.computeVertexNormals(); const sheet = add(pg, m, 'pin_sheet', x, y, gz, { rot: [0, 0, rot] }); sheet.material.side = THREE.DoubleSide;
+      add(new THREE.SphereGeometry(0.0042, 12, 8), i % 3 ? M.pin : M.brass, 'pin', x + Math.sin(rot) * (h / 2 - 0.012), y + Math.cos(rot) * (h / 2 - 0.012), gz + 0.004); } }
+
+  // ---------- стол: столешница со скруглённой кромкой, тумбы, царга
+  { const top = new THREE.ExtrudeGeometry(rrect(S.deskW - 0.02, S.deskD - 0.02, 0.012), { depth: 0.022, bevelEnabled: true, bevelThickness: 0.009, bevelSize: 0.009, bevelSegments: 5, curveSegments: 8 });
+    top.rotateX(-Math.PI / 2); top.translate(0, -0.031, 0); top.computeVertexNormals();
+    const p = top.attributes.position, nn = top.attributes.normal, uv = top.attributes.uv;                // фото столешницы — видом сверху; кромка берёт его край
+    for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / S.deskW + 0.5 + nn.getX(i) * 0.004, 0.5 - p.getZ(i) / S.deskD + nn.getZ(i) * 0.008 + (nn.getY(i) < 0.5 ? p.getY(i) * 0.15 : 0));
+    add(top, M.wood_top, 'desk_top', 0, T, 0);
+    for (const sx of [-1, 1]) add(rbox(0.5, T - 0.06, S.deskD - 0.1, 0.004), M.wood_dark, 'desk_ped', sx * (S.deskW / 2 - 0.27), (T - 0.06) / 2 + 0.012, 0);
+    add(rbox(S.deskW - 1.0, 0.45, 0.02, 0.003), M.wood_dark, 'desk_panel', 0, T - 0.3, -S.deskD / 2 + 0.06);
+    add(rbox(0.56, 0.5, 0.09, 0.03, 0.05), M.chair, 'chair_back', 0, 0.56, 0.9, { rot: [-0.12, 0, 0] }); add(rbox(0.5, 0.08, 0.48, 0.03, 0.05), M.chair, 'chair_seat', 0, 0.47, 0.62); }
+
+  // ---------- лампа-«банкир»: ступенчатое латунное основание, стойка, колпак цветного стекла с белым нутром, цепочка
+  const lamp = new THREE.Group(); lamp.name = 'lamp'; lamp.position.set(S.lamp.x, T, S.lamp.z); lamp.scale.setScalar(1.12); g.add(lamp);
+  const SH = { L: 0.27, a: 0.078, b: 0.064, y: 0.335, z: 0.045, tilt: 0.30 };
+  { const L = { parent: lamp }, mm = 0.001;
+    const prof = [[0, 0], [78, 0], [80.5, 2], [80.5, 5], [78, 7.5], [70, 9], [63, 10], [60, 13], [57, 18], [48, 23], [36, 26.5], [27, 28], [23.5, 31], [22, 36], [24, 40], [24, 43], [20, 47], [14, 50], [11.5, 55], [11, 62], [0, 62]].map((q) => [q[0] * mm, q[1] * mm]);
+    add(lathe(prof, 64), M.brass, 'lamp_base', 0, 0, 0, L);
+    add(uvMeters(new THREE.CylinderGeometry(0.0068, 0.0068, 0.235, 24)), M.brass, 'lamp_stem', 0, 0.062 + 0.1175, 0, L);
+    for (const y of [0.066, 0.292]) add(lathe([[0.0068, -0.006], [0.0095, -0.004], [0.0105, 0], [0.0095, 0.004], [0.0068, 0.006]], 24), M.brass, 'lamp_collar', 0, y, 0, L);
+    // изогнутое плечо от стойки к патрону под колпаком
+    const arm = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0.296, 0), new THREE.Vector3(0, 0.318, 0.004), new THREE.Vector3(0, 0.334, 0.02), new THREE.Vector3(0, 0.338, SH.z)]);
+    add(uvMeters(new THREE.TubeGeometry(arm, 20, 0.0062, 14, false)), M.brass, 'lamp_arm', 0, 0, 0, L);
+    const hood = new THREE.Group(); hood.name = 'lamp_hood'; hood.position.set(0, SH.y, SH.z); hood.rotation.x = SH.tilt; lamp.add(hood);
+    // колпак: сечение — приплюснутая арка, к торцам сходится плавно; u — вдоль, v — поперёк
+    const shell = (a, b, len, flip) => { const NU = 56, NV = 30, F0 = 1.86, pos = [], uv = [], idx = [];
+      for (let i = 0; i <= NU; i++) { const t = i / NU * 2 - 1, s = Math.pow(1 - Math.pow(Math.abs(t), 4.5), 1 / 4.5), x = t * len / 2 * (0.86 + 0.14 * s);
+        for (let j = 0; j <= NV; j++) { const f = (j / NV * 2 - 1) * F0, w = 0.25 + 0.75 * s; pos.push(x, b * Math.cos(f) * (0.55 + 0.45 * s) - b * 0.25, a * Math.sin(f) * w); uv.push(i / NU, j / NV); } }
+      for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) { const p0 = i * (NV + 1) + j, p1 = p0 + NV + 1; flip ? idx.push(p0, p0 + 1, p1, p1, p0 + 1, p1 + 1) : idx.push(p0, p1, p0 + 1, p1, p1 + 1, p0 + 1); }
+      const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); ge.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); ge.setIndex(idx); ge.computeVertexNormals(); return ge; };
+    const so = add(shell(SH.a, SH.b, SH.L, true), M.shade_glass, 'lamp_shade_out', 0, 0, 0, { parent: hood }); so.userData.glow = 'out';
+    const si = add(shell(SH.a - 0.0035, SH.b - 0.0035, SH.L - 0.007, false), M.shade_in, 'lamp_shade_in', 0, 0, 0, { parent: hood }); si.userData.glow = 'in';
+    add(uvMeters(new THREE.CylinderGeometry(0.017, 0.017, 0.07, 24).rotateZ(Math.PI / 2)), M.brass, 'lamp_socket', 0, 0.012, 0, { parent: hood });
+    add(lathe([[0, 0], [0.011, 0], [0.012, 0.003], [0.008, 0.006], [0.0055, 0.011], [0.0075, 0.016], [0.004, 0.021], [0, 0.022]], 24), M.brass, 'lamp_finial', 0, SH.b * 0.75 - 0.001, 0, { parent: hood });
+    const bulb = add(new THREE.CapsuleGeometry(0.013, 0.085, 6, 16).rotateZ(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x1b1b1b, emissive: new THREE.Color(1.0, 0.86, 0.62), emissiveIntensity: 0 }), 'lamp_bulb', 0, -0.006, 0, { parent: hood, noBake: true, cast: false }); bulb.material.name = 'bulb'; bulb.userData.bulb = true;
+    // цепочка выключателя: шарики и шар на конце
+    const beads = 26, im = new THREE.InstancedMesh(new THREE.SphereGeometry(0.0017, 10, 8), M.brass, beads), m4 = new THREE.Matrix4(); im.name = 'lamp_chain'; im.userData.noBake = true; im.castShadow = true;
+    for (let i = 0; i < beads; i++) { m4.makeTranslation(0.052 + Math.sin(i * 0.5) * 0.0004, SH.y - 0.012 - i * 0.0043, SH.z + 0.012 + i * 0.0006); im.setMatrixAt(i, m4); } lamp.add(im);
+    add(new THREE.SphereGeometry(0.0058, 20, 14), M.brass, 'lamp_chain_ball', 0.052, SH.y - 0.012 - beads * 0.0043 - 0.004, SH.z + 0.012 + beads * 0.0006, { parent: lamp, noBake: true }); }
+
+  // ---------- монитор: плоский ЖК 19 дюймов 5 : 4 (ART-92), рамка с утопленным экраном, кнопки, подставка-пластина
+  const mon = new THREE.Group(); mon.name = 'monitor'; mon.position.set(S.mon.x, T, S.mon.z); mon.rotation.y = S.mon.ry; g.add(mon);
+  { const P = { parent: mon }, sw = 0.376, sh = 0.301, bz = 0.019, bb = 0.03, W = sw + 2 * bz, Hh = sh + bz + bb, cy = 0.118 + Hh / 2, tilt = -0.07;
+    const head = new THREE.Group(); head.position.set(0, cy, 0); head.rotation.x = tilt; mon.add(head); const HP = { parent: head };
+    const fr = rrect(W, Hh, 0.007), hole = new THREE.Path(rrect(sw, sh, 0.002).getPoints(8).map((v) => new THREE.Vector2(v.x, v.y + (bb - bz) / 2))); fr.holes.push(hole);
+    const bezel = new THREE.ExtrudeGeometry(fr, { depth: 0.006, bevelEnabled: true, bevelThickness: 0.0016, bevelSize: 0.0016, bevelSegments: 3, curveSegments: 6 }); add(uvMeters(bezel), M.plastic, 'mon_bezel', 0, 0, 0.012, HP);
+    const body = new THREE.ExtrudeGeometry(rrect(W, Hh, 0.007), { depth: 0.022, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.0005, bevelSegments: 3, curveSegments: 6 }); add(uvMeters(body), M.plastic, 'mon_body', 0, 0, -0.014, HP);
+    const back = new THREE.ExtrudeGeometry(rrect(W * 0.72, Hh * 0.7, 0.03), { depth: 0.026, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 4, curveSegments: 8 }); add(uvMeters(back), M.plastic, 'mon_back', 0, 0, -0.05, HP);
+    const scr = add(new THREE.PlaneGeometry(sw + 0.004, sh + 0.004), M.screen, 'mon_screen', 0, (bb - bz) / 2, 0.0125, Object.assign({ cast: false, noBake: true }, HP)); scr.userData.screen = true;
+    for (let i = 0; i < 5; i++) add(new THREE.CylinderGeometry(0.0026, 0.0026, 0.002, 14).rotateX(Math.PI / 2), M.plastic_btn, 'mon_btn', W / 2 - 0.03 - i * 0.014, -Hh / 2 + bb / 2 - 0.002, 0.0198, HP);
+    const led = add(new THREE.CircleGeometry(0.0016, 12), new THREE.MeshBasicMaterial({ color: 0x3be06a }), 'mon_led', W / 2 - 0.014, -Hh / 2 + bb / 2 - 0.002, 0.0199, Object.assign({ noBake: true, cast: false }, HP)); led.userData.led = true;
+    add(rbox(0.07, 0.125, 0.03, 0.006, 0.012), M.plastic, 'mon_neck', 0, 0.075, -0.045, P);
+    add(rbox(0.25, 0.014, 0.19, 0.005, 0.03), M.plastic, 'mon_foot', 0, 0.007, -0.02, P); }
+
+  // ---------- папки на столе: картон с вырезом-язычком, листы внутри; стопка слева и раскрытая работа в центре
+  const sheetGeo = (w, d, t, curl, sx = 10, sz = 8) => { const ge = new THREE.BoxGeometry(w, t, d, sx, 1, sz), p = ge.attributes.position, c = rr(0, 6.28);
+    for (let i = 0; i < p.count; i++) { const u = p.getX(i) / w, v = p.getZ(i) / d; p.setY(i, p.getY(i) + curl * (u * u * 1.1 + v * v * 0.8) + curl * 0.35 * Math.sin(u * 5 + c) * Math.cos(v * 4 + c)); }
+    ge.computeVertexNormals(); const uv = ge.attributes.uv, nn = ge.attributes.normal; for (let i = 0; i < p.count; i++) if (Math.abs(nn.getY(i)) > 0.5) uv.setXY(i, p.getX(i) / w + 0.5, 0.5 - p.getZ(i) / d); else uv.setXY(i, 0.02, 0.02); return ge; };
+  const folder = (x, y, z, ry, papers) => { const f = new THREE.Group(); f.position.set(x, y, z); f.rotation.y = ry; g.add(f);
+    const P = { parent: f }, w = 0.31, d = 0.235, t = 0.0011;
+    const bot = add(sheetGeo(w, d, t, 0.0025), M.card, 'folder_bottom', 0, t / 2, 0, P); bot.userData.folder = true;
+    let h = t; for (let i = 0; i < papers; i++) { add(sheetGeo(0.279, 0.216, 0.0009, 0.002), M.paper, 'folder_paper', rr(-0.006, 0.01), h + 0.0006, rr(-0.004, 0.006), { parent: f, rot: [0, rr(-0.03, 0.03), 0] }); h += 0.0011; }
+    const topc = add(sheetGeo(w, d, t, 0.004), M.card, 'folder_top', rr(-0.002, 0.002), h + 0.0012, rr(-0.002, 0.002), { parent: f, rot: [0, rr(-0.012, 0.012), 0] }); topc.userData.folder = true;
+    add(sheetGeo(0.095, 0.014, t, 0.0003, 3, 1), M.card, 'folder_tab', 0.085, h + 0.0012, -d / 2 - 0.006, P); return h + 0.004; };
+  { let y = T + 0.0006; for (let i = 0; i < 4; i++) y += folder(-0.74 + rr(-0.012, 0.012), y - T + T, 0.2 + rr(-0.01, 0.01), 0.16 + rr(-0.07, 0.07), 6 + Math.floor(rr(0, 8))) - 0.0006;
+    folder(-0.17, T + 0.0006, -0.03, -0.05, 9); const y2 = folder(0.2, T + 0.0006, 0.21, 0.2, 4);
+    for (let i = 0; i < 5; i++) add(sheetGeo(0.216, 0.279, 0.0004, 0.0018), M.paper, 'sheet', 0.2 + rr(-0.02, 0.03), T + y2 + i * 0.0006, 0.2 + rr(-0.012, 0.012), { rot: [0, 0.2 + rr(-0.2, 0.16), 0] }); }
+
+  // ---------- полутень по бокам (ART-49): вешалка с плащом, картотека, полка с папками — пока простые формы
+  { const x = -1.62, z = -0.2; add(uvMeters(new THREE.CylinderGeometry(0.018, 0.022, 1.85, 16)), M.wood_dark, 'rack_pole', x, 0.925, z); add(uvMeters(new THREE.CylinderGeometry(0.2, 0.26, 0.03, 24)), M.wood_dark, 'rack_foot', x, 0.015, z);
+    const cp = [[0.0, 1.72], [0.11, 1.70], [0.17, 1.6], [0.16, 1.3], [0.19, 0.95], [0.22, 0.6], [0.2, 0.45], [0.0, 0.45]]; const coat = lathe(cp, 28); coat.scale(1.25, 1, 0.62); add(coat, M.coat, 'coat', x + 0.1, 0, z + 0.1); }
+  { const x = 1.6, z = -0.17, w = 0.47, d = 0.62, h = 1.32; add(rbox(w, h, d, 0.004), M.steel, 'cabinet', x, h / 2, z);
+    for (let i = 0; i < 4; i++) { add(rbox(w - 0.03, h / 4 - 0.02, 0.012, 0.003), M.steel, 'cab_drawer', x, h / 8 + i * h / 4, z + d / 2 + 0.006); add(rbox(0.11, 0.018, 0.02, 0.004), M.brass, 'cab_pull', x, h / 8 + i * h / 4 + 0.07, z + d / 2 + 0.022); }
+    add(rbox(0.75, 0.03, 0.26, 0.003), M.wood_dark, 'shelf', 1.6, 1.86, WZ + 0.13);
+    for (let i = 0; i < 6; i++) add(rbox(0.075, 0.31, 0.24, 0.004), i % 3 === 2 ? M.binder2 : M.binder, 'binder', 1.33 + i * 0.082, 2.03, WZ + 0.13, { rot: [0, 0, i === 5 ? -0.09 : 0] }); }
+
+  // ---------- свет (ART-49, ART-100): скрытые лампы над доской, настольная лампа, ночной свет окна справа
+  const lampPos = [S.lamp.x, T + (SH.y - 0.036) * 1.12, S.lamp.z + (SH.z + 0.006) * 1.12];      // под колбой: патрон не должен закрывать свет
+  // Настольная лампа: спад света смягчён (decay 1) — настоящая точка в 30 см от стола даёт пересвеченное пятно и черноту вокруг,
+  // а длинная колба с отражателем светит ровнее. Для запекания отражённого света — своя, физическая сила (bake).
+  const lights = [
+    { name: 'board_l', layer: 'board', type: 'spot', pos: [-0.55, 2.62, 0.25], target: [-0.5, 1.55, WZ], intensity: 12, color: [1.0, 0.93, 0.80], angle: 0.72, penumbra: 0.7 },
+    { name: 'board_r', layer: 'board', type: 'spot', pos: [0.55, 2.62, 0.25], target: [0.5, 1.55, WZ], intensity: 12, color: [1.0, 0.93, 0.80], angle: 0.72, penumbra: 0.7 },
+    { name: 'desk_lamp', layer: 'lamp', type: 'spot', pos: lampPos, target: [S.lamp.x, T, S.lamp.z + SH.z + 0.16], intensity: 3.0, decay: 1.0, bake: 2.1, color: [1.0, 0.80, 0.52], angle: 1.25, penumbra: 0.45 },
+    { name: 'window', layer: 'window', type: 'spot', pos: [3.6, 2.2, 3.1], target: [1.3, 1.1, -0.3], intensity: 90, color: [0.62, 0.70, 0.86], angle: 0.42, penumbra: 0.4 },
+  ];
+  return { group: g, lights, materials: M, shade: SH };
+}

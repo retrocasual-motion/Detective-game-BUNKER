@@ -1,0 +1,37 @@
+{
+  "_about": "GEN52 — демо стола следователя DM-1 (комната по эталону K7, ART-49): фото поверхностей для карт. Слова автора 02.12: «максимальный реализм и красота, как на референсе»; «референсы — всё что угодно, хоть генерируй». W1 — столешница (лак, износ), W2 — крашеная штукатурка стены, C1 — пробка доски, F1 — картонная папка, B1 — латунь лампы. Читаемого на картинках нет: тексты и документы — вёрсткой. Запуск: design/tools/kie/kie_batch.ps1 -JobFile <этот файл>.",
+  "outDir": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen52",
+  "resolution": "2K",
+  "aspect": "1:1",
+  "refs": {},
+  "jobs": [
+    {
+      "label": "W1_desk_top",
+      "refs": [],
+      "aspect": "21:9",
+      "resolution": "4K",
+      "prompt": "W1 (file label, not part of the image, never draw it). Top-down orthographic photograph, camera exactly perpendicular, of the top surface of an old office desk: dark walnut veneer under a satin lacquer, wood grain running from left to right along the long side. The wood fills the entire frame from edge to edge — no desk edges, no background. Honest wear from many years of work: fine hairline scratches in all directions, a slightly duller worn zone along the lower edge where forearms rested, two or three faint pale ring marks left by cups, a few tiny dents, a little dust. Completely flat, even, shadowless studio light: no highlights, no reflections of lamps or windows, no vignette, no gradient of brightness. No text, no logos, no objects."
+    },
+    {
+      "label": "W2_wall_plaster",
+      "refs": [],
+      "prompt": "W2 (file label, not part of the image, never draw it). Flat-on photograph, camera exactly perpendicular, of an interior plaster wall painted with matte muted grey-green paint (close to hex 5a5f55), an old office of the 2000s. The wall fills the entire frame. Subtle paint-roller texture, slight unevenness of the plaster, a few faint scuffs and one or two hairline cracks, a little dust. No skirting board, no sockets, no switches. Completely flat, even, shadowless studio light: no highlights, no reflections of lamps or windows, no vignette, no gradient of brightness. No text, no logos, no objects."
+    },
+    {
+      "label": "C1_cork",
+      "refs": [],
+      "prompt": "C1 (file label, not part of the image, never draw it). Flat-on macro photograph, camera exactly perpendicular, of a natural cork bulletin board surface: warm tan cork with fine granules, a slightly sun-faded tone, many tiny pin holes and a few faint rectangular outlines where papers used to hang. The cork fills the entire frame from edge to edge, no frame. Completely flat, even, shadowless studio light: no highlights, no reflections of lamps or windows, no vignette, no gradient of brightness. No text, no logos, no objects."
+    },
+    {
+      "label": "F1_manila_folder",
+      "refs": [],
+      "aspect": "4:3",
+      "prompt": "F1 (file label, not part of the image, never draw it). Top-down orthographic photograph, camera exactly perpendicular, of ONE closed manila file folder made of buff-tan card, with a tab cut on its top edge near the right corner, lying on a plain mid-grey background. Landscape orientation, the folder fills about 88 percent of the frame, its edges parallel to the frame. Used for years: softened worn corners, faint creases, slightly darker edges from handling, a few light scuffs. No labels, no stickers, no writing, no paper clips. Flat even studio light with only a very soft thin contact shadow. No text, no logos."
+    },
+    {
+      "label": "B1_brass",
+      "refs": [],
+      "prompt": "B1 (file label, not part of the image, never draw it). Flat-on macro photograph, camera exactly perpendicular, of an aged polished brass sheet: warm yellow brass with very fine straight horizontal polishing lines, slight uneven tarnish, a few darker spots and faint fingerprints. The brass fills the entire frame from edge to edge. Completely flat, even, shadowless studio light: no highlights, no reflections of lamps or windows, no vignette, no gradient of brightness. No text, no logos, no objects."
+    }
+  ]
+}

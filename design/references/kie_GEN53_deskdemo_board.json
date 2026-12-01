@@ -1,0 +1,18 @@
+{
+  "_about": "GEN53 — демо стола следователя: доска целиком, анфас, по эталону K7 (ART-49) — только как фон для вида в демо. В игре карточки доски — слой интерфейса с настоящими материалами дела; эта картинка в игру не идёт и читаемого текста не несёт. Запуск: design/tools/kie/kie_batch.ps1 -JobFile <этот файл>.",
+  "outDir": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen53",
+  "resolution": "4K",
+  "aspect": "16:9",
+  "refs": {
+    "K7": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen53\\REF_K7.jpg"
+  },
+  "jobs": [
+    {
+      "label": "BD1_board_flat",
+      "refs": [
+        "K7"
+      ],
+      "prompt": "BD1 (file label, not part of the image, never draw it). The reference shows a night office with a cork bulletin board on the wall. Make a straight-on photograph, camera exactly perpendicular, of ONLY that cork bulletin board surface filling the entire frame from edge to edge: no wooden frame, no wall, no desk, no lamp, no monitor. Keep the same kind of content arranged in a similar way: black-and-white and colour photographs of buildings and interiors, yellow sticky notes, typed pages, two fragments of a city street map, a small photo of a magnifying glass — all pinned with small round push pins, papers slightly curling with thin soft shadows on the cork. Several areas of bare cork remain visible. Any writing is tiny and illegible, with no readable words. Completely flat, even light without highlights, vignette or gradient. No logos."
+    }
+  ]
+}
