@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { E2E_EMAIL, expect, savedPut, test, toWall } from './fixtures.ts';
+import { E2E_EMAIL, expect, must, savedPut, test, toWall } from './fixtures.ts';
 
 /** Сменить вид комнаты — изменение, которое уходит в сохранение. */
 async function change(page: Page) {
@@ -71,6 +71,6 @@ for (const [id, query] of [
       const box = t?.parentElement;
       return t && box ? { scroll: t.getBoundingClientRect().width, client: box.clientWidth } : null;
     });
-    expect(fit).not.toBeNull();
-    expect(fit?.scroll ?? 0).toBeLessThanOrEqual((fit?.client ?? 0) + 1);
+    const f = must(fit, 'таблица в листе');
+    expect(f.scroll).toBeLessThanOrEqual(f.client + 1);
   });

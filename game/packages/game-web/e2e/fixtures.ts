@@ -57,6 +57,15 @@ export const test = base.extend<{
 });
 export { expect };
 
+/**
+ * Значение обязано быть (RV-80): рамка элемента, точка вещи на столе. Нет — тест падает с причиной,
+ * а не щёлкает в угол экрана и не сравнивает с нулём (`?? 0` прятал пропажу).
+ */
+export function must<T>(v: T | null | undefined, what = 'значение'): T {
+  if (v === null || v === undefined) throw new Error(`нет: ${what}`);
+  return v;
+}
+
 const EXPECT_ERRORS = 'expect-errors';
 /** Тест ломает сервер нарочно (503, 500) — ошибки страницы его не роняют. */
 export const expectErrors = () =>
@@ -180,8 +189,8 @@ export async function readStack(page: Page, top: string) {
       { intervals: [200], timeout: 10_000 },
     )
     .toBe(true);
-  const pt = last as { x: number; y: number } | null;
-  await page.mouse.click(pt?.x ?? 0, pt?.y ?? 0);
+  const pt = must(last as { x: number; y: number } | null, `точка стопки ${top}`);
+  await page.mouse.click(pt.x, pt.y);
   await expect(page.getByTestId('desk-run')).toBeVisible();
   while (await page.getByTestId('desk-next').isEnabled())
     await page.getByTestId('desk-next').click();

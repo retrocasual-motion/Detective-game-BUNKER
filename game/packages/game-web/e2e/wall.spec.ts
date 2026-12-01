@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import {
   expect,
   expectErrors,
+  must,
   STRIP,
   savedPut,
   sheet,
@@ -91,17 +92,17 @@ test('пакет личных вещей висит карточкой с ном
 test('куда отпустили, там и висит: без «магнита» и без следов кнопок; после перезагрузки там же', async ({
   page,
 }) => {
-  const start = await sheet(page, '03').boundingBox();
+  const start = must(await sheet(page, '03').boundingBox(), 'start');
   const saved = savedPut(page);
   // Совсем рядом с прежним местом — не притягивается обратно.
-  await dragTo(page, '03', { x: (start?.x ?? 0) + 60, y: (start?.y ?? 0) + 80 });
-  const box = await sheet(page, '03').boundingBox();
-  expect(Math.abs((box?.x ?? 0) - (start?.x ?? 0) - 35)).toBeLessThan(15);
+  await dragTo(page, '03', { x: start.x + 60, y: start.y + 80 });
+  const box = must(await sheet(page, '03').boundingBox(), 'box');
+  expect(Math.abs(box.x - start.x - 35)).toBeLessThan(15);
   await expect(page.locator('.pin-hole')).toHaveCount(0);
   await saved;
   await page.reload();
-  const again = await sheet(page, '03').boundingBox();
-  expect(Math.round(again?.x ?? 0)).toBe(Math.round(box?.x ?? 1));
+  const again = must(await sheet(page, '03').boundingBox(), 'again');
+  expect(Math.round(again.x)).toBe(Math.round(box?.x ?? 1));
 });
 
 test('щелчок сразу после перетаскивания не открывает лист', async ({ page }) => {
@@ -202,7 +203,7 @@ test('подпись — щелчок по нити; двойной щелчок
 });
 
 test('колесо меняет масштаб; доску не увести за край', async ({ page }) => {
-  const before = (await sheet(page, '01').boundingBox())?.width ?? 0;
+  const before = must(await sheet(page, '01').boundingBox(), 'лист 01').width;
   await page.mouse.move(683, 400);
   await page.mouse.wheel(0, -400);
   await expect
@@ -238,7 +239,7 @@ test('сервер не сохраняет → «Не сохранено»; сл
   await saved;
   await expect(page.getByTestId('save-error')).toBeHidden();
   await page.reload();
-  expect(Math.round((await sheet(page, '02').boundingBox())?.x ?? 0)).toBe(
+  expect(Math.round(must(await sheet(page, '02').boundingBox(), 'лист 02').x)).toBe(
     Math.round(first?.x ?? 1),
   );
 });
@@ -268,10 +269,10 @@ test('чистую карточку можно перетащить на дос�
   await page.mouse.click(1300, 120);
   const note = page.locator('.wall-card-note');
   await expect(note).toContainText('Алиби Сато');
-  const box = await note.boundingBox();
+  const box = must(await note.boundingBox(), 'box');
   // Кнопка записки — под курсором, где отпустили.
-  expect(Math.abs((box?.x ?? 0) + (box?.width ?? 0) / 2 - 900)).toBeLessThan(30);
-  expect(Math.abs((box?.y ?? 0) - 450)).toBeLessThan(30);
+  expect(Math.abs(box.x + box.width / 2 - 900)).toBeLessThan(30);
+  expect(Math.abs(box.y - 450)).toBeLessThan(30);
 });
 
 test('у записки — размер шрифта (A−, A+) и ширина ручкой справа; сохраняется', async ({ page }) => {
@@ -297,13 +298,13 @@ test('у записки — размер шрифта (A−, A+) и ширина
   await page.mouse.down();
   await page.mouse.move(handle.x + 100, handle.y + handle.height / 2, { steps: 6 });
   await page.mouse.up();
-  const after = await note.boundingBox();
-  expect((after?.width ?? 0) - before.width).toBeGreaterThan(80);
+  const after = must(await note.boundingBox(), 'after');
+  expect(after.width - before.width).toBeGreaterThan(80);
   await saved;
   await page.reload();
   await expect(page.locator('.wall-card-note .note-text')).toHaveCSS('font-size', '24px');
-  const reloaded = await page.locator('.wall-card-note').boundingBox();
-  expect(Math.abs((reloaded?.width ?? 0) - (after?.width ?? 0))).toBeLessThan(3);
+  const reloaded = must(await page.locator('.wall-card-note').boundingBox(), 'reloaded');
+  expect(Math.abs(reloaded.width - after.width)).toBeLessThan(3);
 });
 
 // ── Выделить несколько и тащить вместе (MS-D, решение автора 10.11) ──

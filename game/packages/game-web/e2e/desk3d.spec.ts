@@ -1,14 +1,5 @@
 import type { Page } from '@playwright/test';
-import {
-  deskSettled,
-  expect,
-  START,
-  savedPut,
-  sheet,
-  takeDevice,
-  test,
-  toWall,
-} from './fixtures.ts';
+import { deskSettled, expect, must, START, savedPut, sheet, test, toWall } from './fixtures.ts';
 
 // Новое дело, как у игрока: конверты архива опечатаны (A-260).
 test.use({ sealed: true });
@@ -41,11 +32,8 @@ const ids = async (page: Page) =>
 async function spill(page: Page, id: string, close = true) {
   const saved = savedPut(page);
   // За верх: перед коробом может лежать стопка листов — щелчок в середину взял бы лист (took.ts).
-  const box = await page.getByTestId(`container-${id}`).boundingBox();
-  await page.mouse.click(
-    (box?.x ?? 0) + (box?.width ?? 0) / 2,
-    (box?.y ?? 0) + (box?.height ?? 0) * 0.15,
-  );
+  const box = must(await page.getByTestId(`container-${id}`).boundingBox(), 'box');
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.15);
   await expect(page.getByTestId('held')).toHaveAttribute(
     'aria-label',
     id === 'seized' ? /^Короб вещдоков/ : /^Папка/,
@@ -83,7 +71,6 @@ test('3D-стол (DC-B): конверт — стопкой на стол; чи�
   const ps = (await pieces(page)).filter((q) => all.includes(q.id));
   const spread = Math.max(...ps.map((q) => q.x)) - Math.min(...ps.map((q) => q.x));
   expect(spread).toBeLessThan(0.02);
-  await page.screenshot({ path: 'test-results/desk3d-stack.png' });
 
   await expect(page.getByTestId('viewer')).toHaveAttribute('data-material', '30');
   await expect(page.getByTestId('desk-run-count')).toHaveText('Со стола · 1 из 7');
@@ -97,7 +84,6 @@ test('3D-стол (DC-B): конверт — стопкой на стол; чи�
   await page.getByTestId('desk-prev').click();
   await expect(page.getByTestId('desk-keep')).toHaveAttribute('aria-pressed', 'true');
   await page.getByTestId('desk-next').click();
-  await page.screenshot({ path: 'test-results/desk3d-reading.png' });
 
   // Закрыли: 30 и 32 — на стене под ярлыком конверта; 31 и непрочитанные — на столе.
   const filed = savedPut(page);
@@ -121,33 +107,37 @@ test('3D-стол: лист двигается и остаётся после п
   await page.waitForTimeout(1200);
   // Верхний лист стопки (30 прочитан при открытии и на стене) — протянуть по столу.
   await deskSettled(page);
-  const a = await grab(page, '31');
+  const a = must(await grab(page, '31'), 'a');
   expect(a).not.toBeNull();
-  const before = (await pieces(page)).find((q) => q.id === '31');
+  const before = must(
+    (await pieces(page)).find((q) => q.id === '31'),
+    'лист 31 до',
+  );
   const moved = savedPut(page);
-  await page.mouse.move(a?.x ?? 0, a?.y ?? 0);
+  await page.mouse.move(a.x, a.y);
   await page.mouse.down();
   // К середине стола: папка «Протоколы» — справа у переднего края (ряд папок, автор 26.11).
-  await page.mouse.move((a?.x ?? 0) - 160, (a?.y ?? 0) - 40, { steps: 15 });
+  await page.mouse.move(a.x - 160, a.y - 40, { steps: 15 });
   await page.waitForTimeout(400);
   await page.mouse.up();
   await moved;
-  const after = (await pieces(page)).find((q) => q.id === '31');
-  expect(
-    Math.hypot((after?.x ?? 0) - (before?.x ?? 0), (after?.z ?? 0) - (before?.z ?? 0)),
-  ).toBeGreaterThan(0.05);
+  const after = must(
+    (await pieces(page)).find((q) => q.id === '31'),
+    'лист 31 после',
+  );
+  expect(Math.hypot(after.x - before.x, after.z - before.z)).toBeGreaterThan(0.05);
   await page.reload();
   await expect.poll(() => desk(page)).toBe(true);
   await expect
     .poll(async () => (await pieces(page)).find((q) => q.id === '31')?.x)
-    .toBeCloseTo(after?.x ?? 0, 4);
+    .toBeCloseTo(after.x, 4);
 
   // На стену: дотащить за задний край стола — висит там, со стола ушёл.
   await page.waitForTimeout(600);
   await deskSettled(page);
-  const b = await grab(page, '31');
+  const b = must(await grab(page, '31'), 'b');
   const hung = savedPut(page);
-  await page.mouse.move(b?.x ?? 0, b?.y ?? 0);
+  await page.mouse.move(b.x, b.y);
   await page.mouse.down();
   await page.mouse.move(683, 200, { steps: 25 });
   await page.waitForTimeout(400);
@@ -172,11 +162,10 @@ test('3D-стол: «Осмотр места» — папка стопкой; п
   await expect(page.getByTestId('device-48')).toHaveCount(0);
   // Устройства долетают из пакета не сразу.
   await page.waitForTimeout(2500);
-  await page.screenshot({ path: 'test-results/desk3d-scene.png' });
   // Щелчок по телефону на столе — он в руках.
   await deskSettled(page);
-  const t = await grab(page, '48');
-  await page.mouse.click(t?.x ?? 0, t?.y ?? 0);
+  const t = must(await grab(page, '48'), 't');
+  await page.mouse.click(t.x, t.y);
   await expect(page.getByTestId('held')).toBeVisible();
   await page.waitForTimeout(1500);
   await page.keyboard.press('Escape');
@@ -189,20 +178,20 @@ test('устройство проходит мимо другого (автор 
   await page.waitForTimeout(1200);
   await deskSettled(page);
   const at = async (id: string) => (await pieces(page)).find((q) => q.id === id);
-  const laptop = await at('47');
-  const radio0 = await at('50');
-  expect((radio0?.z ?? 0) < (laptop?.z ?? 0)).toBe(true);
-  const g = await grab(page, '50');
+  const laptop = must(await at('47'), 'laptop');
+  const radio0 = must(await at('50'), 'radio0');
+  expect(radio0.z < laptop.z).toBe(true);
+  const g = must(await grab(page, '50'), 'g');
   const saved = savedPut(page);
-  await page.mouse.move(g?.x ?? 0, g?.y ?? 0);
+  await page.mouse.move(g.x, g.y);
   await page.mouse.down();
-  await page.mouse.move((g?.x ?? 0) - 40, (g?.y ?? 0) + 170, { steps: 20 });
+  await page.mouse.move(g.x - 40, g.y + 170, { steps: 20 });
   await page.waitForTimeout(300);
   await page.mouse.up();
   await saved;
-  const radio = await at('50');
+  const radio = must(await at('50'), 'radio');
   // Прошёл мимо ноутбука и встал перед ним, а не упёрся сзади.
-  expect(radio?.z ?? 0).toBeGreaterThan(laptop?.z ?? 0);
+  expect(radio.z).toBeGreaterThan(laptop.z);
 });
 
 test('потеря изображения 3D (RV-11): плашка «обновите страницу»; вернул браузер — плашки нет', async ({
@@ -245,12 +234,12 @@ test('окно стало меньше (вышли из F11, RV-3): ручка �
   await spill(page, 'seized');
   await page.waitForTimeout(1200);
   await deskSettled(page);
-  const g = await grab(page, '49');
+  const g = must(await grab(page, '49'), 'g');
   const saved = savedPut(page);
-  await page.mouse.move(g?.x ?? 0, g?.y ?? 0);
+  await page.mouse.move(g.x, g.y);
   await page.mouse.down();
   // К ближнему краю большого окна.
-  await page.mouse.move(g?.x ?? 0, 1065, { steps: 40 });
+  await page.mouse.move(g.x, 1065, { steps: 40 });
   await page.waitForTimeout(1000);
   await page.mouse.up();
   await saved;
@@ -263,8 +252,8 @@ test('окно стало меньше (вышли из F11, RV-3): ручка �
     })
     .toBe(true);
   await deskSettled(page);
-  const t = await grab(page, '49');
-  await page.mouse.click(t?.x ?? 0, t?.y ?? 0);
+  const t = must(await grab(page, '49'), 'ручка 49');
+  await page.mouse.click(t.x, t.y);
   await expect(page.getByTestId('held')).toBeVisible();
 });
 
@@ -302,16 +291,16 @@ test('папка — вещь стола (автор 27.11): тянут папк
   await deskSettled(page);
   const sheetsOn = ['31', '32', '33', '34', '35', '36'];
   const at = async () => new Map((await pieces(page)).map((q) => [q.id, q]));
-  const before = await at();
+  const before = must(await at(), 'before');
   const f0 = (await folders(page)).find((f) => f.id === 'folder:protocols');
   // Тянуть папку (за край, что не под листами).
-  const g = await grab(page, 'folder:protocols');
+  const g = must(await grab(page, 'folder:protocols'), 'g');
   expect(g).not.toBeNull();
   const moved = savedPut(page);
-  await page.mouse.move(g?.x ?? 0, g?.y ?? 0);
+  await page.mouse.move(g.x, g.y);
   await page.mouse.down();
   // К середине стола (слева — соседняя закрытая папка, сквозь неё не пройти).
-  await page.mouse.move((g?.x ?? 0) - 260, (g?.y ?? 0) - 60, { steps: 25 });
+  await page.mouse.move(g.x - 260, g.y - 60, { steps: 25 });
   await page.waitForTimeout(400);
   await page.mouse.up();
   await moved;
@@ -319,7 +308,7 @@ test('папка — вещь стола (автор 27.11): тянут папк
   const dx = (f1?.x ?? 0) - (f0?.x ?? 0);
   const dz = (f1?.z ?? 0) - (f0?.z ?? 0);
   expect(Math.hypot(dx, dz)).toBeGreaterThan(0.05);
-  const after = await at();
+  const after = must(await at(), 'after');
   for (const id of sheetsOn) {
     expect(after.get(id)?.x ?? 0).toBeCloseTo((before.get(id)?.x ?? 0) + dx, 3);
     expect(after.get(id)?.z ?? 0).toBeCloseTo((before.get(id)?.z ?? 0) + dz, 3);
@@ -327,11 +316,11 @@ test('папка — вещь стола (автор 27.11): тянут папк
   // Лист тянут — едет один.
   await page.waitForTimeout(600);
   await deskSettled(page);
-  const s = await grab(page, '31');
+  const s = must(await grab(page, '31'), 's');
   const one = savedPut(page);
-  await page.mouse.move(s?.x ?? 0, s?.y ?? 0);
+  await page.mouse.move(s.x, s.y);
   await page.mouse.down();
-  await page.mouse.move((s?.x ?? 0) + 120, (s?.y ?? 0) - 60, { steps: 15 });
+  await page.mouse.move(s.x + 120, s.y - 60, { steps: 15 });
   await page.waitForTimeout(400);
   await page.mouse.up();
   await one;
@@ -343,8 +332,8 @@ test('папка — вещь стола (автор 27.11): тянут папк
   // Папку — к стене: не уходит, остаётся на столе.
   await page.waitForTimeout(600);
   await deskSettled(page);
-  const h = await grab(page, 'folder:protocols');
-  await page.mouse.move(h?.x ?? 0, h?.y ?? 0);
+  const h = must(await grab(page, 'folder:protocols'), 'h');
+  await page.mouse.move(h.x, h.y);
   await page.mouse.down();
   await page.mouse.move(683, 150, { steps: 25 });
   await page.waitForTimeout(400);
@@ -356,9 +345,9 @@ test('папка — вещь стола (автор 27.11): тянут папк
   await page.keyboard.press('ArrowDown');
   // После перезагрузки — там же.
   const mine = async () => (await folders(page)).find((f) => f.id === 'folder:protocols');
-  const f2 = await mine();
+  const f2 = must(await mine(), 'f2');
   await page.reload();
-  await expect.poll(async () => (await mine())?.x).toBeCloseTo(f2?.x ?? 0, 4);
+  await expect.poll(async () => (await mine())?.x).toBeCloseTo(f2.x, 4);
 });
 
 type M = { id: string; mode: string; cy: number; dist: number };
@@ -385,10 +374,10 @@ test.describe('движение по кадрам (автор 27.11)', () => {
     await spill(page, 'protocols');
     await page.waitForTimeout(1500);
     await deskSettled(page);
-    const g = await grab(page, 'folder:protocols');
-    await page.mouse.move(g?.x ?? 0, g?.y ?? 0);
+    const g = must(await grab(page, 'folder:protocols'), 'g');
+    await page.mouse.move(g.x, g.y);
     await page.mouse.down();
-    await page.mouse.move((g?.x ?? 0) - 200, (g?.y ?? 0) - 50, { steps: 20 });
+    await page.mouse.move(g.x - 200, g.y - 50, { steps: 20 });
     await page.waitForTimeout(500);
     await sample(page, 900);
     await page.mouse.up();

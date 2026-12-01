@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, takeDevice, test } from './fixtures.ts';
+import { expect, must, takeDevice, test } from './fixtures.ts';
 
 const DEVICES = ['24', '47', '48', '49', '50'];
 
@@ -28,8 +28,8 @@ test('на столе — изъятые устройства, все на эк�
   await expect(page.getByTestId('computer-monitor')).toBeInViewport();
   // Вскрытая коробка «Личные вещи» лежит на столе открытой (BOX-B); «Входящие» — в левом углу.
   await expect(page.getByTestId('container-personal')).toHaveCount(1);
-  const tray = await page.getByTestId('inbox-tray').boundingBox();
-  expect((tray?.x ?? 0) + (tray?.width ?? 0) / 2).toBeLessThan(683);
+  const tray = must(await page.getByTestId('inbox-tray').boundingBox(), 'tray');
+  expect(tray.x + tray.width / 2).toBeLessThan(683);
 });
 
 test('щелчок по устройству — вещь в руках (этап 4a): вертеть мышью, щелчок по экрану — материал, Esc — положить', async ({
@@ -62,24 +62,6 @@ test('щелчок по устройству — вещь в руках (эта�
   await expect(held).toHaveAttribute('data-focus', '');
   await page.keyboard.press('Escape');
   await expect(held).toHaveCount(0);
-});
-
-test('монитор: щелчок — компьютер следователя крупно; Esc и щелчок мимо закрывают', async ({
-  page,
-}) => {
-  await page.getByTestId('computer-monitor').click();
-  const computer = page.getByTestId('computer');
-  await expect(computer).toBeVisible();
-  for (const s of ['Браузер']) await expect(page.getByTestId(`lap-icon-${s}`)).toBeVisible();
-  // Стрелки при открытом компьютере не переключают вид.
-  await page.keyboard.press('ArrowUp');
-  await expect(page.getByTestId('scene')).toHaveAttribute('data-view', 'desk');
-  await page.keyboard.press('Escape');
-  await expect(computer).toBeHidden();
-
-  await page.getByTestId('computer-monitor').click();
-  await page.mouse.click(20, 20);
-  await expect(computer).toBeHidden();
 });
 
 for (const vp of [

@@ -1,4 +1,4 @@
-import { expect, STRIP, sheet, test, toWall } from './fixtures.ts';
+import { expect, must, STRIP, sheet, test, toWall } from './fixtures.ts';
 
 /** Масштаб и сдвиг доски — из transform мира холста. */
 async function wallCam(page: import('@playwright/test').Page) {
@@ -33,17 +33,17 @@ test.describe('тачпад (TP-C)', () => {
     await sheet(page, '43').click(STRIP);
     await page.getByTestId('bag-open').click();
     const paper = page.getByTestId('viewer-paper');
-    const w0 = (await paper.boundingBox())?.width ?? 0;
+    const w0 = must(await paper.boundingBox(), 'paper').width;
     await page.mouse.move(700, 380);
     await page.keyboard.down('Control');
     for (let i = 0; i < 4; i++) await page.mouse.wheel(0, -40);
     await page.keyboard.up('Control');
     await expect
-      .poll(async () => (await paper.boundingBox())?.width ?? 0)
+      .poll(async () => must(await paper.boundingBox(), 'paper').width)
       .toBeGreaterThan(w0 * 1.5);
-    const x0 = (await paper.boundingBox())?.x ?? 0;
+    const x0 = must(await paper.boundingBox(), 'paper').x;
     await page.mouse.wheel(80, 0);
-    await expect.poll(async () => (await paper.boundingBox())?.x ?? 0).toBeLessThan(x0 - 40);
+    await expect.poll(async () => must(await paper.boundingBox(), 'paper').x).toBeLessThan(x0 - 40);
   });
 });
 

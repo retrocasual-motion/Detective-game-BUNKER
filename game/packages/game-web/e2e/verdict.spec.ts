@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { answerWithNewspaper, expect, fillVerdict, test } from './fixtures.ts';
+import { answerWithNewspaper, expect, fillVerdict, must, test } from './fixtures.ts';
 
 const folder = (page: Page) => page.getByTestId('verdict-folder');
 const question = (page: Page) => page.getByTestId('verdict-question');
@@ -43,12 +43,15 @@ test('форма: пять вопросов по одному, проверка,
   await page.getByTestId('verdict-corner').click();
   // Газета (15) лежит на столе: «Помним» — Том Бернар.
   // На 3D-столе (автор 25.11) — щелчок по самой газете.
-  const paper = await page.evaluate(() =>
-    (
-      window as unknown as { __desk: { grab(id: string): { x: number; y: number } | null } }
-    ).__desk.grab('15'),
+  const paper = must(
+    await page.evaluate(() =>
+      (
+        window as unknown as { __desk: { grab(id: string): { x: number; y: number } | null } }
+      ).__desk.grab('15'),
+    ),
+    'paper',
   );
-  await page.mouse.click(paper?.x ?? 0, paper?.y ?? 0);
+  await page.mouse.click(paper.x, paper.y);
   await expect(page.getByTestId('viewer-whole-to-folder')).toHaveText('В заключение целиком');
   await page.getByTestId('viewer-whole-to-folder').click();
   await page.keyboard.press('Escape');
@@ -143,12 +146,25 @@ test('карточку человека можно перетащить со с�
   const from = await card.boundingBox();
   const to = await page.getByTestId('verdict-people').boundingBox();
   if (!from || !to) throw new Error('нет карточки или формы');
-  const covered = await page.evaluate(
-    ([x, y]) => !document.elementFromPoint(x, y)?.closest('[data-testid="wall-p:moreau"]'),
-    [from.x + from.width / 2, from.y + 12] as const,
+  // Взяться за видимую часть карточки (RV-80): форма может закрыть её край — ищем открытое место;
+  // карточка закрыта целиком — тест падает, а не пропускается.
+  const grip = await page.evaluate(
+    ({ x, y, w, h }) => {
+      // Сначала — верх карточки по центру (как раньше), затем другие точки.
+      for (const dy of [12, h * 0.5, h - 12])
+        for (const fx of [0.5, 0.2, 0.8]) {
+          const px = x + w * fx;
+          const py = y + dy;
+          if (document.elementFromPoint(px, py)?.closest('[data-testid="wall-p:moreau"]'))
+            return { x: px, y: py };
+        }
+      return null;
+    },
+    { x: from.x, y: from.y, w: from.width, h: from.height },
   );
-  test.skip(covered, 'карточка под папкой при этой раскладке');
-  await page.mouse.move(from.x + from.width / 2, from.y + 12);
+  expect(grip, 'карточку Моро целиком закрыла форма').not.toBeNull();
+  if (!grip) return;
+  await page.mouse.move(grip.x, grip.y);
   await page.mouse.down();
   await page.mouse.move(to.x + 40, to.y + 10, { steps: 12 });
   await page.mouse.up();
@@ -169,10 +185,10 @@ test('конец игры: эпилог → «Завершить дело» → 
   await expect(page.getByTestId('viewer')).toBeVisible();
   await expect(page.getByTestId('viewer-tools')).toBeHidden();
   // Кнопка — прямо под статьёй.
-  const paper = await page.getByTestId('viewer-paper').boundingBox();
-  const btn = await page.getByTestId('finish-case').boundingBox();
-  expect((btn?.y ?? 0) - ((paper?.y ?? 0) + (paper?.height ?? 0))).toBeGreaterThanOrEqual(0);
-  expect((btn?.y ?? 0) - ((paper?.y ?? 0) + (paper?.height ?? 0))).toBeLessThan(60);
+  const paper = must(await page.getByTestId('viewer-paper').boundingBox(), 'paper');
+  const btn = must(await page.getByTestId('finish-case').boundingBox(), 'btn');
+  expect(btn.y - (paper.y + paper.height)).toBeGreaterThanOrEqual(0);
+  expect(btn.y - (paper.y + paper.height)).toBeLessThan(60);
   await page.getByTestId('finish-case').click();
   await expect(page.getByTestId('credits')).toContainText('Дело № 09-1128 закрыто');
   await page.getByTestId('credits-menu').click();
@@ -185,20 +201,23 @@ test('RV-41, RV-42: папка заключения не закрывает ло
 }) => {
   await openForm(page);
   // Лоток «Входящие» под мышью — лоток, не папка заключения.
-  const tray = await page.getByTestId('inbox-tray').boundingBox();
+  const tray = must(await page.getByTestId('inbox-tray').boundingBox(), 'tray');
   const hit = await page.evaluate(
     ([x, y]) => !!document.elementFromPoint(x, y)?.closest('[data-testid="verdict-folder"]'),
-    [(tray?.x ?? 0) + (tray?.width ?? 0) / 2, (tray?.y ?? 0) + (tray?.height ?? 0) / 2] as const,
+    [tray.x + tray.width / 2, tray.y + tray.height / 2] as const,
   );
   expect(hit).toBe(false);
   // Вопрос 1 — о человеке: открыли лист — кнопки «В заключение целиком» нет.
-  const paper = await page.evaluate(() =>
-    (
-      window as unknown as { __desk: { grab(id: string): { x: number; y: number } | null } }
-    ).__desk.grab('15'),
+  const paper = must(
+    await page.evaluate(() =>
+      (
+        window as unknown as { __desk: { grab(id: string): { x: number; y: number } | null } }
+      ).__desk.grab('15'),
+    ),
+    'газета 15',
   );
   await page.getByTestId('verdict-corner').click();
-  await page.mouse.click(paper?.x ?? 0, paper?.y ?? 0);
+  await page.mouse.click(paper.x, paper.y);
   await expect(page.getByTestId('viewer')).toBeVisible();
   await expect(page.getByTestId('viewer-whole-to-folder')).toHaveCount(0);
 });

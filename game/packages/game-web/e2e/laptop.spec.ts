@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, lookAtSticker, sheet, takeDevice, test, toWall } from './fixtures.ts';
+import { expect, lookAtSticker, must, sheet, takeDevice, test, toWall } from './fixtures.ts';
 
 /**
  * Ноутбук руководителя (этап 4c-1; решения автора 10.11 — SCR-C, UI-A, PL-A, CL-D, LW-A, PT-A):
@@ -215,8 +215,8 @@ test('значки двигают; окна и места значков — н�
   await page.mouse.down();
   await page.mouse.move(a.x + a.width / 2 + 300, a.y + 60, { steps: 10 });
   await page.mouse.up();
-  const b = await icon.boundingBox();
-  expect((b?.x ?? 0) - a.x).toBeGreaterThan(200);
+  const b = must(await icon.boundingBox(), 'b');
+  expect(b.x - a.x).toBeGreaterThan(200);
   await icon.dblclick();
   await expect(page.getByTestId('lap-notepad')).toBeVisible();
   await page.waitForTimeout(700);
@@ -227,8 +227,8 @@ test('значки двигают; окна и места значков — н�
   await laptopUp(page);
   await page.getByTestId('laptop-enter').click();
   await expect(page.getByTestId('lap-notepad')).toContainText('e.pierce.uk@mailbridge.net');
-  const c = await page.getByTestId('lap-icon-Доклад_Р.txt').boundingBox();
-  expect(Math.abs((c?.x ?? 0) - (b?.x ?? 0))).toBeLessThan(3);
+  const c = must(await page.getByTestId('lap-icon-Доклад_Р.txt').boundingBox(), 'c');
+  expect(Math.abs(c.x - b.x)).toBeLessThan(3);
 });
 
 test('значки — по невидимой сетке: отпустили на занятое место — встаёт в соседнюю клетку', async ({

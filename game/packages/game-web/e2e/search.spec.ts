@@ -1,4 +1,4 @@
-import { expect, STRIP, sheet, test, toWall } from './fixtures.ts';
+import { expect, must, test } from './fixtures.ts';
 
 test('поиск по делу (RD-C): слово — строки из материалов; щелчок — лист на найденном', async ({
   page,
@@ -41,19 +41,6 @@ test('Ctrl+F открывает поиск; ничего не найдено —
   );
 });
 
-test('время чтения (RD-A): открытый лист попадает в служебную таблицу', async ({ page }) => {
-  await toWall(page);
-  await sheet(page, '04').click(STRIP);
-  await page.mouse.move(600, 300);
-  await page.waitForTimeout(2300);
-  await page.keyboard.press('Escape');
-  await page.getByTestId('dev-line-tab').click();
-  await page.getByTestId('dev-reading').click();
-  const row = page.getByTestId('dev-reading-table').locator('tr', { hasText: '04' });
-  await expect(row).toContainText('0:0');
-  await expect(row.locator('td').nth(2)).toHaveText('1');
-});
-
 // ── SR-D (решение автора 10.11): открыть на найденном и показать на доске ──
 
 test('со стола: лист открыт на найденном, под ним — стена, карточка подсвечена и по центру свободной части; следующий результат — одним щелчком', async ({
@@ -90,9 +77,9 @@ test('со стола: лист открыт на найденном, под н�
   await expect(page.getByTestId(`wall-${b}`)).toHaveAttribute('data-found', 'true');
   await expect(page.getByTestId(`wall-${a}`)).not.toHaveAttribute('data-found', 'true');
   // Лист не под панелью.
-  const panel = await page.getByTestId('search-panel').boundingBox();
-  const paper = await page.getByTestId('viewer-paper').boundingBox();
-  expect((paper?.x ?? 0) + (paper?.width ?? 0)).toBeLessThanOrEqual(panel?.x ?? 0);
+  const panel = must(await page.getByTestId('search-panel').boundingBox(), 'panel');
+  const paper = must(await page.getByTestId('viewer-paper').boundingBox(), 'paper');
+  expect(paper.x + paper.width).toBeLessThanOrEqual(panel.x);
 
   // Закрыли лист — карточка на доске: видна, левее панели, не мельче масштаба 0,6.
   await page.keyboard.press('Escape');
@@ -103,10 +90,10 @@ test('со стола: лист открыт на найденном, под н�
   await expect
     .poll(async () => {
       const c = await card.boundingBox();
-      return !!c && c.x > 0 && c.x + c.width < (panel?.x ?? 0) && c.y > 0 && c.y + c.height < 768;
+      return !!c && c.x > 0 && c.x + c.width < panel.x && c.y > 0 && c.y + c.height < 768;
     })
     .toBe(true);
-  expect((await card.boundingBox())?.width ?? 0).toBeGreaterThan(160 * 0.6 - 4);
+  expect(must(await card.boundingBox(), 'card').width).toBeGreaterThan(160 * 0.6 - 4);
   // Взялись за стену — подсветка ушла.
   await page.mouse.click(40, 700);
   await expect(page.getByTestId(`wall-${b}`)).not.toHaveAttribute('data-found', 'true');

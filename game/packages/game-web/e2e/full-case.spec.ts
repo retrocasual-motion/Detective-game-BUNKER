@@ -7,6 +7,7 @@ import {
   fillVerdict,
   leavePc,
   lookAtSticker,
+  must,
   readFolder,
   readStack,
   STRIP,
@@ -325,16 +326,8 @@ async function siteByLink(page: Page, sheetId: string, domain: string): Promise<
     await page.keyboard.press('ArrowRight');
     await page.waitForTimeout(250);
   }
-  if (!(await inView())) {
-    // Ссылки нет (адрес только в e-mail или не размечен) — игрок наберёт адрес сам.
-    test.info().annotations.push({
-      type: 'сайт',
-      description: `${domain}: ссылки в ${sheetId} нет — адресная строка`,
-    });
-    await page.keyboard.press('Escape');
-    return siteByAddressBar(page, domain);
-  }
-  test.info().annotations.push({ type: 'сайт', description: `${domain}: ссылкой в ${sheetId}` });
+  // Ссылка в листе обязана быть (RV-80): без неё тест падает, а не идёт адресной строкой.
+  expect(await inView(), `${domain}: ссылки в листе ${sheetId} не видно`).toBe(true);
   await link.click();
   const web = page.getByTestId('pc-web');
   await expect(web.getByTestId('site')).toHaveAttribute('data-domain', domain);
@@ -500,11 +493,9 @@ test('QA-C: всё дело через интерфейс — от нового 
         return null;
       });
     const before = await wallpaperSpot();
-    // Находка: до кода панель кода закрывает обои целиком — двойной щелчок по ним невозможен.
-    expect
-      .soft(before, 'до ввода кода обои экрана блокировки видны хоть где-то (L949)')
-      .not.toBeNull();
-    if (before) await page.mouse.dblclick(before.x, before.y);
+    // До кода обои экрана блокировки видны хоть где-то (L949) — без обхода (RV-80).
+    const spot = must(before, 'видимая часть обоев экрана блокировки до кода (L949)');
+    await page.mouse.dblclick(spot.x, spot.y);
     for (const d of '0110') await page.getByTestId(`phone-key-${d}`).click();
     await expect(page.getByTestId('phone-home')).toBeVisible();
     await opened(page, ['L540']);
@@ -633,9 +624,11 @@ test('QA-C: всё дело через интерфейс — от нового 
     // Ссылки в стартовых листах.
     await siteByLink(page, '02', 'vaultline-program.com');
     await opened(page, ['L101']);
-    await siteByLink(page, '05', 'skycell-mobile.com');
+    // В 05 домен — только в адресе почты (A-290): адреса почты ссылками не размечены.
+    await siteByAddressBar(page, 'skycell-mobile.com');
     await opened(page, ['L178']);
-    await siteByLink(page, '01', 'blackwood-bi.org');
+    // В 01 домен — только в адресе отправителя: игрок набирает его сам.
+    await siteByAddressBar(page, 'blackwood-bi.org');
     await opened(page, ['L181']);
     await siteByLink(page, '26', 'hexon-bio.com');
     await opened(page, ['L163']);
@@ -729,18 +722,12 @@ test('QA-C: всё дело через интерфейс — от нового 
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('held')).toBeHidden();
     await expect(sheet(page, 'L461')).toBeAttached();
-    // Кассета с проигрывателем — на столе. Находка: на полном столе её место под коробкой 29 —
-    // щелчок по середине берёт коробку; щёлкаем по видимому краю, если он есть.
-    const free = await visiblePoint(page, 'device-L462');
-    expect
-      .soft(free, 'проигрыватель микрокассет (L462) на столе не закрыт коробкой 29')
-      .not.toBeNull();
-    if (free) await page.mouse.click(free.x, free.y);
-    else {
-      // Обход: карточка кассеты на стене — щелчок берёт вещь в руки.
-      const pt = await showOnWall(page, 'L462');
-      await page.mouse.click(pt.x, pt.y);
-    }
+    // Кассета с проигрывателем — на столе и не закрыта коробкой 29 (без обхода через стену, RV-80).
+    const free = must(
+      await visiblePoint(page, 'device-L462'),
+      'видимая часть проигрывателя микрокассет (L462) на столе',
+    );
+    await page.mouse.click(free.x, free.y);
     await expect(page.getByTestId('held')).toHaveAttribute('aria-label', /микрокассет/);
     // Кассета уже в проигрывателе (6.4): щелчок по нему — вплотную, под ним строка записи.
     await page.getByTestId('cassette-player').click();

@@ -1,4 +1,4 @@
-import { expect, expectErrors, test, toWall } from './fixtures.ts';
+import { expect, expectErrors, must, test, toWall } from './fixtures.ts';
 
 const scene = (page: import('@playwright/test').Page) => page.getByTestId('scene');
 
@@ -64,8 +64,8 @@ test('стрелки вплотную к краю, подписи видны в�
   expect(up?.y).toBe(0);
   await expect(page.getByTestId('nav-up')).toContainText('Стена');
   await toWall(page);
-  const down = await page.getByTestId('nav-down').boundingBox();
-  expect((down?.y ?? 0) + (down?.height ?? 0)).toBe(768);
+  const down = must(await page.getByTestId('nav-down').boundingBox(), 'down');
+  expect(down.y + down.height).toBe(768);
   await expect(page.getByTestId('nav-down')).toContainText('Стол');
 });
 
