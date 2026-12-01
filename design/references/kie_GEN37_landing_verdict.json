@@ -1,0 +1,11 @@
+{
+  "outDir": "E:\\Projects\\bunker-media\\design_ui\\pc\\gen",
+  "resolution": "2K",
+  "aspect": "16:9",
+  "jobs": [
+    {
+      "label": "LND_verdict_sign",
+      "prompt": "Cinematic noir close-up on an investigator's wooden desk at night under a single warm desk lamp: a typed official report form lying on a closed cardboard case folder, a hand holding a fountain pen signing at the bottom of the page, a round red ink stamp freshly pressed next to the signature, a paper clip, deep shadows around, shallow depth of field, film grain, 2009 office. The typed text is small and out of focus, nothing readable. No faces, no readable text, no logos, no brand names."
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import { DEVICES_ON_WALL, type DeskItem } from '@bunker/shared';
+import { DEVICES_ON_WALL, type DeskItem, deskGroupOf, INVENTORY_ID } from '@bunker/shared';
 import { type ThreeEvent, useFrame, useThree } from '@react-three/fiber';
 import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -10,6 +10,7 @@ import {
   Vector2,
   Vector3,
 } from 'three';
+import { reducedMotion } from '../motion.ts';
 import { BOARD_SCALE, type Pose, type Room } from '../room/camera.ts';
 import type { DeskObject } from '../room/decor.ts';
 import { footprints } from './Occluders.tsx';
@@ -25,6 +26,7 @@ import {
 import { markDeskTook } from './took.ts';
 import {
   allowed,
+  cornersOf,
   drapes,
   heights,
   nearestFree,
@@ -68,8 +70,8 @@ const DESK_SAFE = 0.2;
 const WALL_HYST = 6;
 /** Скорость перехода стол ↔ стена, 1/с (≈ 0,2 с, сразу с места). */
 const WALL_RATE = 15;
-/** Сколько держать, чтобы взять вместе с тем, что лежит сверху, мс. */
-const HOLD_PILE_MS = 500;
+/** Окно перестало меняться столько, мс, — тогда вещи за краем кадра переезжают в кадр (RS-A). */
+const RESIZE_SETTLE_MS = 500;
 /** Порог протяжки, px. */
 const DRAG_PX = 4;
 /** Полёт со стола на доску, мс: потом карточка — на стене игры. */
@@ -81,6 +83,14 @@ const FLY_MS = 750;
 const SPILL_AT = { x: 0.08, z: 0.52 };
 /** Куда — изъятые устройства: середина у стены, за листами (крупные спереди закрыли бы стол). */
 const DEVICES_AT = { x: 0.08, z: 0.36 };
+/** Места устройств после вскрытия короба «Изъятое» (автор 26.11, снимок раскладки), м и радианы. */
+const DEVICE_SPOTS: Record<string, { x: number; z: number; rot: number }> = {
+  '50': { x: -0.04, z: 0.18, rot: 0 },
+  '47': { x: -0.1, z: 0.37, rot: 0 },
+  '24': { x: 0.15, z: 0.36, rot: 0 },
+  '49': { x: 0.16, z: 0.45, rot: -0.05 },
+  '48': { x: 0.3, z: 0.44, rot: -0.35 },
+};
 /** DV-H (автор 24.11 — в игру): лист ложится на устройство и полого прогибается по нему. */
 const DRAPE = true;
 /**
@@ -106,6 +116,11 @@ interface Drag {
   ids: string[];
   /** Где лежали в начале протяжки. */
   base: Map<string, { x: number; z: number }>;
+  /**
+   * Высота каждой вещи над низом того, что в руке (папка с листами): стопка едет целиком, как лежала
+   * (автор 27.11, снимок: листы над папкой разошлись лесенкой в воздухе).
+   */
+  rel: Map<string, number>;
   /** Точка стола под мышью в начале (на высоте подъёма). */
   grab0: { x: number; z: number };
   /** Сдвиг, который удалось сделать (в зоне). */
@@ -123,6 +138,20 @@ interface Drag {
   cache: Map<string, boolean>;
   cacheKey: string;
 }
+
+/** Открытая папка дела на столе — вещь стола с id `folder:<папка>` (автор 27.11). */
+export const FOLDER_PREFIX = 'folder:';
+export const isFolderPiece = (id: string) => id.startsWith(FOLDER_PREFIX);
+/** Папка на столе: где лежит (сохранение `folderAt` или своё место в ряду). */
+export interface FolderOnDesk {
+  id: string;
+  label: string;
+  x: number;
+  z: number;
+  rot: number;
+  layer: number;
+}
+export type FolderPlaces = Record<string, { x: number; z: number; rot: number; layer: number }>;
 
 interface Press {
   id: string;
@@ -148,6 +177,7 @@ export function Desk({
   materials,
   items,
   spillFrom,
+  stackAt,
   wallFit,
   onRead,
   onSave,
@@ -155,6 +185,8 @@ export function Desk({
   pointer,
   cursorEl,
   enabled,
+  folders,
+  hide,
 }: {
   room: Room;
   pose: RefObject<Pose>;
@@ -165,10 +197,15 @@ export function Desk({
   items: readonly DeskItem[];
   /** Откуда высыпается то, у чего ещё нет места (конверт на столе), м. */
   spillFrom: (id: string) => { x: number; z: number } | null;
+  /**
+   * Где ложится стопка этого листа (VZ-A, A-288): у каждой папки своё место — на ней самой;
+   * стартовые листы — своё. null — середина стола, как прежде.
+   */
+  stackAt: (id: string) => { x: number; z: number } | null;
   wallFit: RefObject<WallFit>;
   onRead: (id: string) => void;
-  /** Раскладка стола изменилась (положили, высыпали): сохранить. */
-  onSave: (items: DeskItem[]) => void;
+  /** Раскладка стола изменилась (положили, высыпали): сохранить; папки — где лежат. */
+  onSave: (items: DeskItem[], folders: FolderPlaces) => void;
   /** Вещь долетела до доски: повесить на стену игры в эту точку (px доски, середина карточки). */
   onHang: (id: string, at: { x: number; y: number }) => void;
   /** Мышь в координатах экрана — её ведёт страница (протяжка идёт и за край холста). */
@@ -180,8 +217,15 @@ export function Desk({
    * столе обрезан (`compute`), но нажатие может прийти и так — проверка здесь надёжнее.
    */
   enabled: RefObject<boolean>;
+  /** Открытые папки, где ещё лежат листы (UNP-A): вещи стола — тянут вместе с листами на них. */
+  folders: readonly FolderOnDesk[];
+  /**
+   * Папка, которую только что открыли и читают (автор 27.11): она и её листы на столе невидимы, пока
+   * открыт лист, — закрыли лист, и всё на месте сразу.
+   */
+  hide: string | null;
 }) {
-  const { camera, scene } = useThree();
+  const { camera, scene, invalidate } = useThree();
   const { p } = room;
   // Камера стола — для зоны и протяжки (в покое у стола камера в этой позе).
   const deskCam = useMemo(() => {
@@ -191,6 +235,7 @@ export function Desk({
   }, [room]);
 
   const [pieces, setPieces] = useState<Piece[]>([]);
+  const folderLabel = useMemo(() => new Map(folders.map((f) => [f.id, f.label])), [folders]);
   const ps = useRef<Piece[]>([]);
   ps.current = pieces;
   const targets = useRef(new Map<string, PaperTarget>());
@@ -216,9 +261,27 @@ export function Desk({
     };
   }, [room, p, deskCam, blocked]);
 
-  const kindOf = (id: string) => DEVICE_KIND[id] ?? materials.get(id)?.kind ?? 'sheet';
+  // Опись (04) — на планшете с зажимом (OPS-A).
+  const kindOf = (id: string) =>
+    isFolderPiece(id)
+      ? 'folder'
+      : id === INVENTORY_ID
+        ? 'clipboard'
+        : (DEVICE_KIND[id] ?? materials.get(id)?.kind ?? 'sheet');
   const save = (list: readonly Piece[]) =>
-    onSave(list.map((q) => ({ id: q.id, x: q.x, z: q.z, rot: q.rot, layer: q.layer })));
+    onSave(
+      list
+        .filter((q) => !isFolderPiece(q.id))
+        .map((q) => ({ id: q.id, x: q.x, z: q.z, rot: q.rot, layer: q.layer })),
+      Object.fromEntries(
+        list
+          .filter((q) => isFolderPiece(q.id))
+          .map((q) => [
+            q.id.slice(FOLDER_PREFIX.length),
+            { x: q.x, z: q.z, rot: q.rot, layer: q.layer },
+          ]),
+      ),
+    );
 
   // ── На столе появилась вещь следователя (эпилог, коробка из банка, короб пачек): листы и
   // устройства, что лежали на её месте, отходят на ближайшее свободное (иначе её не взять). ──
@@ -240,6 +303,53 @@ export function Desk({
     save(next);
   }, [blocked]);
 
+  // ── Окно стало меньше (вышли из полноэкранного, RV-3; RS-A, автор 27.11): камера держит в кадре
+  // стол, видный при 16 : 9 (RS-B, room/camera.ts), — обычно двигать нечего. Что всё же за краем
+  // кадра (старое сохранение, очень узкое окно), — в кадр, на ближайшее место, стопка целиком; только
+  // когда окно перестало меняться, и сразу, без скольжения: пока тянут окно, стол не «ходит». ──
+  const zoneNow = useRef(zone);
+  zoneNow.current = zone;
+  const snap = useRef<{ ids: Set<string>; until: number }>({ ids: new Set(), until: 0 });
+  // Окно меняется (новая комната — новые px мира): всё, что лежит, — на новом месте сразу, вместе со
+  // столом; иначе вещи доезжали за столом и «шатались» (автор 27.11).
+  /** Что ложится вместе после протяжки (папка с листами): друг друга не держат по кадрам. */
+  const landing = useRef<Set<string>>(new Set());
+  const lastRoom = useRef(room);
+  const roomSnapUntil = useRef(0);
+  if (lastRoom.current !== room) {
+    lastRoom.current = room;
+    roomSnapUntil.current = performance.now() + 300;
+  }
+  // biome-ignore lint/correctness/useExhaustiveDependencies: только когда сменился кадр стола
+  useEffect(() => {
+    if (room.vp.width < 300 || room.vp.height < 200) return;
+    const timer = window.setTimeout(() => {
+      const z = zoneNow.current;
+      const d = drag.current;
+      const out = (q: Piece) => cornersOf(q).some(([x, zz]) => !z.inside(x, zz));
+      const groups = new Map<string, Piece[]>();
+      for (const q of ps.current) groups.set(q.stack, [...(groups.get(q.stack) ?? []), q]);
+      const shift = new Map<string, { dx: number; dz: number }>();
+      for (const g of groups.values()) {
+        if (g.some((q) => d?.ids.includes(q.id) || flying.current.has(q.id)) || !g.some(out))
+          continue;
+        const fix = nearestFree(g, z, 1.2, 0.01);
+        if (fix) for (const q of g) shift.set(q.id, fix);
+      }
+      if (!shift.size) return;
+      snap.current = { ids: new Set(shift.keys()), until: performance.now() + 400 };
+      const next = ps.current.map((q) => {
+        const f = shift.get(q.id);
+        return f ? { ...q, x: q.x + f.dx, z: q.z + f.dz } : q;
+      });
+      ps.current = next;
+      setPieces(next);
+      save(next);
+      invalidate();
+    }, RESIZE_SETTLE_MS);
+    return () => window.clearTimeout(timer);
+  }, [zone]);
+
   // ── Сохранение → стол: что лежит, где; без места — высыпать у конверта. ──
   // biome-ignore lint/correctness/useExhaustiveDependencies: пересчёт — только когда сменился стол игрока
   useEffect(() => {
@@ -248,6 +358,27 @@ export function Desk({
     const busy = (id: string) => !!d?.ids.includes(id) || flying.current.has(id);
     const placed: Piece[] = [];
     const fresh: DeskItem[] = [];
+    // Папки — первыми и под листами: листы лежат на них.
+    for (const f of folders) {
+      const own = mine.get(f.id);
+      if (own && busy(f.id)) {
+        placed.push(own);
+        continue;
+      }
+      const [w, dd, t] = sizeOf('folder');
+      placed.push({
+        id: f.id,
+        kind: 'folder',
+        w,
+        d: dd,
+        t,
+        x: f.x,
+        z: f.z,
+        rot: f.rot,
+        layer: f.layer,
+        stack: f.id,
+      });
+    }
     for (const it of items) {
       const own = mine.get(it.id);
       if (own && busy(it.id)) placed.push(own);
@@ -291,15 +422,63 @@ export function Desk({
           .map((it) => ({ id: it.id, kind: kindOf(it.id) }))
           .sort((a, b) => (dev ? area(b.kind) - area(a.kind) : 0));
       // Устройства обходят всё, что уже лежит (стопки, газету): под листами их не было бы видно.
-      const devs = scatter(pick(true), zone, DEVICES_AT, 11, 0.1, placed, () => true);
+      // Своё место каждого устройства (автор 26.11, снимок): приёмник сзади посередине, ноутбук перед
+      // ним, камера и ручка правее, телефон справа. Занято — рядом, как прежде.
+      const devs: Piece[] = [];
+      const loose: { id: string; kind: string }[] = [];
+      for (const it of pick(true)) {
+        const at = DEVICE_SPOTS[it.id];
+        const [w, d, t] = sizeOf(it.kind);
+        const cand: Piece | null = at
+          ? {
+              id: it.id,
+              kind: it.kind,
+              w,
+              d,
+              t,
+              x: at.x,
+              z: at.z,
+              rot: at.rot,
+              layer: 0,
+              stack: it.id,
+            }
+          : null;
+        const free =
+          cand && allowed(cand, zone) && ![...placed, ...devs].some((q) => overlap(q, cand));
+        if (cand && free) devs.push(cand);
+        else loose.push(it);
+      }
+      devs.push(...scatter(loose, zone, DEVICES_AT, 11, 0.1, [...placed, ...devs], () => true));
       // Листы — ровной стопкой (DC-B, автор 25.11: стопка «к прочтению», без веера): место — одно,
       // свободное от устройств; первый по описи — сверху. Чуть неровно, как сложенные руками.
+      // Каждая группа — своей стопкой на своём месте (VZ-A, ST-B, OPS-A): стартовые листы, опись на
+      // планшете, листы папки — не одной кучей.
       const flat = pick(false);
-      const spot = flat.length
-        ? scatter(flat.slice(0, 1), zone, SPILL_AT, 7, 0.06, [...placed, ...devs], solid)[0]
-        : undefined;
-      const sheets: Piece[] = spot
-        ? flat
+      const groups = new Map<string, typeof flat>();
+      for (const it of flat) {
+        const g = deskGroupOf(it.id);
+        groups.set(g, [...(groups.get(g) ?? []), it]);
+      }
+      const sheets: Piece[] = [];
+      for (const list of groups.values()) {
+        // Своё место стопки (папка, стартовые) — ровно на нём, вдоль папки: листы лежат в открытой
+        // папке, а не криво поверх неё (автор 26.11). Нет своего места — свободное у середины.
+        const own = stackAt(list[0]?.id ?? '');
+        const spot = own
+          ? // Чуть правее середины папки: слева виден корешок и край картона.
+            { id: list[0]?.id ?? '', x: own.x + 0.018, z: own.z + 0.006, rot: 0 }
+          : scatter(
+              list.slice(0, 1),
+              zone,
+              SPILL_AT,
+              7,
+              0.06,
+              [...placed, ...devs, ...sheets],
+              solid,
+            )[0];
+        if (!spot) continue;
+        sheets.push(
+          ...list
             .map((it, k) => {
               const [w, d, t] = sizeOf(it.kind);
               const j = (n: number) => (((k * n) % 9) - 4) * 0.0012;
@@ -316,20 +495,26 @@ export function Desk({
                 stack: spot.id,
               };
             })
-            .reverse()
-        : [];
+            .reverse(),
+        );
+      }
       // Порядок укладки: что легло позже, то выше — первый лист описи сверху стопки.
       const base = Math.min(...fresh.map((it) => it.layer));
       const laid = [...devs, ...sheets].map((q, k) => ({ ...q, layer: base + k }));
-      laid.forEach((q, k) => {
-        starts.current.set(q.id, { pos: deskPoint(room, from.x, from.z, 0.012), at: now + k * 60 });
-      });
+      // Без полёта (автор 26.11: «из воздуха просто падают на стол — так не должно быть»): открытое
+      // сразу лежит на своём месте — в папке, у короба, стартовая стопка — справа от газеты.
+      void from;
+      void now;
       next = [...placed, ...laid];
       save(next);
     }
+    // Ушло со стола (на стену, в руки) — его цель больше не нужна.
+    const here = new Set(next.map((q) => q.id));
+    for (const id of targets.current.keys())
+      if (!here.has(id) && !flying.current.has(id)) targets.current.delete(id);
     ps.current = next;
     setPieces(next);
-  }, [items]);
+  }, [items, folders]);
 
   const setCursor = (c: string) => {
     if (cursorEl.current) cursorEl.current.style.cursor = c;
@@ -395,14 +580,13 @@ export function Desk({
       x0: e.clientX,
       y0: e.clientY,
       t0: performance.now(),
-      pile: false,
+      // Стопку двигают только папкой (автор 27.11: «беру стопкой» удержанием — убрать): взял папку —
+      // с ней всё, что на ней лежит; лист — один.
+      pile: isFolderPiece(id),
       timer: 0,
     };
-    if (pileOf(ps.current, id).length > 1)
-      st.timer = window.setTimeout(() => {
-        if (press.current === st && !drag.current) st.pile = true;
-      }, HOLD_PILE_MS);
     press.current = st;
+    if (st.pile) invalidate();
     setCursor('grabbing');
     const move = (ev: PointerEvent) => {
       if (ev.buttons === 0) return up();
@@ -415,7 +599,7 @@ export function Desk({
       clearTimeout(st.timer);
       press.current = null;
       if (drag.current) drop();
-      else if (!st.pile && performance.now() - st.t0 < 600) onRead(id);
+      else if (performance.now() - st.t0 < 600) onRead(id);
       setCursor(hoverId.current ? 'grab' : '');
     };
     window.addEventListener('pointermove', move);
@@ -437,9 +621,12 @@ export function Desk({
     // Взял — всегда сверху всего (автор 23.11: «под низ положить нельзя»).
     let top = Math.max(0, ...all.map((q) => q.layer));
     const layer = new Map(ids.map((id) => [id, ++top]));
+    const rest = heights(all);
+    const low = Math.min(...ids.map((id) => rest.get(id) ?? 0));
     drag.current = {
       ids,
       base: new Map(group.map((q) => [q.id, { x: q.x, z: q.z }])),
+      rel: new Map(ids.map((id) => [id, (rest.get(id) ?? 0) - low])),
       grab0,
       off: { x: 0, z: 0 },
       wall: null,
@@ -487,6 +674,17 @@ export function Desk({
       const b = d.base.get(q.id);
       return b ? { ...q, x: b.x + d.off.x + fx, z: b.z + d.off.z + fz } : q;
     });
+    // Положили вместе (папка с листами) — одно движение на всех: ложатся вместе (автор 27.11).
+    if (d.ids.length > 1) {
+      const land = { dur: 0, t0: 0 };
+      for (const id of d.ids) target(id).land = land;
+      const ids = new Set(d.ids);
+      landing.current = ids;
+      window.setTimeout(() => {
+        for (const id of d.ids) if (target(id).land === land) target(id).land = undefined;
+        if (landing.current === ids) landing.current = new Set();
+      }, 1500);
+    }
     ps.current = next;
     setPieces(next);
     save(next);
@@ -526,8 +724,9 @@ export function Desk({
     d: new Map(),
   });
 
-  // Для автотестов: где на экране вещи стола (вид «Стол»).
+  // Для автотестов: где на экране вещи стола (вид «Стол»). Только в разработке (RV-68).
   useEffect(() => {
+    if (!import.meta.env.DEV) return;
     const at = (x: number, z: number, h = 0) => {
       const v = deskPoint(room, x, z, h).project(deskCam);
       return { x: ((v.x + 1) / 2) * room.vp.width, y: ((1 - v.y) / 2) * room.vp.height };
@@ -536,6 +735,19 @@ export function Desk({
     const ndc = new Vector2();
     const w = window as unknown as { __desk?: unknown };
     w.__desk = {
+      // Для проверок: где каждая вещь сейчас и куда идёт (режим, высота цели и текущая).
+      motion: () =>
+        [...targets.current.entries()].map(([id, t]) => ({
+          id,
+          mode: t.mode,
+          tx: Math.round(t.pos.x),
+          tz: Math.round(t.pos.z),
+          ty: Math.round(t.pos.y),
+          cx: Math.round(t.cur.x),
+          cz: Math.round(t.cur.z),
+          cy: Math.round(t.cur.y),
+          dist: Math.round(t.pos.distanceTo(t.cur)),
+        })),
       // Видимая точка вещи: её часть, которую ничего не накрывает (на столе внахлёст).
       grab: (id: string) => {
         const pc = ps.current.find((q) => q.id === id);
@@ -581,7 +793,14 @@ export function Desk({
       // Высыпанное долетело (полёт из конверта — около секунды после старта, с запасом).
       settled: () => [...starts.current.values()].every((s) => performance.now() > s.at + 1500),
       pieces: () =>
-        ps.current.map((q) => ({ id: q.id, x: q.x, z: q.z, w: q.w, d: q.d, rot: q.rot })),
+        ps.current
+          .filter((q) => !isFolderPiece(q.id))
+          .map((q) => ({ id: q.id, x: q.x, z: q.z, w: q.w, d: q.d, rot: q.rot })),
+      // Папки на столе (автор 27.11) — отдельно: проверки листов их не считают.
+      folders: () =>
+        ps.current
+          .filter((q) => isFolderPiece(q.id))
+          .map((q) => ({ id: q.id, x: q.x, z: q.z, layer: q.layer })),
       blocked: () => blocked,
       board: (bx: number, by: number) => {
         const v = boardPoint(room, bx, by).project(deskCam);
@@ -631,14 +850,19 @@ export function Desk({
         line = edge - DESK_SAFE * Math.max(0, edge - bottomY);
       }
       // Устройство на стену не уходит (DEVICES_ON_WALL): упирается в задний край стола.
-      const toWall = DEVICES_ON_WALL || !d.ids.some((id) => DEVICE_KIND[id]);
+      // Опись на планшете (OPS-A) — вещь стола, тоже не на стену.
+      // Папка (с листами на ней) — вещь стола, на стену не уходит.
+      const toWall =
+        (DEVICES_ON_WALL || !d.ids.some((id) => DEVICE_KIND[id])) &&
+        !d.ids.includes(INVENTORY_ID) &&
+        !d.ids.some(isFolderPiece);
       if (!toWall) d.wall = null;
       else if (!d.wall && m.y < line && bp) d.wall = bp;
       else if (d.wall && m.y > line + WALL_HYST) d.wall = null;
       else if (d.wall) d.wall = bp ?? d.lastWall;
       // Переход плавный и лёгкий: сразу с места и мягко в конце (автор 24.11).
       const goal = d.wall ? 1 : 0;
-      d.w += (goal - d.w) * (1 - Math.exp(-dt * WALL_RATE));
+      d.w += (goal - d.w) * (reducedMotion() ? 1 : 1 - Math.exp(-dt * WALL_RATE));
       if (Math.abs(goal - d.w) < 0.002) d.w = goal;
       const pt = d.wall ? null : screenToDesk(deskCam, room, m.x, m.y, LIFT);
       if (pt) {
@@ -658,7 +882,10 @@ export function Desk({
         for (const id of d.pass)
           if (!devices.some((q) => q.id === id && rects.some((r) => overlap(r, q))))
             d.pass.delete(id);
-        const obstacles = devices.filter((q) => !d.pass.has(q.id));
+        // Устройства на пути — не преграда (автор 26.11: «тяну приёмник вперёд — ноутбук мешает, хочу
+        // мимо»): вещь в руке проходит поверх них; отпустили на устройстве — встаёт рядом (drop).
+        const obstacles: Piece[] = [];
+        void devices;
         const ck = obstacles.map((q) => q.id).join(',');
         if (d.cacheKey !== ck) {
           d.cache = new Map();
@@ -706,17 +933,54 @@ export function Desk({
       return c ? (c.y - deskY3) / p - q.t / 2 : 0;
     };
     // На чём лежит (или над чем идёт) вещь в этом месте: верх всего, что под ней ниже по порядку.
+    // Что в руке (и что вместе ложится после протяжки), под собой не считается: стопка — одно
+    // целое, не лесенка и не «догоняет» папку по кадру на слой.
+    const inHand = new Set([...(d?.ids ?? []), ...landing.current]);
     const support = (q: Piece, r: Rect, papersOnly = false) => {
       let top = 0;
       for (const o of onDeskNow)
         if (
           o !== q &&
+          !(inHand.has(q.id) && inHand.has(o.id)) &&
           o.layer < q.layer &&
           !(papersOnly && DEVICE_KIND[o.id]) &&
           overlap(r, rectNow(o))
         )
           top = Math.max(top, bottomNow(o) + o.t);
       return top;
+    };
+    // Над чем идёт то, что в руке (низ стопки): верх бумаг под любой её вещью — здесь и чуть вперёд,
+    // куда несут (поднимается заранее). Одно на всю стопку — в этом кадре.
+    let baseNow: number | null = null;
+    const handBase = (dd: Drag, list: Piece[]) => {
+      if (baseNow !== null) return baseNow;
+      const sp = Math.hypot(dd.vx, dd.vz);
+      const lead = Math.min(0.16, sp * 0.18);
+      let under = 0;
+      for (const id of dd.ids) {
+        const q = list.find((o) => o.id === id);
+        const b = dd.base.get(id);
+        if (!q || !b) continue;
+        const here = { ...q, x: b.x + dd.off.x, z: b.z + dd.off.z };
+        const r0 = dd.rel.get(id) ?? 0;
+        under = Math.max(under, support(q, here, true) - r0);
+        if (sp > 0.02)
+          for (const f of [0.35, 0.7, 1])
+            under = Math.max(
+              under,
+              support(
+                q,
+                {
+                  ...here,
+                  x: here.x + (dd.vx / sp) * lead * f,
+                  z: here.z + (dd.vz / sp) * lead * f,
+                },
+                true,
+              ) - r0,
+            );
+      }
+      baseNow = under;
+      return under;
     };
     for (const pc of all) {
       const t = target(pc.id);
@@ -740,22 +1004,10 @@ export function Desk({
         const x = b.x + d.off.x;
         const z = b.z + d.off.z;
         t.mode = 'hand';
-        const here = { ...pc, x, z };
-        // Смотрит вперёд — только туда, куда её несут: поднимается заранее.
-        const sp = Math.hypot(d.vx, d.vz);
-        const lead = Math.min(0.16, sp * 0.18);
-        let under = support(pc, here);
-        if (sp > 0.02)
-          for (const f of [0.35, 0.7, 1])
-            under = Math.max(
-              under,
-              support(
-                pc,
-                { ...here, x: x + (d.vx / sp) * lead * f, z: z + (d.vz / sp) * lead * f },
-                !(DRAPE && !DEVICE_KIND[pc.id]),
-              ),
-            );
-        const h = under + LIFT;
+        // Высота — общая для всего, что в руке (handBase): только над бумагами, над устройствами вещь
+        // в руке не взлетает (автор 27.11: у приёмника всё «плавало» вверх-вниз) — она и так рисуется
+        // поверх всего; отпустили на устройстве — встаёт рядом (drop).
+        const h = handBase(d, all) + LIFT + (d.rel.get(pc.id) ?? 0);
         onDesk(t, x, z, h + pc.t / 2, pc.rot);
         t.drape = null;
         t.floorY = deskY3 + support(pc, rectNow(pc), true) * p;
@@ -779,6 +1031,9 @@ export function Desk({
       t.carry = 0;
       onDesk(t, pc.x, pc.z, (hc.h.get(pc.id) ?? 0) + pc.t / 2, pc.rot);
       t.mode = 'rest';
+      // Переехала в кадр после смены окна (RS-A) — сразу, без скольжения.
+      t.snap =
+        roomSnapUntil.current > now || (snap.current.until > now && snap.current.ids.has(pc.id));
       t.drape = hc.d.get(pc.id) ?? null;
       const under = support(pc, rectNow(pc), DRAPE && !DEVICE_KIND[pc.id]);
       t.minY = deskY3 + (under + pc.t / 2) * p;
@@ -789,7 +1044,9 @@ export function Desk({
 
     // Долетели до стены — карточки на стене игры, вещи со стола убраны.
     const arrived: string[] = [];
-    for (const [id, f] of flying.current) if (now - f.since > FLY_MS) arrived.push(id);
+    // «Уменьшить движение» (RV-6): со стола на доску — сразу.
+    const flyMs = reducedMotion() ? 0 : FLY_MS;
+    for (const [id, f] of flying.current) if (now - f.since > flyMs) arrived.push(id);
     if (arrived.length) {
       for (const id of arrived) {
         const f = flying.current.get(id);
@@ -811,7 +1068,7 @@ export function Desk({
           <Paper
             key={pc.id}
             piece={pc}
-            title={m?.title ?? pc.id}
+            title={m?.title ?? folderLabel.get(pc.id) ?? pc.id}
             body={m?.body ?? ''}
             p={p}
             target={target(pc.id)}
@@ -819,6 +1076,7 @@ export function Desk({
             onDown={onDown}
             onOver={onOver}
             onOut={onOut}
+            hidden={!!hide && (pc.id === `${FOLDER_PREFIX}${hide}` || deskGroupOf(pc.id) === hide)}
           />
         );
       })}

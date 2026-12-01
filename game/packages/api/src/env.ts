@@ -1,4 +1,3 @@
-import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -40,14 +39,12 @@ export const env = {
   mailpitUrl: e.MAILPIT_URL ?? 'http://127.0.0.1:8025',
   mailFrom: e.MAIL_FROM ?? 'zapros@blackwood-bi.org',
   mailFromName: e.MAIL_FROM_NAME ?? 'Окружное бюро расследований',
+  /**
+   * За обратным прокси (RV-63): `TRUST_PROXY=1` — адрес игрока для пределов писем входа берётся из
+   * заголовка прокси (`X-Forwarded-For`, последний адрес), а не из подключения (иначе это адрес самого
+   * прокси, и предел один на всех). Без прокси не включать: заголовок подделывается.
+   */
+  trustProxy: e.TRUST_PROXY === '1',
   /** Адрес игры для ссылок в письмах: в разработке — Vite, в Docker — сам сервер. */
   publicUrl: (e.PUBLIC_URL ?? 'http://localhost:5173').replace(/\/$/, ''),
-  /**
-   * Ключ подписи пропусков на сайты дела (A-272): сайты — на своих поддоменах, игрок приходит
-   * по ссылке из игры. В production без ключа — случайный при каждом запуске (пропуска
-   * сбрасываются при перезапуске; игрок снова откроет сайт из дела).
-   */
-  siteSecret:
-    e.SITE_SECRET ??
-    (e.NODE_ENV === 'production' ? randomBytes(32).toString('hex') : 'bunker-dev-site-secret'),
 };

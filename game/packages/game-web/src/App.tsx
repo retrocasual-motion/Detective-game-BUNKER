@@ -1,6 +1,7 @@
 import {
   BANK_BOX_ID,
   BANK_LIST_ID,
+  CONTAINERS,
   type ContainerId,
   EPILOGUE_ID,
   inboxIds,
@@ -8,14 +9,16 @@ import {
   SERVER_LOG_ID,
 } from '@bunker/shared';
 import { useEffect, useMemo } from 'react';
-
+import { absentBoxes, startDelivery } from './delivery.ts';
 import { ArrivalNote } from './desk/ArrivalNote.tsx';
 import { Notebook } from './desk/Notebook.tsx';
 import { PlacedNote } from './desk/PlacedNote.tsx';
 import { DeskPhone } from './deskphone/DeskPhone.tsx';
 import { DevActionLine } from './dev/DevActionLine.tsx';
+import { GlLost } from './glLost.tsx';
 import { HeldView } from './hold/HeldView.tsx';
 import { Credits, MainMenu, MenuTab } from './menu/MainMenu.tsx';
+import { useMenu } from './menu/menu-store.ts';
 import { PcView } from './pc/PcView.tsx';
 import { PenView } from './player/PenView.tsx';
 import type { Bank, DiscOnDesk } from './room/decor.ts';
@@ -82,6 +85,8 @@ export function App() {
 
   useEffect(() => {
     load();
+    // Часы игры и звонок камеры хранения (SD5-A).
+    startDelivery();
     // Где дело (A-270): форма заключения открыта или заключение отправлено.
     void useVerdict.getState().load();
   }, [load]);
@@ -91,7 +96,23 @@ export function App() {
     const onKey = (e: KeyboardEvent) => {
       const dir = KEY_DIR[e.key];
       if (!dir || isTyping(e.target)) return;
+      // Под меню и титрами стрелки не ходят по комнате (RV-90).
+      if (useMenu.getState().screen !== 'game') return;
       const g = useGame.getState();
+      // Лист открыт: ↑ — закрыть и к стене (RD-A, SC-02); ←/→ — листать (полоса «N из M»).
+      // Эпилог так не закрывается — только «Завершить дело» (как Esc и Ctrl+F).
+      if (
+        g.viewerId &&
+        g.viewerId !== EPILOGUE_ID &&
+        dir === 'up' &&
+        !g.held &&
+        !g.computerOpen &&
+        g.state?.view === 'desk'
+      ) {
+        g.closeViewer();
+        setView('wall');
+        return;
+      }
       // Вещь в руках — стрелки её (меню фотоаппарата), не комнаты (R3-01).
       if (g.viewerId || g.computerOpen || g.held || g.deskPhone || !g.state) return;
       const to = NAV[g.state.view][dir];
@@ -106,10 +127,38 @@ export function App() {
   const inboxKey = useGame((g) => (g.state ? inboxIds(g.state, g.materials).join(',') : ''));
   const inbox = useMemo(() => (inboxKey ? inboxKey.split(',') : []), [inboxKey]);
   // Строкой — по той же причине, что и «Входящие».
-  const openedKey = useGame((g) => (g.state ? openedOf(g.state).join(',') : ''));
+  // Папку только что открыли и читают (автор 27.11) — на столе она ещё закрыта: раскладку не видно.
+  const openedKey = useGame((g) =>
+    g.state
+      ? openedOf(g.state)
+          .filter((id) => id !== g.folderReading)
+          .join(',')
+      : '',
+  );
   const opened = useMemo(
     () => (openedKey ? (openedKey.split(',') as ContainerId[]) : []),
     [openedKey],
+  );
+  // Открытые папки, где ещё лежат листы (UNP-A): прочитали всё — папка со стола уходит.
+  const foldersKey = useGame((g) => {
+    const s = g.state;
+    if (!s) return '';
+    const onDesk = new Set((s.desk ?? []).map((d) => d.id));
+    return CONTAINERS.filter(
+      (c) => openedOf(s).includes(c.id) && c.files.some((id) => onDesk.has(id)),
+    )
+      .map((c) => c.id)
+      .join(',');
+  });
+  const folders = useMemo(
+    () => (foldersKey ? (foldersKey.split(',') as ContainerId[]) : []),
+    [foldersKey],
+  );
+  // Короба камеры хранения, которых на столе ещё нет (SD5-A): не пришли или их ещё несут.
+  const absentKey = useGame((g) => absentBoxes(g.state, g.materials).join(','));
+  const absent = useMemo(
+    () => (absentKey ? (absentKey.split(',') as ContainerId[]) : []),
+    [absentKey],
   );
 
   if (!view) {
@@ -141,11 +190,14 @@ export function App() {
         wall={wall}
         inbox={inbox}
         opened={opened}
+        folders={folders}
+        absent={absent}
         epilogue={epilogue}
         disc={disc}
         drive={drive}
         bank={bank}
       />
+      <GlLost />
       {saveProblem === 'error' && (
         <div className="save-error" data-testid="save-error" role="status">
           Не сохранено — пробуем ещё раз

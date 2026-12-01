@@ -120,8 +120,10 @@ button {
   border-radius: var(--radius);
   pointer-events: auto;
 }
+/* Под курсором — нейтральный тонкий контур (RV-2): жёлтый — только у нового («сюда смотреть»), чтобы
+   два смысла не путались. */
 .desk-spot:hover {
-  border-color: var(--color-accent);
+  border-color: rgb(255 255 255 / 40%);
 }
 .desk-label {
   position: absolute;
@@ -1127,6 +1129,19 @@ button {
 .wall-pin:hover {
   scale: 1.35;
 }
+/* Зона захвата булавки (RV-21): не меньше 24 экранных px при любом масштабе стены — сама кнопка
+   остаётся маленькой, вокруг неё — невидимое поле. Поле — над булавкой и в стороны, не ниже её
+   верха: текст карточки (под булавкой) и ярлык щёлкаются как прежде. --cam-zoom ставит стена. */
+.wall-pin::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: max(100%, calc(24px / var(--cam-zoom, 1)));
+  height: max(0px, calc(24px / var(--cam-zoom, 1) - 100%));
+  translate: -50% 0;
+  border-radius: 50% 50% 0 0;
+}
 .wall-delete {
   position: absolute;
   top: -10px;
@@ -1229,10 +1244,61 @@ button {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+/* Полоска с бумаги (CMP-C, A-288): строка, отрезанная от листа, — шрифт листа, бумага листа, без
+   линовки; источник — номер и название материала. */
+/* Выписка с бумаги (CMP-C; автор 27.11: «не весь документ, а выбранный кусок + ярлык на оригинал»):
+   полоска по высоте выделенных строк, машинопись листа; под ней — картонный ярлык с номером и
+   названием листа. Щелчок по полоске — лист на этой строке. */
+.wall-card-strip {
+  height: auto;
+}
+.wall-card-strip .paper {
+  position: relative;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.paper-strip {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-block: calc(var(--pin-y) + var(--pin-size) / 2) 6px;
+  background: var(--color-paper-sheet);
+}
+.paper-strip .excerpt-text {
+  font: 13px / 1.35 var(--font-paper);
+}
 .excerpt-source {
   margin-top: auto;
   font: 9px / 1.2 var(--font-paper);
   color: rgb(0 0 0 / 55%);
+}
+.paper-strip .excerpt-source {
+  position: relative;
+  align-self: flex-start;
+  max-width: 100%;
+  margin: 0 0 -2px -4px;
+  padding: 2px 7px 2px 15px;
+  border-radius: 2px;
+  background: var(--color-cardboard);
+  font: 600 10px / 1.25 var(--font-paper);
+  color: rgb(0 0 0 / 72%);
+  box-shadow: 0 1px 1px rgb(0 0 0 / 25%);
+  rotate: -1.5deg;
+}
+/* Дырочка ярлыка. */
+.paper-strip .excerpt-source::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--color-paper-sheet);
+  box-shadow: inset 0 1px 1px rgb(0 0 0 / 35%);
+  translate: 0 -50%;
 }
 .paper-label {
   min-height: 52px;
@@ -1494,6 +1560,8 @@ button {
   stroke: var(--color-thread);
   stroke-width: 3;
   stroke-linecap: round;
+  /* Тень под нитью — край виден на пробке (RV-22: контраст нити к пробке был ≈ 2,2:1). */
+  filter: drop-shadow(0 1px 0 rgb(0 0 0 / 60%)) drop-shadow(0 -1px 0 rgb(255 240 220 / 35%));
 }
 .board-thread-hit {
   stroke: transparent;
@@ -1929,7 +1997,8 @@ button {
   border-radius: 2px;
 }
 /* Найденное в открытом листе. */
-::highlight(case-find) {
+::highlight(case-find),
+::highlight(screen-find) {
   background-color: var(--color-find, #e8c95a);
   color: #1d1d1d;
 }
@@ -2244,8 +2313,8 @@ button {
   bottom: 4px;
   left: 50%;
   translate: -50% 0;
-  font-size: 12px;
-  opacity: 0.5;
+  font-size: 14px;
+  opacity: 0.75;
 }
 /* Крупный план (M0: деталь словами, пока нет изображений). */
 .viewer-closeup {
@@ -2609,12 +2678,13 @@ button {
   pointer-events: none;
 }
 
-/* Форма заключения — конец игры (автор 17.11): папка крупнее и правее, читать легче; справа
-   остаётся стена — из неё берут карточки. */
+/* Форма заключения — конец игры (автор 17.11). RV-41: у правого края, уже и ниже — не закрывает
+   лоток «Входящие», папки на столе и середину стены (из неё берут карточки). */
 .petition.verdict {
-  left: clamp(var(--space-4), 9vw, 160px);
-  width: min(720px, 54vw);
-  height: min(88vh, 780px);
+  left: auto;
+  right: var(--space-4);
+  width: min(600px, 44vw);
+  height: min(82vh, 680px);
 }
 .verdict-folder {
   gap: var(--space-3);
@@ -3012,4 +3082,29 @@ button {
 .viewer-paper .paper-table-wide td {
   padding: 2px 1px;
   overflow-wrap: break-word;
+}
+
+/* Опись дела — рабочий лист (OP-A): карандашная галочка у строки, чьи материалы игрок открывал. */
+/* Вещдоки ещё в камере хранения (SD5-A): пометка карандашом у строки, как галочка. */
+.viewer-paper tr.inventory-stored td:last-child::after {
+  content: "в камере хранения";
+  display: block;
+  rotate: -3deg;
+  color: var(--color-pencil, #5d5a55);
+  font:
+    600 0.85em / 1.1 "Segoe Print",
+    "Comic Sans MS",
+    cursive;
+}
+.viewer-paper tr.inventory-done td:first-child::after {
+  content: "✓";
+  display: inline-block;
+  margin-left: 0.3em;
+  rotate: -8deg;
+  color: var(--color-pencil, #5d5a55);
+  font:
+    600 1.1em / 1 "Segoe Print",
+    "Comic Sans MS",
+    cursive;
+  opacity: 0.85;
 }

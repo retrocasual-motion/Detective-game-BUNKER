@@ -1,0 +1,33 @@
+{
+  "outDir": "E:\\Projects\\bunker-media\\design_ui\\pc\\gen\\threads",
+  "resolution": "2K",
+  "aspect": "16:9",
+  "refs": {
+    "CAB": "E:\\Projects\\bunker-media\\design_ui\\menu\\bg\\CAM3_door_our_cabinet_a.png"
+  },
+  "jobs": [
+    {
+      "label": "TH1_hero_strings_to_left",
+      "refs": ["CAB"],
+      "prompt": "Keep the same investigator's office, camera and composition as the reference, black and white noir photograph, dark and moody. Add three thin real red cotton strings stretched in the air in the foreground: they come in from outside the right edge and the top edge of the frame, each one sags gently under its own weight in a soft curve, and they all lead down and to the left, converging towards the lower left third of the frame, where they are tied to a single tiny dressmaker pin with a very small dark head. The strings are the only colour in the image: deep muted red, twisted cotton texture, slightly fuzzy, realistic, thin. The left half of the frame is dark and calm, empty space for a title. No text, no logos, no people."
+    },
+    {
+      "label": "TH2_hero_strings_from_top",
+      "refs": ["CAB"],
+      "prompt": "Same investigator's office and composition as the reference, black and white noir photograph. In the foreground, two thin real red cotton strings hang across the frame from tiny pins outside the top right corner, drooping in long soft catenary curves towards the left, one ends just below the middle of the left side, the other continues out of the left edge. Only the strings are coloured: muted dark red, twisted, slightly fuzzy fibres, realistic shadows. The left half of the frame stays dark and clear for text. No text, no logos, no people."
+    },
+    {
+      "label": "TH3_title_letters_pinned",
+      "refs": ["CAB"],
+      "prompt": "Black and white noir close photograph of a cork evidence board at night under a single lamp: the Russian word БУНКЕР made of six large cut-out letters of old cream paper, each letter pinned to the cork with one tiny dressmaker pin, slightly uneven, a little crooked. Thin real red cotton strings run between some letters and continue off the edges of the frame to unseen evidence, sagging gently. Only the strings are coloured, muted red. Dark vignette, film grain, lots of dark empty space on the left and bottom. The letters must spell exactly БУНКЕР in Cyrillic. No other text, no logos."
+    },
+    {
+      "label": "TH4_thread_macro",
+      "prompt": "Macro photograph of a single thin red twisted cotton thread lying perfectly horizontally across a pure white background, sharp focus along the whole length, realistic fibres and twist visible, soft even lighting, no shadow. Nothing else in the frame."
+    },
+    {
+      "label": "TH5_tiny_pin",
+      "prompt": "Macro photograph of one small steel dressmaker pin with a very small round dark red glass head, seen from above at a slight angle, isolated on a perfectly flat pure green background (#00FF00), sharp focus. Nothing else."
+    }
+  ]
+}
