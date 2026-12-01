@@ -393,3 +393,24 @@ test('браузер ноутбука (A-288 п. 9): четыре закладк
     'vaultline-program.com',
   );
 });
+
+test('браузер ноутбука: адрес вручную — сайт дела; чужой адрес — страница не открылась; «Назад» — к сайту (RV-84)', async ({
+  page,
+}) => {
+  await laptopUp(page);
+  await unlock(page);
+  await page.getByTestId('lap-icon-Браузер').dblclick();
+  const browser = page.getByTestId('lap-browser');
+  const web = page.getByTestId('lap-web');
+  const go = async (address: string) => {
+    await page.getByTestId('lap-url').fill(address);
+    await page.getByTestId('lap-url').press('Enter');
+  };
+  await go('vaultline-program.com');
+  await expect(web.getByTestId('site')).toHaveAttribute('data-domain', 'vaultline-program.com');
+  await go('google.com');
+  await expect(web.getByTestId('site')).toHaveCount(0);
+  await expect(web).not.toBeEmpty();
+  await browser.getByRole('button', { name: 'Назад' }).click();
+  await expect(web.getByTestId('site')).toHaveAttribute('data-domain', 'vaultline-program.com');
+});
