@@ -119,19 +119,14 @@ rub = np.exp(-((du / 0.8) ** 2 + ((Ymm - 91.6) / 1.3) ** 2)) * (0.45 + 0.55 * nz
 groove = np.zeros_like(scr)                                            # канавки у кольца, колпачка и конуса: немного пыли
 for y0, y1 in ((78.98, 79.24), (81.16, 81.42), (129.28, 129.52), (21.45, 21.66)): groove = np.maximum(groove, ((Ymm >= y0) & (Ymm <= y1)).astype(np.float32))
 groove = blur(groove, PX * 0.05) * (0.45 + 0.55 * nz)
-# мелкие сколы покрытия у кромок (у конуса, у кольца, у колпачка): до латуни, единицы штук
-edge = np.zeros_like(scr)
-for y_e, side in ((21.7, 1), (78.9, -1), (81.5, 1), (129.2, -1)):
-    dist = (Ymm - y_e) * side; edge = np.maximum(edge, np.exp(-np.clip(dist, 0, 9) / 0.16) * (dist >= 0))
-cn = noise((AH, AW), PX * 0.07); chips = (np.clip((cn - 1.85) * 3, 0, 1) * np.clip(edge * 1.6, 0, 1) > 0.25).astype(np.float32) * black
-chips = blur(chips, 0.7); report['chips_px'] = int((chips > 0.5).sum())
+# Сколов до латуни у кромок нет: автор 01.12 — «жёлто-оранжевые точки очень странно выглядят».
 # волнистость: эмаль чуть «плывёт» (отражения не идеально ровные), хром — намного слабее
 wav = noise((AH, AW), PX * 0.45) * 0.0030 + noise((AH, AW), PX * 1.6) * 0.0055       # высота, мм: рябь эмали и плавная волна
 wav_c = noise((AH, AW), PX * 1.2) * 0.00080
-h = (wav * black + wav_c * chrome) - 0.0012 * scr - 0.0025 * chips - 0.0010 * rub * black
+h = (wav * black + wav_c * chrome) - 0.0012 * scr - 0.0010 * rub * black
 nrm = normal_from(blur(h, 0.6), 1.0 / PX)
 report['body_slope_rms'] = round(float(np.sqrt((nrm[..., 0] ** 2 + nrm[..., 1] ** 2).mean())), 4)
-BRASS = np.array([0.27, 0.50, 0.62], np.float32); CHRO = np.array([0.80, 0.80, 0.795], np.float32)
+CHRO = np.array([0.80, 0.80, 0.795], np.float32)
 def build(kind):
     if kind == 'lacquer':
         base = np.array([0.046, 0.043, 0.042], np.float32)             # BGR: глубокий чёрный, едва тёплый
@@ -148,7 +143,6 @@ def build(kind):
     rough_c = 0.10 + 0.30 * scr + 0.12 * smu + 0.03 * tone
     alb = alb_b * black[..., None] + alb_c * chrome[..., None]
     rough = rough_b * black + rough_c * chrome; metal = metal_b * black + chrome
-    c3 = chips[..., None]; alb = alb * (1 - c3) + BRASS * c3; rough = rough * (1 - chips) + 0.28 * chips; metal = np.maximum(metal, chips)
     g3 = groove[..., None]; alb = alb * (1 - 0.55 * g3) + 0.20 * 0.55 * g3; rough = rough + 0.5 * groove; metal = metal * (1 - groove)
     return alb, np.clip(rough, 0.04, 1), metal
 for kind, pref in (('lacquer', 'body'), ('satin', 'bodyb')):

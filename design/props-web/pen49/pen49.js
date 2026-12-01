@@ -128,21 +128,55 @@ export function buildPen49(THREE, opts = {}) {
   // Слой мелкой фактуры: у общей развёртки 296 пикс/см, вплотную этого мало — поверх неё кладётся плитка материала
   // (≈ 1200 пикс/см): следы полировки и точения, рябь эмали, поры. Плитка двигает нормаль и шероховатость.
   const TILE = 0.00864;
-  // Плитка берётся дважды: мелко (штрих 30–50 мкм — виден вплотную) и вчетверо крупнее (штрих 0,1–0,2 мм — виден с ладони);
-  // два масштаба заодно прячут повтор плитки. k2 = [рельеф, шероховатость] крупного слоя.
-  function addDetail(mat, tex, rep, kN, kR, k2 = [0, 0]) {
+  // Плитка берётся в двух масштабах: мелко (штрих 30–50 мкм — виден вплотную) и крупнее (штрих 0,1–0,2 мм — виден с ладони).
+  // Повтор плитки не должен быть виден (слова автора 01.12: «видно паттерн… более рандомно»), поэтому:
+  //   — каждый масштаб — смесь двух сдвинутых образцов плитки по плавной маске: штрих не идёт сплошной линией вокруг ствола,
+  //     соседние участки берут разные места плитки;
+  //   — масштабы некратны друг другу вдоль ручки (0,25 и 0,31), сила слоя плавно меняется по поверхности;
+  //   — маска — сумма волн, по окружности замкнута (целое число волн), поэтому шва на стволе нет.
+  // rep — повторов плитки на единицу UV; k2 = [рельеф, шероховатость] крупного слоя; mask — масштаб маски в UV.
+  const DETAIL_GLSL = `
+uniform sampler2D detailN;
+uniform sampler2D detailO;
+uniform vec2 detailRep;
+uniform vec4 detailK;
+uniform vec2 detailMask;
+vec2 pen49Mask( vec2 uv ) {
+	vec2 m = uv * detailMask;
+	float a = sin( 6.2832 * m.x + 41.0 * m.y + 0.7 ) + sin( 12.5664 * m.x - 67.0 * m.y + 2.1 ) + sin( 18.8496 * m.x + 23.0 * m.y + 4.4 ) + sin( 53.0 * m.y + 1.0 );
+	float b = sin( 6.2832 * m.x - 29.0 * m.y + 3.3 ) + sin( 12.5664 * m.x + 47.0 * m.y + 5.2 ) + sin( 31.0 * m.y + 0.4 );
+	return vec2( smoothstep( - 0.9, 0.9, a ), 0.85 + 0.12 * b );
+}
+vec4 pen49Fine( sampler2D t, vec2 uv, float w ) {
+	vec2 f = uv * detailRep;
+	return mix( texture2D( t, f ), texture2D( t, f + vec2( 0.37, 0.53 ) ), w );
+}
+vec4 pen49Coarse( sampler2D t, vec2 uv, float w ) {
+	vec2 c = uv * detailRep * vec2( 0.25, 0.31 );
+	return mix( texture2D( t, c + vec2( 0.81, 0.13 ) ), texture2D( t, c + vec2( 0.37, 0.61 ) ), w );
+}
+`;
+  const DETAIL_ROUGH = `
+	{
+		vec2 pm = pen49Mask( vNormalMapUv );
+		roughnessFactor = clamp( roughnessFactor + pm.y * ( ( pen49Fine( detailO, vNormalMapUv, pm.x ).g - 0.5 ) * detailK.y + ( pen49Coarse( detailO, vNormalMapUv, pm.x ).g - 0.5 ) * detailK.w ), 0.03, 1.0 );
+	}
+`;
+  const DETAIL_NORMAL = ` { vec2 pm = pen49Mask( vNormalMapUv ); mapN.xy += pm.y * ( ( pen49Fine( detailN, vNormalMapUv, pm.x ).xy * 2.0 - 1.0 ) * detailK.x + ( pen49Coarse( detailN, vNormalMapUv, pm.x ).xy * 2.0 - 1.0 ) * detailK.z ); }`;
+  function addDetail(mat, tex, rep, kN, kR, k2 = [0, 0], mask = [1, 1]) {
     if (!tex || !mat.normalMap) return mat;
     const chunk = THREE.ShaderChunk.normal_fragment_maps, mark = 'mapN.xy *= normalScale;';
     if (!chunk.includes(mark)) { console.warn('[pen49] слой мелкой фактуры не подключён: другой шейдер three.js'); return mat; }
     mat.onBeforeCompile = (sh) => {
       sh.uniforms.detailN = { value: tex.n }; sh.uniforms.detailO = { value: tex.o };
       sh.uniforms.detailRep = { value: new THREE.Vector2(rep[0], rep[1]) }; sh.uniforms.detailK = { value: new THREE.Vector4(kN, kR, k2[0], k2[1]) };
+      sh.uniforms.detailMask = { value: new THREE.Vector2(mask[0], mask[1]) };
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform sampler2D detailN;\nuniform sampler2D detailO;\nuniform vec2 detailRep;\nuniform vec4 detailK;')
-        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n\troughnessFactor = clamp( roughnessFactor + ( texture2D( detailO, vNormalMapUv * detailRep ).g - 0.5 ) * detailK.y + ( texture2D( detailO, vNormalMapUv * detailRep * 0.25 + vec2( 0.37, 0.61 ) ).g - 0.5 ) * detailK.w, 0.03, 1.0 );')
-        .replace('#include <normal_fragment_maps>', chunk.replace(mark, mark + ' mapN.xy += ( texture2D( detailN, vNormalMapUv * detailRep ).xy * 2.0 - 1.0 ) * detailK.x + ( texture2D( detailN, vNormalMapUv * detailRep * 0.25 + vec2( 0.37, 0.61 ) ).xy * 2.0 - 1.0 ) * detailK.z;'));
+        .replace('#include <common>', '#include <common>' + DETAIL_GLSL)
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>' + DETAIL_ROUGH)
+        .replace('#include <normal_fragment_maps>', chunk.replace(mark, mark + DETAIL_NORMAL));
     };
-    mat.customProgramCacheKey = () => 'pen49-detail';
+    mat.customProgramCacheKey = () => 'pen49-detail-2';
     return mat;
   }
   const bodyRep = [PERIM / TILE, L / TILE], kD = (v) => parseFloat((o.detail || '').split(',')[v] || '') || null;
@@ -152,18 +186,18 @@ export function buildPen49(THREE, opts = {}) {
     : satin ? phys({ map: M.body.a, normalMap: M.body.n, normalScale: new THREE.Vector2(0.5, 0.5), roughnessMap: M.body.o, roughness: 1, metalness: 1, aoMap: M.body.o, aoMapIntensity: 0.6,
         anisotropy: 0.55, anisotropyRotation: Math.PI / 2, envMapIntensity: o.chromeEnv })
     : phys({ map: M.body.a, normalMap: M.body.n, normalScale: new THREE.Vector2(0.5, 0.5), roughnessMap: M.body.o, roughness: 1, metalnessMap: M.body.o, metalness: 1, aoMap: M.body.o, aoMapIntensity: 0.6, ior: 1.5, envMapIntensity: o.lacquerEnv });   // металл по карте: только сколы до латуни
-  if (M.micro) addDetail(mLacq, M.micro.black, bodyRep, kD(0) || 0.6, kD(1) || (satin ? 0.17 : 0.16), satin ? [kD(4) || 0.5, kD(5) || 0.12] : [kD(4) || 0.22, kD(5) || 0.05]);
+  if (M.micro) addDetail(mLacq, M.micro.black, bodyRep, kD(0) || (satin ? 0.6 : 0.32), kD(1) || (satin ? 0.15 : 0.10), satin ? [kD(4) || 0.38, kD(5) || 0.08] : [kD(4) || 0.08, kD(5) || 0.02]);   // под эмалью штрих слабее
   const mChromeBody = M.body
     ? phys({ map: M.body.a, normalMap: M.body.n, normalScale: new THREE.Vector2(0.4, 0.4), roughnessMap: M.body.o, roughness: 1, metalness: 1, envMapIntensity: o.chromeEnv })
     : phys({ color: new THREE.Color(0.82, 0.82, 0.83), roughness: 0.09, metalness: 1, envMapIntensity: o.chromeEnv });
-  if (M.micro) addDetail(mChromeBody, M.micro.chrome, bodyRep, kD(2) || 0.6, kD(3) || 0.12, [0.28, 0.05]);
+  if (M.micro) addDetail(mChromeBody, M.micro.chrome, bodyRep, kD(2) || 0.5, kD(3) || 0.10, [0.18, 0.035]);
   const mChrome = phys({ color: new THREE.Color(0.82, 0.82, 0.83), roughness: M.chrome.n ? 1 : 0.9, roughnessMap: M.chrome.o, normalMap: M.chrome.n, normalScale: new THREE.Vector2(0.4, 0.4), metalness: 1, envMapIntensity: o.chromeEnv });
-  if (M.micro) addDetail(mChrome, M.micro.chrome, [0.02 / TILE, 0.02 / TILE], kD(2) || 0.6, (kD(3) || 0.12) * 0.6, [0.07, 0.02]);
+  if (M.micro) addDetail(mChrome, M.micro.chrome, [0.02 / TILE, 0.02 / TILE], kD(2) || 0.5, (kD(3) || 0.10) * 0.6, [0.07, 0.02], [0.02 / PERIM, 0.02 / L]);
   // кнопки: хром со значком (выемка, залитая чёрной эмалью)
   const mBtn = M.btn
     ? phys({ map: M.btn.a, normalMap: M.btn.n, normalScale: new THREE.Vector2(0.7, 0.7), roughnessMap: M.btn.o, roughness: 1, metalnessMap: M.btn.o, metalness: 1, envMapIntensity: o.chromeEnv })
     : mChrome;
-  if (M.btn && M.micro) addDetail(mBtn, M.micro.chrome, [3 * 0.0034 / TILE, 0.0034 / TILE], (kD(2) || 0.6) * 0.6, (kD(3) || 0.12) * 0.6);
+  if (M.btn && M.micro) addDetail(mBtn, M.micro.chrome, [3 * 0.0034 / TILE, 0.0034 / TILE], (kD(2) || 0.5) * 0.6, (kD(3) || 0.10) * 0.6, [0, 0], [0.3, 0.02]);
   const mBrass = phys({ color: new THREE.Color(0.62, 0.50, 0.27), roughness: 0.28, metalness: 1 });
   const mDark = phys({ color: 0x040404, roughness: 0.8, metalness: 0 });
   const mHole = new THREE.MeshBasicMaterial({ color: 0x030303 }); disposables.push(mHole);   // отверстия: свет в них не попадает
