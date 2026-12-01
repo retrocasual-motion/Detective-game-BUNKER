@@ -228,8 +228,8 @@ def lint(pack, quiet=False):
                     for rid in d.get("rules", []):
                         if rid not in seen:
                             hard.append(f"access.json: delivery.rules {rid} — нет такого правила")
-                    if not d.get("call") or not d.get("wait_reply"):
-                        hard.append("access.json: delivery — нужны call и wait_reply")
+                    if not d.get("call"):
+                        hard.append("access.json: delivery — нужен call")
             ff = rules.get("final_form")
             if ff is not None:
                 rel = ff.get("release", "") if isinstance(ff, dict) else ""
@@ -622,10 +622,11 @@ def requires_met(rule, released):
 #
 # `delivery` в access.json: `files` — номера материалов player/, которых нет в case/ до прихода;
 # `after_round` — после какого раунда их вносят (в игре — звонок дежурного по открытому и времени);
-# `call` — что игрок слышит и видит в момент прихода; `wait_reply` — ответ на действие над ещё не
-# принесённым; `rules` — правила, которые говорят только о них (замки ноутбука, телефона…).
-# До прихода не исполняется действие, у которого в цели номер из `files` отдельным словом, или
-# которое совпало с правилом из `rules`; попытка не считается. Без `delivery` — всё со старта.
+# `call` — что игрок слышит и видит в момент прихода; `rules` — правила, которые говорят только о
+# них (замки ноутбука, телефона…). До прихода не исполняется действие, у которого в цели номер из
+# `files` отдельным словом, или которое совпало с правилом из `rules`: ответ — как на действие без
+# правила (`default_reply`), о вещдоках ни слова (автор 02.12); попытка не считается.
+# Без `delivery` — всё со старта.
 
 def delivery_of(acc):
     d = acc.get("delivery")
@@ -864,7 +865,7 @@ def apply_actions(run, state, pack, sandbox):
             return verdict["rule_id"]
 
         if awaits_delivery(acc, action, target, state.get("delivered_round") is not None):
-            msg = delivery_of(acc)["wait_reply"]
+            msg = acc.get("default_reply", {}).get(action, "Нет результата.")
             replies.append(f"- {action} | {target} | {value} → {msg}")
             gm_log(run, f"| {state['round']} | {action} | {target} | {value} | delivery | нет доступа (до звонка) | — |")
             continue
