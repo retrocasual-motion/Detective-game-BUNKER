@@ -1,0 +1,57 @@
+{
+  "_about": "GEN38 — стойка радиопоста (50), вид RS-C с боковинами MT-C (выбор автора 01.12): фото материалов. Панели — минималистичные, с большими пустыми полями, поэтому снимаются ПУСТЫЕ панели с износом (царапины, потёртости, следы рук, пыль): положение деталей даёт геометрия модели, износ у ручек и клавиш добавляется по месту. Плюс макрофото собственной фактуры краски и алюминия при косом свете (ART-112). Запуск: design/tools/kie/kie_batch.ps1 -JobFile <этот файл>. M1 при первом запуске отклонён фильтром сервиса (422), промпт переписан проще и без референса.",
+  "outDir": "E:\\Projects\\bunker-media\\probes\\3d\\50_radiopost_web\\gen38",
+  "resolution": "4K",
+  "aspect": "21:9",
+  "refs": {
+    "LOOK": "E:\\Projects\\bunker-media\\probes\\3d\\50_radiopost_web\\gen38\\REF_MT-C.jpg"
+  },
+  "jobs": [
+    {
+      "label": "P1_panel_receiver",
+      "refs": [
+        "LOOK"
+      ],
+      "prompt": "P1 (file label, not part of the image, never draw it). A blank flat front panel of professional radio equipment: steel painted with the same dark charcoal grey satin paint as the equipment in the reference image, about 47 by 20 centimetres. Photographed perfectly straight-on (frontal, no perspective), the surface fills the whole frame from edge to edge. Soft completely even diffuse light from a light tent: no reflections of objects, no bright hot spot, no gradient from side to side, no vignette, no shadows of anything. Completely BLANK surface: no knobs, no holes, no windows, no screws, no slots, no labels, no text, no letters, no numbers, no logo. Honest light wear of two years of use in an underground radio room, NOT dirty, NOT rusty, no dents. Everything in sharp focus. Real photograph, not a render. Wear: sparse fine hairline scratches in random directions, two or three small shiny rub marks, faint fingerprints and palm smudges mostly in the lower left third and around the centre, a light film of dust settled toward the bottom edge, tiny paint nicks only at the very edges."
+    },
+    {
+      "label": "P2_panel_lower",
+      "refs": [
+        "LOOK"
+      ],
+      "prompt": "P2 (file label, not part of the image, never draw it). A blank flat front panel of professional audio and power equipment: steel painted with the same dark charcoal grey satin paint as the equipment in the reference image, about 47 by 20 centimetres. Photographed perfectly straight-on (frontal, no perspective), the surface fills the whole frame from edge to edge. Soft completely even diffuse light from a light tent: no reflections of objects, no bright hot spot, no gradient from side to side, no vignette, no shadows of anything. Completely BLANK surface: no knobs, no holes, no windows, no screws, no slots, no labels, no text, no letters, no numbers, no logo. Honest light wear of two years of use in an underground radio room, NOT dirty, NOT rusty, no dents. Everything in sharp focus. Real photograph, not a render. Wear: sparse fine hairline scratches, a few short horizontal scuffs, faint fingerprints mostly in the right half, slight dust along the bottom edge and in the corners, tiny paint nicks only at the very edges. A different pattern of marks than a typical sample, irregular and natural."
+    },
+    {
+      "label": "P3_side_plate",
+      "aspect": "3:4",
+      "resolution": "2K",
+      "refs": [
+        "LOOK"
+      ],
+      "prompt": "P3 (file label, not part of the image, never draw it). A blank flat side plate of an equipment rack: steel with the same very dark charcoal, almost black, fine-textured powder coat as the side plates in the reference image, about 30 by 39 centimetres, upright. Photographed perfectly straight-on (frontal, no perspective), the surface fills the whole frame from edge to edge. Soft completely even diffuse light from a light tent: no reflections of objects, no bright hot spot, no gradient from side to side, no vignette, no shadows of anything. Completely BLANK surface: no knobs, no holes, no windows, no screws, no slots, no labels, no text, no letters, no numbers, no logo. Honest light wear of two years of use in an underground radio room, NOT dirty, NOT rusty, no dents. Everything in sharp focus. Real photograph, not a render. Wear: light scuffs and thin scratches along all four edges, a duller polished area in the upper third where hands gripped it, a few longer diagonal scratches from being carried and set down, light dust."
+    },
+    {
+      "label": "P4_top_cover",
+      "aspect": "3:2",
+      "resolution": "2K",
+      "refs": [
+        "LOOK"
+      ],
+      "prompt": "P4 (file label, not part of the image, never draw it). A blank flat top cover of radio equipment: sheet steel with the same dark charcoal grey satin paint as the equipment in the reference image, about 47 by 30 centimetres, seen from directly above. Photographed perfectly straight-on (frontal, no perspective), the surface fills the whole frame from edge to edge. Soft completely even diffuse light from a light tent: no reflections of objects, no bright hot spot, no gradient from side to side, no vignette, no shadows of anything. Completely BLANK surface: no knobs, no holes, no windows, no screws, no slots, no labels, no text, no letters, no numbers, no logo. Honest light wear of two years of use in an underground radio room, NOT dirty, NOT rusty, no dents. Everything in sharp focus. Real photograph, not a render. Wear: an even thin film of settled dust, a few wiped streaks through the dust, sparse fine scratches, tiny paint nicks at the edges. No ring marks, no stains."
+    },
+    {
+      "label": "M1_paint_micro",
+      "aspect": "1:1",
+      "refs": [],
+      "prompt": "M1 (file label, not part of the image, never draw it). Extreme macro photograph at 1:1 magnification of a painted metal surface: dark charcoal grey satin industrial paint on a steel equipment panel, a flat area about 10 by 10 millimetres that fills the whole frame. Lit by one hard lamp at a very low raking angle from the top of the frame in a dark studio, so the fine surface texture stands out: an even fine orange-peel texture of sprayed paint, a few tiny dust specks, and sparse very fine hairline micro scratches at random angles. The texture is even from edge to edge with the same density everywhere, like a seamless material sample: no large unique features, no reflections of objects, no bright hot spot, no gradient, no vignette, no edges, no background. No text. Everything in sharp focus, real photograph."
+    },
+    {
+      "label": "M2_aluminium_micro",
+      "aspect": "1:1",
+      "refs": [
+        "LOOK"
+      ],
+      "prompt": "M2 (file label, not part of the image, never draw it). Extreme macro photograph at 1:1 magnification of satin silver anodised aluminium trim (the thin silver bezel around the tuning scale in the reference image), a flat area about 10 by 10 millimetres that fills the whole frame. Lit by one hard light at a low raking angle from the top of the frame in a dark studio (dark-field lighting), so the metal looks mid grey and its grain stands out: dense fine straight brushing lines of slightly varying depth running exactly horizontally from the left edge to the right edge, a soft anodised sheen, a few tiny pits and sparse hairline micro scratches at random angles. The texture is even from edge to edge with the same density everywhere, like a seamless material sample: no large unique features, no fingerprints, no reflections of objects, no bright hot spot, no gradient, no vignette, no edges of the part, no background. No text, no letters, no numbers. Everything in sharp focus (focus stacked), real photograph, not a render."
+    }
+  ]
+}
