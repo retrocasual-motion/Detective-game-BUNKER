@@ -1,0 +1,18 @@
+{
+  "_about": "GEN50 — камера 24, вариант CB-E: CB-D (GEN47) + олива на рифлёном крае диска режимов. Автор 02.12.2026: «камера — давай вариант, где зелёный, но добавь ещё на круглую кнопку, где остальным добавлял» (в CA-B, CB-C акцент был на крае диска режимов). Олива #5f5f40 — цвет служебных зон бункера (арт-библия, р. 5); камера — штатная камера инженера. Верх диска со значками, остальные кнопки — серебристые, как в модели. Образец — REF_camera24_views.jpg (gen44). 1 × 18 = 18 кредитов.",
+  "outDir": "E:\\Projects\\bunker-media\\probes\\3d\\24_camera_web\\gen50",
+  "resolution": "2K",
+  "aspect": "16:9",
+  "refs": {
+    "VIEWS": "E:\\Projects\\bunker-media\\probes\\3d\\24_camera_web\\gen44\\REF_camera24_views.jpg"
+  },
+  "jobs": [
+    {
+      "label": "CB-E_olive_trim_dial",
+      "refs": [
+        "VIEWS"
+      ],
+      "prompt": "CB-E (file label, not part of the image, never draw it). The reference image shows one compact digital camera from 2009 seen twice, side by side: on the left the front (silver-white brushed metal front plate, a round lens unit with closed shutters and chrome rings, a small flash window, a tiny lamp, a small paper evidence sticker on the left of the lens), on the right the back (screen, a W/T zoom rocker, a play button, a knurled mode dial, a round four-way ring with a centre button, a MENU button and a home button; on top a shutter button and a small power button). Redraw it as a real studio product photograph of the real object: exactly the same two views side by side, the same camera angles, the same shape, the same number and position of every element, nothing added and nothing removed. No grip, no strap, no extra buttons, no extra stickers. The paper sticker stays exactly where it is, same size, plain off-white paper. Black studio background, neutral white light, light honest wear from use. The body stays silver-white brushed aluminium. Change ONLY the colours and finishes described below. No red anywhere. No brand names, no logos, no new text. ACCENT COLOUR: dark olive (hex 5f5f40), as matte painted metal, three small matching accents: the outermost decorative ring around the lens is matte dark olive (the inner lens rings and the lens shutters stay chrome and dark exactly as in the reference); the top of the shutter button is the same matte dark olive; the knurled outer edge of the round mode dial on the back is the same matte dark olive, while the top face of the dial with its small icons stays silver exactly as in the reference. All other buttons on the back, the zoom rocker and the four-way ring stay silver. The shutter button must look the same olive in both views. Keep exactly the same light wear as the reference, add no scratches."
+    }
+  ]
+}

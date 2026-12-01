@@ -1,0 +1,32 @@
+{
+  "_about": "GEN47 — камера 24, вторая пачка акцентов (CB-A, CB-C, CB-D). Слова автора 02.12.2026: «не хочу, чтобы вещи с бункера были по дизайну и цветам акцентным похожи на вещи, связанные с HEXON BIO». Бирюза рабочих зон #1f5c63 близка к кобальт-циану HEXON #0A6E9C (ART-66) — для камеры отпадает (CA-A, CA-B из GEN44). Остаётся тёплая гамма бункера (арт-библия, р. 5): горчичная охра #b08a3a (родственна знаку VAULTLINE #C9A026), олива #5f5f40, латунь #b08d57 (вариант CA-C из GEN44 уже есть, не перегенерируется). Корпус серебристо-белый, детали — только те, что есть в модели. CA-D (GEN44) не удался: генератор перекрасил все кнопки и добавил царапин — здесь олива только на кольце объектива и спуске. Образец — REF_camera24_views.jpg из gen44 (копия REF_views.jpg под своим именем: kie_batch загружает образец по имени файла, и одинаковые имена образцов разных вещей затирают друг друга). 3 × 18 = 54 кредита.",
+  "outDir": "E:\\Projects\\bunker-media\\probes\\3d\\24_camera_web\\gen47",
+  "resolution": "2K",
+  "aspect": "16:9",
+  "refs": {
+    "VIEWS": "E:\\Projects\\bunker-media\\probes\\3d\\24_camera_web\\gen44\\REF_camera24_views.jpg"
+  },
+  "jobs": [
+    {
+      "label": "CB-A_ochre_shutter",
+      "refs": [
+        "VIEWS"
+      ],
+      "prompt": "CB-A (file label, not part of the image, never draw it). The reference image shows one compact digital camera from 2009 seen twice, side by side: on the left the front (silver-white brushed metal front plate, a round lens unit with closed shutters and chrome rings, a small flash window, a tiny lamp, a small paper evidence sticker on the left of the lens), on the right the back (screen, a W/T zoom rocker, a play button, a knurled mode dial, a round four-way ring with a centre button, a MENU button and a home button; on top a shutter button and a small power button). Redraw it as a real studio product photograph of the real object: exactly the same two views side by side, the same camera angles, the same shape, the same number and position of every element, nothing added and nothing removed. No grip, no strap, no extra buttons, no extra stickers. The paper sticker stays exactly where it is, same size, plain off-white paper. Black studio background, neutral white light, light honest wear from use. The body stays silver-white brushed aluminium. Change ONLY the colours and finishes described below. No red anywhere. No brand names, no logos, no new text. ACCENT (minimal, one element only): the top of the shutter button is muted mustard ochre anodised aluminium (hex b08a3a) with a fine satin circular brushing; its thin collar ring stays silver. All other buttons, the mode dial and the lens rings stay silver and chrome exactly as in the reference. Keep exactly the same light wear as the reference, add no scratches."
+    },
+    {
+      "label": "CB-C_ochre_trim",
+      "refs": [
+        "VIEWS"
+      ],
+      "prompt": "CB-C (file label, not part of the image, never draw it). The reference image shows one compact digital camera from 2009 seen twice, side by side: on the left the front (silver-white brushed metal front plate, a round lens unit with closed shutters and chrome rings, a small flash window, a tiny lamp, a small paper evidence sticker on the left of the lens), on the right the back (screen, a W/T zoom rocker, a play button, a knurled mode dial, a round four-way ring with a centre button, a MENU button and a home button; on top a shutter button and a small power button). Redraw it as a real studio product photograph of the real object: exactly the same two views side by side, the same camera angles, the same shape, the same number and position of every element, nothing added and nothing removed. No grip, no strap, no extra buttons, no extra stickers. The paper sticker stays exactly where it is, same size, plain off-white paper. Black studio background, neutral white light, light honest wear from use. The body stays silver-white brushed aluminium. Change ONLY the colours and finishes described below. No red anywhere. No brand names, no logos, no new text. ACCENT COLOUR: muted mustard ochre (hex b08a3a), as satin anodised aluminium, three matching small accents: the outermost decorative ring around the lens is muted mustard ochre with a fine circular brushing (the inner lens rings stay chrome); the top of the shutter button is the same ochre; the knurled edge of the mode dial on the back is the same ochre, while the top face of the dial with its icons stays silver exactly as in the reference. All other buttons stay silver. Keep exactly the same light wear as the reference, add no scratches. Warm and calm, not shiny gold."
+    },
+    {
+      "label": "CB-D_olive_trim",
+      "refs": [
+        "VIEWS"
+      ],
+      "prompt": "CB-D (file label, not part of the image, never draw it). The reference image shows one compact digital camera from 2009 seen twice, side by side: on the left the front (silver-white brushed metal front plate, a round lens unit with closed shutters and chrome rings, a small flash window, a tiny lamp, a small paper evidence sticker on the left of the lens), on the right the back (screen, a W/T zoom rocker, a play button, a knurled mode dial, a round four-way ring with a centre button, a MENU button and a home button; on top a shutter button and a small power button). Redraw it as a real studio product photograph of the real object: exactly the same two views side by side, the same camera angles, the same shape, the same number and position of every element, nothing added and nothing removed. No grip, no strap, no extra buttons, no extra stickers. The paper sticker stays exactly where it is, same size, plain off-white paper. Black studio background, neutral white light, light honest wear from use. The body stays silver-white brushed aluminium. Change ONLY the colours and finishes described below. No red anywhere. No brand names, no logos, no new text. ACCENT COLOUR: dark olive (hex 5f5f40), as matte painted metal, only two small accents: the outermost decorative ring around the lens is matte dark olive (the inner lens rings stay chrome), and the top of the shutter button is the same matte dark olive. Every button on the back, the zoom rocker, the four-way ring and the mode dial stay silver exactly as in the reference. Keep exactly the same light wear as the reference, add no scratches."
+    }
+  ]
+}
