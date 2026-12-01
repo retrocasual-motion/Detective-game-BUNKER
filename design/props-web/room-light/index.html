@@ -81,7 +81,15 @@ async function loadBaked() {
   const base = 'bake/';
   const info = await fetch(base + 'layers.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
   if (!info) return false;
-  const gltf = await new GLTFLoader().loadAsync(base + 'room_baked.gltf.json');
+  // Сетка лежит в JSON с двоичной частью строкой base64. Загрузчик glTF взял бы её запросом по data:-адресу, а страница-артефакт
+  // такие запросы отклоняет — поэтому двоичный GLB собирается здесь же, в памяти.
+  const gj = await fetch(base + 'room_baked.gltf.json').then((r) => { if (!r.ok) throw new Error('нет файла сетки'); return r.json(); });
+  const uri = gj.buffers[0].uri, raw = atob(uri.slice(uri.indexOf(',') + 1)), bl = (raw.length + 3) & ~3; delete gj.buffers[0].uri;
+  let jt = new TextEncoder().encode(JSON.stringify(gj)); const jl = (jt.length + 3) & ~3;
+  const glb = new ArrayBuffer(28 + jl + bl), dv = new DataView(glb), u8 = new Uint8Array(glb);
+  dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, glb.byteLength, true); dv.setUint32(12, jl, true); dv.setUint32(16, 0x4E4F534A, true);
+  u8.fill(0x20, 20, 20 + jl); u8.set(jt, 20); dv.setUint32(20 + jl, bl, true); dv.setUint32(24 + jl, 0x004E4942, true); for (let i = 0; i < raw.length; i++) u8[28 + jl + i] = raw.charCodeAt(i);
+  const gltf = await new GLTFLoader().parseAsync(glb, '');
   const tl = new THREE.TextureLoader(); const tex = await Promise.all(['board', 'lamp', 'window'].map((n) => tl.loadAsync(base + 'lm_' + n + '.png')));
   for (const t of tex) { t.channel = 1; t.flipY = false; t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; }   // 8 бит, кривая sRGB; множитель слоя — в layers.json
   U.lm1.value = tex[1]; U.lm2.value = tex[2]; K = { board: info.k.board * info.scale.board, lamp: info.k.lamp * info.scale.lamp, window: info.k.window * info.scale.window };
@@ -111,7 +119,7 @@ function apply() {
   document.getElementById('mB').classList.toggle('on', st.mode === 'b'); document.getElementById('mC').classList.toggle('on', st.mode === 'c'); document.getElementById('mC').disabled = !st.baked;
   document.getElementById('bLamp').textContent = 'Лампа: ' + (st.lamp ? 'горит' : 'погашена');
   for (const b of document.querySelectorAll('[data-v]')) b.classList.toggle('on', b.dataset.v === st.view);
-  document.getElementById('hint').textContent = st.mode === 'b' ? 'B — прямой свет трёх источников с тенями, общий свет — ровный, от снимка комнаты; отсвет лампы — поддельный источник.'
+  document.getElementById('hint').textContent = (!st.baked && params.get('src') !== 'code') ? 'Запечённый свет не загрузился' + (st.why ? ' (' + st.why + ')' : '') + ' — доступен только режим B.' : st.mode === 'b' ? 'B — прямой свет трёх источников с тенями, общий свет — ровный, от снимка комнаты; отсвет лампы — поддельный источник.'
     : 'C — тот же прямой свет; отражённый свет каждого источника посчитан в Blender и сложен по слоям, лампа гасит свой слой.';
 }
 function render() { renderer.render(scene, camera); }
@@ -130,7 +138,7 @@ window.__export = async () => {
 };
 
 (async () => {
-  if (params.get('src') !== 'code') st.baked = await loadBaked().catch((e) => { console.warn('[room] запечённой сцены нет: ' + e.message); return false; });
+  if (params.get('src') !== 'code') st.baked = await loadBaked().catch((e) => { console.warn('[room] запечённой сцены нет: ' + e.message); st.why = e.message; return false; });
   if (st.baked) takeDynamic(); else { scene.add(built.group); built.group.traverse((o) => { if (o.userData.bulb) bulb = o; }); if (st.mode === 'c') st.mode = 'b'; }
   resize(); apply(); window.__st = st; window.__ready = true;
 })();
