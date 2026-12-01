@@ -1,0 +1,33 @@
+{
+  "_about": "GEN35 — ручка-диктофон (49): макрофото собственной фактуры металлов при косом свете. Отзыв автора 27.11 на первую пробу: «абсолютно гладкая… у каждого металла есть своя шероховатость, свой бамп… будут смотреть вблизи». Снимается участок около 10 × 10 мм: следы полировки вдоль окружности ствола (на картинке — горизонтально), рябь лака, поры покрытия, микроцарапины. Из них tools/make_maps.py делает плитки мелкой фактуры (рельеф и шероховатость, ≈ 1200 пикс/см), которые модуль накладывает поверх общей развёртки. T3 — вариант чёрного сатинового металла (BK-B) для выбора автором. Запуск: design/tools/kie/kie_batch.ps1 -JobFile <этот файл>.",
+  "outDir": "E:\\Projects\\bunker-media\\probes\\3d\\49_pen_web\\gen35",
+  "resolution": "4K",
+  "aspect": "1:1",
+  "refs": {
+    "LACQ": "E:\\Projects\\bunker-media\\probes\\3d\\49_pen_web\\gen35\\REF_S1_lacquer.jpg",
+    "CHROME": "E:\\Projects\\bunker-media\\probes\\3d\\49_pen_web\\gen35\\REF_S2_chrome.jpg"
+  },
+  "jobs": [
+    {
+      "label": "T1_lacquer_micro",
+      "refs": [
+        "LACQ"
+      ],
+      "prompt": "T1 (file label, not part of the image, never draw it). Extreme macro photograph at 1:1 magnification of the same glossy black lacquer as in the reference image, coating a turned brass pen barrel, shown as a flat area about 10 by 10 millimetres that fills the whole frame. Lit by one hard light at a very low raking angle from the top of the frame in a dark studio, so the micro relief of the surface stands out clearly on the deep black: very fine dense parallel polishing lines running exactly horizontally from the left edge to the right edge (lathe polishing marks telegraphing through the lacquer), a soft fine orange-peel waviness of the lacquer, many tiny pinpoint dust nibs and micro pores, and sparse extremely fine hairline micro scratches at random angles. The texture is even from edge to edge with the same density everywhere, like a seamless material sample: no large unique features, no fingerprints, no reflections of objects or of the room, no bright hot spot, no gradient from one side to the other, no vignette, no edges of the part, no background. No text, no letters, no numbers, no logo. Everything in sharp focus across the whole frame (focus stacked), real photograph, not a render."
+    },
+    {
+      "label": "T2_chrome_micro",
+      "refs": [
+        "CHROME"
+      ],
+      "prompt": "T2 (file label, not part of the image, never draw it). Extreme macro photograph at 1:1 magnification of the same polished chrome plating as in the reference image, on a turned metal pen part, shown as a flat area about 10 by 10 millimetres that fills the whole frame. Lit by one hard light at a very low raking angle from the top of the frame in a dark studio (dark-field lighting), so the chrome itself looks mid grey and its micro relief stands out clearly: very fine dense parallel polishing lines running exactly horizontally from the left edge to the right edge (buffing marks from the lathe), tiny plating pinholes and pits, a faint cloudy haze, and sparse fine hairline micro scratches at random angles. Light wear of careful use, no rust, no peeling, no dents. The texture is even from edge to edge with the same density everywhere, like a seamless material sample: no large unique features, no fingerprints, no reflections of objects or of the room, no bright hot spot, no gradient from one side to the other, no vignette, no edges of the part, no background. No text, no letters, no numbers, no logo. Everything in sharp focus across the whole frame (focus stacked), real photograph, not a render."
+    },
+    {
+      "label": "T3_blackmetal_micro",
+      "refs": [
+        "LACQ"
+      ],
+      "prompt": "T3 (file label, not part of the image, never draw it). Extreme macro photograph at 1:1 magnification of satin black coated metal (black PVD or black anodised finish over finely brushed turned brass, the kind used on metal pen barrels), shown as a flat area about 10 by 10 millimetres that fills the whole frame. Colour: deep neutral black like the reference image, but the finish is satin metal, not glossy lacquer. Lit by one hard light at a low raking angle from the top of the frame in a dark studio, so the metal grain stands out clearly: dense fine straight brushing lines of slightly varying depth running exactly horizontally from the left edge to the right edge, a subtle metallic sheen along the lines, a few tiny bright nicks where the coating is worn to bare metal, and sparse fine hairline micro scratches at random angles. Light wear of careful use. The texture is even from edge to edge with the same density everywhere, like a seamless material sample: no large unique features, no fingerprints, no reflections of objects or of the room, no bright hot spot, no gradient from one side to the other, no vignette, no edges of the part, no background. No text, no letters, no numbers, no logo. Everything in sharp focus across the whole frame (focus stacked), real photograph, not a render."
+    }
+  ]
+}
