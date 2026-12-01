@@ -148,19 +148,23 @@ const VIEWS = {
   posts: { q: qOf(-0.42, PI + 0.45, 0), zoom: 0.17, focus: v3(-0.09, yPSU + 0.005, -zF - 0.008) },
   screwf: { q: qOf(-0.46, -0.5, 0), zoom: 0.07, focus: v3(-0.226, yRX - 0.091, zF) },
   cheekscrew: { q: qOf(-0.40, -1.2, 0), zoom: 0.12, focus: v3(0.243, 0.02, 0.114) },
+  keyside: { q: qOf(-0.20, -0.95, 0), zoom: 0.1, focus: v3(0.042, yREC - 0.007, zF + 0.003) },
+  facefull: { q: FACE, zoom: 0.78 },
 };
 const CENTER = v3(0, 0, 0);
 const st = { q: new THREE.Quaternion(), zoom: 1, focus: new THREE.Vector3(), pan: new THREE.Vector2() }, tg = { q: new THREE.Quaternion(), zoom: 1, focus: new THREE.Vector3(), pan: new THREE.Vector2() };
-function applyView(v, snap) { tg.q.copy(v.q); tg.zoom = v.zoom; tg.focus.copy(v.focus || CENTER); tg.pan.set(0, 0); if (snap) { st.q.copy(tg.q); st.zoom = tg.zoom; st.focus.copy(tg.focus); st.pan.set(0, 0); } invalidate(); }
+function applyView(v, snap) { tg.q.copy(v.q); tg.zoom = Math.max(ZMIN, v.zoom); tg.focus.copy(v.focus || CENTER); tg.pan.set(0, 0); if (snap) { st.q.copy(tg.q); st.zoom = tg.zoom; st.focus.copy(tg.focus); st.pan.set(0, 0); } invalidate(); }
 const CAM_DIR = new THREE.Vector3(0, Math.sin(0.56), Math.cos(0.56)), CAM_UP = new THREE.Vector3(0, Math.cos(0.56), -Math.sin(0.56));
-let fitDist = 1.6;
+let fitDist = 1.6, ZMIN = 0.07; const MIN_MM = parseFloat(params.get('zmin') || '0.16');
 function resize() {
   const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
-  const half = 0.34, t = Math.tan(camera.fov * Math.PI / 360); fitDist = Math.max(half * 0.9 / t, half / (t * camera.aspect)) * 1.12; invalidate();
+  const half = 0.34, t = Math.tan(camera.fov * Math.PI / 360); fitDist = Math.max(half * 0.9 / t, half / (t * camera.aspect)) * 1.12; ZMIN = MIN_MM / 1000 * h / (2 * t * fitDist);
+  if (typeof tg !== 'undefined') { tg.zoom = Math.max(ZMIN, tg.zoom); } invalidate();
 }
 addEventListener('resize', resize); resize();
 applyView(VIEWS[params.get('view')] || VIEWS.front, true);
-if (params.get('zoom')) { st.zoom = tg.zoom = parseFloat(params.get('zoom')); }
+if (params.get('zoom')) { st.zoom = tg.zoom = Math.max(ZMIN, parseFloat(params.get('zoom'))); }
+window.__zmin = () => ({ zmin: ZMIN, mmPerPx: MIN_MM });
 if (params.get('tune')) U.setTuning(parseFloat(params.get('tune')));
 
 // ---------- регистратор на странице пробы: шкала отрезка, как в игре (звука нет) ----------
@@ -208,7 +212,9 @@ function showRec() { recEl.innerHTML = 'Приёмник: <b>' + (U.mode() === '
 window.__rp = () => ({ pos: R.pos, view: R.view.slice(), playing: R.playing, marks: R.marks.length, mode: U.mode(), tune: U.tuning(), ant: U.antennaOpen(), power: U.power(), jog: U.jogAngle() });
 
 // ---------- управление (как в игре): один палец — поворот; два — щипок и сдвиг; колесо — ближе-дальше; зажатое колесо — сдвиг ----------
-const ZMIN = 0.07, ZMAX = 1.6, PAN_LIM = 0.3;
+// Граница приближения (слова автора 01.12): ближе, чем нужно для чтения, игроку незачем. Мера — масштаб на экране:
+// не крупнее MIN_MM миллиметров вещи на пиксель (0,16 мм — буква 3 мм высотой около 19 пикселей); одинаково на компьютере и телефоне.
+const ZMAX = 1.6, PAN_LIM = 0.3;
 const clampZ = (z) => Math.min(ZMAX, Math.max(ZMIN, z));
 const ptr = new Map(); let pinch = 0, mid = null, panBtn = false;
 // части вещи: луч от пальца до первой поверхности. Клавиши уходят вниз, пока палец на них; ручку и колесо ведут — вещь при этом не вращается

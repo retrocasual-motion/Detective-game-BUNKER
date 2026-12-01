@@ -159,7 +159,7 @@ vec4 rp50Coarse( sampler2D t, vec2 uv, float w ) {
   // морщинистая чёрная краска приборных корпусов (плитка 25 мм). Фактура видна и вплотную, и с расстояния.
   const painted = (set, sizeM, col = 0x2a2b2d, wrinkle = false) => !M ? phys({ color: col, roughness: 0.5, metalness: 0 })
     : addDetail(phys({ map: set.a, normalMap: set.n, normalScale: new THREE.Vector2(0.9, 0.9), roughnessMap: set.o, roughness: 1, metalnessMap: set.o, metalness: 1, aoMap: set.o, aoMapIntensity: 1 }),
-      wrinkle ? M.wrinkle : M.paint, sizeM, wrinkle ? 1.25 : 1.0, wrinkle ? 0.30 : 0.24, wrinkle ? [0.25, 0.08] : [0.35, 0.10], wrinkle ? 0.025 : 0.012);
+      wrinkle ? M.wrinkle : M.paint, sizeM, wrinkle ? 0.5 : 1.0, wrinkle ? 0.16 : 0.24, wrinkle ? [0.10, 0.04] : [0.35, 0.10], wrinkle ? 0.025 : 0.012);   // «муар» — мягко
   // шлифованный анодированный алюминий (окантовка, юбка ручки); UV детали — в метрах
   const flatN = (() => { const c = mkCanvas(4, 4), q = c.getContext('2d'); q.fillStyle = 'rgb(128,128,255)'; q.fillRect(0, 0, 4, 4); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; disposables.push(t); return t; })();
   const tiled = (tex, sizeM, base, kN, kR) => !M ? phys(base) : addDetail(phys(Object.assign({ normalMap: flatN }, base)), tex, sizeM, kN, kR, [kN * 0.4, kR * 0.4]);
@@ -346,7 +346,7 @@ vec4 rp50Coarse( sampler2D t, vec2 uv, float w ) {
     for (const [i, name] of [[0, 'btn_prev'], [1, 'btn_play'], [2, 'btn_next'], [3, 'btn_mark']]) {
       const g = new THREE.Group(); g.name = name; g.position.set(K.x[i] * MM, K.y * MM, zF); gREC.add(g);
       { const kg = new THREE.ExtrudeGeometry(rr(K.w * MM - 0.0022, K.h * MM - 0.0022, 0.0016), { depth: 0.0030, bevelEnabled: true, bevelThickness: 0.0011, bevelSize: 0.0011, bevelSegments: 4, curveSegments: 8 });
-        kg.translate(0, 0, -0.0030); const uv = kg.attributes.uv, p = kg.attributes.position; for (let q = 0; q < uv.count; q++) uv.setXY(q, (i + p.getX(q) / (K.w * MM) + 0.5) / 4, p.getY(q) / (K.h * MM) + 0.5);
+        kg.translate(0, 0, -0.0030); const uv = kg.attributes.uv, p = kg.attributes.position; for (let q = 0; q < uv.count; q++) uv.setXY(q, (i + Math.min(0.96, Math.max(0.04, (p.getX(q) + p.getZ(q) * 0.6) / (K.w * MM) + 0.5))) / 4, Math.min(0.96, Math.max(0.04, (p.getY(q) + p.getZ(q) * 0.9) / (K.h * MM) + 0.5)));   // на боку UV идёт по высоте и не выходит из своей клетки
         mesh(kg, mKey, name + '_cap', g).position.z = 0.0034; }
       mesh(face(K.w * MM + 0.0014, K.h * MM + 0.0014), mHole, name + '_well', gREC, false).position.set(K.x[i] * MM, K.y * MM, zF + 0.00012);
       keys[name] = { obj: g, travel: K.travel * MM };
