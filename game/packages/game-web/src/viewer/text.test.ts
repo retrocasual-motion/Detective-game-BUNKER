@@ -54,7 +54,10 @@ describe('unwrapLines на настоящем пакете игрока', () => 
   const lines = (prefix: string) => unwrapLines(file(prefix)).split('\n');
 
   it('01: подпись письма остаётся отдельной строкой', () => {
-    expect(lines('01__')).toContain('С уважением,');
+    // Письмо бюро переписано (TXT-…, ui-s11): подпись — «Дежурная служба / Окружного бюро…».
+    const l = lines('01__');
+    expect(l).toContain('Дежурная служба');
+    expect(l.some((x) => x.startsWith('Окружного бюро'))).toBe(true);
   });
 
   it('11: пометка руководителя — отдельной строкой после поля бланка', () => {

@@ -1,6 +1,6 @@
 import type { Progress } from '@bunker/engine';
 import type { PlayerState } from '@bunker/shared';
-import { bigint, jsonb, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import { bigint, integer, jsonb, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
 
 export const playerState = pgTable('player_state', {
   playerId: text('player_id').primaryKey(),
@@ -35,6 +35,11 @@ export const playerStateBackups = pgTable('player_state_backups', {
 export const playerProgress = pgTable('player_progress', {
   playerId: text('player_id').primaryKey(),
   progress: jsonb('progress').$type<Progress>().notNull(),
+  /**
+   * Сколько порций дела пришло (SD5-A, A-288): 1 — бумаги, 2 — и вещдоки из камеры хранения. Пишет
+   * только сервер, когда сам проверил порог; материалы второй порции до того в браузер не уходят.
+   */
+  portion: integer('portion').notNull().default(1),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -69,16 +74,5 @@ export const sessions = pgTable('sessions', {
   hash: text('hash').primaryKey(),
   playerId: text('player_id').notNull(),
   expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
-  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-});
-
-/**
- * Выписки с сайтов дела (A-272, DB-B): сайт — другая вкладка и другой домен, стену игрока он не
- * трогает; выписка ждёт здесь, пока вкладка игры её не заберёт (вернулся к игре).
- */
-export const pendingExcerpts = pgTable('pending_excerpts', {
-  id: text('id').primaryKey(),
-  playerId: text('player_id').notNull(),
-  data: jsonb('data').notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });

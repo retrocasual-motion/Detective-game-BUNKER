@@ -50,6 +50,10 @@ interface RoomSceneProps {
   inbox: string[];
   /** Вскрытые конверты архива (A-260). */
   opened: readonly ContainerId[];
+  /** Открытые папки, в которых ещё лежат листы (пустая со стола уходит). */
+  folders?: readonly ContainerId[];
+  /** Короба камеры хранения, которых на столе ещё нет (SD5-A). */
+  absent?: readonly ContainerId[];
   /** Эпилог после заключения — конвертом на столе. */
   epilogue?: Epilogue;
   /** Диск сервера на столе (A-272). */
@@ -74,6 +78,8 @@ export function RoomScene({
   wall,
   inbox,
   opened,
+  folders,
+  absent,
   epilogue = 'none',
   disc = 'none',
   bank = 'none',
@@ -118,6 +124,8 @@ export function RoomScene({
         drive,
         { offHook, pressed },
         { on: lampOn, pull: lampPull },
+        folders,
+        absent,
       );
   };
 
@@ -163,8 +171,22 @@ export function RoomScene({
   const atPhone = !ph.moving && ph.to === 'phone';
   // 3D-стол (MG-A): вещи следователя — преграды и заслонки для листов; цвет не нужен.
   const objects = useMemo(
-    () => deskObjects(room, () => '#000000', inbox, opened, epilogue, disc, bank),
-    [room, inbox, opened, epilogue, disc, bank],
+    () =>
+      deskObjects(
+        room,
+        () => '#000000',
+        inbox,
+        opened,
+        epilogue,
+        disc,
+        bank,
+        undefined,
+        undefined,
+        undefined,
+        folders,
+        absent,
+      ),
+    [room, inbox, opened, epilogue, disc, bank, folders, absent],
   );
 
   return (
@@ -248,6 +270,7 @@ export function RoomScene({
           epilogue={epilogue}
           disc={disc}
           bank={bank}
+          absent={absent}
         />
       )}
       {/* Стрелки видны и во время перехода: щелчок сразу ведёт к новой цели (MOVE-A). */}

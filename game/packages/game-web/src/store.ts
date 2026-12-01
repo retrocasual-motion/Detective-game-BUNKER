@@ -1,20 +1,27 @@
 import {
   addExcerpt,
+  BOX_KEEPS,
   boardCamera,
   CARD_H,
   CARD_W,
   type Camera,
+  CONTAINERS,
   type ContainerId,
   DEVICE_IDS,
   type DeskItem,
+  deskGroupOf,
   deviceOf,
   FOLDER_DOCS,
   fileFromDesk,
   folderItemId,
+  GRID_DX,
   hangFromDesk,
+  hangNear,
+  inboxIds,
   isWeb,
   type Join,
   type Material,
+  markLooked,
   NEWSPAPER_ID,
   openAll,
   openContainer,
@@ -32,19 +39,10 @@ import {
 } from '@bunker/shared';
 import { useMemo } from 'react';
 import { create } from 'zustand';
-import {
-  ackExcerpts,
-  getExcerpts,
-  getMaterials,
-  getState,
-  PAGE_ID,
-  postAction,
-  putState,
-} from './api.ts';
+import { getMaterials, getState, PAGE_ID, postAction, putState } from './api.ts';
 import { clampToBounds } from './canvas/math.ts';
 import { todayKey } from './clock.ts';
 import { createSaver } from './save.ts';
-import { openSite } from './site.ts';
 import { moveItem } from './wall/wall-actions.ts';
 
 const screen = () => ({ width: window.innerWidth, height: window.innerHeight });
@@ -155,6 +153,14 @@ interface GameStore {
   pcMaterial: string | null;
   openPc(material: string | null): void;
   /**
+   * Сайт дела, который открыть в браузере компьютера следователя (A-288 п. 9): ссылка в листе,
+   * записке, выписке. `at` — новый переход (тот же адрес ещё раз — тоже переход); `letter` — письмо
+   * веб-почты, на котором выписали.
+   */
+  pcSite: { address: string; letter?: number; at: number } | null;
+  /** Ссылка на сайт дела из листа, записки, выписки: компьютер следователя, браузер, страница. */
+  openSite(address: string, letter?: number): void;
+  /**
    * Вскрыть конверт архива или коробку (A-260): содержимое конвертов — на стол (3D-стол, автор
    * 24.11), коробок — на стену группой.
    */
@@ -201,13 +207,49 @@ interface GameStore {
   /** Куда вернуться, когда лист закрыт (readFrom). */
   backTo: Held | null;
   /**
+   * Папку только что открыли и читают её первый лист (автор 27.11): на столе она ещё закрыта, её
+   * листы невидимы — закрыли лист, и всё на месте сразу, без раскладки на виду.
+   */
+  folderReading: ContainerId | null;
+  /**
+   * Лист, из которого перешли по ссылке на сайт (автор 27.11: Esc закрывал и компьютер, и лист):
+   * закрыли компьютер — этот лист снова открыт, чтение подряд продолжается.
+   */
+  afterPc: {
+    viewerId: string;
+    find: GameStore['find'];
+    excerpt: Excerpt | null;
+    backTo: Held | null;
+    deskRun: GameStore['deskRun'];
+  } | null;
+  /**
    * Чтение со стола подряд (DC-B, автор 25.11): листы стола по порядку (с какого начали, дальше —
    * сверху вниз), какие уже открывали и какие оставить на столе. Закрыли — прочитанное, кроме
    * оставленного, висит на стене группой своего конверта.
    */
-  deskRun: { ids: string[]; read: string[]; keep: string[] } | null;
+  deskRun: {
+    ids: string[];
+    read: string[];
+    keep: string[];
+    /**
+     * Откуда читают подряд (RD-A, A-288: одно правило чтения «N из M» везде): стопка стола, лоток
+     * «Входящие», группа на стене, пакеты коробки. Прочитанное само уходит на стену — только со стола.
+     */
+    source?: 'desk' | 'inbox' | 'wall' | 'box';
+    /** Подпись полосы: «Входящие», название папки на стене, «Личные вещи». */
+    label?: string;
+  } | null;
   /** Щелчок по листу на столе: открыть и читать стол подряд (газета — просто открыть). */
   readDesk(materialId: string): void;
+  /**
+   * Вскрыли папку (автор 27.11): сразу читать её стопку с верхнего листа — «N из M», стрелки; листы
+   * уже на столе под листом.
+   */
+  readFolder(id: ContainerId): void;
+  /** Письмо из «Входящих»: открыть и читать лоток подряд (RD-A). */
+  readInbox(materialId: string): void;
+  /** Лист со стены: открыть и читать подряд листы той же папки на стене (RD-A). */
+  readWall(materialId: string): void;
   /** Следующий (+1) или предыдущий (−1) лист стола. */
   deskStep(d: 1 | -1): void;
   /** Оставить открытый лист на столе (или снова отпустить на стену). */
@@ -265,7 +307,8 @@ interface GameStore {
    */
   joinOnWall(j: Join): Promise<boolean>;
   /** Лист открыт из поиска (RD-C): что подсветить. */
-  find: { q: string; k: number } | null;
+  /** Найденное: слова, номер совпадения и чьё (`for` — материал; RV-26: устройство берёт своё). */
+  find: { q: string; k: number; for?: string } | null;
   /** Поиск по делу открыт (RD-C). */
   searchOpen: boolean;
   /** Карточка, найденная поиском, — подсвечена на стене (SR-D). */
@@ -316,6 +359,19 @@ function handover(): Promise<void> {
   });
 }
 
+/**
+ * То же ли состояние (RV-61): сравниваются только поля, у которых сменилась ссылка, — дёшево и при
+ * большом деле.
+ */
+export function sameState(a: PlayerState, b: PlayerState): boolean {
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]) as Set<keyof PlayerState>;
+  for (const k of keys) {
+    if (a[k] === b[k]) continue;
+    if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) return false;
+  }
+  return true;
+}
+
 export const useGame = create<GameStore>((set, get) => {
   const saver = createSaver(putState, 500, (saveStatus) => {
     if (saveStatus === 'conflict') set({ saveStatus, elsewhere: true });
@@ -331,44 +387,6 @@ export const useGame = create<GameStore>((set, get) => {
       const s = get().saveStatus;
       if (s === 'error' || s === 'saving') e.preventDefault();
     });
-    // Выписки с сайтов (A-272, DB-B): ждут на сервере — повесить, сохранить, убрать из очереди.
-    const takeExcerpts = async () => {
-      const list = await getExcerpts();
-      if (!list.length) return;
-      for (const x of list) get().pinExcerpt(x);
-      await saver.flush();
-      // Подтвердить серверу — только когда стена с выписками сохранена (F10): иначе выписки
-      // остаются в очереди и придут снова при следующем возвращении во вкладку.
-      if (get().saveStatus !== 'saved') return;
-      await ackExcerpts(list.map((x) => x.id));
-    };
-    // Игрок вернулся из вкладки сайта (A-272): открытое там — в игре (коробка банка, кабинет).
-    let lookedAt = 0;
-    let lookLater: ReturnType<typeof setTimeout> | null = null;
-    const look = () => {
-      const now = Date.now();
-      if (document.hidden || !get().state || get().elsewhere) return;
-      // Не чаще раза в 1,5 с; вернулись раньше — проверить чуть позже, а не пропустить: иначе
-      // открытое на сайте (коробка банка) появится лишь при следующем возвращении.
-      if (now - lookedAt < 1500) {
-        if (!lookLater)
-          lookLater = setTimeout(
-            () => {
-              lookLater = null;
-              look();
-            },
-            1500 - (now - lookedAt),
-          );
-        return;
-      }
-      lookedAt = now;
-      getMaterials()
-        .then((m) => get().addReleased(m))
-        .then(() => takeExcerpts())
-        .catch(() => undefined);
-    };
-    window.addEventListener('focus', look);
-    document.addEventListener('visibilitychange', look);
     // Одна вкладка с делом (R2-02): новая говорит «я здесь» — прежняя досылает своё и перестаёт
     // сохранять, иначе её старое состояние (таймер письма и т. п.) затёрло бы работу в новой.
     if ('BroadcastChannel' in window) {
@@ -409,6 +427,7 @@ export const useGame = create<GameStore>((set, get) => {
     computerOpen: false,
     deskPhone: false,
     pcMaterial: null,
+    pcSite: null,
     held: null,
     laptop: null,
     phone: null,
@@ -424,6 +443,8 @@ export const useGame = create<GameStore>((set, get) => {
     foundId: null,
     wallFly: 0,
     backTo: null,
+    folderReading: null,
+    afterPc: null,
     deskRun: null,
 
     dismissArrival() {
@@ -435,7 +456,35 @@ export const useGame = create<GameStore>((set, get) => {
     },
 
     setComputerOpen(open) {
-      set({ computerOpen: open, pcMaterial: null });
+      // Закрыли компьютер, куда ушли по ссылке из листа, — лист снова открыт (если ничего другого
+      // поверх не открыли).
+      const back = open ? null : get().afterPc;
+      set({ computerOpen: open, pcMaterial: null, afterPc: null });
+      if (back && !get().viewerId && !get().held) set({ ...back });
+    },
+
+    openSite(address, letter) {
+      // Ссылка из листа: лист — под компьютером, закроют компьютер — он снова открыт (автор 27.11).
+      const g = get();
+      if (g.viewerId && !g.computerOpen)
+        set({
+          afterPc: {
+            viewerId: g.viewerId,
+            find: g.find,
+            excerpt: g.excerpt,
+            backTo: g.backTo,
+            deskRun: g.deskRun,
+          },
+          deskRun: null,
+        });
+      else if (g.viewerId) get().closeViewer();
+      set({
+        computerOpen: true,
+        pcMaterial: null,
+        pcSite: { address, ...(letter ? { letter } : {}), at: Date.now() },
+        held: null,
+        viewerId: null,
+      });
     },
 
     openPc(material) {
@@ -496,6 +545,8 @@ export const useGame = create<GameStore>((set, get) => {
     },
 
     hold(h) {
+      // Вещь (устройство, пакет) в руках — открывал (OP-A).
+      if (h && h.type !== 'container') get().updateState((s) => markLooked(s, h.id));
       // Вплотную к экрану — только пока эта вещь в руках (WM-B).
       set((g) => ({
         held: h,
@@ -513,8 +564,10 @@ export const useGame = create<GameStore>((set, get) => {
         get().openViewer(materialId);
         return;
       }
+      // Подряд — по своей стопке (VZ-A): у каждой папки и у стартовых листов своя.
+      const group = deskGroupOf(materialId);
       const rest = [...(s.desk ?? [])]
-        .filter((d) => sheet(d.id) && d.id !== materialId)
+        .filter((d) => sheet(d.id) && d.id !== materialId && deskGroupOf(d.id) === group)
         .sort((a, b) => b.layer - a.layer)
         .map((d) => d.id);
       get().openViewer(materialId);
@@ -522,11 +575,32 @@ export const useGame = create<GameStore>((set, get) => {
         set({ deskRun: { ids: [materialId, ...rest], read: [materialId], keep: [] } });
     },
 
+    readFolder(id) {
+      // Порядок — как в папке (первый лист сверху, FM-B): стол раскладывает стопку так же, но позже —
+      // слои на столе в эту минуту ещё «как высыпали».
+      const onDesk = new Set((get().state?.desk ?? []).map((d) => d.id));
+      const ids = (CONTAINERS.find((c) => c.id === id)?.files ?? []).filter(
+        (f) => onDesk.has(f) && !DEVICE_IDS.has(f) && f !== NEWSPAPER_ID,
+      );
+      const first = ids[0];
+      if (!first) return;
+      get().openViewer(first);
+      if (get().viewerId === first) set({ deskRun: { ids, read: [first], keep: [] } });
+    },
+
     deskStep(d) {
       const run = get().deskRun;
       const at = run ? run.ids.indexOf(get().viewerId ?? '') : -1;
       const next = run && at >= 0 ? run.ids[at + d] : undefined;
       if (!run || !next) return;
+      // Следующий пакет из коробки — тоже пакет: закрыли лист — он в руках (BOX-B).
+      if (run.source === 'box') {
+        get().readFrom(next, { type: 'bag', id: next, inBox: true });
+        set({
+          deskRun: { ...run, read: run.read.includes(next) ? run.read : [...run.read, next] },
+        });
+        return;
+      }
       get().openViewer(next);
       set({
         deskRun: { ...run, read: run.read.includes(next) ? run.read : [...run.read, next] },
@@ -544,6 +618,47 @@ export const useGame = create<GameStore>((set, get) => {
     readFrom(materialId, back) {
       get().openViewer(materialId);
       if (get().viewerId === materialId) set({ held: null, backTo: back });
+      // Пакет из коробки (BOX-B): дальше — «следующий пакет» стрелкой (RD-A).
+      if (back.type === 'bag' && back.inBox) {
+        const bags = [...BOX_KEEPS].filter((id) => get().materials.some((m) => m.id === id));
+        if (bags.length > 1)
+          set({
+            deskRun: {
+              ids: bags,
+              read: [materialId],
+              keep: [],
+              source: 'box',
+              label: 'Личные вещи',
+            },
+          });
+      }
+    },
+
+    readInbox(materialId) {
+      const s = get().state;
+      if (!s) return;
+      const ids = inboxIds(s, get().materials);
+      get().openViewer(materialId);
+      if (get().viewerId === materialId && ids.length > 1 && ids.includes(materialId))
+        set({
+          deskRun: { ids, read: [materialId], keep: [], source: 'inbox', label: 'Входящие' },
+        });
+    },
+
+    readWall(materialId) {
+      const s = get().state;
+      get().openViewer(materialId);
+      if (!s || get().viewerId !== materialId) return;
+      const group = deskGroupOf(materialId);
+      if (group === 'loose' || group === 'inventory') return;
+      const ids = s.wall.items
+        .map((i) => i.id)
+        .filter((id) => deskGroupOf(id) === group && get().materials.some((m) => m.id === id))
+        .sort();
+      if (ids.length < 2) return;
+      const label =
+        group === 'start' ? 'Начало дела' : (CONTAINERS.find((c) => c.id === group)?.label ?? '');
+      set({ deskRun: { ids, read: [materialId], keep: [], source: 'wall', label } });
     },
 
     readMaterial(materialId) {
@@ -557,9 +672,8 @@ export const useGame = create<GameStore>((set, get) => {
         const c = shownCamera(s);
         const cx = (window.innerWidth / 2 - c.x) / c.zoom;
         const cy = (window.innerHeight / 2 - c.y) / c.zoom;
-        // Несколько подряд — не стопкой: каждый следующий чуть ниже и правее.
-        const k = s.wall.items.filter((i) => i.id.startsWith('L')).length % 6;
-        return moveItem(materialId, cx - 80 + k * 30, cy - 110 + k * 30)(s);
+        // У середины видимой стены, на свободное место (WALL-A): несколько подряд — не стопкой.
+        return hangNear(s, materialId, { x: cx - CARD_W / 2, y: cy - CARD_H / 2 });
       });
       markNew(before);
     },
@@ -577,18 +691,17 @@ export const useGame = create<GameStore>((set, get) => {
       get().updateState((st) => {
         let s = fresh.length ? reconcile(st, all) : st;
         const anchor = s.wall.items.find((i) => i.id === near);
-        for (const id of ids) {
-          const m = { id };
-          if (s.wall.items.some((i) => i.id === m.id)) continue;
-          // Правее вещи-источника, рядами по три; нет её на стене — в середину видимой стены.
-          const k = s.wall.items.filter((i) => /^(L|F:)/.test(i.id)).length;
+        // Рядом с вещью-источником, на свободное место (WALL-A); нет её на стене — у середины
+        // видимой стены.
+        const mid = () => {
           const c = shownCamera(s);
-          const base = anchor ?? {
-            x: (window.innerWidth / 2 - c.x) / c.zoom - 200,
-            y: (window.innerHeight / 2 - c.y) / c.zoom - 110,
+          return {
+            x: (window.innerWidth / 2 - c.x) / c.zoom - CARD_W / 2,
+            y: (window.innerHeight / 2 - c.y) / c.zoom - CARD_H / 2,
           };
-          s = moveItem(m.id, base.x + 220 + (k % 3) * 200, base.y + Math.floor(k / 3) * 270)(s);
-        }
+        };
+        const base = anchor ? { x: anchor.x + GRID_DX, y: anchor.y } : mid();
+        for (const id of ids) s = hangNear(s, id, base);
         return s;
       });
       const added = ids.filter((id) => !before.has(id));
@@ -644,10 +757,16 @@ export const useGame = create<GameStore>((set, get) => {
     openExcerpt(id) {
       const x = get().state?.excerpts?.find((e) => e.id === id);
       if (!x) return;
-      const find = { q: x.text, k: 0 };
+      const find = { q: x.text, k: 0, for: x.material };
+      // Полоска с бумаги (CMP-C): лист открыт на выписанной строке, как найденное поиском.
+      if (x.place.kind === 'paper') {
+        get().openViewer(x.material, find);
+        return;
+      }
+      // С сайта — сайт в браузере компьютера следователя, выписанные слова подсвечены (A-288).
       if (x.place.kind === 'site') {
-        const hash = `#x=${encodeURIComponent(x.text)}${x.place.letter ? `&l=${x.place.letter}` : ''}`;
-        openSite(x.place.address ?? '', window, hash);
+        get().openSite(x.place.address ?? '', x.place.letter);
+        set({ find });
         return;
       }
       const screen = x.place.screen;
@@ -673,7 +792,12 @@ export const useGame = create<GameStore>((set, get) => {
       set({ discInserting: true, held: null });
     },
     discInserted() {
-      set({ discInserting: false, computerOpen: true, pcMaterial: null });
+      // Компьютер открывается сам, только если игрок за эти секунды ничего не открыл (RV-33): раньше
+      // он ложился поверх блокнота, листа или вещи в руках.
+      const g = get();
+      const busy =
+        !!g.viewerId || !!g.held || g.notebookOpen || g.deskPhone || g.searchOpen || !!g.pen;
+      set({ discInserting: false, ...(busy ? {} : { computerOpen: true, pcMaterial: null }) });
     },
 
     setFolderOpen(open) {
@@ -681,7 +805,11 @@ export const useGame = create<GameStore>((set, get) => {
     },
 
     openViewer(materialId, find, excerpt) {
-      // Файл устройства открывают на самом устройстве (LW-A): ноутбук — экраном к игроку.
+      // Открывал — галочка в описи (OP-A).
+      get().updateState((s) => markLooked(s, materialId));
+      // Файл устройства открывают на самом устройстве (LW-A): ноутбук — экраном к игроку. Из поиска
+      // найденное идёт с ним — устройство подсветит своё (RV-26).
+      if (find && deviceOf(materialId)) set({ find: { ...find, for: materialId } });
       if (deviceOf(materialId) === '47') {
         get().openLaptop(materialId);
         return;
@@ -767,7 +895,9 @@ export const useGame = create<GameStore>((set, get) => {
       const run = get().deskRun;
       if (run) {
         set({ deskRun: null });
-        const file = run.read.filter((id) => !run.keep.includes(id));
+        // На стену само уходит только прочитанное со стола (DC-B); лоток и стена — как были.
+        const file =
+          (run.source ?? 'desk') === 'desk' ? run.read.filter((id) => !run.keep.includes(id)) : [];
         if (file.length) {
           const before = onWallNow(get().state);
           get().updateState((s) => fileFromDesk(s, file));
@@ -833,6 +963,12 @@ export const useGame = create<GameStore>((set, get) => {
     async load() {
       await handover();
       // Сервер мог ещё не подняться (503, пока база не готова) — повторяем раз в секунду.
+      // Только в разработке: «?opened=all» — и вещдоки из камеры хранения уже пришли (SD5-A).
+      if (
+        import.meta.env.DEV &&
+        new URLSearchParams(window.location.search).get('opened') === 'all'
+      )
+        await fetch('/api/dev/delivery', { method: 'POST' }).catch(() => undefined);
       for (;;) {
         try {
           const [materials, { state, lastWriter }] = await Promise.all([
@@ -875,8 +1011,9 @@ export const useGame = create<GameStore>((set, get) => {
       const current = get().state;
       if (!current) return;
       const next = fn(current);
-      // Ничего не изменилось — не перерисовывать и не сохранять (R2-09).
-      if (next === current) return;
+      // Ничего не изменилось — не перерисовывать и не сохранять (R2-09); и когда новый объект с тем
+      // же содержимым (открыли ноутбук, телефон на том же экране — RV-61).
+      if (next === current || sameState(current, next)) return;
       set({ state: next });
       saver.schedule(next);
     },

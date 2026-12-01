@@ -1,3 +1,4 @@
+import type { ContainerId } from '@bunker/shared';
 import { describe, expect, it } from 'vitest';
 import { roomFor } from './camera.ts';
 import { clipNear, deskObjects } from './decor.ts';
@@ -111,4 +112,29 @@ describe('вещи на столе не заходят друг в друга (�
         }
       expect([...new Set(hits)]).toEqual([]);
     });
+});
+
+describe('открытая папка (UNP-A, автор 26.11)', () => {
+  const r = roomFor({ width: 1366, height: 768 });
+  const col = () => '#000000';
+  const keys = (folders?: ContainerId[]) =>
+    deskObjects(
+      r,
+      col,
+      [],
+      ['protocols'],
+      'none',
+      'envelope',
+      'none',
+      undefined,
+      undefined,
+      undefined,
+      folders,
+    ).map((o) => o.key);
+  it('открытую папку рисует 3D-стол (автор 27.11: тянут — едут листы на ней); комната — нет, закрытой тоже нет', () => {
+    for (const f of [['protocols'] as ContainerId[], [] as ContainerId[]]) {
+      expect(keys(f)).not.toContain('folder-open-protocols');
+      expect(keys(f)).not.toContain('envelope-protocols');
+    }
+  });
 });

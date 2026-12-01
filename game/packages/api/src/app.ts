@@ -1,5 +1,7 @@
-import { readFile } from 'node:fs/promises';
+import { createReadStream } from 'node:fs';
+import { stat } from 'node:fs/promises';
 import { join } from 'node:path';
+import { Readable } from 'node:stream';
 import {
   type ActionInput,
   act,
@@ -16,11 +18,14 @@ import {
 } from '@bunker/engine';
 import {
   defaultState,
+  deliveredBySave,
+  deliveryDue,
   EPILOGUE_ID,
   ExcerptSchema,
   type Material,
   MEDIA,
   PERSONS,
+  PORTION_2,
   readSaved,
   reconcile,
   type SiteFormId,
@@ -33,13 +38,13 @@ import { serveStatic } from '@hono/node-server/serve-static';
 import { and, eq, inArray, lt, sql } from 'drizzle-orm';
 import { type Context, Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
-import { getCookie, setCookie } from 'hono/cookie';
+import { getCookie } from 'hono/cookie';
+import { HTTPException } from 'hono/http-exception';
 import { secureHeaders } from 'hono/secure-headers';
 import { z } from 'zod';
 import {
   type Db,
   loginTokens,
-  pendingExcerpts,
   playerProgress,
   playerState,
   playerStateBackups,
@@ -49,7 +54,7 @@ import {
 import { authRoutes, LOCAL_PLAYER, renewSession, SESSION_COOKIE, sessionPlayer } from './login.ts';
 import type { Mailer } from './mail/mailer.ts';
 import { phoneLine } from './phone.ts';
-import { formAction, pageOf, readPass, signPass, siteByHost, siteOf, siteUrl } from './sites.ts';
+import { formAction, pageOf, siteOf } from './sites.ts';
 
 /** Переменные запроса: игрок из сессии (6a-1). */
 type Env = { Variables: { player: string } };
@@ -80,8 +85,8 @@ export interface AppDeps {
   mailer?: Mailer;
   /** Адрес игры для ссылок в письмах (в разработке — Vite). */
   publicUrl?: string;
-  /** Ключ подписи пропусков на сайты дела (A-272); в production — из окружения. */
-  siteSecret?: string;
+  /** За обратным прокси: адрес игрока — из его заголовка (RV-63). */
+  trustProxy?: boolean;
 }
 
 /**
@@ -176,9 +181,16 @@ export function createApp({
   auth = 'off',
   mailer,
   publicUrl = 'http://localhost:5173',
-  siteSecret = 'bunker-dev-site-secret',
+  trustProxy = false,
 }: AppDeps): Hono<Env> & { purge: () => Promise<void> } {
   const app = new Hono<Env>();
+  // Непойманная ошибка маршрута (RV-60): игроку — короткий ответ, подробности — в журнал сервера.
+  app.onError((err, c) => {
+    // Ответ по существу (413 большого тела и т. п.) — как есть.
+    if (err instanceof HTTPException) return err.getResponse();
+    console.error(`api: ${c.req.method} ${c.req.path} — ${err.stack ?? err.message}`);
+    return c.json({ error: 'ошибка сервера' }, 500);
+  });
 
   // Заголовки безопасности (R1-11): страницу нельзя встроить в чужой сайт (clickjacking на
   // «Новое дело»), браузер не угадывает тип файла и т. п. Политика содержимого (CSP) — при
@@ -200,12 +212,11 @@ export function createApp({
   });
 
   // Вход по ссылке — без сессии (6a-1).
-  authRoutes(app, { db, auth, mailer, publicUrl, production, materials, now });
+  authRoutes(app, { db, auth, mailer, publicUrl, production, materials, now, trustProxy });
 
-  // Остальное — дело игрока из сессии; без входа — 401 (клиент покажет экран входа). Сайты дела
-  // (/api/site/…) узнают игрока сами: у сайта свой домен и своя cookie (A-272).
+  // Остальное — дело игрока из сессии; без входа — 401 (клиент покажет экран входа). Сайты дела —
+  // тоже: они открываются в браузерах устройств внутри игры (A-288 п. 9).
   app.use('/api/*', async (c, next) => {
-    if (c.req.path.startsWith('/api/site/')) return next();
     if (auth === 'off') {
       c.set('player', LOCAL_PLAYER);
       return next();
@@ -219,23 +230,53 @@ export function createApp({
   });
 
   // Медиа (T-…): только файлы из списка MEDIA; нет папки или файла — 404 (игра рисует заглушку).
+  /**
+   * Медиа (RV-67): только по открытому игроком (P-10) и потоком, с `Range` — запись и видео
+   * перематываются, файл не читается в память целиком.
+   */
   app.get('/api/media/:name', async (c) => {
     const m = Object.hasOwn(MEDIA, c.req.param('name')) ? MEDIA[c.req.param('name')] : undefined;
     if (!m || !mediaDir) return c.notFound();
-    const body = await readFile(join(mediaDir, m.path)).catch(() => null);
-    if (!body) return c.notFound();
-    return c.body(new Uint8Array(body), 200, {
+    if (!(await mine(c.get('player'))).some((x) => x.id === m.material)) return c.notFound();
+    const file = join(mediaDir, m.path);
+    const size = (await stat(file).catch(() => null))?.size;
+    if (size === undefined) return c.notFound();
+    const head = {
       'content-type': m.type,
       'cache-control': 'private, max-age=3600',
-    });
+      'accept-ranges': 'bytes',
+    };
+    const range = /^bytes=(\d*)-(\d*)$/.exec(c.req.header('range') ?? '');
+    if (range && (range[1] || range[2])) {
+      const start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+      const end = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+      if (start >= size || start > end)
+        return c.body(null, 416, { 'content-range': `bytes */${size}` });
+      const part = Readable.toWeb(createReadStream(file, { start, end })) as ReadableStream;
+      return c.body(part, 206, {
+        ...head,
+        'content-range': `bytes ${start}-${end}/${size}`,
+        'content-length': String(end - start + 1),
+      });
+    }
+    const all = Readable.toWeb(createReadStream(file)) as ReadableStream;
+    return c.body(all, 200, { ...head, 'content-length': String(size) });
   });
 
   type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
   const lockedById = new Map((engine?.locked ?? []).map((m) => [m.id, m]));
 
+  /**
+   * Прогресс из базы — с недостающими полями по умолчанию (RV-60): строка старого вида без `fails`
+   * не роняет каждое действие.
+   */
+  const fullProgress = (p: Partial<Progress> | undefined): Progress => ({
+    ...emptyProgress(),
+    ...p,
+  });
   async function loadProgress(pid: string): Promise<Progress> {
     const [row] = await db.select().from(playerProgress).where(eq(playerProgress.playerId, pid));
-    return row?.progress ?? emptyProgress();
+    return fullProgress(row?.progress);
   }
 
   async function saveProgress(pid: string, progress: Progress, q: Db | Tx = db) {
@@ -252,39 +293,67 @@ export function createApp({
    * Материалы игрока: стартовые и открытые им закрытые, по порядку открытия (только они уходят в
    * браузер, P-10); после заключения — эпилог.
    */
-  const playerMaterials = (progress: Progress): Material[] => [
-    ...materials,
+  /**
+   * Вторая порция у игрока (SD5-A): записана сервером — или видна по сохранению (старое дело,
+   * короба камеры хранения уже вскрыты).
+   */
+  async function delivered(pid: string): Promise<boolean> {
+    const [p] = await db
+      .select({ portion: playerProgress.portion })
+      .from(playerProgress)
+      .where(eq(playerProgress.playerId, pid));
+    if ((p?.portion ?? 1) >= 2) return true;
+    const [s] = await db
+      .select({ state: playerState.state })
+      .from(playerState)
+      .where(eq(playerState.playerId, pid));
+    return deliveredBySave(s?.state);
+  }
+  async function deliver(pid: string) {
+    await db
+      .insert(playerProgress)
+      .values({ playerId: pid, progress: emptyProgress(), portion: 2 })
+      .onConflictDoUpdate({ target: playerProgress.playerId, set: { portion: 2 } });
+  }
+
+  /** Материалы игрока: стартовые (без второй порции, пока она не пришла) и открытое. */
+  const playerMaterials = (progress: Progress, second = true): Material[] => [
+    ...(second ? materials : materials.filter((m) => !PORTION_2.has(m.id))),
     ...progress.released.flatMap((id) => lockedById.get(id) ?? []),
     // Заключение отправлено — эпилог конвертом на столе (автор 17.11).
     ...(progress.ended ? [EPILOGUE] : []),
   ];
-  const mine = async (pid: string) => playerMaterials(await loadProgress(pid));
+  const mine = async (pid: string) =>
+    playerMaterials(await loadProgress(pid), await delivered(pid));
 
   // Только чтение: «видено» отмечает сам движок на следующем действии (ответ уже доставил
   // открытое) — запись отсюда шла бы мимо очереди действий и могла затереть открытое.
   app.get('/api/materials', async (c) => c.json(await mine(c.get('player'))));
 
-  /** Выписки с сайтов, что ждут стены (A-272): вкладка игры забирает их, когда к ней вернулись. */
-  app.get('/api/excerpts', async (c) => {
-    const rows = await db
-      .select()
-      .from(pendingExcerpts)
-      .where(eq(pendingExcerpts.playerId, c.get('player')));
-    return c.json(rows.map((r) => r.data));
-  });
-  /** Выписки повешены и сохранены — убрать из очереди. */
-  app.post('/api/excerpts/ack', bodyLimit({ maxSize: 16 * 1024 }), async (c) => {
-    const body = (await c.req.json().catch(() => null)) as { ids?: unknown } | null;
-    const ids = Array.isArray(body?.ids)
-      ? body.ids.filter((x): x is string => typeof x === 'string').slice(0, 300)
-      : [];
-    if (ids.length)
-      await db
-        .delete(pendingExcerpts)
-        .where(
-          and(eq(pendingExcerpts.playerId, c.get('player')), inArray(pendingExcerpts.id, ids)),
-        );
-    return c.body(null, 204);
+  /**
+   * Звонок камеры хранения (SD5-A, A-288 п. 10): игра спрашивает, пора ли; сервер сам проверяет по
+   * сохранённому делу (открыто ≥ 70 % первой порции и ≥ 20 минут игры — или 40 минут) и только
+   * тогда отдаёт вещдоки. Рано — 409.
+   */
+  app.post('/api/delivery', async (c) => {
+    const pid = c.get('player');
+    const ok = await serial(pid, async () => {
+      if (await delivered(pid)) return true;
+      const [s] = await db
+        .select({ state: playerState.state })
+        .from(playerState)
+        .where(eq(playerState.playerId, pid));
+      const raw = (s?.state ?? {}) as { looked?: unknown; playMs?: unknown };
+      const looked = Array.isArray(raw.looked)
+        ? raw.looked.filter((x): x is string => typeof x === 'string')
+        : [];
+      const playMs = typeof raw.playMs === 'number' ? raw.playMs : 0;
+      if (!deliveryDue({ looked, playMs })) return false;
+      await deliver(pid);
+      return true;
+    });
+    if (!ok) return c.json({ error: 'рано' }, 409);
+    return c.json(materials.filter((m) => PORTION_2.has(m.id)));
   });
 
   app.get('/api/state', async (c) => {
@@ -329,10 +398,23 @@ export function createApp({
     if (!engine) return null;
     // Действия игрока идут по очереди: иначе два запроса подряд затёрли бы прогресс.
     const run = serial(pid, async () => {
-      const before = await loadProgress(pid);
-      const t = now();
-      const { progress, outcome } = act(engine.content, before, input, t, GAME_CONFIG);
-      await saveProgress(pid, progress);
+      // Одной транзакцией с блокировкой строки (RV-58): при двух процессах сервера второе действие
+      // ждёт первое, а не затирает открытое им.
+      const { progress, outcome, t } = await db.transaction(async (tx) => {
+        await tx
+          .insert(playerProgress)
+          .values({ playerId: pid, progress: emptyProgress() })
+          .onConflictDoNothing();
+        const [row] = await tx
+          .select()
+          .from(playerProgress)
+          .where(eq(playerProgress.playerId, pid))
+          .for('update');
+        const t = now();
+        const r = act(engine.content, fullProgress(row?.progress), input, t, GAME_CONFIG);
+        await saveProgress(pid, r.progress, tx);
+        return { ...r, t };
+      });
       // Повтор осмотра (этап 4b): игрок снова переворачивает тот же лист — на обороте то же,
       // а не служебное «уже выдано ранее».
       const again =
@@ -385,6 +467,13 @@ export function createApp({
       return c.json({ error: 'неверное действие' }, 400);
     }
     return c.json(await runAction(c.get('player'), parsed.data));
+  });
+
+  // Вторая порция сразу — только в разработке («?opened=all», автотесты, проверки).
+  app.post('/api/dev/delivery', async (c) => {
+    if (production) return c.notFound();
+    await deliver(c.get('player'));
+    return c.body(null, 204);
   });
 
   // Служебная строка действий — только в разработке (E2-CHECK-A): «ДЕЙСТВИЕ | ЦЕЛЬ | ЗНАЧЕНИЕ».
@@ -452,7 +541,7 @@ export function createApp({
       const st = caseOf(before);
       if (st.sent) return { error: 'Заключение уже отправлено.' };
       if (!st.form) return { error: 'Сначала откройте форму: «Решить дело».' };
-      const own = new Set(playerMaterials(before).map((m) => m.id));
+      const own = new Set(playerMaterials(before, await delivered(pid)).map((m) => m.id));
       const people = new Set([NOBODY, ...PERSONS.map((p) => p.id)]);
       const toEngine = (a: VerdictAnswer): EngineAnswer =>
         a === null ? null : 'card' in a ? { material: a.card.file } : a;
@@ -529,7 +618,6 @@ export function createApp({
       await tx.delete(playerState).where(eq(playerState.playerId, pid));
       await tx.delete(playerProgress).where(eq(playerProgress.playerId, pid));
       await tx.delete(playerVerdicts).where(eq(playerVerdicts.playerId, pid));
-      await tx.delete(pendingExcerpts).where(eq(pendingExcerpts.playerId, pid));
     });
 
   app.delete('/api/state', async (c) => {
@@ -556,28 +644,16 @@ export function createApp({
     await db.delete(loginTokens).where(lt(loginTokens.expiresAt, t));
   }
 
-  // ── Сайты дела (A-272, AC-3; T-1, ST-A) ──────────────────────────────────────────
-  const SITE_COOKIE = 'bunker_site';
-  const SITE_PASS_MS = 30 * 86_400_000;
-  const gameHost = new URL(publicUrl).hostname;
-  const siteSecure = publicUrl.startsWith('https://');
-  const hostSite = (c: Context) => siteByHost(c.req.header('host'), gameHost);
-  /** Игрок на сайте: по cookie сайта (без входа — один игрок). */
-  const sitePlayer = (c: Context) =>
-    auth === 'off' ? LOCAL_PLAYER : readPass(siteSecret, getCookie(c, SITE_COOKIE), now());
-  /** Игрок из игры (сессия) или с другого сайта дела (cookie сайта). */
-  const anyPlayer = async (c: Context) =>
-    auth === 'off'
-      ? LOCAL_PLAYER
-      : ((await sessionPlayer(db, getCookie(c, SESSION_COOKIE), now())) ?? sitePlayer(c));
+  // ── Сайты дела (A-272, AC-3; A-288 п. 9) ────────────────────────────────────────────
+  // Сайт открывается в окне браузера устройства внутри игры (компьютер следователя, ноутбук Адама),
+  // а не во вкладке: игрок — из сессии игры, пропусков и cookie сайтов нет (RV-66).
 
   /**
-   * Перейти по адресу (ссылка в материале, адресная строка компьютера, ссылка на сайте): движок
-   * АДРЕС; открылось — адрес сайта с пропуском, иначе — ответ (404 и т. п.).
+   * Перейти по адресу (ссылка в материале, адресная строка, закладка, ссылка на сайте): движок
+   * АДРЕС — только здесь, явным переходом (RV-65); открылось — адрес страницы, иначе — ответ (404).
    */
   app.post('/api/site/open', bodyLimit({ maxSize: 4096 }), async (c) => {
-    const pid = await anyPlayer(c);
-    if (!pid) return c.json({ error: 'нужен вход' }, 401);
+    const pid = c.get('player');
     const body = (await c.req.json().catch(() => null)) as { address?: unknown } | null;
     const address = typeof body?.address === 'string' ? body.address.trim().slice(0, 300) : '';
     if (!address) return c.json({ error: 'нет адреса' }, 400);
@@ -591,44 +667,22 @@ export function createApp({
       if (r.quiet || !at) return c.json({ reply: r.reply });
     }
     if (!at) return c.notFound();
-    const pass = signPass(siteSecret, pid, now() + 10 * 60_000);
-    return c.json({ url: `${siteUrl(publicUrl, at.site, at.path)}?enter=${pass}` });
+    return c.json({ address: `${at.site.domain}${at.path === '/' ? '' : at.path}` });
   });
 
-  /** Пропуск из ссылки → своя cookie сайта (хост — сайт дела). */
-  app.post('/api/site/enter', bodyLimit({ maxSize: 4096 }), async (c) => {
-    if (!hostSite(c)) return c.notFound();
-    const body = (await c.req.json().catch(() => null)) as { pass?: unknown } | null;
-    const pid = readPass(siteSecret, typeof body?.pass === 'string' ? body.pass : '', now());
-    if (!pid) return c.json({ error: 'пропуск недействителен' }, 403);
-    setCookie(c, SITE_COOKIE, signPass(siteSecret, pid, now() + SITE_PASS_MS), {
-      httpOnly: true,
-      sameSite: 'Lax',
-      secure: siteSecure,
-      path: '/',
-      maxAge: SITE_PASS_MS / 1000,
-    });
-    return c.body(null, 204);
-  });
-
-  /** Страница сайта: только открытое игроком (P-10). Вне игры — без форм и текста. */
+  /**
+   * Страница сайта: только открытое игроком (P-10). Чтение без побочных действий (RV-65): сайт, на
+   * который ещё не переходили, — «не найдена»; переход — /api/site/open.
+   */
   app.get('/api/site/page', async (c) => {
-    const site = hostSite(c);
-    if (!site || !engine) return c.notFound();
-    const pid = sitePlayer(c);
-    if (!pid) return c.json({ anon: true, domain: site.domain });
-    const path = (c.req.query('path') ?? '/').slice(0, 200);
-    // Сайт уже открыт — страница без движка (F2): перечитать открытое можно и с открытой формой
-    // заключения (P-9); первое открытие — через движок (АДРЕС).
-    if (!(await loadProgress(pid)).released.includes(site.page)) {
-      const r = await runAction(pid, {
-        action: 'АДРЕС',
-        target: 'браузер',
-        value: `${site.domain}${path === '/' ? '' : path}`,
-      });
-      if (!r || r.quiet) return c.json({ notFound: r?.reply ?? 'Страница не найдена (404).' });
-    }
+    if (!engine) return c.notFound();
+    const pid = c.get('player');
+    const at = siteOf((c.req.query('address') ?? '').slice(0, 300));
+    if (!at) return c.json({ notFound: 'Страница не найдена (404).' });
+    const { site, path } = at;
     const progress = await loadProgress(pid);
+    if (!progress.released.includes(site.page))
+      return c.json({ notFound: 'Страница не найдена (404).' });
     const has = (id: string) => progress.released.includes(id);
     const mat = (id: string) => lockedById.get(id);
     const docsOf = (ids: string[]) =>
@@ -668,37 +722,19 @@ export function createApp({
     return c.json(page);
   });
 
-  /**
-   * Выписка с сайта на стену (A-272, DB-B): ждёт, пока вкладка игры её не заберёт. Только из
-   * открытого игроком (P-10) и только с сайта дела.
-   */
-  app.post('/api/site/excerpt', bodyLimit({ maxSize: 8192 }), async (c) => {
-    const site = hostSite(c);
-    if (!site) return c.notFound();
-    const pid = sitePlayer(c);
-    if (!pid) return c.json({ error: 'Откройте сайт из материалов дела.' }, 401);
-    const parsed = ExcerptSchema.safeParse(await c.req.json().catch(() => null));
-    if (!parsed.success || parsed.data.place.kind !== 'site')
-      return c.json({ error: 'неверная выписка' }, 400);
-    const own = new Set(playerMaterials(await loadProgress(pid)).map((m) => m.id));
-    if (!own.has(parsed.data.material)) return c.json({ error: 'нет материала' }, 400);
-    await db
-      .insert(pendingExcerpts)
-      .values({ id: parsed.data.id, playerId: pid, data: parsed.data })
-      .onConflictDoNothing();
-    return c.body(null, 204);
-  });
-
   /** Форма сайта → движок (ПАРОЛЬ): ответ, открытое, пауза поля. */
   app.post('/api/site/form', bodyLimit({ maxSize: 8192 }), async (c) => {
-    const site = hostSite(c);
-    if (!site || !engine) return c.notFound();
-    const pid = sitePlayer(c);
-    if (!pid) return c.json({ error: 'Откройте сайт из материалов дела.' }, 401);
+    if (!engine) return c.notFound();
+    const pid = c.get('player');
     const body = (await c.req.json().catch(() => null)) as {
+      address?: unknown;
       form?: unknown;
       values?: unknown;
     } | null;
+    const site = siteOf(typeof body?.address === 'string' ? body.address.slice(0, 300) : '')?.site;
+    // Форма — только на открытом сайте (P-10).
+    if (!site || !(await loadProgress(pid)).released.includes(site.page))
+      return c.json({ error: 'нет такой формы' }, 400);
     const form = body?.form as SiteFormId;
     if (!site.forms.includes(form)) return c.json({ error: 'нет такой формы' }, 400);
     const raw = (body?.values ?? {}) as Record<string, unknown>;
@@ -724,16 +760,9 @@ export function createApp({
     const isApi = (path: string) => path === '/api' || path.startsWith('/api/');
     const files = serveStatic({ root: webDist });
     const index = serveStatic({ root: webDist, path: 'index.html' });
-    // Сайт дела (хост — `vaultline-program.…`): своя страница сборки (A-272).
-    const sitePage = serveStatic({ root: webDist, path: 'sites.html' });
-    // Страница сайта (путь без расширения файла) — не `index.html` игры, который раздача файлов
-    // отдала бы на «/»; файлы сборки (скрипты, стили) — те же.
-    const sitePath = (c: Context) => !!hostSite(c) && !/\.[a-z0-9]+$/i.test(c.req.path);
-    app.use('/*', (c, next) => (isApi(c.req.path) || sitePath(c) ? next() : files(c, next)));
-    // Любой другой путь страницы — та же игра (одна страница) или страница сайта.
-    app.use('*', (c, next) =>
-      isApi(c.req.path) ? next() : hostSite(c) ? sitePage(c, next) : index(c, next),
-    );
+    app.use('/*', (c, next) => (isApi(c.req.path) ? next() : files(c, next)));
+    // Любой другой путь страницы — та же игра (одна страница).
+    app.use('*', (c, next) => (isApi(c.req.path) ? next() : index(c, next)));
   }
 
   return Object.assign(app, { purge });

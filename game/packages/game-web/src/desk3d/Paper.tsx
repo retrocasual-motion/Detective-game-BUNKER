@@ -12,6 +12,7 @@ import {
   Vector3,
 } from 'three';
 import { paintTexture } from '../hold/texture.ts';
+import { reducedMotion } from '../motion.ts';
 import { DRAPE_NX, DRAPE_NY, type Piece } from './world.ts';
 
 /**
@@ -57,6 +58,16 @@ export interface PaperTarget {
   mode: 'hand' | 'rest' | 'air';
   /** В руке: насколько вещь ушла к доске (0 — над столом, 1 — у доски). */
   carry: number;
+  /**
+   * Лежит: к новому месту — сразу, без движения (окно меняется — стол и вещи вместе; переехала в кадр
+   * после смены окна, RS-A).
+   */
+  snap?: boolean;
+  /**
+   * Положили вместе (папка с листами, автор 27.11): одно движение на всех — одна длительность и один
+   * старт, листы ложатся вместе с папкой, а не догоняют её. Общий объект у всех вещей стопки.
+   */
+  land?: { dur: number; t0: number };
 }
 
 /**
@@ -101,17 +112,41 @@ function plain(body: string): string[] {
     .filter((l) => l && !/^-+$/.test(l));
 }
 
+/** Картон папки дела — как прежняя нарисованная папка (`--color-case-folder`). */
+const FOLDER_CARD = '#d4b77c';
+const FOLDER_EDGE = '#b89a5e';
+
 function paintFace(piece: Piece, title: string, body: string): CanvasTexture {
   const disc = piece.kind === 'disc';
   const photo = piece.kind === 'photos';
   const news = piece.kind === 'newspaper';
   const device = DEVICE_LOOK[piece.kind];
+  const folder = piece.kind === 'folder';
   return paintTexture(
     piece.w * PX,
     piece.d * PX,
-    device ? device.top : disc ? '#e4ddcc' : photo ? '#f6f4ef' : news ? NEWSPRINT : PAPER,
+    folder
+      ? FOLDER_CARD
+      : device
+        ? device.top
+        : disc
+          ? '#e4ddcc'
+          : photo
+            ? '#f6f4ef'
+            : news
+              ? NEWSPRINT
+              : PAPER,
     ({ ctx, w, h, text }) => {
       const m = w * 0.08;
+      if (folder) {
+        // Раскрытая папка дела (автор 27.11 — вещь стола): картон, корешок слева темнее, название у
+        // дальнего края — чья стопка, видно, даже когда листы лежат сверху.
+        ctx.fillStyle = FOLDER_EDGE;
+        ctx.fillRect(0, 0, w * 0.065, h);
+        ctx.fillStyle = 'rgb(0 0 0 / 0.55)';
+        text(title, w * 0.1, h * 0.012, w * 0.86, '600 26px system-ui, sans-serif', 30);
+        return;
+      }
       ctx.fillStyle = '#1d1d1d';
       if (news) {
         // Газета: название у дальнего края, черта, заголовок номера и колонки текста.
@@ -206,6 +241,35 @@ function paintFace(piece: Piece, title: string, body: string): CanvasTexture {
         text(piece.id, m, h - m * 1.5, w, '600 40px system-ui, sans-serif', 44);
         return;
       }
+      if (piece.kind === 'clipboard') {
+        // Планшет с зажимом (OPS-A): картонная доска, на ней лист описи, сверху металлический зажим.
+        ctx.fillStyle = '#7b5a3c';
+        ctx.fillRect(0, 0, w, h);
+        const ix = w * 0.05;
+        const iy = h * 0.09;
+        ctx.fillStyle = '#efe9dc';
+        ctx.fillRect(ix, iy, w - ix * 2, h - iy - h * 0.035);
+        ctx.fillStyle = '#9ea3a8';
+        ctx.fillRect(w * 0.3, h * 0.02, w * 0.4, h * 0.07);
+        ctx.fillStyle = '#6e7378';
+        ctx.fillRect(w * 0.38, h * 0.045, w * 0.24, h * 0.025);
+        ctx.fillStyle = '#1d1d1d';
+        let yy =
+          text(
+            title,
+            ix + m * 0.6,
+            iy + m * 0.5,
+            w - 2 * (ix + m * 0.6),
+            '700 44px Georgia, serif',
+            52,
+          ) + 12;
+        ctx.fillStyle = '#4a4740';
+        for (const line of plain(body).slice(1)) {
+          if (yy > h - m) break;
+          yy = text(line, ix + m * 0.6, yy, w - 2 * (ix + m * 0.6), '24px Georgia, serif', 30);
+        }
+        return;
+      }
       // Заголовок — у верхнего края (он у дальнего края листа: виден и в стопке веером).
       let y = text(piece.id, m, m * 0.7, w, '700 44px Georgia, serif', 52);
       y = text(title, m, y, w - 2 * m, '700 46px Georgia, serif', 54) + 14;
@@ -265,6 +329,7 @@ export function Paper({
   onDown,
   onOver,
   onOut,
+  hidden = false,
 }: {
   piece: Piece;
   title: string;
@@ -277,6 +342,11 @@ export function Paper({
   onDown: (id: string, e: ThreeEvent<PointerEvent>) => void;
   onOver: (id: string) => void;
   onOut: (id: string) => void;
+  /**
+   * Не показывать (автор 27.11): листы только что открытой папки лежат на столе под открытым листом —
+   * невидимы, пока лист не закрыли; тогда сразу все, в один кадр.
+   */
+  hidden?: boolean;
 }) {
   // Лист перекладывают — объект `piece` новый, а краска та же: перерисовывать не нужно.
   // biome-ignore lint/correctness/useExhaustiveDependencies: зависит только от вида и размера
@@ -294,6 +364,14 @@ export function Paper({
     dur: number;
   } | null>(null);
   const placed = useRef(false);
+  /**
+   * Лист уже лежит (не в руке, не летит): если под ним что-то вынули или подложили, он сразу на новой
+   * высоте и с новым прогибом, без анимации — стопка не «оседает» на глазах (автор 26.11: «вытаскиваю
+   * документ снизу — все документы падают… убрать»). Плавно — только когда кладут сам лист.
+   */
+  const resting = useRef(false);
+  /** Когда появилась (без полёта): первые полсекунды видна, только если уже на своём месте. */
+  const born = useRef(0);
   const W = piece.w * p;
   const D = piece.d * p;
   const T = piece.t * p;
@@ -309,6 +387,10 @@ export function Paper({
   const sc = useRef(1);
   const hold = useRef(0);
   const camera = useThree((st) => st.camera);
+  // Показать или спрятать — кадр сразу (холст рисует по требованию).
+  const redraw = useThree((st) => st.invalidate);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: кадр — именно когда сменилось `hidden`
+  useEffect(() => redraw(), [hidden, redraw]);
   // В руке — рисуется после всего и поверх (автор 24.11: лист, вытянутый из-под камеры, на подъёме
   // проходил сквозь неё — поднимается он плавно, а сверху оказывается сразу). Перед первой своей
   // частью очищает глубину: соседние вещи её не заслоняют, свои части — по глубине между собой.
@@ -344,35 +426,66 @@ export function Paper({
     let drapeMoving = false;
     const pos = lp.current;
     if (!placed.current) {
+      // Место ещё не рассчитано (стол считает цели в своём кадре) — не показывать: иначе лист
+      // появлялся в нуле сцены, над лампой, и «падал» на место (автор 26.11, снимок).
+      if (!start && target.pos.lengthSq() === 0) {
+        g.visible = false;
+        state.invalidate();
+        return;
+      }
       placed.current = true;
+      born.current = performance.now();
       pos.copy(start?.pos ?? target.pos);
       g.quaternion.copy(target.quat);
       sc.current = target.scale;
       target.cur.copy(pos);
+      // Появился сразу на месте (вскрыли папку, новое дело) — лежит с первого кадра, прогиб готов:
+      // ни полёта, ни «оседания» (автор 26.11: «за меньше секунды… я всё равно вижу»).
+      if (!start) resting.current = true;
     }
     const waiting = !!start && performance.now() < start.at;
+    // «Уменьшить движение» (RV-6): вещь сразу на месте — без полёта, пружин и плавных прогибов.
+    const still = reducedMotion();
+    /** Доля пути за кадр: при «уменьшить движение» — весь путь. */
+    const ease = (rate: number) => (still ? 1 : 1 - Math.exp(-dt * rate));
+    // Лежал уже в прошлом кадре (не только что положен).
+    const wasResting = resting.current;
     if ((target.mode === 'hand') !== onTop.current) setOnTop(g, target.mode === 'hand');
     // Пружина: a = k·(цель − x) − c·v.
     const k = target.stiff;
     const c = 2 * Math.sqrt(k) * target.damp;
     const vl = vel.current;
     const now = performance.now();
-    if (target.mode !== 'rest') tween.current = null;
+    if (target.mode !== 'rest') {
+      tween.current = null;
+      resting.current = false;
+    }
     if (waiting) {
       // Ещё в конверте — ждёт своей очереди.
     } else if (target.mode === 'rest') {
-      // Положить: новое место — новое мягкое движение из того, где вещь сейчас.
+      // Положить: новое место — новое мягкое движение из того, где вещь сейчас. Лежал и сдвинулся
+      // только по высоте (под ним вынули лист) — сразу, без движения.
       const tw = tween.current;
-      if (!tw || tw.to.distanceTo(target.pos) > 0.3) {
+      const onlyHeight =
+        resting.current &&
+        Math.abs(target.pos.x - pos.x) < 0.5 &&
+        Math.abs(target.pos.z - pos.z) < 0.5;
+      if (onlyHeight) tween.current = null;
+      else if (!tw || tw.to.distanceTo(target.pos) > 0.3) {
         const dist = pos.distanceTo(target.pos);
+        const land = target.land;
+        if (land && !land.dur) {
+          land.dur = Math.min(PLACE_MAX, PLACE_MIN + dist * 0.9);
+          land.t0 = now;
+        }
         tween.current =
-          dist > 0.3
+          (dist > 0.3 || (!!land && dist > 0.001)) && !still && !target.snap
             ? {
                 from: pos.clone(),
                 to: target.pos.clone(),
                 q0: g.quaternion.clone(),
-                t0: now,
-                dur: Math.min(PLACE_MAX, PLACE_MIN + dist * 0.9),
+                t0: land ? land.t0 : now,
+                dur: land ? land.dur : Math.min(PLACE_MAX, PLACE_MIN + dist * 0.9),
               }
             : null;
       }
@@ -388,18 +501,24 @@ export function Paper({
         g.quaternion.copy(target.quat);
       }
       vl.set(0, 0, 0);
+      if (!tween.current) resting.current = true;
     } else if (target.mode === 'air') {
-      v.copy(target.pos).sub(pos).multiplyScalar(k).addScaledVector(vl, -c);
-      vl.addScaledVector(v, dt);
-      pos.addScaledVector(vl, dt);
+      if (still) {
+        pos.copy(target.pos);
+        vl.set(0, 0, 0);
+      } else {
+        v.copy(target.pos).sub(pos).multiplyScalar(k).addScaledVector(vl, -c);
+        vl.addScaledVector(v, dt);
+        pos.addScaledVector(vl, dt);
+      }
     } else {
       // За мышью — плавным сглаживанием: устойчиво при любой частоте кадров (пружина при длинном
       // кадре «выстреливала» — вещь улетала).
-      const follow = 1 - Math.exp(-dt * 28);
+      const follow = ease(28);
       pos.x += (target.pos.x - pos.x) * follow;
       pos.z += (target.pos.z - pos.z) * follow;
       const ty = target.pos.y;
-      if (target.carry > 0.001) {
+      if (target.carry > 0.001 || still) {
         // К доске и обратно — высота за мышью так же, как остальное (переход уже плавный).
         pos.y += (ty - pos.y) * follow;
         vl.y = 0;
@@ -417,15 +536,14 @@ export function Paper({
     }
     target.cur.copy(pos);
     if (target.mode !== 'rest' && !waiting)
-      g.quaternion.slerp(target.quat, 1 - Math.exp(-dt * (k > 600 ? 22 : 12)));
+      g.quaternion.slerp(target.quat, ease(k > 600 ? 22 : 12));
     // В руке размер — так же быстро, как движение (к доске — без отставания, «не тянется»).
-    sc.current +=
-      (target.scale - sc.current) * (1 - Math.exp(-dt * (target.mode === 'hand' ? 28 : 10)));
+    sc.current += (target.scale - sc.current) * ease(target.mode === 'hand' ? 28 : 10);
     // В руке вещь рисуется поверх соседних бумаг и устройств: её показ придвинут к камере вдоль
     // луча взгляда (на экране она там же и того же размера) — поднимаясь из-под стопки, она не
     // проходит сквозь неё на глазах (автор 23.11: «взял — всегда сверху»). Положили — плавно назад.
     const want = target.mode === 'hand' ? 1 : 0;
-    hold.current += (want - hold.current) * (1 - Math.exp(-dt * (want ? 30 : 7)));
+    hold.current += (want - hold.current) * ease(want ? 30 : 7);
     const kd = 1 - PULL * hold.current;
     g.position.copy(camera.position).addScaledVector(v.copy(pos).sub(camera.position), kd);
     // Прогиб: плавно появляется, пока лист кладут, и уходит, когда его берут. Каждая точка листа
@@ -438,7 +556,8 @@ export function Paper({
         const z = zs.current;
         const dr = target.mode === 'rest' ? target.drape : null;
         const dy = target.mode === 'rest' ? pos.y - target.pos.y : 0;
-        const k = 1 - Math.exp(-dt * 14);
+        // Лежащий лист меняет прогиб сразу (под ним вынули или подложили), кладущийся — плавно.
+        const k = wasResting && !tween.current ? 1 : ease(14);
         let changed = false;
         for (let i = 0; i < pa.count; i++) {
           const want = dr ? (dr[i] ?? 0) * p : 0;
@@ -463,6 +582,11 @@ export function Paper({
       }
     }
     g.scale.setScalar(sc.current * kd);
+    // Только что появилась — не показывать, пока не на своём месте: у новой вещи цель в первом кадре
+    // ещё не та (высота стола приходит кадром позже) — был виден один кадр в воздухе (автор 26.11).
+    g.visible =
+      !hidden &&
+      !(!start && performance.now() - born.current < 500 && pos.distanceToSquared(target.pos) > 1);
     // Холст рисует по требованию (D3-12): пока вещь движется — следующий кадр.
     if (
       waiting ||
