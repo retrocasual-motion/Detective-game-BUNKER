@@ -57,6 +57,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --dir packages/game-web exec playwright install --with-deps chromium
       - run: pnpm e2e
+      # Дымовой прогон против собранной игры, сервер в рабочем режиме (RV-77).
+      - run: pnpm e2e:build
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

@@ -173,3 +173,79 @@ describe('доставка и гонки', () => {
     expect(body.reply).toBe('Неверно.');
   });
 });
+
+describe('вещдоки до звонка (AUD-6)', () => {
+  const laptop = mat('47');
+  const withLaptop = [...materials, laptop];
+  const lab = {
+    locked: [mat('L560')],
+    content: {
+      rules: {
+        version: 1,
+        rules: [
+          {
+            id: 'pw-laptop',
+            action: 'ПАРОЛЬ',
+            target: 'ноутбук|laptop',
+            accept: ['^2-4-8-6$'],
+            release: ['L560'],
+            ok: 'Открыто.',
+            fail: 'Неверно.',
+          },
+          {
+            id: 'zoom-laptop',
+            action: 'ОСМОТР',
+            target: '^47|ноутбук',
+            accept: ['увелич'],
+            release: [],
+            ok: 'Крупно.',
+          },
+        ],
+      } as AccessRules,
+      starting: new Map(withLaptop.map((m) => [m.id, m.body])),
+      locked: new Map([['L560', 'ноутбук']]),
+    },
+  };
+  const labApp = () =>
+    createApp({
+      db,
+      materials: withLaptop,
+      production: false,
+      engine: lab,
+      now: () => (clock += 1000),
+    });
+
+  it('замок ноутбука и осмотр по номеру не исполняются, пока вещдоки в камере хранения', async () => {
+    const pw = await post(
+      '/api/action',
+      { action: 'ПАРОЛЬ', target: 'ноутбук', value: '2-4-8-6' },
+      labApp(),
+    );
+    const body = (await pw.json()) as { result: string; reply: string; released: Material[] };
+    expect(body.result).toBe('нет правила');
+    // Ответ общий — о вещдоках и камере хранения игроку ничего не говорят.
+    expect(body.reply).not.toMatch(/камер|вещдок/i);
+    expect(body.released).toEqual([]);
+    const zoom = await post(
+      '/api/action',
+      { action: 'ОСМОТР', target: '47 наклейка на дне ноутбука', value: 'увеличить' },
+      labApp(),
+    );
+    expect(((await zoom.json()) as { result: string }).result).toBe('нет правила');
+    // Попытка не считается: поле замка не на паузе.
+    const [row] = await db.select().from(playerProgress);
+    expect(Object.keys(row?.progress.fails ?? {})).toEqual([]);
+  });
+
+  it('после звонка — то же действие исполняется', async () => {
+    await post('/api/dev/delivery', {}, labApp());
+    const pw = await post(
+      '/api/action',
+      { action: 'ПАРОЛЬ', target: 'ноутбук', value: '2-4-8-6' },
+      labApp(),
+    );
+    const body = (await pw.json()) as { result: string; released: Material[] };
+    expect(body.result).toBe('успех');
+    expect(body.released.map((m) => m.id)).toEqual(['L560']);
+  });
+});

@@ -13,7 +13,7 @@ import {
   START_STACK,
 } from '@bunker/shared';
 import { Canvas, events, invalidate } from '@react-three/fiber';
-import { type RefObject, useEffect, useMemo, useRef } from 'react';
+import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import { screenToWorld } from '../canvas/math.ts';
 import { watchGl } from '../glLost.tsx';
 import type { Pose, Room } from '../room/camera.ts';
@@ -117,6 +117,24 @@ export function DeskLayer({
       ),
     [list],
   );
+  // Стол с клавиатуры (RV-12): у каждой вещи стола — невидимая кнопка; Tab — вещь подсвечена,
+  // Enter — то же, что щелчок (лист — читать стопку, устройство — в руки, папка — её стопка).
+  const [focusId, setFocusId] = useState<string | null>(null);
+  const read = (id: string) =>
+    isFolderPiece(id)
+      ? useGame.getState().readFolder(id.slice(FOLDER_PREFIX.length) as ContainerId)
+      : useGame.getState().readDesk(id);
+  const keys = useMemo(
+    () => [
+      ...folders.map((f) => ({ id: f.id, label: `Папка «${f.label}»` })),
+      ...items.map((it) => {
+        const m = materials.get(it.id);
+        return { id: it.id, label: m ? `${it.id}. ${m.title}` : it.id };
+      }),
+    ],
+    [folders, items, materials],
+  );
+  const focusLabel = keys.find((k) => k.id === focusId)?.label;
   const pointer = useRef({ x: 0, y: 0 });
   const activeRef = useRef(active);
   activeRef.current = active;
@@ -229,11 +247,7 @@ export function DeskLayer({
           spillFrom={spillFrom}
           stackAt={stackAt}
           wallFit={wallFit}
-          onRead={(id) =>
-            isFolderPiece(id)
-              ? useGame.getState().readFolder(id.slice(FOLDER_PREFIX.length) as ContainerId)
-              : useGame.getState().readDesk(id)
-          }
+          onRead={read}
           onSave={(next, placed) =>
             useGame.getState().updateState((s) => ({
               ...s,
@@ -243,6 +257,7 @@ export function DeskLayer({
           }
           folders={folders}
           hide={hide}
+          focusId={active ? focusId : null}
           onHang={(id, at) => {
             const st = useGame.getState().state;
             if (!st) return;
@@ -254,6 +269,26 @@ export function DeskLayer({
           cursorEl={scene}
         />
       </Canvas>
+      {active && (
+        <fieldset className="desk-keys" aria-label="Вещи на столе">
+          {keys.map((k) => (
+            <button
+              key={k.id}
+              type="button"
+              data-testid={`desk-key-${k.id}`}
+              aria-label={k.label}
+              onFocus={() => setFocusId(k.id)}
+              onBlur={() => setFocusId((f) => (f === k.id ? null : f))}
+              onClick={() => read(k.id)}
+            />
+          ))}
+        </fieldset>
+      )}
+      {active && focusLabel && (
+        <div className="desk-key-hint" aria-hidden>
+          {focusLabel} · Enter — открыть
+        </div>
+      )}
     </div>
   );
 }

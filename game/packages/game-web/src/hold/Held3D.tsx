@@ -136,6 +136,9 @@ export function holdPart() {
  * Сделать то, что убирает сцену (вскрыть, включить): сначала снять вещь, пока сцена жива,
  * потом действие.
  */
+/** Нижняя полоса экрана под язычками (блокнот, папка запроса) — `--corner-height`, px. */
+const BOTTOM_BAND_PX = 48;
+
 export const afterLeaving = (then: () => void) => (leaveNow ? leaveNow(then) : then());
 
 /**
@@ -300,7 +303,10 @@ function Rig({
       // Свободное место между папкой запроса и блокнотом (они лежат сверху).
       const free = area.current;
       const aspect = free.width / Math.max(1, size.height);
-      const [fw, fh] = focus.fill ?? [0.9, 0.62];
+      const [fw, fh0] = focus.fill ?? [0.9, 0.62];
+      // Вплотную вещь не заходит на нижнюю полосу, где лежит язычок «Блокнот» (RV-89: на 1366
+      // язычок закрывал часы ноутбука): по высоте — не ниже верха язычка, с запасом.
+      const fh = Math.min(fh0, 1 - (2 * (BOTTOM_BAND_PX + 10)) / Math.max(1, size.height));
       const d = Math.max(w / (fw * 2 * tan * aspect), h / (fh * 2 * tan));
       const perPx = (2 * d * tan) / Math.max(1, size.height);
       camTarget.current.set(
