@@ -54,6 +54,7 @@ import {
 import { authRoutes, LOCAL_PLAYER, renewSession, SESSION_COOKIE, sessionPlayer } from './login.ts';
 import type { Mailer } from './mail/mailer.ts';
 import { phoneLine } from './phone.ts';
+import { awaitsDelivery } from './portion.ts';
 import { formAction, pageOf, siteOf } from './sites.ts';
 
 /** Переменные запроса: игрок из сессии (6a-1). */
@@ -265,6 +266,13 @@ export function createApp({
 
   type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
   const lockedById = new Map((engine?.locked ?? []).map((m) => [m.id, m]));
+  /** Действие над вещдоком, который ещё не принесли (AUD-6): до звонка сервер его не исполняет. */
+  const waiting = engine
+    ? awaitsDelivery(engine.content.rules.rules, [
+        ...materials.filter((m) => !PORTION_2.has(m.id)).map((m) => m.id),
+        ...lockedById.keys(),
+      ])
+    : null;
 
   /**
    * Прогресс из базы — с недостающими полями по умолчанию (RV-60): строка старого вида без `fails`
@@ -398,6 +406,15 @@ export function createApp({
     if (!engine) return null;
     // Действия игрока идут по очереди: иначе два запроса подряд затёрли бы прогресс.
     const run = serial(pid, async () => {
+      // Вещдок ещё в камере хранения (AUD-6): обычная игра так не спросит — только подделанный
+      // запрос; ответ — как у пустого действия, попытка не считается, ничего не открывается.
+      if (waiting?.(input) && !(await delivered(pid)))
+        return {
+          ...(production ? {} : { result: 'нет доступа' as const }),
+          reply: 'Вещдоки ещё в камере хранения.',
+          quiet: true,
+          released: [],
+        };
       // Одной транзакцией с блокировкой строки (RV-58): при двух процессах сервера второе действие
       // ждёт первое, а не затирает открытое им.
       const { progress, outcome, t } = await db.transaction(async (tx) => {
