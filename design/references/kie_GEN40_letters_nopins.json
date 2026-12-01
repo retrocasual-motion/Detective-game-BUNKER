@@ -1,0 +1,17 @@
+{
+  "outDir": "E:\\Projects\\bunker-media\\design_ui\\pc\\gen\\threads",
+  "resolution": "2K",
+  "aspect": "16:9",
+  "refs": {
+    "TH3": "E:\\Projects\\bunker-media\\design_ui\\pc\\gen\\threads\\TH3_title_letters_pinned.png"
+  },
+  "jobs": [
+    {
+      "label": "TH3b_letters_no_pins",
+      "refs": [
+        "TH3"
+      ],
+      "prompt": "Edit this exact photo: keep the cork board, the six cut-out paper letters spelling БУНКЕР, their positions, the lighting, the noir mood and the red cotton strings exactly the same. Only change: remove every pin completely, no pins and no pin heads anywhere. The letters now stay on the board because the red strings pass over them and hold them, and the strings are wrapped around the edges of some letters and continue off the frame. Keep the strings realistic, thin, muted red, sagging slightly. No other changes, no text besides БУНКЕР, no logos."
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 import { type MouseEvent, useEffect, useState } from 'react';
-import { clearFind, highlightFind } from '../search/highlight.ts';
+import { newId } from '../canvas/geometry.ts';
+import { clearFind, highlightFind, SCREEN_FIND } from '../search/highlight.ts';
 import { useGame } from '../store.ts';
 import { quoteCard, toVerdict, useVerdictOpen } from '../verdict/cards.ts';
 
@@ -49,6 +50,8 @@ export function useSelectionCard(testId: string, kind: ScreenKind) {
     source: string;
     /** Раздел программы, экран телефона — откуда выписано (7.5): туда и откроется. */
     screen?: string;
+    /** Страница сайта дела в браузере (A-288 п. 9): адрес и письмо веб-почты. */
+    site?: { address: string; letter?: number };
     x: number;
     y: number;
   } | null>(null);
@@ -78,6 +81,7 @@ export function useSelectionCard(testId: string, kind: ScreenKind) {
       material,
       source: at?.closest('[data-source]')?.getAttribute('data-source') ?? title,
       screen: at?.closest('[data-screen]')?.getAttribute('data-screen') ?? undefined,
+      site: siteAt(at),
       x: Math.min(Math.max(r.right, 120), window.innerWidth - 120),
       y: Math.min(Math.max(r.bottom, 0), window.innerHeight - 48),
     });
@@ -95,11 +99,16 @@ export function useSelectionCard(testId: string, kind: ScreenKind) {
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => {
           useGame.getState().pinExcerpt({
-            id: `x:${crypto.randomUUID()}`,
+            id: `x:${newId()}`,
             text: sel.text.slice(0, 600),
             material: sel.material,
             source: sel.source.slice(0, 160),
-            place: sel.screen ? { kind, screen: sel.screen.slice(0, 80) } : { kind },
+            // С сайта — выписка сайта: щелчок откроет страницу в браузере компьютера.
+            place: sel.site
+              ? { kind: 'site', ...sel.site }
+              : sel.screen
+                ? { kind, screen: sel.screen.slice(0, 80) }
+                : { kind },
           });
           done();
         }}
@@ -125,6 +134,14 @@ export function useSelectionCard(testId: string, kind: ScreenKind) {
   return { onUp, button };
 }
 
+/** Выделили на странице сайта в браузере устройства: её адрес и письмо веб-почты. */
+function siteAt(at: Element | null | undefined): { address: string; letter?: number } | undefined {
+  const address = at?.closest('[data-site-address]')?.getAttribute('data-site-address');
+  if (!address) return undefined;
+  const letter = Number(at?.closest('[data-letter]')?.getAttribute('data-letter')) || 0;
+  return { address: address.slice(0, 300), ...(letter ? { letter } : {}) };
+}
+
 /**
  * «Открыть» у выписки (A-272, DB-B): устройство открыто на её файле — выписанные слова
  * подсвечены и прокручены в вид (та же подсветка, что у поиска по делу).
@@ -138,7 +155,14 @@ export function useFindOnScreen(selector: string, on: boolean) {
     let t: ReturnType<typeof setTimeout>;
     const attempt = () => {
       const root = document.querySelector(selector);
-      const r = root ? highlightFind(root, find.q, find.k) : null;
+      // Найденное — своему адресату (RV-26): пока файла нет на экране, ждём его (до 3 с), а не
+      // подсвечиваем чужое совпадение.
+      if (root && find.for && !root.querySelector(`[data-material="${find.for}"]`) && tries < 11) {
+        tries++;
+        t = setTimeout(attempt, 250);
+        return;
+      }
+      const r = root ? highlightFind(root, find.q, find.k, SCREEN_FIND) : null;
       if (!r && ++tries < 12) {
         t = setTimeout(attempt, 250);
         return;
@@ -149,5 +173,5 @@ export function useFindOnScreen(selector: string, on: boolean) {
     t = setTimeout(attempt, 500);
     return () => clearTimeout(t);
   }, [find, on, selector]);
-  useEffect(() => (on ? undefined : clearFind()), [on]);
+  useEffect(() => (on ? undefined : clearFind(SCREEN_FIND)), [on]);
 }

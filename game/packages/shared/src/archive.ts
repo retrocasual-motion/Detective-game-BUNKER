@@ -96,6 +96,34 @@ export const DESK_DEVICES: ReadonlySet<string> = new Set(['24', '47', '48', '49'
  */
 export const DEVICES_ON_WALL = false;
 
+/**
+ * Стартовые листы 01–07 в новом деле (ST-B, A-288): стопкой на столе, письмо бюро 01 сверху; на стену
+ * уходят после чтения — на свои начальные места. Сохранения, где они уже на стене, — как были.
+ */
+export const START_STACK: readonly string[] = ['01', '02', '03', '05', '06', '07'];
+
+/**
+ * Опись дела (лист 04) — рабочий лист на планшете с зажимом (OPS-A, автор 26.11): лежит на столе
+ * отдельно от стопок, на стену сама не уходит; её можно передвинуть по столу. Галочки — OP-A.
+ */
+export const INVENTORY_ID = '04';
+
+/**
+ * Коробка «Личные вещи» (BOX-B, автор 26.11 — на пробу): вскрыли — остаётся на столе открытой,
+ * пакеты 40–46 лежат в ней, их вынимают по одному; на стену сами не уходят.
+ */
+export const BOX_KEEPS: ReadonlySet<string> = new Set(['40', '41', '42', '43', '44', '45', '46']);
+
+/**
+ * Чья стопка лист на столе (VZ-A, A-288): папки — своя, стартовые 01–07 — своя, прочее — общая.
+ * Чтение подряд идёт по одной стопке, а не по всему столу.
+ */
+export function deskGroupOf(id: string): string {
+  if (id === INVENTORY_ID) return 'inventory';
+  if (START_STACK.includes(id)) return 'start';
+  return CONTAINERS.find((c) => c.files.includes(id))?.id ?? 'loose';
+}
+
 /** Газета на столе — бумажный номер (E44, A-260): видна, но на стене со старта не висит. */
 export const NEWSPAPER_ID = '15';
 /**
@@ -139,3 +167,54 @@ export function sealedIds(s: Pick<PlayerState, 'opened'>): Set<string> {
   const opened = openedOf(s);
   return new Set(CONTAINERS.filter((c) => !opened.includes(c.id)).flatMap(containerContents));
 }
+
+/**
+ * Поэтапная выдача (SD5-A, A-288 п. 10; автор 26.11): дело приходит двумя порциями. Первая — бумаги:
+ * опись, стартовые листы, три папки, коробка пачек 29, газета, конверт с диском 52. Вторая —
+ * вещественные доказательства из камеры хранения бюро: «Изъятое при осмотре места» и «Личные вещи».
+ * Её материалы не уходят в браузер, пока она не пришла (как закрытые, P-10).
+ */
+export const PORTION_2_CONTAINERS: readonly ContainerId[] = ['seized', 'personal'];
+export const PORTION_2: ReadonlySet<string> = new Set(
+  CONTAINERS.filter((c) => PORTION_2_CONTAINERS.includes(c.id)).flatMap(containerContents),
+);
+/** Первая порция — что считается для звонка («открывал», OP-A; все весят одинаково). */
+export const PORTION_1: readonly string[] = [
+  INVENTORY_ID,
+  ...START_STACK,
+  ...CONTAINERS.filter((c) => FOLDER_IDS.has(c.id)).flatMap(containerContents),
+  NEWSPAPER_ID,
+  SERVER_DISC_ID,
+];
+
+/**
+ * Когда звонит камера хранения (SD5-A): открыто не меньше `share` первой порции и прошло не меньше
+ * `minMs` игры с её прихода — или, в любом случае, через `maxMs`. Числа — настройка.
+ */
+export const DELIVERY = { share: 0.7, minMs: 20 * 60_000, maxMs: 40 * 60_000 } as const;
+
+/**
+ * Звонок камеры хранения (SD5-A): дежурный без имени, одна фраза. Черновик — окончательный текст и
+ * голос — на этапе дизайна.
+ */
+export const DELIVERY_CALL =
+  'Специалист по делу девять — одиннадцать двадцать восемь? Камера хранения. Вещдоки по вашему делу подняли, сейчас принесут.';
+
+/** Доля открытого из первой порции (0…1). */
+export function portionShare(looked: readonly string[] | undefined): number {
+  const seen = new Set(looked ?? []);
+  return PORTION_1.filter((id) => seen.has(id)).length / PORTION_1.length;
+}
+
+/** Пора ли звонить (SD5-A): порог и время — или запасной срок. */
+export function deliveryDue(s: Pick<PlayerState, 'looked' | 'playMs'>): boolean {
+  const t = s.playMs ?? 0;
+  return t >= DELIVERY.maxMs || (t >= DELIVERY.minMs && portionShare(s.looked) >= DELIVERY.share);
+}
+
+/**
+ * Вторая порция уже у игрока по сохранению (SD5-A): сохранение до конвертов (`opened` нет) или
+ * короба камеры хранения уже вскрыты — без звонка.
+ */
+export const deliveredBySave = (s: Pick<PlayerState, 'opened'> | null | undefined): boolean =>
+  !!s && (s.opened === undefined || PORTION_2_CONTAINERS.some((c) => s.opened?.includes(c)));

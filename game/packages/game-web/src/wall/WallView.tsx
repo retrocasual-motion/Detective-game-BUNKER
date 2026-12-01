@@ -24,6 +24,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { Canvas, type Marquee } from '../canvas/Canvas.tsx';
+import { newId } from '../canvas/geometry.ts';
 import { startGhostDrag } from '../canvas/ghostDrag.ts';
 import { screenToWorld } from '../canvas/math.ts';
 import { useInputMode } from '../input.ts';
@@ -440,7 +441,8 @@ export function WallView() {
       } else if (useGame.getState().materials.find((m) => m.id === id)?.kind === 'bag')
         // Пакет личных вещей — в руки, как у стола (EB-A, OPEN-A).
         useGame.getState().hold({ type: 'bag', id });
-      else openViewer(id);
+      // Лист своей папки — читать её листы на стене подряд (RD-A).
+      else useGame.getState().readWall(id);
     },
     [openViewer],
   );
@@ -537,7 +539,7 @@ export function WallView() {
 
   /** Новая записка или ярлык: кнопка вещи — под точкой (x, y) стены; сразу правится. */
   const newNoteAt = (kind: Note['kind'], x: number, y: number) => {
-    const id = `n:${crypto.randomUUID()}`;
+    const id = `n:${newId()}`;
     updateState(addNote(kind, x - NOTE_STYLE[kind].width / 2, y - 12, id));
     setEditingNote(id);
   };
@@ -620,7 +622,8 @@ export function WallView() {
     } else if (excerpt) {
       // Выписка (A-272, DB-B): каталожка — слова рукой следователя, внизу мелко источник;
       // щелчок по карточке — источник на этом месте (ссылки «открыть» нет: мелкая и лишняя, UX-13).
-      kind = 'excerpt';
+      // С бумаги (CMP-C) — полоска, вырезанная из листа: машинопись листа, а не рука следователя.
+      kind = excerpt.place.kind === 'paper' ? 'strip' : 'excerpt';
       label = `Выписка: ${excerpt.text}`;
       content = (
         <>
@@ -697,7 +700,8 @@ export function WallView() {
             note={note}
             size={size}
             onDone={(text) => {
-              updateState(editNote(note.id, text));
+              // Пустая записка не висит (RV-22): стёрли текст — записки нет.
+              updateState(text ? editNote(note.id, text) : removeNote(note.id));
               setEditingNote(null);
             }}
           />
@@ -795,7 +799,10 @@ export function WallView() {
                 updateState(labelThread(editingThread.id, e.currentTarget.value.trim()));
                 setEditing(null);
               }
-              if (e.key === 'Escape') setEditing(null);
+              if (e.key === 'Escape') {
+                e.preventDefault();
+                setEditing(null);
+              }
             }}
             onBlur={(e) => {
               updateState(labelThread(editingThread.id, e.currentTarget.value.trim()));

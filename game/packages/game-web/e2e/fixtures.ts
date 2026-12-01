@@ -8,11 +8,18 @@ import { test as base, expect, type Page } from '@playwright/test';
 /** Игрок автотестов: вход без письма через служебный маршрут. */
 export const E2E_EMAIL = 'e2e@bunker.test';
 
-export const test = base.extend<{ sealed: boolean; input: 'mouse' | 'trackpad' }>({
+export const test = base.extend<{
+  sealed: boolean;
+  staged: boolean;
+  input: 'mouse' | 'trackpad';
+}>({
   sealed: [false, { option: true }],
+  // Поэтапная выдача (SD5-A): `staged` — вещдоки ещё в камере хранения, как у нового игрока; иначе
+  // опечатанное дело сразу с ними (как до волны 5).
+  staged: [false, { option: true }],
   // Управление (TP-C): по умолчанию — мышь (колесо приближает), на любой системе.
   input: ['mouse', { option: true }],
-  page: async ({ page, sealed, reducedMotion, input }, use, testInfo) => {
+  page: async ({ page, sealed, staged, reducedMotion, input }, use, testInfo) => {
     // Ошибки страницы, console.error и ответы 5xx роняют тест (RV-75): раньше игра могла сыпать
     // ошибками, а тесты оставались зелёными. Тест, что ломает сервер нарочно, помечает себя
     // `expectErrors(test)`. «Failed to load resource» — эхо ответа сервера, его ловит проверка ответов.
@@ -39,6 +46,7 @@ export const test = base.extend<{ sealed: boolean; input: 'mouse' | 'trackpad' }
     await page.request.post('/api/dev/login', { data: { email: E2E_EMAIL } });
     const res = await page.request.delete('/api/state');
     expect(res.status()).toBe(204);
+    if (sealed && !staged) await page.request.post('/api/dev/delivery');
     // `play` — сразу в дело, без главного меню (MM-A); меню проверяет menu.spec.
     await page.goto(sealed ? '/?play' : '/?opened=all&play');
     await expect(page.getByTestId('room')).toBeVisible();
@@ -53,6 +61,9 @@ const EXPECT_ERRORS = 'expect-errors';
 /** Тест ломает сервер нарочно (503, 500) — ошибки страницы его не роняют. */
 export const expectErrors = () =>
   base.info().annotations.push({ type: EXPECT_ERRORS, description: 'сервер ломается нарочно' });
+
+/** Стартовые листы 01–07: в новом деле — стопкой на столе (ST-B, A-288). */
+export const START = ['01', '02', '03', '04', '05', '06', '07'];
 
 /** Видимая полоска листа в лесенке колонки (шапка): сюда щёлкают, чтобы открыть. */
 export const STRIP = { position: { x: 25, y: 24 } } as const;
@@ -148,14 +159,11 @@ export async function takeDevice(page: Page, id: string) {
  * листы стопкой на столе; щелчок по верхнему — читать подряд «›» до последнего; закрыть —
  * прочитанное висит на стене группой папки.
  */
-export async function readFolder(page: Page, id: string, top: string) {
-  // Как с клавиатуры: перед папкой на 3D-столе может лежать устройство и взять щелчок мышью
-  // (щелчок мышью по папке проверяет archive.spec). Папка — в руки, открыть (автор 25.11).
-  await page.getByTestId(`container-${id}`).dispatchEvent('click');
-  await expect(page.getByTestId('held')).toHaveAttribute('aria-label', /^Папка/);
-  await page.getByTestId('envelope-open').dispatchEvent('click');
-  await expect(page.getByTestId('held')).toBeHidden();
-  await expect(page.getByTestId(`container-${id}`)).toHaveCount(0);
+/**
+ * Прочитать стопку на столе с верхнего листа до конца (DC-B) и закрыть — прочитанное на стене.
+ * Стартовая стопка (ST-B): верхний — письмо 01.
+ */
+export async function readStack(page: Page, top: string) {
   await deskSettled(page);
   let last: { x: number; y: number } | null = null;
   await expect
@@ -181,6 +189,25 @@ export async function readFolder(page: Page, id: string, top: string) {
   await page.keyboard.press('Escape');
   await filed;
   await expect(page.getByTestId('viewer')).toBeHidden();
+}
+
+export async function readFolder(page: Page, id: string, top: string) {
+  // Как с клавиатуры: перед папкой на 3D-столе может лежать устройство и взять щелчок мышью
+  // (щелчок мышью по папке проверяет archive.spec). Папка — в руки, открыть (автор 25.11); открыл —
+  // сразу чтение стопки с верхнего листа (автор 27.11).
+  await page.getByTestId(`container-${id}`).dispatchEvent('click');
+  await expect(page.getByTestId('held')).toHaveAttribute('aria-label', /^Папка/);
+  await page.getByTestId('envelope-open').dispatchEvent('click');
+  await expect(page.getByTestId('desk-run')).toBeVisible();
+  await expect(page.getByTestId('viewer')).toHaveAttribute('data-material', top);
+  while (await page.getByTestId('desk-next').isEnabled())
+    await page.getByTestId('desk-next').click();
+  const filed = savedPut(page);
+  await page.keyboard.press('Escape');
+  await filed;
+  await expect(page.getByTestId('viewer')).toBeHidden();
+  await expect(page.getByTestId('held')).toBeHidden();
+  await expect(page.getByTestId(`container-${id}`)).toHaveCount(0);
 }
 
 /**
@@ -209,13 +236,25 @@ export async function lookAtSticker(page: Page) {
  */
 export async function answerWithNewspaper(page: Page) {
   await page.getByTestId('verdict-corner').click();
-  const paper = await page.evaluate(() =>
+  // Газета — во «Входящих» (новое дело, автор 26.11) или на стене («вскрыть всё»).
+  const tray = page.getByTestId('inbox-15');
+  const onDesk = await page.evaluate(() =>
     (window as unknown as { __desk: DeskHook }).__desk.grab('15'),
   );
-  await page.mouse.click(paper?.x ?? 0, paper?.y ?? 0);
+  if (await tray.isVisible()) await tray.dispatchEvent('click');
+  else if (onDesk) await page.mouse.click(onDesk.x, onDesk.y);
+  else if (await sheet(page, '15').count()) {
+    await toWall(page);
+    await sheet(page, '15').click(STRIP);
+  } else throw new Error('газеты нет ни в лотке, ни на столе, ни на стене');
   await page.getByTestId('viewer-whole-to-folder').click();
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('verdict-card')).toContainText('15');
+  const scene = page.getByTestId('scene');
+  if ((await scene.getAttribute('data-view')) === 'wall') {
+    await page.keyboard.press('ArrowDown');
+    await expect(scene).toHaveAttribute('data-moving', 'false');
+  }
 }
 
 /**
@@ -241,4 +280,32 @@ export async function fillVerdict(
   await next();
   await page.getByTestId(`verdict-person-${behind}`).click();
   await next();
+}
+
+/**
+ * Сайт дела в браузере компьютера следователя (A-288 п. 9): адресная строка → страница в окне
+ * браузера, не во вкладке. Возвращает окно страницы.
+ */
+export async function siteInPc(page: Page, address: string) {
+  if (!(await page.getByTestId('computer').isVisible())) {
+    await page.getByTestId('computer-monitor').click();
+    await expect(page.getByTestId('pc-desktop')).toBeVisible();
+  }
+  if (!(await page.getByTestId('pc-browser').isVisible()))
+    await page.getByTestId('lap-icon-Браузер').dblclick();
+  await page.getByTestId('pc-url').fill(address);
+  await page.getByTestId('pc-url').press('Enter');
+  const web = page.getByTestId('pc-web');
+  await expect(web.getByTestId('site')).toBeVisible();
+  return web;
+}
+
+/** Отойти от компьютера (Esc снимает фокус с поля, следующий — закрывает компьютер). */
+export async function leavePc(page: Page) {
+  for (let k = 0; k < 3 && (await page.getByTestId('computer').isVisible()); k++)
+    await page.keyboard.press('Escape');
+  await expect(page.getByTestId('computer')).toHaveCount(0);
+  // Пришли по ссылке из листа — лист снова открыт (автор 27.11): закрыть и его.
+  if (await page.getByTestId('viewer').isVisible()) await page.keyboard.press('Escape');
+  await expect(page.getByTestId('viewer')).toHaveCount(0);
 }
