@@ -15,8 +15,7 @@
   #top p { margin: 3px 0 0; font-size: 12px; color: #6f6458; }
   #panel { position: absolute; left: 0; right: 0; bottom: 0; padding-block: 10px max(14px, env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
   #hint { font-size: 12px; color: var(--muted); text-align: center; max-width: 34em; }
-  #buttons { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; max-width: 440px; pointer-events: auto; }
-  #buttons button { flex: 1 1 40%; }
+  #buttons { display: flex; gap: 8px; width: 100%; max-width: 440px; pointer-events: auto; }
   button { flex: 1 1 0; min-width: 0; min-height: 46px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; font-weight: 550; cursor: pointer; }
   button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   button[aria-pressed="true"] { border-color: rgba(255,197,140,.55); color: var(--accent); }
@@ -31,7 +30,7 @@
   <div id="panel">
     <div id="rec" aria-live="polite"></div>
     <div id="hint">Один палец — поворот. Два пальца — ближе-дальше и сдвиг. Три кнопки на корпусе нажимаются: назад, пуск и пауза, вперёд. Мышь: колесо — ближе, зажатое колесо — сдвиг, правая кнопка — как было.</div>
-    <div id="buttons"><button id="bFlip" type="button" aria-pressed="false">Перевернуть</button><button id="bLight" type="button">Свет: белый</button><button id="bFinish" type="button">Чёрный: эмаль</button><button id="bHome" type="button">Как было</button></div>
+    <div id="buttons"><button id="bFlip" type="button" aria-pressed="false">Перевернуть</button><button id="bLight" type="button">Свет: белый</button><button id="bHome" type="button">Как было</button></div>
   </div>
 </div>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
@@ -101,7 +100,7 @@ function setLight(mode) {
 }
 let dirty = true; function invalidate() { dirty = true; }
 setLight(lightMode);
-const phone = buildPen49(THREE, { anisotropy: Math.min(16, renderer.capabilities.getMaxAnisotropy()), onChange: invalidate, chromeEnv: parseFloat(params.get('chrome') || '1.4'), lacquerEnv: parseFloat(params.get('lacq') || '0.55'), finish: params.get('finish') === 'satin' ? 'satin' : 'lacquer', detail: params.get('detail') || '',
+const phone = buildPen49(THREE, { anisotropy: Math.min(16, renderer.capabilities.getMaxAnisotropy()), onChange: invalidate, chromeEnv: parseFloat(params.get('chrome') || '1.4'), lacquerEnv: parseFloat(params.get('lacq') || '0.55'), detail: params.get('detail') || '',
   pbr: params.get('pbr') !== '0', lowPower: params.get('low') ? params.get('low') === '1' : (coarse || small), mapSet: params.get('set') || 'full', label: params.get('label') !== '0' });
 const holder = new THREE.Group(), inner = new THREE.Group(); inner.add(phone); holder.add(inner); scene.add(holder);
 const D = phone.userData.dims; built = true; phone.userData.setEnv(chromeTex, lightMode === 'warm' ? 0.5 : null);
@@ -205,9 +204,6 @@ canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 function home() { flipped = false; document.getElementById('bFlip').setAttribute('aria-pressed', 'false'); applyView(VIEWS.front); }
 document.getElementById('bHome').onclick = home;
 document.getElementById('bLight').onclick = () => setLight(lightMode === 'warm' ? 'white' : 'warm');
-// два варианта чёрной части для выбора автором: BK-A — глянцевая эмаль, BK-B — сатиновый металл с точёной фактурой
-{ const bF = document.getElementById('bFinish'), sat = params.get('finish') === 'satin'; bF.textContent = sat ? 'Чёрный: сатин' : 'Чёрный: эмаль';
-  bF.onclick = () => { params.set('finish', sat ? 'lacquer' : 'satin'); params.set('light', lightMode); params.delete('view'); location.hash = params.toString(); location.reload(); }; }
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let frames = 0; window.__frames = () => frames;
 function tick() {

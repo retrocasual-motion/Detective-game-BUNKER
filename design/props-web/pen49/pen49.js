@@ -10,7 +10,6 @@
 //   нажимаемые — группы btn_prev, btn_play, btn_next; flag_49 (бумажный флажок вещдока), flag_loop.
 //
 // opts: pbr (true), pbrBase, mapSet: 'full' | 'low', lowPower, anisotropy, onChange; label — false: без флажка;
-//   finish: 'lacquer' (чёрная эмаль, по умолчанию) | 'satin' (чёрный сатиновый металл с точёной фактурой);
 //   chromeEnv (1), lacquerEnv (1) — во сколько раз хром и лак берут окружение: зеркальному хрому в тёмной комнате нечего
 //   отражать, а чёрный лак в светлой студии сереет. Подбирается под свет сцены, вида вещи не меняет.
 // root.userData: ready (Promise), loadMapSet(set), stats, dims, dispose(),
@@ -72,8 +71,7 @@ export function buildPen49(THREE, opts = {}) {
   const rel = (p) => { try { return new URL(p, import.meta.url).href; } catch (e) { return p; } };
   const coarse = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
   const smallWin = typeof innerWidth !== 'undefined' && Math.min(innerWidth, innerHeight) < 700;
-  const o = Object.assign({ pbr: true, pbrBase: rel('./textures/pbr/'), anisotropy: 8, lowPower: coarse || smallWin, chromeEnv: 1, lacquerEnv: 1, finish: 'lacquer' }, opts);
-  const satin = o.finish === 'satin';
+  const o = Object.assign({ pbr: true, pbrBase: rel('./textures/pbr/'), anisotropy: 8, lowPower: coarse || smallWin, chromeEnv: 1, lacquerEnv: 1 }, opts);
   let mapSet = o.mapSet || (o.lowPower ? 'low' : 'full');
   const SEG = o.lowPower ? 48 : 96, KSEG = o.lowPower ? 20 : 32;
   const rng = rngFactory(4949);
@@ -113,7 +111,7 @@ export function buildPen49(THREE, opts = {}) {
   }
   let M;
   if (o.pbr) {
-    const bp = satin ? 'bodyb' : 'body', mp = satin ? 'msatin' : 'mlacq';
+    const bp = 'body', mp = 'mlacq';
     M = { body: { a: loadTex(bp + '_a.jpg', true, true), n: loadTex(bp + '_n.png', false, true), o: loadTex(bp + '_orm.jpg', false, true) },
       chrome: { n: loadTex('chrome_n.png', false, true, true), o: loadTex('chrome_orm.jpg', false, true, true) },
       btn: { a: loadTex('btn_a.jpg', true), n: loadTex('btn_n.png', false), o: loadTex('btn_orm.jpg', false) },
@@ -180,13 +178,10 @@ vec4 pen49Coarse( sampler2D t, vec2 uv, float w ) {
     return mat;
   }
   const bodyRep = [PERIM / TILE, L / TILE], kD = (v) => parseFloat((o.detail || '').split(',')[v] || '') || null;
-  // Чёрная часть. 'lacquer' — глянцевая эмаль по латуни: одна блестящая поверхность, под ней читаются следы точения.
-  // 'satin' — чёрное покрытие по точёному металлу: металл с вытянутым вдоль ручки бликом.
+  // Чёрная часть — глянцевая эмаль по латуни (выбор автора 01.12, BK-A): одна блестящая поверхность, под ней читаются следы точения.
   const mLacq = !M.body ? phys({ color: new THREE.Color(0.012, 0.012, 0.013), roughness: 0.06, metalness: 0, ior: 1.5, envMapIntensity: o.lacquerEnv })
-    : satin ? phys({ map: M.body.a, normalMap: M.body.n, normalScale: new THREE.Vector2(0.5, 0.5), roughnessMap: M.body.o, roughness: 1, metalness: 1, aoMap: M.body.o, aoMapIntensity: 0.6,
-        anisotropy: 0.55, anisotropyRotation: Math.PI / 2, envMapIntensity: o.chromeEnv })
-    : phys({ map: M.body.a, normalMap: M.body.n, normalScale: new THREE.Vector2(0.5, 0.5), roughnessMap: M.body.o, roughness: 1, metalnessMap: M.body.o, metalness: 1, aoMap: M.body.o, aoMapIntensity: 0.6, ior: 1.5, envMapIntensity: o.lacquerEnv });   // металл по карте: только сколы до латуни
-  if (M.micro) addDetail(mLacq, M.micro.black, bodyRep, kD(0) || (satin ? 0.6 : 0.32), kD(1) || (satin ? 0.15 : 0.10), satin ? [kD(4) || 0.38, kD(5) || 0.08] : [kD(4) || 0.08, kD(5) || 0.02]);   // под эмалью штрих слабее
+    : phys({ map: M.body.a, normalMap: M.body.n, normalScale: new THREE.Vector2(0.5, 0.5), roughnessMap: M.body.o, roughness: 1, metalness: 0, aoMap: M.body.o, aoMapIntensity: 0.6, ior: 1.5, envMapIntensity: o.lacquerEnv });
+  if (M.micro) addDetail(mLacq, M.micro.black, bodyRep, kD(0) || 0.32, kD(1) || 0.10, [kD(4) || 0.08, kD(5) || 0.02]);   // под эмалью штрих слабый
   const mChromeBody = M.body
     ? phys({ map: M.body.a, normalMap: M.body.n, normalScale: new THREE.Vector2(0.4, 0.4), roughnessMap: M.body.o, roughness: 1, metalness: 1, envMapIntensity: o.chromeEnv })
     : phys({ color: new THREE.Color(0.82, 0.82, 0.83), roughness: 0.09, metalness: 1, envMapIntensity: o.chromeEnv });
@@ -332,7 +327,7 @@ vec4 pen49Coarse( sampler2D t, vec2 uv, float w ) {
   const blinkLamp = (n = 1) => { if (!raf || calm) return; blink = { t0: nowMs(), n: Math.max(1, n) }; raf(blinkStep); };
 
   // своё окружение для зеркальных материалов (null — вернуть окружение сцены)
-  const setEnv = (tex, k) => { for (const [m, base] of [[mChrome, o.chromeEnv], [mChromeBody, o.chromeEnv], [mBtn, o.chromeEnv], [mLacq, satin ? o.chromeEnv : o.lacquerEnv]]) { m.envMap = tex || null; m.envMapIntensity = tex && k != null ? k * base : base; m.needsUpdate = true; } if (o.onChange) o.onChange(); };
+  const setEnv = (tex, k) => { for (const [m, base] of [[mChrome, o.chromeEnv], [mChromeBody, o.chromeEnv], [mBtn, o.chromeEnv], [mLacq, o.lacquerEnv]]) { m.envMap = tex || null; m.envMapIntensity = tex && k != null ? k * base : base; m.needsUpdate = true; } if (o.onChange) o.onChange(); };
 
   // ---------- итог ----------
   const texMB = () => { let b = 0; const seen = new Set();

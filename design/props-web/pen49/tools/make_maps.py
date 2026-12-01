@@ -7,8 +7,8 @@
 #   2) плитки мелкой фактуры 8,64 мм (четыре повтора по окружности, ≈ 1200 пикс/см) — собственная фактура материала:
 #      следы точения и полировки вдоль окружности, рябь эмали, поры, микроцарапины. Модуль кладёт плитку поверх развёртки.
 # Источники — фото kie.ai (Nano Banana Pro): GEN34 — плоские образцы лака и хрома при ровном свете (S1, S2);
-#   GEN35 — макро при косом свете: T1 эмаль, T2 хром, T3 чёрный сатиновый металл (вариант отделки BK-B).
-# Выход pack/: body_* (эмаль), bodyb_* (сатин), mlacq_*, msatin_*, mchrome_* (плитки), chrome_* (клип), btn_* (кнопки со
+#   GEN35 — макро при косом свете: T1 эмаль, T2 хром (T3, чёрный сатиновый металл, — вариант BK-B; автор 01.12 выбрал эмаль, BK-A).
+# Выход pack/: body_* (развёртка), mlacq_*, mchrome_* (плитки), chrome_* (клип), btn_* (кнопки со
 #   значками), flag_a.jpg; pack_low/ — вдвое реже. Нормали и ORM развёртки вдвое реже цвета (ART-90).
 #   ORM: R — AO, G — шероховатость, B — металл. У плиток `_o`: G = 0,5 + поправка шероховатости.
 # Запуск:  python tools/make_maps.py <gen34> <gen35> <textures/pbr>
@@ -72,7 +72,6 @@ def micro(src, name, slope, r_fine, r_band, clip=3.5):
     return d
 micro('T1_lacquer_micro.png', 'mlacq', 0.060, 0.8, 0.9)
 micro('T2_chrome_micro.png', 'mchrome', 0.050, 0.9, 0.35)
-micro('T3_blackmetal_micro.png', 'msatin', 0.110, 1.0, 0.45, 2.4)
 
 # =============================================================== 2. образцы для общей развёртки (GEN34)
 def marks(L, k_med, both=False):
@@ -127,26 +126,19 @@ h = (wav * black + wav_c * chrome) - 0.0012 * scr - 0.0010 * rub * black
 nrm = normal_from(blur(h, 0.6), 1.0 / PX)
 report['body_slope_rms'] = round(float(np.sqrt((nrm[..., 0] ** 2 + nrm[..., 1] ** 2).mean())), 4)
 CHRO = np.array([0.80, 0.80, 0.795], np.float32)
-def build(kind):
-    if kind == 'lacquer':
-        base = np.array([0.046, 0.043, 0.042], np.float32)             # BGR: глубокий чёрный, едва тёплый
-        alb_b = base + 0.07 * scr[..., None] + 0.012 * smu[..., None] + 0.03 * rub[..., None]
-        rough_b = 0.085 + 0.40 * scr + 0.20 * smu + 0.035 * tone + 0.30 * rub + 0.03 * hand * nz
-        metal_b = np.zeros_like(scr)
-    else:                                                               # сатин: чёрное покрытие по точёному металлу
-        base = np.array([0.070, 0.068, 0.066], np.float32)
-        alb_b = base * (1 + 0.10 * tone[..., None]) + 0.10 * scr[..., None] + 0.05 * rub[..., None]
-        # там, где держат, покрытие заглажено пальцами — блестит сильнее; следы пальцев тоже блестят
-        rough_b = 0.33 + 0.05 * tone - 0.07 * hand * (0.4 + 0.6 * nz) - 0.08 * smu + 0.15 * scr - 0.10 * rub
-        metal_b = np.ones_like(scr)
+def build():
+    base = np.array([0.046, 0.043, 0.042], np.float32)                 # BGR: глубокий чёрный, едва тёплый
+    alb_b = base + 0.07 * scr[..., None] + 0.012 * smu[..., None] + 0.03 * rub[..., None]
+    rough_b = 0.085 + 0.40 * scr + 0.20 * smu + 0.035 * tone + 0.30 * rub + 0.03 * hand * nz
+    metal_b = np.zeros_like(scr)
     alb_c = CHRO * (1 - 0.07 * smu[..., None]) - 0.06 * scr[..., None]
     rough_c = 0.10 + 0.30 * scr + 0.12 * smu + 0.03 * tone
     alb = alb_b * black[..., None] + alb_c * chrome[..., None]
     rough = rough_b * black + rough_c * chrome; metal = metal_b * black + chrome
     g3 = groove[..., None]; alb = alb * (1 - 0.55 * g3) + 0.20 * 0.55 * g3; rough = rough + 0.5 * groove; metal = metal * (1 - groove)
     return alb, np.clip(rough, 0.04, 1), metal
-for kind, pref in (('lacquer', 'body'), ('satin', 'bodyb')):
-    alb, rough, metal = build(kind); orm = np.dstack([metal, rough, 1 - 0.5 * groove])
+for pref in ('body',):
+    alb, rough, metal = build(); orm = np.dstack([metal, rough, 1 - 0.5 * groove])
     cv2.imwrite(os.path.join(OUT, 'src', pref + '_albedo.png'), u8(alb)); cv2.imwrite(os.path.join(OUT, 'src', pref + '_rough.png'), u8(rough))
     for d, k in (('pack', 1.0), ('pack_low', 0.5)):
         size = (int(AW * k), int(AH * k)); half = (size[0] // 2, size[1] // 2)
@@ -199,6 +191,6 @@ cv2.imwrite(os.path.join(OUT, 'src', 'btn_albedo.png'), u8(b_alb))
 fp = os.path.join(OUT, 'src', 'flag_albedo.png')
 if os.path.exists(fp): save_pair('flag_a.jpg', cv2.imread(fp), 93); report['flag'] = {'mm': [24, 8], 'px_per_cm_full': 400}
 for d in ('pack', 'pack_low'):
-    report['size_' + d + '_MB'] = round(sum(os.path.getsize(os.path.join(OUT, d, f)) for f in os.listdir(os.path.join(OUT, d))) / 1048576, 2)
+    report['size_' + d + '_MB'] = round(sum(os.path.getsize(os.path.join(OUT, d, f)) for f in os.listdir(os.path.join(OUT, d)) if not f.startswith(('bodyb_', 'msatin_'))) / 1048576, 2)
 json.dump(report, open(os.path.join(OUT, '_maps_report.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print(json.dumps(report, ensure_ascii=False))
