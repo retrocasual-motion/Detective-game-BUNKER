@@ -1258,6 +1258,22 @@ export function buildLaptop47(THREE, opts = {}) {
   };
   holeBox(TRAY, 'tray', mTray, PBR ? (x, z) => [x / 0.030, z / 0.030] : (x, z) => [(x - TRAY.x0) / (TRAY.x1 - TRAY.x0), 1 - (z - TRAY.z0) / (TRAY.z1 - TRAY.z0)]);
   holeBox(PADHOLE, 'pad', mDark);
+  // акцент LT-BC (автор 02.12.2026): кобальт-циан нынешнего знака HEXON BIO #0A6E9C (ART-66). Ноутбук — имущество HEXON.
+  // 1) тонкая (1 мм) вставка вокруг ниши тачпада — рамка обходит и площадку, и обе кнопки. Сатинированный анодированный
+  //    алюминий; рельеф, шероховатость и затенение — те же фото верхней панели (deckUV), поэтому затёртость у ладоней и пыль
+  //    на ней те же, что на панели рядом: износ не добавлен (ART-113).
+  const COBALT = new THREE.Color().setStyle('#0a6e9c', THREE.SRGBColorSpace);
+  {
+    // тон на треть темнее кода: вставка лежит плашмя под лампой и при белом свете выходила голубой
+    const m = new THREE.MeshPhysicalMaterial({ color: COBALT.clone().multiplyScalar(0.65), metalness: 0.5, roughness: 0.95, specularColor: SPEC,
+      polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    if (PBR) { const F = P.face.deck; m.roughnessMap = F.orc; m.normalMap = F.n; m.normalScale = new THREE.Vector2(0.5, 0.5); m.aoMap = F.orc; m.aoMapIntensity = 0.85; }
+    else { m.normalMap = grainTex; m.normalScale = grainNS(0.3); m.roughness = 0.42; }
+    disposables.push(m);
+    const IN = 0.0010, hw = (PADHOLE.x1 - PADHOLE.x0) / 2, hd = (PADHOLE.z1 - PADHOLE.z0) / 2, cx = (PADHOLE.x0 + PADHOLE.x1) / 2, cz = (PADHOLE.z0 + PADHOLE.z1) / 2;
+    mesh(capGeo(THREE, { hw: hw + IN, hd: hd + IN, r: 0.0015 + IN, cx, cz, y: 0.00002, up: true, uv: PBR ? deckUV : undefined,
+      holes: [{ x0: PADHOLE.x0, z0: PADHOLE.z0, x1: PADHOLE.x1, z1: PADHOLE.z1, r: 0.0015 }] }), m, 'accent_pad_line', deckTop, 2);
+  }
 
   // ----- клавиши: один InstancedMesh, размер клавиши — атрибутом (скосы не растягиваются) -----
   {
@@ -1437,8 +1453,21 @@ export function buildLaptop47(THREE, opts = {}) {
     // положение точки крышки при закрытой крышке (в координатах вещи) — для проекции фото
     const cS = Math.cos(SLOPE), sS = Math.sin(SLOPE);
     const lidClosed = (x, y, z) => [x, y * cS - z * sS + HY, y * sS + z * cS + HZ];
-    const rimGeo = sideGeo(THREE, { hw: W / 2, hd: LD / 2, r: R, cz: czl, profile: prof });
-    mesh(PBR ? wrapGeo(rimGeo, lidClosed) : rimGeo, mLidRim, 'lid_rim', lid);
+    // кромка крышки: на прямом боку, сразу над скруглением со стороны экрана, — кант LT-BC 1,5 мм из анодированного алюминия
+    // кобальт-циан (только у крышки, у базы канта нет). Виден сбоку у закрытого ноутбука и тонкой линией по краю открытой
+    // крышки. Ниже и выше канта — прежние фото граней. (Первая проба — кант на нижнем скруглении — у закрытого уходил в шов.)
+    const yB0 = -t + 0.0018, yB1 = -t + 0.0033;
+    const profLo = prof.slice(0, 3), profHi = [[0, yB1, 0]].concat(prof.slice(3));
+    for (const [pr, nm] of [[profLo, 'lid_rim_lo'], [profHi, 'lid_rim']]) {
+      const g = sideGeo(THREE, { hw: W / 2, hd: LD / 2, r: R, cz: czl, profile: pr });
+      mesh(PBR ? wrapGeo(g, lidClosed) : g, mLidRim, nm, lid);
+    }
+    {
+      const m = new THREE.MeshPhysicalMaterial({ color: COBALT, metalness: 0.6, roughness: 0.48, specularColor: SPEC,
+        normalMap: PBR ? P.grainN : grainTex, normalScale: PBR ? new THREE.Vector2(0.3, 0.3) : grainNS(0.3) });
+      disposables.push(m);
+      mesh(sideGeo(THREE, { hw: W / 2, hd: LD / 2, r: R, cz: czl, profile: [[0, yB0, 0], [0, yB1, 0]] }), m, 'accent_lid_band', lid);
+    }
     mesh(capGeo(THREE, { hw: W / 2 - 0.0034, hd: LD / 2 - 0.0034, r: R - 0.0034, cz: czl, y: t, up: true, uv: (x, z) => [(x + W / 2) / W, 1 - (z - LZ0) / LD] }), mLid, 'lid_top', lid);
     const sh = { x0: -SCREEN.w / 2, x1: SCREEN.w / 2, z0: SCREEN.zc - SCREEN.h / 2, z1: SCREEN.zc + SCREEN.h / 2, r: 0.001 };
     mesh(capGeo(THREE, { hw: W / 2 - 0.0012, hd: LD / 2 - 0.0012, r: R - 0.0012, cz: czl, y: -t, up: false, holes: [sh], uv: (x, z) => [(x + W / 2) / W, (z - LZ0) / LD] }), mBezel, 'bezel', lid);

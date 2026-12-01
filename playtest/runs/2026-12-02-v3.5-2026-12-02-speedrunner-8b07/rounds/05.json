@@ -1,0 +1,195 @@
+{
+  "duration_api_ms": 466986,
+  "stop_reason": "end_turn",
+  "session_id": "d9d6e8e7-f46a-4859-833e-42027a2fe94b",
+  "total_cost_usd": 2.4699745999999996,
+  "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 9139,
+    "cache_read_input_tokens": 482634,
+    "output_tokens": 5959,
+    "output_tokens_details": {
+      "thinking_tokens": 2124
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 9139,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 997,
+        "cache_read_input_tokens": 124663,
+        "cache_creation_input_tokens": 1875,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1875
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 1245,
+      "outputTokens": 247,
+      "thinkingTokens": 226,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.000248,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000
+    },
+    "claude-opus-5-5": {
+      "inputTokens": 80,
+      "outputTokens": 48418,
+      "thinkingTokens": 19898,
+      "cacheReadInputTokens": 2571233,
+      "cacheCreationInputTokens": 123350,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 123350,
+      "webSearchRequests": 0,
+      "costUSD": 2.4697265999999996,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "extra_usage_disabled",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 8,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "Раунд 5 закончен. Главный вопрос — был ли кто-то на площадке рядом с Коулом в момент падения — по-прежнему открыт. Уверенность в версии около 40%.\n\n**Что дал раунд:**\n- **Сейфовая ячейка Коула № 845.** В ней лежали две вещи:\n  - микрокассета «06.10.08». Хрипловатый голос, похожий на Коула, докладывает о смерти участника на объекте от реакции. Низкий голос, похожий на Хейла, велит не объявлять, оформить «стало плохо в дороге», а семье сказать «эвакуирован». Коул отвечает: «Хорошо. Сделаю»;\n  - акт передачи дел этапа A с подписями Уолш, Коула и Хейла.\n\n  Вывод: гибель A-24 (Тома Бернара) скрыли Хейл и Коул, а Коул сохранил разговор как страховку.\n- **Партии комплекса.** На горячей линии HealthWay партия 0417 не зарегистрирована, 0418 — обычный витаминный комплекс. Похоже, 0417 (её получали Харт, Моро и Силва) — испытуемый препарат HEXON под видом витаминов, а 0418 — контроль.\n- **Конверт Уолш «22.09.08».** В нём лежал лист, сложенный вчетверо, — по размеру как ксерокопия медлиста A-24. Видимо, правдивую копию хранила Уолш, а потом она попала к Моро: на ней графитовая пыль.\n- **Почта Пирс — тупик.** Восстановление по контрольному вопросу для её ящика не настроено, «Тоффи» и «Toffee» не подошли.\n\n**Подозреваемые:**\n\n| Кто | % |\n|---|---|\n| Моро | 30 |\n| Пирс | 25 |\n| Несчастный случай | 25 |\n| Харт | 10 |\n| Другое | 10 |\n\nВес несчастного случая я поднял. На радиозаписи слышны шаги вниз по 3–4 ступеням, возня и треск. Моро говорит, что слышала, как кто-то быстро сбежал по лестнице. Эксперт умысла не нашёл, а ограждение так и не заменили. Против Моро: она утверждает, что была в жилом блоке, но оттуда восточную лестницу, по плану, не слышно.\n\n**Действия на следующий раунд (в `actions.md`):**\n- войти в учёт VAULTLINE как k.walsh с ответом «Йен»;\n- открыть номер газеты за 06.10.2009 — годовщина смерти Бернара; ищу подтверждение связи Моро с ним;\n- увеличить страницы 14–16 блокнота Моро, половину листа с площадки, схему площадки эксперта и армейские жетоны Харта.\n\nРаздел «Раунд 5» дописан в `journal.md`.",
+  "ttft_ms": 3290,
+  "type": "result",
+  "duration_ms": 57296,
+  "uuid": "e7696134-cae6-4318-a3a0-d8fe879541d1",
+  "ttft_stream_ms": 2745,
+  "time_to_request_ms": 590,
+  "time_to_request_phases_ms": {
+    "other": 3,
+    "system_prompt": 1,
+    "resume_other": 0,
+    "process_user_input": 2,
+    "input_attachments": 53,
+    "input_hooks": 2,
+    "conversation_append": 0,
+    "transcript_persist": 10,
+    "tool_pool_refresh": 1,
+    "init_message": 14,
+    "init_frame_send": 2,
+    "engine_pickup": 1,
+    "loop_entry": 2,
+    "message_prep": 0,
+    "model_config_wait": 1,
+    "autocompact": 0,
+    "request_announcements": 2,
+    "query_setup": 0,
+    "model_gates": 477,
+    "tool_schema_build": 6,
+    "message_normalization": 5,
+    "client_creation": 1,
+    "request_build": 7
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 10,
+  "time_to_request_cpu_ms": 204,
+  "time_to_request_major_faults": 11513,
+  "input_attachments_detail": {
+    "slowest_producer": "changed_files",
+    "slowest_producer_ms": 48,
+    "cpu_ms": 109,
+    "major_faults": 6785,
+    "changed_files_reread": 1,
+    "setup_ms": 0,
+    "prompt_producers_ms": 0,
+    "ambient_start_ms": 3,
+    "ambient_wait_ms": 47,
+    "render_ms": 0,
+    "producers": 41,
+    "token_counts": 0,
+    "changed_files_read_ms": 9
+  },
+  "tool_schema_build_detail": {
+    "betas_ms": 0,
+    "waits_ms": 3,
+    "placement_ms": 1,
+    "render_ms": 2,
+    "after_ms": 0,
+    "other_ms": 0,
+    "tools": 5,
+    "new_schemas": 5
+  },
+  "message_normalization_detail": {
+    "before_ms": 0,
+    "normalize_ms": 4,
+    "images_ms": 0,
+    "post_process_ms": 0,
+    "after_ms": 0,
+    "other_ms": 1,
+    "messages": 274,
+    "wire_messages": 110
+  },
+  "request_build_detail": {
+    "records_ms": 0,
+    "system_ms": 1,
+    "headers_ms": 0,
+    "cache_break_record_ms": 1,
+    "plans_ms": 1,
+    "retry_setup_ms": 0,
+    "sent_build_ms": 3,
+    "record_attempt_ms": 1,
+    "other_ms": 0,
+    "sent_build_safety_context_ms": 0,
+    "sent_build_cache_breakpoints_ms": 0,
+    "sent_build_surrogate_scan_ms": 1
+  },
+  "first_content_frame_ms": 2746,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-04T14:35:16.031Z",
+  "_returncode": 0
+}

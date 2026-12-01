@@ -1,0 +1,130 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Стойка радиопоста 50 — шкала, метки, приборы, табличка, надписи панелей: вёрстка кодом</title>
+<style>body{margin:12px;background:#333;color:#ddd;font:13px system-ui}canvas{display:block;margin:8px 0;max-width:100%;background:#000}</style>
+<p>Всё, что на стойке читают, — вёрсткой, не генерацией: шкала приёмника 304 × 54 мм (4096 × 728), карандашные метки Ника (прозрачный слой
+на стекле), лица двух стрелочных приборов, табличка монтажника 66 × 22 мм, шелкография панелей (прозрачные слои 4096 × 1744 и 4096 × 1552).
+Снять: <code>python tools/label_make.py http://127.0.0.1:8750/ textures/pbr/src</code>.</p>
+<canvas id="scale"></canvas><canvas id="marks"></canvas><canvas id="meter_sig"></canvas><canvas id="meter_psu"></canvas><canvas id="plate"></canvas><canvas id="print_rx"></canvas><canvas id="print_low"></canvas><canvas id="print_back"></canvas><canvas id="keys_sym"></canvas>
+<script type="module">
+import { RADIO50 as L } from '../radiopost50.js';
+// Канон (02 E07, A-252, A-267) и нынешняя шкала игры (`hold/radioFace.ts`): три ряда — СВ 530–1600 кГц, УКВ 88–108 МГц, КВ 3–22 МГц;
+// деления идут от 0,10 до 0,96 ширины шкалы; пять карандашных меток рукой Ника: «гражд.» (0,38, ряд СВ), «округ» (0,66, ряд УКВ) и три без
+// подписи в ряду КВ (0,27; 0,49; 0,74) — доли ширины шкалы, те же, что в игре. Почерк Ника — как в игре: Segoe Print (черновой шрифт).
+// Табличка: «Radio Solutions, монтаж 2007, инв. №» (A-166, A-196). Номер 0186 — предложение Claude: ни с чем в деле не совпадает.
+let seed = 5050;
+const rnd = () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const rr = (a, b) => a + (b - a) * rnd();
+const mk = (id, w, h) => { const c = document.getElementById(id); c.width = Math.round(w); c.height = Math.round(h); return c; };
+const blob = (ctx, x, y, rx, ry, rgb, a) => { ctx.save(); ctx.translate(x, y); ctx.scale(rx, ry); const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+  g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(0.6, `rgba(${rgb},${a * 0.45})`); g.addColorStop(1, `rgba(${rgb},0)`); ctx.fillStyle = g; ctx.fillRect(-1, -1, 2, 2); ctx.restore(); };
+const out = {};
+async function build() {
+  await Promise.all([document.fonts.load('80px "Segoe Print"'), document.fonts.load('700 44px Bahnschrift')]);
+  const FONT = 'Bahnschrift, "Arial Narrow", Arial, sans-serif';
+
+  // ================= 1. шкала приёмника =================
+  { const S = L.scale, wmm = S.x1 - S.x0, hmm = S.y1 - S.y0, W = 4096, MM = W / wmm, H = hmm * MM, c = mk('scale', W, H), x = c.getContext('2d'); out.scale = c;
+    x.fillStyle = '#e9e1cb'; x.fillRect(0, 0, W, H);
+    for (let i = 0; i < 40; i++) blob(x, rr(0, W), rr(0, H), rr(120, 500), rr(60, 240), rnd() < 0.5 ? '255,250,235' : '200,186,150', rr(0.03, 0.08));
+    const INK = '#2a2620', rows = [['СВ', 530, 1600, 'кГц', 6, 4], ['УКВ', 88, 108, 'МГц', 5, 4], ['КВ', 3, 22, 'МГц', 6, 5]], rowH = H / 3, x0 = W * S.t0, x1 = W * S.t1;
+    x.textBaseline = 'middle'; x.fillStyle = INK; x.strokeStyle = INK;
+    // Вид AC-F (выбор автора 01.12): у левого края каждого ряда — цветная плашка диапазона (кремовая, охра, бирюза — палитра бункера)
+    const BAND = [['#d6caa6', INK], ['#b08a3a', INK], ['#1f5c63', '#efe6cf']];
+    rows.forEach(([band, from, to, unit, nMaj, nMin], i) => {
+      const y = rowH * i + rowH * 0.62;
+      x.fillStyle = BAND[i][0]; x.fillRect(0, rowH * i + 0.9 * MM, 17 * MM, rowH - 1.8 * MM); x.fillStyle = BAND[i][1];
+      x.lineWidth = 0.22 * MM; x.beginPath(); x.moveTo(x0, y); x.lineTo(x1, y); x.stroke();
+      x.font = `700 ${4.4 * MM}px ${FONT}`; x.textAlign = 'left'; x.fillText(band, 3.2 * MM, y - 1.2 * MM);
+      x.font = `500 ${2.6 * MM}px ${FONT}`; x.fillText(unit, 3.4 * MM, y + 3.6 * MM); x.fillStyle = INK;
+      for (let k = 0; k <= nMaj * nMin; k++) { const xx = x0 + (k / (nMaj * nMin)) * (x1 - x0), maj = k % nMin === 0;
+        x.lineWidth = (maj ? 0.26 : 0.16) * MM; x.beginPath(); x.moveTo(xx, y - (maj ? 3.6 : 1.9) * MM); x.lineTo(xx, y); x.stroke();
+        if (maj) { const v = from + (to - from) * k / (nMaj * nMin); x.font = `600 ${3.1 * MM}px ${FONT}`; x.textAlign = 'center'; x.fillText(String(Math.round(v)), xx, y - 6.4 * MM); } }
+    });
+    x.lineWidth = 0.12 * MM; x.globalAlpha = 0.5; for (const i of [1, 2]) { x.beginPath(); x.moveTo(0, rowH * i); x.lineTo(W, rowH * i); x.stroke(); } x.globalAlpha = 1;
+    for (let i = 0; i < 700; i++) { x.fillStyle = `rgba(233,225,203,${rr(0.3, 0.8)})`; x.fillRect(rr(0, W), rr(0, H), rr(1, 4), rr(1, 4)); }      // печать неидеальна
+    // ================= 2. карандашные метки Ника — отдельный прозрачный слой (на стекле шкалы) =================
+    const m = mk('marks', W, H), k = m.getContext('2d'); out.marks = m; k.lineCap = 'round';
+    const pencil = (fx, row, label) => { const y = rowH * row + rowH * 0.62, xx = W * fx;
+      for (let p = 0; p < 3; p++) { k.strokeStyle = `rgba(52,52,60,${rr(0.45, 0.8)})`; k.lineWidth = rr(0.28, 0.5) * MM; k.beginPath(); k.moveTo(xx + rr(-0.25, 0.25) * MM, y + rr(0.2, 0.9) * MM); k.lineTo(xx + rr(0.1, 0.9) * MM, y + rr(5.6, 6.8) * MM); k.stroke(); }
+      if (label) { k.save(); k.translate(xx - 4.6 * MM, y + 10.6 * MM); k.rotate(rr(-0.07, -0.02)); k.fillStyle = 'rgba(52,52,60,0.82)'; k.font = `italic ${5.0 * MM}px "Segoe Print", "Comic Sans MS", cursive`; k.textBaseline = 'alphabetic'; k.fillText(label, 0, 0); k.restore(); } };
+    pencil(0.38, 0, 'гражд.'); pencil(0.66, 1, 'округ'); pencil(0.27, 2); pencil(0.49, 2); pencil(0.74, 2);
+    k.globalCompositeOperation = 'destination-out';                                                    // грифель по стеклу ложится неровно
+    for (let i = 0; i < 2600; i++) { k.fillStyle = `rgba(0,0,0,${rr(0.25, 0.8)})`; k.fillRect(rr(0, W), rr(0, H), rr(1, 3.5), rr(1, 3.5)); }
+    k.globalCompositeOperation = 'source-over'; }
+
+  // ================= 3. лица стрелочных приборов =================
+  const meter = (id, wmm, hmm, W, paper, opt) => { const MM = W / wmm, H = hmm * MM, c = mk(id, W, H), x = c.getContext('2d'); out[id] = c;
+    x.fillStyle = paper; x.fillRect(0, 0, W, H);
+    for (let i = 0; i < 14; i++) blob(x, rr(0, W), rr(0, H), rr(80, 300), rr(60, 200), '255,255,255', rr(0.03, 0.08));
+    const cx = W / 2, cy = H * 0.92, R = H * 0.70, a0 = Math.PI / 2 + 0.62, a1 = Math.PI / 2 - 0.62, P = (a, r) => [cx + Math.cos(a) * r, cy - Math.sin(a) * r];
+    x.strokeStyle = '#1e1c18'; x.fillStyle = '#1e1c18'; x.lineWidth = 0.3 * MM; x.beginPath(); x.arc(cx, cy, R, -a0, -a1); x.stroke();
+    for (let i = 0; i <= opt.n; i++) { const a = a0 + (a1 - a0) * i / opt.n, maj = i % opt.maj === 0, [p0x, p0y] = P(a, R), [p1x, p1y] = P(a, R + (maj ? 3.2 : 1.8) * MM);
+      x.lineWidth = (maj ? 0.34 : 0.2) * MM; x.beginPath(); x.moveTo(p0x, p0y); x.lineTo(p1x, p1y); x.stroke();
+      if (maj && opt.num) { const [tx, ty] = P(a, R + 7.0 * MM); x.font = `600 ${3.4 * MM}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(opt.num(i)), tx, ty); } }
+    if (opt.red) { x.strokeStyle = '#b3261c'; x.lineWidth = 1.3 * MM; x.beginPath(); x.arc(cx, cy, R - 1.6 * MM, -(a0 + (a1 - a0) * opt.red[0]), -(a0 + (a1 - a0) * opt.red[1])); x.stroke(); }
+    if (opt.unit) { x.fillStyle = '#1e1c18'; x.font = `700 ${4.2 * MM}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(opt.unit, cx, cy - R * 0.42); }
+  };
+  { const Mt = L.meterSig; meter('meter_sig', Mt.x1 - Mt.x0 + 4, Mt.y1 - Mt.y0 + 4, 1024, '#e7c98a', { n: 18, maj: 2, red: [0.72, 1] }); }
+  { const Mp = L.meterPsu; meter('meter_psu', Mp.w + 2, Mp.h + 2, 768, '#ece8dc', { n: 20, maj: 5, num: (i) => i, unit: 'В', red: [0.75, 1] }); }
+
+  // ================= 4. табличка монтажника =================
+  { const P = L.plate, W = 1056, MM = W / P.w, H = P.h * MM, c = mk('plate', W, H), x = c.getContext('2d'); out.plate = c;
+    x.fillStyle = '#b9b9b3'; x.fillRect(0, 0, W, H);
+    for (let i = 0; i < 900; i++) { x.strokeStyle = `rgba(${rnd() < 0.5 ? '255,255,255' : '90,90,88'},${rr(0.04, 0.14)})`; x.lineWidth = rr(0.6, 1.6); const y = rr(0, H), x0 = rr(-100, W); x.beginPath(); x.moveTo(x0, y); x.lineTo(x0 + rr(80, 500), y + rr(-1, 1)); x.stroke(); }
+    x.fillStyle = '#17181a'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+    try { x.letterSpacing = '4px'; } catch (e) {}
+    x.font = `700 ${4.3 * MM}px ${FONT}`; x.fillText('RADIO SOLUTIONS', W / 2, 7.3 * MM);
+    try { x.letterSpacing = '1px'; } catch (e) {}
+    x.lineWidth = 0.2 * MM; x.strokeStyle = '#17181a'; x.beginPath(); x.moveTo(8 * MM, 9.4 * MM); x.lineTo(W - 8 * MM, 9.4 * MM); x.stroke();
+    x.font = `500 ${3.0 * MM}px ${FONT}`; x.fillText('МОНТАЖ 2007', W / 2, 13.9 * MM);
+    x.fillText('ИНВ. №  0186', W / 2, 18.6 * MM);
+    for (let i = 0; i < 420; i++) { x.fillStyle = `rgba(185,185,179,${rr(0.3, 0.9)})`; x.fillRect(rr(0, W), rr(0, H), rr(1, 3), rr(1, 3)); } }
+
+  // ================= 5. шелкография панелей (прозрачные слои; белая краска) =================
+  const WP = 4096, MMP = WP / L.W, ink = 'rgba(232,232,226,0.92)';
+  { const H = L.rx * MMP, c = mk('print_rx', WP, H), x = c.getContext('2d'); out.print_rx = c; const X = (mm) => (L.W / 2 + mm) * MMP, Y = (mm) => (L.rx / 2 - mm) * MMP;
+    x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `600 ${3.6 * MMP}px ${FONT}`;
+    x.fillText('РУЧН.', X(L.sw.x), Y(L.sw.y + 15)); x.fillText('ПОИСК', X(L.sw.x), Y(L.sw.y - 15)); }
+  { const hmm = L.rec + L.gap + L.psu, H = hmm * MMP, c = mk('print_low', WP, H), x = c.getContext('2d'); out.print_low = c;
+    const X = (mm) => (L.W / 2 + mm) * MMP, YR = (mm) => (L.rec / 2 - mm) * MMP, YP = (mm) => (L.rec + L.gap + L.psu / 2 - mm) * MMP, K = L.keys;
+    x.fillStyle = ink; x.strokeStyle = ink;
+    const tri = (cx, cy, s, dir) => { x.beginPath(); x.moveTo(cx - dir * s * 0.55, cy - s * 0.62); x.lineTo(cx - dir * s * 0.55, cy + s * 0.62); x.lineTo(cx + dir * s * 0.6, cy); x.fill(); };
+    const bar = (cx, cy, s) => x.fillRect(cx - s * 0.13, cy - s * 0.62, s * 0.26, s * 1.24);
+    const s = 3.0 * MMP, y = YR(K.y + K.h / 2 + 5.2);
+    { const cx = X(K.x[0]); bar(cx - s * 0.75, y, s); tri(cx + s * 0.15, y, s, -1); }                 // к предыдущему звуку
+    tri(X(K.x[1]), y, s, 1);                                                                             // пуск
+    { const cx = X(K.x[2]); tri(cx - s * 0.15, y, s, 1); bar(cx + s * 0.75, y, s); }                 // к следующему звуку
+    { const cx = X(K.x[3]); x.beginPath(); x.moveTo(cx - s * 0.7, y - s * 0.62); x.lineTo(cx + s * 0.7, y - s * 0.62); x.lineTo(cx, y + s * 0.62); x.fill(); }   // метка: треугольник вершиной вниз, как на шкале экрана
+    x.textAlign = 'right'; x.textBaseline = 'middle'; x.font = `700 ${4.0 * MMP}px ${FONT}`; x.fillText('RL-2', X(L.W / 2 - 14), YR(L.rec / 2 - 11));
+    x.textAlign = 'center'; x.font = `600 ${3.0 * MMP}px ${FONT}`; x.fillText('СЕТЬ', X(L.lamp.x), YP(L.lamp.y - 10)); }
+  // ================= 6. зад: шелкография у разъёмов и три заводские наклейки (серебристая плёнка) =================
+  // Без заводских номеров: автор просит меньше номеров; названия и питание — без марок.
+  { const WB = 3072, MB = WB / L.W, Ht = L.rx + L.rec + L.psu + 2 * L.gap, c = mk('print_back', WB, Ht * MB), x = c.getContext('2d'); out.print_back = c;
+    const yRX = Ht / 2 - L.rx / 2, yREC = -Ht / 2 + L.psu + L.gap + L.rec / 2, yPSU = -Ht / 2 + L.psu / 2, B = L.back;
+    const X = (bx) => (L.W / 2 + bx) * MB, Y = (yc, by) => (Ht / 2 - (yc + by)) * MB;
+    const text = (t, yc, bx, by, size = 3.0, w = 600) => { x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `${w} ${size * MB}px ${FONT}`; x.fillText(t, X(bx), Y(yc, by)); };
+    text('АНТ. 50 Ом', yRX, B.rx.ant[0], B.rx.ant[1] - 19); text('ЗЕМЛЯ', yRX, B.rx.gnd[0], B.rx.gnd[1] - 12); text('ВЫХОД', yRX, B.rx.out[0], B.rx.out[1] - 12); text('13,8 В', yRX, B.rx.dc[0], B.rx.dc[1] - 12);
+    text('1 ЭФИР', yREC, B.rec.in1[0], B.rec.in1[1] - 12, 2.8); text('2 AUX', yREC, B.rec.in2[0], B.rec.in2[1] - 12, 2.8); text('13,8 В', yREC, B.rec.dc[0], B.rec.dc[1] - 12, 2.8);
+    text('+   13,8 В   −', yPSU, (B.psu.posts[0][0] + B.psu.posts[1][0]) / 2, B.psu.posts[0][1] + 14); text('ПРЕДОХР. 10 А', yPSU, B.psu.fuse[0], B.psu.fuse[1] - 13, 2.6); text('СЕТЬ 120 В ~', yPSU, B.psu.iec[0], B.psu.iec[1] - 19);
+    const sticker = (yc, p, lines) => { const [bx, by, w, h] = p, x0 = X(bx - w / 2), y0 = Y(yc, by + h / 2), ww = w * MB, hh = h * MB;
+      const g = x.createLinearGradient(x0, y0, x0 + ww, y0 + hh); g.addColorStop(0, '#c9c9c4'); g.addColorStop(0.5, '#dcdcd8'); g.addColorStop(1, '#bdbdb8'); x.fillStyle = g; x.beginPath(); x.roundRect(x0, y0, ww, hh, 1.2 * MB); x.fill();
+      x.strokeStyle = '#1a1a1c'; x.lineWidth = 0.25 * MB; x.strokeRect(x0 + 1.4 * MB, y0 + 1.4 * MB, ww - 2.8 * MB, hh - 2.8 * MB);
+      x.fillStyle = '#1a1a1c'; x.textAlign = 'center'; x.textBaseline = 'middle'; lines.forEach(([t, size, wt], i) => { x.font = `${wt} ${size * MB}px ${FONT}`; x.fillText(t, x0 + ww / 2, y0 + hh * (i + 0.9) / (lines.length + 0.8)); });
+      for (let i = 0; i < 60; i++) { x.fillStyle = `rgba(210,210,206,${rr(0.3, 0.8)})`; x.fillRect(rr(x0, x0 + ww), rr(y0, y0 + hh), rr(1, 3), rr(1, 3)); } };
+    sticker(yRX, B.rx.plate, [['ПРИЁМНИК ОБЩЕГО ПОКРЫТИЯ', 4.2, 700], ['0,5–30 МГц   88–108 МГц', 3.4, 500], ['13,8 В  1,5 А', 3.4, 500]]);
+    sticker(yREC, B.rec.plate, [['РЕГИСТРАТОР RL-2', 3.9, 700], ['2 канала   13,8 В  0,8 А', 3.0, 500]]);
+    sticker(yPSU, B.psu.plate, [['БЛОК ПИТАНИЯ', 3.8, 700], ['120 В ~ 60 Гц   13,8 В  12 А', 2.9, 500]]); }
+  // ================= 7. знаки на линзах светящихся клавиш (прозрачный слой, четыре клетки 24 × 15 мм; тёмная краска) =================
+  { const K = L.keys, MK = 32, cw = K.w * MK, ch = K.h * MK, c = mk('keys_sym', cw * 4, ch), x = c.getContext('2d'); out.keys_sym = c; x.fillStyle = 'rgba(22,19,16,0.94)';
+    const tri = (cx, cy, s, dir) => { x.beginPath(); x.moveTo(cx - dir * s * 0.55, cy - s * 0.62); x.lineTo(cx - dir * s * 0.55, cy + s * 0.62); x.lineTo(cx + dir * s * 0.6, cy); x.fill(); };
+    const bar = (cx, cy, s) => x.fillRect(cx - s * 0.13, cy - s * 0.62, s * 0.26, s * 1.24);
+    const s = 3.3 * MK, y = ch / 2, C = (i) => cw * (i + 0.5);
+    bar(C(0) - s * 0.75, y, s); tri(C(0) + s * 0.15, y, s, -1);                                          // к предыдущему звуку
+    tri(C(1), y, s, 1);                                                                                    // пуск
+    tri(C(2) - s * 0.15, y, s, 1); bar(C(2) + s * 0.75, y, s);                                          // к следующему звуку
+    x.beginPath(); x.moveTo(C(3) - s * 0.7, y - s * 0.62); x.lineTo(C(3) + s * 0.7, y - s * 0.62); x.lineTo(C(3), y + s * 0.62); x.fill(); }   // метка
+  window.__label = out; document.documentElement.dataset.ready = '1';
+}
+build();
+</script>

@@ -1,0 +1,44 @@
+{
+  "_about": "GEN37 — стойка радиопоста (50): вариант RS-C (выбор автора 01.12: «третий больше всего понравился»), антенна сзади вбок, как у RS-A и RS-B, и четыре решения боковых креплений. Слова автора: «крепежи спереди, слева и справа… выглядит странно… либо ручки, либо вообще без них». Стоечные уши нужны только там, где есть рельсы стойки. Запуск: design/tools/kie/kie_batch.ps1 -JobFile <этот файл>.",
+  "outDir": "E:\\Projects\\bunker-media\\probes\\3d\\50_radiopost_web\\gen37",
+  "resolution": "2K",
+  "aspect": "4:3",
+  "refs": {
+    "RSC": "E:\\Projects\\bunker-media\\probes\\3d\\50_radiopost_web\\gen37\\REF_RS-C_scale_and_meter.jpg",
+    "ANT": "E:\\Projects\\bunker-media\\probes\\3d\\50_radiopost_web\\gen37\\REF_RS-B_brushed_aluminium.jpg"
+  },
+  "jobs": [
+    {
+      "label": "MT-A_no_ears_no_handles",
+      "refs": [
+        "RSC",
+        "ANT"
+      ],
+      "prompt": "MT-A (file label, not part of the image, never draw it). Reproduce the FIRST reference image exactly: the same stack of three pieces of equipment, the same dark charcoal grey two-tone style with thin silver bezels, the same wide slide-rule scale window with one red pointer, the same small amber needle meter beside it, the same big black tuning knob with a silver skirt, the same speaker grille on the right, the same green recorder screen, the same camera angle, the same light grey studio background and soft light. Change ONLY the following. ANTENNA: remove the vertical antenna from the right side. Instead ONE thin chrome telescopic whip antenna is hinged at the top REAR edge of the top unit and leans diagonally, pointing up and to the left at about 25 degrees above the horizontal - the same pose as the antenna in the SECOND reference image. CLEAN-UP: the recorder has exactly FOUR identical blank rectangular keys in one row, no fifth key and no symbols printed above the keys; the lever switch at the left of the receiver is one small plain metal toggle lever with no words beside it; the meters have plain tick marks and no words; the power supply front has only ventilation slots, one needle meter and one small indicator lamp - remove its toggle switch and the extra hole. No text, no letters, no numbers, no brand names, no logos anywhere. Real photograph, not a render. MOUNTING: remove the rack-mount ears (the perforated metal flanges at the left and right of the two lower units) completely. All three units have exactly the same width, plain flat sides and flat front edges, and stand stacked flush on small black rubber feet, like a neat hi-fi stack. No handles anywhere."
+    },
+    {
+      "label": "MT-B_front_handles",
+      "refs": [
+        "RSC",
+        "ANT"
+      ],
+      "prompt": "MT-B (file label, not part of the image, never draw it). Reproduce the FIRST reference image exactly: the same stack of three pieces of equipment, the same dark charcoal grey two-tone style with thin silver bezels, the same wide slide-rule scale window with one red pointer, the same small amber needle meter beside it, the same big black tuning knob with a silver skirt, the same speaker grille on the right, the same green recorder screen, the same camera angle, the same light grey studio background and soft light. Change ONLY the following. ANTENNA: remove the vertical antenna from the right side. Instead ONE thin chrome telescopic whip antenna is hinged at the top REAR edge of the top unit and leans diagonally, pointing up and to the left at about 25 degrees above the horizontal - the same pose as the antenna in the SECOND reference image. CLEAN-UP: the recorder has exactly FOUR identical blank rectangular keys in one row, no fifth key and no symbols printed above the keys; the lever switch at the left of the receiver is one small plain metal toggle lever with no words beside it; the meters have plain tick marks and no words; the power supply front has only ventilation slots, one needle meter and one small indicator lamp - remove its toggle switch and the extra hole. No text, no letters, no numbers, no brand names, no logos anywhere. Real photograph, not a render. MOUNTING: remove the rack-mount ears (the perforated metal flanges at the left and right of the two lower units) completely. All three units have exactly the same width. Instead, each of the three units has a pair of slim satin silver bow handles on its front panel, one at the far left and one at the far right, vertical, all handles aligned in two neat columns."
+    },
+    {
+      "label": "MT-C_side_cheeks",
+      "refs": [
+        "RSC",
+        "ANT"
+      ],
+      "prompt": "MT-C (file label, not part of the image, never draw it). Reproduce the FIRST reference image exactly: the same stack of three pieces of equipment, the same dark charcoal grey two-tone style with thin silver bezels, the same wide slide-rule scale window with one red pointer, the same small amber needle meter beside it, the same big black tuning knob with a silver skirt, the same speaker grille on the right, the same green recorder screen, the same camera angle, the same light grey studio background and soft light. Change ONLY the following. ANTENNA: remove the vertical antenna from the right side. Instead ONE thin chrome telescopic whip antenna is hinged at the top REAR edge of the top unit and leans diagonally, pointing up and to the left at about 25 degrees above the horizontal - the same pose as the antenna in the SECOND reference image. CLEAN-UP: the recorder has exactly FOUR identical blank rectangular keys in one row, no fifth key and no symbols printed above the keys; the lever switch at the left of the receiver is one small plain metal toggle lever with no words beside it; the meters have plain tick marks and no words; the power supply front has only ventilation slots, one needle meter and one small indicator lamp - remove its toggle switch and the extra hole. No text, no letters, no numbers, no brand names, no logos anywhere. Real photograph, not a render. MOUNTING: remove the rack-mount ears completely. The three units are held together as ONE object by two flat dark steel side plates, one on the left side and one on the right side, each running the full height of the stack and fixed with a few flush screws; each side plate has one recessed oval hand-grip cut-out near the top for carrying. The front stays clean, no handles on the front."
+    },
+    {
+      "label": "MT-D_open_rack_frame",
+      "refs": [
+        "RSC",
+        "ANT"
+      ],
+      "prompt": "MT-D (file label, not part of the image, never draw it). Reproduce the FIRST reference image exactly: the same stack of three pieces of equipment, the same dark charcoal grey two-tone style with thin silver bezels, the same wide slide-rule scale window with one red pointer, the same small amber needle meter beside it, the same big black tuning knob with a silver skirt, the same speaker grille on the right, the same green recorder screen, the same camera angle, the same light grey studio background and soft light. Change ONLY the following. ANTENNA: remove the vertical antenna from the right side. Instead ONE thin chrome telescopic whip antenna is hinged at the top REAR edge of the top unit and leans diagonally, pointing up and to the left at about 25 degrees above the horizontal - the same pose as the antenna in the SECOND reference image. CLEAN-UP: the recorder has exactly FOUR identical blank rectangular keys in one row, no fifth key and no symbols printed above the keys; the lever switch at the left of the receiver is one small plain metal toggle lever with no words beside it; the meters have plain tick marks and no words; the power supply front has only ventilation slots, one needle meter and one small indicator lamp - remove its toggle switch and the extra hole. No text, no letters, no numbers, no brand names, no logos anywhere. Real photograph, not a render. MOUNTING: the three units are properly installed in a small open desktop equipment rack: two slim vertical black steel rails with rows of square holes stand at the left and right of the fronts, joined to a flat base with rubber feet; every unit, including the top receiver, has matching rack ears fixed to these rails with visible rack screws. This is how such ears are really used. No handles."
+    }
+  ]
+}
