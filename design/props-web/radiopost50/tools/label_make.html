@@ -5,7 +5,7 @@
 <p>Всё, что на стойке читают, — вёрсткой, не генерацией: шкала приёмника 304 × 54 мм (4096 × 728), карандашные метки Ника (прозрачный слой
 на стекле), лица двух стрелочных приборов, табличка монтажника 66 × 22 мм, шелкография панелей (прозрачные слои 4096 × 1744 и 4096 × 1552).
 Снять: <code>python tools/label_make.py http://127.0.0.1:8750/ textures/pbr/src</code>.</p>
-<canvas id="scale"></canvas><canvas id="marks"></canvas><canvas id="meter_sig"></canvas><canvas id="meter_psu"></canvas><canvas id="plate"></canvas><canvas id="print_rx"></canvas><canvas id="print_low"></canvas><canvas id="print_back"></canvas>
+<canvas id="scale"></canvas><canvas id="marks"></canvas><canvas id="meter_sig"></canvas><canvas id="meter_psu"></canvas><canvas id="plate"></canvas><canvas id="print_rx"></canvas><canvas id="print_low"></canvas><canvas id="print_back"></canvas><canvas id="keys_sym"></canvas>
 <script type="module">
 import { RADIO50 as L } from '../radiopost50.js';
 // Канон (02 E07, A-252, A-267) и нынешняя шкала игры (`hold/radioFace.ts`): три ряда — СВ 530–1600 кГц, УКВ 88–108 МГц, КВ 3–22 МГц;
@@ -29,11 +29,14 @@ async function build() {
     for (let i = 0; i < 40; i++) blob(x, rr(0, W), rr(0, H), rr(120, 500), rr(60, 240), rnd() < 0.5 ? '255,250,235' : '200,186,150', rr(0.03, 0.08));
     const INK = '#2a2620', rows = [['СВ', 530, 1600, 'кГц', 6, 4], ['УКВ', 88, 108, 'МГц', 5, 4], ['КВ', 3, 22, 'МГц', 6, 5]], rowH = H / 3, x0 = W * S.t0, x1 = W * S.t1;
     x.textBaseline = 'middle'; x.fillStyle = INK; x.strokeStyle = INK;
+    // Вид AC-F (выбор автора 01.12): у левого края каждого ряда — цветная плашка диапазона (кремовая, охра, бирюза — палитра бункера)
+    const BAND = [['#d6caa6', INK], ['#b08a3a', INK], ['#1f5c63', '#efe6cf']];
     rows.forEach(([band, from, to, unit, nMaj, nMin], i) => {
       const y = rowH * i + rowH * 0.62;
+      x.fillStyle = BAND[i][0]; x.fillRect(0, rowH * i + 0.9 * MM, 17 * MM, rowH - 1.8 * MM); x.fillStyle = BAND[i][1];
       x.lineWidth = 0.22 * MM; x.beginPath(); x.moveTo(x0, y); x.lineTo(x1, y); x.stroke();
       x.font = `700 ${4.4 * MM}px ${FONT}`; x.textAlign = 'left'; x.fillText(band, 3.2 * MM, y - 1.2 * MM);
-      x.font = `500 ${2.6 * MM}px ${FONT}`; x.fillText(unit, 3.4 * MM, y + 3.6 * MM);
+      x.font = `500 ${2.6 * MM}px ${FONT}`; x.fillText(unit, 3.4 * MM, y + 3.6 * MM); x.fillStyle = INK;
       for (let k = 0; k <= nMaj * nMin; k++) { const xx = x0 + (k / (nMaj * nMin)) * (x1 - x0), maj = k % nMin === 0;
         x.lineWidth = (maj ? 0.26 : 0.16) * MM; x.beginPath(); x.moveTo(xx, y - (maj ? 3.6 : 1.9) * MM); x.lineTo(xx, y); x.stroke();
         if (maj) { const v = from + (to - from) * k / (nMaj * nMin); x.font = `600 ${3.1 * MM}px ${FONT}`; x.textAlign = 'center'; x.fillText(String(Math.round(v)), xx, y - 6.4 * MM); } }
@@ -112,6 +115,15 @@ async function build() {
     sticker(yRX, B.rx.plate, [['ПРИЁМНИК ОБЩЕГО ПОКРЫТИЯ', 4.2, 700], ['0,5–30 МГц   88–108 МГц', 3.4, 500], ['13,8 В  1,5 А', 3.4, 500]]);
     sticker(yREC, B.rec.plate, [['РЕГИСТРАТОР RL-2', 3.9, 700], ['2 канала   13,8 В  0,8 А', 3.0, 500]]);
     sticker(yPSU, B.psu.plate, [['БЛОК ПИТАНИЯ', 3.8, 700], ['120 В ~ 60 Гц   13,8 В  12 А', 2.9, 500]]); }
+  // ================= 7. знаки на линзах светящихся клавиш (прозрачный слой, четыре клетки 24 × 15 мм; тёмная краска) =================
+  { const K = L.keys, MK = 32, cw = K.w * MK, ch = K.h * MK, c = mk('keys_sym', cw * 4, ch), x = c.getContext('2d'); out.keys_sym = c; x.fillStyle = 'rgba(22,19,16,0.94)';
+    const tri = (cx, cy, s, dir) => { x.beginPath(); x.moveTo(cx - dir * s * 0.55, cy - s * 0.62); x.lineTo(cx - dir * s * 0.55, cy + s * 0.62); x.lineTo(cx + dir * s * 0.6, cy); x.fill(); };
+    const bar = (cx, cy, s) => x.fillRect(cx - s * 0.13, cy - s * 0.62, s * 0.26, s * 1.24);
+    const s = 3.3 * MK, y = ch / 2, C = (i) => cw * (i + 0.5);
+    bar(C(0) - s * 0.75, y, s); tri(C(0) + s * 0.15, y, s, -1);                                          // к предыдущему звуку
+    tri(C(1), y, s, 1);                                                                                    // пуск
+    tri(C(2) - s * 0.15, y, s, 1); bar(C(2) + s * 0.75, y, s);                                          // к следующему звуку
+    x.beginPath(); x.moveTo(C(3) - s * 0.7, y - s * 0.62); x.lineTo(C(3) + s * 0.7, y - s * 0.62); x.lineTo(C(3), y + s * 0.62); x.fill(); }   // метка
   window.__label = out; document.documentElement.dataset.ready = '1';
 }
 build();

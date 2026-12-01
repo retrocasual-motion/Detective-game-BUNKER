@@ -34,8 +34,8 @@ export const RADIO50 = {
   plate: { x: -188, y: -84, w: 66, h: 22 },
   // регистратор
   screen: { x0: -195, x1: -45, h: 42 },
-  keys: { x: [-3, 27, 57, 87], y: -7, w: 24, h: 15, travel: 0.8 },
-  jog: { x: 165, y: 0, r: 21, h: 16 },
+  keys: { x: [-3, 27, 57, 87], y: -7, w: 24, h: 15, travel: 0.8, lens: [18.6, 9.6] },
+  jog: { x: 165, y: 0, r: 21, h: 16, ring: 4.5 },
   // блок питания
   slots: { x0: -205, n: 22, pitch: 9, w: 4, h: 34, rows: [24, -24] },
   meterPsu: { x: 95, y: 2, w: 62, h: 46 },
@@ -49,7 +49,7 @@ export const RADIO50 = {
     rec: { in1: [160, 6], in2: [125, 6], dc: [200, 6], plate: [-10, 0, 72, 26] },
     psu: { sink: [-110, 0, 200, 92, 26, 18], posts: [[40, 12], [62, 12]], fuse: [112, 12], iec: [176, 0], plate: [70, -34, 84, 24] },
   },
-  screwsFront: 9,   // винты по углам лицевых панелей — отступ от края, мм
+  screwsFront: 9, stripe: [1.0, 3.8],   // винты по углам лицевых панелей — отступ от края, мм
 };
 
 function rngFactory(seed) {
@@ -96,7 +96,7 @@ export function buildRadiopost50(THREE, opts = {}) {
   }
   const set3 = (p) => ({ a: loadTex(p + '_a.jpg', true), n: loadTex(p + '_n.png', false), o: loadTex(p + '_orm.jpg', false) });
   const M = o.pbr ? {
-    rx: set3('rx'), low: set3('low'), cheek: set3('cheek'), cover: set3('cover'), back: set3('back'), keys: set3('keys'), plateSet: set3('plate'),
+    rx: set3('rx'), low: set3('low'), cheek: set3('cheek'), cover: set3('cover'), back: set3('back'), keys: set3('keys'), keysE: loadTex('keys_e.jpg', true), knobTop: set3('knobtop'), skirt: set3('skirt'), plateSet: set3('plate'),
     screws: { a: loadTex('screws_a.jpg', true), n: loadTex('screws_n.png', false) },
     wrinkle: { n: loadTex('mwrinkle_n.png', false, true), o: loadTex('mwrinkle_o.jpg', false, true) },
     paint: { n: loadTex('mpaint_n.png', false, true), o: loadTex('mpaint_o.jpg', false, true) },
@@ -164,9 +164,19 @@ vec4 rp50Coarse( sampler2D t, vec2 uv, float w ) {
   const flatN = (() => { const c = mkCanvas(4, 4), q = c.getContext('2d'); q.fillStyle = 'rgb(128,128,255)'; q.fillRect(0, 0, 4, 4); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; disposables.push(t); return t; })();
   const tiled = (tex, sizeM, base, kN, kR) => !M ? phys(base) : addDetail(phys(Object.assign({ normalMap: flatN }, base)), tex, sizeM, kN, kR, [kN * 0.4, kR * 0.4]);
   const mAlu = tiled(M && M.alu, [1, 1], { color: new THREE.Color(0.74, 0.74, 0.75), roughness: 0.34, metalness: 1 }, 0.5, 0.22);
-  const mKnob = tiled(M && M.paint, [1, 1], { color: 0x0b0b0c, roughness: 0.42, metalness: 0 }, 0.35, 0.16);
-  const mKey = M ? addDetail(phys({ map: M.keys.a, normalMap: M.keys.n, normalScale: new THREE.Vector2(1.0, 1.0), roughnessMap: M.keys.o, roughness: 1, metalness: 0 }), M.paint, [0.096, 0.015], 0.3, 0.1)
-    : phys({ color: 0x232426, roughness: 0.5, metalness: 0 });
+  const mKnob = tiled(M && M.paint, [1, 1], { color: 0x0b0b0c, roughness: 0.38, metalness: 0 }, 0.35, 0.16);
+  // Вид AC-F (выбор автора 01.12). Клавиши: чёрный корпус и линза одной картой (клетка — 24 × 15 мм), свечение — отдельная карта,
+  // его сила идёт за питанием. Ручки: лицо — фото чёрного пластика со следами пальцев; юбка и кольцо колеса — бирюзовый
+  // анодированный алюминий (шлифовка вокруг оси, у кромки стёрт до металла), на юбке — охристая дуга; риска ручки — охра.
+  const mKey = M ? addDetail(phys({ map: M.keys.a, normalMap: M.keys.n, normalScale: new THREE.Vector2(1.0, 1.0), roughnessMap: M.keys.o, roughness: 1, metalness: 0,
+      emissive: new THREE.Color(1, 1, 1), emissiveMap: M.keysE, emissiveIntensity: 0 }), M.paint, [0.096, 0.015], 0.12, 0.05)
+    : phys({ color: 0x8a6a2c, roughness: 0.4, metalness: 0, emissive: new THREE.Color(1.0, 0.7, 0.3), emissiveIntensity: 0 });
+  const mKnobTop = M ? addDetail(phys({ map: M.knobTop.a, normalMap: M.knobTop.n, normalScale: new THREE.Vector2(1.0, 1.0), roughnessMap: M.knobTop.o, roughness: 1, metalness: 0 }), M.paint, [0.05, 0.05], 0.25, 0.10)
+    : phys({ color: 0x0b0b0c, roughness: 0.42, metalness: 0 });
+  const mSkirt = M ? addDetail(phys({ map: M.skirt.a, normalMap: M.skirt.n, normalScale: new THREE.Vector2(1.0, 1.0), roughnessMap: M.skirt.o, roughness: 1, metalnessMap: M.skirt.o, metalness: 1 }), M.alu, [0.17, 0.085], 0.22, 0.10)
+    : phys({ color: 0x1f5c63, roughness: 0.36, metalness: 0.9 });
+  const mOchre = phys({ color: 0xb08a3a, roughness: 0.5, metalness: 0 });
+  const OLIVE = 0x4f4f36;                                                                            // без карт: олива служебных зон
   const mBlackMetal = tiled(M && M.alu, [1, 1], { color: 0x0e0e0f, roughness: 0.42, metalness: 0.75 }, 0.35, 0.14);   // чёрный анодированный алюминий (рёбра охлаждения)
   const mCable = phys({ color: 0x0c0c0c, roughness: 0.6, metalness: 0 }), mCableGrey = phys({ color: 0x4a4c4f, roughness: 0.55, metalness: 0 });
   const mRed = phys({ color: 0x7a0f0c, roughness: 0.4, metalness: 0 }), mWhite = phys({ color: 0xcfccc4, roughness: 0.5, metalness: 0 });
@@ -217,7 +227,7 @@ vec4 rp50Coarse( sampler2D t, vec2 uv, float w ) {
   const cable = (pts, r, mat, name, parent = root) => { const c = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.5); const m = mesh(new THREE.TubeGeometry(c, Math.max(24, pts.length * 14), r, 10, false), mat, name, parent); m.raycast = () => {}; return m; };
 
   // ---------- корпуса трёх приборов ----------
-  const mCover = painted(M && M.cover, [W, D], 0x161718, true);
+  const mCover = painted(M && M.cover, [W, D], OLIVE, true);
   const mBack = painted(M && M.back, [W, H], 0x161718, true);
   const backUV = (m, yc, h) => { const uv = m.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, (uv.getY(i) - 0.5) * h / H + 0.5 + yc / H); };
   const mBody = M ? phys({ color: 0x1a1b1c, roughness: 0.6, metalness: 0 }) : phys({ color: 0x1f2022, roughness: 0.6 });
@@ -254,7 +264,7 @@ vec4 rp50Coarse( sampler2D t, vec2 uv, float w ) {
       const g = new THREE.ExtrudeGeometry(s, { depth: L.tC * MM - 0.001, bevelEnabled: true, bevelThickness: 0.0005, bevelSize: 0.0005, bevelSegments: 2, curveSegments: 10 });
       g.translate(0, 0, -(L.tC * MM - 0.0005));
       const uv = g.attributes.uv, p = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, side * (p.getX(i) + p.getZ(i)) / d + 0.5, (p.getY(i) + p.getZ(i) * 0.7) / h + 0.5);
-      const m = mesh(g, painted(M && M.cheek, [d, h], 0x161718, true), side > 0 ? 'cheek_right' : 'cheek_left');
+      const m = mesh(g, painted(M && M.cheek, [d, h], OLIVE, true), side > 0 ? 'cheek_right' : 'cheek_left');
       m.rotation.y = side * Math.PI / 2; m.position.set(side * (W / 2 + L.tC * MM), 0, 0.004);
       // винты заподлицо
       for (const [zz, yy] of [[0.11, 0.17], [-0.11, 0.17], [0.11, 0.02], [-0.11, 0.02], [0.11, -0.16], [-0.11, -0.16]]) {
@@ -289,20 +299,25 @@ vec4 rp50Coarse( sampler2D t, vec2 uv, float w ) {
     mesh(new THREE.BoxGeometry(0.0005, mh * 0.78, 0.0003).translate(0, mh * 0.39, 0), basic({ color: 0x151515 }), 'meter_sig_needle_bar', ns, false).raycast = () => {};
     mesh(face(mw, mh), mGlass, 'meter_sig_glass', gRX, false).position.copy(mc).setZ(zF + 0.0004);
   }
-  // ручка настройки: серебристая юбка и чёрная ручка с ямкой под палец
+  // ручка настройки: бирюзовая юбка с охристой дугой и чёрная ручка с ямкой под палец и охристой риской
+  // кольцо-юбка: тело вращения, карта — видом спереди (клетка 0 — с дугой, 1 — без)
+  const skirtGeo = (prof, R, cell) => { const g = lathe(prof); const uv = g.attributes.uv, p = g.attributes.position;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, (cell + 0.5 + p.getX(i) / (2.03 * R * MM)) / 2, 0.5 + p.getY(i) / (2.03 * R * MM)); return g; };
   const dial = (name, parent, pos, r, hh, skirt) => {
     const g = new THREE.Group(); g.name = name; g.position.copy(pos); parent.add(g);
-    if (skirt) mesh(lathe([[skirt, 0], [skirt, 1.2], [skirt - 1.5, 2.6], [r + 3.2, 5.2], [r + 1.2, 6.0], [r + 0.6, 6.0]]), mAlu, name + '_skirt', parent).position.copy(pos);
+    if (skirt) mesh(skirtGeo([[skirt, 0], [skirt, 1.2], [skirt - 1.5, 2.6], [r + 3.2, 5.2], [r + 1.2, 6.0], [r + 0.6, 6.0]], skirt, 0), mSkirt, name + '_skirt', parent).position.copy(pos);
     const z0 = skirt ? 5.6 : 0.5;
     const side = [[r - 0.2, z0], [r, z0 + 0.8], [r, hh - 2.2], [r - 0.8, hh - 0.8], [r - 2.2, hh]];
     const gs = lathe(side, SEG * 2); { const nrm = gs.attributes.normal, p = gs.attributes.position;   // насечка по краю: нормали «гармошкой»
       for (let i = 0; i < nrm.count; i++) { const a = Math.atan2(p.getY(i), p.getX(i)), k = Math.sin(a * 46) * 0.55, rx_ = Math.hypot(nrm.getX(i), nrm.getY(i)); if (rx_ > 0.6) { const ca = Math.cos(a + k), sa = Math.sin(a + k); nrm.setXYZ(i, ca * rx_, sa * rx_, nrm.getZ(i)); } } }
     mesh(gs, mKnob, name + '_side', g);
-    const dr = r * 0.26, dd = r * 0.58, top = new THREE.Shape(); top.absarc(0, 0, (r - 2.2) * MM, 0, Math.PI * 2, false); const hp = new THREE.Path(); hp.absarc(0, dd * MM, dr * MM, 0, Math.PI * 2, true); top.holes.push(hp);
-    const gt = new THREE.ShapeGeometry(top, 40); { const uv = gt.attributes.uv, p = gt.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i), p.getY(i)); }
-    mesh(gt, mKnob, name + '_top', g).position.z = hh * MM;
+    const rt = (r - 2.2) * MM, faceUV = (geo) => { const uv = geo.attributes.uv, p = geo.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / (2 * rt) + 0.5, p.getY(i) / (2 * rt) + 0.5); return geo; };   // лицо — фото одним кругом
+    const dr = r * 0.26, dd = r * 0.58, top = new THREE.Shape(); top.absarc(0, 0, rt, 0, Math.PI * 2, false); const hp = new THREE.Path(); hp.absarc(0, dd * MM, dr * MM, 0, Math.PI * 2, true); top.holes.push(hp);
+    mesh(faceUV(new THREE.ShapeGeometry(top, 40)), mKnobTop, name + '_top', g).position.z = hh * MM;
     const dish = []; for (let i = 8; i >= 0; i--) { const t = i / 8; dish.push([dr * t, hh - dr * 0.34 * (1 - t * t)]); }   // от края к центру: нормали — наружу, к пальцу
-    const gd = lathe(dish, 28); gd.translate(0, dd * MM, 0); mesh(gd, mKnob, name + '_dimple', g);
+    const gd = lathe(dish, 28); gd.translate(0, dd * MM, 0); mesh(faceUV(gd), mKnobTop, name + '_dimple', g);
+    if (skirt) { const a = -Math.PI / 4, rad = r * 0.70 * MM, il = mesh(new THREE.BoxGeometry(0.0012, r * 0.30 * MM, 0.0002), mOchre, name + '_index', g);   // риска: охристая вставка
+      il.position.set(Math.cos(a) * rad, Math.sin(a) * rad, hh * MM + 0.00003); il.rotation.z = a - Math.PI / 2; }
     return g;
   };
   const knob = dial('knob_tune', gRX, rx(L.knob.x, L.knob.y), L.knob.r, L.knob.h, L.knob.skirt);
@@ -334,26 +349,39 @@ vec4 rp50Coarse( sampler2D t, vec2 uv, float w ) {
       mesh(lathe([[1.75, 0], [1.7, 0.35], [1.3, 0.7], [0.6, 0.88], [0, 0.92]], 16), mAlu, 'plate_rivet', g).position.copy(rp); } }
 
   // ---------- регистратор RL-2 ----------
-  const keys = {}, K = L.keys;
+  const keys = {}, K = L.keys, halos = [];
   let screenCanvas = null, screenTex = null;
   {
     const S = L.screen, sw = (S.x1 - S.x0) * MM, sh = S.h * MM, p = new THREE.Vector3((S.x0 + S.x1) / 2 * MM, 0, zF);
-    mesh(frameGeo(sw + 0.012, sh + 0.012, 0.003, 0.0055, 0.0022), mBlack, 'screen_bezel', gREC).position.copy(p).setZ(zF + 0.0012);
+    mesh(frameGeo(sw + 0.012, sh + 0.012, 0.003, 0.0055, 0.0022), mAlu, 'screen_bezel', gREC).position.copy(p).setZ(zF + 0.0012);
     screenCanvas = mkCanvas(1024, Math.round(1024 * S.h / (S.x1 - S.x0))); { const q = screenCanvas.getContext('2d'); q.fillStyle = '#0a140c'; q.fillRect(0, 0, screenCanvas.width, screenCanvas.height); }
     screenTex = new THREE.CanvasTexture(screenCanvas); screenTex.colorSpace = THREE.SRGBColorSpace; screenTex.anisotropy = o.anisotropy; disposables.push(screenTex);
     mScreen = basic({ map: screenTex, toneMapped: false }); const sm = mesh(face(sw + 0.002, sh + 0.002), mScreen, 'screen', gREC, false); sm.position.copy(p).setZ(zF - 0.0012);
     mesh(face(sw + 0.002, sh + 0.002), mGlass, 'screen_glass', gREC, false).position.copy(p).setZ(zF + 0.0002);
+    // светящиеся клавиши: чёрный корпус с фаской, сверху — линза (выступает на 1 мм); цвета: переходы — охра, пуск — бирюза, метка — кремовая
+    const KZ = 0.0024, GLOW = [[1.0, 0.60, 0.20], [0.20, 0.95, 0.75], [1.0, 0.60, 0.20], [1.0, 0.92, 0.76]];
+    const haloTex = (() => { const c = mkCanvas(128, 96), q = c.getContext('2d'), im = q.createImageData(128, 96), hw = K.lens[0] / 2, hh = K.lens[1] / 2, sx = (K.w + 16) / 128, sy = (K.h + 16) / 96;
+      for (let y = 0; y < 96; y++) for (let x = 0; x < 128; x++) { const dx = Math.max(0, Math.abs((x + 0.5 - 64) * sx) - hw), dy = Math.max(0, Math.abs((y + 0.5 - 48) * sy) - hh), v = Math.exp(-Math.hypot(dx, dy) / 2.6), k = (y * 128 + x) * 4;
+        im.data[k] = im.data[k + 1] = im.data[k + 2] = Math.round(255 * v * v); im.data[k + 3] = 255; }
+      q.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; disposables.push(t); return t; })();
     for (const [i, name] of [[0, 'btn_prev'], [1, 'btn_play'], [2, 'btn_next'], [3, 'btn_mark']]) {
       const g = new THREE.Group(); g.name = name; g.position.set(K.x[i] * MM, K.y * MM, zF); gREC.add(g);
-      { const kg = new THREE.ExtrudeGeometry(rr(K.w * MM - 0.0022, K.h * MM - 0.0022, 0.0016), { depth: 0.0030, bevelEnabled: true, bevelThickness: 0.0011, bevelSize: 0.0011, bevelSegments: 4, curveSegments: 8 });
-        kg.translate(0, 0, -0.0030); const uv = kg.attributes.uv, p = kg.attributes.position; for (let q = 0; q < uv.count; q++) uv.setXY(q, (i + Math.min(0.96, Math.max(0.04, (p.getX(q) + p.getZ(q) * 0.6) / (K.w * MM) + 0.5))) / 4, Math.min(0.96, Math.max(0.04, (p.getY(q) + p.getZ(q) * 0.9) / (K.h * MM) + 0.5)));   // на боку UV идёт по высоте и не выходит из своей клетки
-        mesh(kg, mKey, name + '_cap', g).position.z = 0.0034; }
-      mesh(face(K.w * MM + 0.0014, K.h * MM + 0.0014), mHole, name + '_well', gREC, false).position.set(K.x[i] * MM, K.y * MM, zF + 0.00012);
+      const cellUV = (geo) => { const uv = geo.attributes.uv, p = geo.attributes.position;     // клетка карты — место клавиши; бока корпуса берут чёрный пластик с края клетки
+        for (let q = 0; q < uv.count; q++) uv.setXY(q, (i + Math.min(0.985, Math.max(0.015, p.getX(q) / (K.w * MM) + 0.5))) / 4, Math.min(0.985, Math.max(0.015, p.getY(q) / (K.h * MM) + 0.5))); return geo; };
+      { const kg = new THREE.ExtrudeGeometry(rr(K.w * MM - 0.0022, K.h * MM - 0.0022, 0.0016), { depth: 0.0034, bevelEnabled: true, bevelThickness: 0.0011, bevelSize: 0.0011, bevelSegments: 4, curveSegments: 8 });
+        kg.translate(0, 0, -0.0034); mesh(cellUV(kg), mKey, name + '_cap', g).position.z = KZ - 0.0011; }
+      { const lg = new THREE.ExtrudeGeometry(rr(K.lens[0] * MM, K.lens[1] * MM, 0.0012), { depth: 0.0005, bevelEnabled: true, bevelThickness: 0.0005, bevelSize: 0.0005, bevelSegments: 3, curveSegments: 8 });
+        lg.translate(0, 0, -0.0005); const dz0 = lg.attributes.position; for (let q = 0; q < dz0.count; q++) dz0.setZ(q, Math.max(dz0.getZ(q), -0.0008));
+        const uv = lg.attributes.uv, p = lg.attributes.position; for (let q = 0; q < uv.count; q++) uv.setXY(q, (i + p.getX(q) * 0.96 / (K.w * MM) + 0.5) / 4, p.getY(q) * 0.96 / (K.h * MM) + 0.5);   // бока линзы берут цвет линзы
+        mesh(lg, mKey, name + '_lens', g).position.z = KZ + 0.0005; }
+      mesh(face(K.w * MM + 0.0008, K.h * MM + 0.0008), mHole, name + '_well', gREC, false).position.set(K.x[i] * MM, K.y * MM, zF + 0.00012);
+      { const hm = basic({ map: haloTex, color: new THREE.Color(GLOW[i][0], GLOW[i][1], GLOW[i][2]), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+        const h = mesh(face((K.w + 16) * MM, (K.h + 16) * MM), hm, name + '_halo', gREC, false); h.position.set(K.x[i] * MM, K.y * MM, zF + 0.0003); h.renderOrder = 2; h.raycast = () => {}; h.visible = false; halos.push(h); }
       keys[name] = { obj: g, travel: K.travel * MM };
     }
   }
   const jog = dial('jog', gREC, new THREE.Vector3(L.jog.x * MM, L.jog.y * MM, zF), L.jog.r, L.jog.h, 0);
-  mesh(lathe([[L.jog.r + 2.2, 0], [L.jog.r + 2.2, 0.9], [L.jog.r + 0.4, 1.3]]), mBlack, 'jog_ring', gREC).position.set(L.jog.x * MM, L.jog.y * MM, zF);
+  { const R = L.jog.r + L.jog.ring; mesh(skirtGeo([[R, 0], [R, 0.8], [R - 0.9, 1.7], [L.jog.r + 0.4, 3.0]], R, 1), mSkirt, 'jog_ring', gREC).position.set(L.jog.x * MM, L.jog.y * MM, zF); }   // бирюзовое кольцо колеса
 
   // ---------- блок питания ----------
   const needlePsu = new THREE.Group();
@@ -478,6 +506,7 @@ vec4 rp50Coarse( sampler2D t, vec2 uv, float w ) {
     needleSig.rotation.z = 0.62 - 1.24 * st.sig; needlePsu.rotation.z = 0.62 - 1.24 * st.psu;
     const p = st.power ? 1 : 0; mLamp.emissiveIntensity = 2.2 * p; mScaleMat.emissiveIntensity = 0.16 * p; mMeterSig.emissiveIntensity = 0.26 * p; mMeterPsu.emissiveIntensity = 0.12 * p;
     mScreen.color.setScalar(st.power ? 1 : 0.06);
+    mKey.emissiveIntensity = 1.8 * p; for (const h of halos) { h.visible = p > 0; h.material.opacity = 0.3 * p; }   // клавиши светятся, пока есть питание
   }
   let anim = false, last = 0;
   function step() {

@@ -13,7 +13,7 @@ with sync_playwright() as p:
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(base + 'tools/label_make.html')
     pg.wait_for_function('document.documentElement.dataset.ready', timeout=30000)
-    for k in ('scale', 'marks', 'meter_sig', 'meter_psu', 'plate', 'print_rx', 'print_low', 'print_back'):
+    for k in ('scale', 'marks', 'meter_sig', 'meter_psu', 'plate', 'print_rx', 'print_low', 'print_back', 'keys_sym'):
         d = pg.evaluate("window.__label.%s.toDataURL('image/png')" % k)
         open(os.path.join(out, k + '.png'), 'wb').write(base64.b64decode(d.split(',')[1]))
     lay = pg.evaluate("import('../radiopost50.js').then(m => JSON.stringify(m.RADIO50))")

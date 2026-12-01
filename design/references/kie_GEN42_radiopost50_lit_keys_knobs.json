@@ -1,0 +1,42 @@
+{
+  "_about": "GEN42 — стойка радиопоста (50), выбран вид AC-F (автор 01.12: «нравится вариант F, можно делать его»). Фото для карт частей, которые трогают: линзы светящихся клавиш без света (K2) и со светом (K3), лицо чёрной ручки (KN1), бирюзовый анодированный алюминий юбки ручки (T1) — с лёгким износом от пальцев (слова автора: клавишам и ручкам «не хватает потёртости лёгких, износа, как на других кнопках»). Знаки на линзах, риска и дуга на ручке — вёрсткой. Запуск: design/tools/kie/kie_batch.ps1 -JobFile <этот файл>.",
+  "outDir": "E:\\Projects\\bunker-media\\probes\\3d\\50_radiopost_web\\gen42",
+  "resolution": "2K",
+  "aspect": "16:9",
+  "refs": {
+    "KEYS": "E:\\Projects\\bunker-media\\probes\\3d\\50_radiopost_web\\gen42\\REF_keys.jpg",
+    "KNOB": "E:\\Projects\\bunker-media\\probes\\3d\\50_radiopost_web\\gen42\\REF_knob.jpg"
+  },
+  "jobs": [
+    {
+      "label": "K2_lenses_off",
+      "refs": [
+        "KEYS"
+      ],
+      "aspect": "21:9",
+      "prompt": "K2 (file label, not part of the image, never draw it). The reference shows four illuminated push-buttons of a studio recorder; use it only for the kind of part. Make a macro product photograph, camera exactly perpendicular (flat top-down view, no perspective), of FOUR separate rectangular illuminated push-button lens caps lying in one horizontal row on a plain matte black background, evenly spaced with clear black gaps between them, all the same size and the same landscape proportion (about 19 wide by 10 tall), slightly rounded corners. The lamps are OFF: each cap is unlit translucent milky coloured plastic. Colours from left to right: amber-ochre, teal-green, amber-ochre, cream-white. NO symbols, NO text, NO frames or housings — only the four bare lenses. Real used parts: fine hairline scratches, the centre of each lens slightly polished and shinier from years of finger presses, a little dust along the edges, a faint fingerprint. Flat soft even studio light, no strong glare. The row fills the frame width."
+    },
+    {
+      "label": "K3_lenses_lit",
+      "refs": [
+        "KEYS"
+      ],
+      "aspect": "21:9",
+      "prompt": "K3 (file label, not part of the image, never draw it). The reference shows four illuminated push-buttons of a studio recorder; use it only for the kind of part and the way they glow. Make a macro product photograph, camera exactly perpendicular (flat top-down view, no perspective), of FOUR separate rectangular illuminated push-button lens caps lying in one horizontal row on a plain matte black background, evenly spaced with clear black gaps between them, all the same size and the same landscape proportion (about 19 wide by 10 tall), slightly rounded corners. The lamps are ON: each translucent milky plastic lens is lit softly from inside by a small lamp behind it — brighter in the centre, gently darker towards the edges, not overexposed. Colours from left to right: warm amber-ochre, teal-green, warm amber-ochre, cream-white. NO symbols, NO text, NO frames or housings. Fine hairline scratches and a little dust are visible against the glow. The room is dark; almost no light spills onto the black background. The row fills the frame width."
+    },
+    {
+      "label": "KN1_knob_face",
+      "refs": [
+        "KNOB"
+      ],
+      "aspect": "1:1",
+      "prompt": "KN1 (file label, not part of the image, never draw it). The reference shows a black tuning knob of a radio receiver; use it only for the kind of part. Make a macro product photograph, camera exactly perpendicular (flat top-down view), of ONLY the flat circular top face of a black phenolic (bakelite) instrument knob: one plain matte black disc, centred, filling about 85 percent of the frame, on a plain mid-grey background. The disc is completely plain: NO index line, NO dimple, NO screw, NO text, NO skirt. Real used part: satin black with slightly shinier patches polished by fingers, very fine circular hairline scratches, two or three tiny nicks at the rim, a little dust. Flat soft even studio light, no strong glare, no reflection of the camera."
+    },
+    {
+      "label": "T1_teal_anodised",
+      "refs": [],
+      "aspect": "16:9",
+      "prompt": "T1 (file label, not part of the image, never draw it). Macro photograph, camera exactly perpendicular, of a flat sheet of deep teal anodised aluminium (colour hex 1f5c63), fine satin finish with very fine straight horizontal brushing, filling the whole frame from edge to edge — no borders, no background, no objects. Light honest handling wear: a few fine hairline scratches showing bright bare aluminium, two or three soft rub marks, a faint fingerprint, a little dust. No dents, no text, no logos. Flat soft even studio light, no glare gradient, no vignette."
+    }
+  ]
+}
