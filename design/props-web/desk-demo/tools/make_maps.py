@@ -33,8 +33,8 @@ rep = {}
 im = cv2.imread(os.path.join(GEN, 'W1_desk_top.png')); g = lum(im); wood = g < 0.6
 cols = np.where(wood.mean(0) > 0.7)[0]; rows = np.where(wood.mean(1) > 0.7)[0]; x0, x1, y0, y1 = cols[0], cols[-1], rows[0], rows[-1]
 ix, iy = int((x1 - x0) * 0.012), int((y1 - y0) * 0.03); im = im[y0 + iy:y1 - iy, x0 + ix:x1 - ix]
-W = 4096; Hh = int(round(W * 0.9 / 2.2)); im = cv2.resize(im, (W, Hh), interpolation=cv2.INTER_AREA)
-a = flat(im, 500); g = lum(u8(a)); fine = g - blur(g, 2.2); mid = blur(g, 3) - blur(g, 40)
+W = 6144; Hh = int(round(W * 0.9 / 2.2)); im = cv2.resize(im, (W, Hh), interpolation=cv2.INTER_AREA)
+a = flat(im, 750); g = lum(u8(a)); fine = g - blur(g, 3.3); mid = blur(g, 4.5) - blur(g, 60)
 haze = np.clip((blur(g, 6) - blur(g, 60)) * 9, 0, 1)                       # светлые матовые места: потёртый лак, круги от чашек
 scr = np.clip((g - cv2.medianBlur(u8(g), 7).astype(np.float32) / 255.0 - 0.012) / 0.05, 0, 1)   # царапины
 rough = np.clip(0.30 + 0.42 * haze + 0.30 * scr + 1.4 * np.abs(fine) + 0.05 * (rs.rand(Hh, W).astype(np.float32) - 0.5), 0.14, 0.9)
@@ -44,9 +44,9 @@ cv2.imwrite(os.path.join(OUT, '_wood_rough_view.jpg'), cv2.resize(u8(rough), (10
 rep['wood'] = [W, Hh, float(a.reshape(-1, 3).mean(0)[::-1].mean())]
 
 # ---------------- стена: плитка без шва
-im = cv2.resize(cv2.imread(os.path.join(GEN, 'W2_wall_plaster.png'))[120:-120, 120:-120], (1024, 1024), interpolation=cv2.INTER_AREA)
-a = flat(im, 120); mean = a.reshape(-1, 3).mean(0); a = np.clip(tile2(a - mean) * 1.25 + mean, 0, 1); g = lum(u8(a))
-save('wall', a, normal_from(blur(g - blur(g, 14), 0.8), 5.0)); rep['wall'] = [float(v) for v in mean[::-1]]
+im = cv2.resize(cv2.imread(os.path.join(GEN, 'W2_wall_plaster.png'))[120:-120, 120:-120], (2048, 2048), interpolation=cv2.INTER_CUBIC)
+a = flat(im, 240); mean = a.reshape(-1, 3).mean(0); a = np.clip(tile2(a - mean) * 1.25 + mean, 0, 1); g = lum(u8(a))
+save('wall', a, normal_from(blur(g - blur(g, 28), 1.6), 5.0)); rep['wall'] = [float(v) for v in mean[::-1]]
 
 # ---------------- пробка: кадр 16 : 9 из середины
 im = cv2.imread(os.path.join(GEN, 'C1_cork.png')); h, w = im.shape[:2]; ch = int(w * 1.07 / 1.9); im = cv2.resize(im[(h - ch) // 2:(h + ch) // 2], (2048, int(2048 * 1.07 / 1.9)), interpolation=cv2.INTER_AREA)
@@ -55,7 +55,7 @@ a = flat(im, 300); g = lum(u8(a)); save('cork', a * 0.9, normal_from(blur(g - bl
 # ---------------- доска целиком по эталону (GEN53) — фон демо; в игре карточки доски — слой интерфейса
 BD = os.path.join(GEN, '..', 'gen53', 'BD1_board_flat.png')
 if os.path.exists(BD):
-    im = cv2.imread(BD); h, w = im.shape[:2]; ix, iy = int(w * 0.014), int(h * 0.022); im = cv2.resize(im[iy:h - iy, ix:w - ix], (2880, 1622), interpolation=cv2.INTER_AREA)
+    im = cv2.imread(BD); h, w = im.shape[:2]; ix, iy = int(w * 0.014), int(h * 0.022); im = cv2.resize(im[iy:h - iy, ix:w - ix], (4096, 2306), interpolation=cv2.INTER_AREA)
     cv2.imwrite(os.path.join(OUT, 'board_a.jpg'), u8(im.astype(np.float32) / 255.0 * 0.9), [cv2.IMWRITE_JPEG_QUALITY, 92]); rep['board'] = 'gen53'
 
 # ---------------- папка: вырезать картон из серого поля, язычок убрать (он — отдельная форма)

@@ -14,7 +14,7 @@ export const S = {
 export const MATS = {
   wall: [0x565b51, 0.93, 0], floor: [0x2a2622, 0.8, 0], ceil: [0x6a6a64, 0.95, 0], wood_top: [0x3d2a1c, 0.38, 0], wood_dark: [0x2a1c12, 0.5, 0],
   cork: [0xa87e4f, 0.95, 0], frame: [0x4a3322, 0.5, 0], paper: [0xe6dfcc, 0.82, 0], note: [0xd9c65a, 0.85, 0], photo: [0x7b7972, 0.5, 0],
-  card: [0xc9b384, 0.78, 0], brass: [0xb08d57, 0.26, 1], shade_glass: [0x12843a, 0.12, 0], shade_in: [0xf2efe6, 0.55, 0],
+  card: [0xc9b384, 0.78, 0], brass: [0xb08d57, 0.26, 1], shade_glass: [0x12843a, 0.12, 0], shade_rim: [0x1c7a40, 0.15, 0], shade_in: [0xf2efe6, 0.55, 0],
   plastic: [0x161718, 0.55, 0], plastic_btn: [0x232425, 0.45, 0], screen: [0x050607, 0.3, 0], steel: [0x6d7072, 0.5, 0.6], binder: [0x8b8a84, 0.7, 0],
   binder2: [0x7a5a3a, 0.7, 0], coat: [0x8a7a5c, 0.9, 0], chair: [0x151312, 0.6, 0], pin: [0xd8d2c0, 0.35, 0],
 };
@@ -40,6 +40,9 @@ export function buildScene(THREE) {
   const rbox = (w, h, d, b = 0.003, r = b, seg = 3) => { b = Math.min(b, w / 2.2, h / 2.2, d / 2.2);
     const geo = new THREE.ExtrudeGeometry(rrect(w - 2 * b, d - 2 * b, Math.max(r - b, 0.0005)), { depth: h - 2 * b, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: seg, curveSegments: 6 });
     geo.rotateX(-Math.PI / 2); geo.translate(0, -h / 2 + b, 0); return uvMeters(geo); };           // плоскость выдавливания — XZ, высота — по Y
+  const merge = (list) => { let nv = 0, ni = 0; for (const q of list) { nv += q.attributes.position.count; ni += q.index.count; } const pos = new Float32Array(nv * 3), idx = new Uint32Array(ni); let v = 0, k = 0;
+    for (const q of list) { pos.set(q.attributes.position.array, v * 3); for (let i = 0; i < q.index.count; i++) idx[k++] = q.index.array[i] + v; v += q.attributes.position.count; }
+    const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.BufferAttribute(pos, 3)); ge.setIndex(new THREE.BufferAttribute(idx, 1)); return ge; };
   const lathe = (pts, seg = 48) => uvMeters(new THREE.LatheGeometry(pts.map((p) => new THREE.Vector2(p[0], p[1])), seg));
   const T = S.top, WZ = S.wallZ, H = S.h;
 
@@ -86,21 +89,23 @@ export function buildScene(THREE) {
     const arm = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0.296, 0), new THREE.Vector3(0, 0.318, 0.004), new THREE.Vector3(0, 0.334, 0.02), new THREE.Vector3(0, 0.338, SH.z)]);
     add(uvMeters(new THREE.TubeGeometry(arm, 20, 0.0062, 14, false)), M.brass, 'lamp_arm', 0, 0, 0, L);
     const hood = new THREE.Group(); hood.name = 'lamp_hood'; hood.position.set(0, SH.y, SH.z); hood.rotation.x = SH.tilt; lamp.add(hood);
-    // колпак: сечение — приплюснутая арка, к торцам сходится плавно; u — вдоль, v — поперёк
-    const shell = (a, b, len, flip) => { const NU = 56, NV = 30, F0 = 1.86, pos = [], uv = [], idx = [];
-      for (let i = 0; i <= NU; i++) { const t = i / NU * 2 - 1, s = Math.pow(1 - Math.pow(Math.abs(t), 4.5), 1 / 4.5), x = t * len / 2 * (0.86 + 0.14 * s);
-        for (let j = 0; j <= NV; j++) { const f = (j / NV * 2 - 1) * F0, w = 0.25 + 0.75 * s; pos.push(x, b * Math.cos(f) * (0.55 + 0.45 * s) - b * 0.25, a * Math.sin(f) * w); uv.push(i / NU, j / NV); } }
-      for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) { const p0 = i * (NV + 1) + j, p1 = p0 + NV + 1; flip ? idx.push(p0, p0 + 1, p1, p1, p0 + 1, p1 + 1) : idx.push(p0, p1, p0 + 1, p1, p1 + 1, p0 + 1); }
+    // колпак: сечение — приплюснутая арка, к торцам сходится плавно; u — вдоль, v — поперёк. У стекла есть толщина: у проёма видна кромка
+    const NU = 64, NV = 36, F0 = 1.86, sp = (a, b, len, i, j) => { const t = i / NU * 2 - 1, k = Math.pow(1 - Math.pow(Math.abs(t), 4.5), 1 / 4.5), f = (j / NV * 2 - 1) * F0;
+      return [t * len / 2 * (0.86 + 0.14 * k), b * Math.cos(f) * (0.55 + 0.45 * k) - b * 0.25, a * Math.sin(f) * (0.25 + 0.75 * k)]; };
+    const grid = (pt, nu, nv, flip) => { const pos = [], uv = [], idx = []; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { pos.push(...pt(i, j)); uv.push(i / nu, j / nv); }
+      for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const p0 = i * (nv + 1) + j, p1 = p0 + nv + 1; flip ? idx.push(p0, p0 + 1, p1, p1, p0 + 1, p1 + 1) : idx.push(p0, p1, p0 + 1, p1, p1 + 1, p0 + 1); }
       const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); ge.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); ge.setIndex(idx); ge.computeVertexNormals(); return ge; };
-    const so = add(shell(SH.a, SH.b, SH.L, true), M.shade_glass, 'lamp_shade_out', 0, 0, 0, { parent: hood }); so.userData.glow = 'out';
-    const si = add(shell(SH.a - 0.0035, SH.b - 0.0035, SH.L - 0.007, false), M.shade_in, 'lamp_shade_in', 0, 0, 0, { parent: hood }); si.userData.glow = 'in';
+    const TH = 0.0035, O = [SH.a, SH.b, SH.L], I = [SH.a - TH, SH.b - TH, SH.L - 2 * TH];
+    add(grid((i, j) => sp(...O, i, j), NU, NV, true), M.shade_glass, 'lamp_shade_out', 0, 0, 0, { parent: hood });
+    add(grid((i, j) => sp(...I, i, j), NU, NV, false), M.shade_in, 'lamp_shade_in', 0, 0, 0, { parent: hood });
+    for (const e of [0, NV]) { const rim = add(grid((i, j) => sp(...(j ? I : O), i, e), NU, 1, e === 0), M.shade_rim, 'lamp_shade_rim', 0, 0, 0, { parent: hood }); rim.material.side = THREE.DoubleSide; }
     add(uvMeters(new THREE.CylinderGeometry(0.017, 0.017, 0.07, 24).rotateZ(Math.PI / 2)), M.brass, 'lamp_socket', 0, 0.012, 0, { parent: hood });
     add(lathe([[0, 0], [0.011, 0], [0.012, 0.003], [0.008, 0.006], [0.0055, 0.011], [0.0075, 0.016], [0.004, 0.021], [0, 0.022]], 24), M.brass, 'lamp_finial', 0, SH.b * 0.75 - 0.001, 0, { parent: hood });
     const bulb = add(new THREE.CapsuleGeometry(0.013, 0.085, 6, 16).rotateZ(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x1b1b1b, emissive: new THREE.Color(1.0, 0.86, 0.62), emissiveIntensity: 0 }), 'lamp_bulb', 0, -0.006, 0, { parent: hood, noBake: true, cast: false }); bulb.material.name = 'bulb'; bulb.userData.bulb = true;
-    // цепочка выключателя: шарики и шар на конце
-    const beads = 26, im = new THREE.InstancedMesh(new THREE.SphereGeometry(0.0017, 10, 8), M.brass, beads), m4 = new THREE.Matrix4(); im.name = 'lamp_chain'; im.userData.noBake = true; im.castShadow = true;
-    for (let i = 0; i < beads; i++) { m4.makeTranslation(0.052 + Math.sin(i * 0.5) * 0.0004, SH.y - 0.012 - i * 0.0043, SH.z + 0.012 + i * 0.0006); im.setMatrixAt(i, m4); } lamp.add(im);
-    add(new THREE.SphereGeometry(0.0058, 20, 14), M.brass, 'lamp_chain_ball', 0.052, SH.y - 0.012 - beads * 0.0043 - 0.004, SH.z + 0.012 + beads * 0.0006, { parent: lamp, noBake: true }); }
+    // цепочка выключателя: шарики и шар на конце — одной сеткой (она неподвижна и идёт в запекание: от неё есть тень)
+    const beads = 26, cg = []; for (let i = 0; i < beads; i++) cg.push(new THREE.SphereGeometry(0.0017, 10, 8).translate(0.052 + Math.sin(i * 0.5) * 0.0004, SH.y - 0.012 - i * 0.0043, SH.z + 0.012 + i * 0.0006));
+    cg.push(new THREE.SphereGeometry(0.0058, 20, 14).translate(0.052, SH.y - 0.012 - beads * 0.0043 - 0.004, SH.z + 0.012 + beads * 0.0006));
+    add(uvMeters(merge(cg)), M.brass, 'lamp_chain', 0, 0, 0, { parent: lamp }); }
 
   // ---------- монитор: плоский ЖК 19 дюймов 5 : 4 (ART-92), рамка с утопленным экраном, кнопки, подставка-пластина
   const mon = new THREE.Group(); mon.name = 'monitor'; mon.position.set(S.mon.x, T, S.mon.z); mon.rotation.y = S.mon.ry; g.add(mon);
@@ -120,12 +125,13 @@ export function buildScene(THREE) {
   const sheetGeo = (w, d, t, curl, sx = 10, sz = 8) => { const ge = new THREE.BoxGeometry(w, t, d, sx, 1, sz), p = ge.attributes.position, c = rr(0, 6.28);
     for (let i = 0; i < p.count; i++) { const u = p.getX(i) / w, v = p.getZ(i) / d; p.setY(i, p.getY(i) + curl * (u * u * 1.1 + v * v * 0.8) + curl * 0.35 * Math.sin(u * 5 + c) * Math.cos(v * 4 + c)); }
     ge.computeVertexNormals(); const uv = ge.attributes.uv, nn = ge.attributes.normal; for (let i = 0; i < p.count; i++) if (Math.abs(nn.getY(i)) > 0.5) uv.setXY(i, p.getX(i) / w + 0.5, 0.5 - p.getZ(i) / d); else uv.setXY(i, 0.02, 0.02); return ge; };
+  // папка: нижняя корка, блок листов одним телом (у его боков есть высота — свет на них ложится честно), верхняя корка, язычок
   const folder = (x, y, z, ry, papers) => { const f = new THREE.Group(); f.position.set(x, y, z); f.rotation.y = ry; g.add(f);
-    const P = { parent: f }, w = 0.31, d = 0.235, t = 0.0011;
-    const bot = add(sheetGeo(w, d, t, 0.0025), M.card, 'folder_bottom', 0, t / 2, 0, P); bot.userData.folder = true;
-    let h = t; for (let i = 0; i < papers; i++) { add(sheetGeo(0.279, 0.216, 0.0009, 0.002), M.paper, 'folder_paper', rr(-0.006, 0.01), h + 0.0006, rr(-0.004, 0.006), { parent: f, rot: [0, rr(-0.03, 0.03), 0] }); h += 0.0011; }
-    const topc = add(sheetGeo(w, d, t, 0.004), M.card, 'folder_top', rr(-0.002, 0.002), h + 0.0012, rr(-0.002, 0.002), { parent: f, rot: [0, rr(-0.012, 0.012), 0] }); topc.userData.folder = true;
-    add(sheetGeo(0.095, 0.014, t, 0.0003, 3, 1), M.card, 'folder_tab', 0.085, h + 0.0012, -d / 2 - 0.006, P); return h + 0.004; };
+    const P = { parent: f }, w = 0.31, d = 0.235, t = 0.0012, hp = papers * 0.0011, c1 = rr(0.0015, 0.003);
+    add(sheetGeo(w, d, t, c1), M.card, 'folder_bottom', 0, t / 2, 0, P);
+    add(sheetGeo(0.279, 0.216, hp, c1 * 0.8), M.paper, 'folder_paper', rr(-0.004, 0.008), t + hp / 2, rr(-0.003, 0.005), { parent: f, rot: [0, rr(-0.02, 0.02), 0] });
+    add(sheetGeo(w, d, t, c1 * 1.3), M.card, 'folder_top', rr(-0.002, 0.002), t + hp + t / 2 + 0.0003, rr(-0.002, 0.002), { parent: f, rot: [0, rr(-0.012, 0.012), 0] });
+    add(sheetGeo(0.095, 0.014, t, 0.0003, 3, 1), M.card, 'folder_tab', 0.085, t + hp + t / 2 + 0.0003, -d / 2 - 0.006, P); return 2 * t + hp + 0.0012; };
   { let y = T + 0.0006; for (let i = 0; i < 4; i++) y += folder(-0.74 + rr(-0.012, 0.012), y - T + T, 0.2 + rr(-0.01, 0.01), 0.16 + rr(-0.07, 0.07), 6 + Math.floor(rr(0, 8))) - 0.0006;
     folder(-0.17, T + 0.0006, -0.03, -0.05, 9); const y2 = folder(0.2, T + 0.0006, 0.21, 0.2, 4);
     for (let i = 0; i < 5; i++) add(sheetGeo(0.216, 0.279, 0.0004, 0.0018), M.paper, 'sheet', 0.2 + rr(-0.02, 0.03), T + y2 + i * 0.0006, 0.2 + rr(-0.012, 0.012), { rot: [0, 0.2 + rr(-0.2, 0.16), 0] }); }
