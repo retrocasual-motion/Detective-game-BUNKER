@@ -140,8 +140,10 @@ vec4 rp50Coarse( sampler2D t, vec2 uv, float w ) {
   const DETAIL_NORMAL = ` { vec2 pm = rp50Mask( vNormalMapUv ); mapN.xy += pm.y * ( ( rp50Fine( detailN, vNormalMapUv, pm.x ).xy * 2.0 - 1.0 ) * detailK.x + ( rp50Coarse( detailN, vNormalMapUv, pm.x ).xy * 2.0 - 1.0 ) * detailK.z ); }`;
   // Износ кромок рамок (вид TR-C, слова автора 01.12: «чуть больше износа у рамок, у окантовки»): краска или анодировка стёрта до
   // металла неровными пятнами у наружного края и у окон. Расстояние до края считается по форме рамки (прямоугольник с окнами),
-  // пятна — шумом; на фасках и боках стёрто сильнее всего. wear = { outer: [полуширина, полувысота, радиус], holes: [[cx, cy, hw, hh]],
-  // width — ширина зоны, м; k — сила; col — цвет металла под покрытием }.
+  // пятна — шумом. wear = { outer: [полуширина, полувысота, радиус], holes: [[cx, cy, hw, hh]], width — ширина зоны, м; k — сила;
+  // thr — порог: чем выше, тем пятна реже; corner — если задан, пятна только в этом радиусе (м) от углов рамки; col — цвет металла }.
+  // После отзыва автора 01.12 («белые штучки не очень нравятся… либо очень редко… у зелёной — только редкие в углах») пятна редкие:
+  // у бирюзовых рамок — единичные у самой кромки, у оливковой окантовки — только у углов.
   const WEAR_VERT = `
 varying vec3 rpPos;
 `;
@@ -163,7 +165,9 @@ float rpWear() {
 	if ( wearHoleB.z > 0.0 ) d = min( d, rpBox( rpPos.xy - wearHoleB.xy, wearHoleB.zw, 0.001 ) );
 	float e = 1.0 - clamp( d * wearK.x, 0.0, 1.0 );
 	float n = 0.45 * rpNoise( rpPos.xy * 140.0 + rpPos.z * 90.0 + 3.1 ) + 0.35 * rpNoise( rpPos.xy * 420.0 + rpPos.z * 300.0 ) + 0.2 * rpNoise( rpPos.xy * 1500.0 + 7.3 );
-	return smoothstep( 0.90, 1.02, e * 0.5 + n * 0.75 ) * wearK.y;
+	float w = smoothstep( wearK.w, wearK.w + 0.10, e * 0.5 + n * 0.75 ) * wearK.y;
+	if ( wearK.z > 0.0 ) w *= 1.0 - clamp( length( abs( rpPos.xy ) - wearOuter.xy ) / wearK.z, 0.0, 1.0 );
+	return w;
 }
 `;
   function addDetail(mat, tex, sizeM, kN, kR, k2 = [0, 0], tile = TILE, wear = null) {
@@ -181,7 +185,7 @@ float rpWear() {
       if (wear) {
         const hl = (i) => { const q = wear.holes && wear.holes[i]; return new THREE.Vector4(q ? q[0] : 0, q ? q[1] : 0, q ? q[2] : 0, q ? q[3] : 0); };
         sh.uniforms.wearOuter = { value: new THREE.Vector4(wear.outer[0], wear.outer[1], wear.outer[2], 0) }; sh.uniforms.wearHoleA = { value: hl(0) }; sh.uniforms.wearHoleB = { value: hl(1) };
-        sh.uniforms.wearK = { value: new THREE.Vector4(1 / wear.width, wear.k, 0, 0) }; sh.uniforms.wearCol = { value: wear.col };
+        sh.uniforms.wearK = { value: new THREE.Vector4(1 / wear.width, wear.k, wear.corner || 0, wear.thr) }; sh.uniforms.wearCol = { value: wear.col };
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>' + WEAR_VERT).replace('#include <begin_vertex>', '#include <begin_vertex>\n\trpPos = position;');
         sh.fragmentShader = sh.fragmentShader
           .replace('#include <common>', '#include <common>' + WEAR_GLSL)
@@ -205,9 +209,9 @@ float rpWear() {
   // Вид TR-C (выбор автора 01.12): рамки приборов (шкала с прибором, экран, вольтметр) — бирюзовый анодированный алюминий, как кольца ручек;
   // тонкая окантовка секций — оливковая эмаль, как боковины. У кромок покрытие стёрто до металла.
   const BARE = new THREE.Color(0.46, 0.46, 0.48);
-  const tealFrame = (hw, hh, r, holes) => tiled(M && M.alu, [1, 1], { color: new THREE.Color(0.010, 0.072, 0.088), roughness: 0.38, metalness: 1 }, 0.45, 0.2, { outer: [hw, hh, r], holes, width: 0.0016, k: 0.9, col: BARE });
+  const tealFrame = (hw, hh, r, holes) => tiled(M && M.alu, [1, 1], { color: new THREE.Color(0.010, 0.072, 0.088), roughness: 0.38, metalness: 1 }, 0.45, 0.2, { outer: [hw, hh, r], holes, width: 0.0011, k: 0.85, thr: 1.035, col: BARE });
   const trimFrame = (hw, hh, r, band) => o.trim === 'steel' ? tiled(M && M.alu, [1, 1], { color: new THREE.Color(0.22, 0.22, 0.23), roughness: 0.42, metalness: 1 }, 0.5, 0.22)
-    : tiled(M && M.paint, [1, 1], { color: new THREE.Color(0.040, 0.038, 0.014), roughness: 0.5, metalness: 0 }, 0.5, 0.2, { outer: [hw, hh, r], holes: [[0, 0, hw - band, hh - band]], width: 0.0009, k: 0.8, col: BARE });
+    : tiled(M && M.paint, [1, 1], { color: new THREE.Color(0.040, 0.038, 0.014), roughness: 0.5, metalness: 0 }, 0.5, 0.2, { outer: [hw, hh, r], holes: [[0, 0, hw - band, hh - band]], width: 0.0009, k: 0.8, thr: 0.985, corner: 0.014, col: BARE });
   const mAlu = tiled(M && M.alu, [1, 1], { color: new THREE.Color(0.74, 0.74, 0.75), roughness: 0.34, metalness: 1 }, 0.5, 0.22);
   const mKnob = tiled(M && M.paint, [1, 1], { color: 0x0b0b0c, roughness: 0.38, metalness: 0 }, 0.35, 0.16);
   // Вид AC-F (выбор автора 01.12). Клавиши: чёрный корпус и линза одной картой (клетка — 24 × 15 мм), свечение — отдельная карта,
