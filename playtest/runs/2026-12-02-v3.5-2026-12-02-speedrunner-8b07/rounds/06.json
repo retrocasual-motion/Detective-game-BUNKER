@@ -1,0 +1,195 @@
+{
+  "duration_api_ms": 531238,
+  "stop_reason": "end_turn",
+  "session_id": "d9d6e8e7-f46a-4859-833e-42027a2fe94b",
+  "total_cost_usd": 2.7855519999999996,
+  "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 9767,
+    "cache_read_input_tokens": 520247,
+    "output_tokens": 6668,
+    "output_tokens_details": {
+      "thinking_tokens": 3013
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 9767,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 965,
+        "cache_read_input_tokens": 134591,
+        "cache_creation_input_tokens": 1714,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1714
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 1245,
+      "outputTokens": 247,
+      "thinkingTokens": 226,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.000248,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000
+    },
+    "claude-opus-5-5": {
+      "inputTokens": 88,
+      "outputTokens": 55086,
+      "thinkingTokens": 22911,
+      "cacheReadInputTokens": 3091480,
+      "cacheCreationInputTokens": 133117,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 133117,
+      "webSearchRequests": 0,
+      "costUSD": 2.7853039999999996,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "extra_usage_disabled",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 9,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "Раунд 6 закончен. Сестру погибшего A-24 газета назвала, но кто был на площадке с Коулом, по-прежнему не установлено. Уверенность в версии около 40%, до порога для финала (~70%) не дотягиваю.\n\n**Что дал раунд:**\n- **Сестра Тома Бернара.** В газете за 06.10.2009 есть объявление: «Год, как не стало Тома Бернара… Сестра Клэр». На её же рисунке собственной руки с карандашом на безымянном пальце — светлая полоска, как от снятого кольца. Вместе с портретом A-24 и графитовой пылью на копии его медлиста это делает вероятным, что Лея Моро — Клэр под фамилией мужа. Прямого документа нет, уверенность около 70%.\n- **Моро солгала о своём местонахождении.** На странице 15 она рисовала дверь кабинета Коула с листком «РЕЖИМ ТРЕВОГИ», а этот листок появился только после тревоги 12.10. Линия рисунка оборвана. Значит, утром 13.10 она была в комнате анкет в 6 м от площадки, а следствию сказала, что сидела у себя в жилом блоке.\n- **Путь отхода.** Регистратор радиопоста слышит восточную лестницу, и после удара на ней тихо. Значит, если с Коулом кто-то был, он ушёл верхним коридором. Это снимает подозрения с Миллера, Силвы и Харта.\n- **Половина листа.** Она лежит рваным краем к проёму. Нижняя часть, видимо, упала вместе с Коулом, и её у тела подобрал Харт.\n- **Учёт VAULTLINE.** Вход как k.walsh (медик Уолш) с ответом «Йен» сработал. В учёте два раздела: участники по коду и документы по точному названию.\n\n**Подозреваемые:**\n\n| Кто | % |\n|---|---|\n| Моро | 35 |\n| Пирс | 25 |\n| Несчастный случай | 25 |\n| Другое | 10 |\n| Харт | 5 |\n\nПротив версии с Моро есть сомнение: про бег по лестнице и удар она рассказала сама. Это скорее похоже на свидетеля, чем на виновную.\n\n**Действия на следующий раунд (в `actions.md`):**\n- найти в учёте запись A-24 и текущую программу VL-31;\n- найти документы «Распоряжение № 14/08» и «Протокол»;\n- пролистать бумаги координатора (П-03) и радиопоста (П-06): ищу, когда Харт ушёл с поста.\n\nРаздел «Раунд 6» дописан в `journal.md`. Если следующие 1–2 раунда не дадут прямой улики, перейду к заключению с тем, что есть.",
+  "ttft_ms": 2339,
+  "type": "result",
+  "duration_ms": 64946,
+  "uuid": "688ced3c-ee4a-49d5-9050-6e1560bed3a6",
+  "ttft_stream_ms": 1794,
+  "time_to_request_ms": 606,
+  "time_to_request_phases_ms": {
+    "other": 3,
+    "system_prompt": 1,
+    "resume_other": 0,
+    "process_user_input": 2,
+    "input_attachments": 55,
+    "input_hooks": 2,
+    "conversation_append": 1,
+    "transcript_persist": 10,
+    "tool_pool_refresh": 1,
+    "init_message": 16,
+    "init_frame_send": 1,
+    "engine_pickup": 1,
+    "loop_entry": 2,
+    "message_prep": 1,
+    "model_config_wait": 0,
+    "autocompact": 1,
+    "request_announcements": 2,
+    "query_setup": 0,
+    "model_gates": 488,
+    "tool_schema_build": 6,
+    "message_normalization": 5,
+    "client_creation": 2,
+    "request_build": 6
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 13,
+  "time_to_request_cpu_ms": 219,
+  "time_to_request_major_faults": 11569,
+  "input_attachments_detail": {
+    "slowest_producer": "changed_files",
+    "slowest_producer_ms": 49,
+    "cpu_ms": 94,
+    "major_faults": 6791,
+    "changed_files_reread": 1,
+    "setup_ms": 0,
+    "prompt_producers_ms": 0,
+    "ambient_start_ms": 4,
+    "ambient_wait_ms": 49,
+    "render_ms": 0,
+    "producers": 41,
+    "token_counts": 0,
+    "changed_files_read_ms": 10
+  },
+  "tool_schema_build_detail": {
+    "betas_ms": 0,
+    "waits_ms": 3,
+    "placement_ms": 1,
+    "render_ms": 2,
+    "after_ms": 0,
+    "other_ms": 0,
+    "tools": 5,
+    "new_schemas": 5
+  },
+  "message_normalization_detail": {
+    "before_ms": 0,
+    "normalize_ms": 4,
+    "images_ms": 0,
+    "post_process_ms": 1,
+    "after_ms": 0,
+    "other_ms": 0,
+    "messages": 297,
+    "wire_messages": 122
+  },
+  "request_build_detail": {
+    "records_ms": 0,
+    "system_ms": 1,
+    "headers_ms": 0,
+    "cache_break_record_ms": 1,
+    "plans_ms": 1,
+    "retry_setup_ms": 0,
+    "sent_build_ms": 3,
+    "record_attempt_ms": 0,
+    "other_ms": 0,
+    "sent_build_safety_context_ms": 0,
+    "sent_build_cache_breakpoints_ms": 0,
+    "sent_build_surrogate_scan_ms": 1
+  },
+  "first_content_frame_ms": 1795,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-04T14:35:16.031Z",
+  "_returncode": 0
+}

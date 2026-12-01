@@ -1,0 +1,195 @@
+{
+  "duration_api_ms": 410381,
+  "stop_reason": "end_turn",
+  "session_id": "d9d6e8e7-f46a-4859-833e-42027a2fe94b",
+  "total_cost_usd": 2.1811237999999995,
+  "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 6786,
+    "cache_read_input_tokens": 454282,
+    "output_tokens": 3302,
+    "output_tokens_details": {
+      "thinking_tokens": 328
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 6786,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 758,
+        "cache_read_input_tokens": 116196,
+        "cache_creation_input_tokens": 1203,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1203
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 1245,
+      "outputTokens": 247,
+      "thinkingTokens": 226,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.000248,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000
+    },
+    "claude-opus-5-5": {
+      "inputTokens": 72,
+      "outputTokens": 42459,
+      "thinkingTokens": 17774,
+      "cacheReadInputTokens": 2088599,
+      "cacheCreationInputTokens": 114211,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 114211,
+      "webSearchRequests": 0,
+      "costUSD": 2.1808757999999995,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "extra_usage_disabled",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 8,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "Раунд 4 закончен. Кто был с Коулом на площадке, по-прежнему не установлено. Уверенность в версии та же — 35%.\n\n**Что дал раунд:**\n- **Radio Solutions закрылась в декабре 2007.** Значит, $16 800, которые Коул в 2009 году снимал наличными «на обслуживание связи», — фиктивные расходы. Скорее всего, он присваивал деньги. Харт работал в этой компании и мог об этом знать.\n- **Сато — это журналистка С. Грей из The Signal.** Её редактор — Фрэнк Бейкер; в её книге надпись «С. — проверяй источники. Фрэнк». Значит, статью 2008 года о гибели участника, вероятно, написала она.\n- **Почта Пирс** восстанавливается через контрольный вопрос «Кличка вашей первой собаки?». Ответ, скорее всего, Тоффи — бигль с её детской фотографии.\n- **Вход медика Уолш на сайте VAULTLINE** требует ответа на вопрос «Любимый герой?». Ответ поищу в её любовном романе.\n- **У банка Aspen есть форма «Сообщить о смерти арендатора».** Ключ № 845 с пометкой «не копировать» из куртки Коула, вероятно, от сейфовой ячейки.\n- **Горячая линия HealthWay** просит ввести номер партии; сеанс пользователя 03 (Уолш) пустой.\n\n**Подозреваемые:** Пирс 35%, Моро 30%, Харт 10%, несчастный случай 15%, другое 10%.\n\n**Действия на следующий раунд (в `actions.md`):**\n- ответить на вопрос почты Пирс: «Тоффи», затем «Toffee»;\n- увеличить книгу Уолш и закладку в ней;\n- позвонить на горячую линию HealthWay и ввести партии 0417 и 0418 — проверяю, не было ли в «комплексе» молока;\n- отправить в банк форму о смерти арендатора: 845 / Коул / 13.10.2009;\n- увеличить ключ № 845.\n\nРаздел «Раунд 4» дописан в `journal.md`.",
+  "ttft_ms": 3543,
+  "type": "result",
+  "duration_ms": 32000,
+  "uuid": "632d2c9d-9320-4723-a99f-0fbe6675fa33",
+  "ttft_stream_ms": 3001,
+  "time_to_request_ms": 598,
+  "time_to_request_phases_ms": {
+    "other": 3,
+    "system_prompt": 1,
+    "resume_other": 0,
+    "process_user_input": 2,
+    "input_attachments": 56,
+    "input_hooks": 1,
+    "conversation_append": 1,
+    "transcript_persist": 10,
+    "tool_pool_refresh": 1,
+    "init_message": 14,
+    "init_frame_send": 2,
+    "engine_pickup": 0,
+    "loop_entry": 2,
+    "message_prep": 1,
+    "model_config_wait": 0,
+    "autocompact": 1,
+    "request_announcements": 2,
+    "query_setup": 0,
+    "model_gates": 483,
+    "tool_schema_build": 5,
+    "message_normalization": 5,
+    "client_creation": 1,
+    "request_build": 7
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 12,
+  "time_to_request_cpu_ms": 265,
+  "time_to_request_major_faults": 11166,
+  "input_attachments_detail": {
+    "slowest_producer": "changed_files",
+    "slowest_producer_ms": 49,
+    "cpu_ms": 78,
+    "major_faults": 6647,
+    "changed_files_reread": 1,
+    "setup_ms": 0,
+    "prompt_producers_ms": 0,
+    "ambient_start_ms": 4,
+    "ambient_wait_ms": 49,
+    "render_ms": 0,
+    "producers": 41,
+    "token_counts": 0,
+    "changed_files_read_ms": 9
+  },
+  "tool_schema_build_detail": {
+    "betas_ms": 0,
+    "waits_ms": 3,
+    "placement_ms": 0,
+    "render_ms": 2,
+    "after_ms": 0,
+    "other_ms": 0,
+    "tools": 5,
+    "new_schemas": 5
+  },
+  "message_normalization_detail": {
+    "before_ms": 0,
+    "normalize_ms": 4,
+    "images_ms": 0,
+    "post_process_ms": 0,
+    "after_ms": 0,
+    "other_ms": 1,
+    "messages": 251,
+    "wire_messages": 98
+  },
+  "request_build_detail": {
+    "records_ms": 0,
+    "system_ms": 1,
+    "headers_ms": 0,
+    "cache_break_record_ms": 1,
+    "plans_ms": 1,
+    "retry_setup_ms": 0,
+    "sent_build_ms": 3,
+    "record_attempt_ms": 1,
+    "other_ms": 0,
+    "sent_build_safety_context_ms": 0,
+    "sent_build_cache_breakpoints_ms": 0,
+    "sent_build_surrogate_scan_ms": 1
+  },
+  "first_content_frame_ms": 3001,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-04T14:35:16.031Z",
+  "_returncode": 0
+}
