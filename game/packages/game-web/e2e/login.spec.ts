@@ -38,7 +38,7 @@ base(
       (l) => l.to === email && l.subject.includes('возобновление'),
     );
     expect(bureau).toHaveLength(1);
-    expect(bureau[0]?.text).toContain('Вы назначены специалистом');
+    expect(bureau[0]?.text).toContain('Вы назначены независимым специалистом');
 
     // Ссылка одноразовая.
     await page.goto(link);

@@ -73,11 +73,12 @@ jobs:
       - name: Игра отвечает так же, как на сервере
         run: |
           curl -fsS localhost:8787/api/health | grep -q '"ok":true'
-          # Стартовых материалов 51: 01…52 без 16 (лента газеты снята, A-262; 52 — конверт сервера, A-272).
-          test "$(curl -fsS localhost:8787/api/materials | jq length)" = 51
+          # Стартовых материалов 39: 01…52 без 16 (лента газеты снята, A-262; 52 — конверт сервера,
+          # A-272) и без вещдоков второй порции — 24, 40–50 приходят после звонка (SD5-A, A-289).
+          test "$(curl -fsS localhost:8787/api/materials | jq length)" = 39
           curl -fsS localhost:8787/ | grep -q 'id="root"'
-          # Сайт дела (A-272): хост сайта — своя страница сборки.
-          curl -fsS -H 'Host: vaultline-program.localhost:8787' localhost:8787/ | grep -q 'id="site"'
+          # Сайты дела открываются в игре, в браузере компьютера следователя (волна 4 RV): отдельной
+          # страницы сайта у сборки больше нет.
           # Медиа (T-…): папки bunker-media в CI нет — 404 (игра рисует заглушку), не ошибка сервера.
           test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8787/api/media/sticker-47)" = 404
       - name: Пакета игрока в образе нет (P-10)

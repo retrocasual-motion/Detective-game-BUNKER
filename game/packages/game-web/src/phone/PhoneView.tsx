@@ -140,7 +140,10 @@ export function PhoneLive() {
     zoomed.current = true;
     void postAction('ОСМОТР', '48 экран блокировки', 'увеличить')
       .then((r) => r.released.length && useGame.getState().addFound(r.released, '48', []))
-      .catch(() => undefined);
+      // Сбой сети (RV-25): можно приблизить ещё раз.
+      .catch(() => {
+        zoomed.current = false;
+      });
   };
 
   let inner: React.ReactNode;
@@ -279,7 +282,7 @@ export function PhoneLive() {
         <span className="ph-battery" />
       </div>
       <div className="ph-stage">{inner}</div>
-      {/* Кнопка «В запрос» — поверх страницы: внутри экрана её бы масштабировало. */}
+      {/* Кнопки у выделения («На стену», «В заключение») — поверх страницы: внутри экрана их бы масштабировало. */}
       {button && createPortal(button, document.body)}
     </div>
   );

@@ -1,15 +1,18 @@
 import {
+  BOX_KEEPS,
   CONTAINERS,
   type ContainerId,
   containerContents,
   DESK_DEVICES,
   DEVICES_ON_WALL,
+  INVENTORY_ID,
   NEVER_ON_WALL,
   NEWSPAPER_AT,
   NEWSPAPER_ID,
   OFF_WALL_IDS,
   openedOf,
   SPILL_CONTAINERS,
+  START_STACK,
   sealedIds,
 } from './archive.ts';
 import { PERSONS } from './persons.ts';
@@ -143,13 +146,19 @@ export function inboxIds(state: PlayerState, materials: Material[]): string[] {
     // Лежит на столе свободно (3D-стол) — не во «Входящих».
     ...(state.desk ?? []).map((d) => d.id),
   ]);
-  return (
-    materials
-      // Свойства файла записи — под её плеером, не во «Входящих» (ручная проверка автора 21.11, Q.1).
-      .filter((m) => isReleased(m) && !hidden.has(m.id) && !isFileProps(m))
-      .map((m) => m.id)
-      .reverse()
-  );
+  const released = materials
+    // Свойства файла записи — под её плеером, не во «Входящих» (ручная проверка автора 21.11, Q.1).
+    .filter((m) => isReleased(m) && !hidden.has(m.id) && !isFileProps(m))
+    .map((m) => m.id)
+    .reverse();
+  // Газета (автор 26.11) — во «Входящих», пока её не повесили на стену и не положили на стол.
+  const paper =
+    state.opened !== undefined &&
+    materials.some((m) => m.id === NEWSPAPER_ID) &&
+    !hidden.has(NEWSPAPER_ID)
+      ? [NEWSPAPER_ID]
+      : [];
+  return [...released, ...paper];
 }
 
 /** «Свойства файла (файл 13)» и т. п. — табличка у плеера записи (A-251, F3). */
@@ -163,6 +172,11 @@ export function defaultState(materials: Material[]): PlayerState {
       wall: { camera: { ...DEFAULT_WALL_CAMERA }, items: [], threads: [], notes: [] },
       // Новое дело (A-260): конверты на столе ещё опечатаны.
       opened: [],
+      // Стартовые листы — стопкой на столе, письмо бюро сверху (ST-B); опись — отдельно, на
+      // планшете (OPS-A). Место решит стол.
+      desk: [...START_STACK, INVENTORY_ID]
+        .filter((id) => materials.some((m) => m.id === id))
+        .map((id, k) => ({ id, layer: k + 1 })),
     },
     materials,
   );
@@ -376,17 +390,8 @@ export function reconcile(state: PlayerState, materials: Material[]): PlayerStat
       onDesk.add(id);
     }
 
-  // Газета (автор 25.11): у игрока, не на стене и не на столе — ложится перед ним, под всё остальное.
-  // Сохранение до конвертов (нет `opened`) — как раньше: газета на стене.
-  if (
-    state.opened !== undefined &&
-    have.has(NEWSPAPER_ID) &&
-    !seen.has(NEWSPAPER_ID) &&
-    !onDesk.has(NEWSPAPER_ID)
-  ) {
-    desk.unshift({ id: NEWSPAPER_ID, ...NEWSPAPER_AT, layer: 0 });
-    onDesk.add(NEWSPAPER_ID);
-  }
+  // Газета (автор 26.11): в новом деле — во «Входящих» на столе, не на столе свободно (освобождает
+  // середину стола под папки); лежала на столе в прежнем сохранении — так и лежит.
 
   let z = items.reduce((max, i) => Math.max(max, i.z), 0);
   // Стартовое — на стену, кроме невскрытого (A-260) и того, что лежит на столе или в браузере.
@@ -401,6 +406,8 @@ export function reconcile(state: PlayerState, materials: Material[]): PlayerStat
       onDesk.has(id) ||
       deskOnly(id) ||
       (!legacy && OFF_WALL_IDS.has(id)) ||
+      // Пакеты вскрытой коробки — в коробке (BOX-B): на стену их вешает игрок, не игра.
+      (!legacy && BOX_KEEPS.has(id) && !state.wall.items.some((i) => BOX_KEEPS.has(i.id))) ||
       NEVER_ON_WALL.has(id)
     )
       continue;
@@ -442,7 +449,15 @@ export function excerptsOf(state: PlayerState, materials: Material[]): WallExcer
 export function addExcerpt(state: PlayerState, x: WallExcerpt): PlayerState {
   const list = state.excerpts ?? [];
   if (list.some((e) => e.id === x.id)) return state;
-  const at = freeBlock(state.wall.items, () => CARD_W, CARD_W, CARD_H) ?? onWall(0, GRID_TOP);
+  // Рядом со своим листом, если он на стене (WALL-A); иначе — свободное место доски.
+  const noteW = new Map(state.wall.notes.map((n) => [n.id, n.width ?? NOTE_STYLE[n.kind].width]));
+  const widthOf = (id: string) => noteW.get(id) ?? CARD_W;
+  const src = state.wall.items.find((i) => i.id === x.material);
+  const at =
+    (src && freeNear(state.wall.items, widthOf, src)) ??
+    freeBlock(state.wall.items, widthOf, CARD_W, CARD_H) ??
+    freeNear(state.wall.items, widthOf, src ?? { x: PLACE_RIGHT, y: GRID_TOP }, true) ??
+    onWall(0, GRID_TOP);
   const z = state.wall.items.reduce((m, i) => Math.max(m, i.z), 0) + 1;
   return {
     ...state,
@@ -545,18 +560,76 @@ function freeBlock(
   w: number,
   h: number,
 ): { x: number; y: number } | null {
-  const gap = GROUP_GAP;
-  const busy = (x: number, y: number) =>
-    items.some(
-      (i) =>
-        i.x < x + w + gap &&
-        i.x + widthOf(i.id) + gap > x &&
-        i.y < y + h + gap &&
-        i.y + CARD_H + gap > y,
-    );
+  // Места стартовых листов, пока они на столе, заняты (WALL-A): прочитанные, они повиснут туда.
+  const all = [...items, ...reservedStart(items)];
   for (let y = GRID_TOP; y + h <= BOARD_INNER.bottom; y += 30)
-    for (let x = 0; x + w <= PLACE_RIGHT; x += 50) if (!busy(x, y)) return { x, y };
+    for (let x = 0; x + w <= PLACE_RIGHT; x += 50)
+      if (!overlaps(all, widthOf, x, y, w, h, GROUP_GAP)) return { x, y };
   return null;
+}
+
+/** Занят ли прямоугольник x, y, w × h (с зазором gap) чем-то на стене. */
+function overlaps(
+  items: readonly WallItem[],
+  widthOf: (id: string) => number,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  gap: number,
+): boolean {
+  return items.some(
+    (i) =>
+      i.x < x + w + gap &&
+      i.x + widthOf(i.id) + gap > x &&
+      i.y < y + h + gap &&
+      i.y + CARD_H + gap > y,
+  );
+}
+
+/** Начальное место стартового листа (ST-B): по номеру описи (01 — первое), как до конвертов. */
+function startSlotOf(id: string): { x: number; y: number } {
+  const k = Number(id) - 1;
+  return { x: (k % GRID_COLS) * GRID_DX, y: GRID_TOP + Math.floor(k / GRID_COLS) * GRID_DY };
+}
+
+/**
+ * Ближайшее к точке свободное место под карточку (WALL-A): выписка — рядом со своим листом,
+ * стартовый лист — рядом со своим местом, если его заняли. В пределах ~4 карточек (`wide` — по
+ * всей доске), иначе null.
+ */
+function freeNear(
+  items: readonly WallItem[],
+  widthOf: (id: string) => number,
+  near: { x: number; y: number },
+  wide = false,
+): { x: number; y: number } | null {
+  const all = [...items, ...reservedStart(items)];
+  const spots: { x: number; y: number; d: number }[] = [];
+  const rx = wide ? WALL_BOUNDS.right - WALL_BOUNDS.left : 880;
+  const ry = wide ? WALL_BOUNDS.bottom - WALL_BOUNDS.top : 660;
+  for (let dy = -ry; dy <= ry; dy += 30)
+    for (let dx = -rx; dx <= rx; dx += 40) {
+      const x = near.x + dx;
+      const y = near.y + dy;
+      if (x < WALL_BOUNDS.left + 20 || y < GRID_TOP) continue;
+      if (x + CARD_W > WALL_BOUNDS.right - 20 || y + CARD_H > BOARD_INNER.bottom) continue;
+      spots.push({ x, y, d: Math.hypot(dx, dy * 1.3) });
+    }
+  spots.sort((a, b) => a.d - b.d);
+  const hit = spots.find((p) => !overlaps(all, widthOf, p.x, p.y, CARD_W, CARD_H, 20));
+  return hit ? { x: hit.x, y: hit.y } : null;
+}
+
+/** Места стартовых листов, ещё не повешенных: держатся свободными (WALL-A). */
+function reservedStart(items: readonly WallItem[]): WallItem[] {
+  const on = new Set(items.map((i) => i.id));
+  return START_STACK.filter((id) => !on.has(id)).map((id) => ({
+    id: `r:${id}`,
+    ...startSlotOf(id),
+    z: 0,
+    rot: 0,
+  }));
 }
 
 /** Где на доске можно вешать группы: с отступом от рамы. */
@@ -586,6 +659,8 @@ export function openContainer(
   const fresh = containerContents(c).filter(
     (m) => have.has(m) && !onWallNow.has(m) && !onDeskNow.has(m),
   );
+  // Коробка «Личные вещи» (BOX-B): вскрыта — пакеты остаются в ней, ни на стену, ни на стол.
+  if (id === 'personal') return { ...state, opened };
   const spill = SPILL_CONTAINERS.has(id);
   const toDesk = spill ? fresh.filter((m) => c.files.includes(m) || DESK_DEVICES.has(m)) : [];
   const ids = fresh.filter((m) => !toDesk.includes(m));
@@ -668,14 +743,63 @@ function hangGroup(
  */
 export function fileFromDesk(state: PlayerState, ids: readonly string[]): PlayerState {
   const onDesk = new Set((state.desk ?? []).map((d) => d.id));
-  const want = ids.filter((id) => onDesk.has(id));
-  let next = state;
+  // Опись (OPS-A) на стену сама не уходит — остаётся на столе.
+  const want = ids.filter(
+    (id) => onDesk.has(id) && !START_STACK.includes(id) && id !== INVENTORY_ID,
+  );
+  // Стартовые листы (ST-B) — на свои начальные места, рядом с карточками людей, как висели прежде.
+  let next = hangStart(
+    state,
+    ids.filter((id) => onDesk.has(id) && START_STACK.includes(id)),
+  );
   for (const c of CONTAINERS) {
     const mine = containerContents(c).filter((m) => want.includes(m));
     if (mine.length) next = hangGroup(next, mine, { id: containerLabelId(c.id), text: c.label });
   }
   const rest = want.filter((id) => !CONTAINERS.some((c) => containerContents(c).includes(id)));
   return hangGroup(next, rest, null);
+}
+
+/** Отметить, что материал открывали (OP-A): без повторов; тот же объект, если уже отмечен. */
+export function markLooked(state: PlayerState, id: string): PlayerState {
+  if (!/^(\d{2}|L\d{3})$/.test(id) || state.looked?.includes(id)) return state;
+  return { ...state, looked: [...(state.looked ?? []), id].slice(-400) };
+}
+
+/**
+ * Какие материалы называет строка описи дела (лист 04, OP-A): «файл 01», «файлы 30–36»,
+ * «конверт …, файл 52». Строка без файла (не изымалось, у компании) — пусто.
+ */
+export function inventoryFiles(where: string): string[] {
+  const m = /файл(?:ы)?\s+(\d{2})(?:\s*[–-]\s*(\d{2}))?/.exec(where);
+  if (!m?.[1]) return [];
+  const from = Number(m[1]);
+  const to = Number(m[2] ?? m[1]);
+  return Array.from({ length: to - from + 1 }, (_, k) => String(from + k).padStart(2, '0'));
+}
+
+/** Стартовые листы со стола — на начальные места стены (ST-B). */
+function hangStart(state: PlayerState, ids: string[]): PlayerState {
+  if (!ids.length) return state;
+  const gone = new Set(ids);
+  let z = state.wall.items.reduce((m, i) => Math.max(m, i.z), 0);
+  const noteW = new Map(state.wall.notes.map((n) => [n.id, n.width ?? NOTE_STYLE[n.kind].width]));
+  const widthOf = (x: string) => noteW.get(x) ?? CARD_W;
+  const placed: WallItem[] = [];
+  for (const id of ids) {
+    // Место — по номеру описи; занято (игрок перевесил туда своё) — ближайшее свободное (WALL-A).
+    const others = [...state.wall.items.filter((i) => !gone.has(i.id)), ...placed];
+    const want = startSlotOf(id);
+    const at = overlaps(others, widthOf, want.x, want.y, CARD_W, CARD_H, 10)
+      ? (freeNear(others, widthOf, want) ?? want)
+      : want;
+    placed.push({ id, ...at, z: ++z, rot: hangTilt(id) });
+  }
+  return {
+    ...state,
+    desk: state.desk?.filter((d) => !gone.has(d.id)),
+    wall: { ...state.wall, items: [...state.wall.items.filter((i) => !gone.has(i.id)), ...placed] },
+  };
 }
 
 /** Высыпать на стол: порядок — как в конверте, первое — снизу; места ещё нет (решит стол). */
@@ -685,10 +809,33 @@ function spillOnDesk(desk: DeskItem[], ids: string[]): DeskItem[] {
 }
 
 /**
+ * Повесить на свободное место рядом с точкой (WALL-A): «На стену» из «Входящих» — у середины
+ * видимой стены, найденное руками — у вещи-источника. Рядом занято — свободное место доски; доска
+ * завешана — в точку (поверх, игрок перевесит сам). Уже висит — без изменений.
+ */
+export function hangNear(
+  state: PlayerState,
+  id: string,
+  near: { x: number; y: number },
+): PlayerState {
+  if (state.wall.items.some((i) => i.id === id)) return state;
+  const noteW = new Map(state.wall.notes.map((n) => [n.id, n.width ?? NOTE_STYLE[n.kind].width]));
+  const widthOf = (x: string) => noteW.get(x) ?? CARD_W;
+  const at =
+    freeNear(state.wall.items, widthOf, near) ??
+    freeBlock(state.wall.items, widthOf, CARD_W, CARD_H) ??
+    freeNear(state.wall.items, widthOf, near, true) ??
+    near;
+  return hangFromDesk(state, id, at.x, at.y);
+}
+
+/**
  * Со стола — на стену (3D-стол, WL-A): вещь уходит со стола и висит там, где отпустили (x, y —
  * мир стены, верхний левый угол карточки), поверх остального.
  */
 export function hangFromDesk(state: PlayerState, id: string, x: number, y: number): PlayerState {
+  // Опись на планшете (OPS-A) — вещь стола, на стену не вешается.
+  if (id === INVENTORY_ID) return state;
   const z = state.wall.items.reduce((m, i) => Math.max(m, i.z), 0) + 1;
   const item: WallItem = { id, ...onWall(x, y), z, rot: hangTilt(id) };
   return {
@@ -700,7 +847,32 @@ export function hangFromDesk(state: PlayerState, id: string, x: number, y: numbe
 
 /** Вскрыть всё сразу (служебная кнопка «Подготовка», автотесты): стартовая сетка, как до конвертов. */
 export function openAll(state: PlayerState, materials: Material[]): PlayerState {
-  return reconcile({ ...state, opened: CONTAINERS.map((c) => c.id) }, materials);
+  // Стартовая стопка (ST-B) и опись — тоже на стену, на начальные места: «всё вскрыто, как до
+  // конвертов» (служебная кнопка и автотесты).
+  const desk = state.desk?.filter((d) => !START_STACK.includes(d.id) && d.id !== INVENTORY_ID);
+  const r = reconcile({ ...state, desk, opened: CONTAINERS.map((c) => c.id) }, materials);
+  // Пакеты личных вещей — тоже на стену, на начальные места (BOX-B у игрока держит их в коробке).
+  let z = r.wall.items.reduce((m, i) => Math.max(m, i.z), 0);
+  const bags = [...BOX_KEEPS]
+    .filter((id) => materials.some((m) => m.id === id) && !r.wall.items.some((i) => i.id === id))
+    .flatMap((id) => {
+      const slot = startSlot(id, materials);
+      return slot ? [{ id, ...slot, z: ++z, rot: hangTilt(id) }] : [];
+    });
+  const withBags = bags.length
+    ? { ...r, wall: { ...r.wall, items: [...r.wall.items, ...bags] } }
+    : r;
+  // Газета — на столе перед игроком, как до «Входящих» (служебный режим, автотесты).
+  const paperFree =
+    materials.some((m) => m.id === NEWSPAPER_ID) &&
+    !withBags.wall.items.some((i) => i.id === NEWSPAPER_ID) &&
+    !(withBags.desk ?? []).some((d) => d.id === NEWSPAPER_ID);
+  return paperFree
+    ? {
+        ...withBags,
+        desk: [{ id: NEWSPAPER_ID, ...NEWSPAPER_AT, layer: 0 }, ...(withBags.desk ?? [])],
+      }
+    : withBags;
 }
 
 /**
@@ -720,15 +892,5 @@ export function boardCamera(vp: { width: number; height: number }): Camera {
     x: round((vp.width - w * zoom) / 2 - WALL_BOUNDS.left * zoom),
     y: round((vp.height - h * zoom) / 2 - WALL_BOUNDS.top * zoom),
     zoom: round(zoom),
-  };
-}
-
-/** Камера стены обычного масштаба, подведённая к точке стены (левый верхний угол с полями). */
-export function focusCamera(x: number, y: number): Camera {
-  const { zoom } = DEFAULT_WALL_CAMERA;
-  return {
-    x: Math.round(Math.min(DEFAULT_WALL_CAMERA.x - x * zoom, -WALL_BOUNDS.left * zoom)),
-    y: Math.round(Math.min(DEFAULT_WALL_CAMERA.y - y * zoom, -WALL_BOUNDS.top * zoom)),
-    zoom,
   };
 }

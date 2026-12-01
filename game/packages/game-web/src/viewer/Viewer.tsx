@@ -1,4 +1,4 @@
-import { EPILOGUE_ID, inboxIds, PERSONS, PIECES } from '@bunker/shared';
+import { EPILOGUE_ID, inboxIds, inventoryFiles, PERSONS, PIECES, PORTION_2 } from '@bunker/shared';
 import {
   type CSSProperties,
   type MouseEvent,
@@ -11,7 +11,10 @@ import {
 import Markdown, { type Components } from 'react-markdown';
 import remarkBreaks from 'remark-breaks';
 import remarkGfm from 'remark-gfm';
+import { newId } from '../canvas/geometry.ts';
+import { inStorage } from '../delivery.ts';
 import { trackReading } from '../dev/readingLog.ts';
+import { useEscLayer } from '../esc.ts';
 import { wheelIntent } from '../input.ts';
 import { useMenu } from '../menu/menu-store.ts';
 import { NO_LINKS, remarkSites } from '../paperLinks.tsx';
@@ -19,7 +22,7 @@ import { MediaPlayer } from '../player/MediaPlayer.tsx';
 import { EMBEDDED_MEDIA, MEDIA_IDS, splitEmbedded } from '../player/media.ts';
 import { clearFind, highlightFind } from '../search/highlight.ts';
 import { useGame } from '../store.ts';
-import { quoteCard, toVerdict, useVerdictOpen, wholeCard } from '../verdict/cards.ts';
+import { quoteCard, toVerdict, useVerdictTakesMaterial, wholeCard } from '../verdict/cards.ts';
 import { excerptBody, isBundleListing, rowTarget } from './bundles.ts';
 import { splitSection } from './pieces.ts';
 import { sameRange, snapToWords, unitRangeAt } from './selectUnit.ts';
@@ -53,6 +56,9 @@ const textOf = (n: TextNode): string =>
  * Широкая таблица (RV-23): лист 37 — 11 столбцов в колонке 612 px, последние три дня обрезались.
  * Признак — прикидка: самые длинные слова столбцов кеглем листа не помещаются в ширину строки листа.
  */
+/** Опись материалов дела (лист 04): рабочий лист с галочками (OP-A). */
+const INVENTORY_ID = '04';
+
 /** Строка листа на экране 1366 (замер e2e): 535 px. */
 const PAPER_LINE_PX = 535;
 const CHAR_EM = 0.58;
@@ -104,6 +110,12 @@ export function Viewer({ materialId }: ViewerProps) {
   const material = useGame((g) => g.materials.find((m) => m.id === materialId));
   // Папка, вытащенная из пачки, — только её листы из описи (до отдельного документа, DS-A).
   const excerpt = useGame((g) => g.excerpt);
+  // Что игрок открывал — галочки описи (OP-A); строкой, чтобы не перерисовывать лист на каждое изменение.
+  const lookedKey = useGame((g) =>
+    materialId === INVENTORY_ID ? (g.state?.looked ?? []).join(',') : '',
+  );
+  // Вещдоки ещё в камере хранения (SD5-A): у их строк описи — карандашом «в камере хранения».
+  const stored = useGame((g) => materialId === INVENTORY_ID && inStorage(g.state, g.materials));
   // Обрывок, вложенный в этот материал (SRC-A): лежит в листе отдельно, его можно вынуть.
   const piece = material ? PIECES.find((p) => p.from === material.id) : undefined;
   const pieceTaken = useGame((g) => !!piece && !!g.state?.pieces?.includes(piece.key));
@@ -111,7 +123,7 @@ export function Viewer({ materialId }: ViewerProps) {
   const person = PERSONS.find((p) => p.id === materialId);
   const close = useGame((g) => g.closeViewer);
   const folderOpen = useGame((g) => g.folderOpen);
-  const verdictOpen = useVerdictOpen();
+  const verdictOpen = useVerdictTakesMaterial();
   const notebookOpen = useGame((g) => g.notebookOpen);
   // Поиск открыт — панель справа поверх затемнения, лист левее (SR-D).
   const searchOpen = useGame((g) => g.searchOpen);
@@ -223,22 +235,60 @@ export function Viewer({ materialId }: ViewerProps) {
     window.getSelection()?.removeAllRanges();
     setSel(null);
   };
+  // Полоска с бумаги (CMP-C): только с листа дела (не эпилог, не обрывок).
+  const canStrip = materialId !== EPILOGUE_ID && /^(\d{2}|L\d{3})$/.test(materialId);
+  const toWall = () => {
+    if (!sel || !material) return;
+    useGame.getState().pinExcerpt({
+      id: `x:${newId()}`,
+      text: sel.text.replace(/\s+/g, ' ').trim().slice(0, 600),
+      material: materialId,
+      source: `${material.id} · ${material.title}`.slice(0, 160),
+      place: { kind: 'paper' },
+    });
+    window.getSelection()?.removeAllRanges();
+    setSel(null);
+  };
   // Разбор Markdown — один раз на материал, а не на каждое движение мыши (инструменты двигаются).
   const doc = useMemo(() => {
+    const lookedSet = new Set(lookedKey ? lookedKey.split(',') : []);
     // У описи пачки строка — своя цель крупного плана: «L985 лист 19–24» (FV-A).
     const components: Components =
-      material && isBundleListing(material.id)
+      material?.id === INVENTORY_ID
         ? {
             ...PAPER,
+            // Опись дела — рабочий лист (OP-A): у строки, чьи материалы игрок открывал, — карандашная
+            // галочка. «Открывал», не «прочитал»: игра не знает, что прочитано.
             tr: ({ node, ...props }) => {
-              const first = node?.children.find(
+              const cells = (node?.children ?? []).filter(
                 (c): c is Extract<typeof c, { type: 'element' }> => c.type === 'element',
               );
-              if (first?.tagName !== 'td') return <tr {...props} />;
-              return <tr {...props} data-osmotr-target={rowTarget(material.id, textOf(first))} />;
+              const last = cells[cells.length - 1];
+              if (!last || last.tagName !== 'td') return <tr {...props} />;
+              const files = inventoryFiles(textOf(last));
+              const done = files.length > 0 && files.every((id) => lookedSet.has(id));
+              const away = stored && files.some((id) => PORTION_2.has(id));
+              return (
+                <tr
+                  {...props}
+                  className={done ? 'inventory-done' : away ? 'inventory-stored' : undefined}
+                  data-inventory={files.join(',') || undefined}
+                />
+              );
             },
           }
-        : PAPER;
+        : material && isBundleListing(material.id)
+          ? {
+              ...PAPER,
+              tr: ({ node, ...props }) => {
+                const first = node?.children.find(
+                  (c): c is Extract<typeof c, { type: 'element' }> => c.type === 'element',
+                );
+                if (first?.tagName !== 'td') return <tr {...props} />;
+                return <tr {...props} data-osmotr-target={rowTarget(material.id, textOf(first))} />;
+              },
+            }
+          : PAPER;
     const md = (text: string) => (
       <Markdown remarkPlugins={[remarkGfm, remarkBreaks, remarkSites]} components={components}>
         {unwrapLines(text)}
@@ -290,22 +340,21 @@ export function Viewer({ materialId }: ViewerProps) {
         )}
       </>
     );
-  }, [material, excerpt, piece, pieceTaken]);
+  }, [material, excerpt, piece, pieceTaken, lookedKey, stored]);
 
   const { goTo, page } = sheet;
   // Эпилог (автор 17.11): закрыть нельзя — только «Завершить дело»; вернуться к делу — из меню.
   const final = materialId === EPILOGUE_ID;
   const dismiss = useMemo(() => (final ? () => undefined : close), [final, close]);
+  useEscLayer(true, () => dismiss());
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      // Печатают в поле поиска рядом с листом — стрелки двигают курсор, а не страницы.
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
-        if (e.key === 'Escape') dismiss();
-        return;
-      }
-      if (e.key === 'Escape') dismiss();
-      // Последняя страница — дальше следующий лист стола (DC-B); первая — назад, предыдущий.
-      else if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+      // Печатают в поле поиска рядом с листом — стрелки двигают курсор, а не страницы; Esc в поле
+      // сначала снимает с него фокус (esc.ts).
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      // Esc — верхний слой (useEscLayer выше, 2b-П1); последняя страница — дальше следующий лист
+      // стола (DC-B); первая — назад, предыдущий.
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') {
         if (page < sheet.pages - 1 || runAt < 0) goTo(page + 1);
         else useGame.getState().deskStep(1);
       } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
@@ -315,7 +364,7 @@ export function Viewer({ materialId }: ViewerProps) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [dismiss, goTo, page, sheet.pages, runAt]);
+  }, [goTo, page, sheet.pages, runAt]);
 
   if (!material && !person) return null;
 
@@ -326,6 +375,7 @@ export function Viewer({ materialId }: ViewerProps) {
     <div
       className={`viewer${final ? ' viewer-final' : ''}${folderOpen ? ' viewer-with-folder' : ''}${searchOpen ? ' viewer-with-search' : ''}${notebookOpen ? ' viewer-with-notebook' : ''}`}
       data-testid="viewer"
+      data-material={materialId}
       role="dialog"
       aria-label={excerpt?.title ?? material?.title ?? person?.name}
       onPointerDown={(e) => {
@@ -547,7 +597,7 @@ export function Viewer({ materialId }: ViewerProps) {
       {run && runAt >= 0 && (
         <div className="desk-run" data-testid="desk-run">
           <span className="desk-run-count" data-testid="desk-run-count">
-            Со стола · {runAt + 1} из {run.ids.length}
+            {run.label ?? 'Со стола'} · {runAt + 1} из {run.ids.length}
           </span>
           <span className="desk-run-nav">
             <button
@@ -573,18 +623,23 @@ export function Viewer({ materialId }: ViewerProps) {
               ›
             </button>
           </span>
-          <button
-            type="button"
-            className="tool"
-            data-testid="desk-keep"
-            aria-pressed={kept}
-            onClick={() => useGame.getState().toggleKeep()}
-          >
-            {kept ? 'Остаётся на столе' : 'Оставить на столе'}
-          </button>
-          <small className="desk-run-hint">
-            {kept ? 'Лист останется на столе.' : 'Закроете — прочитанное повиснет на стене.'}
-          </small>
+          {/* Оставить на столе и «прочитанное — на стену» — только у стопки стола (DC-B). */}
+          {(run.source ?? 'desk') === 'desk' && (
+            <>
+              <button
+                type="button"
+                className="tool"
+                data-testid="desk-keep"
+                aria-pressed={kept}
+                onClick={() => useGame.getState().toggleKeep()}
+              >
+                {kept ? 'Остаётся на столе' : 'Оставить на столе'}
+              </button>
+              <small className="desk-run-hint">
+                {kept ? 'Лист останется на столе.' : 'Закроете — прочитанное повиснет на стене.'}
+              </small>
+            </>
+          )}
         </div>
       )}
       {sheet.closeup && (
@@ -592,18 +647,33 @@ export function Viewer({ materialId }: ViewerProps) {
           {sheet.closeup}
         </aside>
       )}
-      {sel && material && verdictOpen && (
-        <button
-          type="button"
-          className="to-petition"
-          data-testid="to-folder"
-          style={{ left: sel.x, top: sel.y + 6 }}
-          // Кнопка не снимает выделение, пока на неё нажимают.
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={toFolder}
-        >
-          В заключение
-        </button>
+      {sel && material && (canStrip || verdictOpen) && (
+        <div className="sel-actions" style={{ left: sel.x, top: sel.y + 6 }}>
+          {/* «На стену» с бумаги (CMP-C, A-288): полоска-выписка, щелчок по ней — лист на строке. */}
+          {canStrip && (
+            <button
+              type="button"
+              className="to-petition"
+              data-testid="to-wall"
+              // Кнопка не снимает выделение, пока на неё нажимают.
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={toWall}
+            >
+              На стену
+            </button>
+          )}
+          {verdictOpen && (
+            <button
+              type="button"
+              className="to-petition"
+              data-testid="to-folder"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={toFolder}
+            >
+              В заключение
+            </button>
+          )}
+        </div>
       )}
     </div>
   );

@@ -2,6 +2,7 @@ import { type PcWindow, SERVER_LOG_ID } from '@bunker/shared';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ddmmyyyy, gameNow, hhmm } from '../clock.ts';
 import { useFindOnScreen, useFreeArea, useSelectionCard } from '../device/deviceView.tsx';
+import { useEscLayer } from '../esc.ts';
 import { FileIcon } from '../laptop/apps.tsx';
 import { DesktopIcon, gridAt, settle, snapToGrid, Window } from '../laptop/Desktop.tsx';
 import '../laptop/laptop.css';
@@ -72,14 +73,8 @@ export function PcView() {
   const { onUp, button } = useSelectionCard('pc-to-folder', 'pc');
   useFindOnScreen('.pc-screen', open);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') useGame.getState().setComputerOpen(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open]);
+  // Esc — верхний слой (2b-П1): лист из поиска поверх компьютера закрывается первым.
+  useEscLayer(open, () => useGame.getState().setComputerOpen(false));
 
   if (!open) return null;
   return (
@@ -195,7 +190,6 @@ function PcDesktop({ material }: { material: string | null }) {
   const [selIcon, setSelIcon] = useState<string | null>(null);
   const [startOpen, setStartOpen] = useState(false);
   const z = useRef(wins.reduce((m, p) => Math.max(m, p.z), 1));
-  const _has = (id: string) => materials.some((m) => m.id === id);
   const title = (id: string) => materials.find((m) => m.id === id)?.title ?? id;
   const started = useGame((g) => g.state?.started);
   const [now, setNow] = useState(() => gameNow(started));
@@ -243,6 +237,12 @@ function PcDesktop({ material }: { material: string | null }) {
       ];
     });
   };
+  // Ссылка на сайт дела (A-288 п. 9) — окно браузера впереди; страницу откроет сам браузер.
+  const site = useGame((g) => g.pcSite?.at);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: только на новый переход
+  useEffect(() => {
+    if (site) openWin(BROWSER.win);
+  }, [site]);
   // Из поиска — сразу туда, где лежит материал.
   // biome-ignore lint/correctness/useExhaustiveDependencies: только при входе с материалом
   useEffect(() => {
