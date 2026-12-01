@@ -178,7 +178,8 @@
   font: inherit;
   font-size: 12px;
   text-shadow: 1px 1px 2px #000;
-  word-break: break-word;
+  /* Переносы — по словам и местам, что даёт breakable(); слово целиком не влезло — тогда по буквам. */
+  overflow-wrap: break-word;
   cursor: default;
 }
 .lap-icon-sel span {

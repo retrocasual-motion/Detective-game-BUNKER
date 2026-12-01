@@ -351,7 +351,7 @@ export function buildCamera24(THREE, opts = {}) {
       back: { a: loadTex('back_a.jpg', true), n: loadTex('back_n.png', false), o: loadTex('back_orm.jpg', false) },
       ctl: { a: loadTex('ctl_a.jpg', true), n: loadTex('ctl_n.png', false), o: loadTex('ctl_orm.jpg', false) },
       side: { a: loadTex('side_a.jpg', true, true), n: loadTex('side_n.png', false, true), o: loadTex('side_orm.jpg', false, true) },
-      tile: { n: loadTex('tile_n.png', false, true), o: loadTex('tile_orm.jpg', false, true) },
+      tile: { n: loadTex('tile_n.png', false, true), o: loadTex('tile_orm.jpg', false, true), olive: loadTex('olive_a.jpg', true, true) },
       label: o.label !== false ? { a: loadTex('label_a.jpg', true), n: loadTex('label_n.png', false), r: loadTex('label_r.jpg', false) } : null };
   } else {
     const F = drawFront(o.textureSize), B = drawBack(o.textureSize);
@@ -372,6 +372,13 @@ export function buildCamera24(THREE, opts = {}) {
     : phys({ color: new THREE.Color(0.55, 0.56, 0.58), roughness: 1.6, metalness: 1, roughnessMap: M.tile.o });
   const mChrome = phys({ color: new THREE.Color(0.86, 0.86, 0.87), roughness: 1.0, metalness: 0.95, roughnessMap: M.tile.o, normalMap: M.tile.n, normalScale: new THREE.Vector2(0.3, 0.3) });
   const mSatin = phys({ color: new THREE.Color(0.72, 0.72, 0.73), roughness: 1.7, metalness: 0.9, roughnessMap: M.tile.o, normalMap: M.tile.n, normalScale: new THREE.Vector2(0.4, 0.4) });
+  // акцент CB-E (автор 02.12.2026): олива #5f5f40 — матовая краска по металлу на спуске и рифлёном крае диска режимов
+  // (кольцо объектива — та же краска в фото-карте переда, tools/accent_maps.py). Рельеф — та же плитка металла, слабее;
+  // шероховатость плитки ≈ 0,15 → множитель 4,1 даёт ≈ 0,62 с её разбросом. Цвет — плитка краски olive_a.jpg (тот же разброс
+  // фото-плитки в тоне); альбедо #4c4c33 темнее палитры #5f5f40: при белом свете страницы палитровый тон выходил хаки.
+  const mOlive = M.tile.olive
+    ? phys({ map: M.tile.olive, roughness: 4.1, metalness: 0, roughnessMap: M.tile.o, normalMap: M.tile.n, normalScale: new THREE.Vector2(0.25, 0.25) })
+    : phys({ color: new THREE.Color().setStyle('#4c4c33', THREE.SRGBColorSpace), roughness: 4.1, metalness: 0, roughnessMap: M.tile.o });
   const mDark = phys({ color: 0x030303, roughness: 0.9, metalness: 0 });
   const mBlack = phys({ color: new THREE.Color(0.012, 0.012, 0.014), roughness: 0.62, metalness: 0 });
   const mScreen = phys({ color: new THREE.Color(0.0018, 0.0020, 0.0024), roughness: 0.8, metalness: 0, specularIntensity: 0.08, emissive: new THREE.Color(0x000000) });
@@ -498,21 +505,21 @@ export function buildCamera24(THREE, opts = {}) {
   }
   { // диск режимов: рифлёный бок, значки сверху (не нажимается)
     const P2 = B.dial;
-    mesh(lathe([[6.5, 0.0], [6.5, 1.9], [6.2, 2.2]], 0, P2.x, P2.z, true), mSatin, 'mode_dial_side');
+    mesh(lathe([[6.5, 0.0], [6.5, 1.9], [6.2, 2.2]], 0, P2.x, P2.z, true), mOlive, 'mode_dial_side');
     const top = new THREE.CircleGeometry(6.2 * MM, LSEG); top.rotateX(Math.PI / 2); top.rotateY(Math.PI); top.translate(P2.x, -0.0022, P2.z);
     if (M.ctl) { const pos = top.attributes.position, uv = top.attributes.uv; for (let i = 0; i < pos.count; i++) { const t = cUV(pos.getX(i), pos.getZ(i)); uv.setXY(i, t[0], t[1]); }
       mesh(top, mCtl, 'mode_dial_top'); }   // верх диска — фото (круговая шлифовка) со значками из слоя надписей
     else mesh(top, phys({ map: canvasTex(drawDial(), true), roughness: 0.42, metalness: 0.9 }), 'mode_dial_top');
     const knurl = []; // насечка по боку — одним мешем
     for (let k = 0; k < 40; k++) { const g = new THREE.BoxGeometry(0.00045, 0.0015, 0.00035); g.translate(0, -0.00105, 0.0065); g.rotateY(k / 40 * Math.PI * 2); g.translate(P2.x, 0, P2.z); knurl.push(g); }
-    mesh(mergeGeos(THREE, knurl), mSatin, 'mode_dial_knurl', false);
+    mesh(mergeGeos(THREE, knurl), mOlive, 'mode_dial_knurl', false);
   }
   { // верхняя грань: спуск (большая хромированная кнопка в кольце) и питание
     const zT = -hd, yM = T / 2;
     const top = (x, r, h, bev, mat, name) => { const g = keyGroup(name, x, yM, zT);
       const c2 = chipGeo(THREE, { hw: r, hd: r, r, y0: 0, h, bevel: bev, seg: KSEG }); c2.rotateX(-Math.PI / 2); mesh(c2, mat, name + '_cap', true, g); return g; };
     { const base = chipGeo(THREE, { hw: 0.0068, hd: 0.0068, r: 0.0068, y0: 0, h: 0.0004, bevel: 0.00015, seg: KSEG }); base.rotateX(-Math.PI / 2); base.translate(D.top.shutter, yM, zT); mesh(base, mSatin, 'shutter_base'); }
-    keys.btn_shutter = { obj: top(D.top.shutter, 0.0052, 0.0013, 0.0005, mChrome, 'btn_shutter'), axis: [0, 0, 1], travel: 0.0007 };
+    keys.btn_shutter = { obj: top(D.top.shutter, 0.0052, 0.0013, 0.0005, mOlive, 'btn_shutter'), axis: [0, 0, 1], travel: 0.0007 };
     { const well = chipGeo(THREE, { hw: 0.0031, hd: 0.0031, r: 0.0031, y0: 0, h: 0.00002, bevel: 0.000005, seg: KSEG }); well.rotateX(-Math.PI / 2); well.translate(D.top.power, yM, zT); mesh(well, mDark, 'power_gap', false); }
     keys.btn_power = { obj: top(D.top.power, 0.0026, 0.00035, 0.00015, mSatin, 'btn_power'), axis: [0, 0, 1], travel: 0.00025 };
   }

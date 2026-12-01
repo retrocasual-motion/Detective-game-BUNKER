@@ -1,0 +1,195 @@
+{
+  "duration_api_ms": 256589,
+  "stop_reason": "end_turn",
+  "session_id": "d9d6e8e7-f46a-4859-833e-42027a2fe94b",
+  "total_cost_usd": 1.3330597999999998,
+  "usage": {
+    "input_tokens": 18,
+    "cache_creation_input_tokens": 36250,
+    "cache_read_input_tokens": 545334,
+    "output_tokens": 14360,
+    "output_tokens_details": {
+      "thinking_tokens": 7542
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 36250,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1180,
+        "cache_read_input_tokens": 78690,
+        "cache_creation_input_tokens": 3044,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3044
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 1245,
+      "outputTokens": 247,
+      "thinkingTokens": 226,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.000248,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000
+    },
+    "claude-opus-5-5": {
+      "inputTokens": 48,
+      "outputTokens": 26343,
+      "thinkingTokens": 11185,
+      "cacheReadInputTokens": 886959,
+      "cacheCreationInputTokens": 78546,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 78546,
+      "webSearchRequests": 0,
+      "costUSD": 1.3328117999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "extra_usage_disabled",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 24,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "Раунд 2 закончен. Кто был с Коулом на площадке, пока не установлено. Уверенность в версии — около 35%.\n\n**Что дал раунд:**\n- **Момент падения.** Регистратор радиопоста записал всё по секундам. В 08:44:46 кто-то спускается по маршу на 3–4 ступени, в 08:44:52 слышна возня, в 08:45:02 треск и удар у подножия. Первые шаги у тела — только в 08:47:15.\n- **Шантаж Харта.** В 07:33:55 мужской голос у окна радиопоста говорит: «Харт, ты же не хочешь, чтобы миссис Колдер об этом узнала?» Сразу после этого с учётной записи руководителя звонят Хейлу. У Харта в кармане нашли обгоревшую нижнюю половину листа своего интервью: «…в 1998… за рулём…».\n- **Алиби.** У инженера Миллера — отметки на панелях в технической в 08:44:35 и 08:45:30. У медика Уолш и Сато — отметка выдачи в медкабинете в 08:45:05. С кухни в 08:44:39 и 08:45:20 пытались позвонить наружу. Скорее всего, это Силва: у него сестре нужна операция, а его заявку на аванс руководитель отложил.\n- **Пирс.** В 08:02 Коул выгрузил её сеанс (пользователь 05). Через эту учётную запись уходили выгрузки по внешнему маршруту 14. Следствию Пирс сказала, что не знала о его находках. После её сводки в 08:43:10 до площадки было около 18 секунд — она успевала.\n- **Ограждение.** Кадр «после замены плиты» снят не на этой площадке: за стойкой стена, а она стоит над проёмом. Отчёт Миллера о замене, по всей видимости, поддельный.\n- **Тревога 12.10.** Сообщение «нанесён удар» прозвучало накануне вечером, а реальный удар был только 13.10 в 10:40. Похоже на инсценировку для эксперимента HEXON.\n\n**Подозреваемые:**\n\n| Кто | % | Главное |\n|---|---|---|\n| Харт | 35 | шантаж, у него сожжённая половина листа, опоздал к телу на ~2 мин |\n| Пирс | 25 | Коул раскрыл её выгрузки, она успевала к площадке |\n| Несчастный случай | 15 | |\n| Моро | 10 | была в комнате анкет рядом с площадкой; скорее свидетель |\n| Другое | 10 | |\n| Миллер | 5 | алиби по панелям |\n\nСлабое место версии против Харта: в 08:44:20 на радиопосту перебирали станции. Если это делал он, у него алиби. Но приёмник стоял в режиме «ПОИСК» и мог переключаться сам.\n\n**Действия на раунд 3 (в `actions.md`):**\n- пролистать и увеличить спрятанную папку A-24;\n- графический ключ ноутбука 2-4-8-6 — по подсказке «наш первый знак», это старый логотип HEXON;\n- PIN телефона 1001 — день рождения Аны, 1 октября;\n- открыть сеансы пользователей 05 и 01;\n- увеличить квитанцию Миллера и жетоны Харта.\n\nРаздел «Раунд 2» дописан в `journal.md`.",
+  "ttft_ms": 2176,
+  "type": "result",
+  "duration_ms": 138136,
+  "uuid": "453545e5-0ca3-4fae-8a1a-d5955c9fbf6a",
+  "ttft_stream_ms": 1634,
+  "time_to_request_ms": 594,
+  "time_to_request_phases_ms": {
+    "other": 3,
+    "system_prompt": 1,
+    "resume_other": 0,
+    "process_user_input": 2,
+    "input_attachments": 47,
+    "input_hooks": 2,
+    "conversation_append": 0,
+    "transcript_persist": 6,
+    "tool_pool_refresh": 1,
+    "init_message": 7,
+    "init_frame_send": 2,
+    "engine_pickup": 1,
+    "loop_entry": 2,
+    "message_prep": 0,
+    "model_config_wait": 1,
+    "autocompact": 1,
+    "request_announcements": 1,
+    "query_setup": 1,
+    "model_gates": 501,
+    "tool_schema_build": 5,
+    "message_normalization": 3,
+    "client_creation": 2,
+    "request_build": 5
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 4,
+  "time_to_request_cpu_ms": 203,
+  "time_to_request_major_faults": 12151,
+  "input_attachments_detail": {
+    "slowest_producer": "changed_files",
+    "slowest_producer_ms": 40,
+    "cpu_ms": 47,
+    "major_faults": 5499,
+    "changed_files_reread": 1,
+    "setup_ms": 0,
+    "prompt_producers_ms": 0,
+    "ambient_start_ms": 4,
+    "ambient_wait_ms": 40,
+    "render_ms": 0,
+    "producers": 41,
+    "token_counts": 0,
+    "changed_files_read_ms": 9
+  },
+  "tool_schema_build_detail": {
+    "betas_ms": 0,
+    "waits_ms": 3,
+    "placement_ms": 0,
+    "render_ms": 2,
+    "after_ms": 0,
+    "other_ms": 0,
+    "tools": 5,
+    "new_schemas": 5
+  },
+  "message_normalization_detail": {
+    "before_ms": 0,
+    "normalize_ms": 3,
+    "images_ms": 0,
+    "post_process_ms": 0,
+    "after_ms": 0,
+    "other_ms": 0,
+    "messages": 120,
+    "wire_messages": 47
+  },
+  "request_build_detail": {
+    "records_ms": 0,
+    "system_ms": 1,
+    "headers_ms": 0,
+    "cache_break_record_ms": 1,
+    "plans_ms": 0,
+    "retry_setup_ms": 0,
+    "sent_build_ms": 3,
+    "record_attempt_ms": 0,
+    "other_ms": 0,
+    "sent_build_safety_context_ms": 0,
+    "sent_build_cache_breakpoints_ms": 0,
+    "sent_build_surrogate_scan_ms": 1
+  },
+  "first_content_frame_ms": 1634,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-04T14:35:16.031Z",
+  "_returncode": 0
+}

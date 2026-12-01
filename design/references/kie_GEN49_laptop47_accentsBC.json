@@ -1,0 +1,18 @@
+{
+  "_about": "GEN49 — ноутбук 47: вариант LT-BC, сочетание LT-B и LT-C из GEN46 (автор 02.12.2026: «по ноуту нравится вариант B + C»). Кобальт-циан нынешнего знака HEXON BIO #0A6E9C (ART-66): тонкая линия вокруг тачпада и узкий кант по краю крышки — только крышки, не корпуса (в LT-C генератор провёл кант и по корпусу). Проверочная картинка сочетания; модель — после приёма. Образец — REF_views.jpg из gen46. 1 × 18 = 18 кредитов.",
+  "outDir": "E:\\Projects\\bunker-media\\probes\\3d\\47_laptop_web\\gen49",
+  "resolution": "2K",
+  "aspect": "16:9",
+  "refs": {
+    "VIEWS": "E:\\Projects\\bunker-media\\probes\\3d\\47_laptop_web\\gen46\\REF_views.jpg"
+  },
+  "jobs": [
+    {
+      "label": "LT-BC_touchpad_and_lid_edge",
+      "refs": [
+        "VIEWS"
+      ],
+      "prompt": "LT-BC (file label, not part of the image, never draw it). The reference image shows one business laptop from 2009 seen twice, side by side: on the left open (screen bezel, keyboard, touchpad with two buttons, a small round power button at the top right of the keyboard deck, two metal hinges), on the right closed, lid up (a brushed lid, a small paper evidence sticker near the front left corner, two hinges at the back). Redraw it as a real studio product photograph of the real object: exactly the same two views side by side, the same angles, the same shape, the same number and position of every element, nothing added and nothing removed. The paper sticker on the lid stays exactly where it is, same size, off-white paper with the same faint printed lines and handwriting as in the reference. Black studio background, neutral white light. The body is dark neutral charcoal matte plastic (not blue, not grey-blue), the lid has a fine brushed texture, exactly the same light wear as the reference, no new smudges or stains, faint dust in the gaps. Change ONLY the colour described below. No brand names, no logos, no new text, no new stickers or labels, nothing on the screen. ACCENT (two small matching details, colour cobalt-cyan, hex 0A6E9C, a deep cobalt blue-cyan, not bright neon): 1) a very thin cobalt-cyan inlaid line, about one millimetre wide, framing the touchpad recess and running under the two touchpad buttons, slightly worn where the palm rests; the touchpad surface and buttons stay charcoal. 2) the thin outer edge of the lid only, where the lid meets the screen bezel, is a narrow band of satin cobalt-cyan anodised aluminium all the way round the lid, about one and a half millimetres wide, slightly rubbed silver at the front corners. The base of the laptop has NO coloured band, its edges stay charcoal. Everything else stays charcoal exactly as in the reference."
+    }
+  ]
+}

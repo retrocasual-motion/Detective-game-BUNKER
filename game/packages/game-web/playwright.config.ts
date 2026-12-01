@@ -22,7 +22,17 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'], viewport, reducedMotion: 'reduce' } },
+    {
+      name: 'chromium',
+      testIgnore: /motion-.*\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'], viewport, reducedMotion: 'reduce' },
+    },
+    // Путь игрока с анимациями и настоящей мышью (RV-73, RV-74): анимации — как у игрока.
+    {
+      name: 'motion',
+      testMatch: /motion-.*\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'], viewport, reducedMotion: 'no-preference' },
+    },
   ],
   // Два процесса напрямую, без вложенного pnpm --parallel (под Playwright он зависал).
   webServer: [

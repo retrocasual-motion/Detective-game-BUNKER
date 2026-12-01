@@ -559,10 +559,17 @@ export function DesktopIcon({
       }}
     >
       <FileIcon type={type} size={36} />
-      <span>{name}</span>
+      <span>{breakable(name)}</span>
     </button>
   );
 }
+
+/**
+ * Подпись значка переносится по словам, после «_» и перед расширением, а не посреди слова
+ * (RV-89: «Распорядок.do / c», «Регламент_200 / 9.doc»).
+ */
+export const breakable = (name: string) =>
+  name.replace(/_/g, '_\u200b').replace(/\.(?=[^.\s]{1,5}$)/, '\u200b.');
 
 /** Окно не меньше этого — текст читается (правка автора 11.11); не больше рабочего стола. */
 export const WIN_MIN = { w: 460, h: 300 };

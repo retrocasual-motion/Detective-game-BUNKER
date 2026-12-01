@@ -1,0 +1,196 @@
+{
+  "duration_api_ms": 119215,
+  "stop_reason": "end_turn",
+  "session_id": "d9d6e8e7-f46a-4859-833e-42027a2fe94b",
+  "total_cost_usd": 0.646721,
+  "usage": {
+    "input_tokens": 30,
+    "cache_creation_input_tokens": 42296,
+    "cache_read_input_tokens": 341625,
+    "output_tokens": 11983,
+    "output_tokens_details": {
+      "thinking_tokens": 3643
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 42296,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 925,
+        "cache_read_input_tokens": 42454,
+        "cache_creation_input_tokens": 3030,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3030
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 1245,
+      "outputTokens": 247,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.000248,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 226,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-opus-5-5": {
+      "inputTokens": 30,
+      "outputTokens": 11983,
+      "cacheReadInputTokens": 341625,
+      "cacheCreationInputTokens": 42296,
+      "webSearchRequests": 0,
+      "costUSD": 0.646473,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 3643,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 42296,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "extra_usage_disabled",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 42,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "Раунд 1 закончен. Прочитал основные материалы. Пропустил регламент, акт приёмки, вводный фильм, ролики-знакомства и фото медкабинета. Виновного пока назвать не могу: уверенность в версии около 25%.\n\n**Что нашёл:**\n- **Ограждение.** Инженер Миллер в отчёте пишет, что заменил плиту крепления 10.10. По заключению эксперта излом в основном старый, окисленный. Значит, плиту, скорее всего, не меняли, и отчёт ложный.\n- **Лист на площадке.** Там лежала верхняя половина психологического интервью Ника Харта. Силва говорит, что Харт у тела что-то спрятал в карман. Возможно, это вторая половина листа.\n- **Ключи.** Медик Уолш говорит, что дубликат ключа от кабинета руководителя пропал ещё в начале заезда. Но 13.10 координатор Пирс сдала инженеру оба ключа, включая этот дубликат.\n- **Пропавшая папка.** В шкафу руководителя не хватает одной папки. В пачке бланков из комнаты анкет — лишний слой картона и 41 лист вместо «около 40». Возможно, папка спрятана там.\n- **HEXON BIO.** Куратор Хейл был главой компании HEXON BIO. В папке руководителя лежит бланк HEXON о медосмотре в 2008 году по той же программе VL-31, «Этап A». Похоже, «витаминный комплекс» — испытание препарата. В газете есть некролог Тома Бернара, погибшего 06.10.2008, вскоре после этого осмотра.\n- **Показания Леи Моро.** Медик и Сато описывают её приход иначе, чем она сама. Медик пишет, что давление у Моро было в норме. Комната анкет, где работает Моро, — в 6 м от площадки.\n\n**Подозреваемые:**\n\n| Кто | % |\n|---|---|\n| Харт | 25 |\n| Моро | 20 |\n| Пирс | 15 |\n| Миллер | 15 |\n| Несчастный случай | 15 |\n| Другие | 10 |\n\n**Действия на этот раунд (в `actions.md`):**\n- вставить диск из конверта «Прил. 7»;\n- пролистать пачки П-02 (бланки из комнаты анкет) и П-09 (папки из кабинета руководителя);\n- увеличить кадры камеры инженера и скан бланка HEXON;\n- открыть сайты vaultline-program.com и hexon-bio.com;\n- открыть номер газеты за 07.10.2008.\n\nРаздел «Раунд 1» дописан в `journal.md`.",
+  "ttft_ms": 3380,
+  "type": "result",
+  "duration_ms": 119211,
+  "uuid": "12a48c95-139e-469c-82fd-1a0ba198ad7a",
+  "ttft_stream_ms": 3138,
+  "time_to_request_ms": 1354,
+  "time_to_request_phases_ms": {
+    "other": 3,
+    "system_prompt": 2,
+    "resume_other": 0,
+    "process_user_input": 2,
+    "input_attachments": 8,
+    "input_hooks": 2,
+    "conversation_append": 0,
+    "transcript_persist": 37,
+    "tool_pool_refresh": 1,
+    "init_message": 8,
+    "init_frame_send": 2,
+    "engine_pickup": 1,
+    "loop_entry": 2,
+    "message_prep": 0,
+    "model_config_wait": 1,
+    "autocompact": 1,
+    "request_announcements": 3,
+    "query_setup": 0,
+    "model_gates": 1269,
+    "tool_schema_build": 7,
+    "message_normalization": 1,
+    "client_creation": 3,
+    "request_build": 1
+  },
+  "turn_start_resume_kind": "none",
+  "process_turn_index": 0,
+  "time_to_request_loop_lag_ms": 8,
+  "time_to_request_cpu_ms": 314,
+  "time_to_request_major_faults": 13081,
+  "input_attachments_detail": {
+    "slowest_producer": "skill_listing",
+    "slowest_producer_ms": 4,
+    "cpu_ms": 16,
+    "major_faults": 842,
+    "setup_ms": 0,
+    "prompt_producers_ms": 0,
+    "ambient_start_ms": 2,
+    "ambient_wait_ms": 4,
+    "render_ms": 0,
+    "producers": 41,
+    "token_counts": 0
+  },
+  "tool_schema_build_detail": {
+    "betas_ms": 0,
+    "waits_ms": 2,
+    "placement_ms": 3,
+    "render_ms": 2,
+    "after_ms": 0,
+    "other_ms": 0,
+    "tools": 5,
+    "new_schemas": 5
+  },
+  "message_normalization_detail": {
+    "before_ms": 0,
+    "normalize_ms": 1,
+    "images_ms": 0,
+    "post_process_ms": 0,
+    "after_ms": 0,
+    "other_ms": 0,
+    "messages": 8,
+    "wire_messages": 2
+  },
+  "request_build_detail": {
+    "records_ms": 0,
+    "system_ms": 0,
+    "headers_ms": 0,
+    "cache_break_record_ms": 1,
+    "plans_ms": 0,
+    "retry_setup_ms": 0,
+    "sent_build_ms": 0,
+    "record_attempt_ms": 0,
+    "other_ms": 0,
+    "sent_build_safety_context_ms": 0,
+    "sent_build_cache_breakpoints_ms": 0,
+    "sent_build_surrogate_scan_ms": 0
+  },
+  "first_content_frame_ms": 3139,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-04T14:35:16.031Z",
+  "_returncode": 0
+}

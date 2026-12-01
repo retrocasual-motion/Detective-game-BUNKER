@@ -214,6 +214,22 @@ def lint(pack, quiet=False):
                         re.compile(pat)
                     except re.error as e:
                         hard.append(f"access.json: правило {r.get('id')}: плохой regex {pat!r}: {e}")
+            d = rules.get("delivery")
+            if d is not None:
+                if not isinstance(d, dict) or not d.get("files"):
+                    hard.append("access.json: delivery без files")
+                else:
+                    have = {f.name.split("__", 1)[0] for f in (pack / "player").glob("*")}
+                    for x in d["files"]:
+                        if x not in have:
+                            hard.append(f"access.json: delivery.files {x} — нет файла в player/")
+                    if not isinstance(d.get("after_round"), int) or d["after_round"] < 1:
+                        hard.append("access.json: delivery.after_round — нужно целое ≥ 1")
+                    for rid in d.get("rules", []):
+                        if rid not in seen:
+                            hard.append(f"access.json: delivery.rules {rid} — нет такого правила")
+                    if not d.get("call"):
+                        hard.append("access.json: delivery — нужен call")
             ff = rules.get("final_form")
             if ff is not None:
                 rel = ff.get("release", "") if isinstance(ff, dict) else ""
@@ -409,9 +425,10 @@ def init(pack, profile, runs_dir, model=None, request="", selftest=False, skip_p
             print(json.dumps(rep, ensure_ascii=False, indent=2))
             sys.exit("Проверка изоляции не пройдена — playtest не запускается.")
     sandbox = make_sandbox()
-    shutil.copytree(pack / "player", sandbox / "case")
-    (sandbox / "journal.md").write_text("# Журнал игрока\n", encoding="utf-8")
     acc = json.loads((pack / "gm" / "access.json").read_text(encoding="utf-8"))
+    later = set(delivery_files(pack, delivery_of(acc)))
+    shutil.copytree(pack / "player", sandbox / "case", ignore=lambda _d, names: [n for n in names if n in later])
+    (sandbox / "journal.md").write_text("# Журнал игрока\n", encoding="utf-8")
     (sandbox / "actions.md").write_text(actions_template(acc), encoding="utf-8")
     (sandbox / "replies.md").write_text("# Ответы архива\n\nПока ответов нет.\n", encoding="utf-8")
     if any(r.get("action") == "ХОДАТАЙСТВО" for r in acc.get("rules", [])):
@@ -427,6 +444,7 @@ def init(pack, profile, runs_dir, model=None, request="", selftest=False, skip_p
         "run_id": run_id, "pack": str(pack), "pack_meta": meta, "profile": profile,
         "model": model, "sandbox": str(sandbox), "session_id": str(uuid.uuid4()),
         "round": 0, "released": [], "finished": None, "requested_by_user": request,
+        "delivered_round": None if later else 0,
         "lint_warnings": warn, "isolation_probe": "skipped" if skip_probe else "ok",
         "archivist": None if no_archivist else archivist_model, "cost_usd": 0.0,
         "created": dt.datetime.now().isoformat(timespec="seconds"),
@@ -598,6 +616,42 @@ def is_released(released, prefix):
 
 def requires_met(rule, released):
     return all(is_released(released, p) for p in rule.get("requires", []))
+
+
+# --- Поэтапная выдача: вторая порция (A-288 п. 10, A-289 п. 8; аудит 01.12, AUD-6) -----------
+#
+# `delivery` в access.json: `files` — номера материалов player/, которых нет в case/ до прихода;
+# `after_round` — после какого раунда их вносят (в игре — звонок дежурного по открытому и времени);
+# `call` — что игрок слышит и видит в момент прихода; `rules` — правила, которые говорят только о
+# них (замки ноутбука, телефона…). До прихода не исполняется действие, у которого в цели номер из
+# `files` отдельным словом, или которое совпало с правилом из `rules`: ответ — как на действие без
+# правила (`default_reply`), о вещдоках ни слова (автор 02.12); попытка не считается.
+# Без `delivery` — всё со старта.
+
+def delivery_of(acc):
+    d = acc.get("delivery")
+    return d if isinstance(d, dict) and d.get("files") else None
+
+
+def delivery_files(pack, d):
+    """Файлы player/ второй порции (по номерам)."""
+    if not d:
+        return []
+    ids = set(d["files"])
+    return sorted(f.name for f in (Path(pack) / "player").glob("*") if f.name.split("__", 1)[0] in ids)
+
+
+def awaits_delivery(acc, action, target, delivered):
+    d = delivery_of(acc)
+    if not d or delivered:
+        return False
+    ids = "|".join(re.escape(x) for x in d["files"])
+    if re.search(r"(?<![\w.\-–—])(" + ids + r")(?![\w.\-–—])", target):
+        return True
+    bound = set(d.get("rules", []))
+    return any(r.get("id") in bound and r.get("action") == action
+               and re.search(r.get("target", ".*"), norm(target), flags=re.IGNORECASE)
+               for r in acc.get("rules", []))
 
 
 def resolve(acc, action, target, value, released, ask=None):
@@ -796,7 +850,8 @@ def apply_actions(run, state, pack, sandbox):
             gm_log(run, f"| {state['round']} | {action} | {target} | {value} | {field_key(acc, action, target)} | лимит | — |")
             continue
         if action in ("ФИНАЛ", "СТОП"):
-            final = {"type": action, "target": target, "text": value}
+            final = {"type": action, "target": target, "text": value,
+                     "before_delivery": state.get("delivered_round") is None}
             replies.append(f"- {action}: принято. Игра завершена.")
             gm_log(run, f"| {state['round']} | {action} | {target} | {value} | — | конец | — |")
             continue
@@ -809,6 +864,11 @@ def apply_actions(run, state, pack, sandbox):
                         f"{verdict['rule_id'] or 'отказ'}: {verdict.get('reason', '')}\n")
             return verdict["rule_id"]
 
+        if awaits_delivery(acc, action, target, state.get("delivered_round") is not None):
+            msg = acc.get("default_reply", {}).get(action, "Нет результата.")
+            replies.append(f"- {action} | {target} | {value} → {msg}")
+            gm_log(run, f"| {state['round']} | {action} | {target} | {value} | delivery | нет доступа (до звонка) | — |")
+            continue
         if action == "ХОДАТАЙСТВО":
             r = resolve_petition(acc, target, value, state["released"], case_files(sandbox / "case"))
         else:
@@ -874,9 +934,19 @@ def do_round(run, rounds=1, budget=3.0, timeout=1800, max_total=None):
         state["cost_usd"] = state.get("cost_usd", 0) + (data.get("total_cost_usd") or 0)
         shutil.copy2(sandbox / "journal.md", run / "player-log" / f"journal-{n:02d}.md")
         released, final, n_actions = apply_actions(run, state, pack, sandbox)
-        state["last_released"] = released
         if final:
             state["finished"] = final
+        d = delivery_of(json.loads((pack / "gm" / "access.json").read_text(encoding="utf-8")))
+        if d and not final and state.get("delivered_round") is None and n >= d["after_round"]:
+            files = delivery_files(pack, d)
+            for name in files:
+                shutil.copy2(pack / "player" / name, sandbox / "case" / name)
+            state["delivered_round"] = n
+            released = released + files
+            with open(sandbox / "replies.md", "a", encoding="utf-8") as fh:
+                fh.write(f"\n{d['call']} Новые материалы: {', '.join(files)}.\n")
+            gm_log(run, f"| {n} | — | доставка | — | delivery | вторая порция | {', '.join(files)} |")
+        state["last_released"] = released
         idle = idle + 1 if (n_actions == 0 and not released) else 0
         if idle >= 2 and not state["finished"]:
             state["finished"] = {"type": "ОСТАНОВ", "text": "два раунда без действий"}
@@ -890,8 +960,8 @@ def do_round(run, rounds=1, budget=3.0, timeout=1800, max_total=None):
 
 def status(run):
     s = load_run(run)
-    print(json.dumps({k: s.get(k) for k in ("run_id", "profile", "model", "archivist", "round", "released",
-                                            "finished", "isolation_probe", "cost_usd")},
+    print(json.dumps({k: s.get(k) for k in ("run_id", "profile", "model", "archivist", "round", "delivered_round",
+                                            "released", "finished", "isolation_probe", "cost_usd")},
                      ensure_ascii=False, indent=2))
 
 
@@ -1043,6 +1113,7 @@ def walk(pack, script, quiet=False):
     acc = json.loads((pack / "gm" / "access.json").read_text(encoding="utf-8"))
     released, bad, n, ended = [], 0, 0, False
     released_before_round = []
+    delivered = delivery_of(acc) is None
     mail = ""
     limit = AttemptLimit(acc)
     for ln, raw in enumerate(Path(script).read_text(encoding="utf-8").splitlines(), 1):
@@ -1052,6 +1123,11 @@ def walk(pack, script, quiet=False):
             released_before_round = list(released)
             continue
         if not line.strip():
+            continue
+        if line.strip() == "ДОСТАВКА":  # вторая порция пришла (delivery в access.json)
+            delivered = True
+            if not quiet:
+                print(f"--- {ln:>4}: доставка второй порции")
             continue
         em = WALK_EXPECT_RE.match(line)
         act_line, expect = (em.group(1), em.group(2)) if em else (line, None)
@@ -1072,6 +1148,8 @@ def walk(pack, script, quiet=False):
         elif action in ("ФИНАЛ", "СТОП"):
             r = {"hit": None, "res": "конец", "rule": "—"}
             ended = True
+        elif awaits_delivery(acc, action, target, delivered):
+            r = {"hit": None, "res": "нет доступа", "rule": "delivery"}
         elif action == "ХОДАТАЙСТВО":
             avail = case_files(pack / "player", {n.split("__", 1)[0]: (pack / "locked" / n).read_text(encoding="utf-8")
                                                  for n in released})
@@ -1107,6 +1185,9 @@ def walk(pack, script, quiet=False):
     locked = sorted(f.name for f in (pack / "locked").glob("*")) if (pack / "locked").is_dir() else []
     missed = [x for x in locked if x not in released]
     print(f"Действий: {n}, несовпадений: {bad}, открыто {len(released)} из {len(locked)}")
+    if not delivered:
+        print("  вторая порция в сценарии не пришла (нет строки ДОСТАВКА)")
+        bad += 1
     for x in missed:
         print("  не открыт:", x)
     return bad
