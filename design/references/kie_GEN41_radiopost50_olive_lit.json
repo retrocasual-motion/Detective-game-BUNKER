@@ -1,0 +1,31 @@
+{
+  "_about": "GEN41 — стойка радиопоста (50): смесь вариантов по словам автора 01.12 — «нравится второй и третий… объединить зелёный цвет из второго (AC-C) и дизайн кнопок, как они светятся, крутилки, экранчиков оставить как в третьем (AC-D)». Два прочтения: AC-E — оливковое всё, как в AC-C; AC-F — оливковые боковины и крышка, лицевые панели тёмные, как в AC-D. Образцы: снимок модели (раскладка), AC-C (цвет), AC-D (клавиши, ручки, экраны). Запуск: design/tools/kie/kie_batch.ps1 -JobFile <этот файл>.",
+  "outDir": "E:\\Projects\\bunker-media\\probes\\3d\\50_radiopost_web\\gen41",
+  "resolution": "2K",
+  "aspect": "4:3",
+  "refs": {
+    "FACE": "E:\\Projects\\bunker-media\\probes\\3d\\50_radiopost_web\\gen41\\REF_face.jpg",
+    "OLIVE": "E:\\Projects\\bunker-media\\probes\\3d\\50_radiopost_web\\gen41\\REF_olive.jpg",
+    "LIT": "E:\\Projects\\bunker-media\\probes\\3d\\50_radiopost_web\\gen41\\REF_lit.jpg"
+  },
+  "jobs": [
+    {
+      "label": "AC-E_olive_all_lit_keys",
+      "refs": [
+        "FACE",
+        "OLIVE",
+        "LIT"
+      ],
+      "prompt": "AC-E (file label, not part of the image, never draw it). Three reference images. Image 1 is a plain grey 3D model of a desktop radio monitoring stand made of three units: a radio receiver on top (wide tuning scale window with a red pointer, a needle meter beside it, one big tuning knob, one small toggle switch, a speaker grille, a small nameplate), a thin recorder in the middle (green screen, four keys, one jog wheel) and a power supply at the bottom (ventilation slots, one needle meter, one lamp), held between two side plates. Image 1 fixes the LAYOUT: redraw it as a real studio product photograph of the real object with exactly the same layout, the same number and position of every element, the same straight-on front view, nothing added and nothing removed, no extra knobs or buttons. Image 2 fixes the CABINET COLOUR: olive drab (hex 5f5f40) wrinkle-finish enamel with pale cream printed legends, dull nickel trims. Image 3 fixes the CONTROLS, taken exactly as they look there: the four recorder keys are square-edged translucent illuminated push-buttons with coloured lenses lit softly from inside (play key glows teal-green, the two skip keys glow warm amber-ochre, the mark key glows cream-white, each lens carries a small dark symbol); the three rows of the tuning scale are colour-coded with thin coloured bars at their left ends (cream, mustard ochre, deep teal); the tuning knob is black with a thin mustard ochre index line and a deep teal ring at its base, the jog wheel has a matching teal ring; the recorder screen is the same soft green backlit display, the two needle meters have the same warm cream faces. Dark neutral studio background, soft light, light honest wear from use, keys and knobs slightly polished by fingers. The colour red is NOT used anywhere except the thin pointer of the tuning scale. No brand names and no logos. WHERE THE OLIVE GOES: everything is olive drab wrinkle enamel, as in image 2 — the two side plates, the top cover and all three front panels. The speaker grille holes and the ventilation slots are black. The lit keys sit in a shallow black recess so their glow reads clearly against the olive panel."
+    },
+    {
+      "label": "AC-F_olive_cabinet_dark_faces",
+      "refs": [
+        "FACE",
+        "OLIVE",
+        "LIT"
+      ],
+      "prompt": "AC-F (file label, not part of the image, never draw it). Three reference images. Image 1 is a plain grey 3D model of a desktop radio monitoring stand made of three units: a radio receiver on top (wide tuning scale window with a red pointer, a needle meter beside it, one big tuning knob, one small toggle switch, a speaker grille, a small nameplate), a thin recorder in the middle (green screen, four keys, one jog wheel) and a power supply at the bottom (ventilation slots, one needle meter, one lamp), held between two side plates. Image 1 fixes the LAYOUT: redraw it as a real studio product photograph of the real object with exactly the same layout, the same number and position of every element, the same straight-on front view, nothing added and nothing removed, no extra knobs or buttons. Image 2 fixes the CABINET COLOUR: olive drab (hex 5f5f40) wrinkle-finish enamel with pale cream printed legends, dull nickel trims. Image 3 fixes the CONTROLS, taken exactly as they look there: the four recorder keys are square-edged translucent illuminated push-buttons with coloured lenses lit softly from inside (play key glows teal-green, the two skip keys glow warm amber-ochre, the mark key glows cream-white, each lens carries a small dark symbol); the three rows of the tuning scale are colour-coded with thin coloured bars at their left ends (cream, mustard ochre, deep teal); the tuning knob is black with a thin mustard ochre index line and a deep teal ring at its base, the jog wheel has a matching teal ring; the recorder screen is the same soft green backlit display, the two needle meters have the same warm cream faces. Dark neutral studio background, soft light, light honest wear from use, keys and knobs slightly polished by fingers. The colour red is NOT used anywhere except the thin pointer of the tuning scale. No brand names and no logos. WHERE THE OLIVE GOES: only the cabinet is olive drab wrinkle enamel — the two side plates and the top cover, clearly visible as an olive frame around the front. The three front panels stay dark charcoal with a fine textured satin finish, exactly as in image 3, with a thin olive drab stripe along the lower edge of each front panel. Legends on the dark panels are pale cream."
+    }
+  ]
+}
