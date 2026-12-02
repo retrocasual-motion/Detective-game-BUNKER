@@ -122,6 +122,7 @@ function wallMat() { const WL = params.get('wl') === 'a' ? 'a' : 'k';
   return Object.assign(P({ color: new THREE.Color(c, c * 0.95, c * 0.84), map: tex('wall_k_a.jpg', true, [1 / 1.2, 1 / 1.2]), normalMap: tex('wall_k_n.png', false, [1 / 0.6, 1 / 0.6]), normalScale: new THREE.Vector2(k, k), roughness: 0.62, metalness: 0 }),
     { userData: { lampK: pf('wlk', '0.34'), bump: 1, wash: 'wall', dirK: 0.35, lampWarm: 1 } }); }
 const LIB = {
+  tray: P({ color: 0x9aa3a6, roughness: 0.18, metalness: 0, transparent: true, opacity: 0.55 }), whisky: P({ color: 0x9a5c1c, roughness: 0.12, metalness: 0, transparent: true, opacity: 0.85 }),
   frame_joint: Object.assign(P({ color: 0x1c1109, roughness: 0.85, metalness: 0 }), { userData: { boardK: 0.6, boardCap: 1.2, dirK: 0 } }),
   // столешница: дерево (цвет, рельеф, шероховатость из скана) под отдельным слоем лака — сколько лака, его шероховатость и рельеф (царапины, волнистость)
   wood_top: P({ map: tex('desk_' + WOOD + '.webp', true), roughness: 0.55, metalness: 0,
