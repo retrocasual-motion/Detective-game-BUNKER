@@ -1,0 +1,35 @@
+{
+ "_about": "GEN69 — лист видов телефона по схеме раскладки (GEN68 PH3S раскладку не удержал: лампа среди кнопок, лишний столбец, трубка упрощена). Схема ref_phone_layout.png нарисована кодом: корпус 20 × 23 см, трубка слева над решёткой, экранчик и красная лампа у дальнего края, 4 служебные кнопки, 12 цифровых, ползунок звонка. Два прогона — берётся лучший. Запуск: design/tools/kie/kie_batch.ps1 -JobFile <этот файл>.",
+ "outDir": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen69",
+ "resolution": "4K",
+ "aspect": "16:9",
+ "refs": {
+  "LAYOUT": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen69\\ref_phone_layout.png",
+  "PH": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen67\\PH3A_2.png",
+  "PHONE1": "E:\\Projects\\bunker-media\\references\\real\\R21_author_desk_things\\R21-01_phone_form.png"
+ },
+ "jobs": [
+  {
+   "label": "PH4S_1",
+   "refs": [
+    "LAYOUT",
+    "PH",
+    "PHONE1"
+   ],
+   "aspect": "16:9",
+   "resolution": "4K",
+   "prompt": "PH4S (file label, not part of the image, never draw it). Reference image 1 is a layout drawing of a desk telephone seen from above: follow it EXACTLY for what is on the telephone and where. Reference image 2 is the approved look, material and colour of this telephone (black, finely pebbled plastic). Reference image 3 is the original photograph whose shapes it must repeat one to one: the low wedge-shaped body, the big angular handset with flat chamfered ends, the recessed cradle with the horizontal ribbed speaker grille under the handset, the cord socket on the left side, the thick coiled cord, the large square keys on a flat faceplate. Make a model sheet of this ONE telephone: three photographs side by side with thin black gaps, the telephone standing on a dark lacquered walnut desk under soft neutral white studio light so every detail is readable. What is on the faceplate, and nothing else: one wide recessed LCD with a bevelled frame at the far end showing 555 0199; one small rectangular red signal lamp lens to the right of the LCD, it is a lamp and not a key and it is NOT among the keys; one row of exactly four small rectangular function keys under the LCD with tiny off-white icons (left arrow, letter C, circular arrow, loudspeaker); exactly twelve large square digit keys in three columns and four rows: 1 2 3, 4 5 6, 7 8 9, star 0 hash; one small three-position slider at the near end. Sixteen keys in total. There is NO fourth column of keys and no other buttons. Left photograph: straight top-down view, the handset in its cradle along the left side, laid out exactly as the drawing, the red lamp unlit. Middle photograph: three-quarter view from the front right at the eye level of a seated person, handset in the cradle, the red signal lamp lit and glowing. Right photograph: the same three-quarter view with the handset lifted out and lying on the desk in front of the phone on its coiled cord, showing the empty recessed cradle with the ribbed grille and the hook switch. All three photographs show exactly the same object with identical details. Photorealistic, real photographs of a real manufactured object, not a 3D render, not a cartoon, not simplified: real moulded plastic with fine pebbled grain, parting lines, tiny chamfers, printed legends. Wear is only fine dust, soft scuffs and a slight polish on edges and keys; absolutely no white chipped paint, no white scratches. No brand names, no logos, no lettering except the key legends. The only red is the signal lamp."
+  },
+  {
+   "label": "PH4S_2",
+   "refs": [
+    "LAYOUT",
+    "PH",
+    "PHONE1"
+   ],
+   "aspect": "16:9",
+   "resolution": "4K",
+   "prompt": "PH4S (file label, not part of the image, never draw it). Reference image 1 is a layout drawing of a desk telephone seen from above: follow it EXACTLY for what is on the telephone and where. Reference image 2 is the approved look, material and colour of this telephone (black, finely pebbled plastic). Reference image 3 is the original photograph whose shapes it must repeat one to one: the low wedge-shaped body, the big angular handset with flat chamfered ends, the recessed cradle with the horizontal ribbed speaker grille under the handset, the cord socket on the left side, the thick coiled cord, the large square keys on a flat faceplate. Make a model sheet of this ONE telephone: three photographs side by side with thin black gaps, the telephone standing on a dark lacquered walnut desk under soft neutral white studio light so every detail is readable. What is on the faceplate, and nothing else: one wide recessed LCD with a bevelled frame at the far end showing 555 0199; one small rectangular red signal lamp lens to the right of the LCD, it is a lamp and not a key and it is NOT among the keys; one row of exactly four small rectangular function keys under the LCD with tiny off-white icons (left arrow, letter C, circular arrow, loudspeaker); exactly twelve large square digit keys in three columns and four rows: 1 2 3, 4 5 6, 7 8 9, star 0 hash; one small three-position slider at the near end. Sixteen keys in total. There is NO fourth column of keys and no other buttons. Left photograph: straight top-down view, the handset in its cradle along the left side, laid out exactly as the drawing, the red lamp unlit. Middle photograph: three-quarter view from the front right at the eye level of a seated person, handset in the cradle, the red signal lamp lit and glowing. Right photograph: the same three-quarter view with the handset lifted out and lying on the desk in front of the phone on its coiled cord, showing the empty recessed cradle with the ribbed grille and the hook switch. All three photographs show exactly the same object with identical details. Photorealistic, real photographs of a real manufactured object, not a 3D render, not a cartoon, not simplified: real moulded plastic with fine pebbled grain, parting lines, tiny chamfers, printed legends. Wear is only fine dust, soft scuffs and a slight polish on edges and keys; absolutely no white chipped paint, no white scratches. No brand names, no logos, no lettering except the key legends. The only red is the signal lamp."
+  }
+ ]
+}

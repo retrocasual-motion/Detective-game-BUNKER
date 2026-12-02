@@ -1,0 +1,48 @@
+{
+ "_about": "GEN68 — листы видов принятых к показу вещей (телефон PH3A_2 и компьютер PC3A_1 из GEN67) и стол с ними целиком. Раскладка телефона задана словами: экранчик и красная лампа у дальнего края, ряд из четырёх служебных кнопок, 12 цифровых, ползунок звонка. Запуск: design/tools/kie/kie_batch.ps1 -JobFile <этот файл>.",
+ "outDir": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen68",
+ "resolution": "4K",
+ "aspect": "16:9",
+ "refs": {
+  "PH": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen67\\PH3A_2.png",
+  "PHONE1": "E:\\Projects\\bunker-media\\references\\real\\R21_author_desk_things\\R21-01_phone_form.png",
+  "PC": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen67\\PC3A_1.png",
+  "GLASS": "E:\\Projects\\bunker-media\\references\\real\\R21_author_desk_things\\R21-03_glass_ribbed.png",
+  "TRAYC": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen66\\ref_tray_mesh.png",
+  "DESK": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen64\\TG10_day_final.png"
+ },
+ "jobs": [
+  {
+   "label": "PH3S_phone_sheet",
+   "refs": [
+    "PH",
+    "PHONE1"
+   ],
+   "aspect": "16:9",
+   "resolution": "4K",
+   "prompt": "PH3S (file label, not part of the image, never draw it). Reference image 1 is the approved look of a black desk telephone; reference image 2 is the original photograph whose shapes it follows (low wedge body, big angular handset with chamfered ends, recessed cradle with a horizontal ribbed speaker grille, fine pebbled plastic, thick coiled cord). Make a model sheet of this SAME black telephone: three photographs side by side with thin black gaps, the telephone standing on a dark lacquered walnut desk under soft neutral white studio light so every detail is readable. The faceplate layout, from the far end to the near end, to the right of the handset: first a wide recessed LCD window with a bevelled frame (grey-green reflective LCD, dark seven-segment digits 555 0199) and, to the right of the LCD, one separate rectangular red signal lamp lens that is NOT a key; then one row of four small rectangular function keys with tiny off-white icons: a left arrow, the letter C, a circular arrow, a loudspeaker; then the twelve large square digit keys in a 3 x 4 grid, in this order: 1 2 3, 4 5 6, 7 8 9, star 0 hash; and at the near end a small three-position slider switch with a tiny bell icon. Nothing else on the faceplate. Left photograph: straight top-down view, the handset lying in its cradle along the left side, the whole faceplate with every key, the LCD, the lamp and the slider clearly visible, the red lamp unlit. Middle photograph: three-quarter view from the front right at the eye level of a seated person, handset in the cradle, the red signal lamp lit and glowing. Right photograph: the same three-quarter view with the handset lifted out and lying on the desk beside the phone on its coiled cord, showing the empty recessed cradle with the ribbed grille and the hook switch. All three photographs show exactly the same object with identical details. Photorealistic, real photographs of a real manufactured object, not a 3D render, not a cartoon, not simplified: real moulded plastic with fine pebbled grain, parting lines, tiny chamfers, printed legends. Wear is only fine dust, soft scuffs and a slight polish on edges and keys; absolutely no white chipped paint, no white scratches. No brand names, no logos. The only red is the signal lamp."
+  },
+  {
+   "label": "PC3S_pc_sheet",
+   "refs": [
+    "PC"
+   ],
+   "aspect": "16:9",
+   "resolution": "4K",
+   "prompt": "PC3S (file label, not part of the image, never draw it). Reference image 1 is the approved look of a bureau office computer of 2008-2009: a charcoal black flat desktop unit with a detailed front panel (round key lock with an amber-orange latch, power button, three tiny LEDs, optical disc drive with eject button, headphone socket and volume wheel, vent slits, two USB ports, a silver inventory sticker with a barcode) and a black widescreen LCD monitor standing on it. Make a model sheet of this SAME computer: three photographs with thin black gaps, the computer standing on a dark lacquered walnut desk under soft neutral white studio light so every detail is readable. Left photograph, the widest: straight front view of the whole computer, the complete monitor and the complete unit, the screen showing a plain dim dark-blue desktop. Middle photograph: three-quarter view from the upper right showing the top and the right side of the unit (steel lid, side vents), the monitor foot and the back of the monitor edge. Right photograph: close-up of the front panel with the disc tray slid out about 14 cm, holding one plain silver recordable disc with no writing on it. All three photographs show exactly the same object with identical details. No keyboard, no mouse. Photorealistic, real photographs of a real manufactured object, not a 3D render, not a cartoon, not simplified: real moulded plastic with fine pebbled grain, parting lines, tiny chamfers, printed legends. Wear is only fine dust, soft scuffs and a slight polish on edges and keys; absolutely no white chipped paint, no white scratches. No brand names, no logos. No red colour."
+  },
+  {
+   "label": "DK3_desk_final",
+   "refs": [
+    "DESK",
+    "PH",
+    "PC",
+    "GLASS",
+    "TRAYC"
+   ],
+   "aspect": "16:9",
+   "resolution": "4K",
+   "prompt": "DK3 (file label, not part of the image, never draw it). Reference image 1 is an approved film still. Reproduce it EXACTLY: the same camera, framing and lens, the same corkboard with every photo, map and note in the same place, the same green banker's lamp, folders, sheets of paper, voice recorder, coat on the stand, shelf with binders, filing cabinet, the same warm light, shadows and film grain. Change ONLY these four objects, keeping each in the same place: (1) the desk telephone at the right becomes the black telephone of reference image 2: low wedge body, big angular handset lying along its left side over a ribbed grille, a wide LCD at the far end, a small red signal lamp (unlit), a row of four small function keys, twelve large square digit keys, coiled cord; (2) the monitor stays where it is with the same picture on its screen, but it now stands on the charcoal black desktop computer unit of reference image 3, about 8.5 cm tall and 36 cm wide: round key lock with an amber-orange latch, power button, three tiny LEDs, optical disc drive with an eject button, vent slits, a small silver inventory sticker; the monitor has the thick matte black bezel of reference image 3; (3) the whisky glass becomes the ribbed fluted tumbler of reference image 4 with a finger of amber whisky and no ice; (4) the letter tray at the left becomes the black steel wire mesh tray of reference image 5 with a few letters in it. No keyboard. No brand names, no logos, no white chipped paint, no red colour."
+  }
+ ]
+}
