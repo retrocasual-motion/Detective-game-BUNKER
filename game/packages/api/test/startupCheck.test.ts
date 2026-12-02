@@ -1,5 +1,13 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { AccessRules } from '@bunker/engine';
 import { describe, expect, it } from 'vitest';
-import { isLocalUrl, startupProblems, startupWarnings } from '../src/startupCheck.ts';
+import {
+  contentProblems,
+  isLocalUrl,
+  startupProblems,
+  startupWarnings,
+} from '../src/startupCheck.ts';
 
 describe('настройки запуска (RV-62)', () => {
   it('локальные и домашние адреса — свои; домен — внешний', () => {
@@ -60,5 +68,34 @@ describe('настройки запуска (RV-62)', () => {
     expect(
       startupProblems({ production: true, auth: 'link', mailTransport: 'mailpit', publicUrl: ext }),
     ).toEqual([]);
+  });
+});
+
+describe('контент сервера при запуске (RV-60)', () => {
+  const pack = join(import.meta.dirname, '../../../../playtest/packs/v3.4-2026-11-18');
+  const rules = JSON.parse(readFileSync(join(pack, 'gm/access.json'), 'utf8')) as AccessRules;
+  const verdict = JSON.parse(readFileSync(join(pack, 'gm/verdict.json'), 'utf8')) as {
+    questions: unknown[];
+  };
+  const locked = new Set(
+    rules.rules.flatMap((r) => [...r.release, ...(r.requires ?? [])]).concat(['L999']),
+  );
+
+  it('пакет игры проходит: все шаблоны понятны движку, ссылки на месте, вопросов пять', () => {
+    expect(contentProblems(rules, locked, verdict.questions.length)).toEqual([]);
+  });
+
+  it('непонятный шаблон, пропавший материал и чужое число вопросов — названы', () => {
+    const bad: AccessRules = {
+      ...rules,
+      rules: [
+        ...rules.rules,
+        { id: 'x-bad', action: 'ОСМОТР', target: '(?P<n>начало)', release: ['L000'] },
+      ],
+    };
+    const got = contentProblems(bad, locked, 4);
+    expect(got.some((p) => p.startsWith('правило x-bad: шаблон'))).toBe(true);
+    expect(got).toContain('правило x-bad: нет закрытого материала L000');
+    expect(got.some((p) => p.startsWith('рубрика заключения: вопросов 4'))).toBe(true);
   });
 });

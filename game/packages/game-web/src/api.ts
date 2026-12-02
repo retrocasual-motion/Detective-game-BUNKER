@@ -152,12 +152,25 @@ export type Me =
   | { auth: 'link'; email: string }
   | { auth: 'link'; email?: undefined };
 
-/** null — сервер не ответил; `{auth:'link'}` без почты — нужен вход. */
+/**
+ * null — сервер не ответил (или ответил не он: страница прокси вместо JSON, RV-60 — тогда игра
+ * повторяет, а не висит на «Загрузка…»); `{auth:'link'}` без почты — нужен вход.
+ */
 export const getMe = async (): Promise<Me | null> => {
   const res = await call('/api/me').catch(() => null);
   if (!res || (res.status !== 200 && res.status !== 401)) return null;
-  return res.json();
+  return readMe(await res.text());
 };
+
+/** Ответ `/api/me` — только настоящий: JSON с `auth`; иначе null. */
+export function readMe(text: string): Me | null {
+  try {
+    const v = JSON.parse(text) as { auth?: unknown };
+    return v && (v.auth === 'off' || v.auth === 'link') ? (v as Me) : null;
+  } catch {
+    return null;
+  }
+}
 
 /** Письмо со ссылкой для входа. */
 export const requestLogin = async (

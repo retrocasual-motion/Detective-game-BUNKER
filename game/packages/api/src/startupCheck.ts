@@ -1,3 +1,6 @@
+import { type AccessRules, pyRegex } from '@bunker/engine';
+import { VERDICT_QUESTIONS } from '@bunker/shared';
+
 /**
  * Проверка настроек при запуске (RV-62, A-288): сервер на внешнем адресе не стартует с настройками,
  * опасными для чужих игроков. Локально и в домашней сети (игра автора «для всех устройств в сети») —
@@ -57,5 +60,39 @@ export function startupProblems(e: StartupEnv): string[] {
     out.push('AUTH=link без почты (MAIL_TRANSPORT=none): ссылку входа некуда отправить.');
   if (e.production && e.mailTransport === 'memory')
     out.push('MAIL_TRANSPORT=memory в production: письма входа никуда не уйдут.');
+  return out;
+}
+
+/**
+ * Что неверно в контенте сервера (RV-60): шаблон правила, которого не понимает движок, ссылка на
+ * несуществующий закрытый материал, число вопросов рубрики не равно числу вопросов формы. Раньше такое
+ * всплывало ошибкой 500 у игрока посреди дела (шаблон компилировался при первом действии) или
+ * отклонённым заключением; теперь сервер не запускается и называет причину.
+ */
+export function contentProblems(
+  rules: AccessRules,
+  lockedIds: ReadonlySet<string>,
+  verdictQuestions: number,
+): string[] {
+  const out: string[] = [];
+  const ids = new Set<string>();
+  for (const r of rules.rules) {
+    if (ids.has(r.id)) out.push(`правило ${r.id}: id повторяется`);
+    ids.add(r.id);
+    for (const p of [r.target, ...(r.accept ?? [])])
+      try {
+        pyRegex(p);
+      } catch (e) {
+        out.push(`правило ${r.id}: шаблон ${JSON.stringify(p)} — ${(e as Error).message}`);
+      }
+    for (const id of [...r.release, ...(r.requires ?? [])])
+      if (!lockedIds.has(id)) out.push(`правило ${r.id}: нет закрытого материала ${id}`);
+  }
+  const form = rules.final_form?.release;
+  if (form && !lockedIds.has(form)) out.push(`форма заключения ${form}: нет закрытого материала`);
+  if (verdictQuestions !== VERDICT_QUESTIONS)
+    out.push(
+      `рубрика заключения: вопросов ${verdictQuestions}, а в форме ${VERDICT_QUESTIONS} — все заключения были бы отклонены`,
+    );
   return out;
 }
