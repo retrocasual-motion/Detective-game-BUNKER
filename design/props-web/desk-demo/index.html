@@ -61,12 +61,12 @@ const built = buildScene(THREE);
 // Вариант: DM-1 — вещи кодом; DM-2 — лампа и монитор построены в Blender, износ посчитан по форме (адрес страницы с #dm2)
 const VAR = 'dm1', BASE = 'bake/';      // путь выбран автором 03.12: всё кодом, Blender только считает свет; вариант DM-2 остался в bake2/ как проба
 const st = { lamp: params.get('lamp') !== '0', screen: params.get('screen') !== '0', film: params.get('film') !== '0', view: params.get('view') || 'desk', baked: false, why: '' };
-const LG = parseFloat(params.get('lg') || '1.25'), BG = parseFloat(params.get('bg') || '1');
+const LG = parseFloat(params.get('lg') || '1.05'), BG = parseFloat(params.get('bg') || '1.7');
 // Свет ставится «по-режиссёрски», не по физике комнаты (решение автора 03.12): у каждого слоя свой вес в каждом состоянии.
 // dim — сколько света ламп доски остаётся вдали от доски; win — сила ночного света окна. Первое число — лампа горит, второе — погашена.
-const pf = (k, d) => parseFloat(params.get(k) || d), ART = { dim: [pf('dimon', '0.6'), pf('dimoff', '0.22')], win: [pf('winon', '0.4'), pf('winoff', '0.95')], amb: [pf('ambon', '0.012'), pf('amboff', '0.03')], scr: pf('scr', '0.3'), exp: [pf('expon', '1.0'), pf('expoff', '1.0')] };                      // множители слоёв света (подбор без перезапекания)
-const U = { uDim: { value: 1 }, uWin: { value: new THREE.Vector3(1, 1, 1) }, uBoardC: { value: new THREE.Vector3(0, S.board.y, S.wallZ) }, uBoardH: { value: new THREE.Vector2(S.board.w / 2, S.board.h / 2) },
-  uScrPos: { value: new THREE.Vector3(S.mon.x + 0.1 * Math.sin(S.mon.ry), S.top + 0.3, S.mon.z + 0.1 * Math.cos(S.mon.ry)) }, uScrCol: { value: new THREE.Vector3() }, uAmb: { value: new THREE.Vector3() }, lmUse: { value: 0 }, envBoxMin: { value: new THREE.Vector3(...S.box.min) }, envBoxMax: { value: new THREE.Vector3(...S.box.max) }, envBoxPos: { value: new THREE.Vector3(...S.box.pos) } };
+const pf = (k, d) => parseFloat(params.get(k) || d), ART = { dim: [pf('dimon', '0.16'), pf('dimoff', '0.07')], win: [pf('winon', '0.15'), pf('winoff', '0.9')], amb: [pf('ambon', '0.006'), pf('amboff', '0.02')], fill: [pf('fillon', '0.22'), 0], haze: [pf('hazeon', '0.022'), pf('hazeoff', '0.034')], scr: pf('scr', '0.3'), exp: [pf('expon', '1.0'), pf('expoff', '1.0')] };                      // множители слоёв света (подбор без перезапекания)
+const U = { uDim: { value: 1 }, uWin: { value: new THREE.Vector3(1, 1, 1) }, uBoardC: { value: new THREE.Vector3(0, S.board.y + 0.2, S.wallZ) }, uBoardH: { value: new THREE.Vector2(S.board.w / 2, S.board.h / 2 + 0.2) },      // область полного света ламп доски: сама доска и полоса стены над ней
+  uScrPos: { value: new THREE.Vector3(S.mon.x + 0.1 * Math.sin(S.mon.ry), S.top + 0.26, S.mon.z + 0.1 * Math.cos(S.mon.ry)) }, uScrCol: { value: new THREE.Vector3() }, uAmb: { value: new THREE.Vector3() }, uFillPos: { value: new THREE.Vector3(built.lamp.bulb[0], built.lamp.bulb[1] + 0.2, built.lamp.bulb[2] + 0.25) }, uFillCol: { value: new THREE.Vector3() }, lmUse: { value: 0 }, envBoxMin: { value: new THREE.Vector3(...S.box.min) }, envBoxMax: { value: new THREE.Vector3(...S.box.max) }, envBoxPos: { value: new THREE.Vector3(...S.box.pos) } };
 const mkG = () => ({ lm1: { value: null }, lm2: { value: null }, lmW: { value: new THREE.Vector3() }, k: [0, 0, 0], base: null }), G = { hero: mkG(), room: mkG(), soft: mkG() };      // три слоя света: доска, лампа, окно
 
 // ---------- поверхности: фото-карты по имени материала
@@ -90,7 +90,7 @@ const LIB = {
   wood_top: P({ map: tex('wood_a.jpg', true), normalMap: tex('wood_n.png'), normalScale: new THREE.Vector2(0.2, 0.2), roughnessMap: tex('wood_orm.jpg'), roughness: 1, metalness: 0, clearcoat: 0.55, clearcoatRoughness: 0.2 }),
   wood_dark: P({ map: tex('wood_a.jpg', true, [0.45, 1.1]), color: 0x8a7a70, normalMap: tex('wood_n.png', false, [0.45, 1.1]), normalScale: new THREE.Vector2(0.4, 0.4), roughness: 0.5, metalness: 0 }),
   frame: P({ map: tex('wood_a.jpg', true, [0.5, 6]), color: 0xd8c0a8, roughness: 0.5, metalness: 0 }),
-  wall: P({ map: tex('wall_a.jpg', true, [1 / 1.5, 1 / 1.5]), normalMap: tex('wall_n.png', false, [1 / 1.5, 1 / 1.5]), normalScale: new THREE.Vector2(0.22, 0.22), roughness: 0.92, metalness: 0 }),
+  wall: Object.assign(P({ color: 0x6e6e6e, map: tex('wall_a.jpg', true, [1 / 1.5, 1 / 1.5]), normalMap: tex('wall_n.png', false, [1 / 1.5, 1 / 1.5]), normalScale: new THREE.Vector2(0.22, 0.22), roughness: 0.92, metalness: 0 }), { userData: { lampK: 0.25 } }),
   cork: P({ map: tex(S.board.sheets ? 'cork_a.jpg' : 'board_a.jpg', true, [1 / S.board.w, 1 / S.board.h, 0.5, 0.5]), roughness: 0.93, metalness: 0 }),
   paper: P({ color: 0xe9e3d2, normalMap: tex('paper_n.png', false, [1, 1]), normalScale: new THREE.Vector2(0.3, 0.3), roughness: 0.84, metalness: 0, side: THREE.DoubleSide }),
   note: P({ color: 0xd9c65a, roughness: 0.86, metalness: 0, side: THREE.DoubleSide }), photo: P({ color: 0x8b8982, roughness: 0.42, metalness: 0, side: THREE.DoubleSide }),
@@ -101,7 +101,7 @@ const LIB = {
   shade_in: Object.assign(P({ color: 0xf4f0e6, roughness: 0.5, metalness: 0 }), { userData: { lampK: parseFloat(params.get('ik') || '0.05'), lampCap: 6 } }),      // нутро колпака: в кадре оно всё равно выгорает добела, поэтому берётся десятая доля — иначе ореол съедает лампу
   plastic: P({ color: 0x131415, normalMap: tex('plastic_n.png', false, [60, 60]), normalScale: new THREE.Vector2(0.5, 0.5), roughnessMap: tex('plastic_o.jpg', false, [60, 60]), roughness: 0.62, metalness: 0 }),
   plastic_btn: P({ color: 0x1c1d1e, roughness: 0.4, metalness: 0 }),
-  screen: P({ color: 0x040506, roughness: 0.26, metalness: 0, emissive: new THREE.Color(1, 1, 1), emissiveIntensity: 0 }),
+  screen: Object.assign(P({ color: 0x040506, roughness: 0.26, metalness: 0, emissive: new THREE.Color(1, 1, 1), emissiveIntensity: 0 }), { userData: { dirK: 0 } }),      // без прямого блика: свечение самого экрана давало на нём белое пятно
   floor: P({ color: 0x2a2622, roughness: 0.8 }), ceil: P({ color: 0x6a6a64, roughness: 0.95 }), steel: P({ color: 0x6d7072, roughness: 0.5, metalness: 0.6 }), binder: P({ color: 0x8b8a84, roughness: 0.7 }),
   binder2: P({ color: 0x7a5a3a, roughness: 0.7 }), coat: P({ color: 0x8a7a5c, roughness: 0.9, side: THREE.DoubleSide }), chair: P({ color: 0x151312, roughness: 0.55 }), pin: P({ color: 0xd8d2c0, roughness: 0.35 }),
 };
@@ -141,13 +141,13 @@ function patch(m, grp) {
     let c = THREE.ShaderChunk.lights_fragment_maps, d = THREE.ShaderChunk.lights_physical_pars_fragment, e = THREE.ShaderChunk.envmap_physical_pars_fragment;
     const a = 'vec3 lightMapIrradiance = lightMapTexel.rgb * lightMapIntensity;', b = 'iblIrradiance += getIBLIrradiance( geometryNormal );', dd = 'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', r = 'reflectVec = inverseTransformDirection( reflectVec, viewMatrix );', ret = 'return envMapColor.rgb * envMapIntensity;';
     if (!c.includes(a) || !c.includes(b) || !d.includes(dd) || !e.includes(r) || !e.includes(ret) || !sh.fragmentShader.includes('#include <emissivemap_fragment>')) console.warn('[desk] другой шейдер three.js: запечённый свет, отражения или свечение не подключены');
-    if (grp) { c = c.replace(a, 'vec3 rpA = lightMapTexel.rgb, rpL = texture2D( lm1, vLightMapUv ).rgb, rpC = texture2D( lm2, vLightMapUv ).rgb; float rpd = length( vec3( max( abs( rpWPos.xy - uBoardC.xy ) - uBoardH, 0.0 ), rpWPos.z - uBoardC.z ) ); float rpm = mix( uDim, 1.0, 1.0 - smoothstep( 0.04, 0.7, rpd ) );' + ' vec3 rpLamp = rpL * rpL * lmW.y * ' + lk + ';' + cap + ' vec3 rpNw = inverseTransformDirection( geometryNormal, viewMatrix ); vec3 rpS = uScrPos - rpWPos; float rps2 = dot( rpS, rpS ) + 0.03;' + ' vec3 lightMapIrradiance = ( rpA * rpA * lmW.x * rpm + rpLamp + rpC * rpC * lmW.z * uWin + uScrCol * max( dot( rpNw, rpS * inversesqrt( rps2 ) ), 0.0 ) / rps2 + uAmb * ( 0.6 + 0.4 * rpNw.y ) ) * lmUse;').replace(b, 'iblIrradiance += getIBLIrradiance( geometryNormal ) * ( 1.0 - lmUse );');
+    if (grp) { c = c.replace(a, 'vec3 rpA = lightMapTexel.rgb, rpL = texture2D( lm1, vLightMapUv ).rgb, rpC = texture2D( lm2, vLightMapUv ).rgb; float rpd = length( vec3( max( abs( rpWPos.xy - uBoardC.xy ) - uBoardH, 0.0 ), rpWPos.z - uBoardC.z ) ); float rpm = mix( uDim, 1.0, 1.0 - smoothstep( 0.02, 0.4, rpd ) );' + ' vec3 rpLamp = rpL * rpL * lmW.y * ' + lk + ';' + cap + ' vec3 rpNw = inverseTransformDirection( geometryNormal, viewMatrix ); vec3 rpS = uScrPos - rpWPos; float rps2 = dot( rpS, rpS ) + 0.03;' + ' vec3 lightMapIrradiance = ( rpA * rpA * lmW.x * rpm + rpLamp + rpC * rpC * lmW.z * uWin + uScrCol * max( dot( rpNw, rpS * inversesqrt( rps2 ) ), 0.0 ) / rps2 + uAmb * ( 0.6 + 0.4 * rpNw.y ) + uFillCol * ( 0.35 + 0.65 * max( dot( rpNw, normalize( uFillPos - rpWPos ) ), 0.0 ) ) / ( dot( uFillPos - rpWPos, uFillPos - rpWPos ) + 0.5 ) ) * lmUse;').replace(b, 'iblIrradiance += getIBLIrradiance( geometryNormal ) * ( 1.0 - lmUse );');
       d = d.replace(dd, 'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor ) * ( 1.0 - lmUse );'); }
     if (!noBox) e = e.replace(r, r + ' reflectVec = rpBoxProject( reflectVec );');
-    if (planar) e = e.replace(ret, 'vec3 rpN = inverseTransformDirection( normal, viewMatrix ); if ( mirOn > 0.5 && rpN.y > 0.75 ) { vec2 rpq = rpMir.xy / rpMir.w + rpN.xz * 0.05; envMapColor.rgb = min( textureLod( tMir, rpq, 1.5 + roughness * 8.0 ).rgb, vec3( 1.8, 1.5, 1.1 ) ); }\n\t\t' + ret);
+    if (planar) e = e.replace(ret, 'vec3 rpN = inverseTransformDirection( normal, viewMatrix ); if ( mirOn > 0.5 && rpN.y > 0.75 ) { vec2 rpq = rpMir.xy / rpMir.w + rpN.xz * 0.05; envMapColor.rgb = min( textureLod( tMir, rpq, 2.4 + roughness * 8.0 ).rgb, vec3( 1.8, 1.5, 1.1 ) ) * 0.55; }      // камера смотрит на стол почти вскользь: без ослабления лак становится зеркалом\n\t\t' + ret);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 rpWPos; varying vec4 rpMir; uniform mat4 mirM;').replace('#include <project_vertex>', '#include <project_vertex>\n\tvec4 rpw = vec4( transformed, 1.0 );\n\t#ifdef USE_INSTANCING\n\trpw = instanceMatrix * rpw;\n\t#endif\n\trpWPos = ( modelMatrix * rpw ).xyz; rpMir = mirM * vec4( rpWPos, 1.0 );');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-uniform sampler2D lm1; uniform sampler2D lm2; uniform vec3 lmW; uniform float lmUse; uniform float uDim; uniform vec3 uWin; uniform vec3 uBoardC; uniform vec2 uBoardH; uniform vec3 uScrPos; uniform vec3 uScrCol; uniform vec3 uAmb; uniform vec3 envBoxMin; uniform vec3 envBoxMax; uniform vec3 envBoxPos; varying vec3 rpWPos;
+uniform sampler2D lm1; uniform sampler2D lm2; uniform vec3 lmW; uniform float lmUse; uniform float uDim; uniform vec3 uWin; uniform vec3 uBoardC; uniform vec2 uBoardH; uniform vec3 uScrPos; uniform vec3 uScrCol; uniform vec3 uAmb; uniform vec3 uFillPos; uniform vec3 uFillCol; uniform vec3 envBoxMin; uniform vec3 envBoxMax; uniform vec3 envBoxPos; varying vec3 rpWPos;
 uniform sampler2D tMir; uniform float mirOn; varying vec4 rpMir; uniform vec3 uBulb; uniform float uGlow; uniform vec3 uSigma; uniform vec3 uWarm; uniform vec3 uBack;
 vec3 rpBoxProject( vec3 v ) { vec3 d = normalize( v ); vec3 t = max( ( envBoxMax - rpWPos ) / d, ( envBoxMin - rpWPos ) / d ); float k = min( min( t.x, t.y ), t.z ); return normalize( rpWPos + d * k - envBoxPos ); }`)
       .replace('#include <lights_fragment_maps>', c).replace('#include <lights_physical_pars_fragment>', d).replace('#include <envmap_physical_pars_fragment>', e);
@@ -164,7 +164,7 @@ for (const d of built.lights) {
   l.shadow.mapSize.set(2048, 2048); l.shadow.bias = -0.0003; l.shadow.normalBias = 0.006;
   l.shadow.camera.near = d.layer === 'lamp' ? 0.02 : 0.3; l.shadow.camera.far = d.layer === 'window' ? 9 : 5; l.userData = d; scene.add(l, l.target); L[d.name] = l;
 }
-const glowScr = new THREE.PointLight(new THREE.Color(0.55, 0.68, 1.0), 0, 1.6, 2); glowScr.position.set(S.mon.x - 0.03, S.top + 0.3, S.mon.z + 0.22); scene.add(glowScr);
+const glowScr = new THREE.PointLight(new THREE.Color(0.55, 0.68, 1.0), 0, 1.6, 2); glowScr.position.set(S.mon.x - 0.03, S.top + 0.26, S.mon.z + 0.22); scene.add(glowScr);
 
 // ---------- сцена
 const dyn = new THREE.Group(); scene.add(dyn); let bulb = null;
@@ -214,37 +214,41 @@ function renderMirror() { if (!MIR || !deskTops.length) { UM.mirOn.value = 0; re
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }));
 composer.addPass(new RenderPass(scene, camera));
 const gtao = new GTAOPass(scene, camera, 4, 4); gtao.updateGtaoMaterial({ radius: 0.05, distanceExponent: 1.5, thickness: 1.0, scale: 1.0, samples: 16 }); gtao.blendIntensity = 0.55; composer.addPass(gtao);
-const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.2, 0.7, 2.4); composer.addPass(bloom);
+const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.3, 0.9, 1.6); composer.addPass(bloom);
 const VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }';
-const grade = new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: VS, fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv;
-void main(){ vec3 c = texture2D( tDiffuse, vUv ).rgb; float l = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
+const grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uHaze: { value: new THREE.Vector3() } }, vertexShader: VS, fragmentShader: `uniform sampler2D tDiffuse; uniform vec3 uHaze; varying vec2 vUv;
+void main(){ vec3 c = texture2D( tDiffuse, vUv ).rgb; vec2 hq = ( vUv - vec2( 0.5, 0.66 ) ) * vec2( 1.5, 1.0 ); c += uHaze * ( 0.08 + exp( -dot( hq, hq ) * 4.0 ) );      // дымка: воздух чуть светится тёплым там, где свет ламп падает на доску
+  float l = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
   c *= mix( vec3( 0.95, 1.0, 1.05 ), vec3( 1.04, 1.0, 0.94 ), smoothstep( 0.0, 0.6, l ) ); gl_FragColor = vec4( max( c, 0.0 ), 1.0 ); }` }); composer.addPass(grade);   // тени чуть холоднее, света теплее
 composer.addPass(new OutputPass());
 const film = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uPx: { value: 1 } }, vertexShader: VS, fragmentShader: `uniform sampler2D tDiffuse; uniform float uPx; varying vec2 vUv;
 float h( vec2 p ){ vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
-void main(){ vec3 c = texture2D( tDiffuse, vUv ).rgb; vec2 q = vUv - 0.5; c *= mix( 1.0, smoothstep( 0.98, 0.3, length( q * vec2( 1.0, 1.1 ) ) ), 0.42 );
+void main(){ vec3 c = texture2D( tDiffuse, vUv ).rgb; vec2 q = vUv - 0.5; c *= mix( 1.0, smoothstep( 0.95, 0.22, length( q * vec2( 1.0, 1.1 ) ) ), 0.6 );
   vec2 p = floor( gl_FragCoord.xy / uPx ); float g = h( p ) + h( p + 31.7 ) - 1.0, l = dot( c, vec3( 0.299, 0.587, 0.114 ) );      // зерно: мягкое распределение, сильнее в средних тонах
   c += g * 0.012 * ( 0.3 + 0.7 * ( 1.0 - abs( 2.0 * l - 1.0 ) ) ); gl_FragColor = vec4( c, 1.0 ); }` }); composer.addPass(film);
 
 // ---------- состояние
-const T = S.top, VIEWS = { desk: [S.eye, S.look, 48], lamp: [[-0.22, T + 0.36, 0.62], [-0.6, T + 0.23, -0.05], 40], lampf: [[-0.47, T + 0.2, 0.5], [-0.6, T + 0.24, -0.08], 38], lampw: [[-0.1, T + 0.42, 0.75], [-0.62, T + 0.36, -0.3], 44], dev: [[-0.2, T + 0.2, 0.5], [-0.34, T + 0.012, 0.2], 30], monitor: [[0.25, T + 0.36, 0.55], [0.46, T + 0.26, -0.2], 40], folders: [[-0.45, T + 0.3, 0.72], [-0.72, T + 0.02, 0.2], 40],
-  top: [[0.55, T + 0.11, 0.62], [-0.45, T, 0.0], 38], wall: [[0, 1.62, 1.3], [0, 1.62, -0.5], 44], wide: [[-1.45, 1.62, 2.75], [0.2, 1.0, -0.3], 56] };
+const T = S.top, LX = S.lamp.x, LZ = S.lamp.z, MX = S.mon.x, MZ = S.mon.z, DX = S.dev.x, DZ = S.dev.z;
+const VIEWS = { desk: [S.eye, S.look, S.fov, S.shift], k7: [S.eye, S.look, S.k7.fov, S.k7.shift], lamp: [[LX + 0.36, T + 0.36, LZ + 0.74], [LX, T + 0.24, LZ + 0.04], 40], lampf: [[LX + 0.12, T + 0.2, LZ + 0.62], [LX, T + 0.25, LZ + 0.02], 38],
+  dev: [[DX + 0.14, T + 0.2, DZ + 0.3], [DX, T + 0.012, DZ], 30], monitor: [[MX - 0.2, T + 0.36, MZ + 0.78], [MX + 0.02, T + 0.27, MZ], 40], folders: [[-0.2, T + 0.3, 0.8], [-0.47, T + 0.02, 0.27], 40],
+  top: [[0.55, T + 0.11, 0.62], [-0.45, T, 0.0], 38], wall: [[0, S.board.y, 1.0], [0, S.board.y, -0.5], 44], wide: [[-1.45, 1.62, 2.75], [0.2, 1.0, -0.3], 56] };
 let raf = 0; const later = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; captureEnv(); render(); }); };
 function apply() {
   const on = st.lamp ? 1 : 0, c = st.baked;
-  const si = on ? 0 : 1, dim = ART.dim[si], win = ART.win[si]; U.uDim.value = dim; U.uWin.value.set(0.82, 0.96, 1.2).multiplyScalar(win); U.uAmb.value.set(0.75, 0.9, 1.15).multiplyScalar(ART.amb[si] * Math.PI); U.uScrCol.value.set(0.55, 0.68, 1.0).multiplyScalar(st.screen ? ART.scr : 0); renderer.toneMappingExposure = EXP0 * ART.exp[si];
+  const si = on ? 0 : 1, dim = ART.dim[si], win = ART.win[si]; U.uDim.value = dim; U.uWin.value.set(0.82, 0.96, 1.2).multiplyScalar(win); U.uAmb.value.set(0.75, 0.9, 1.15).multiplyScalar(ART.amb[si] * Math.PI); grade.uniforms.uHaze.value.set(1.0, 0.72, 0.42).multiplyScalar(ART.haze[si]); U.uFillCol.value.set(1.0, 0.8, 0.55).multiplyScalar(ART.fill[si]); U.uScrCol.value.set(0.55, 0.68, 1.0).multiplyScalar(st.screen ? ART.scr : 0); renderer.toneMappingExposure = EXP0 * ART.exp[si];
   L.desk_lamp.intensity = L.desk_lamp.userData.intensity * on * LG; L.board_l.intensity = L.board_l.userData.intensity * dim; L.board_r.intensity = L.board_r.userData.intensity * dim; L.window.intensity = L.window.userData.intensity * win;
   UG.uGlow.value = GK * on; if (bulb) bulb.material.emissiveIntensity = parseFloat(params.get('bu') || '14') * on;
   each('screen', (m) => { m.emissiveIntensity = st.screen && m.emissiveMap ? 1.0 : 0; }); glowScr.intensity = st.screen ? ART.scr : 0;
   U.lmUse.value = c ? 1 : 0; for (const g in G) G[g].lmW.value.set(G[g].k[0] * BG, G[g].k[1] * on * LG, G[g].k[2]);
-  const v = VIEWS[st.view] || VIEWS.desk; camera.position.set(...v[0]); camera.lookAt(...v[1]); camera.fov = v[2]; camera.updateProjectionMatrix();
+  const v = VIEWS[st.view] || VIEWS.desk; camera.position.set(...v[0]); camera.lookAt(...v[1]); camera.fov = v[2]; proj();
   for (const l of Object.values(L)) l.shadow.needsUpdate = true; captureEnv(); render();
   document.getElementById('bLamp').textContent = 'Лампа: ' + (st.lamp ? 'горит' : 'погашена'); document.getElementById('bScreen').textContent = 'Монитор: ' + (st.screen ? 'включён' : 'выключен');
   document.getElementById('bFilm').textContent = 'Плёнка: ' + (st.film ? 'есть' : 'нет'); for (const b of document.querySelectorAll('[data-v]')) b.classList.toggle('on', b.dataset.v === st.view);
   document.getElementById('hint').textContent = (c ? (VAR === 'dm2' ? 'Смешанный путь: лампа — кодом, монитор и плащ — из Blender (износ по форме, складки ткани). ' : 'Всё кодом; свечение стекла лампы считается в каждой точке от колбы. ') + 'Свет комнаты посчитан трассировкой и лежит слоями; лампа гасит свой слой.' : 'Запечённый свет не загрузился' + (st.why ? ' (' + st.why + ')' : '') + ' — показан только живой свет.');
 }
 function render() { renderMirror(); if (st.film) composer.render(); else renderer.render(scene, camera); }
-function resize() { const w = innerWidth, h = innerHeight, pr = renderer.getPixelRatio(); renderer.setSize(w, h, false); composer.setPixelRatio(pr); composer.setSize(w, h); film.uniforms.uPx.value = Math.max(1, pr / dpr); camera.aspect = w / h; camera.updateProjectionMatrix(); render(); }
+function proj() { camera.updateProjectionMatrix(); const v = VIEWS[st.view] || VIEWS.desk; if (v[3]) { camera.projectionMatrix.elements[9] = v[3]; camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); } }      // сдвиг кадра вверх без наклона камеры
+function resize() { const w = innerWidth, h = innerHeight, pr = renderer.getPixelRatio(); renderer.setSize(w, h, false); composer.setPixelRatio(pr); composer.setSize(w, h); film.uniforms.uPx.value = Math.max(1, pr / dpr); camera.aspect = w / h; proj(); render(); }
 addEventListener('resize', resize);
 document.getElementById('bVar').hidden = true;
 document.getElementById('bVar').textContent = 'Вариант: ' + (VAR === 'dm2' ? 'DM-2 · Blender' : 'DM-1 · код'); document.getElementById('ttl').textContent = 'Стол следователя · ' + (VAR === 'dm2' ? 'DM-2, вещи в Blender' : 'DM-1, вещи кодом');
@@ -255,7 +259,7 @@ for (const b of document.querySelectorAll('[data-v]')) b.onclick = () => { st.vi
 
 // ---------- вещь дела на столе (проба): диктофон 462. Вещь подвижная, поэтому весь её свет живой: источники сцены и снимок комнаты
 let dev = null;
-if (params.get('dev') !== '0') { const hold = new THREE.Group(); hold.position.set(-0.33, S.top + 0.0118, 0.2); hold.rotation.y = 0.55; scene.add(hold);
+if (params.get('dev') !== '0') { const hold = new THREE.Group(); hold.position.set(S.dev.x, S.top + 0.0118, S.dev.z); hold.rotation.y = S.dev.ry; scene.add(hold);
   dev = buildRecorder462(THREE, { mapSet: 'full', lowPower: false, anisotropy: 16, onChange: () => later() }); dev.rotation.x = -Math.PI / 2; hold.add(dev);
   dev.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   // тень под вещью — мягкое пятно: вещь берут в руки, в запечённый свет стола её тень не входит

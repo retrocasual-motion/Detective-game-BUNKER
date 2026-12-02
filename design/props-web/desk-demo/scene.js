@@ -5,10 +5,14 @@
 // Единицы — метры. Оси: X — вправо, Y — вверх, +Z — к сидящему. Столешница — y = 0,77; стена с доской — z = −0,5.
 // buildScene(THREE) → { group, lights, parts } ; меш с userData.noBake в запекание не идёт (стекло, свечение, цепочка).
 export const S = {
-  top: 0.77, deskW: 2.2, deskD: 0.9, wallZ: -0.5, half: 2.1, back: 3.0, h: 2.7,
+  top: 0.77, deskW: 2.2, deskD: 0.94, wallZ: -0.5, half: 2.1, back: 3.0, h: 2.7,
   // board.sheets: пустые листы на булавках формой; иначе доска — картинка по эталону (фон демо)
-  board: { w: 1.9, h: 1.07, y: 1.62, sheets: false }, lamp: { x: -0.60, z: -0.10 }, mon: { x: 0.44, z: -0.2, ry: -0.13 },
-  eye: [0, 1.34, 1.95], look: [0, 1.10, -0.5], box: { min: [-2.1, 0, -0.5], max: [2.1, 2.7, 3.0], pos: [0, 1.15, 0.4] },
+  // Размеры и места — по обмеру эталонов: доска 1,6 м (53 % ширины кадра K7), низ доски в 24 см над столом; лампа и монитор ближе к центру.
+  board: { w: 1.6, h: 0.9, y: 1.46, sheets: false }, lamp: { x: -0.48, z: -0.2 }, mon: { x: 0.39, z: -0.23, ry: -0.1 }, dev: { x: -0.12, z: 0.3, ry: 0.5 },
+  // Камера эталона: глаз в 15 см над столешницей, в 44 см перед краем стола, смотрит чуть вверх. Основной кадр — как на первом экране (ART-100):
+  // доска 62 % ширины, стол у нижней границы, переднего края и кресла не видно. k7 — полный кадр эталона K7 (виден край стола и верх кресла).
+  // Объектив «со сдвигом», как у эталона: камера смотрит строго горизонтально (доска остаётся прямоугольником), кадр смещён вверх (shift).
+  eye: [0, 0.92, 0.86], look: [0, 0.92, -1], fov: 59.8, shift: 0.3565, k7: { fov: 66.4, shift: 0.1957 }, box: { min: [-2.1, 0, -0.5], max: [2.1, 2.7, 3.0], pos: [0, 1.15, 0.4] },
 };
 // имя материала → цвет (sRGB, средний цвет поверхности — он же даёт цвет отражённому свету), шероховатость, металл
 export const MATS = {
@@ -57,7 +61,7 @@ export function buildScene(THREE) {
     add(wb(0.1, y1 - y0, zc - ww / 2 - WZ), M.wall, 'wall_right_a', x, (y0 + y1) / 2, (WZ + zc - ww / 2) / 2); add(wb(0.1, y1 - y0, S.back - zc - ww / 2), M.wall, 'wall_right_b', x, (y0 + y1) / 2, (S.back + zc + ww / 2) / 2); }
   add(rbox(0.05, 2.05, 0.9, 0.004), M.wood_dark, 'door', -S.half + 0.03, 1.025, 2.2);
   // жалюзи в окне справа: от них ночной свет ложится полосами (ART-100); само окно в кадр стола не попадает
-  { const zc = 0.9, ww = 1.2, y0 = 0.95, y1 = 2.25, pitch = 0.06, bl = []; for (let y = y0 + 0.03; y < y1; y += pitch) bl.push(new THREE.BoxGeometry(0.05, 0.0018, ww).rotateZ(-0.2).translate(S.half - 0.035, y, zc));
+  { const zc = 0.9, ww = 1.2, y0 = 0.95, y1 = 2.25, pitch = 0.09, bl = []; for (let y = y0 + 0.03; y < y1; y += pitch) bl.push(new THREE.BoxGeometry(0.075, 0.0018, ww).rotateZ(-0.2).translate(S.half - 0.035, y, zc));
     add(uvMeters(merge(bl)), M.blind, 'blinds', 0, 0, 0); }
 
   // ---------- доска: рама, пробка, листы на булавках (в игре карточки — слой интерфейса; здесь — пустые листы для вида)
@@ -82,8 +86,8 @@ export function buildScene(THREE) {
 
   // ---------- лампа-«банкир» (третья версия, по фото R15 и снимкам автора): ступенчатое основание с колонной, прямая стойка входит
   // в колпак снизу, колпак — вытянутый купол зелёного стекла с белым нутром, по торцам ручки-шарики, колба выглядывает из-под кромки
-  const LS = 1.0, lamp = new THREE.Group(); lamp.name = 'lamp'; lamp.position.set(S.lamp.x, T, S.lamp.z); lamp.scale.setScalar(LS); g.add(lamp);
-  const SH = { A: 0.130, B: 0.086, C: 0.066, rim: 0.344, yp: 0.036, z: 0.030, tilt: -0.09, th: 0.0036, e1: 0.60, e2: 0.76 };
+  const LS = 1.08, lamp = new THREE.Group(); lamp.name = 'lamp'; lamp.position.set(S.lamp.x, T, S.lamp.z); lamp.scale.setScalar(LS); g.add(lamp);
+  const SH = { A: 0.130, B: 0.086, C: 0.066, rim: 0.300, yp: 0.036, z: 0.030, tilt: -0.09, th: 0.0036, e1: 0.60, e2: 0.76 };
   const BULB = [0, SH.rim + 0.014, SH.z + 0.015];                                // центр колбы в осях лампы
   const atlas = { h: 1024, rows: new Float32Array(1024).fill(1), next: 8 };     // «карта патины»: строка = высота на профиле детали
   { const L = { parent: lamp }, mm = 0.001;
@@ -136,7 +140,7 @@ export function buildScene(THREE) {
 
   // ---------- монитор: плоский ЖК 19 дюймов 5 : 4 (ART-92), рамка с утопленным экраном, кнопки, подставка-пластина
   const mon = new THREE.Group(); mon.name = 'monitor'; mon.position.set(S.mon.x, T, S.mon.z); mon.rotation.y = S.mon.ry; g.add(mon);
-  { const P = { parent: mon }, sw = 0.376, sh = 0.301, bz = 0.019, bb = 0.03, W = sw + 2 * bz, Hh = sh + bz + bb, cy = 0.118 + Hh / 2, tilt = -0.07;
+  { const P = { parent: mon }, sw = 0.376, sh = 0.301, bz = 0.019, bb = 0.03, W = sw + 2 * bz, Hh = sh + bz + bb, cy = 0.078 + Hh / 2, tilt = -0.07;
     const head = new THREE.Group(); head.position.set(0, cy, 0); head.rotation.x = tilt; mon.add(head); const HP = { parent: head };
     const fr = rrect(W, Hh, 0.007), hole = new THREE.Path(rrect(sw, sh, 0.002).getPoints(8).map((v) => new THREE.Vector2(v.x, v.y + (bb - bz) / 2))); fr.holes.push(hole);
     const bezel = new THREE.ExtrudeGeometry(fr, { depth: 0.006, bevelEnabled: true, bevelThickness: 0.0016, bevelSize: 0.0016, bevelSegments: 3, curveSegments: 6 }); add(uvMeters(bezel), M.plastic, 'mon_bezel', 0, 0, 0.012, HP);
@@ -145,7 +149,7 @@ export function buildScene(THREE) {
     const scr = add(new THREE.PlaneGeometry(sw + 0.004, sh + 0.004), M.screen, 'mon_screen', 0, (bb - bz) / 2, 0.0125, Object.assign({ cast: false, noBake: true }, HP)); scr.userData.screen = true;
     for (let i = 0; i < 5; i++) add(new THREE.CylinderGeometry(0.0026, 0.0026, 0.002, 14).rotateX(Math.PI / 2), M.plastic_btn, 'mon_btn', W / 2 - 0.03 - i * 0.014, -Hh / 2 + bb / 2 - 0.002, 0.0198, HP);
     const led = add(new THREE.CircleGeometry(0.0016, 12), new THREE.MeshBasicMaterial({ color: 0x3be06a }), 'mon_led', W / 2 - 0.014, -Hh / 2 + bb / 2 - 0.002, 0.0199, Object.assign({ noBake: true, cast: false }, HP)); led.userData.led = true;
-    add(rbox(0.07, 0.125, 0.03, 0.006, 0.012), M.plastic, 'mon_neck', 0, 0.075, -0.045, P);
+    add(rbox(0.07, 0.09, 0.03, 0.006, 0.012), M.plastic, 'mon_neck', 0, 0.057, -0.045, P);
     add(rbox(0.25, 0.014, 0.19, 0.005, 0.03), M.plastic, 'mon_foot', 0, 0.007, -0.02, P); }
 
   // ---------- папки на столе: картон с вырезом-язычком, листы внутри; стопка слева и раскрытая работа в центре
@@ -159,27 +163,27 @@ export function buildScene(THREE) {
     add(sheetGeo(0.279, 0.216, hp, c1 * 0.8), M.paper, 'folder_paper', rr(-0.004, 0.008), t + hp / 2, rr(-0.003, 0.005), { parent: f, rot: [0, rr(-0.02, 0.02), 0] });
     add(sheetGeo(w, d, t, c1 * 1.3), M.card, 'folder_top', rr(-0.002, 0.002), t + hp + t / 2 + 0.0003, rr(-0.002, 0.002), { parent: f, rot: [0, rr(-0.012, 0.012), 0] });
     add(sheetGeo(0.095, 0.014, t, 0.0003, 3, 1), M.card, 'folder_tab', 0.085, t + hp + t / 2 + 0.0003, -d / 2 - 0.006, P); return 2 * t + hp + 0.0012; };
-  { let y = T + 0.0006; for (let i = 0; i < 4; i++) y += folder(-0.74 + rr(-0.012, 0.012), y - T + T, 0.2 + rr(-0.01, 0.01), 0.16 + rr(-0.07, 0.07), 6 + Math.floor(rr(0, 8))) - 0.0006;
-    folder(-0.17, T + 0.0006, -0.03, -0.05, 9); const y2 = folder(0.2, T + 0.0006, 0.21, 0.2, 4);
-    for (let i = 0; i < 5; i++) add(sheetGeo(0.216, 0.279, 0.0004, 0.0018), M.paper, 'sheet', 0.2 + rr(-0.02, 0.03), T + y2 + i * 0.0006, 0.2 + rr(-0.012, 0.012), { rot: [0, 0.2 + rr(-0.2, 0.16), 0] }); }
+  { let y = T + 0.0006; for (let i = 0; i < 4; i++) y += folder(-0.47 + rr(-0.012, 0.012), y - T + T, 0.27 + rr(-0.01, 0.01), 0.16 + rr(-0.07, 0.07), 6 + Math.floor(rr(0, 8))) - 0.0006;
+    folder(-0.13, T + 0.0006, -0.1, -0.05, 9); const y2 = folder(0.16, T + 0.0006, 0.25, 0.2, 4);
+    for (let i = 0; i < 5; i++) add(sheetGeo(0.216, 0.279, 0.0004, 0.0018), M.paper, 'sheet', 0.16 + rr(-0.02, 0.03), T + y2 + i * 0.0006, 0.24 + rr(-0.012, 0.012), { rot: [0, 0.2 + rr(-0.2, 0.16), 0] }); }
 
   // ---------- полутень по бокам (ART-49): вешалка с плащом, картотека, полка с папками — пока простые формы
-  { const x = -1.62, z = -0.2; add(uvMeters(new THREE.CylinderGeometry(0.018, 0.022, 1.85, 16)), M.wood_dark, 'rack_pole', x, 0.925, z); add(uvMeters(new THREE.CylinderGeometry(0.2, 0.26, 0.03, 24)), M.wood_dark, 'rack_foot', x, 0.015, z);
+  { const x = -1.42, z = -0.3; add(uvMeters(new THREE.CylinderGeometry(0.018, 0.022, 1.85, 16)), M.wood_dark, 'rack_pole', x, 0.925, z); add(uvMeters(new THREE.CylinderGeometry(0.2, 0.26, 0.03, 24)), M.wood_dark, 'rack_foot', x, 0.015, z);
     const cp = [[0.0, 1.72], [0.11, 1.70], [0.17, 1.6], [0.16, 1.3], [0.19, 0.95], [0.22, 0.6], [0.2, 0.45], [0.0, 0.45]]; const coat = lathe(cp, 28); coat.scale(1.25, 1, 0.62); add(coat, M.coat, 'coat', x + 0.1, 0, z + 0.1); }
-  { const x = 1.6, z = -0.17, w = 0.47, d = 0.62, h = 1.32; add(rbox(w, h, d, 0.004), M.steel, 'cabinet', x, h / 2, z);
+  { const x = 1.38, z = -0.17, w = 0.47, d = 0.62, h = 1.32; add(rbox(w, h, d, 0.004), M.steel, 'cabinet', x, h / 2, z);
     for (let i = 0; i < 4; i++) { add(rbox(w - 0.03, h / 4 - 0.02, 0.012, 0.003), M.steel, 'cab_drawer', x, h / 8 + i * h / 4, z + d / 2 + 0.006); add(rbox(0.11, 0.018, 0.02, 0.004), M.brass, 'cab_pull', x, h / 8 + i * h / 4 + 0.07, z + d / 2 + 0.022); }
-    add(rbox(0.75, 0.03, 0.26, 0.003), M.wood_dark, 'shelf', 1.6, 1.86, WZ + 0.13);
-    for (let i = 0; i < 6; i++) add(rbox(0.075, 0.31, 0.24, 0.004), i % 3 === 2 ? M.binder2 : M.binder, 'binder', 1.33 + i * 0.082, 2.03, WZ + 0.13, { rot: [0, 0, i === 5 ? -0.09 : 0] }); }
+    add(rbox(0.75, 0.03, 0.26, 0.003), M.wood_dark, 'shelf', 1.28, 1.6, WZ + 0.13);
+    for (let i = 0; i < 6; i++) add(rbox(0.075, 0.31, 0.24, 0.004), i % 3 === 2 ? M.binder2 : M.binder, 'binder', 1.01 + i * 0.082, 1.77, WZ + 0.13, { rot: [0, 0, i === 5 ? -0.09 : 0] }); }
 
   // ---------- свет (ART-49, ART-100): скрытые лампы над доской, настольная лампа, ночной свет окна справа
   const lampPos = LW(BULB);                                                      // источник — в центре колбы
   // Настольная лампа: спад света смягчён (decay 1) — настоящая точка в 30 см от стола даёт пересвеченное пятно и черноту вокруг,
   // а длинная колба с отражателем светит ровнее. Для запекания отражённого света — своя, физическая сила (bake).
   const lights = [
-    { name: 'board_l', layer: 'board', type: 'spot', pos: [-0.55, 2.62, 0.25], target: [-0.5, 1.55, WZ], intensity: 12, color: [1.0, 0.93, 0.80], angle: 0.72, penumbra: 0.7 },
-    { name: 'board_r', layer: 'board', type: 'spot', pos: [0.55, 2.62, 0.25], target: [0.5, 1.55, WZ], intensity: 12, color: [1.0, 0.93, 0.80], angle: 0.72, penumbra: 0.7 },
+    { name: 'board_l', layer: 'board', type: 'spot', pos: [-0.4, 2.2, -0.25], target: [-0.38, S.board.y - 0.1, WZ], intensity: 5, color: [1.0, 0.66, 0.36], angle: 0.62, penumbra: 0.7 },
+    { name: 'board_r', layer: 'board', type: 'spot', pos: [0.4, 2.2, -0.25], target: [0.38, S.board.y - 0.1, WZ], intensity: 5, color: [1.0, 0.66, 0.36], angle: 0.62, penumbra: 0.7 },
     { name: 'desk_lamp', layer: 'lamp', type: 'spot', pos: lampPos, target: [lampPos[0], T, lampPos[2] + 0.05], intensity: 2.1, decay: 2, bake: 2.1, radius: 0.0225 * LS, color: [1.0, 0.80, 0.52], angle: 1.25, penumbra: 0.45 },
-    { name: 'window', layer: 'window', type: 'spot', pos: [3.6, 2.2, 3.1], target: [1.3, 1.1, -0.3], intensity: 90, color: [0.62, 0.70, 0.86], angle: 0.42, penumbra: 0.4, radius: 0.012 },
+    { name: 'window', layer: 'window', type: 'spot', pos: [3.6, 2.2, 3.1], target: [1.3, 1.1, -0.3], intensity: 90, color: [0.62, 0.70, 0.86], angle: 0.42, penumbra: 0.4, radius: 0.02 },
   ];
   return { group: g, lights, materials: M, shade: SH, lamp: { bulb: lampPos, r: 0.0225 * LS, scale: LS, atlas } };
 }
