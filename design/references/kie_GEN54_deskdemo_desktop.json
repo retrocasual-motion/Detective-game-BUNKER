@@ -1,0 +1,47 @@
+{
+ "_about": "GEN54 — столешница следователя для демо стола, вторая серия (03.12). Автор: сканы дерева отклонены («слишком красные, много линий, однообразно»), нравится прежнее сгенерированное фото W1 (GEN52) — «однородное, живое»; просит варианты через генерацию по референсам настоящих столов, со следами работы. Замечание автора к W1: «странный паттерн, точки, шум» — в подсказке волокно длинное и сплошное. W5 — спокойный, W6 — с подробными следами, W7 — темнее, с сеткой трещин лака, W8 — прямое волокно. Референс — W1 (цвет и характер). Свет плоский: свет и блики даёт сцена. Запуск: design/tools/kie/kie_batch.ps1 -JobFile <этот файл>.",
+ "outDir": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen54",
+ "resolution": "4K",
+ "aspect": "21:9",
+ "refs": {
+  "W1": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen52\\W1_desk_top.png"
+ },
+ "jobs": [
+  {
+   "label": "W5_desk_calm",
+   "refs": [
+    "W1"
+   ],
+   "aspect": "21:9",
+   "resolution": "4K",
+   "prompt": "W5 (file label, not part of the image, never draw it). Top-down orthographic photograph, camera exactly perpendicular, of the whole top surface of an old wooden office desk, 2.2 metres wide. The wood fills the entire frame from edge to edge: no desk edges, no background, no objects. Wood grain runs from left to right along the long side. The lower edge of the image is the side where the person sits; the upper edge is the side against the wall. Use the reference image only for the wood colour and overall character: warm medium-dark brown, calm, homogeneous, alive. The grain must be fine, long and continuous, like real veneer photographed sharply: thin flowing lines, no dotted or dashed pores, no halftone, no digital noise, no repeating pattern. Satin lacquer in good condition, only light honest use: a few fine hairline scratches, a slightly duller zone along the lower edge in the middle, one faint pale ring left by a cup on the right. Completely flat, even, shadowless studio light: no highlights, no glare, no reflections of lamps or windows, no vignette, no gradient of brightness. Photographic realism, very sharp focus across the whole frame. No text, no letters, no logos, no objects, no paper, no stains of bright colours."
+  },
+  {
+   "label": "W6_desk_worn",
+   "refs": [
+    "W1"
+   ],
+   "aspect": "21:9",
+   "resolution": "4K",
+   "prompt": "W6 (file label, not part of the image, never draw it). Top-down orthographic photograph, camera exactly perpendicular, of the whole top surface of an old wooden office desk, 2.2 metres wide. The wood fills the entire frame from edge to edge: no desk edges, no background, no objects. Wood grain runs from left to right along the long side. The lower edge of the image is the side where the person sits; the upper edge is the side against the wall. Use the reference image only for the wood colour and overall character: warm medium-dark brown, calm, homogeneous, alive. The grain must be fine, long and continuous, like real veneer photographed sharply: thin flowing lines, no dotted or dashed pores, no halftone, no digital noise, no repeating pattern. Twenty years of daily work are visible, as on a real detective's desk. Along the lower edge in the middle the lacquer is rubbed thin in a soft crescent where forearms rested: the wood there is slightly lighter and matte, with darker grime in the pores at its border. Many fine hairline scratches in random directions, denser in the middle; three or four longer scratches. Several pale cloudy ring marks and half-rings from cups and glasses grouped on the right. A few thin indented lines left by a pen pressed through paper. Two or three tiny dark ink dots. A few small dents. A faint rectangular zone, slightly darker and less worn, where a desk blotter lay for years. A little dust and darker grime along the upper edge. Completely flat, even, shadowless studio light: no highlights, no glare, no reflections of lamps or windows, no vignette, no gradient of brightness. Photographic realism, very sharp focus across the whole frame. No text, no letters, no logos, no objects, no paper, no stains of bright colours."
+  },
+  {
+   "label": "W7_desk_dark_crazed",
+   "refs": [
+    "W1"
+   ],
+   "aspect": "21:9",
+   "resolution": "4K",
+   "prompt": "W7 (file label, not part of the image, never draw it). Top-down orthographic photograph, camera exactly perpendicular, of the whole top surface of an old wooden office desk, 2.2 metres wide. The wood fills the entire frame from edge to edge: no desk edges, no background, no objects. Wood grain runs from left to right along the long side. The lower edge of the image is the side where the person sits; the upper edge is the side against the wall. Use the reference image only for the wood colour and overall character: warm medium-dark brown, calm, homogeneous, alive. The grain must be fine, long and continuous, like real veneer photographed sharply: thin flowing lines, no dotted or dashed pores, no halftone, no digital noise, no repeating pattern. The same desk, but a shade darker: old walnut under an aged lacquer that has yellowed slightly. In a few patches the lacquer shows very fine crazing, a net of hairline cracks. Lighter rubbed zone along the lower edge in the middle; fine scratches everywhere; two pale ring marks on the right; a faint sticky rectangle left by old adhesive tape; small dents; dust near the upper edge. Completely flat, even, shadowless studio light: no highlights, no glare, no reflections of lamps or windows, no vignette, no gradient of brightness. Photographic realism, very sharp focus across the whole frame. No text, no letters, no logos, no objects, no paper, no stains of bright colours."
+  },
+  {
+   "label": "W8_desk_straight_grain",
+   "refs": [
+    "W1"
+   ],
+   "aspect": "21:9",
+   "resolution": "4K",
+   "prompt": "W8 (file label, not part of the image, never draw it). Top-down orthographic photograph, camera exactly perpendicular, of the whole top surface of an old wooden office desk, 2.2 metres wide. The wood fills the entire frame from edge to edge: no desk edges, no background, no objects. Wood grain runs from left to right along the long side. The lower edge of the image is the side where the person sits; the upper edge is the side against the wall. Use the reference image only for the wood colour and overall character: warm medium-dark brown, calm, homogeneous, alive. The grain must be fine, long and continuous, like real veneer photographed sharply: thin flowing lines, no dotted or dashed pores, no halftone, no digital noise, no repeating pattern. Quarter-cut veneer with very straight, tight, parallel grain and a subtle silky shimmer, laid as four long leaves side by side with barely visible straight joints running left to right. Moderate honest wear: duller rubbed zone along the lower edge in the middle, fine scratches, one long scratch across the grain, two faint cup rings on the right, a few small dents. Completely flat, even, shadowless studio light: no highlights, no glare, no reflections of lamps or windows, no vignette, no gradient of brightness. Photographic realism, very sharp focus across the whole frame. No text, no letters, no logos, no objects, no paper, no stains of bright colours."
+  }
+ ]
+}
