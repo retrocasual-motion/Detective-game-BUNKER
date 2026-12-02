@@ -83,7 +83,7 @@ export function buildScene(THREE, opts = {}) {
     const pos = [], uv = [], idx = [], corner = (i, d) => { const W2 = B.w / 2 + d, H2 = B.h / 2 + d; return [[-W2, -H2], [W2, -H2], [W2, H2], [-W2, H2]][i % 4]; };
     let plen = [0]; for (let k = 1; k < prof.length; k++) plen.push(plen[k - 1] + Math.hypot(prof[k][0] - prof[k - 1][0], prof[k][1] - prof[k - 1][1]));
     for (let i = 0; i < 4; i++) { const v0 = pos.length / 3, horiz = i % 2 === 0;
-      for (let k = 0; k < prof.length; k++) for (const e of [0, 1]) { const c = corner(i + e, prof[k][0]); pos.push(c[0], c[1], prof[k][1]); uv.push((horiz ? c[0] : c[1]) / 1.3 + i * 0.37, 0.08 + 0.84 * plen[k] / plen[plen.length - 1]); }      // вдоль планки — волокно, поперёк — вся ширина доски-рейки
+      for (let k = 0; k < prof.length; k++) for (const e of [0, 1]) { const c = corner(i + e, prof[k][0]); pos.push(c[0], c[1], prof[k][1]); uv.push((horiz ? c[0] : c[1]) / 0.8 + i * 0.37, 0.08 + 0.84 * plen[k] / plen[plen.length - 1]); }      // вдоль планки — волокно, поперёк — вся ширина доски-рейки
       for (let k = 0; k < prof.length - 1; k++) { const a = v0 + k * 2, b = a + 1, d = a + 2, c = a + 3; idx.push(a, c, b, a, d, c); } }
     const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); fg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); fg.setIndex(idx); fg.computeVertexNormals();
     add(fg, M.frame, 'board_frame', 0, B.y, WZ);

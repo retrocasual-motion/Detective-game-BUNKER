@@ -12,9 +12,9 @@ SRC, TEX, JSD, CHK = sys.argv[1:5]; BW, BH = float(sys.argv[5]), float(sys.argv[
 INSET = float(sys.argv[7]) if len(sys.argv) > 7 else 0.012      # доля высоты, срезаемая с каждого края (кайма кадра, нарисованная рама)
 img = cv2.imread(SRC); b = int(img.shape[0] * INSET); img = img[b:-b, b:-b]; h0, w0 = img.shape[:2]      # белая кайма сгенерированного кадра срезается
 ch = min(h0, int(round(w0 * BH / BW))); cw = min(w0, int(round(ch * BW / BH))); y0, x0 = (h0 - ch) // 2, (w0 - cw) // 2; img = img[y0:y0 + ch, x0:x0 + cw]
-W = 4096; H = int(round(W * BH / BW)); img = cv2.resize(img, (W, H), interpolation=cv2.INTER_AREA)
+W = min(cw, 8192); H = int(round(W * BH / BW)); img = cv2.resize(img, (W, H), interpolation=cv2.INTER_AREA)      # в полном разрешении генерации: к доске подходят вплотную
 cv2.imwrite(os.path.join(TEX, 'board_a.jpg'), img, [cv2.IMWRITE_JPEG_QUALITY, 92])
-s = 0.5; small = cv2.resize(img, None, fx=s, fy=s, interpolation=cv2.INTER_AREA); sm = cv2.GaussianBlur(small, (0, 0), 3); lab = cv2.cvtColor(sm, cv2.COLOR_BGR2LAB).astype(np.float32)
+s = 2048 / W; small = cv2.resize(img, None, fx=s, fy=s, interpolation=cv2.INTER_AREA); sm = cv2.GaussianBlur(small, (0, 0), 3); lab = cv2.cvtColor(sm, cv2.COLOR_BGR2LAB).astype(np.float32)
 cork = np.median(lab.reshape(-1, 3), 0); L, A, Bc = lab[..., 0], lab[..., 1] - 128, lab[..., 2] - 128; chroma = np.hypot(A, Bc)
 # пробка — насыщенный рыже-коричневый. Лист — то, что на неё не похоже: бумага и снимки почти без цвета, наклейки заметно желтее, белое заметно светлее
 paper = (chroma < 11) | (Bc > 34) | (L > cork[0] + 30) | ((A < 2) & (chroma < 16))
