@@ -12,7 +12,23 @@
 | Репозиторий | GitHub `retrocasual-motion/Detective-game-BUNKER`, основная ветка `main` |
 | Медиа (картинки, видео, звук, 3D, `.blend`) | `E:\Projects\bunker-media\` — вне git (ART-10), синхронизация с облаком; структура — `design/README.md`, раздел «Папка медиа» |
 | Превью картинок для чата | `E:\Projects\Detective-game-BUNKER\.preview\<тема>\` — вне git |
-| Рабочие копии сессий | `.claude\worktrees\` внутри проекта; отдельные копии для веток — `E:\Projects\BUNKER-*` |
+| Рабочие копии сессий | `.claude\worktrees\` внутри проекта; отдельные копии для веток — `E:\Projects\BUNKER-*` (удалять через `git worktree remove`, когда ветка слита) |
+| Черновики и резервные копии игры | `E:\Projects\_BUNKER-archive\` (кадры большой проверки `BUNKER-review-raw`, `BUNKER-backups` и др.) |
+
+### Папка `E:\Projects` (порядок с 03.12.2026)
+
+```
+E:\Projects\
+  Detective-game-BUNKER\   репозиторий игры (путь не менять: на нём память Claude, сессии, VS Code)
+  bunker-media\            медиа игры (рядом с репозиторием: игра ищет её как ../../bunker-media)
+  BUNKER-pack\, BUNKER-review\   рабочие копии веток открытых PR
+  _BUNKER-archive\         черновики и резервные копии игры
+  Studio\                  работы вне игры: davinci\ (подкаст), aftereffects\, c4d\
+  БУНКЕР-проверка.cmd      запуск проверочной копии игры (BUNKER-review)
+```
+
+Задачи вне игры (подкаст, After Effects, Cinema 4D) открываются в `E:\Projects` — их память Claude привязана к этой
+папке и в репозиторий игры не попадает.
 | Память Claude (локальная) | `C:\Users\USER\.claude\projects\E--Projects-Detective-game-BUNKER\memory\`; копия правил — `claude/RULES_FROM_MEMORY.md` |
 
 Без `bunker-media` Claude видит только тексты: в облаке или на другом компьютере картинок, моделей и карт не будет.

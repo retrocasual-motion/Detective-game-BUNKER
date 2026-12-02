@@ -55,7 +55,7 @@ Phase 5
 ## Errors Encountered
 | Error | Resolution |
 |-------|------------|
-| isolation: worktree — отказ (путь e: / E:) | свои worktree в E:/Projects/_bunker-review/{code,ui} |
+| isolation: worktree — отказ (путь e: / E:) | свои worktree в E:/Projects/_BUNKER-archive/_bunker-review/{code,ui} |
 | Все 5 агентов Fable 5.2: «requires usage credits» (Pro) | автор: F-A — Opus 5.5 сейчас, Fable позже при подписке выше |
 | PR #87 e2e: те же 14 падений по таймауту (run 44291655109) — гипотеза «раскладка DOM» не подтвердилась | автор: сначала CI-B; сделан |
 | Моё объяснение «у автора видеокарта» — неверно: Chrome автотестов и локально SwiftShader | сказано автору; разница — мощность процессора |

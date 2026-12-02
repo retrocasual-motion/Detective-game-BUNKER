@@ -141,7 +141,7 @@
 
 ## Видео и файлы
 
-- Видео (драйвер 9451, `--video`): `E:/Projects/BUNKER-review-raw/2026-11-26/runs/anim/video/page@5322b33197097de2a5f720e0da921b9c.webm` (≈ 85 МБ).
+- Видео (драйвер 9451, `--video`): `E:/Projects/_BUNKER-archive/BUNKER-review-raw/2026-11-26/runs/anim/video/page@5322b33197097de2a5f720e0da921b9c.webm` (≈ 85 МБ).
 - Драйвер 9452 видео не писал (флага `--video` не было).
-- Журналы: `E:/Projects/BUNKER-review-raw/2026-11-26/runs/anim/actions.jsonl`, `…/runs/animrm/actions.jsonl`; скриншоты — в `…/runs/anim/shots/` и `…/runs/animrm/shots/`.
+- Журналы: `E:/Projects/_BUNKER-archive/BUNKER-review-raw/2026-11-26/runs/anim/actions.jsonl`, `…/runs/animrm/actions.jsonl`; скриншоты — в `…/runs/anim/shots/` и `…/runs/animrm/shots/`.
 - Драйверы закрыты командой `close`.

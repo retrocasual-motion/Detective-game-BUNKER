@@ -16,7 +16,7 @@ Phase 6
 ### Phase 1: Решения и резервная копия
 - [x] Решения автора 24.11: MG-A, EN-A, IN-A, DV-H
 - [x] Резервная копия: метка `backup/game-before-desk-3d-2026-11-24` (GitHub) + bundle
-      `E:/Projects/BUNKER-backups/game-before-desk-3d-2026-11-24.bundle`
+      `E:/Projects/_BUNKER-archive/BUNKER-backups/game-before-desk-3d-2026-11-24.bundle`
 - [x] Рабочая ветка `dev/desk-3d` (worktree `E:/Projects/BUNKER-desk3d`) от main 655c7c9
 - **Status:** complete
 
@@ -61,7 +61,7 @@ Phase 6
       `E:\Projects\Detective-game-BUNKER\ИГРАТЬ.cmd` (25.11 переведён на рабочую копию
       `E:\Projects\BUNKER-desk3d`; её `game/.env` берёт базу основной папки — то же дело);
       основную папку перевести на `main` с новым столом. Копия базы до 3D-стола —
-      `E:/Projects/BUNKER-backups/game-data-pg-before-desk-3d-2026-11-25`
+      `E:/Projects/_BUNKER-archive/BUNKER-backups/game-data-pg-before-desk-3d-2026-11-25`
 - **Status:** pending
 
 ## Decisions Made
