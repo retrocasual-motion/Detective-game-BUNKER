@@ -5,7 +5,8 @@
 # Ради скорости загрузки у варианта одна карта — цвет (WebP); шероховатость дерева под лаком — число в материале, рельефа дерева нет.
 # Выход (в <tex>): desk_<v>.webp — цвет 6144 × 2625 (0,36 мм на точку); desk_coat.jpg — лак: R — сколько лака, G — его шероховатость;
 #   desk_coat_n.png — рельеф лака (усилен ×10, материал делит обратно).
-# Запуск: python tools/make_desk.py <tex> <имя варианта> <фото столешницы> [coat]     (coat — пересобрать слой лака)
+# Запуск: python tools/make_desk.py <tex> <имя варианта> <фото столешницы> [coat] [--inset=0.03]
+#   coat — пересобрать слой лака; --inset — какую долю высоты срезать с каждого края (если на фото видны кромки и углы доски)
 import sys, os, numpy as np, cv2
 TEX, VAR, SRC = sys.argv[1], sys.argv[2], sys.argv[3]; COAT = 'coat' in sys.argv[4:]
 W, H, DW, DD = 6144, 2625, 2.2, 0.94; W2, H2 = 3072, 1312
@@ -50,7 +51,8 @@ if COAT or not os.path.exists(os.path.join(TEX, 'desk_coat_n.png')):
     print('coat: amount', round(float(amount.mean()), 2), 'rough', round(float(rough.mean()), 2))
 
 # ---------- дерево: фото целиком на стол (края обрезаются: у сгенерированного кадра по краю бывает белая кайма — она ложилась линией на кромку стола)
-img = cv2.imread(SRC); b = int(img.shape[0] * 0.012); img = img[b:-b, b:-b]; hh, ww = img.shape[:2]; cw = min(ww, int(round(hh * DW / DD))); ch = min(hh, int(round(cw * DD / DW))); x0, y0 = (ww - cw) // 2, (hh - ch) // 2
+INSET = next((float(a[8:]) for a in sys.argv[4:] if a.startswith('--inset=')), 0.012)
+img = cv2.imread(SRC); b = int(img.shape[0] * INSET); img = img[b:-b, b:-b]; hh, ww = img.shape[:2]; cw = min(ww, int(round(hh * DW / DD))); ch = min(hh, int(round(cw * DD / DW))); x0, y0 = (ww - cw) // 2, (hh - ch) // 2
 img = cv2.resize(img[y0:y0 + ch, x0:x0 + cw], (W, H), interpolation=cv2.INTER_AREA if cw >= W else cv2.INTER_LANCZOS4)
 f = os.path.join(TEX, 'desk_%s.webp' % VAR); cv2.imwrite(f, img, [cv2.IMWRITE_WEBP_QUALITY, 90])
 print(VAR, 'source', (ww, hh), 'mean (B, G, R)', img.reshape(-1, 3)[::97].mean(0).round(1), os.path.basename(f), os.path.getsize(f) // 1024, 'КБ',
