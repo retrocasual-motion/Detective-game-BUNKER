@@ -1,0 +1,82 @@
+{
+ "_about": "GEN72 — правки автора 03.12 (третий ответ): телефон — гладкий пластик как у R21-05 вместо «бумаги/кожи», без ползунка, вариант без акцента (PH7N) и с синим акцентом бюро #1C346E (PH7B); компьютер — без замка и оранжевой защёлки, питание слева, у дисковода только кнопка лотка и огонёк, без белых сколов, вариант без акцента (PC4N) и с акцентом (PC4B); стакан без толстого дна (GL2); лист стоек лампы из настоящей латуни (LM1, три вида). Знак бюро в модели — векторный, с картинки не берётся. Запуск: design/tools/kie/kie_batch.ps1 -JobFile <этот файл>.",
+ "outDir": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen72",
+ "resolution": "2K",
+ "aspect": "4:3",
+ "refs": {
+  "PHBASE": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen71\\PH6F_2.png",
+  "PHMAT": "E:\\Projects\\bunker-media\\references\\real\\R21_author_desk_things\\R21-05_phone_material.png",
+  "MARK": "E:\\Projects\\bunker-media\\assets\\13_brands\\bureau\\bureau_blackwood_mark.png",
+  "PCBASE": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen67\\PC3A_1.png",
+  "GLASS": "E:\\Projects\\bunker-media\\references\\real\\R21_author_desk_things\\R21-03_glass_ribbed.png",
+  "LIGHT": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen65\\crop_glass.png",
+  "LAMP": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen72\\ref_lamp_target.png",
+  "L1": "E:\\Projects\\bunker-media\\references\\real\\R15_bankers_lamp\\R15-05.jpg",
+  "L2": "E:\\Projects\\bunker-media\\references\\real\\R15_bankers_lamp\\R15-07.jpg",
+  "L3": "E:\\Projects\\bunker-media\\references\\real\\R15_bankers_lamp\\R15-13.jpg"
+ },
+ "jobs": [
+  {
+   "label": "PH7N_phone_plain",
+   "refs": [
+    "PHBASE",
+    "PHMAT"
+   ],
+   "aspect": "4:3",
+   "resolution": "2K",
+   "prompt": "PH7N (file label, not part of the image, never draw it). Reference image 1 is the photograph to edit. Keep everything in it identical: the camera, framing, light and film look, the shapes of the big angular handset, the wedge body, the cradle, the ribbed grille and the coiled cord, the LCD showing 555 0199, the lit red signal lamp, the row of four function keys and the twelve digit keys exactly where they are. Change ONLY this: (1) Material. The body and the flat faceplate under the keys are smooth injection-moulded black plastic like the telephone in reference image 2: a clean satin surface with soft broad highlights and only a barely visible fine matte grain. It must not look pebbled, leather-like or paper-like anywhere. The handset is the same plastic, a little glossier. (2) Remove the scuffed worn patch near the right near corner and any paper-like abrasion: wear is only fine dust in the recesses and a faint soft shine on the key tops. (3) Remove the slider switch and the marks under it at the near end of the faceplate completely: there is plain smooth plastic there. Photorealistic, a real photograph of a real manufactured object. No brand names, no logos. The only red is the signal lamp."
+  },
+  {
+   "label": "PH7B_phone_blue",
+   "refs": [
+    "PHBASE",
+    "PHMAT",
+    "MARK"
+   ],
+   "aspect": "4:3",
+   "resolution": "2K",
+   "prompt": "PH7B (file label, not part of the image, never draw it). Reference image 1 is the photograph to edit. Keep everything in it identical: the camera, framing, light and film look, the shapes of the big angular handset, the wedge body, the cradle, the ribbed grille and the coiled cord, the LCD showing 555 0199, the lit red signal lamp, the row of four function keys and the twelve digit keys exactly where they are. Change ONLY this: (1) Material. The body and the flat faceplate under the keys are smooth injection-moulded black plastic like the telephone in reference image 2: a clean satin surface with soft broad highlights and only a barely visible fine matte grain. It must not look pebbled, leather-like or paper-like anywhere. The handset is the same plastic, a little glossier. (2) Remove the scuffed worn patch near the right near corner and any paper-like abrasion: wear is only fine dust in the recesses and a faint soft shine on the key tops. (3) Remove the slider switch and the marks under it at the near end of the faceplate completely: there is plain smooth plastic there. (4) A bureau accent in deep navy blue (hex 1C346E): the four small function keys are deep navy blue (hex 1C346E) plastic with white icons, the digit keys stay black; and on the plain area at the near end of the faceplate, where the slider was, there is a small white glossy inventory sticker about 4 cm wide, printed in the same navy blue: the shield emblem of reference image 3 at its left and two short lines of tiny print beside it. No other blue anywhere. Photorealistic, a real photograph of a real manufactured object. No brand names, no logos. The only red is the signal lamp."
+  },
+  {
+   "label": "PC4N_pc_plain",
+   "refs": [
+    "PCBASE"
+   ],
+   "aspect": "16:9",
+   "resolution": "2K",
+   "prompt": "PC4N (file label, not part of the image, never draw it). Reference image 1 is the photograph to edit. Keep everything in it identical: the camera, framing, light, desk and lamp, the monitor, the shape and size of the unit, the beautiful textures of the painted steel and matte plastic, the dust, the tray door, the vent slits, the two USB ports and the column of three tiny LEDs with their icons. Change ONLY this: (1) Remove the round key lock and the amber-orange latch completely. In their place, at the left of the front panel, put the power button: a round slightly recessed black button about 2 cm across with an embossed power symbol. Remove the old square power button from the middle of the panel: plain panel there. (2) On the optical disc drive at the right remove the small round button, the headphone socket, the volume wheel and their icons: the drive keeps only its tray door, one small flush rectangular eject button and one tiny LED. (3) The monitor bezel has no front buttons at all, only the tiny green LED at the lower right. (4) Remove the small white chips on the edges of the case: the edges are intact painted steel with only soft dull rub marks. (5) The inventory stickers on the unit and on the monitor bezel stay plain silver with a barcode. Photorealistic, a real photograph. No brand names, no logos, no red, no orange."
+  },
+  {
+   "label": "PC4B_pc_blue",
+   "refs": [
+    "PCBASE",
+    "MARK"
+   ],
+   "aspect": "16:9",
+   "resolution": "2K",
+   "prompt": "PC4B (file label, not part of the image, never draw it). Reference image 1 is the photograph to edit. Keep everything in it identical: the camera, framing, light, desk and lamp, the monitor, the shape and size of the unit, the beautiful textures of the painted steel and matte plastic, the dust, the tray door, the vent slits, the two USB ports and the column of three tiny LEDs with their icons. Change ONLY this: (1) Remove the round key lock and the amber-orange latch completely. In their place, at the left of the front panel, put the power button: a round slightly recessed black button about 2 cm across with an embossed power symbol. Remove the old square power button from the middle of the panel: plain panel there. (2) On the optical disc drive at the right remove the small round button, the headphone socket, the volume wheel and their icons: the drive keeps only its tray door, one small flush rectangular eject button and one tiny LED. (3) The monitor bezel has no front buttons at all, only the tiny green LED at the lower right. (4) Remove the small white chips on the edges of the case: the edges are intact painted steel with only soft dull rub marks. (5) A bureau accent in deep navy blue (hex 1C346E): the power button is surrounded by a thin ring glowing soft blue; the small eject button of the disc drive is deep navy blue (hex 1C346E) plastic; the inventory stickers on the unit and on the monitor bezel are white glossy stickers printed in the same navy blue, with the shield emblem of reference image 2 at the left and tiny print and a barcode beside it. No other blue anywhere. Photorealistic, a real photograph. No brand names, no logos, no red, no orange."
+  },
+  {
+   "label": "GL2_glass_thin_base",
+   "refs": [
+    "GLASS",
+    "LIGHT"
+   ],
+   "aspect": "4:3",
+   "resolution": "2K",
+   "prompt": "GL2 (file label, not part of the image, never draw it). Reference image 1 shows the glass wanted: a low ribbed fluted whisky tumbler. Reference image 2 is a crop of an approved film still: use its dark walnut desk, warm banker's lamp light, dim office and film grain. Make one film still of this ribbed tumbler standing on that desk, seen from a seated person looking down at about 30 degrees, large in frame. Important: the glass has a THIN base, only about 4 mm of glass at the bottom: the amber whisky reaches down to the very bottom of the glass, there is no thick clear slab of glass under the liquid and no gap between the liquid and the desk. About two fingers of whisky, no ice. Real glass: fine vertical flutes catching the lamp, a warm caustic glow of the whisky on the desk, a soft shadow, faint fingerprints near the rim. Photorealistic. No text, no logos, no red."
+  },
+  {
+   "label": "LM1_lamp_stands",
+   "refs": [
+    "LAMP",
+    "L1",
+    "L2",
+    "L3"
+   ],
+   "aspect": "16:9",
+   "resolution": "4K",
+   "prompt": "LM1 (file label, not part of the image, never draw it). Reference image 1 is a crop of an approved film still with a banker's desk lamp: keep exactly its emerald green cased-glass shade, lit by a warm bulb, its dark walnut desk and its warm dim office. Reference images 2, 3 and 4 are real banker's lamps: use them for how real brass stands are built. Make a sheet: three photographs side by side with thin black gaps. Each shows the whole lamp, large, in three-quarter view at the eye level of a seated person, with a DIFFERENT design of the brass stand. The brass must be real aged lacquered brass in macro quality: fine concentric lathe lines on the turned parts, satin brushed flats, darker patina in the grooves and around the joints, dull soft rub marks and fingerprints where hands touch it, tiny pits, slightly yellowed lacquer, a knurled nut, slotted screw heads at the shade pivots, a weighted round base with a felt edge, a brass ball pull chain, a dark braided cord leaving the base at the back. Never smooth plastic-like gold. Left: a straight slender column with a turned vase-shaped collar on a stepped round base, two side arms holding the shade on pivots with knurled knobs. Middle: a gently curved swan-neck arm rising from a turned base of several rings. Right: a sturdier institutional lamp: a short thick column with a hexagonal knuckle joint and a heavy plain disc base with a rolled rim, in darker antique brass. Photorealistic, real photographs. No text, no logos, no white chips, no red."
+  }
+ ]
+}
