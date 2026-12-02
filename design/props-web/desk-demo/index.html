@@ -73,7 +73,8 @@ renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.A
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x030303);
 const camera = new THREE.PerspectiveCamera(46, 1, 0.03, 30);
-const built = buildScene(THREE);
+const FR = ({ a: 1, b: 1, c: 1, d: 1, old: 1 })[params.get('fr')] ? params.get('fr') : 'a';      // вариант рамы доски
+const built = buildScene(THREE, { frame: FR });
 // Вариант: DM-1 — вещи кодом; DM-2 — лампа и монитор построены в Blender, износ посчитан по форме (адрес страницы с #dm2)
 const VAR = 'dm1', BASE = 'bake/';      // путь выбран автором 03.12: всё кодом, Blender только считает свет; вариант DM-2 остался в bake2/ как проба
 const st = { lamp: params.get('lamp') !== '0', screen: params.get('screen') !== '0', film: params.get('film') !== '0', view: params.get('view') || 'desk', baked: false, why: '' };
@@ -104,13 +105,34 @@ const dustTex = (() => { const W = 512, d = new Uint8Array(W * W * 4); let sd = 
   for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const u = x / W, v = y / W, n = 0.55 * a(u, v) + 0.3 * b(u, v) + 0.15 * c(u, v), sp = rnd() > 0.9975 ? 0.25 : 0, k = (y * W + x) * 4;
     d[k] = 255; d[k + 1] = Math.min(255, (0.02 + 0.13 * Math.pow(n, 2.2) + sp) * 255); d[k + 2] = 255; d[k + 3] = 255; }
   const t = new THREE.DataTexture(d, W, W, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 8; t.needsUpdate = true; return t; })();
+// рама доски: дерево рисуется здесь же (ровный тон и тонкие штрихи волокна вдоль рейки) — цвет задаёт вариант; d — матовый алюминий
+function frameMat() { const V = { a: ['#c9a26c', 0.62, 0], b: ['#a3713c', 0.55, 0.2], c: ['#4b3122', 0.45, 0.35], old: ['#5a3a2a', 0.42, 0.35] }[FR];
+  if (!V) return Object.assign(P({ color: 0xb4b7b8, roughness: 0.38, metalness: 1, envMapIntensity: 0.7 }), { userData: { boardK: 1.0, boardCap: 1.2, goboK: 0.4, dirK: 0.3 } });
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 128; const q = c.getContext('2d'); q.fillStyle = V[0]; q.fillRect(0, 0, 1024, 128); let sd = 31; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+  for (let i = 0; i < 520; i++) { const y = rnd() * 128, x = rnd() * 1024, l = 60 + rnd() * 420, dark = rnd() < 0.72; q.strokeStyle = dark ? 'rgba(40,22,8,' + (0.03 + rnd() * 0.1) + ')' : 'rgba(255,236,200,' + (0.03 + rnd() * 0.07) + ')'; q.lineWidth = 0.6 + rnd() * 1.4;
+    q.beginPath(); q.moveTo(x, y); q.bezierCurveTo(x + l * 0.3, y + (rnd() - 0.5) * 3, x + l * 0.7, y + (rnd() - 0.5) * 3, x + l, y + (rnd() - 0.5) * 2); q.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 3); t.anisotropy = 16;
+  return Object.assign(P({ map: t, roughness: V[1], metalness: 0, clearcoat: V[2], clearcoatRoughness: 0.3 }), { userData: { boardK: 1.0, boardCap: 1.2, goboK: 0.4, dirK: 0.3 } }); }
+// стена: a — тёмная штукатурка (как было); b — тёмные деревянные панели вертикальными досками, как на снимке автора (R17): тёплый коричневый, швы между досками
+function wallMat() { const WL = params.get('wl') === 'b' ? 'b' : 'a';
+  if (WL === 'a') return Object.assign(P({ color: 0x6e6e6e, map: tex('wall_a.jpg', true, [1 / 1.5, 1 / 1.5]), normalMap: tex('wall_n.png', false, [1 / 1.5, 1 / 1.5]), normalScale: new THREE.Vector2(0.22, 0.22), roughness: 0.92, metalness: 0 }), { userData: { lampK: 0.25 } });
+  const N = 1024, PL = 8, c = document.createElement('canvas'); c.width = c.height = N; const q = c.getContext('2d'), n = document.createElement('canvas'); n.width = n.height = N; const qn = n.getContext('2d'); qn.fillStyle = 'rgb(128,128,255)'; qn.fillRect(0, 0, N, N);
+  let sd = 77; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; }, pw = N / PL;
+  for (let i = 0; i < PL; i++) { const x0 = i * pw, t = 0.82 + rnd() * 0.36; q.fillStyle = 'rgb(' + Math.round(92 * t) + ',' + Math.round(58 * t) + ',' + Math.round(36 * t) + ')'; q.fillRect(x0, 0, pw, N);
+    for (let k = 0; k < 90; k++) { const x = x0 + 3 + rnd() * (pw - 6), y = rnd() * N, l = 120 + rnd() * 700, dark = rnd() < 0.7; q.strokeStyle = dark ? 'rgba(28,14,6,' + (0.05 + rnd() * 0.16) + ')' : 'rgba(210,160,110,' + (0.03 + rnd() * 0.08) + ')'; q.lineWidth = 0.6 + rnd() * 1.6;
+      q.beginPath(); q.moveTo(x, y); q.bezierCurveTo(x + (rnd() - 0.5) * 5, y + l * 0.3, x + (rnd() - 0.5) * 5, y + l * 0.7, x + (rnd() - 0.5) * 3, y + l); q.stroke();
+      if (y + l > N) { q.beginPath(); q.moveTo(x, y - N); q.lineTo(x, y + l - N); q.stroke(); } }
+    q.fillStyle = 'rgba(8,4,2,0.9)'; q.fillRect(x0, 0, 3, N); q.fillStyle = 'rgba(255,220,170,0.08)'; q.fillRect(x0 + 3, 0, 2, N);                      // шов между досками и светлая фаска рядом
+    qn.fillStyle = 'rgb(70,128,235)'; qn.fillRect(x0 + pw - 4, 0, 4, N); qn.fillStyle = 'rgb(186,128,235)'; qn.fillRect(x0 + 3, 0, 4, N); }      // рельеф: к шву доска скругляется
+  const mk = (cv, srgb) => { const t = new THREE.CanvasTexture(cv); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / 0.96, 1 / 0.96); t.anisotropy = 16; return t; };
+  return Object.assign(P({ map: mk(c, true), normalMap: mk(n, false), normalScale: new THREE.Vector2(0.9, 0.9), roughness: 0.62, metalness: 0, clearcoat: 0.15, clearcoatRoughness: 0.5 }), { userData: { lampK: pf('wlk', '0.6'), dirK: 0.5 } }); }
 const LIB = {
   // столешница: дерево (цвет, рельеф, шероховатость из скана) под отдельным слоем лака — сколько лака, его шероховатость и рельеф (царапины, волнистость)
   wood_top: P({ map: tex('desk_' + WOOD + '.webp', true), roughness: 0.55, metalness: 0,
     clearcoat: 1, clearcoatMap: coatTex, clearcoatRoughness: 1, clearcoatRoughnessMap: coatTex, clearcoatNormalMap: tex('desk_coat_n.png'), clearcoatNormalScale: new THREE.Vector2(pf('cns', '0.1'), pf('cns', '0.1')) }),
   wood_dark: P({ map: tex('wood_a.jpg', true, [0.45, 1.1]), color: 0x8a7a70, normalMap: tex('wood_n.png', false, [0.45, 1.1]), normalScale: new THREE.Vector2(0.4, 0.4), roughness: 0.5, metalness: 0 }),
-  frame: Object.assign(P({ map: tex('desk_w8.webp', true, [1, 1]), color: 0x6e5444, roughness: 0.42, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.3 }), { userData: { boardK: 1.6, boardCap: 1.2, goboK: 0.4 } }),      // рама доски — то же дерево, что у стола, темнее, под полуматовым лаком
-  wall: Object.assign(P({ color: 0x6e6e6e, map: tex('wall_a.jpg', true, [1 / 1.5, 1 / 1.5]), normalMap: tex('wall_n.png', false, [1 / 1.5, 1 / 1.5]), normalScale: new THREE.Vector2(0.22, 0.22), roughness: 0.92, metalness: 0 }), { userData: { lampK: 0.25 } }),
+  frame: frameMat(),
+  wall: wallMat(),
   cork: Object.assign(P({ map: tex('board_a.jpg', true), roughness: 0.9, metalness: 0 }), { userData: { dirK: 0.25, boardK: pf('bk', '2.4'), boardCap: pf('bcap', '1.2'), goboK: 0 } }),      // доска с листами — одна картинка; блик ослаблен, а свет ламп сверху сжат (boardCap): верх не выгорает, низ не тонет — листы читаются по всей доске
   paper: P({ color: 0xe9e3d2, normalMap: tex('paper_n.png', false, [1, 1]), normalScale: new THREE.Vector2(0.3, 0.3), roughness: 0.84, metalness: 0, side: THREE.DoubleSide }),
   note: P({ color: 0xd9c65a, roughness: 0.86, metalness: 0, side: THREE.DoubleSide }), photo: P({ color: 0x8b8982, roughness: 0.42, metalness: 0, side: THREE.DoubleSide }),

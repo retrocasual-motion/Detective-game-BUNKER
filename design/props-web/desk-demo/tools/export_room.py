@@ -8,7 +8,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'])
     pg = b.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
-    pg.goto(base + 'index.html#src=code'); pg.wait_for_function('window.__ready === true', timeout=30000)
+    pg.goto(base + 'index.html#src=code' + (sys.argv[3] if len(sys.argv) > 3 else '')); pg.wait_for_function('window.__ready === true', timeout=30000)
     r = pg.evaluate('window.__export()')
     open(os.path.join(out, 'room.glb'), 'wb').write(base64.b64decode(r['glb']))
     json.dump(r['lights'], open(os.path.join(out, 'lights.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
