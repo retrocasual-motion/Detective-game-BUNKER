@@ -2,8 +2,8 @@
 
 Примечание: «сек» — время по часам драйвера, включает паузы агента на просмотр кадров. Путь мыши и счётчики —
 с `statsreset` до итога (для SC-01 и SC-02 включают лишние попытки, см. «где застрял»).
-Видео: `E:/Projects/BUNKER-review-raw/2026-11-26/runs/meas1920/video/` (появится после `close`).
-Кадры: `E:/Projects/BUNKER-review-raw/2026-11-26/runs/meas1920/shots/`.
+Видео: `E:/Projects/_BUNKER-archive/BUNKER-review-raw/2026-11-26/runs/meas1920/video/` (появится после `close`).
+Кадры: `E:/Projects/_BUNKER-archive/BUNKER-review-raw/2026-11-26/runs/meas1920/shots/`.
 
 ## Таблица (1920×1080)
 
@@ -102,7 +102,7 @@ ArrowDown; щелчок по конверту (1585,805); протяжка кл�
 На 2000×1000 форма заключения (720 px) шире свободной части слева, газета на столе видна справа и щёлкается с первого раза.
 
 ## Видео (записаны после close)
-- 1920×1080: `E:/Projects/BUNKER-review-raw/2026-11-26/runs/meas1920/video/page@c4360657b25ec3c351d46a7ef772e9ac.webm` (первая страница, 31 МБ), `page@d4acb81a9a7fe408b72a0748da0417dd.webm` (основная, 1,9 ГБ — аномально велик)
+- 1920×1080: `E:/Projects/_BUNKER-archive/BUNKER-review-raw/2026-11-26/runs/meas1920/video/page@c4360657b25ec3c351d46a7ef772e9ac.webm` (первая страница, 31 МБ), `page@d4acb81a9a7fe408b72a0748da0417dd.webm` (основная, 1,9 ГБ — аномально велик)
 - 1366×768: `runs/meas1366/video/page@6a52af8cc6d4f10434477d59cda0396c.webm` (18,8 МБ)
 - 2000×1000: `runs/meas2000/video/page@6bc959948de2401c3eaf43a9158b2de2.webm` (25,5 МБ)
 Вкладка сайта (SC-09) записана отдельным файлом или не записана (в каталоге её нет).

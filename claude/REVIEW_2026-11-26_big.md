@@ -74,4 +74,4 @@
 Ветка `claude/big-review`, папка `.review/2026-11-26/`: `50_synthesis.md` (полный свод, RV-1…RV-93,
 ручная проверка, что не проверено), `51_verify.md`, `35_advice_flow.md`, `40_newbie_log.md`, `30_ux.md`,
 `20–23_code_*.md`, сырьё `10–13`, `report.html` (страница отчёта). Кадры и видео — вне git,
-`E:/Projects/BUNKER-review-raw/2026-11-26/` (≈4 ГБ).
+`E:/Projects/_BUNKER-archive/BUNKER-review-raw/2026-11-26/` (≈4 ГБ).

@@ -6,7 +6,7 @@
 
 Основания: журнал новичка `40_newbie_log.md` (ниже «Н-стр.N» — номер строки файла), `30_ux.md`
 (UX-N), `11_scenarios_measured.md` (SC-N), `34_start_materials.md`, свои кадры — драйвер `advice`,
-1920×1080, с анимациями: `E:/Projects/BUNKER-review-raw/2026-11-26/runs/advice/shots/NNN-*.png`
+1920×1080, с анимациями: `E:/Projects/_BUNKER-archive/BUNKER-review-raw/2026-11-26/runs/advice/shots/NNN-*.png`
 (ниже «adv/NNN»).
 
 ---
