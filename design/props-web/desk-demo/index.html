@@ -94,8 +94,7 @@ const glowTex = (() => { const c = document.createElement('canvas'); c.width = 2
   const g2 = q.createLinearGradient(0, 0, 0, 64); g2.addColorStop(0, 'rgba(0,0,0,.2)'); g2.addColorStop(0.5, 'rgba(0,0,0,.35)'); g2.addColorStop(1, 'rgba(0,0,0,.2)'); q.fillStyle = g2; q.fillRect(0, 0, 256, 64);   // у кромок стекло светится ярче: там оно тоньше
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
 const P = (o) => new THREE.MeshPhysicalMaterial(o);
-const WOODS = { a: 'W1, прежнее', w5: 'W5, спокойное', w6: 'W6, со следами', w7: 'W7, тёмное', w8: 'W8, прямое волокно' }; let WOOD = params.get('wood') || 'a'; if (!WOODS[WOOD]) WOOD = 'a';
-try { const q = localStorage.getItem('deskWood2'); if (!params.get('wood') && WOODS[q]) WOOD = q; } catch (e) { /* без хранилища — вариант по умолчанию */ }
+const WOODS = { w8: 'W8, прямое волокно' }; let WOOD = 'w8';
 const coatTex = tex('desk_coat.jpg');
 // стекло лампы не идеально чистое: разводы и редкая пыль — карта шероховатости лака (считается здесь же)
 const dustTex = (() => { const W = 512, d = new Uint8Array(W * W * 4); let sd = 11; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
