@@ -7,8 +7,8 @@
 export const S = {
   top: 0.77, deskW: 2.2, deskD: 0.94, wallZ: -0.5, half: 2.1, back: 3.0, h: 2.7,
   // board.sheets: пустые листы на булавках формой; иначе доска — картинка по эталону (фон демо)
-  // Доска — как в игре: экран 16 : 9, уменьшенный в 0,55 раза (1,1 × 0,62 м), низ в 12 см над столом. Лампа и монитор — по обмеру эталона K7.
-  board: { w: 1.1, h: 0.619, y: 1.199, sheets: false }, lamp: { x: -0.48, z: -0.2 }, mon: { x: 0.39, z: -0.23, ry: -0.1 }, dev: { x: -0.12, z: 0.3, ry: 0.5 },
+  // Доска — по рамке автора (03.12): шире, чем в игре, — 1,53 × 0,62 м, низ в 12 см над столом. Лампа и монитор — по обмеру эталона K7.
+  board: { w: 1.53, h: 0.62, y: 1.199 }, lamp: { x: -0.48, z: -0.2 }, mon: { x: 0.39, z: -0.23, ry: -0.1 }, dev: { x: -0.12, z: 0.3, ry: 0.5 },
   // Камера эталона: глаз в 15 см над столешницей, в 44 см перед краем стола, смотрит чуть вверх. Основной кадр — как на первом экране (ART-100):
   // доска 62 % ширины, стол у нижней границы, переднего края и кресла не видно. k7 — полный кадр эталона K7 (виден край стола и верх кресла).
   // Объектив «со сдвигом», как у эталона: камера смотрит строго горизонтально (доска остаётся прямоугольником), кадр смещён вверх (shift).
@@ -69,15 +69,19 @@ export function buildScene(THREE) {
   { const zc = 0.9, ww = 1.2, y0 = 0.95, y1 = 2.25, pitch = 0.09, bl = []; for (let y = y0 + 0.03; y < y1; y += pitch) bl.push(new THREE.BoxGeometry(0.075, 0.0018, ww).rotateZ(-0.2).translate(S.half - 0.035, y, zc));
     add(uvMeters(merge(bl)), M.blind, 'blinds', 0, 0, 0); }
 
-  // ---------- доска: рама, пробка, листы на булавках (в игре карточки — слой интерфейса; здесь — пустые листы для вида)
-  { const B = S.board, z = WZ + 0.004, fw = 0.045;
-    add(uvMeters(new THREE.BoxGeometry(B.w, B.h, 0.012)), M.cork, 'board_cork', 0, B.y, z + 0.006);
-    for (const s of [-1, 1]) { add(rbox(B.w + 2 * fw, fw, 0.03, 0.004), M.frame, 'board_frame_h', 0, B.y + s * (B.h + fw) / 2, z + 0.015); add(rbox(fw, B.h, 0.03, 0.004), M.frame, 'board_frame_v', s * (B.w + fw) / 2, B.y, z + 0.015); }
-    for (let i = 0; i < (B.sheets ? 24 : 0); i++) { const k = rnd(), w = k < 0.3 ? 0.076 : k < 0.72 ? 0.15 : 0.21, h = k < 0.3 ? 0.076 : k < 0.72 ? 0.105 : 0.297, m = k < 0.3 ? M.note : k < 0.72 ? M.photo : M.paper;
-      const x = rr(-1, 1) * (B.w - 0.34) / 2, y = B.y + rr(-1, 1) * (B.h - 0.34) / 2, gz = z + 0.0135 + i * 0.0003, rot = rr(-0.07, 0.07);
-      const pg = new THREE.PlaneGeometry(w, h, 6, 6), pp = pg.attributes.position; for (let q = 0; q < pp.count; q++) { const v = (pp.getY(q) / h + 0.5); pp.setZ(q, 0.004 * (1 - v) * (1 - v) + 0.0015 * Math.sin(pp.getX(q) / w * 3 + i)); }   // низ листа отходит от доски
-      pg.computeVertexNormals(); const sheet = add(pg, m, 'pin_sheet', x, y, gz, { rot: [0, 0, rot] }); sheet.material.side = THREE.DoubleSide;
-      add(new THREE.SphereGeometry(0.0042, 12, 8), i % 3 ? M.pin : M.brass, 'pin', x + Math.sin(rot) * (h / 2 - 0.012), y + Math.cos(rot) * (h / 2 - 0.012), gz + 0.004); } }
+  // ---------- доска: пробка с листами (одна картинка — фон демо; в игре на их месте карточки игры), рама с профилем и срезанными под 45° углами
+  { const B = S.board, fw = 0.05;
+    add(new THREE.PlaneGeometry(B.w + 0.004, B.h + 0.004), M.cork, 'board_cork', 0, B.y, WZ + 0.008);
+    // рама: профиль [расстояние от проёма наружу, высота над стеной], обводится по четырём сторонам; у каждой стороны волокно идёт вдоль неё
+    const prof = [[0, 0.008], [0, 0.015], [0.003, 0.018], [0.012, 0.019], [0.016, 0.0225], [0.023, 0.028], [0.034, 0.03], [0.044, 0.029], [0.049, 0.025], [0.05, 0]];
+    const pos = [], uv = [], idx = [], corner = (i, d) => { const W2 = B.w / 2 + d, H2 = B.h / 2 + d; return [[-W2, -H2], [W2, -H2], [W2, H2], [-W2, H2]][i % 4]; };
+    let plen = [0]; for (let k = 1; k < prof.length; k++) plen.push(plen[k - 1] + Math.hypot(prof[k][0] - prof[k - 1][0], prof[k][1] - prof[k - 1][1]));
+    for (let i = 0; i < 4; i++) { const v0 = pos.length / 3, horiz = i % 2 === 0;
+      for (let k = 0; k < prof.length; k++) for (const e of [0, 1]) { const c = corner(i + e, prof[k][0]); pos.push(c[0], c[1], prof[k][1]); uv.push((horiz ? c[0] : c[1]) / 0.9 + i * 0.37, plen[k] / 0.3 + i * 0.21); }
+      for (let k = 0; k < prof.length - 1; k++) { const a = v0 + k * 2, b = a + 1, d = a + 2, c = a + 3; idx.push(a, c, b, a, d, c); } }
+    const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); fg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); fg.setIndex(idx); fg.computeVertexNormals();
+    add(fg, M.frame, 'board_frame', 0, B.y, WZ);
+  }
 
   // ---------- стол: столешница со скруглённой кромкой, тумбы, царга
   { const top = new THREE.ExtrudeGeometry(rrect(S.deskW - 0.02, S.deskD - 0.02, 0.012), { depth: 0.022, bevelEnabled: true, bevelThickness: 0.009, bevelSize: 0.009, bevelSegments: 5, curveSegments: 8 });
@@ -185,8 +189,8 @@ export function buildScene(THREE) {
   // Настольная лампа: спад света смягчён (decay 1) — настоящая точка в 30 см от стола даёт пересвеченное пятно и черноту вокруг,
   // а длинная колба с отражателем светит ровнее. Для запекания отражённого света — своя, физическая сила (bake).
   const lights = [
-    { name: 'board_l', layer: 'board', type: 'spot', pos: [-0.28, S.board.y + 0.68, -0.26], target: [-0.27, S.board.y - 0.06, WZ], intensity: 3.2, color: [1.0, 0.66, 0.36], angle: 0.62, penumbra: 0.7 },
-    { name: 'board_r', layer: 'board', type: 'spot', pos: [0.28, S.board.y + 0.68, -0.26], target: [0.27, S.board.y - 0.06, WZ], intensity: 3.2, color: [1.0, 0.66, 0.36], angle: 0.62, penumbra: 0.7 },
+    // лампы над доской: четыре в ряд, скрыты выше кадра; свет ровный по всей ширине — листы и снимки должны хорошо читаться (автор 03.12)
+    ...[-0.57, -0.19, 0.19, 0.57].map((x, i) => ({ name: 'board_' + (i + 1), layer: 'board', type: 'spot', pos: [x, S.board.y + 0.7, -0.24], target: [x, S.board.y - 0.08, WZ], intensity: 2.3, color: [1.0, 0.8, 0.58], angle: 0.6, penumbra: 0.75 })),
     { name: 'desk_lamp', layer: 'lamp', type: 'spot', pos: lampPos, target: [lampPos[0], T, lampPos[2] + 0.05], intensity: 2.1, decay: 2, bake: 2.1, radius: 0.0225 * LS, color: [1.0, 0.80, 0.52], angle: 1.25, penumbra: 0.45 },
     { name: 'window', layer: 'window', type: 'spot', pos: [3.6, 3.4, 3.1], target: [1.0, 0.9, -0.2], intensity: 110, color: [0.62, 0.70, 0.86], angle: 0.42, penumbra: 0.4, radius: 0.02 },
   ];

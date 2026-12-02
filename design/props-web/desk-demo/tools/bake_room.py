@@ -15,7 +15,7 @@ from mathutils import Vector
 argv = sys.argv[sys.argv.index('--') + 1:]
 D = argv[0]; RES = {'hero': int(argv[1]) if len(argv) > 1 else 2048, 'room': int(argv[2]) if len(argv) > 2 else 2048}; SPP = int(argv[3]) if len(argv) > 3 else 2048
 GLASS_T = float(argv[4]) if len(argv) > 4 else 0.5
-HERO = ('desk_top', 'folder', 'sheet', 'lamp_', 'mon_'); SOFT = ('coat_cloth',)      # «soft» — мягкие вещи из симуляции: у них своя ровная развёртка
+HERO = ('desk_top', 'folder', 'sheet', 'lamp_', 'mon_', 'board_'); SOFT = ('coat_cloth',)      # «soft» — мягкие вещи из симуляции: у них своя ровная развёртка
 conv = lambda p: Vector((p[0], -p[2], p[1]))                      # three.js (Y вверх) → Blender (Z вверх)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
