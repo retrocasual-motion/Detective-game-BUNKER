@@ -1,0 +1,54 @@
+{
+ "_about": "GEN59 — картинки-цели для демо стола (решение автора 03.12, вариант TG-A): кадр НАШЕЙ сцены с нашей камерой, широкой доской и нашими вещами, но со светом и стеной принятых эталонов (K7 — лампа горит, ART-49; S16_FS-E2B-2 — лампа погашена, ART-100). По выбранной автором картинке сцена подгоняется по замерам, участок за участком. Основа — снимки сцены 2560 × 1440. Запуск: design/tools/kie/kie_batch.ps1 -JobFile <этот файл>.",
+ "outDir": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen59",
+ "resolution": "4K",
+ "aspect": "16:9",
+ "refs": {
+  "BASE_ON": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen59\\base_on.png",
+  "BASE_OFF": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen59\\base_off.png",
+  "K7": "E:\\Projects\\bunker-media\\references\\places\\K7_cabinet_sides_v2.png",
+  "E2B": "E:\\Projects\\bunker-media\\design_ui\\pc\\S16_FS-E2B-2.png"
+ },
+ "jobs": [
+  {
+   "label": "TG1_lamp_on_a",
+   "refs": [
+    "BASE_ON",
+    "K7"
+   ],
+   "aspect": "16:9",
+   "resolution": "4K",
+   "prompt": "TG1 (file label, not part of the image, never draw it). The FIRST image is a 3D render of a detective's desk at night. Re-light it and re-grade it into a photorealistic film still, but KEEP THE LAYOUT EXACTLY: the same camera position, angle and framing; every object stays exactly where it is, the same size and shape, pixel for pixel in place: the wide cork board with exactly the same photographs, maps, letters and sticky notes in the same places, its thin light wooden frame made of four slats, the green banker's lamp with its brass base, the flat monitor showing the same desktop, the stack of manila folders on the left, the single folder in the middle, the sheets of paper on the right, the small black cassette dictaphone, the wide wooden desk top. Do NOT add any objects (no phone, no glass, no coat rack, no shelves, no filing cabinet, no chair), do NOT remove any, do NOT change the board's content, no text overlays, no red colour. Take the LIGHTING, the WALL and the overall MOOD from the SECOND image (the approved look): late evening, the room is dark. The wall is painted a dark warm grey-olive with a very fine, barely visible grain; hidden warm lamps above the board wash it with a soft warm band of light just above the board, and the wall falls off into deep, almost black, cool shadow to the left, to the right and below. The cork board is evenly lit from above with rich warm amber light, so every photograph and note is clearly readable; the board is the warmest and brightest area of the frame after the lamp. The green lamp is ON: its glass shade glows emerald, brightest near the bulb, and it throws a warm pool of light onto the desk around it with soft realistic shadows from the folders and papers; the lacquered desk top (dark brown walnut, not red) shows soft reflections. Away from the lamp the desk sinks into darkness. A faint warm haze in the air near the board. Gentle film grain, soft vignette, natural contrast, cinematic colour: warm amber lights, cool dark shadows."
+  },
+  {
+   "label": "TG1_lamp_on_b",
+   "refs": [
+    "BASE_ON",
+    "K7"
+   ],
+   "aspect": "16:9",
+   "resolution": "4K",
+   "prompt": "TG1 (file label, not part of the image, never draw it). The FIRST image is a 3D render of a detective's desk at night. Re-light it and re-grade it into a photorealistic film still, but KEEP THE LAYOUT EXACTLY: the same camera position, angle and framing; every object stays exactly where it is, the same size and shape, pixel for pixel in place: the wide cork board with exactly the same photographs, maps, letters and sticky notes in the same places, its thin light wooden frame made of four slats, the green banker's lamp with its brass base, the flat monitor showing the same desktop, the stack of manila folders on the left, the single folder in the middle, the sheets of paper on the right, the small black cassette dictaphone, the wide wooden desk top. Do NOT add any objects (no phone, no glass, no coat rack, no shelves, no filing cabinet, no chair), do NOT remove any, do NOT change the board's content, no text overlays, no red colour. Take the LIGHTING, the WALL and the overall MOOD from the SECOND image (the approved look): late evening, the room is dark. The wall is painted a dark warm grey-olive with a very fine, barely visible grain; hidden warm lamps above the board wash it with a soft warm band of light just above the board, and the wall falls off into deep, almost black, cool shadow to the left, to the right and below. The cork board is evenly lit from above with rich warm amber light, so every photograph and note is clearly readable; the board is the warmest and brightest area of the frame after the lamp. The green lamp is ON: its glass shade glows emerald, brightest near the bulb, and it throws a warm pool of light onto the desk around it with soft realistic shadows from the folders and papers; the lacquered desk top (dark brown walnut, not red) shows soft reflections. Away from the lamp the desk sinks into darkness. A faint warm haze in the air near the board. Gentle film grain, soft vignette, natural contrast, cinematic colour: warm amber lights, cool dark shadows."
+  },
+  {
+   "label": "TG2_lamp_off_a",
+   "refs": [
+    "BASE_OFF",
+    "E2B"
+   ],
+   "aspect": "16:9",
+   "resolution": "4K",
+   "prompt": "TG2 (file label, not part of the image, never draw it). The FIRST image is a 3D render of a detective's desk at night. Re-light it and re-grade it into a photorealistic film still, but KEEP THE LAYOUT EXACTLY: the same camera position, angle and framing; every object stays exactly where it is, the same size and shape, pixel for pixel in place: the wide cork board with exactly the same photographs, maps, letters and sticky notes in the same places, its thin light wooden frame made of four slats, the green banker's lamp with its brass base, the flat monitor showing the same desktop, the stack of manila folders on the left, the single folder in the middle, the sheets of paper on the right, the small black cassette dictaphone, the wide wooden desk top. Do NOT add any objects (no phone, no glass, no coat rack, no shelves, no filing cabinet, no chair), do NOT remove any, do NOT change the board's content, no text overlays, no red colour. Take the LIGHTING, the WALL and the overall MOOD from the SECOND image (the approved look): evening, the desk lamp is OFF, the room is very dark. The only warm light is the hidden lamps above the cork board: the board is evenly lit with warm amber light and clearly readable, and the wall just above it catches a soft warm band; everything else falls into deep cool darkness. The wall is painted a dark warm grey-olive with a very fine, barely visible grain. The green lamp is dark: deep bottle-green glass and dull brass with only faint reflections. From a window out of frame on the right, faint cool grey-blue night light falls in soft slanted stripes through blinds onto the right part of the wall and the right side of the desk. The monitor glows softly blue and lights the desk in front of it a little. The lacquered desk top (dark brown walnut, not red) is almost black with soft cool reflections. Gentle film grain, soft vignette, cinematic."
+  },
+  {
+   "label": "TG2_lamp_off_b",
+   "refs": [
+    "BASE_OFF",
+    "E2B"
+   ],
+   "aspect": "16:9",
+   "resolution": "4K",
+   "prompt": "TG2 (file label, not part of the image, never draw it). The FIRST image is a 3D render of a detective's desk at night. Re-light it and re-grade it into a photorealistic film still, but KEEP THE LAYOUT EXACTLY: the same camera position, angle and framing; every object stays exactly where it is, the same size and shape, pixel for pixel in place: the wide cork board with exactly the same photographs, maps, letters and sticky notes in the same places, its thin light wooden frame made of four slats, the green banker's lamp with its brass base, the flat monitor showing the same desktop, the stack of manila folders on the left, the single folder in the middle, the sheets of paper on the right, the small black cassette dictaphone, the wide wooden desk top. Do NOT add any objects (no phone, no glass, no coat rack, no shelves, no filing cabinet, no chair), do NOT remove any, do NOT change the board's content, no text overlays, no red colour. Take the LIGHTING, the WALL and the overall MOOD from the SECOND image (the approved look): evening, the desk lamp is OFF, the room is very dark. The only warm light is the hidden lamps above the cork board: the board is evenly lit with warm amber light and clearly readable, and the wall just above it catches a soft warm band; everything else falls into deep cool darkness. The wall is painted a dark warm grey-olive with a very fine, barely visible grain. The green lamp is dark: deep bottle-green glass and dull brass with only faint reflections. From a window out of frame on the right, faint cool grey-blue night light falls in soft slanted stripes through blinds onto the right part of the wall and the right side of the desk. The monitor glows softly blue and lights the desk in front of it a little. The lacquered desk top (dark brown walnut, not red) is almost black with soft cool reflections. Gentle film grain, soft vignette, cinematic."
+  }
+ ]
+}
