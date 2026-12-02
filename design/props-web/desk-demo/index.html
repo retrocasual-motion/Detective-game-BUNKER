@@ -34,7 +34,7 @@
 <canvas id="view"></canvas>
 <div id="top"><b id="ttl">Стол следователя · демо</b><span id="hint">Загрузка…</span></div>
 <div id="bar">
-  <button id="bVar">Вариант</button><button id="bLamp">Лампа</button><button id="bScreen">Монитор</button><button id="bFilm">Плёнка</button><button id="bCam">Камера</button>
+  <button id="bVar">Вариант</button><button id="bLamp">Лампа</button><button id="bScreen">Монитор</button><button id="bFilm">Плёнка</button><button id="bCam">Камера</button><button id="bWood">Дерево</button>
   <div class="sep"></div>
   <button data-v="desk">Стол</button><button data-v="lamp">Лампа</button><button data-v="monitor">Монитор</button><button data-v="folders">Папки</button><button data-v="top">Столешница</button><button data-v="wall">Доска</button><button data-v="wide">Общий</button>
 </div>
@@ -94,6 +94,9 @@ const glowTex = (() => { const c = document.createElement('canvas'); c.width = 2
   const g2 = q.createLinearGradient(0, 0, 0, 64); g2.addColorStop(0, 'rgba(0,0,0,.2)'); g2.addColorStop(0.5, 'rgba(0,0,0,.35)'); g2.addColorStop(1, 'rgba(0,0,0,.2)'); q.fillStyle = g2; q.fillRect(0, 0, 256, 64);   // у кромок стекло светится ярче: там оно тоньше
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
 const P = (o) => new THREE.MeshPhysicalMaterial(o);
+const WOODS = { a: 'фото', b: 'красное дерево', c: 'тёмный орех' }; let WOOD = params.get('wood') || 'c'; if (!WOODS[WOOD]) WOOD = 'c';
+try { const q = localStorage.getItem('deskWood'); if (!params.get('wood') && WOODS[q]) WOOD = q; } catch (e) { /* без хранилища — вариант по умолчанию */ }
+const coatTex = tex('desk_coat.jpg');
 // стекло лампы не идеально чистое: разводы и редкая пыль — карта шероховатости лака (считается здесь же)
 const dustTex = (() => { const W = 512, d = new Uint8Array(W * W * 4); let sd = 11; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
   const grid = (n) => { const g = new Float32Array(n * n); for (let i = 0; i < n * n; i++) g[i] = rnd(); return (u, v) => { const x = u * n, y = v * n, x0 = Math.floor(x) % n, y0 = Math.floor(y) % n, x1 = (x0 + 1) % n, y1 = (y0 + 1) % n, fx = x - Math.floor(x), fy = y - Math.floor(y), sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
@@ -103,7 +106,9 @@ const dustTex = (() => { const W = 512, d = new Uint8Array(W * W * 4); let sd = 
     d[k] = 255; d[k + 1] = Math.min(255, (0.02 + 0.13 * Math.pow(n, 2.2) + sp) * 255); d[k + 2] = 255; d[k + 3] = 255; }
   const t = new THREE.DataTexture(d, W, W, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 8; t.needsUpdate = true; return t; })();
 const LIB = {
-  wood_top: P({ map: tex('wood_a.jpg', true), normalMap: tex('wood_n.png'), normalScale: new THREE.Vector2(0.2, 0.2), roughnessMap: tex('wood_orm.jpg'), roughness: 1, metalness: 0, clearcoat: 0.55, clearcoatRoughness: 0.2 }),
+  // столешница: дерево (цвет, рельеф, шероховатость из скана) под отдельным слоем лака — сколько лака, его шероховатость и рельеф (царапины, волнистость)
+  wood_top: P({ map: tex('desk_' + WOOD + '_a.jpg', true), normalMap: tex('desk_' + WOOD + '_n.png'), normalScale: new THREE.Vector2(0.3, 0.3), roughnessMap: tex('desk_' + WOOD + '_orm.jpg'), roughness: 1, metalness: 0,
+    clearcoat: 1, clearcoatMap: coatTex, clearcoatRoughness: 1, clearcoatRoughnessMap: coatTex, clearcoatNormalMap: tex('desk_coat_n.png'), clearcoatNormalScale: new THREE.Vector2(0.1, 0.1) }),
   wood_dark: P({ map: tex('wood_a.jpg', true, [0.45, 1.1]), color: 0x8a7a70, normalMap: tex('wood_n.png', false, [0.45, 1.1]), normalScale: new THREE.Vector2(0.4, 0.4), roughness: 0.5, metalness: 0 }),
   frame: P({ map: tex('wood_a.jpg', true, [0.5, 6]), color: 0xd8c0a8, roughness: 0.5, metalness: 0 }),
   wall: Object.assign(P({ color: 0x6e6e6e, map: tex('wall_a.jpg', true, [1 / 1.5, 1 / 1.5]), normalMap: tex('wall_n.png', false, [1 / 1.5, 1 / 1.5]), normalScale: new THREE.Vector2(0.22, 0.22), roughness: 0.92, metalness: 0 }), { userData: { lampK: 0.25 } }),
@@ -160,7 +165,7 @@ function patch(m, grp) {
     if (grp) { c = c.replace(a, 'vec3 rpA = lightMapTexel.rgb, rpL = texture2D( lm1, vLightMapUv ).rgb, rpC = texture2D( lm2, vLightMapUv ).rgb; float rpd = length( vec3( max( abs( rpWPos.xy - uBoardC.xy ) - uBoardH, 0.0 ), rpWPos.z - uBoardC.z ) ); float rpm = mix( uDim, 1.0, 1.0 - smoothstep( 0.02, 0.4, rpd ) );' + ' vec3 rpLamp = rpL * rpL * lmW.y * ' + lk + ';' + cap + ' vec3 rpNw = inverseTransformDirection( geometryNormal, viewMatrix ); vec3 rpS = uScrPos - rpWPos; float rps2 = dot( rpS, rpS ) + 0.03;' + ' vec3 lightMapIrradiance = ( rpA * rpA * lmW.x * rpm + rpLamp + rpC * rpC * lmW.z * uWin + uScrCol * max( dot( rpNw, rpS * inversesqrt( rps2 ) ), 0.0 ) / rps2 + uAmb * ( 0.6 + 0.4 * rpNw.y ) + uFillCol * ( 0.35 + 0.65 * max( dot( rpNw, normalize( uFillPos - rpWPos ) ), 0.0 ) ) / ( dot( uFillPos - rpWPos, uFillPos - rpWPos ) + 0.5 ) + rpGobo( rpWPos, rpNw ) ) * lmUse;').replace(b, 'iblIrradiance += getIBLIrradiance( geometryNormal ) * ( 1.0 - lmUse );');
       d = d.replace(dd, 'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor ) * ( 1.0 - lmUse );'); }
     if (!noBox) e = e.replace(r, r + ' reflectVec = rpBoxProject( reflectVec );');
-    if (planar) e = e.replace(ret, 'vec3 rpN = inverseTransformDirection( normal, viewMatrix ); if ( mirOn > 0.5 && rpN.y > 0.75 ) { vec2 rpq = rpMir.xy / rpMir.w + rpN.xz * 0.05; envMapColor.rgb = min( textureLod( tMir, rpq, 2.4 + roughness * 8.0 ).rgb, vec3( 1.8, 1.5, 1.1 ) ) * 0.55; }      // камера смотрит на стол почти вскользь: без ослабления лак становится зеркалом\n\t\t' + ret);
+    if (planar) e = e.replace(ret, 'vec3 rpN = inverseTransformDirection( normal, viewMatrix ); if ( mirOn > 0.5 && rpN.y > 0.75 ) { vec2 rpq = rpMir.xy / rpMir.w + rpN.xz * 0.5; envMapColor.rgb = min( textureLod( tMir, rpq, 1.2 + roughness * 9.0 ).rgb, vec3( 1.8, 1.5, 1.1 ) ) * 0.8; }      // камера смотрит на стол почти вскользь: без ослабления лак становится зеркалом\n\t\t' + ret);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 rpWPos; varying vec4 rpMir; uniform mat4 mirM;').replace('#include <project_vertex>', '#include <project_vertex>\n\tvec4 rpw = vec4( transformed, 1.0 );\n\t#ifdef USE_INSTANCING\n\trpw = instanceMatrix * rpw;\n\t#endif\n\trpWPos = ( modelMatrix * rpw ).xyz; rpMir = mirM * vec4( rpWPos, 1.0 );');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
 uniform sampler2D lm1; uniform sampler2D lm2; uniform vec3 lmW; uniform float lmUse; uniform float uDim; uniform vec3 uWin; uniform vec3 uBoardC; uniform vec2 uBoardH; uniform vec3 uScrPos; uniform vec3 uScrCol; uniform vec3 uAmb; uniform vec3 uFillPos; uniform vec3 uFillCol; uniform vec3 uGoboC; uniform vec3 uGoboD; uniform vec3 uGoboR; uniform vec3 uGoboU; uniform vec3 uGoboCol; uniform vec3 uGoboS;
@@ -279,6 +284,11 @@ addEventListener('resize', resize);
 document.getElementById('bVar').hidden = true;
 document.getElementById('bVar').textContent = 'Вариант: ' + (VAR === 'dm2' ? 'DM-2 · Blender' : 'DM-1 · код'); document.getElementById('ttl').textContent = 'Стол следователя · ' + 'демо';
 document.getElementById('bLamp').onclick = () => { st.lamp = !st.lamp; apply(); };
+// «Дерево»: сменить скан столешницы без перезагрузки (слой лака общий)
+{ const bw = document.getElementById('bWood'), name = () => { bw.textContent = 'Дерево: ' + WOODS[WOOD]; }; name();
+  bw.onclick = () => { const ks = Object.keys(WOODS); WOOD = ks[(ks.indexOf(WOOD) + 1) % ks.length]; name(); try { localStorage.setItem('deskWood', WOOD); } catch (e) { /* не страшно */ }
+    const a = tex('desk_' + WOOD + '_a.jpg', true), n = tex('desk_' + WOOD + '_n.png'), r = tex('desk_' + WOOD + '_orm.jpg');
+    for (const m of [LIB.wood_top, ...Object.values(INST.wood_top || {})]) { m.map = a; m.normalMap = n; m.roughnessMap = r; m.needsUpdate = true; } later(); }; }
 document.getElementById('bScreen').onclick = () => { st.screen = !st.screen; apply(); };
 document.getElementById('bFilm').onclick = () => { st.film = !st.film; apply(); };
 for (const b of document.querySelectorAll('[data-v]')) b.onclick = () => { st.view = b.dataset.v; apply(); };
