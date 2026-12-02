@@ -14,7 +14,7 @@ with sync_playwright() as p:
     pg.on('console', lambda m: msgs.append(m.type + ': ' + m.text) if m.type in ('error', 'warning') else None)
     pg.on('pageerror', lambda e: msgs.append('pageerror: ' + str(e)))
     pg.add_init_script(BLOCK)
-    pg.goto(base + 'index.html'); pg.wait_for_function('window.__ready === true', timeout=30000); pg.wait_for_timeout(1500)
+    pg.goto(base + 'index.html' + (sys.argv[2] if len(sys.argv) > 2 else '')); pg.wait_for_function('window.__ready === true', timeout=30000); pg.wait_for_timeout(1500)
     print('запечённый свет загружен:', pg.evaluate('window.__st.baked'), '| отклонено запросов data:/blob::', len(pg.evaluate('window.__blocked')))
     print('подпись:', pg.evaluate("document.getElementById('hint').textContent")[:110]); print('сообщения:', [m[:160] for m in msgs][:4])
     b.close()

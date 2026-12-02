@@ -14,7 +14,7 @@ from mathutils import Vector
 
 argv = sys.argv[sys.argv.index('--') + 1:]
 D = argv[0]; RES = {'hero': int(argv[1]) if len(argv) > 1 else 2048, 'room': int(argv[2]) if len(argv) > 2 else 2048}; SPP = int(argv[3]) if len(argv) > 3 else 2048
-HERO = ('desk_top', 'folder', 'sheet', 'lamp_', 'mon_')
+HERO = ('desk_top', 'folder', 'sheet', 'lamp_', 'mon_'); SOFT = ('coat_cloth',)      # «soft» — мягкие вещи из симуляции: у них своя ровная развёртка
 conv = lambda p: Vector((p[0], -p[2], p[1]))                      # three.js (Y вверх) → Blender (Z вверх)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -39,7 +39,7 @@ w = bpy.data.worlds.new('dark'); w.use_nodes = True; w.node_tree.nodes['Backgrou
 scene.view_settings.view_transform = 'Standard'
 
 # --- два объекта со своими материалами (у каждой карты — своя картинка-приёмник)
-def join(objs, name):
+def join(objs, name, own_uv=False):
     bpy.ops.object.select_all(action='DESELECT')
     for o in objs: o.select_set(True)
     bpy.context.view_layer.objects.active = objs[0]
@@ -51,8 +51,12 @@ def join(objs, name):
     if not me.uv_layers: me.uv_layers.new(name='UVMap')
     me.uv_layers.new(name='lm'); me.uv_layers.active_index = me.uv_layers.find('lm')
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
-    bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.0025, area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
-    bpy.ops.object.mode_set(mode='OBJECT'); me = ob.data; me.uv_layers.active_index = me.uv_layers.find('lm'); me.uv_layers['lm'].active = True
+    if not own_uv: bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.0025, area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
+    bpy.ops.object.mode_set(mode='OBJECT'); me = ob.data
+    if own_uv:
+        src, dst = me.uv_layers[0], me.uv_layers['lm']
+        for i in range(len(src.data)): dst.data[i].uv = src.data[i].uv
+    me = ob.data; me.uv_layers.active_index = me.uv_layers.find('lm'); me.uv_layers['lm'].active = True
     img = bpy.data.images.new('lm_' + name, RES[name], RES[name], alpha=False, float_buffer=True)
     for m in me.materials:
         if m is None: continue
@@ -64,8 +68,10 @@ def join(objs, name):
             mx = nt.nodes.new('ShaderNodeMixShader'); mx.inputs[0].default_value = 0.04 if glass else 0.45        # цветное стекло почти не пропускает: иначе на столе лежит зелёное пятно
             nt.links.new(d.outputs[0], mx.inputs[1]); nt.links.new(t.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], out.inputs[0])
     print('BAKE', name, 'faces', len(me.polygons), 'materials', len(me.materials)); return ob, img
-hero_objs = [o for o in meshes if o.name.startswith(HERO)]; room_objs = [o for o in meshes if not o.name.startswith(HERO)]      # до объединения: потом старые объекты исчезают
+hero_objs = [o for o in meshes if o.name.startswith(HERO)]; soft_objs = [o for o in meshes if o.name.startswith(SOFT)]      # до объединения: потом старые объекты исчезают
+room_objs = [o for o in meshes if not o.name.startswith(HERO + SOFT)]
 groups = {'hero': join(hero_objs, 'hero'), 'room': join(room_objs, 'room')}
+if soft_objs: RES['soft'] = 1024; groups['soft'] = join(soft_objs, 'soft', True)
 
 # --- источники: у каждого — настоящий размер, отсюда мягкие тени
 def aim(obj, pos, target): obj.location = pos; obj.rotation_euler = (target - pos).to_track_quat('-Z', 'Y').to_euler()

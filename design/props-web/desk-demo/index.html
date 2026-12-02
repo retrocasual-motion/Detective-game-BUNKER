@@ -26,9 +26,9 @@
 </head>
 <body>
 <canvas id="view"></canvas>
-<div id="top"><b>Стол следователя · демо DM-1</b><span id="hint">Загрузка…</span></div>
+<div id="top"><b id="ttl">Стол следователя · демо</b><span id="hint">Загрузка…</span></div>
 <div id="bar">
-  <button id="bLamp">Лампа</button><button id="bScreen">Монитор</button><button id="bFilm">Плёнка</button>
+  <button id="bVar">Вариант</button><button id="bLamp">Лампа</button><button id="bScreen">Монитор</button><button id="bFilm">Плёнка</button>
   <div class="sep"></div>
   <button data-v="desk">Стол</button><button data-v="lamp">Лампа</button><button data-v="monitor">Монитор</button><button data-v="folders">Папки</button><button data-v="top">Столешница</button><button data-v="wall">Доска</button><button data-v="wide">Общий</button>
 </div>
@@ -56,14 +56,16 @@ renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadow
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x030303);
 const camera = new THREE.PerspectiveCamera(46, 1, 0.03, 30);
 const built = buildScene(THREE);
+// Вариант: DM-1 — вещи кодом; DM-2 — лампа и монитор построены в Blender, износ посчитан по форме (адрес страницы с #dm2)
+const VAR = params.get('v') || (params.has('dm2') ? 'dm2' : 'dm1'), BASE = VAR === 'dm2' ? 'bake2/' : 'bake/';
 const st = { lamp: params.get('lamp') !== '0', screen: params.get('screen') === '1', film: params.get('film') !== '0', view: params.get('view') || 'desk', baked: false, why: '' };
 const LG = parseFloat(params.get('lg') || '0.85'), BG = parseFloat(params.get('bg') || '1');                      // множители слоёв света (подбор без перезапекания)
 const U = { lmUse: { value: 0 }, envBoxMin: { value: new THREE.Vector3(...S.box.min) }, envBoxMax: { value: new THREE.Vector3(...S.box.max) }, envBoxPos: { value: new THREE.Vector3(...S.box.pos) } };
-const G = { hero: { lm1: { value: null }, lmW: { value: new THREE.Vector2() }, k: [0, 0], base: null }, room: { lm1: { value: null }, lmW: { value: new THREE.Vector2() }, k: [0, 0], base: null } };
+const G = { hero: { lm1: { value: null }, lmW: { value: new THREE.Vector2() }, k: [0, 0], base: null }, room: { lm1: { value: null }, lmW: { value: new THREE.Vector2() }, k: [0, 0], base: null }, soft: { lm1: { value: null }, lmW: { value: new THREE.Vector2() }, k: [0, 0], base: null } };
 
 // ---------- поверхности: фото-карты по имени материала
 const TL = new THREE.TextureLoader();
-const tex = (file, srgb, rep) => { const t = TL.load('tex/' + file, () => later(), undefined, () => console.warn('[desk] нет карты ' + file)); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 16;
+const tex = (file, srgb, rep) => { const own = file.includes('/'); const t = TL.load((own ? '' : 'tex/') + file, () => later(), undefined, () => console.warn('[desk] нет карты ' + file)); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 16; if (own) t.flipY = false;      // карты из Blender лежат по развёртке glTF
   if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); if (rep[2] != null) t.offset.set(rep[2], rep[3]); } return t; };
 const glowTex = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const q = c.getContext('2d'), g = q.createLinearGradient(0, 0, 256, 0);
   g.addColorStop(0, '#2a2a2a'); g.addColorStop(0.5, '#ffffff'); g.addColorStop(1, '#2a2a2a'); q.fillStyle = g; q.fillRect(0, 0, 256, 64);
@@ -86,9 +88,14 @@ const LIB = {
   plastic: P({ color: 0x131415, normalMap: tex('plastic_n.png', false, [60, 60]), normalScale: new THREE.Vector2(0.5, 0.5), roughnessMap: tex('plastic_o.jpg', false, [60, 60]), roughness: 0.62, metalness: 0 }),
   plastic_btn: P({ color: 0x1c1d1e, roughness: 0.4, metalness: 0 }),
   screen: P({ color: 0x040506, roughness: 0.26, metalness: 0, emissive: new THREE.Color(1, 1, 1), emissiveIntensity: 0 }),
+  lamp_metal: P({ map: tex('tex2/lamp_metal_a.jpg', true), roughnessMap: tex('tex2/lamp_metal_r.jpg'), normalMap: tex('tex2/lamp_metal_n.png'), roughness: 1, metalness: 1 }),
+  mon_plastic: P({ map: tex('tex2/mon_plastic_a.jpg', true), roughnessMap: tex('tex2/mon_plastic_r.jpg'), normalMap: tex('tex2/mon_plastic_n.png'), roughness: 1, metalness: 0 }),
   floor: P({ color: 0x2a2622, roughness: 0.8 }), ceil: P({ color: 0x6a6a64, roughness: 0.95 }), steel: P({ color: 0x6d7072, roughness: 0.5, metalness: 0.6 }), binder: P({ color: 0x8b8a84, roughness: 0.7 }),
-  binder2: P({ color: 0x7a5a3a, roughness: 0.7 }), coat: P({ color: 0x8a7a5c, roughness: 0.9 }), chair: P({ color: 0x151312, roughness: 0.55 }), pin: P({ color: 0xd8d2c0, roughness: 0.35 }),
+  binder2: P({ color: 0x7a5a3a, roughness: 0.7 }), coat: P({ color: 0x8a7a5c, roughness: 0.9, side: THREE.DoubleSide }), chair: P({ color: 0x151312, roughness: 0.55 }), pin: P({ color: 0xd8d2c0, roughness: 0.35 }),
 };
+// DM-2: свечение стекла — карта из Blender (свет колбы, пришедший в каждую точку колпака изнутри)
+const GLOW = VAR === 'dm2' ? [1.25, 2.0, 3.4] : [1.0, 1.6, 2.6];
+if (VAR === 'dm2') { const gt = tex('tex2/shade_glow.jpg', true); for (const k of ['shade_glass', 'shade_rim', 'shade_in']) LIB[k].emissiveMap = gt; }
 const INST = {};                                                    // имя → все экземпляры материала (свой на каждую карту света)
 const inst = (name, grp) => { const key = name + '|' + (grp || ''), all = (INST[name] = INST[name] || {}); if (all[key]) return all[key];
   const m = LIB[name].clone(); m.name = name; if (grp) { m.lightMap = G[grp].base; m.lightMapIntensity = 1; } patch(m, grp); all[key] = m; return m; };
@@ -136,7 +143,7 @@ async function lm16(url) {                                          // PNG 16 б
   const t = new THREE.DataTexture(out, png.width, png.height, THREE.RGBAFormat, THREE.HalfFloatType); t.channel = 1; t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; return t;
 }
 async function loadBaked() {
-  const base = 'bake/'; const info = await fetch(base + 'layers.json').then((r) => (r.ok ? r.json() : null)).catch(() => null); if (!info || !info.scale) throw new Error('нет запечённых слоёв');
+  const base = BASE; const info = await fetch(base + 'layers.json').then((r) => (r.ok ? r.json() : null)).catch(() => null); if (!info || !info.scale) throw new Error('нет запечённых слоёв');
   // сетка — JSON с двоичной частью строкой base64; запрос по data:-адресу страница-артефакт отклоняет, поэтому GLB собирается в памяти
   const gj = await fetch(base + 'room_baked.gltf.json').then((r) => { if (!r.ok) throw new Error('нет файла сетки'); return r.json(); });
   const uri = gj.buffers[0].uri, raw = atob(uri.slice(uri.indexOf(',') + 1)), bl = (raw.length + 3) & ~3; delete gj.buffers[0].uri;
@@ -144,7 +151,7 @@ async function loadBaked() {
   dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, glb.byteLength, true); dv.setUint32(12, jl, true); dv.setUint32(16, 0x4E4F534A, true);
   u8.fill(0x20, 20, 20 + jl); u8.set(jt, 20); dv.setUint32(20 + jl, bl, true); dv.setUint32(24 + jl, 0x004E4942, true); for (let i = 0; i < raw.length; i++) u8[28 + jl + i] = raw.charCodeAt(i);
   const gltf = await new GLTFLoader().parseAsync(glb, '');
-  for (const g of ['hero', 'room']) { const [tb, tl] = await Promise.all([lm16(base + 'lm_' + g + '_base.png'), lm16(base + 'lm_' + g + '_lamp.png')]);
+  for (const g of Object.keys(info.res)) { const [tb, tl] = await Promise.all([lm16(base + 'lm_' + g + '_base.png'), lm16(base + 'lm_' + g + '_lamp.png')]);
     G[g].base = tb; G[g].lm1.value = tl; G[g].k = [info.k * info.scale[g + '_base'], info.k * info.scale[g + '_lamp']]; }
   dress(gltf.scene); scene.add(gltf.scene); return true;
 }
@@ -177,18 +184,20 @@ let raf = 0; const later = () => { if (!raf) raf = requestAnimationFrame(() => {
 function apply() {
   const on = st.lamp ? 1 : 0, c = st.baked;
   L.desk_lamp.intensity = L.desk_lamp.userData.intensity * on;
-  each('shade_glass', (m) => { m.emissiveIntensity = 1.0 * on; }); each('shade_rim', (m) => { m.emissiveIntensity = 1.6 * on; }); each('shade_in', (m) => { m.emissiveIntensity = 2.6 * on; }); if (bulb) bulb.material.emissiveIntensity = 7 * on;
+  each('shade_glass', (m) => { m.emissiveIntensity = GLOW[0] * on; }); each('shade_rim', (m) => { m.emissiveIntensity = GLOW[1] * on; }); each('shade_in', (m) => { m.emissiveIntensity = GLOW[2] * on; }); if (bulb) bulb.material.emissiveIntensity = 7 * on;
   each('screen', (m) => { m.emissiveIntensity = st.screen && m.emissiveMap ? 1.0 : 0; }); glowScr.intensity = st.screen ? 0.12 : 0;
   U.lmUse.value = c ? 1 : 0; for (const g in G) G[g].lmW.value.set(G[g].k[0] * BG, G[g].k[1] * on * LG);
   const v = VIEWS[st.view] || VIEWS.desk; camera.position.set(...v[0]); camera.lookAt(...v[1]); camera.fov = v[2]; camera.updateProjectionMatrix();
   for (const l of Object.values(L)) l.shadow.needsUpdate = true; captureEnv(); render();
   document.getElementById('bLamp').textContent = 'Лампа: ' + (st.lamp ? 'горит' : 'погашена'); document.getElementById('bScreen').textContent = 'Монитор: ' + (st.screen ? 'включён' : 'выключен');
   document.getElementById('bFilm').textContent = 'Плёнка: ' + (st.film ? 'есть' : 'нет'); for (const b of document.querySelectorAll('[data-v]')) b.classList.toggle('on', b.dataset.v === st.view);
-  document.getElementById('hint').textContent = (c ? 'Формы — кодом, поверхности — фото. Свет комнаты посчитан трассировкой и лежит слоями; лампа гасит свой слой.' : 'Запечённый свет не загрузился' + (st.why ? ' (' + st.why + ')' : '') + ' — показан только живой свет.');
+  document.getElementById('hint').textContent = (c ? (VAR === 'dm2' ? 'Лампа, монитор и плащ сделаны в Blender: износ по форме, свечение стекла от колбы, складки ткани. ' : 'Формы — кодом, поверхности — фото. ') + 'Свет комнаты посчитан трассировкой и лежит слоями; лампа гасит свой слой.' : 'Запечённый свет не загрузился' + (st.why ? ' (' + st.why + ')' : '') + ' — показан только живой свет.');
 }
 function render() { if (st.film) composer.render(); else renderer.render(scene, camera); }
 function resize() { const w = innerWidth, h = innerHeight, pr = renderer.getPixelRatio(); renderer.setSize(w, h, false); composer.setPixelRatio(pr); composer.setSize(w, h); film.uniforms.uPx.value = Math.max(1, pr / dpr); camera.aspect = w / h; camera.updateProjectionMatrix(); render(); }
 addEventListener('resize', resize);
+document.getElementById('bVar').onclick = () => { location.hash = VAR === 'dm2' ? 'dm1' : 'dm2'; location.reload(); };
+document.getElementById('bVar').textContent = 'Вариант: ' + (VAR === 'dm2' ? 'DM-2 · Blender' : 'DM-1 · код'); document.getElementById('ttl').textContent = 'Стол следователя · ' + (VAR === 'dm2' ? 'DM-2, вещи в Blender' : 'DM-1, вещи кодом');
 document.getElementById('bLamp').onclick = () => { st.lamp = !st.lamp; apply(); };
 document.getElementById('bScreen').onclick = () => { st.screen = !st.screen; apply(); };
 document.getElementById('bFilm').onclick = () => { st.film = !st.film; apply(); };

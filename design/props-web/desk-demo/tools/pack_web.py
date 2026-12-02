@@ -12,7 +12,7 @@ m = struct.unpack('<I', b[o:o + 4])[0]; assert b[o + 4:o + 8] == b'BIN\x00'; bin
 js['buffers'][0]['uri'] = 'data:application/octet-stream;base64,' + base64.b64encode(binb).decode('ascii')
 json.dump(js, open(os.path.join(D, 'room_baked.gltf.json'), 'w'), separators=(',', ':'))
 info = json.load(open(os.path.join(D, 'layers.json'))); info['scale'] = {}
-for name in ('hero', 'room'):
+for name in info['res']:
     for layer in ('base', 'lamp'):
         key = name + '_' + layer
         im = np.maximum(np.load(os.path.join(D, 'lm_' + key + '.npy'))[::-1, :, ::-1].astype(np.float32), 0)      # строки сверху вниз, BGR
