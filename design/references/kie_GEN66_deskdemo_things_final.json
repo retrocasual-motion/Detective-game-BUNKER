@@ -1,0 +1,64 @@
+{
+ "_about": "GEN66 — вещи стола по слову автора 03.12: телефон формы R21-01 в чёрном с экранчиком и 12 кнопками (каждая нажимается), компьютер с тонким дисководом в ретро-минималистичном духе R21-04 (без клавиатуры), рифлёный стакан R21-03, лоток TR-C (сетка). PH1, PC1 — листы 2 × 2 вариантов; DK1, DK2 — стол целиком в чёрном и в светлом комплекте (сравнение по просьбе автора). Запуск: design/tools/kie/kie_batch.ps1 -JobFile <этот файл>.",
+ "outDir": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen66",
+ "resolution": "2K",
+ "aspect": "16:9",
+ "refs": {
+  "PHONE1": "E:\\Projects\\bunker-media\\references\\real\\R21_author_desk_things\\R21-01_phone_form.png",
+  "PHONE2": "E:\\Projects\\bunker-media\\references\\real\\R21_author_desk_things\\R21-02_phone_black.png",
+  "GLASS": "E:\\Projects\\bunker-media\\references\\real\\R21_author_desk_things\\R21-03_glass_ribbed.png",
+  "PCREF": "E:\\Projects\\bunker-media\\references\\real\\R21_author_desk_things\\R21-04_pc_retro.png",
+  "PCD": "E:\\Projects\\bunker-media\\references\\real\\R19_desk_pc\\R19-32.jpg",
+  "TRAYC": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen66\\ref_tray_mesh.png",
+  "LIGHT": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen65\\crop_glass.png",
+  "DESK": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen64\\TG10_day_final.png"
+ },
+ "jobs": [
+  {
+   "label": "PH1_phone_variants",
+   "refs": [
+    "PHONE1",
+    "PHONE2",
+    "LIGHT"
+   ],
+   "aspect": "16:9",
+   "resolution": "2K",
+   "prompt": "PH1 (file label, not part of the image, never draw it). Reference image 1 shows the telephone DESIGN to follow: a low wedge-shaped desk telephone, the handset lying along the left side over a ribbed speaker grille, square keys on the flat right part, matte finely textured plastic, a coiled cord. Reference image 2 shows only the COLOUR to use: black plastic. Make a contact sheet: a 2 x 2 grid of four photorealistic film stills with thin black gaps between the four cells. Every cell has the same dark lacquered walnut desk, the same warm banker's lamp light from the left, the same dim detective's office of 2009, soft cinematic shadows and gentle film grain as in the last reference image (a crop of an approved film still). Each cell shows the SAME object in a DIFFERENT design, large in the cell. No brand names, no logos, no labels, no red colour. Ordinary used office things, not new: fine dust, light scuffs, slightly polished keys, no white chips. The object is that telephone in BLACK, about 26 cm long and 16 cm wide, seen from a seated person looking down at about 40 degrees, so the whole top face and every key is clearly visible. It has exactly twelve square keys in a 3 x 4 grid (1 2 3, 4 5 6, 7 8 9, star 0 hash) on the right part, each key separate and clearly pressable with a printed digit, and one small monochrome LCD that shows the dialled digits. No other keys. Top left: everything matte black, black keys with white digits, a narrow grey-green LCD strip on the raised rear edge above the keypad. Top right: black body, ivory cream keys with dark digits exactly like the keys of reference 1, the same narrow grey-green LCD strip above the keypad. Bottom left: black body, charcoal grey keys with white digits, the LCD sits in a slightly raised tilted hood across the far end of the phone. Bottom right: dark graphite grey body, slightly lighter grey keys, a narrow LCD strip with a soft amber backlight above the keypad."
+  },
+  {
+   "label": "PC1_pc_variants",
+   "refs": [
+    "PCREF",
+    "PCD",
+    "LIGHT"
+   ],
+   "aspect": "16:9",
+   "resolution": "2K",
+   "prompt": "PC1 (file label, not part of the image, never draw it). Reference image 1 shows the retro-minimalist MOOD wanted and the simple front panel with a disc drive, but that unit is too thick and no keyboard is wanted. Reference image 2 is a real slim office desktop of that time. Make a contact sheet: a 2 x 2 grid of four photorealistic film stills with thin black gaps between the four cells. Every cell has the same dark lacquered walnut desk, the same warm banker's lamp light from the left, the same dim detective's office of 2009, soft cinematic shadows and gentle film grain as in the last reference image (a crop of an approved film still). Each cell shows the SAME object in a DIFFERENT design, large in the cell. No brand names, no logos, no labels, no red colour. Ordinary used office things, not new: fine dust, light scuffs, slightly polished keys, no white chips. The object is an office computer of 2008-2009 seen from the front and slightly above: a slim flat desktop unit lying on the desk with a flat LCD monitor standing on top of it. No keyboard, no mouse, no cables in front. The unit is thin: about 6 cm tall, 34 cm wide, 30 cm deep, clearly thinner than in the references. Its front panel is plain and minimal: one optical disc drive tray door, one small eject button, a power button, one small LED, a short band of vent slits. The monitor is a 19 inch widescreen 16:10 LCD with a matte bezel and a short foot, its screen shows a plain dim dark-blue desktop. Top left: all matte black, sharp rectangular edges, flush tray door, a small green LED. Top right: matte black with softly rounded corners, a band of horizontal ribbed slits on the left third of the front, and a small amber-orange eject button as the only colour accent. Bottom left: dark graphite grey unit with a black front panel, the monitor has a thicker bezel and a chunky square foot. Bottom right: the same design as top right but in aged ivory-beige plastic, slightly yellowed, the monitor in the same beige."
+  },
+  {
+   "label": "DK1_desk_black",
+   "refs": [
+    "DESK",
+    "PHONE1",
+    "GLASS",
+    "TRAYC"
+   ],
+   "aspect": "16:9",
+   "resolution": "2K",
+   "prompt": "DK1 (file label, not part of the image, never draw it). Reference image 1 is an approved film still. Reproduce it EXACTLY: the same camera, framing and lens, the same corkboard with every photo, map and note in the same place, the same green banker's lamp, folders, sheets of paper, voice recorder, coat on the stand, shelf with binders, filing cabinet, the same warm light, shadows and film grain. Change ONLY these four objects, keeping each in the same place and at the same size: (1) the desk telephone at the right becomes the telephone of reference image 2 (low wedge body, handset lying along the left side over a ribbed grille, twelve square keys in a 3 x 4 grid on the right part, a small LCD strip above the keys, coiled cord) in matte black plastic with black keys; (2) the monitor stays where it is with the same picture on its screen, but it now stands on a slim desktop computer unit about 6 cm tall and 34 cm wide instead of the thin box: softly rounded corners, a plain front with one disc drive tray door, a small amber-orange eject button, one small green LED and a short band of ribbed slits; the unit and the monitor bezel are matte black; (3) the whisky glass becomes the ribbed fluted tumbler of reference image 3 with a finger of amber whisky and no ice; (4) the letter tray at the left becomes the black steel wire mesh tray of reference image 4 with a few letters in it. No keyboard. No brand names, no logos, no red colour."
+  },
+  {
+   "label": "DK2_desk_light",
+   "refs": [
+    "DESK",
+    "PHONE1",
+    "GLASS",
+    "TRAYC"
+   ],
+   "aspect": "16:9",
+   "resolution": "2K",
+   "prompt": "DK2 (file label, not part of the image, never draw it). Reference image 1 is an approved film still. Reproduce it EXACTLY: the same camera, framing and lens, the same corkboard with every photo, map and note in the same place, the same green banker's lamp, folders, sheets of paper, voice recorder, coat on the stand, shelf with binders, filing cabinet, the same warm light, shadows and film grain. Change ONLY these four objects, keeping each in the same place and at the same size: (1) the desk telephone at the right becomes the telephone of reference image 2 (low wedge body, handset lying along the left side over a ribbed grille, twelve square keys in a 3 x 4 grid on the right part, a small LCD strip above the keys, coiled cord) in ivory cream plastic exactly as in reference image 2; (2) the monitor stays where it is with the same picture on its screen, but it now stands on a slim desktop computer unit about 6 cm tall and 34 cm wide instead of the thin box: softly rounded corners, a plain front with one disc drive tray door, a small amber-orange eject button, one small green LED and a short band of ribbed slits; the unit and the monitor bezel are aged ivory-beige plastic, slightly yellowed; (3) the whisky glass becomes the ribbed fluted tumbler of reference image 3 with a finger of amber whisky and no ice; (4) the letter tray at the left becomes the black steel wire mesh tray of reference image 4 with a few letters in it. No keyboard. No brand names, no logos, no red colour."
+  }
+ ]
+}
