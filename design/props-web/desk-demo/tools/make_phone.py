@@ -48,9 +48,11 @@ save('ph_top', fa, normal_from(blur(fine, 0.6) * (1 - bright), 6.0), np.clip(0.5
 cv2.imwrite(os.path.join(OUT, '_ph_top_view.jpg'), u8(f), [cv2.IMWRITE_JPEG_QUALITY, 88])
 
 # ---------------- трубка: левый вид (сверху)
-im = cv2.imread(os.path.join(GEN, 'PH1_handset.png')); H, W = im.shape[:2]; x0, y0, x1, y1 = bbox(im, (0, W // 2))
+im = cv2.imread(sys.argv[3] if len(sys.argv) > 3 else os.path.join(GEN, 'PH1_handset.png'));      # третий параметр — фото трубки с износом (GEN76 PH2, автор 02.12: «не хватает лёгкой потёртости»)
+H, W = im.shape[:2]; x0, y0, x1, y1 = bbox(im, (0, W // 2))
 print('handset box', x0, y0, x1, y1, 'w/h', round((x1 - x0) / (y1 - y0), 4))
 h = im[y0:y1, x0:x1].astype(np.float32) / 255.0; hw = int(round(1536 * (x1 - x0) / (y1 - y0) / 4) * 4); h = cv2.resize(h, (hw, 1536), interpolation=cv2.INTER_AREA)
-bg = blur((h.mean(2) > 0.42).astype(np.float32), 2.0) > 0.02; fill = np.median(h[~bg], axis=0); m = blur(bg.astype(np.float32), 3.0)[..., None]; h = h * (1 - m) + fill * m; h = np.minimum(h, fill * 1.3)      # белый фон → цвет пластика; светлая кайма у края фото срезана
+bg = blur((h.mean(2) > 0.42).astype(np.float32), 2.0) > 0.02; fill = np.median(h[~bg], axis=0); m = blur(bg.astype(np.float32), 3.0)[..., None]; h = h * (1 - m) + fill * m; h = np.minimum(h, fill * 1.3); h = h * 0.3 + h.mean(2, keepdims=True) * 0.7      # белый фон → цвет пластика; светлая кайма у края фото срезана
 g = lum(h); fine = g - blur(g, 2.0); save('ph_hand', h, normal_from(blur(fine, 0.6), 5.0), np.clip(0.42 + 1.4 * np.abs(fine) + 2.0 * (blur(g, 4) - blur(g, 40)), 0.22, 0.8))
+big = blur(g, 6) - blur(g, 60); cv2.imwrite(os.path.join(OUT, 'ph_hand_orm.jpg'), u8(np.dstack([np.clip(0.8 - 6.0 * big, 0.25, 1.0), np.clip(0.42 + 1.4 * np.abs(fine) + 2.0 * (blur(g, 4) - blur(g, 40)), 0.22, 0.8), np.ones_like(g)])), [cv2.IMWRITE_JPEG_QUALITY, 93])      # синий канал — маска силы рельефа (затёртые места глаже)
 print('mean top', round(float(lum(f).mean()), 3), 'plastic', round(float(tg.mean()), 3), 'hand', round(float(g.mean()), 3), 'hand size', hw, 1536)

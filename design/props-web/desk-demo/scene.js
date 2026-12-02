@@ -16,7 +16,7 @@ export const S = {
   board: { w: 1.53, h: 0.62, y: 1.199 }, lamp: { x: -0.44, z: -0.36, ry: 0.6 }, mon: { x: 0.47, z: -0.27, ry: -0.24, k: 0.9 }, dev: { x: 0.04, z: 0.33, ry: 0.5 },
   // Раскладка — по столу игры (room/decor.ts): слева у стены лоток «Входящие», правее лампа; справа у стены монитор на дисководе, ближе и правее — телефон;
   // спереди — ряд папок и листов. Стол в демо уже (1,9 м вместо 2,2 м): при принятой камере иначе вешалка и картотека не попадают в кадр. Вещи повёрнуты к сидящему.
-  tray: { x: -0.72, z: -0.24, ry: 0.1 }, phone: { x: 0.7, z: 0.07, ry: -0.38 }, glass: { x: 0.57, z: 0.32 },
+  tray: { x: -0.72, z: -0.24, ry: 0.1 }, phone: { x: 0.7, z: 0.07, ry: -0.38 }, glass: { x: 0.57, z: 0.3 },
   // Камера эталона: глаз в 15 см над столешницей, в 44 см перед краем стола, смотрит чуть вверх. Основной кадр — как на первом экране (ART-100):
   // доска 62 % ширины, стол у нижней границы, переднего края и кресла не видно. k7 — полный кадр эталона K7 (виден край стола и верх кресла).
   // Объектив «со сдвигом», как у эталона: камера смотрит строго горизонтально (доска остаётся прямоугольником), кадр смещён вверх (shift).
@@ -33,7 +33,7 @@ export const MATS = {
   cork: [0xa87e4f, 0.95, 0], frame: [0x9a7a52, 0.5, 0], frame_joint: [0x24160c, 0.8, 0], paper: [0xe6dfcc, 0.82, 0], note: [0xd9c65a, 0.85, 0], photo: [0x7b7972, 0.5, 0],
   card: [0xc9b384, 0.78, 0], brass: [0xb08d57, 0.26, 1], lamp_brass: [0x9c8450, 0.32, 1], lamp_bead: [0x9c8450, 0.3, 1], shade_glass: [0x12843a, 0.12, 0], shade_rim: [0x1c7a40, 0.15, 0], shade_in: [0xf2efe6, 0.55, 0],
   plastic: [0x161718, 0.55, 0], plastic_btn: [0x232425, 0.45, 0], screen: [0x050607, 0.3, 0], steel: [0x6d7072, 0.5, 0.6], cab: [0x9c8f86, 0.55, 0], tray: [0x7d8386, 0.3, 0], whisky: [0x8a5a20, 0.15, 0], binder: [0x8b8a84, 0.7, 0],
-  binder2: [0x7a5a3a, 0.7, 0], pc_front: [0x1c1c1d, 0.55, 0], pc_steel: [0x1a1a1a, 0.5, 0], pc_btn: [0x1a1a1c, 0.45, 0], pc_tag: [0xb4b4b0, 0.4, 0], pc_dark: [0x060606, 0.85, 0], ph_top: [0x1c1c1d, 0.5, 0], ph_lcd: [0x8a9488, 0.2, 0], ph_lamp: [0x4a0f10, 0.3, 0], ph_hand: [0x1c1c1d, 0.45, 0], ph_plastic: [0x191919, 0.5, 0], glass_cut: [0xdfe6e8, 0.05, 0], glass_thin: [0xdfe6e8, 0.05, 0], tray_mesh: [0x161616, 0.5, 0], blind: [0x34342f, 0.6, 0], coat: [0x8a7a5c, 0.9, 0], chair: [0x151312, 0.6, 0], pin: [0xd8d2c0, 0.35, 0],
+  binder2: [0x7a5a3a, 0.7, 0], pc_front: [0x1c1c1d, 0.55, 0], pc_steel: [0x1a1a1a, 0.5, 0], tray_rod: [0x1a1a1a, 0.5, 0], mon_front: [0x161617, 0.55, 0], mon_foot: [0x161617, 0.55, 0], mon_plastic: [0x161617, 0.55, 0], whisky_core: [0x6a3208, 0.2, 0], whisky_top: [0x8a4610, 0.08, 0], ice: [0xd8c4a0, 0.12, 0], pc_btn: [0x1a1a1c, 0.45, 0], pc_tag: [0xb4b4b0, 0.4, 0], pc_dark: [0x060606, 0.85, 0], ph_top: [0x1c1c1d, 0.5, 0], ph_lcd: [0x8a9488, 0.2, 0], ph_lamp: [0x4a0f10, 0.3, 0], ph_hand: [0x1c1c1d, 0.45, 0], ph_plastic: [0x191919, 0.5, 0], glass_cut: [0xdfe6e8, 0.05, 0], glass_thin: [0xdfe6e8, 0.05, 0], tray_mesh: [0x161616, 0.5, 0], blind: [0x34342f, 0.6, 0], coat: [0x8a7a5c, 0.9, 0], chair: [0x151312, 0.6, 0], pin: [0xd8d2c0, 0.35, 0],
 };
 
 export function buildScene(THREE, opts = {}) {
@@ -42,6 +42,7 @@ export function buildScene(THREE, opts = {}) {
   let n = 0, seed = 2009;
   const rnd = () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const rr = (a, b) => a + (b - a) * rnd();
+  const FX = {};
   const add = (geo, m, name, x = 0, y = 0, z = 0, o = {}) => { const e = new THREE.Mesh(geo, m); e.name = name + '_' + (n++); e.position.set(x, y, z); if (o.rot) e.rotation.set(...o.rot); e.castShadow = o.cast !== false; e.receiveShadow = true; if (o.noBake) e.userData.noBake = true; (o.parent || g).add(e); return e; };
 
   // ---------- помощники формы
@@ -54,8 +55,8 @@ export function buildScene(THREE, opts = {}) {
       if (ay >= ax && ay >= az) uv.setXY(i, p.getX(i), -p.getZ(i)); else if (ax >= az) uv.setXY(i, p.getZ(i), p.getY(i)); else uv.setXY(i, p.getX(i), p.getY(i)); }
     geo.setAttribute('uv', uv); return geo; };
   // ящик w × h × d со скруглёнными рёбрами (фаска b по всем кромкам; r — радиус углов в плане, по умолчанию = b)
-  const rbox = (w, h, d, b = 0.003, r = b, seg = 3) => { b = Math.min(b, w / 2.2, h / 2.2, d / 2.2);
-    const geo = new THREE.ExtrudeGeometry(rrect(w - 2 * b, d - 2 * b, Math.max(r - b, 0.0005)), { depth: h - 2 * b, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: seg, curveSegments: 6 });
+  const rbox = (w, h, d, b = 0.003, r = b, seg = 3, cs = 6) => { b = Math.min(b, w / 2.2, h / 2.2, d / 2.2);
+    const geo = new THREE.ExtrudeGeometry(rrect(w - 2 * b, d - 2 * b, Math.max(r - b, 0.0005)), { depth: h - 2 * b, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: seg, curveSegments: cs });
     geo.rotateX(-Math.PI / 2); geo.translate(0, -h / 2 + b, 0); return uvMeters(geo); };           // плоскость выдавливания — XZ, высота — по Y
   const merge = (list) => { let nv = 0, ni = 0; for (const q of list) { nv += q.attributes.position.count; ni += q.index.count; } const pos = new Float32Array(nv * 3), idx = new Uint32Array(ni); let v = 0, k = 0;
     for (const q of list) { pos.set(q.attributes.position.array, v * 3); for (let i = 0; i < q.index.count; i++) idx[k++] = q.index.array[i] + v; v += q.attributes.position.count; }
@@ -86,7 +87,7 @@ export function buildScene(THREE, opts = {}) {
     const pos = [], uv = [], idx = [], corner = (i, d) => { const W2 = B.w / 2 + d, H2 = B.h / 2 + d; return [[-W2, -H2], [W2, -H2], [W2, H2], [-W2, H2]][i % 4]; };
     let plen = [0]; for (let k = 1; k < prof.length; k++) plen.push(plen[k - 1] + Math.hypot(prof[k][0] - prof[k - 1][0], prof[k][1] - prof[k - 1][1]));
     for (let i = 0; i < 4; i++) { const v0 = pos.length / 3, horiz = i % 2 === 0;
-      for (let k = 0; k < prof.length; k++) for (const e of [0, 1]) { const c = corner(i + e, prof[k][0]); pos.push(c[0], c[1], prof[k][1]); uv.push((horiz ? c[0] : c[1]) / 0.8 + i * 0.37, 0.08 + 0.84 * plen[k] / plen[plen.length - 1]); }      // вдоль планки — волокно, поперёк — вся ширина доски-рейки
+      for (let k = 0; k < prof.length; k++) for (const e of [0, 1]) { const c = corner(i + e, prof[k][0]); pos.push(c[0], c[1], prof[k][1]); const pt = plen[plen.length - 1]; uv.push(horiz ? (c[0] + B.w / 2 + 0.05) / 1.65 : (c[1] + B.h / 2 + 0.05) / 1.65 + (i === 1 ? 0.04 : 0.52), (3 - i + 0.5) / 4 + (plen[k] / pt - 0.5) * Math.min(0.9, pt / 0.06) / 4); }      // вдоль планки — волокно, поперёк — вся ширина доски-рейки
       for (let k = 0; k < prof.length - 1; k++) { const a = v0 + k * 2, b = a + 1, d = a + 2, c = a + 3; idx.push(a, c, b, a, d, c); } }
     const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); fg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); fg.setIndex(idx); fg.computeVertexNormals();
     add(fg, M.frame, 'board_frame', 0, B.y, WZ);
@@ -208,14 +209,17 @@ export function buildScene(THREE, opts = {}) {
   { const P = { parent: mon }, sw = 0.376, sh = 0.301, bz = 0.019, bb = 0.03, W = sw + 2 * bz, Hh = sh + bz + bb, cy = 0.05 + Hh / 2, tilt = -0.07;
     const head = new THREE.Group(); head.position.set(0, cy, 0); head.rotation.x = tilt; mon.add(head); const HP = { parent: head };
     const fr = rrect(W, Hh, 0.007), hole = new THREE.Path(rrect(sw, sh, 0.002).getPoints(8).map((v) => new THREE.Vector2(v.x, v.y + (bb - bz) / 2))); fr.holes.push(hole);
-    const bezel = new THREE.ExtrudeGeometry(fr, { depth: 0.006, bevelEnabled: true, bevelThickness: 0.0016, bevelSize: 0.0016, bevelSegments: 3, curveSegments: 6 }); add(uvMeters(bezel), M.plastic, 'mon_bezel', 0, 0, 0.012, HP);
-    const body = new THREE.ExtrudeGeometry(rrect(W, Hh, 0.007), { depth: 0.022, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.0005, bevelSegments: 3, curveSegments: 6 }); add(uvMeters(body), M.plastic, 'mon_body', 0, 0, -0.014, HP);
-    const back = new THREE.ExtrudeGeometry(rrect(W * 0.72, Hh * 0.7, 0.03), { depth: 0.026, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 4, curveSegments: 8 }); add(uvMeters(back), M.plastic, 'mon_back', 0, 0, -0.05, HP);
+    const bezel = new THREE.ExtrudeGeometry(fr, { depth: 0.006, bevelEnabled: true, bevelThickness: 0.0016, bevelSize: 0.0016, bevelSegments: 4, curveSegments: 14 }); { const UL = 0.0571, UR = 0.9439, VB = 0.0796, VT = 0.9319, sy = (bb - bz) / 2, seg3 = (t, a0, a1, a2, a3, b1, b2) => t < a1 ? b1 * Math.max(0, (t - a0) / (a1 - a0)) : t < a2 ? b1 + (b2 - b1) * (t - a1) / (a2 - a1) : b2 + (1 - b2) * Math.min(1, (t - a2) / (a3 - a2));
+      bezel.computeVertexNormals(); const q = bezel.attributes.position, uv = bezel.attributes.uv; for (let i = 0; i < q.count; i++) uv.setXY(i, seg3(q.getX(i), -W / 2, -sw / 2, sw / 2, W / 2, UL, UR), seg3(q.getY(i), -Hh / 2, sy - sh / 2, sy + sh / 2, Hh / 2, VB, VT)); }      // автор 02.12: «как дисковод» — одна картинка на всю рамку, разметка экрана — по фото
+    add(bezel, M.mon_front, 'mon_bezel', 0, 0, 0.012, HP);
+    const body = new THREE.ExtrudeGeometry(rrect(W, Hh, 0.007), { depth: 0.022, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.0005, bevelSegments: 4, curveSegments: 14 }); add(uvMeters(body), M.mon_plastic, 'mon_body', 0, 0, -0.014, HP);
+    const back = new THREE.ExtrudeGeometry(rrect(W * 0.72, Hh * 0.7, 0.03), { depth: 0.026, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 4, curveSegments: 8 }); add(uvMeters(back), M.mon_plastic, 'mon_back', 0, 0, -0.05, HP);
     const scr = add(new THREE.PlaneGeometry(sw + 0.004, sh + 0.004), M.screen, 'mon_screen', 0, (bb - bz) / 2, 0.0125, Object.assign({ cast: false, noBake: true }, HP)); scr.userData.screen = true;
     add(new THREE.PlaneGeometry(0.0415 / S.mon.k, 0.0132 / S.mon.k), M.pc_tag, 'mon_tag', -W / 2 + 0.014 + 0.0208 / S.mon.k, -Hh / 2 + bb / 2 - 0.001, 0.0199, HP);      // наклейка учёта со штрихкодом
     const led = add(new THREE.CircleGeometry(0.0016, 12), new THREE.MeshBasicMaterial({ color: 0x3be06a }), 'mon_led', W / 2 - 0.014, -Hh / 2 + bb / 2 - 0.002, 0.0199, Object.assign({ noBake: true, cast: false }, HP)); led.userData.led = true;
-    add(rbox(0.07, 0.07, 0.03, 0.006, 0.012), M.plastic, 'mon_neck', 0, 0.047, -0.045, P);
-    add(rbox(0.25, 0.014, 0.19, 0.005, 0.03), M.plastic, 'mon_foot', 0, 0.007, -0.02, P); }
+    add(rbox(0.07, 0.07, 0.03, 0.006, 0.012, 5, 14), M.mon_plastic, 'mon_neck', 0, 0.047, -0.045, P);
+    const foot = rbox(0.25, 0.014, 0.19, 0.005, 0.03, 6, 24); { const q = foot.attributes.position, uv = foot.attributes.uv; for (let i = 0; i < q.count; i++) uv.setXY(i, Math.min(0.985, Math.max(0.015, q.getX(i) / 0.25 + 0.5)), Math.min(0.985, Math.max(0.015, 0.5 - q.getZ(i) / 0.19))); }
+    add(foot, M.mon_foot, 'mon_foot', 0, 0.007, -0.02, P); }
 
   // ---------- папки на столе: картон с вырезом-язычком, листы внутри; стопка слева и раскрытая работа в центре
   const sheetGeo = (w, d, t, curl, sx = 10, sz = 8) => { const ge = new THREE.BoxGeometry(w, t, d, sx, 1, sz), p = ge.attributes.position, c = rr(0, 6.28);
@@ -236,12 +240,13 @@ export function buildScene(THREE, opts = {}) {
   // лоток «Входящие» TR-C (автор 03.12): чёрная стальная сетка на прутке — задняя стенка и бока высокие, к переднему краю бока скошены вниз, ножки-шарики.
   // Пруток — геометрия (крашеная сталь), сетка — плоскости с вырезом ромбами (в запекание не идут: сквозь них виден стол)
   { const tr = new THREE.Group(); tr.name = 'tray'; tr.position.set(S.tray.x, T, S.tray.z); tr.rotation.y = S.tray.ry; g.add(tr); const P = { parent: tr }, w = 0.34, d = 0.26, hb = 0.072, hf = 0.028, zm = d / 2 - 0.09, y0 = 0.009, V = (x, y, z) => new THREE.Vector3(x, y, z);
-    const rods = [], rod = (p, q, r = 0.0022) => { const dir = q.clone().sub(p), len = dir.length(), ge = new THREE.CylinderGeometry(r, r, len, 10); ge.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), dir.normalize())); const m = p.clone().add(q).multiplyScalar(0.5); ge.translate(m.x, m.y, m.z); rods.push(ge); rods.push(new THREE.SphereGeometry(r, 10, 6).translate(p.x, p.y, p.z)); rods.push(new THREE.SphereGeometry(r, 10, 6).translate(q.x, q.y, q.z)); };
+    let rn = 0; const cuv = (ge, ku, kv) => { const uv = ge.attributes.uv, ou = (++rn * 0.137) % 1, ov = (rn * 0.291) % 1; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * ku + ou, uv.getY(i) * kv + ov); return ge; };      // развёртка прутка: вокруг и вдоль, в метрах, у каждого отрезка свой сдвиг — фактура ложится ровно
+    const rods = [], rod = (p, q, r = 0.0022) => { const dir = q.clone().sub(p), len = dir.length(), ge = new THREE.CylinderGeometry(r, r, len, 14, 1, true); cuv(ge, 2 * Math.PI * r, len); ge.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), dir.normalize())); const m = p.clone().add(q).multiplyScalar(0.5); ge.translate(m.x, m.y, m.z); rods.push(ge); rods.push(cuv(new THREE.SphereGeometry(r, 14, 8), 2 * Math.PI * r, Math.PI * r).translate(p.x, p.y, p.z)); rods.push(cuv(new THREE.SphereGeometry(r, 14, 8), 2 * Math.PI * r, Math.PI * r).translate(q.x, q.y, q.z)); };
     const A = V(-w / 2, hb, -d / 2), B = V(w / 2, hb, -d / 2), MA = V(-w / 2, hb, zm), MB = V(w / 2, hb, zm), C = V(w / 2, hf, d / 2), Dd = V(-w / 2, hf, d / 2), a = V(-w / 2, y0, -d / 2), bb = V(w / 2, y0, -d / 2), c = V(w / 2, y0, d / 2), dd = V(-w / 2, y0, d / 2);
     for (const [p, q] of [[A, B], [A, MA], [MA, Dd], [B, MB], [MB, C], [Dd, C]]) rod(p, q, 0.003);      // верхний обод толще
     rod(a, bb); rod(bb, c); rod(c, dd); rod(dd, a); rod(a, A); rod(bb, B); rod(c, C); rod(dd, Dd);
-    for (const q of [a, bb, c, dd]) rods.push(new THREE.SphereGeometry(0.0048, 12, 8).translate(q.x * 0.94, 0.0048, q.z * 0.92));
-    const rg = merge(rods); rg.computeVertexNormals(); add(uvMeters(rg), M.pc_steel, 'tray_rods', 0, 0, 0, P);
+    for (const q of [a, bb, c, dd]) rods.push(cuv(new THREE.SphereGeometry(0.0048, 16, 10), 2 * Math.PI * 0.0048, Math.PI * 0.0048).translate(q.x * 0.94, 0.0048, q.z * 0.92));
+    const rg = merge(rods), ruv = new Float32Array(rg.attributes.position.count * 2); { let o = 0; for (const q of rods) { ruv.set(q.attributes.uv.array, o); o += q.attributes.uv.array.length; } } rg.setAttribute('uv', new THREE.BufferAttribute(ruv, 2)); rg.computeVertexNormals(); add(rg, M.tray_rod, 'tray_rods', 0, 0, 0, P);
     const poly = (pts, nm) => { const ge = new THREE.BufferGeometry(), p0 = pts[0], ex = pts[1].clone().sub(p0).normalize(), n = ex.clone().cross(pts[pts.length - 1].clone().sub(p0)).normalize(), ey = n.clone().cross(ex), ix = [];
       ge.setAttribute('position', new THREE.Float32BufferAttribute(pts.flatMap((v) => [v.x, v.y, v.z]), 3)); ge.setAttribute('uv', new THREE.Float32BufferAttribute(pts.flatMap((v) => { const q = v.clone().sub(p0); return [q.dot(ex), q.dot(ey)]; }), 2));
       for (let i = 1; i < pts.length - 1; i++) ix.push(0, i, i + 1); ge.setIndex(ix); ge.computeVertexNormals(); add(ge, M.tray_mesh, 'tray_mesh_' + nm, 0, 0, 0, { parent: tr, noBake: true, cast: false }); };
@@ -304,7 +309,7 @@ export function buildScene(THREE, opts = {}) {
     // витой шнур: от нижнего конца трубки по столу влево и назад, к гнезду в левой стенке (в запекание не идёт — слишком мелкая сетка)
     { const base = new THREE.CatmullRomCurve3([[-0.055, 0.04, 0.112], [-0.058, 0.02, 0.135], [-0.075, 0.0072, 0.15], [-0.12, 0.0072, 0.12], [-0.145, 0.0072, 0.04], [-0.13, 0.0072, -0.04], [-0.105, 0.011, -0.074], [-0.094, 0.014, -0.08]].map((q) => new THREE.Vector3(...q)));
       class Coil extends THREE.Curve { getPoint(t, o = new THREE.Vector3()) { const q = base.getPoint(t), tg = base.getTangent(t), up = Math.abs(tg.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0), n1 = new THREE.Vector3().crossVectors(tg, up).normalize(), n2 = new THREE.Vector3().crossVectors(tg, n1), k = Math.min(1, t / 0.03, (1 - t) / 0.03), an = t * 96 * Math.PI * 2; return o.copy(q).addScaledVector(n1, Math.cos(an) * 0.0052 * k).addScaledVector(n2, Math.sin(an) * 0.0052 * k); } }
-      const coil = new Coil(); coil.arcLengthDivisions = 3000; add(new THREE.TubeGeometry(coil, 1150, 0.0016, 5, false), M.plastic, 'phone_cord', 0, 0, 0, { parent: ph, noBake: true }); } }
+      const coil = new Coil(); coil.arcLengthDivisions = 6000; add(new THREE.TubeGeometry(coil, 3400, 0.0016, 10, false), M.plastic, 'phone_cord', 0, 0, 0, { parent: ph, noBake: true }); } }
   // стакан GL2 (автор 03.12: рифлёный, тонкое дно, низкий, без льда; «для атмосферы», роли в деле нет): снаружи вертикальные грани до гладкого пояска у кромки
   { const gl = new THREE.Group(); gl.name = 'glass'; gl.position.set(S.glass.x, T, S.glass.z); g.add(gl); const GP = { parent: gl, noBake: true, cast: false }, R0 = 0.036, R1 = 0.038, Hg = 0.084, nF = 64, seg = nF * 6, rows = 20, pos = [], uv = [], idx = [];
     const sm = (e0, e1, x) => { const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
@@ -314,7 +319,17 @@ export function buildScene(THREE, opts = {}) {
     add(og, M.glass_cut, 'glass_out', 0, 0, 0, GP);
     add(new THREE.LatheGeometry([[0, 0.0045], [R0 - 0.0035, 0.0045], [R0 - 0.003, 0.007], [R1 - 0.003, Hg - 0.001], [R1 - 0.0015, Hg], [R1, Hg - 0.0006]].map((q) => new THREE.Vector2(q[0], q[1])), 72), M.glass_thin, 'glass_in', 0, 0, 0, GP);
     add(new THREE.CircleGeometry(R0, 48).rotateX(Math.PI / 2), M.glass_thin, 'glass_bottom', 0, 0.0004, 0, GP);
-    add(new THREE.LatheGeometry([[0, 0.005], [R0 - 0.0038, 0.005], [R0 - 0.0034, 0.0075], [R0 + (R1 - R0) * 0.36 - 0.0034, 0.031], [0, 0.031]].map((q) => new THREE.Vector2(q[0], q[1])), 64), M.whisky, 'glass_whisky', 0, 0, 0, { parent: gl }); }      // виски запекается: от него на столе тень стакана
+    // автор 02.12: «зафейковать» — жидкость неоднородная, со льдом, каустика. Сердцевина (запекается, даёт тень стакана) спрятана в оболочке с фото жидкости (GEN76 GS1),
+    // развёрнутым вокруг; сверху — зеркало жидкости и два кубика льда; на столе — накладка светом (каустика, GEN76 GC1), вытянута от лампы
+    const wy0 = 0.005, wy1 = 0.034, wr0 = R0 - 0.0036, wr1 = R0 + (R1 - R0) * 0.4 - 0.0034;
+    add(new THREE.LatheGeometry([[0, wy0 + 0.001], [wr0 - 0.002, wy0 + 0.001], [wr1 - 0.002, wy1 - 0.001], [0, wy1 - 0.001]].map((q) => new THREE.Vector2(q[0], q[1])), 48), M.whisky_core, 'glass_whisky', 0, 0, 0, { parent: gl });
+    add(new THREE.CylinderGeometry(wr1, wr0, wy1 - wy0, 96, 1, true).translate(0, (wy0 + wy1) / 2, 0), M.whisky, 'glass_whisky_side', 0, 0, 0, GP);
+    add(new THREE.CircleGeometry(wr1, 64).rotateX(-Math.PI / 2), M.whisky_top, 'glass_whisky_top', 0, wy1, 0, GP);
+    add(rbox(0.024, 0.022, 0.023, 0.003, 0.004, 4, 8), M.ice, 'glass_ice', -0.008, 0.036, 0.005, Object.assign({ rot: [0.32, 0.5, 0.2] }, GP));
+    add(rbox(0.022, 0.021, 0.024, 0.003, 0.004, 4, 8), M.ice, 'glass_ice', 0.011, 0.032, -0.007, Object.assign({ rot: [-0.25, 1.15, 0.35] }, GP));
+    const cm = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: true }); cm.name = 'fx_caustic'; FX.caustic = cm;
+    const cl = add(new THREE.PlaneGeometry(0.22, 0.114).rotateX(-Math.PI / 2).translate(0.11, 0, 0), cm, 'glass_caustic', S.glass.x, T + 0.0006, S.glass.z, { noBake: true, cast: false }); cl.receiveShadow = false; cl.renderOrder = 3;
+    cl.rotation.y = -Math.atan2(S.glass.z - S.lamp.z, S.glass.x - S.lamp.x); }      // виски запекается: от него на столе тень стакана
 
   // ---------- полутень по бокам (ART-49): вешалка с плащом, картотека, полка с папками — пока простые формы
   { const x = -1.3, z = -0.45; add(uvMeters(new THREE.CylinderGeometry(0.018, 0.022, 1.85, 16)), M.wood_dark, 'rack_pole', x, 0.925, z); add(uvMeters(new THREE.CylinderGeometry(0.2, 0.26, 0.03, 24)), M.wood_dark, 'rack_foot', x, 0.015, z);
@@ -336,5 +351,5 @@ export function buildScene(THREE, opts = {}) {
     { name: 'desk_lamp', layer: 'lamp', type: 'spot', pos: lampPos, target: [lampPos[0], T, lampPos[2] + 0.05], intensity: 2.1, decay: 2, bake: 2.1, radius: 0.0225 * LS, color: [1.0, 0.80, 0.52], angle: 1.25, penumbra: 0.45 },
     { name: 'window', layer: 'window', type: 'spot', pos: [3.6, 3.4, 3.1], target: [1.0, 0.9, -0.2], intensity: 110, color: [0.62, 0.70, 0.86], angle: 0.42, penumbra: 0.4, radius: 0.02 },
   ];
-  return { group: g, lights, materials: M, shade: SH, lamp: { bulb: lampPos, r: 0.0225 * LS, scale: LS, atlas } };
+  return { group: g, lights, materials: M, fx: FX, shade: SH, lamp: { bulb: lampPos, r: 0.0225 * LS, scale: LS, atlas } };
 }
