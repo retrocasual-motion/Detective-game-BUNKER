@@ -27,6 +27,13 @@ def save(name, alb, nrm, rough, q=93):
 def patch(img, x0, y0, x1, y1, sx, sy, feather):            # заплатка: прямоугольник x0…x1, y0…y1 берётся со сдвигом (sx, sy), края растушёваны
     m = np.zeros(img.shape[:2], np.float32); m[y0:y1, x0:x1] = 1; m = blur(m, feather)[..., None]
     src = np.roll(np.roll(img, -sx, 1), -sy, 0); return img * (1 - m) + src * m
+def despeck(f, keep, k, thr, amax, dmax):                    # светлые точки пыли (автор 02.12: «много белых точек… раза в 2, в 3 слабее или убрать»):
+    g = lum(u8(f)); ker = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))      # мелкие светлые пятнышки — то, что пропадает при «открытии» пятном k пикселей;
+    th = g - cv2.morphologyEx(g, cv2.MORPH_OPEN, ker); nc, cc, st, _ = cv2.connectedComponentsWithStats((th > thr).astype(np.uint8), connectivity=8)
+    small = (st[:, cv2.CC_STAT_AREA] <= amax) & (np.maximum(st[:, cv2.CC_STAT_WIDTH], st[:, cv2.CC_STAT_HEIGHT]) <= dmax); small[0] = False      # длинные царапины, значки и надписи крупнее — не трогаются
+    op = np.dstack([cv2.morphologyEx(np.ascontiguousarray(f[..., c]), cv2.MORPH_OPEN, ker) for c in range(3)])
+    w = np.clip(blur(cv2.dilate(small[cc].astype(np.float32), np.ones((3, 3), np.uint8)), 1.0) * 1.4, 0, 1)[..., None] * (1 - keep); print('despeck: points', int(small.sum()))
+    return f * (1 - w) + op * w
 
 # ---------------- передняя панель: тёмный прямоугольник на белом поле
 im = cv2.imread(os.path.join(GEN, 'PF1_pc_front.png')); H, W = im.shape[:2]; g = lum(im)
@@ -46,6 +53,7 @@ print('tag uv box', round(tx0 / TW, 4), round(1 - ty1 / TH, 4), round(tx1 / TW, 
 cv2.imwrite(os.path.join(OUT, 'pc_tag_a.jpg'), u8(f[ty0:ty1, tx0:tx1]), [cv2.IMWRITE_JPEG_QUALITY, 94])
 # большая кнопка и её огонёк с панели убираются: заплатка из чистой панели правее
 px0, px1, py0, py1 = int(cx - Ro * 1.28), int(lx + Ro * 0.5), int(cy - Ro * 1.28), int(cy + Ro * 1.28); f = patch(f, px0, py0, px1, py1, (px1 - px0) + int(Ro * 0.25), 0, Ro * 0.09)
+f = despeck(f, 0.2, 11, 0.022, 110, 16)
 cv2.imwrite(os.path.join(OUT, '_pc_front_view.jpg'), u8(f), [cv2.IMWRITE_JPEG_QUALITY, 90])
 g = lum(u8(f)); fine = g - blur(g, 2.2); dust = np.clip((blur(g, 3) - blur(g, 40)) * 10, 0, 1); bright = np.clip((g - 0.35) / 0.3, 0, 1)
 rough = np.clip(0.5 + 0.3 * dust + 1.6 * np.abs(fine), 0.25, 0.92); rough = rough * (1 - bright) + 0.4 * bright      # наклейка — гладкая плёнка
@@ -56,7 +64,7 @@ s = cv2.imread(os.path.join(GEN, 'PS1_pc_steel.png')).astype(np.float32) / 255.0
 s = patch(s, int(0.74 * n), int(0.53 * n), int(0.95 * n), int(0.74 * n), -int(0.5 * n), -int(0.3 * n), n * 0.012)      # круг от стакана — заплатка из чистого места
 m = int(n * 0.04); s = cv2.resize(s[m:-m, m:-m], (2048, 2048), interpolation=cv2.INTER_AREA)
 lo = np.dstack([blur(s[..., c], 200) for c in range(3)]); mean = lo.reshape(-1, 3).mean(0); s = s / (lo + 1e-4) * mean      # убрать перепад света по кадру
-d = s - mean; s = np.clip(mean + np.where(d > 0, d * 0.4, d), 0, 1)                                                     # светлые следы — тише, тёмные — как есть
+d = s - mean; s = np.clip(mean + np.where(d > 0, d * 0.4, d), 0, 1); s = despeck(s, 0.2, 7, 0.016, 60, 11)                                                     # светлые следы — тише, тёмные — как есть
 s = tile2(s); g = lum(u8(s)); fine = g - blur(g, 1.8); dust = np.clip((blur(g, 4) - blur(g, 60)) * 9, 0, 1)
 save('pc_steel', s, normal_from(blur(fine, 0.5), 7.0), np.clip(0.46 + 0.32 * dust + 1.8 * np.abs(fine), 0.25, 0.9))
 print('mean front', [round(float(v), 3) for v in f.reshape(-1, 3).mean(0)[::-1]], 'mean steel', [round(float(v), 3) for v in s.reshape(-1, 3).mean(0)[::-1]])
