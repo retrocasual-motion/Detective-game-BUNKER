@@ -4,9 +4,10 @@
 // Здесь — только формы и имена материалов; поверхности (фото-карты) надевает страница по имени материала (mats.js).
 // Единицы — метры. Оси: X — вправо, Y — вверх, +Z — к сидящему. Столешница — y = 0,77; стена с доской — z = −0,5.
 // buildScene(THREE) → { group, lights, parts } ; меш с userData.noBake в запекание не идёт (стекло, свечение, цепочка).
+// k — рама как на принятом эталоне K7 (автор 03.12): четыре светлые планки 25 мм с выпуклой лицевой стороной, стыки на углах под 45° видны.
 // Рамы доски (профиль: [расстояние от проёма наружу, высота над стеной], м). a, b — деревянная рейка 24 мм; c — принятая автором 03.12: тёмный орех, рейка 15 мм («тоньше процентов на 35–40»); d — алюминиевый профиль 16 мм; old — прежний багет (отклонён автором 03.12).
 const lath = (w, h) => [[0, 0.008], [0, h - 0.0018], [0.0018, h], [w - 0.003, h], [w - 0.0008, h - 0.0012], [w, h - 0.004], [w, 0]];
-export const FRAMES = { a: { prof: lath(0.024, 0.017) }, b: { prof: lath(0.024, 0.017) }, c: { prof: lath(0.015, 0.0145) }, d: { prof: [[0, 0.008], [0, 0.0125], [0.002, 0.014], [0.006, 0.014], [0.0075, 0.0165], [0.0135, 0.0165], [0.0155, 0.0145], [0.016, 0.011], [0.016, 0]] },
+export const FRAMES = { k: { prof: [[0, 0.008], [0, 0.0165], [0.0015, 0.0185], [0.005, 0.0198], [0.011, 0.0202], [0.017, 0.0192], [0.0215, 0.0165], [0.0245, 0.012], [0.0255, 0.007], [0.0255, 0]] }, a: { prof: lath(0.024, 0.017) }, b: { prof: lath(0.024, 0.017) }, c: { prof: lath(0.015, 0.0145) }, d: { prof: [[0, 0.008], [0, 0.0125], [0.002, 0.014], [0.006, 0.014], [0.0075, 0.0165], [0.0135, 0.0165], [0.0155, 0.0145], [0.016, 0.011], [0.016, 0]] },
   old: { prof: [[0, 0.008], [0, 0.015], [0.003, 0.018], [0.012, 0.019], [0.016, 0.0225], [0.023, 0.028], [0.034, 0.03], [0.044, 0.029], [0.049, 0.025], [0.05, 0]] } };
 export const S = {
   top: 0.77, deskW: 2.2, deskD: 0.94, wallZ: -0.5, half: 2.1, back: 3.0, h: 2.7,
@@ -26,7 +27,7 @@ export const S = {
 // имя материала → цвет (sRGB, средний цвет поверхности — он же даёт цвет отражённому свету), шероховатость, металл
 export const MATS = {
   wall: [0x565b51, 0.93, 0], floor: [0x2a2622, 0.8, 0], ceil: [0x6a6a64, 0.95, 0], wood_top: [0x3d2a1c, 0.38, 0], wood_dark: [0x2a1c12, 0.5, 0],
-  cork: [0xa87e4f, 0.95, 0], frame: [0x4a3322, 0.5, 0], paper: [0xe6dfcc, 0.82, 0], note: [0xd9c65a, 0.85, 0], photo: [0x7b7972, 0.5, 0],
+  cork: [0xa87e4f, 0.95, 0], frame: [0x9a7a52, 0.5, 0], frame_joint: [0x24160c, 0.8, 0], paper: [0xe6dfcc, 0.82, 0], note: [0xd9c65a, 0.85, 0], photo: [0x7b7972, 0.5, 0],
   card: [0xc9b384, 0.78, 0], brass: [0xb08d57, 0.26, 1], lamp_brass: [0x9c8450, 0.32, 1], lamp_bead: [0x9c8450, 0.3, 1], shade_glass: [0x12843a, 0.12, 0], shade_rim: [0x1c7a40, 0.15, 0], shade_in: [0xf2efe6, 0.55, 0],
   plastic: [0x161718, 0.55, 0], plastic_btn: [0x232425, 0.45, 0], screen: [0x050607, 0.3, 0], steel: [0x6d7072, 0.5, 0.6], binder: [0x8b8a84, 0.7, 0],
   binder2: [0x7a5a3a, 0.7, 0], blind: [0x34342f, 0.6, 0], coat: [0x8a7a5c, 0.9, 0], chair: [0x151312, 0.6, 0], pin: [0xd8d2c0, 0.35, 0],
@@ -78,14 +79,20 @@ export function buildScene(THREE, opts = {}) {
     add(new THREE.PlaneGeometry(B.w + 0.004, B.h + 0.004), M.cork, 'board_cork', 0, B.y, WZ + 0.008);
     // рама: профиль [расстояние от проёма наружу, высота над стеной], обводится по четырём сторонам; у каждой стороны волокно идёт вдоль неё
     // Рама — как на принятых эталонах (K7, ART-100): узкая плоская рейка со скруглённой кромкой, без багетного профиля. Варианты — FRAMES.
-    const prof = (FRAMES[opts.frame] || FRAMES.a).prof;
+    const prof = (FRAMES[opts.frame] || FRAMES.k).prof;
     const pos = [], uv = [], idx = [], corner = (i, d) => { const W2 = B.w / 2 + d, H2 = B.h / 2 + d; return [[-W2, -H2], [W2, -H2], [W2, H2], [-W2, H2]][i % 4]; };
     let plen = [0]; for (let k = 1; k < prof.length; k++) plen.push(plen[k - 1] + Math.hypot(prof[k][0] - prof[k - 1][0], prof[k][1] - prof[k - 1][1]));
     for (let i = 0; i < 4; i++) { const v0 = pos.length / 3, horiz = i % 2 === 0;
-      for (let k = 0; k < prof.length; k++) for (const e of [0, 1]) { const c = corner(i + e, prof[k][0]); pos.push(c[0], c[1], prof[k][1]); uv.push((horiz ? c[0] : c[1]) / 0.9 + i * 0.37, plen[k] / 0.3 + i * 0.21); }
+      for (let k = 0; k < prof.length; k++) for (const e of [0, 1]) { const c = corner(i + e, prof[k][0]); pos.push(c[0], c[1], prof[k][1]); uv.push((horiz ? c[0] : c[1]) / 1.3 + i * 0.37, 0.08 + 0.84 * plen[k] / plen[plen.length - 1]); }      // вдоль планки — волокно, поперёк — вся ширина доски-рейки
       for (let k = 0; k < prof.length - 1; k++) { const a = v0 + k * 2, b = a + 1, d = a + 2, c = a + 3; idx.push(a, c, b, a, d, c); } }
     const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); fg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); fg.setIndex(idx); fg.computeVertexNormals();
     add(fg, M.frame, 'board_frame', 0, B.y, WZ);
+    // стыки планок на углах: тонкая тёмная щель по диагонали, повторяет профиль
+    { const jp = [], ji = []; for (let i = 0; i < 4; i++) { const sx = i === 0 || i === 3 ? -1 : 1, sy = i < 2 ? -1 : 1, dx = -sy * 0.00045, dy = sx * 0.00045, v0 = jp.length / 3;
+        for (let k = 1; k < prof.length - 1; k++) { const c = corner(i, prof[k][0]); jp.push(c[0] - dx, c[1] - dy, prof[k][1] + 0.00012, c[0] + dx, c[1] + dy, prof[k][1] + 0.00012); }
+        for (let k = 0; k < prof.length - 3; k++) { const a = v0 + k * 2; ji.push(a, a + 1, a + 3, a, a + 3, a + 2, a, a + 3, a + 1, a, a + 2, a + 3); } }
+      const jg = new THREE.BufferGeometry(); jg.setAttribute('position', new THREE.Float32BufferAttribute(jp, 3)); jg.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(jp.length / 3 * 2), 2)); jg.setIndex(ji); jg.computeVertexNormals();
+      for (let k = 0; k < jg.attributes.normal.count; k++) jg.attributes.normal.setXYZ(k, 0, 0, 1); add(jg, M.frame_joint, 'board_joint', 0, B.y, WZ); }
   }
 
   // ---------- стол: столешница со скруглённой кромкой, тумбы, царга

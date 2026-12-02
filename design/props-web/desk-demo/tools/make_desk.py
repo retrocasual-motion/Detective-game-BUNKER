@@ -5,7 +5,7 @@
 # Ради скорости загрузки у варианта одна карта — цвет (WebP); шероховатость дерева под лаком — число в материале, рельефа дерева нет.
 # Выход (в <tex>): desk_<v>.webp — цвет 6144 × 2625 (0,36 мм на точку); desk_coat.jpg — лак: R — сколько лака, G — его шероховатость;
 #   desk_coat_n.png — рельеф лака (усилен ×10, материал делит обратно).
-# Запуск: python tools/make_desk.py <tex> <имя варианта> <фото столешницы> [coat] [--inset=0.03]
+# Запуск: python tools/make_desk.py <tex> <имя варианта> <фото столешницы> [coat] [--inset=0.03] [--sat=0.8] [--red=0.95]
 #   coat — пересобрать слой лака; --inset — какую долю высоты срезать с каждого края (если на фото видны кромки и углы доски)
 import sys, os, numpy as np, cv2
 TEX, VAR, SRC = sys.argv[1], sys.argv[2], sys.argv[3]; COAT = 'coat' in sys.argv[4:]
@@ -54,6 +54,9 @@ if COAT or not os.path.exists(os.path.join(TEX, 'desk_coat_n.png')):
 INSET = next((float(a[8:]) for a in sys.argv[4:] if a.startswith('--inset=')), 0.012)
 img = cv2.imread(SRC); b = int(img.shape[0] * INSET); img = img[b:-b, b:-b]; hh, ww = img.shape[:2]; cw = min(ww, int(round(hh * DW / DD))); ch = min(hh, int(round(cw * DD / DW))); x0, y0 = (ww - cw) // 2, (hh - ch) // 2
 img = cv2.resize(img[y0:y0 + ch, x0:x0 + cw], (W, H), interpolation=cv2.INTER_AREA if cw >= W else cv2.INTER_LANCZOS4)
+SAT = next((float(a[6:]) for a in sys.argv[4:] if a.startswith('--sat=')), 1.0); RED = next((float(a[6:]) for a in sys.argv[4:] if a.startswith('--red=')), 1.0)
+if SAT != 1.0 or RED != 1.0:                                        # меньше красного: насыщенность и доля красного канала
+    q = img.astype(np.float32); g = q.mean(2, keepdims=True); q = g + (q - g) * SAT; q[..., 2] *= RED; img = np.clip(q, 0, 255).astype(np.uint8)
 f = os.path.join(TEX, 'desk_%s.webp' % VAR); cv2.imwrite(f, img, [cv2.IMWRITE_WEBP_QUALITY, 90])
 print(VAR, 'source', (ww, hh), 'mean (B, G, R)', img.reshape(-1, 3)[::97].mean(0).round(1), os.path.basename(f), os.path.getsize(f) // 1024, 'КБ',
       'coat', os.path.getsize(os.path.join(TEX, 'desk_coat.jpg')) // 1024, os.path.getsize(os.path.join(TEX, 'desk_coat_n.png')) // 1024, 'КБ')
