@@ -1,0 +1,118 @@
+# Настройка среды Claude для БУНКЕРА
+
+Снято 03.12.2026 с компьютера автора. Нужно, чтобы на новом компьютере или в новом аккаунте повторить среду: что
+поставить, куда вставить, где что лежит. Ключи и токены здесь не пишутся: только где они должны быть.
+
+## Где идёт работа
+
+| Что | Где |
+|---|---|
+| Дизайн, сюжет, генерации, задания | приложение Claude (Windows), вкладка Code, папка `E:\Projects\Detective-game-BUNKER` |
+| Код игры | VS Code с расширением Claude Code |
+| Репозиторий | GitHub `retrocasual-motion/Detective-game-BUNKER`, основная ветка `main` |
+| Медиа (картинки, видео, звук, 3D, `.blend`) | `E:\Projects\bunker-media\` — вне git (ART-10), синхронизация с облаком; структура — `design/README.md`, раздел «Папка медиа» |
+| Превью картинок для чата | `E:\Projects\Detective-game-BUNKER\.preview\<тема>\` — вне git |
+| Рабочие копии сессий | `.claude\worktrees\` внутри проекта; отдельные копии для веток — `E:\Projects\BUNKER-*` |
+| Память Claude (локальная) | `C:\Users\USER\.claude\projects\E--Projects-Detective-game-BUNKER\memory\`; копия правил — `claude/RULES_FROM_MEMORY.md` |
+
+Без `bunker-media` Claude видит только тексты: в облаке или на другом компьютере картинок, моделей и карт не будет.
+
+## Ключи и переменные Windows
+
+| Переменная | Для чего | Как поставить |
+|---|---|---|
+| `KIE_API_KEY` | генерации Nano Banana через kie.ai (`design/tools/kie/kie_batch.ps1`) | в PowerShell пользователя, ключ вставить самому, Claude его не показывать |
+
+```powershell
+[Environment]::SetEnvironmentVariable("KIE_API_KEY", "<ключ>", "User")
+```
+
+Скрипт берёт ключ из окружения процесса, а если там пусто — из переменной пользователя. Если в процессе остался
+старый ключ (ошибка 401), перед запуском:
+
+```powershell
+$env:KIE_API_KEY = [Environment]::GetEnvironmentVariable('KIE_API_KEY','User')
+```
+
+Ключи MCP (context7, Cinema 4D) хранятся в их собственных настройках, не в репозитории.
+
+## Файлы настроек
+
+### `C:\Users\USER\.claude\settings.json` (пользователь)
+
+```json
+{
+  "model": "opus",
+  "modelSettings": {
+    "claude-opus-5-5": { "effortLevel": "high" },
+    "claude-fable-5-2": { "effortLevel": "high" }
+  },
+  "remoteControlAtStartup": true,
+  "extraKnownMarketplaces": {
+    "planning-with-files": { "source": { "source": "github", "repo": "OthmanAdi/planning-with-files" } },
+    "claude-plugins-official": { "source": { "source": "github", "repo": "anthropics/claude-plugins-official" } }
+  }
+}
+```
+
+### `.claude/settings.json` (проект, уже в репозитории)
+
+Подключает плагины `planning-with-files` и `superpowers`. Отдельно ставить не нужно: они подтянутся при первом запуске
+в этой папке.
+
+### Skills
+
+Лежат в репозитории: `.claude/skills/` (описание — корневой `README.md` и `.claude/skills/SOURCES.md`).
+Встроенные skills Anthropic (`anthropic-skills:*`) приходят с приложением.
+
+### `.git/info/exclude` (локально, в git не попадает)
+
+```
+.claude/worktrees/
+.preview/
+```
+
+## MCP-серверы (в `C:\Users\USER\.claude.json`, раздел `mcpServers`)
+
+| Имя | Для чего | Как подключён |
+|---|---|---|
+| `DaVinci Resolve` | монтаж, цвет, LUT | `C:\Program Files\Blackmagic Design\DaVinci Resolve\ResolveMCP.exe`, без аргументов |
+| `cinema4d` | 3D в Cinema 4D 2027 | Python из Cinema 4D + `mcp_adapter\scripts\stdio_relay.py`, адрес `http://127.0.0.1:5556/mcp`, токен из файла в профиле Maxon; работает, только когда Cinema 4D запущен |
+| `context7` | свежая документация библиотек | HTTP `https://mcp.context7.com/mcp`, ключ в заголовке `CONTEXT7_API_KEY` |
+
+Добавить заново — командой `claude mcp add` в терминале или через настройки приложения. Ключ вводит автор.
+
+### Подключения claude.ai (connectors)
+
+- **Higgsfield** — генерации картинок и видео (через чат claude.ai и в Code).
+- **Claude Docs** — документы.
+- **Claude in Chrome** — расширение браузера: Claude сам вставляет промпты в чат claude.ai.
+
+## Настройки приложения (Settings → Code)
+
+| Настройка | Значение |
+|---|---|
+| Модель по умолчанию | Opus (Opus 5.5), усилие high |
+| Remote Control для новых сессий | включено (автор работает и с телефона) |
+| Автоархив после слияния PR | выкл. |
+| Архив неактивных сессий | никогда |
+| Префикс веток | `claude` |
+| Не давать компьютеру спать, пока Claude работает | вкл., и от батареи тоже |
+| Подсказки следующего сообщения | вкл. |
+| Рабочие копии сессий | внутри проекта (`<repo>/.claude/worktrees`) |
+| Встроенный браузер | вкл. |
+| Итог и следующие шаги | вкл. |
+| Несвязанная задача | «Спросить меня» |
+| Режим разрешений по умолчанию | не задан (Auto разрешён) |
+| Уведомления | баннеры, системный звук |
+| Сжатие контекста | `/autocompact auto all`: автоматически, около 400k для моделей с 1M |
+
+## Чистый старт: что сделать
+
+1. Клонировать репозиторий в `E:\Projects\Detective-game-BUNKER`, открыть папку во вкладке Code.
+2. Вставить `settings.json` пользователя (выше), поставить `KIE_API_KEY`, вписать `.git/info/exclude`.
+3. Подключить MCP и connectors из списков выше, если нужны.
+4. Положить или синхронизировать `E:\Projects\bunker-media\`.
+5. Первое сообщение Claude: «Прочитай `README.md`, раздел „Для Claude: начни здесь“, и продолжаем дизайн с того
+   места, где остановились». Он прочитает `CLAUDE.md`, `claude/WHERE_WE_STOPPED.md` и
+   `claude/RULES_FROM_MEMORY.md`.
