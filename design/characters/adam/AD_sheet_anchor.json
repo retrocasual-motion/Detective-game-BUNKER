@@ -1,0 +1,25 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/adam/sheet_v1",
+  "resolution": "4K",
+  "aspect": "3:4",
+  "refs": {
+    "A1": "E:/Projects/bunker-media/references/characters/adam/probes_v2/AD-A1-1_roll.png"
+  },
+  "jobs": [
+    {
+      "label": "AD_anchor_v1",
+      "refs": ["A1"],
+      "prompt": "AD-anchor-1 (label for the list only, do not draw it). Image 1 shows the man. Create a studio identity reference portrait of the same man. Keep his facial features exactly the same as Image 1: face shape, eyes, nose, mouth, ears, hairline, the salt-and-pepper short hair, the thin half-rim silver metal glasses with narrow rectangular lenses. Only these changes: the vertical crease between the eyebrows is just a light natural fold, no deep groove; the jaw and chin are slightly heavier and broader at the bottom, while the face stays lean. Head and shoulders, front view, facing the camera straight, eyes looking into the lens through the glasses, glasses sitting normally on the bridge of the nose, neutral relaxed expression, mouth closed. American man, 47, looks about 45. Neutral mid-grey seamless studio background, soft even frontal light from a large softbox with gentle fill, no dramatic shadows, 85mm lens, sharp focus on the whole face, very high detail: real skin with pores, fine lines, light freckles and sun spots on the forehead, uneven natural tone, fine greying stubble. Light grey oxford button-down shirt, top button open. Unretouched documentary photograph, not glamorous, no makeup. No text, no logos, no jewelry, no rings, no watch, no pen in pocket."
+    },
+    {
+      "label": "AD_anchor_v2",
+      "refs": ["A1"],
+      "prompt": "AD-anchor-2 (label for the list only, do not draw it). Image 1 shows the man. Create a studio identity reference portrait of the same man. Keep his facial features exactly the same as Image 1: face shape, eyes, nose, mouth, ears, hairline, the salt-and-pepper short hair, the thin half-rim silver metal glasses with narrow rectangular lenses. Only these changes: the vertical crease between the eyebrows is just a light natural fold, no deep groove; the jaw and chin are slightly heavier and broader at the bottom, while the face stays lean. Head and shoulders, front view, facing the camera straight, eyes looking into the lens through the glasses, glasses sitting normally on the bridge of the nose, neutral relaxed expression, mouth closed. American man, 47, looks about 45. Neutral mid-grey seamless studio background, soft even frontal light from a large softbox with gentle fill, no dramatic shadows, 85mm lens, sharp focus on the whole face, very high detail: real skin with pores, fine lines, light freckles and sun spots on the forehead, uneven natural tone, fine greying stubble. Light grey oxford button-down shirt, top button open. Unretouched documentary photograph, not glamorous, no makeup. No text, no logos, no jewelry, no rings, no watch, no pen in pocket."
+    },
+    {
+      "label": "AD_anchor_v3",
+      "refs": ["A1"],
+      "prompt": "AD-anchor-3 (label for the list only, do not draw it). Image 1 shows the man. Create a studio identity reference portrait of the same man. Keep his facial features exactly the same as Image 1, including the jaw and chin exactly as they are: face shape, eyes, nose, mouth, ears, hairline, the salt-and-pepper short hair, the thin half-rim silver metal glasses with narrow rectangular lenses. Only one change: the vertical crease between the eyebrows is just a light natural fold, no deep groove. Head and shoulders, front view, facing the camera straight, eyes looking into the lens through the glasses, glasses sitting normally on the bridge of the nose, neutral relaxed expression, mouth closed. American man, 47, looks about 45. Neutral mid-grey seamless studio background, soft even frontal light from a large softbox with gentle fill, no dramatic shadows, 85mm lens, sharp focus on the whole face, very high detail: real skin with pores, fine lines, light freckles and sun spots on the forehead, uneven natural tone, fine greying stubble. Light grey oxford button-down shirt, top button open. Unretouched documentary photograph, not glamorous, no makeup. No text, no logos, no jewelry, no rings, no watch, no pen in pocket."
+    }
+  ]
+}

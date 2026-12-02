@@ -1,0 +1,29 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/emma/interview_v3",
+  "resolution": "4K",
+  "aspect": "16:9",
+  "refs": {
+    "BASE": "E:/Projects/bunker-media/references/characters/emma/interview_v1/EM_IS_Wplace_2.png",
+    "ANCHOR": "E:/Projects/bunker-media/references/characters/emma/sheet_v1/EM_anchor_v1.png"
+  },
+  "jobs": [
+    {
+      "label": "EM_RA-A",
+      "aspect": "16:9",
+      "refs": [
+        "BASE",
+        "ANCHOR"
+      ],
+      "prompt": "EM_RA-A (label for the list only, do not draw it). Image 1 is the final frame: keep it exactly - the same room, wall, chair, carpet, camera position, framing and zoom, light and colour; do not move the camera closer. Do not touch her head: the face, hair, expression and gaze stay exactly as in Image 1, unretouched, with the same real skin texture, not smoothed. The same white shirt, dark navy blazer worn and unbuttoned, navy trousers, the same scale and seated position. Change only her arms and hands: her arms are folded loosely at the waist, low, below the chest: forearms simply resting one on the other, her left forearm on top, hands lying loosely on the opposite forearms near the elbows, nothing squeezed. she sits relaxed and at ease, as if simply comfortable while waiting for the next question - shoulders dropped and soft, not raised, back resting lightly against the chair. Calm and neutral, not cross, not defensive, not tense. Natural real hands with exactly five fingers each, fingers soft and relaxed, not gripping; the small watch with a light dial on a thin brown strap on her left wrist stays visible. Both blazer sleeves alike, with natural soft folds. No text, no logos, no rings, no earrings, no necklace."
+    },
+    {
+      "label": "EM_RA-B",
+      "aspect": "16:9",
+      "refs": [
+        "BASE",
+        "ANCHOR"
+      ],
+      "prompt": "EM_RA-B (label for the list only, do not draw it). Image 1 is the final frame: keep it exactly - the same room, wall, chair, carpet, camera position, framing and zoom, light and colour; do not move the camera closer. Do not touch her head: the face, hair, expression and gaze stay exactly as in Image 1, unretouched, with the same real skin texture, not smoothed. The same white shirt, dark navy blazer worn and unbuttoned, navy trousers, the same scale and seated position. Change only her arms and hands: her arms are folded loosely and low, the crossed forearms resting on her lap on top of her thighs, her left forearm on top, hands lying loosely, the elbows relaxed close to her sides. she sits relaxed and at ease, as if simply comfortable while waiting for the next question - shoulders dropped and soft, not raised, back resting lightly against the chair. Calm and neutral, not cross, not defensive, not tense. Natural real hands with exactly five fingers each, fingers soft and relaxed, not gripping; the small watch with a light dial on a thin brown strap on her left wrist stays visible. Both blazer sleeves alike, with natural soft folds. No text, no logos, no rings, no earrings, no necklace."
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/emma/interview_v1",
+  "resolution": "4K",
+  "aspect": "16:9",
+  "refs": {
+    "WPLATE": "E:/Projects/bunker-media/references/locations/interview_set/v1/IS_wide_empty_1.png",
+    "ANCHOR": "E:/Projects/bunker-media/references/characters/emma/sheet_v1/EM_anchor_v1.png",
+    "BODY": "E:/Projects/bunker-media/references/characters/emma/sheet_v1/EM_body_front_blazer_v1.png"
+  },
+  "jobs": [
+    {
+      "label": "EM_IS_Wplace_1",
+      "aspect": "16:9",
+      "refs": [
+        "WPLATE",
+        "ANCHOR",
+        "BODY"
+      ],
+      "prompt": "EM_IS_Wplace_1 (label for the list only, do not draw it). Image 1 is a fixed empty set: keep it exactly, pixel for pixel - the same camera, framing, grey wall, skirting board, carpet, the single outlet, the guest chair, light, colour; change nothing in the room. Seat the woman from Image 2 on that chair, centred, upright and square to the camera, knees together, hands folded on her lap, looking straight into the lens, mouth closed, calm and composed. Her face and features exactly as Image 2 (narrow long face, not younger, not prettier, not wider), the medium brown hair smoothly back in a low bun; her clothes and build as Image 3: white cotton shirt with a turn-down collar, top button open, a well-cut dark navy wool blazer worn normally, unbuttoned, straight navy trousers, dark leather flat shoes, a small watch with a light dial on a thin brown strap on her left wrist, dial outward. She is lit by the same soft slightly warm light as the room in Image 1; the scale of her body fits the chair (she is about 169 cm, slim). No text, no logos, no rings, no earrings, no necklace, no other people."
+    },
+    {
+      "label": "EM_IS_Wplace_2",
+      "aspect": "16:9",
+      "refs": [
+        "WPLATE",
+        "ANCHOR",
+        "BODY"
+      ],
+      "prompt": "EM_IS_Wplace_2 (label for the list only, do not draw it). Image 1 is a fixed empty set: keep it exactly, pixel for pixel - the same camera, framing, grey wall, skirting board, carpet, the single outlet, the guest chair, light, colour; change nothing in the room. Seat the woman from Image 2 on that chair, centred, upright and square to the camera, knees together, hands folded on her lap, looking straight into the lens, mouth closed, calm and composed. Her face and features exactly as Image 2 (narrow long face, not younger, not prettier, not wider), the medium brown hair smoothly back in a low bun; her clothes and build as Image 3: white cotton shirt with a turn-down collar, top button open, a well-cut dark navy wool blazer worn normally, unbuttoned, straight navy trousers, dark leather flat shoes, a small watch with a light dial on a thin brown strap on her left wrist, dial outward. She is lit by the same soft slightly warm light as the room in Image 1; the scale of her body fits the chair (she is about 169 cm, slim). No text, no logos, no rings, no earrings, no necklace, no other people."
+    }
+  ]
+}

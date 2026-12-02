@@ -1,0 +1,26 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/dan/sheet_v1",
+  "resolution": "4K",
+  "aspect": "3:4",
+  "refs": {
+    "BASE": "E:/Projects/bunker-media/references/characters/dan/sheet_v1/DN-anchor-3.png"
+  },
+  "jobs": [
+    {
+      "label": "DN-anchor-3fix-1",
+      "aspect": "3:4",
+      "refs": [
+        "BASE"
+      ],
+      "prompt": "DN-anchor-3fix-1 (label for the list only, do not draw it). Edit Image 1. Keep the man exactly the same: the same face, eyes, nose, mouth, ears, the balding hairline, skin texture with pores and uneven tone, expression, gaze into the lens, head size and position, studio background and light, framing. Change only two things. 1) The area between the eyebrows above the nose: make it smooth and calm - remove the vertical crease and the dent between the brows completely, no furrow, no hollow, the brows relaxed; keep the faint horizontal forehead lines. 2) The vest: the same faded olive canvas work vest, worn and softly faded on the shoulders, pocket edges slightly worn, but intact - no holes, no torn fringe, no shredded threads, armholes neatly finished; an old faint washed-out mark is fine. The same plaid flannel shirt. No text, no logos, no patch."
+    },
+    {
+      "label": "DN-anchor-3fix-2",
+      "aspect": "3:4",
+      "refs": [
+        "BASE"
+      ],
+      "prompt": "DN-anchor-3fix-2 (label for the list only, do not draw it). Edit Image 1. Keep the man exactly the same: the same face, eyes, nose, mouth, ears, the balding hairline, skin texture with pores and uneven tone, expression, gaze into the lens, head size and position, studio background and light, framing. Change only two things. 1) The area between the eyebrows above the nose: make it smooth and calm - remove the vertical crease and the dent between the brows completely, no furrow, no hollow, the brows relaxed; keep the faint horizontal forehead lines. 2) The vest: the same faded olive canvas work vest, worn and softly faded on the shoulders, pocket edges slightly worn, but intact - no holes, no torn fringe, no shredded threads, armholes neatly finished; an old faint washed-out mark is fine. The same plaid flannel shirt. No text, no logos, no patch."
+    }
+  ]
+}

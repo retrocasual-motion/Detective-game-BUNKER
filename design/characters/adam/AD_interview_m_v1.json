@@ -1,0 +1,32 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/adam/interview_m_v1",
+  "resolution": "4K",
+  "aspect": "16:9",
+  "refs": {
+    "PLATE_M": "E:/Projects/bunker-media/references/locations/interview_set/v1/IS_M_window_empty.png",
+    "ANCHOR": "E:/Projects/bunker-media/references/characters/adam/sheet_v1/AD_anchor_v3.png",
+    "BODY": "E:/Projects/bunker-media/references/characters/adam/sheet_v1/AD_body_front_shirt_v3.png"
+  },
+  "jobs": [
+    {
+      "label": "AD_IS_M_1",
+      "aspect": "16:9",
+      "refs": [
+        "PLATE_M",
+        "ANCHOR",
+        "BODY"
+      ],
+      "prompt": "AD_IS_M_1 (label for the list only, do not draw it). Image 1 is a fixed empty set seen through the camera for a medium shot: keep it exactly - the same framing and zoom, the grey wall, the guest chair, light and colour; do not move or redraw anything in the room. Seat the man from Image 2 on that chair, centred, upright and square to the camera, knees together, hands resting on his thighs, the frame cutting at his knees, the top of his head a little below the top edge, looking straight into the lens, mouth closed, calm. His face must be exactly the face of Image 2, with the same amount of real detail as Image 2: long lean face, high cheekbones, firm heavy chin, straight nose, thin lips in a straight line, grey-blue attentive slightly tired eyes, light crow's feet, a light natural fold between the brows, a few thin lines on the forehead; light skin with visible pores, uneven tone, a few pale freckles and sun spots on the forehead; clean-shaven this morning, stubble barely visible. Salt-and-pepper hair, greyer at the temples, cut short, combed back and to the side without styling. The same thin half-rim dull silver glasses, narrow rectangular lenses, sitting a little low on the nose. Sharp focus on the face, unretouched documentary video still, no smoothing, no beauty filter, not younger, not wider. Clothes and build as Image 3: light-medium grey oxford button-down shirt, top button open, sleeves buttoned, dark charcoal wool trousers, black belt. He is lit by the same soft slightly warm light as the room in Image 1. Natural real hands with exactly five fingers each. No text, no logos, no rings, no watch, no keys, no other people."
+    },
+    {
+      "label": "AD_IS_M_2",
+      "aspect": "16:9",
+      "refs": [
+        "PLATE_M",
+        "ANCHOR",
+        "BODY"
+      ],
+      "prompt": "AD_IS_M_2 (label for the list only, do not draw it). Image 1 is a fixed empty set seen through the camera for a medium shot: keep it exactly - the same framing and zoom, the grey wall, the guest chair, light and colour; do not move or redraw anything in the room. Seat the man from Image 2 on that chair, centred, upright and square to the camera, knees together, hands resting on his thighs, the frame cutting at his knees, the top of his head a little below the top edge, looking straight into the lens, mouth closed, calm. His face must be exactly the face of Image 2, with the same amount of real detail as Image 2: long lean face, high cheekbones, firm heavy chin, straight nose, thin lips in a straight line, grey-blue attentive slightly tired eyes, light crow's feet, a light natural fold between the brows, a few thin lines on the forehead; light skin with visible pores, uneven tone, a few pale freckles and sun spots on the forehead; clean-shaven this morning, stubble barely visible. Salt-and-pepper hair, greyer at the temples, cut short, combed back and to the side without styling. The same thin half-rim dull silver glasses, narrow rectangular lenses, sitting a little low on the nose. Sharp focus on the face, unretouched documentary video still, no smoothing, no beauty filter, not younger, not wider. Clothes and build as Image 3: light-medium grey oxford button-down shirt, top button open, sleeves buttoned, dark charcoal wool trousers, black belt. He is lit by the same soft slightly warm light as the room in Image 1. Natural real hands with exactly five fingers each. No text, no logos, no rings, no watch, no keys, no other people."
+    }
+  ]
+}

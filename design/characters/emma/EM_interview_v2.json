@@ -1,0 +1,31 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/emma/interview_v2",
+  "resolution": "4K",
+  "aspect": "16:9",
+  "refs": {
+    "BASE": "E:/Projects/bunker-media/references/characters/emma/interview_v1/EM_IS_Wplace_2.png",
+    "ANCHOR": "E:/Projects/bunker-media/references/characters/emma/sheet_v1/EM_anchor_v1.png",
+    "POSE": "E:/Projects/bunker-media/references/characters/emma/interview_v1/ref_pose_arms_crossed.png"
+  },
+  "jobs": [
+    {
+      "label": "EM_CA-A",
+      "aspect": "16:9",
+      "refs": [
+        "BASE",
+        "ANCHOR",
+        "POSE"
+      ],
+      "prompt": "EM_CA-A (label for the list only, do not draw it). Image 1 is the final frame: keep it exactly - the same room, wall, chair, carpet, camera, framing, light and colour, the same woman with exactly the same face, hair, expression, gaze into the lens, the same white shirt, dark navy blazer and navy trousers, the same scale and seated position. Her face must stay exactly as in Image 1 and Image 2 (narrow long face, not younger, not prettier, not wider). Change only her arms: she now sits with her arms crossed over her chest, forearms folded horizontally just below the chest, her left forearm on top so the small watch with a light dial on a thin brown strap on her left wrist stays visible, her left hand resting on her right upper arm, the right hand tucked under her left arm. The blazer stays on and unbuttoned, with natural folds at the elbows and sleeves pushed up a little by the pose; the shirt cuffs show a little. Shoulders straight, posture upright and composed, calm, a little guarded, not hostile. Natural real hands with exactly five fingers each. No text, no logos, no rings, no earrings, no necklace. Image 3 is only a reference for the arm pose (how the arms are crossed); take nothing else from it - not the drawing style, the person, the face, the hair or the clothes."
+    },
+    {
+      "label": "EM_CA-B",
+      "aspect": "16:9",
+      "refs": [
+        "BASE",
+        "ANCHOR"
+      ],
+      "prompt": "EM_CA-B (label for the list only, do not draw it). Image 1 is the final frame: keep it exactly - the same room, wall, chair, carpet, camera, framing, light and colour, the same woman with exactly the same face, hair, expression, gaze into the lens, the same white shirt, dark navy blazer and navy trousers, the same scale and seated position. Her face must stay exactly as in Image 1 and Image 2 (narrow long face, not younger, not prettier, not wider). Change only her arms: she now sits with her arms crossed over her chest, forearms folded horizontally just below the chest, her left forearm on top so the small watch with a light dial on a thin brown strap on her left wrist stays visible, her left hand resting on her right upper arm, the right hand tucked under her left arm. The blazer stays on and unbuttoned, with natural folds at the elbows and sleeves pushed up a little by the pose; the shirt cuffs show a little. Shoulders straight, posture upright and composed, calm, a little guarded, not hostile. Natural real hands with exactly five fingers each. No text, no logos, no rings, no earrings, no necklace."
+    }
+  ]
+}

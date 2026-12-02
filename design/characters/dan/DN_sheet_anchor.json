@@ -1,0 +1,34 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/dan/sheet_v1",
+  "resolution": "4K",
+  "aspect": "3:4",
+  "refs": {
+    "FACE": "E:/Projects/bunker-media/references/characters/dan/probes_v3/DG-A.png"
+  },
+  "jobs": [
+    {
+      "label": "DN-anchor-1",
+      "aspect": "3:4",
+      "refs": [
+        "FACE"
+      ],
+      "prompt": "DN-anchor-1 (label for the list only, do not draw it). Image 1 shows the man. Create a studio identity reference portrait of the same man. Keep his facial features exactly the same as Image 1: the round face, jaw and chin, small grey eyes, eyebrows, nose, mouth, ears, the balding hairline with a receding front and thinning crown, the short sides. Head and shoulders, front view, facing the camera straight, eyes into the lens, calm composed neutral expression, mouth closed, no smile - a steady businesslike look of a man who does the job he is given. American man, 41, looks about 40, big and heavy-set, a thick neck. Only his face should read like a well-cast character actor - an interesting, memorable face that is not unpleasant to look at; everything else is an ordinary working man: ordinary skin with pores, uneven tone, small imperfections and squint lines at the eyes (no red nose, no broken veins, no puffy eyes); shaved this morning; an ordinary short haircut, not fresh from the barber. Not groomed, not polished, not glamorous. Neutral mid-grey seamless studio background, soft even frontal light from a large softbox with gentle fill, no dramatic shadows, 85mm lens, sharp focus on the whole face, very high detail of real skin, unretouched. Clothes as in Image 1: a worn muted blue-grey plaid flannel work shirt, collar open; over it a faded olive canvas work vest with many pockets, faded on the shoulders, frayed edges, an old washed-out grease mark - a working man's vest; no patch, no label, no brand mark. No text, no logos, no glasses, no jewelry, no earrings, no necklace."
+    },
+    {
+      "label": "DN-anchor-2",
+      "aspect": "3:4",
+      "refs": [
+        "FACE"
+      ],
+      "prompt": "DN-anchor-2 (label for the list only, do not draw it). Image 1 shows the man. Create a studio identity reference portrait of the same man. Keep his facial features exactly the same as Image 1: the round face, jaw and chin, small grey eyes, eyebrows, nose, mouth, ears, the balding hairline with a receding front and thinning crown, the short sides. Head and shoulders, front view, facing the camera straight, eyes into the lens, calm composed neutral expression, mouth closed, no smile - a steady businesslike look of a man who does the job he is given. American man, 41, looks about 40, big and heavy-set, a thick neck. Only his face should read like a well-cast character actor - an interesting, memorable face that is not unpleasant to look at; everything else is an ordinary working man: ordinary skin with pores, uneven tone, small imperfections and squint lines at the eyes (no red nose, no broken veins, no puffy eyes); shaved this morning; an ordinary short haircut, not fresh from the barber. Not groomed, not polished, not glamorous. Neutral mid-grey seamless studio background, soft even frontal light from a large softbox with gentle fill, no dramatic shadows, 85mm lens, sharp focus on the whole face, very high detail of real skin, unretouched. Clothes as in Image 1: a worn muted blue-grey plaid flannel work shirt, collar open; over it a faded olive canvas work vest with many pockets, faded on the shoulders, frayed edges, an old washed-out grease mark - a working man's vest; no patch, no label, no brand mark. No text, no logos, no glasses, no jewelry, no earrings, no necklace."
+    },
+    {
+      "label": "DN-anchor-3",
+      "aspect": "3:4",
+      "refs": [
+        "FACE"
+      ],
+      "prompt": "DN-anchor-3 (label for the list only, do not draw it). Image 1 shows the man. Create a studio identity reference portrait of the same man. Keep his facial features exactly the same as Image 1: the round face, jaw and chin, small grey eyes, eyebrows, nose, mouth, ears, the balding hairline with a receding front and thinning crown, the short sides. Head and shoulders, front view, facing the camera straight, eyes into the lens, calm composed neutral expression, mouth closed, no smile - a steady businesslike look of a man who does the job he is given. American man, 41, looks about 40, big and heavy-set, a thick neck. Only his face should read like a well-cast character actor - an interesting, memorable face that is not unpleasant to look at; everything else is an ordinary working man: ordinary skin with pores, uneven tone, small imperfections and squint lines at the eyes (no red nose, no broken veins, no puffy eyes); shaved this morning; an ordinary short haircut, not fresh from the barber. Not groomed, not polished, not glamorous. Neutral mid-grey seamless studio background, soft even frontal light from a large softbox with gentle fill, no dramatic shadows, 85mm lens, sharp focus on the whole face, very high detail of real skin, unretouched. Clothes as in Image 1: a worn muted blue-grey plaid flannel work shirt, collar open; over it a faded olive canvas work vest with many pockets, faded on the shoulders, frayed edges, an old washed-out grease mark - a working man's vest; no patch, no label, no brand mark. No text, no logos, no glasses, no jewelry, no earrings, no necklace."
+    }
+  ]
+}
