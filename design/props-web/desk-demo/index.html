@@ -23,6 +23,7 @@
   #cam input[type=range] { width: 100%; height: 28px; margin: 0; accent-color: #d9c8a0; }
   #cam .row { display: flex; gap: 8px; flex-wrap: wrap; } #cam .row button { flex: 1 1 auto; padding: 8px 10px; min-height: 40px; }
   #camNote { font-size: 12px; color: var(--dim); min-height: 1.35em; }
+  #cam #camList button { flex: 0 0 auto; min-width: 44px; font-variant-numeric: tabular-nums; } #cam #camList:empty { display: none; }
   body.clean #top, body.clean #bar, body.clean #cam { display: none; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/pako@1.0.11/dist/pako.min.js"></script>
@@ -43,6 +44,8 @@
   <label><span>Ближе — дальше: <b id="vZ"></b></span><input id="sZ" type="range" min="0.5" max="2.4" step="0.01"></label>
   <label><span>Угол обзора: <b id="vF"></b></span><input id="sF" type="range" min="30" max="75" step="0.5"></label>
   <div class="row"><button id="bCamGame">Как в игре</button><button id="bCamSave">Запомнить</button></div>
+  <div id="camList" class="row" aria-label="Запомненные варианты камеры"></div>
+  <div class="row"><button id="bCamDel" hidden>Убрать выбранный</button></div>
   <div id="camNote"></div>
 </div>
 <script type="module">
@@ -289,14 +292,31 @@ for (const b of document.querySelectorAll('[data-v]')) b.onclick = () => { st.vi
   $('bCamGame').onclick = () => { Object.assign(cam, CAM0); move(); note.textContent = 'Камера как в игре.'; };
   const narrow = innerWidth < 720; box.hidden = narrow || params.get('campanel') === '0'; $('bCam').classList.toggle('on', !box.hidden);
   $('bCam').onclick = () => { box.hidden = !box.hidden; $('bCam').classList.toggle('on', !box.hidden); };
-  // «Запомнить» кладёт выбор в данные страницы — оттуда его читает Claude; без доступа к данным остаются числа на экране
-  let db = null; const ready = (async () => { try { db = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch (e) { db = null; }
-    if (!db) return; try { const d = await db.doc('camera/chosen').get(); if (d.exists) { const q = d.data(); note.textContent = 'Запомнено раньше: высота ' + fmt(+q.h, 2) + ' м, наклон ' + fmt(+q.pitch, 1) + '°.'; } } catch (e) { /* нет связи с данными — не страшно */ } })();
-  $('bCamSave').onclick = async () => { const line = 'высота ' + fmt(cam.h, 2) + ' м, наклон ' + fmt(cam.pitch, 1) + '°, от края ' + Math.round((cam.z - edge) * 100) + ' см, угол ' + fmt(cam.fov, 1) + '°';
-    note.textContent = 'Сохраняю…'; await ready;
-    if (!db) { note.textContent = 'Сохранить не удалось. Назовите числа: ' + line + '.'; return; }
-    try { await db.doc('camera/chosen').set({ h: cam.h, z: cam.z, pitch: cam.pitch, fov: cam.fov, lamp: st.lamp, at: new Date().toISOString() }); note.textContent = 'Запомнено: ' + line + '.'; }
-    catch (e) { note.textContent = 'Сохранить не удалось. Назовите числа: ' + line + '.'; } };
+  // «Запомнить» добавляет вариант в список: «1», «2», «3»… Кнопка с номером возвращает камеру в этот вариант.
+  // Список лежит в данных страницы (оттуда его читает Claude и снимает картинки) и, на всякий случай, в браузере.
+  let db = null, cur = 0; const saved = [], list = $('camList'), del = $('bCamDel'), KEYS = ['h', 'z', 'pitch', 'fov'];
+  const line = (q) => 'высота ' + fmt(q.h, 2) + ' м, наклон ' + fmt(q.pitch, 1) + '°, от края ' + Math.round((q.z - edge) * 100) + ' см, угол ' + fmt(q.fov, 1) + '°';
+  const local = () => { try { localStorage.setItem('deskCamList', JSON.stringify(saved)); } catch (e) { /* без хранилища список живёт в данных страницы */ } };
+  const mark = (n) => { cur = n; for (const el of list.children) el.classList.toggle('on', +el.dataset.n === n); del.hidden = !n; del.textContent = n ? 'Убрать вариант ' + n : 'Убрать выбранный'; };
+  const draw = () => { list.textContent = ''; saved.sort((x, y) => x.n - y.n);
+    for (const q of saved) { const el = document.createElement('button'); el.textContent = String(q.n); el.dataset.n = q.n; el.title = line(q); el.setAttribute('aria-label', 'Вариант ' + q.n + ': ' + line(q));
+      el.onclick = () => { for (const k of KEYS) cam[k] = q[k]; move(); mark(q.n); note.textContent = 'Вариант ' + q.n + ': ' + line(q) + '.'; }; list.appendChild(el); }
+    mark(saved.some((q) => q.n === cur) ? cur : 0); };
+  const valid = (q) => q && Number.isFinite(+q.n) && KEYS.every((k) => Number.isFinite(+q[k]));
+  for (const k in S_) S_[k].addEventListener('input', () => mark(0));
+  const ready = (async () => { try { db = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch (e) { db = null; }
+    let rows = null; if (db) { try { rows = (await db.collection('cams').get()).docs.map((d) => d.data()); } catch (e) { rows = null; } }
+    if (!rows) { try { rows = JSON.parse(localStorage.getItem('deskCamList') || '[]'); } catch (e) { rows = []; } }
+    for (const q of rows) if (valid(q) && !saved.some((x) => x.n === +q.n)) saved.push({ n: +q.n, h: +q.h, z: +q.z, pitch: +q.pitch, fov: +q.fov });
+    draw(); if (saved.length) note.textContent = 'Запомнено вариантов: ' + saved.length + '.'; })();
+  $('bCamSave').onclick = async () => { await ready; if (saved.length >= 12) { note.textContent = 'В списке уже 12 вариантов — уберите лишний.'; return; }
+    const q = { n: saved.reduce((m, x) => Math.max(m, x.n), 0) + 1 }; for (const k of KEYS) q[k] = cam[k]; saved.push(q); draw(); mark(q.n); local();
+    if (!db) { note.textContent = 'Вариант ' + q.n + ' запомнен только в этом браузере. Числа: ' + line(q) + '.'; return; }
+    note.textContent = 'Сохраняю вариант ' + q.n + '…';
+    try { await db.doc('cams/n' + q.n).set(Object.assign({ lamp: st.lamp, at: new Date().toISOString() }, q)); note.textContent = 'Запомнен вариант ' + q.n + ': ' + line(q) + '.'; }
+    catch (e) { note.textContent = 'Вариант ' + q.n + ' запомнен только в этом браузере. Числа: ' + line(q) + '.'; } };
+  del.onclick = async () => { const n = cur, i = saved.findIndex((q) => q.n === n); if (i < 0) return; saved.splice(i, 1); mark(0); draw(); local(); note.textContent = 'Вариант ' + n + ' убран.';
+    if (db) { try { await db.doc('cams/n' + n).delete(); } catch (e) { note.textContent = 'Вариант ' + n + ' убран здесь, но в данных страницы остался.'; } } };
   show(); }
 
 // ---------- вещь дела на столе (проба): диктофон 462. Вещь подвижная, поэтому весь её свет живой: источники сцены и снимок комнаты
