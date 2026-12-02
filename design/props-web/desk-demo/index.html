@@ -18,7 +18,12 @@
   button.on { background: var(--on-bg); color: var(--on-fg); border-color: transparent; }
   button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
   .sep { flex-basis: 100%; height: 0; }
-  body.clean #top, body.clean #bar { display: none; }
+  #cam { position: fixed; top: calc(64px + env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); width: min(320px, calc(100% - 32px)); box-sizing: border-box; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 10px; }
+  #cam label { display: grid; gap: 4px; font-size: 12px; color: var(--dim); } #cam label b { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+  #cam input[type=range] { width: 100%; height: 28px; margin: 0; accent-color: #d9c8a0; }
+  #cam .row { display: flex; gap: 8px; flex-wrap: wrap; } #cam .row button { flex: 1 1 auto; padding: 8px 10px; min-height: 40px; }
+  #camNote { font-size: 12px; color: var(--dim); min-height: 1.35em; }
+  body.clean #top, body.clean #bar, body.clean #cam { display: none; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/pako@1.0.11/dist/pako.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/upng-js@2.1.0/UPNG.js"></script>
@@ -28,9 +33,17 @@
 <canvas id="view"></canvas>
 <div id="top"><b id="ttl">Стол следователя · демо</b><span id="hint">Загрузка…</span></div>
 <div id="bar">
-  <button id="bVar">Вариант</button><button id="bLamp">Лампа</button><button id="bScreen">Монитор</button><button id="bFilm">Плёнка</button>
+  <button id="bVar">Вариант</button><button id="bLamp">Лампа</button><button id="bScreen">Монитор</button><button id="bFilm">Плёнка</button><button id="bCam">Камера</button>
   <div class="sep"></div>
   <button data-v="desk">Стол</button><button data-v="lamp">Лампа</button><button data-v="monitor">Монитор</button><button data-v="folders">Папки</button><button data-v="top">Столешница</button><button data-v="wall">Доска</button><button data-v="wide">Общий</button>
+</div>
+<div id="cam" hidden>
+  <label><span>Высота глаза: <b id="vH"></b></span><input id="sH" type="range" min="0.85" max="1.9" step="0.01"></label>
+  <label><span>Наклон взгляда: <b id="vP"></b></span><input id="sP" type="range" min="-40" max="15" step="0.5"></label>
+  <label><span>Ближе — дальше: <b id="vZ"></b></span><input id="sZ" type="range" min="0.5" max="2.4" step="0.01"></label>
+  <label><span>Угол обзора: <b id="vF"></b></span><input id="sF" type="range" min="30" max="75" step="0.5"></label>
+  <div class="row"><button id="bCamGame">Как в игре</button><button id="bCamSave">Запомнить</button></div>
+  <div id="camNote"></div>
 </div>
 <script type="module">
 import * as THREE from 'three';
@@ -229,7 +242,12 @@ void main(){ vec3 c = texture2D( tDiffuse, vUv ).rgb; vec2 q = vUv - 0.5; c *= m
 
 // ---------- состояние
 const T = S.top, LX = S.lamp.x, LZ = S.lamp.z, MX = S.mon.x, MZ = S.mon.z, DX = S.dev.x, DZ = S.dev.z;
-const VIEWS = { desk: [S.eye, S.look, S.fov, S.shift], k7: [S.eye, S.look, S.k7.fov, S.k7.shift], lamp: [[LX + 0.36, T + 0.36, LZ + 0.74], [LX, T + 0.24, LZ + 0.04], 40], lampf: [[LX + 0.12, T + 0.2, LZ + 0.62], [LX, T + 0.25, LZ + 0.02], 38],
+// Камера вида «Стол» — как в игре; её можно двигать ползунками (панель «Камера»). Выбор хранится в браузере, а по кнопке «Запомнить» — в данных страницы.
+const CAM0 = Object.assign({}, S.cam), cam = Object.assign({}, CAM0);
+try { const q = JSON.parse(localStorage.getItem('deskCam2') || 'null'); if (q) for (const k in cam) if (Number.isFinite(q[k])) cam[k] = q[k]; } catch (e) { /* хранилища может не быть */ }
+for (const [k, a] of [['h', 'ch'], ['z', 'cz'], ['pitch', 'cp'], ['fov', 'cf']]) if (params.get(a) != null && Number.isFinite(parseFloat(params.get(a)))) cam[k] = parseFloat(params.get(a));
+const deskView = () => [[0, cam.h, cam.z], [0, cam.h + Math.tan(cam.pitch * Math.PI / 180), cam.z - 1], cam.fov];
+const VIEWS = { k7: [S.eye, S.look, S.k7.fov, S.k7.shift], lamp: [[LX + 0.36, T + 0.36, LZ + 0.74], [LX, T + 0.24, LZ + 0.04], 40], lampf: [[LX + 0.12, T + 0.2, LZ + 0.62], [LX, T + 0.25, LZ + 0.02], 38],
   dev: [[DX + 0.14, T + 0.2, DZ + 0.3], [DX, T + 0.012, DZ], 30], monitor: [[MX - 0.2, T + 0.36, MZ + 0.78], [MX + 0.02, T + 0.27, MZ], 40], folders: [[-0.2, T + 0.3, 0.8], [-0.47, T + 0.02, 0.27], 40],
   top: [[0.55, T + 0.11, 0.62], [-0.45, T, 0.0], 38], wall: [[0, S.board.y, 1.0], [0, S.board.y, -0.5], 44], wide: [[-1.45, 1.62, 2.75], [0.2, 1.0, -0.3], 56] };
 let raf = 0; const later = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; captureEnv(); render(); }); };
@@ -240,22 +258,46 @@ function apply() {
   UG.uGlow.value = GK * on; if (bulb) bulb.material.emissiveIntensity = parseFloat(params.get('bu') || '14') * on;
   each('screen', (m) => { m.emissiveIntensity = st.screen && m.emissiveMap ? 1.0 : 0; }); glowScr.intensity = st.screen ? ART.scr : 0;
   U.lmUse.value = c ? 1 : 0; for (const g in G) G[g].lmW.value.set(G[g].k[0] * BG, G[g].k[1] * on * LG, G[g].k[2]);
-  const v = VIEWS[st.view] || VIEWS.desk; camera.position.set(...v[0]); camera.lookAt(...v[1]); camera.fov = v[2]; proj();
+  placeCamera();
   for (const l of Object.values(L)) l.shadow.needsUpdate = true; captureEnv(); render();
   document.getElementById('bLamp').textContent = 'Лампа: ' + (st.lamp ? 'горит' : 'погашена'); document.getElementById('bScreen').textContent = 'Монитор: ' + (st.screen ? 'включён' : 'выключен');
   document.getElementById('bFilm').textContent = 'Плёнка: ' + (st.film ? 'есть' : 'нет'); for (const b of document.querySelectorAll('[data-v]')) b.classList.toggle('on', b.dataset.v === st.view);
   document.getElementById('hint').textContent = (c ? (VAR === 'dm2' ? 'Смешанный путь: лампа — кодом, монитор и плащ — из Blender (износ по форме, складки ткани). ' : 'Всё кодом; свечение стекла лампы считается в каждой точке от колбы. ') + 'Свет комнаты посчитан трассировкой и лежит слоями; лампа гасит свой слой.' : 'Запечённый свет не загрузился' + (st.why ? ' (' + st.why + ')' : '') + ' — показан только живой свет.');
 }
 function render() { renderMirror(); if (st.film) composer.render(); else renderer.render(scene, camera); }
-function proj() { camera.updateProjectionMatrix(); const v = VIEWS[st.view] || VIEWS.desk; if (v[3]) { camera.projectionMatrix.elements[9] = v[3]; camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); } }      // сдвиг кадра вверх без наклона камеры
+function placeCamera() { const v = VIEWS[st.view] || deskView(); camera.position.set(...v[0]); camera.lookAt(...v[1]); camera.fov = v[2]; proj(); }
+function proj() { camera.updateProjectionMatrix(); const v = VIEWS[st.view]; if (v && v[3]) { camera.projectionMatrix.elements[9] = v[3]; camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); } }      // сдвиг кадра вверх без наклона камеры
 function resize() { const w = innerWidth, h = innerHeight, pr = renderer.getPixelRatio(); renderer.setSize(w, h, false); composer.setPixelRatio(pr); composer.setSize(w, h); film.uniforms.uPx.value = Math.max(1, pr / dpr); camera.aspect = w / h; proj(); render(); }
 addEventListener('resize', resize);
 document.getElementById('bVar').hidden = true;
-document.getElementById('bVar').textContent = 'Вариант: ' + (VAR === 'dm2' ? 'DM-2 · Blender' : 'DM-1 · код'); document.getElementById('ttl').textContent = 'Стол следователя · ' + (VAR === 'dm2' ? 'DM-2, вещи в Blender' : 'DM-1, вещи кодом');
+document.getElementById('bVar').textContent = 'Вариант: ' + (VAR === 'dm2' ? 'DM-2 · Blender' : 'DM-1 · код'); document.getElementById('ttl').textContent = 'Стол следователя · ' + 'демо';
 document.getElementById('bLamp').onclick = () => { st.lamp = !st.lamp; apply(); };
 document.getElementById('bScreen').onclick = () => { st.screen = !st.screen; apply(); };
 document.getElementById('bFilm').onclick = () => { st.film = !st.film; apply(); };
 for (const b of document.querySelectorAll('[data-v]')) b.onclick = () => { st.view = b.dataset.v; apply(); };
+
+// ---------- панель «Камера»: высота глаза, наклон взгляда, ближе — дальше, угол обзора
+{ const $ = (id) => document.getElementById(id), box = $('cam'), note = $('camNote'), fmt = (v, d) => v.toFixed(d).replace('.', ',');
+  const S_ = { h: $('sH'), pitch: $('sP'), z: $('sZ'), fov: $('sF') }, edge = S.deskD / 2;
+  const show = () => { for (const k in S_) S_[k].value = cam[k];
+    $('vH').textContent = fmt(cam.h, 2) + ' м · ' + Math.round((cam.h - S.top) * 100) + ' см над столом';
+    $('vP').textContent = (cam.pitch > 0 ? 'вверх ' : cam.pitch < 0 ? 'вниз ' : '') + fmt(Math.abs(cam.pitch), 1) + '°';
+    $('vZ').textContent = Math.round((cam.z - edge) * 100) + ' см от края стола'; $('vF').textContent = fmt(cam.fov, 1) + '°'; };
+  const keep = () => { try { localStorage.setItem('deskCam2', JSON.stringify(cam)); } catch (e) { /* без хранилища выбор живёт до закрытия страницы */ } };
+  const move = () => { show(); keep(); note.textContent = ''; if (st.view !== 'desk') { st.view = 'desk'; apply(); } else { placeCamera(); render(); } };
+  for (const k in S_) S_[k].addEventListener('input', () => { cam[k] = parseFloat(S_[k].value); move(); });
+  $('bCamGame').onclick = () => { Object.assign(cam, CAM0); move(); note.textContent = 'Камера как в игре.'; };
+  const narrow = innerWidth < 720; box.hidden = narrow || params.get('campanel') === '0'; $('bCam').classList.toggle('on', !box.hidden);
+  $('bCam').onclick = () => { box.hidden = !box.hidden; $('bCam').classList.toggle('on', !box.hidden); };
+  // «Запомнить» кладёт выбор в данные страницы — оттуда его читает Claude; без доступа к данным остаются числа на экране
+  let db = null; const ready = (async () => { try { db = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch (e) { db = null; }
+    if (!db) return; try { const d = await db.doc('camera/chosen').get(); if (d.exists) { const q = d.data(); note.textContent = 'Запомнено раньше: высота ' + fmt(+q.h, 2) + ' м, наклон ' + fmt(+q.pitch, 1) + '°.'; } } catch (e) { /* нет связи с данными — не страшно */ } })();
+  $('bCamSave').onclick = async () => { const line = 'высота ' + fmt(cam.h, 2) + ' м, наклон ' + fmt(cam.pitch, 1) + '°, от края ' + Math.round((cam.z - edge) * 100) + ' см, угол ' + fmt(cam.fov, 1) + '°';
+    note.textContent = 'Сохраняю…'; await ready;
+    if (!db) { note.textContent = 'Сохранить не удалось. Назовите числа: ' + line + '.'; return; }
+    try { await db.doc('camera/chosen').set({ h: cam.h, z: cam.z, pitch: cam.pitch, fov: cam.fov, lamp: st.lamp, at: new Date().toISOString() }); note.textContent = 'Запомнено: ' + line + '.'; }
+    catch (e) { note.textContent = 'Сохранить не удалось. Назовите числа: ' + line + '.'; } };
+  show(); }
 
 // ---------- вещь дела на столе (проба): диктофон 462. Вещь подвижная, поэтому весь её свет живой: источники сцены и снимок комнаты
 let dev = null;
