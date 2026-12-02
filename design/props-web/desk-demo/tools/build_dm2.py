@@ -11,6 +11,7 @@ from mathutils import Vector, Matrix
 
 argv = sys.argv[sys.argv.index('--') + 1:]
 DM1, OUT, TEX1, TEX2 = argv[0], argv[1], argv[2], argv[3]; RES = int(argv[4]) if len(argv) > 4 else 2048
+BUILD_LAMP = len(argv) > 5 and argv[5] == 'lamp'      # прежняя лампа, построенная в Blender (проба 02.12); без аргумента лампа остаётся кодовой
 os.makedirs(OUT, exist_ok=True); os.makedirs(TEX2, exist_ok=True); random.seed(2009)
 T = 0.77; LAMP = (-0.60, -0.10); LS = 1.12; SH = dict(L=0.27, a=0.078, b=0.064, y=0.335, z=0.045, tilt=0.30); MON = dict(x=0.44, z=-0.2, ry=-0.13)
 B = lambda x, y, z: Vector((x, -z, y))                              # оси three.js (Y вверх) → Blender (Z вверх)
@@ -19,7 +20,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=os.path.join(DM1, 'room.glb'))
 scene = bpy.context.scene
 for o in list(scene.objects):                                       # вещи DM-1 убрать, комнату и столешницу оставить
-    if o.type == 'MESH' and o.name.startswith(('lamp_', 'mon_')): bpy.data.objects.remove(o, do_unlink=True)
+    if o.type == 'MESH' and o.name.startswith(('lamp_', 'mon_') if BUILD_LAMP else ('mon_',)): bpy.data.objects.remove(o, do_unlink=True)
 
 def material(name, color=(0.5, 0.5, 0.5), rough=0.5, metal=0.0):
     m = bpy.data.materials.get(name)
@@ -71,56 +72,57 @@ def recalc(ob):
 brass, plastic = material('lamp_metal', (0.69, 0.55, 0.34), 0.26, 1.0), material('mon_plastic', (0.012, 0.012, 0.013), 0.55)
 g_out, g_in, g_rim = material('shade_glass', (0.01, 0.3, 0.06), 0.1), material('shade_in', (0.9, 0.87, 0.8), 0.5), material('shade_rim', (0.02, 0.4, 0.1), 0.15)
 
-# ================= лампа-«банкир»
-mm = 0.001
-root = bpy.data.objects.new('lamp_root', None); scene.collection.objects.link(root); root.location = B(LAMP[0], T, LAMP[1]); root.scale = (LS, LS, LS)
-prof = [(0, 0), (76, 0), (79.5, 1.2), (80.5, 3.2), (80.5, 4.8), (79.5, 6.6), (77, 7.6), (71, 8.8), (64, 9.6), (61.5, 11), (60, 13.5), (57, 18), (49, 22.6), (37, 26.3), (28, 27.8), (24.5, 29.4), (23, 32),
-        (22, 36), (23.2, 38.6), (24.2, 40.6), (24.2, 42.6), (22.6, 45), (19.5, 47.2), (15, 49.6), (12.4, 52.6), (11.4, 56), (11, 62), (7, 62.6), (0, 62.6)]
-base = lathe('lamp_base', [(r * mm, h * mm) for r, h in prof], brass); subsurf(base, 1); base.parent = root
-stem = lathe('lamp_stem', [(0.0068, 0.062), (0.0068, 0.297)], brass, 32); stem.parent = root
-for h in (0.066, 0.292):
-    c = lathe('lamp_collar', [(0.0068, h - 0.007), (0.0092, h - 0.005), (0.0106, h - 0.0015), (0.0106, h + 0.0015), (0.0092, h + 0.005), (0.0068, h + 0.007)], brass, 48); subsurf(c, 1); c.parent = root
-cu = bpy.data.curves.new('lamp_arm', 'CURVE'); cu.dimensions = '3D'; sp = cu.splines.new('NURBS'); pts = [(0, 0, 0.294), (0, -0.002, 0.318), (0, -0.012, 0.333), (0, -0.03, 0.339), (0, -SH['z'], 0.339)]
-sp.points.add(len(pts) - 1)
-for p, co in zip(sp.points, pts): p.co = (*co, 1)
-sp.use_endpoint_u = True; sp.order_u = 4; cu.bevel_depth = 0.0062; cu.bevel_resolution = 8; cu.resolution_u = 16
-arm = bpy.data.objects.new('lamp_arm', cu); scene.collection.objects.link(arm); arm.parent = root; cu.materials.append(brass)
-active(arm); bpy.ops.object.convert(target='MESH'); arm = bpy.context.active_object
-for p in arm.data.polygons: p.use_smooth = True
-# колпак: одна поверхность + толщина стекла модификатором (наружная оболочка, белое нутро, кромка — три материала)
-hood = bpy.data.objects.new('lamp_hood', None); scene.collection.objects.link(hood); hood.parent = root; hood.location = (0, -SH['z'], SH['y']); hood.rotation_euler = (SH['tilt'], 0, 0)
-NU, NV, F0 = 72, 40, 1.86; V, F = [], []
-for i in range(NU + 1):
-    t = i / NU * 2 - 1; k = (1 - abs(t) ** 4.5) ** (1 / 4.5)
-    for j in range(NV + 1):
-        f = (j / NV * 2 - 1) * F0; V.append((t * SH['L'] / 2 * (0.86 + 0.14 * k), -SH['a'] * math.sin(f) * (0.25 + 0.75 * k), SH['b'] * math.cos(f) * (0.55 + 0.45 * k) - SH['b'] * 0.25))
-for i in range(NU):
-    for j in range(NV):
-        p0 = i * (NV + 1) + j; p1 = p0 + NV + 1; F.append((p0, p1, p1 + 1, p0 + 1))
-shade = obj('lamp_shade', V, F, [g_out, g_in, g_rim]); shade.parent = hood
-active(shade); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.normals_make_consistent(inside=False); bpy.ops.object.mode_set(mode='OBJECT')
-uvl = shade.data.uv_layers.new(name='UVMap')                         # развёртка — ровная сетка: вдоль колпака и поперёк; у обеих оболочек стекла она общая
-for l in shade.data.loops:
-    i, j = divmod(l.vertex_index, NV + 1); uvl.data[l.index].uv = (i / NU, j / NV)
-rcv = shade.copy(); rcv.data = shade.data.copy(); rcv.name = 'glow_rcv'; scene.collection.objects.link(rcv); subsurf(rcv, 1)     # поверхность-приёмник: на неё считается свет колбы
-so = shade.modifiers.new('glass', 'SOLIDIFY'); so.thickness = 0.0036; so.offset = -1; so.use_rim = True; so.material_offset = 1; so.material_offset_rim = 2; so.use_even_offset = True
-subsurf(shade, 1)
-sock = lathe('lamp_socket', [(0, -0.036), (0.014, -0.036), (0.017, -0.033), (0.017, 0.033), (0.014, 0.036), (0, 0.036)], brass, 40); sock.parent = hood; sock.rotation_euler = (0, math.pi / 2, 0); sock.location = (0, 0, 0.012); subsurf(sock, 1)
-fin = lathe('lamp_finial', [(0, 0), (0.011, 0), (0.0122, 0.0016), (0.012, 0.0032), (0.0085, 0.0058), (0.0056, 0.0105), (0.0062, 0.013), (0.0076, 0.0158), (0.0062, 0.019), (0.0036, 0.0214), (0, 0.0222)], brass, 48); subsurf(fin, 1)
-fin.parent = hood; fin.location = (0, 0, SH['b'] * 0.75 - 0.001)
-# цепочка: шарики и шар на конце
-beads = []
-for i in range(26):
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.0017, segments=12, ring_count=8, location=(0.052 + math.sin(i * 0.5) * 0.0004, -(SH['z'] + 0.012 + i * 0.0006), SH['y'] - 0.012 - i * 0.0043)); beads.append(bpy.context.active_object)
-bpy.ops.mesh.primitive_uv_sphere_add(radius=0.0058, segments=24, ring_count=16, location=(0.052, -(SH['z'] + 0.012 + 26 * 0.0006), SH['y'] - 0.012 - 26 * 0.0043 - 0.004)); beads.append(bpy.context.active_object)
-for b_ in beads:
-    b_.data.materials.append(brass); b_.parent = root
-    for p in b_.data.polygons: p.use_smooth = True
-bpy.context.view_layer.update()
-lamp_metal = join([base, stem, arm, sock, fin] + [o for o in scene.objects if o.name.startswith('lamp_collar')] + beads, 'lamp_metal_all'); recalc(lamp_metal)
-apply_mods(shade); active(shade); bpy.ops.object.parent_clear(type='CLEAR_KEEP_TRANSFORM'); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); shade.name = 'lamp_shade_all'
-apply_mods(rcv); active(rcv); bpy.ops.object.parent_clear(type='CLEAR_KEEP_TRANSFORM'); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-BULB = [hood.matrix_world @ Vector((x, 0, -0.006)) for x in (-0.045, -0.022, 0, 0.022, 0.045)]                  # колба — пять точек вдоль патрона
+if BUILD_LAMP:
+    # ================= лампа-«банкир»
+    mm = 0.001
+    root = bpy.data.objects.new('lamp_root', None); scene.collection.objects.link(root); root.location = B(LAMP[0], T, LAMP[1]); root.scale = (LS, LS, LS)
+    prof = [(0, 0), (76, 0), (79.5, 1.2), (80.5, 3.2), (80.5, 4.8), (79.5, 6.6), (77, 7.6), (71, 8.8), (64, 9.6), (61.5, 11), (60, 13.5), (57, 18), (49, 22.6), (37, 26.3), (28, 27.8), (24.5, 29.4), (23, 32),
+            (22, 36), (23.2, 38.6), (24.2, 40.6), (24.2, 42.6), (22.6, 45), (19.5, 47.2), (15, 49.6), (12.4, 52.6), (11.4, 56), (11, 62), (7, 62.6), (0, 62.6)]
+    base = lathe('lamp_base', [(r * mm, h * mm) for r, h in prof], brass); subsurf(base, 1); base.parent = root
+    stem = lathe('lamp_stem', [(0.0068, 0.062), (0.0068, 0.297)], brass, 32); stem.parent = root
+    for h in (0.066, 0.292):
+        c = lathe('lamp_collar', [(0.0068, h - 0.007), (0.0092, h - 0.005), (0.0106, h - 0.0015), (0.0106, h + 0.0015), (0.0092, h + 0.005), (0.0068, h + 0.007)], brass, 48); subsurf(c, 1); c.parent = root
+    cu = bpy.data.curves.new('lamp_arm', 'CURVE'); cu.dimensions = '3D'; sp = cu.splines.new('NURBS'); pts = [(0, 0, 0.294), (0, -0.002, 0.318), (0, -0.012, 0.333), (0, -0.03, 0.339), (0, -SH['z'], 0.339)]
+    sp.points.add(len(pts) - 1)
+    for p, co in zip(sp.points, pts): p.co = (*co, 1)
+    sp.use_endpoint_u = True; sp.order_u = 4; cu.bevel_depth = 0.0062; cu.bevel_resolution = 8; cu.resolution_u = 16
+    arm = bpy.data.objects.new('lamp_arm', cu); scene.collection.objects.link(arm); arm.parent = root; cu.materials.append(brass)
+    active(arm); bpy.ops.object.convert(target='MESH'); arm = bpy.context.active_object
+    for p in arm.data.polygons: p.use_smooth = True
+    # колпак: одна поверхность + толщина стекла модификатором (наружная оболочка, белое нутро, кромка — три материала)
+    hood = bpy.data.objects.new('lamp_hood', None); scene.collection.objects.link(hood); hood.parent = root; hood.location = (0, -SH['z'], SH['y']); hood.rotation_euler = (SH['tilt'], 0, 0)
+    NU, NV, F0 = 72, 40, 1.86; V, F = [], []
+    for i in range(NU + 1):
+        t = i / NU * 2 - 1; k = (1 - abs(t) ** 4.5) ** (1 / 4.5)
+        for j in range(NV + 1):
+            f = (j / NV * 2 - 1) * F0; V.append((t * SH['L'] / 2 * (0.86 + 0.14 * k), -SH['a'] * math.sin(f) * (0.25 + 0.75 * k), SH['b'] * math.cos(f) * (0.55 + 0.45 * k) - SH['b'] * 0.25))
+    for i in range(NU):
+        for j in range(NV):
+            p0 = i * (NV + 1) + j; p1 = p0 + NV + 1; F.append((p0, p1, p1 + 1, p0 + 1))
+    shade = obj('lamp_shade', V, F, [g_out, g_in, g_rim]); shade.parent = hood
+    active(shade); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.normals_make_consistent(inside=False); bpy.ops.object.mode_set(mode='OBJECT')
+    uvl = shade.data.uv_layers.new(name='UVMap')                         # развёртка — ровная сетка: вдоль колпака и поперёк; у обеих оболочек стекла она общая
+    for l in shade.data.loops:
+        i, j = divmod(l.vertex_index, NV + 1); uvl.data[l.index].uv = (i / NU, j / NV)
+    rcv = shade.copy(); rcv.data = shade.data.copy(); rcv.name = 'glow_rcv'; scene.collection.objects.link(rcv); subsurf(rcv, 1)     # поверхность-приёмник: на неё считается свет колбы
+    so = shade.modifiers.new('glass', 'SOLIDIFY'); so.thickness = 0.0036; so.offset = -1; so.use_rim = True; so.material_offset = 1; so.material_offset_rim = 2; so.use_even_offset = True
+    subsurf(shade, 1)
+    sock = lathe('lamp_socket', [(0, -0.036), (0.014, -0.036), (0.017, -0.033), (0.017, 0.033), (0.014, 0.036), (0, 0.036)], brass, 40); sock.parent = hood; sock.rotation_euler = (0, math.pi / 2, 0); sock.location = (0, 0, 0.012); subsurf(sock, 1)
+    fin = lathe('lamp_finial', [(0, 0), (0.011, 0), (0.0122, 0.0016), (0.012, 0.0032), (0.0085, 0.0058), (0.0056, 0.0105), (0.0062, 0.013), (0.0076, 0.0158), (0.0062, 0.019), (0.0036, 0.0214), (0, 0.0222)], brass, 48); subsurf(fin, 1)
+    fin.parent = hood; fin.location = (0, 0, SH['b'] * 0.75 - 0.001)
+    # цепочка: шарики и шар на конце
+    beads = []
+    for i in range(26):
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.0017, segments=12, ring_count=8, location=(0.052 + math.sin(i * 0.5) * 0.0004, -(SH['z'] + 0.012 + i * 0.0006), SH['y'] - 0.012 - i * 0.0043)); beads.append(bpy.context.active_object)
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.0058, segments=24, ring_count=16, location=(0.052, -(SH['z'] + 0.012 + 26 * 0.0006), SH['y'] - 0.012 - 26 * 0.0043 - 0.004)); beads.append(bpy.context.active_object)
+    for b_ in beads:
+        b_.data.materials.append(brass); b_.parent = root
+        for p in b_.data.polygons: p.use_smooth = True
+    bpy.context.view_layer.update()
+    lamp_metal = join([base, stem, arm, sock, fin] + [o for o in scene.objects if o.name.startswith('lamp_collar')] + beads, 'lamp_metal_all'); recalc(lamp_metal)
+    apply_mods(shade); active(shade); bpy.ops.object.parent_clear(type='CLEAR_KEEP_TRANSFORM'); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); shade.name = 'lamp_shade_all'
+    apply_mods(rcv); active(rcv); bpy.ops.object.parent_clear(type='CLEAR_KEEP_TRANSFORM'); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    BULB = [hood.matrix_world @ Vector((x, 0, -0.006)) for x in (-0.045, -0.022, 0, 0.022, 0.045)]                  # колба — пять точек вдоль патрона
 
 # ================= монитор: плоский ЖК 19 дюймов 5 : 4
 sw, sh_, bz, bb = 0.376, 0.301, 0.019, 0.03; W, Hh = sw + 2 * bz, sh_ + bz + bb; cy = 0.118 + Hh / 2
@@ -148,10 +150,10 @@ fm = foot.modifiers.new('round', 'BEVEL'); fm.width = 0.03; fm.segments = 8; fm.
 bpy.context.view_layer.update()
 mon = join([body, back, neck, hinge, foot] + btns, 'mon_plastic_all')
 for c in [cut] + vents: bpy.data.objects.remove(c, do_unlink=True)
-for e in (root, hood, mroot, head): bpy.data.objects.remove(e, do_unlink=True)
+for e in ((root, hood) if BUILD_LAMP else ()) + (mroot, head): bpy.data.objects.remove(e, do_unlink=True)
 
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'dm2_stage1.blend'))
-print('DM2 forms: lamp_metal', len(lamp_metal.data.polygons), 'shade', len(shade.data.polygons), 'monitor', len(mon.data.polygons))
+print('DM2 forms: monitor', len(mon.data.polygons), 'lamp built here:', BUILD_LAMP)
 
 # ================= износ по форме: карты цвета, шероховатости и нормалей (запекание)
 scene.render.engine = 'CYCLES'; prefs = bpy.context.preferences.addons['cycles'].preferences
@@ -184,7 +186,8 @@ def glow_bake():
     out.pixels.foreach_set(np.dstack([e, e, e, np.ones_like(e)]).astype(np.float32).ravel()); out.filepath_raw = os.path.join(TEX2, 'shade_glow.jpg'); out.file_format = 'JPEG'; scene.render.image_settings.quality = 94; out.save()
     for lo in lamps: bpy.data.objects.remove(lo, do_unlink=True)
     bpy.data.objects.remove(rcv, do_unlink=True)
-glow_bake(); scene.cycles.samples = 64
+if BUILD_LAMP: glow_bake()
+scene.cycles.samples = 64
 def unwrap(ob):
     active(ob); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.004, area_weight=0.0, correct_aspect=True, scale_to_bounds=False); bpy.ops.object.mode_set(mode='OBJECT')
@@ -224,7 +227,7 @@ def wear_bake(ob, m, name, photo, base_rough, dark, edge_gain, tile, bump):
     for s_, k in (('Base Color', 'a'), ('Roughness', 'r')):          # дальше материал читает запечённые карты (для «идеального» рендера)
         t2 = N.new('ShaderNodeTexImage'); t2.image = bpy.data.images[name + '_' + k]; Lk.new(t2.outputs['Color'], pr.inputs[s_])
     print('DM2 baked', name)
-wear_bake(lamp_metal, brass, 'lamp_metal', os.path.join(TEX1, 'brass_a.jpg'), 0.2, (0.32, 0.24, 0.14), 0.5, 7.0, 0.25)
+if BUILD_LAMP: wear_bake(lamp_metal, brass, 'lamp_metal', os.path.join(TEX1, 'brass_a.jpg'), 0.2, (0.32, 0.24, 0.14), 0.5, 7.0, 0.25)
 wear_bake(mon, plastic, 'mon_plastic', None, 0.5, (2.2, 2.0, 1.8), 0.6, 1.0, 0.35)       # у пластика в углублениях — светлая пыль
 
 # ================= плащ на вешалке: симуляция ткани (складки ложатся сами — то, чего кодом не сделать)

@@ -14,7 +14,7 @@ export const S = {
 export const MATS = {
   wall: [0x565b51, 0.93, 0], floor: [0x2a2622, 0.8, 0], ceil: [0x6a6a64, 0.95, 0], wood_top: [0x3d2a1c, 0.38, 0], wood_dark: [0x2a1c12, 0.5, 0],
   cork: [0xa87e4f, 0.95, 0], frame: [0x4a3322, 0.5, 0], paper: [0xe6dfcc, 0.82, 0], note: [0xd9c65a, 0.85, 0], photo: [0x7b7972, 0.5, 0],
-  card: [0xc9b384, 0.78, 0], brass: [0xb08d57, 0.26, 1], shade_glass: [0x12843a, 0.12, 0], shade_rim: [0x1c7a40, 0.15, 0], shade_in: [0xf2efe6, 0.55, 0],
+  card: [0xc9b384, 0.78, 0], brass: [0xb08d57, 0.26, 1], lamp_brass: [0x9c8450, 0.32, 1], lamp_bead: [0x9c8450, 0.3, 1], shade_glass: [0x12843a, 0.12, 0], shade_rim: [0x1c7a40, 0.15, 0], shade_in: [0xf2efe6, 0.55, 0],
   plastic: [0x161718, 0.55, 0], plastic_btn: [0x232425, 0.45, 0], screen: [0x050607, 0.3, 0], steel: [0x6d7072, 0.5, 0.6], binder: [0x8b8a84, 0.7, 0],
   binder2: [0x7a5a3a, 0.7, 0], coat: [0x8a7a5c, 0.9, 0], chair: [0x151312, 0.6, 0], pin: [0xd8d2c0, 0.35, 0],
 };
@@ -77,35 +77,59 @@ export function buildScene(THREE) {
     add(rbox(S.deskW - 1.0, 0.45, 0.02, 0.003), M.wood_dark, 'desk_panel', 0, T - 0.3, -S.deskD / 2 + 0.06);
     add(rbox(0.56, 0.5, 0.09, 0.03, 0.05), M.chair, 'chair_back', 0, 0.56, 0.9, { rot: [-0.12, 0, 0] }); add(rbox(0.5, 0.08, 0.48, 0.03, 0.05), M.chair, 'chair_seat', 0, 0.47, 0.62); }
 
-  // ---------- лампа-«банкир»: ступенчатое латунное основание, стойка, колпак цветного стекла с белым нутром, цепочка
-  const lamp = new THREE.Group(); lamp.name = 'lamp'; lamp.position.set(S.lamp.x, T, S.lamp.z); lamp.scale.setScalar(1.12); g.add(lamp);
-  const SH = { L: 0.27, a: 0.078, b: 0.064, y: 0.335, z: 0.045, tilt: 0.30 };
+  // ---------- лампа-«банкир» (третья версия, по фото R15 и снимкам автора): ступенчатое основание с колонной, прямая стойка входит
+  // в колпак снизу, колпак — вытянутый купол зелёного стекла с белым нутром, по торцам ручки-шарики, колба выглядывает из-под кромки
+  const LS = 1.0, lamp = new THREE.Group(); lamp.name = 'lamp'; lamp.position.set(S.lamp.x, T, S.lamp.z); lamp.scale.setScalar(LS); g.add(lamp);
+  const SH = { A: 0.130, B: 0.086, C: 0.066, rim: 0.344, yp: 0.036, z: 0.030, tilt: -0.09, th: 0.0036, e1: 0.60, e2: 0.76 };
+  const BULB = [0, SH.rim + 0.014, SH.z + 0.015];                                // центр колбы в осях лампы
+  const atlas = { h: 1024, rows: new Float32Array(1024).fill(1), next: 8 };     // «карта патины»: строка = высота на профиле детали
   { const L = { parent: lamp }, mm = 0.001;
-    const prof = [[0, 0], [78, 0], [80.5, 2], [80.5, 5], [78, 7.5], [70, 9], [63, 10], [60, 13], [57, 18], [48, 23], [36, 26.5], [27, 28], [23.5, 31], [22, 36], [24, 40], [24, 43], [20, 47], [14, 50], [11.5, 55], [11, 62], [0, 62]].map((q) => [q[0] * mm, q[1] * mm]);
-    add(lathe(prof, 64), M.brass, 'lamp_base', 0, 0, 0, L);
-    add(uvMeters(new THREE.CylinderGeometry(0.0068, 0.0068, 0.235, 24)), M.brass, 'lamp_stem', 0, 0.062 + 0.1175, 0, L);
-    for (const y of [0.066, 0.292]) add(lathe([[0.0068, -0.006], [0.0095, -0.004], [0.0105, 0], [0.0095, 0.004], [0.0068, 0.006]], 24), M.brass, 'lamp_collar', 0, y, 0, L);
-    // изогнутое плечо от стойки к патрону под колпаком
-    const arm = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0.296, 0), new THREE.Vector3(0, 0.318, 0.004), new THREE.Vector3(0, 0.334, 0.02), new THREE.Vector3(0, 0.338, SH.z)]);
-    add(uvMeters(new THREE.TubeGeometry(arm, 20, 0.0062, 14, false)), M.brass, 'lamp_arm', 0, 0, 0, L);
-    const hood = new THREE.Group(); hood.name = 'lamp_hood'; hood.position.set(0, SH.y, SH.z); hood.rotation.x = SH.tilt; lamp.add(hood);
-    // колпак: сечение — приплюснутая арка, к торцам сходится плавно; u — вдоль, v — поперёк. У стекла есть толщина: у проёма видна кромка
-    const NU = 64, NV = 36, F0 = 1.86, sp = (a, b, len, i, j) => { const t = i / NU * 2 - 1, k = Math.pow(1 - Math.pow(Math.abs(t), 4.5), 1 / 4.5), f = (j / NV * 2 - 1) * F0;
-      return [t * len / 2 * (0.86 + 0.14 * k), b * Math.cos(f) * (0.55 + 0.45 * k) - b * 0.25, a * Math.sin(f) * (0.25 + 0.75 * k)]; };
+    // тело вращения с развёрткой «угол — высота по профилю» и своей полосой в карте патины: темнее во впадинах, светлее на рёбрах
+    const turned = (prof, seg = 72) => { const n = prof.length, k = new Float32Array(n), band = Math.max(8, Math.min(420, Math.round(n * 7))), v0 = atlas.next; atlas.next += band + 6;
+      for (let i = 1; i < n - 1; i++) { const ax = prof[i][0] - prof[i - 1][0], ay = prof[i][1] - prof[i - 1][1], bx = prof[i + 1][0] - prof[i][0], by = prof[i + 1][1] - prof[i][1];
+        const la = Math.hypot(ax, ay) || 1, lb = Math.hypot(bx, by) || 1; k[i] = Math.max(-1, Math.min(1, (ax * by - ay * bx) / (la * lb))); }
+      const sm = k.map((_, i) => 0.5 * k[i] + 0.25 * (k[i - 1] || 0) + 0.25 * (k[i + 1] || 0)), val = sm.map((c) => (c < 0 ? 1 + 0.75 * c : 1 + 0.16 * c));      // впадина — отрицательный поворот профиля
+      for (let r = 0; r < band; r++) { const f = r / (band - 1) * (n - 1), i = Math.min(n - 2, Math.floor(f)), t = f - i; atlas.rows[v0 + r] = val[i] * (1 - t) + val[i + 1] * t; }
+      const ge = new THREE.LatheGeometry(prof.map((p) => new THREE.Vector2(p[0], p[1])), seg), uv = ge.attributes.uv;
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i), (v0 + 0.5 + uv.getY(i) * (band - 1)) / atlas.h); ge.computeVertexNormals(); ge.rotateY(Math.PI); return ge; };     // шов развёртки — к стене
+    const plain = (ge) => { const uv = ge.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i), (2 + uv.getY(i) * 3) / atlas.h); return ge; };       // без патины: строки 2…5 карты (чистый металл)
+    const arc = (cx, cy, r, a0, a1, n) => Array.from({ length: n + 1 }, (_, i) => { const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
+    // основание, колонна, шар-шарнир — одним профилем (мм): радиус, высота
+    const prof = [[0, 0], [95, 0], [98.5, 1.2], [100, 4], [100, 30], [99, 38], [96, 44], [91, 48.2], [87, 49.6], [85.6, 50.6], [85, 53], [84, 55.2], [78, 58.4], [60, 68], [42, 78], [31, 84], [25.5, 86.6], [24, 88.2], [24.6, 90],
+      [26.2, 91.4], [26.2, 94], [24.4, 96], [22, 97], [21.4, 99], [21.6, 101], [22.6, 102.6], [22.6, 107], [21.9, 107.8], [22.6, 108.6], [22.6, 160], [21.9, 160.8], [22.6, 161.6], [22.6, 166], [21, 170], [17, 173], [12.5, 175], [10.2, 177],
+      [11.6, 178.4], [10.2, 179.8], [11.6, 181.2], [10.2, 182.6], ...arc(0, 194, 12.2, -62, 68, 14), [8.4, 206.6], [8.2, 209]].map((q) => [q[0] * mm, q[1] * mm]);
+    add(turned(prof, 96), M.lamp_brass, 'lamp_base', 0, 0, 0, L);
+    const hy = BULB[1], hz0 = SH.z - 0.046, hz1 = SH.z - 0.012;                 // патрон: латунный стакан, ось — к сидящему
+    add(plain(new THREE.CylinderGeometry(0.0082, 0.0082, hy - 0.0165 - 0.207, 28, 1, true)), M.lamp_brass, 'lamp_stem', 0, (hy - 0.0165 + 0.207) / 2, 0, L);
+    add(turned([[0, -0.019], [0.0145, -0.019], [0.0168, -0.0172], [0.0175, -0.015], [0.0175, 0.0135], [0.0162, 0.0152], [0.0162, 0.0168], [0.0135, 0.0185], [0.0128, 0.021], [0, 0.021]], 40).rotateX(Math.PI / 2), M.lamp_brass, 'lamp_socket', 0, hy, (hz0 + hz1) / 2, L);
+    add(turned([[0.0082, -0.004], [0.011, -0.003], [0.0122, 0], [0.011, 0.003], [0.0082, 0.004]], 28), M.lamp_brass, 'lamp_collar', 0, hy - 0.019, 0, L);
+    // планка внутри колпака: держит стекло за торцевые ручки
+    add(plain(new THREE.BoxGeometry(2 * SH.A - 0.012, 0.0028, 0.012)), M.lamp_brass, 'lamp_bar', 0, SH.rim + SH.yp + 0.0016, SH.z, L);
+    const hood = new THREE.Group(); hood.name = 'lamp_hood'; hood.position.set(0, SH.rim + SH.yp, SH.z); hood.rotation.x = SH.tilt; lamp.add(hood);
+    // колпак: половина «суперэллипсоида» — в плане скруглённый прямоугольник, сверху почти плоский, торцы круто закруглены; низ — в одной плоскости
+    const NU = 96, NV = 56, sp = (A, B, C, i, j) => { const a = Math.PI * i / NU, f = (j / NV - 0.5) * Math.PI, ca = Math.cos(a), k = Math.pow(Math.max(Math.sin(a), 0), SH.e1), cf = Math.max(Math.cos(f), 0), sf = Math.sin(f);
+      return [-Math.sign(ca) * A * Math.pow(Math.abs(ca), SH.e1), B * k * Math.pow(cf, SH.e2) - SH.yp, C * k * Math.sign(sf) * Math.pow(Math.abs(sf), SH.e2)]; };
     const grid = (pt, nu, nv, flip) => { const pos = [], uv = [], idx = []; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { pos.push(...pt(i, j)); uv.push(i / nu, j / nv); }
       for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const p0 = i * (nv + 1) + j, p1 = p0 + nv + 1; flip ? idx.push(p0, p0 + 1, p1, p1, p0 + 1, p1 + 1) : idx.push(p0, p1, p0 + 1, p1, p1 + 1, p0 + 1); }
       const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); ge.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); ge.setIndex(idx); ge.computeVertexNormals(); return ge; };
-    const TH = 0.0035, O = [SH.a, SH.b, SH.L], I = [SH.a - TH, SH.b - TH, SH.L - 2 * TH];
+    const O = [SH.A, SH.B, SH.C], I = [SH.A - SH.th, SH.B - SH.th, SH.C - SH.th];
     add(grid((i, j) => sp(...O, i, j), NU, NV, true), M.shade_glass, 'lamp_shade_out', 0, 0, 0, { parent: hood });
     add(grid((i, j) => sp(...I, i, j), NU, NV, false), M.shade_in, 'lamp_shade_in', 0, 0, 0, { parent: hood });
     for (const e of [0, NV]) { const rim = add(grid((i, j) => sp(...(j ? I : O), i, e), NU, 1, e === 0), M.shade_rim, 'lamp_shade_rim', 0, 0, 0, { parent: hood }); rim.material.side = THREE.DoubleSide; }
-    add(uvMeters(new THREE.CylinderGeometry(0.017, 0.017, 0.07, 24).rotateZ(Math.PI / 2)), M.brass, 'lamp_socket', 0, 0.012, 0, { parent: hood });
-    add(lathe([[0, 0], [0.011, 0], [0.012, 0.003], [0.008, 0.006], [0.0055, 0.011], [0.0075, 0.016], [0.004, 0.021], [0, 0.022]], 24), M.brass, 'lamp_finial', 0, SH.b * 0.75 - 0.001, 0, { parent: hood });
-    const bulb = add(new THREE.CapsuleGeometry(0.013, 0.085, 6, 16).rotateZ(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x1b1b1b, emissive: new THREE.Color(1.0, 0.86, 0.62), emissiveIntensity: 0 }), 'lamp_bulb', 0, -0.006, 0, { parent: hood, noBake: true, cast: false }); bulb.material.name = 'bulb'; bulb.userData.bulb = true;
-    // цепочка выключателя: шарики и шар на конце — одной сеткой (она неподвижна и идёт в запекание: от неё есть тень)
-    const beads = 26, cg = []; for (let i = 0; i < beads; i++) cg.push(new THREE.SphereGeometry(0.0017, 10, 8).translate(0.052 + Math.sin(i * 0.5) * 0.0004, SH.y - 0.012 - i * 0.0043, SH.z + 0.012 + i * 0.0006));
-    cg.push(new THREE.SphereGeometry(0.0058, 20, 14).translate(0.052, SH.y - 0.012 - beads * 0.0043 - 0.004, SH.z + 0.012 + beads * 0.0006));
-    add(uvMeters(merge(cg)), M.brass, 'lamp_chain', 0, 0, 0, { parent: lamp }); }
+    // торцевые ручки: кольца и шарик
+    const knob = [[0, -0.004], [0.0112, -0.004], [0.0126, -0.002], [0.0126, 0.0014], [0.0106, 0.0028], [0.0106, 0.0042], [0.0121, 0.0052], [0.0121, 0.0072], [0.0106, 0.0082], [0.0106, 0.0096], [0.0121, 0.0106], [0.0121, 0.0126], [0.0088, 0.0142], [0.0064, 0.0158],
+      ...arc(0, 0.0232, 0.0089, -52, 90, 12)];
+    for (const s of [-1, 1]) add(turned(knob, 36).rotateZ(-s * Math.PI / 2), M.lamp_brass, 'lamp_knob', s * SH.A * 0.984, 0, 0, { parent: hood });
+    // колба: матовый шар 45 мм, смотрит к сидящему и на сантиметр выглядывает из-под кромки (как на фото R15-07)
+    const bp = [[0.0125, 0], [0.0128, 0.006], [0.015, 0.011], [0.0195, 0.016], [0.0222, 0.022], [0.0225, 0.027], [0.0214, 0.035], [0.0172, 0.0425], [0.0098, 0.0482], [0, 0.0498]];
+    const bulb = add(new THREE.LatheGeometry(bp.map((p) => new THREE.Vector2(p[0], p[1])), 32).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xd9d4c8, roughness: 0.6, emissive: new THREE.Color(1.0, 0.84, 0.58), emissiveIntensity: 0 }), 'lamp_bulb', 0, hy, hz1, { parent: lamp, noBake: true, cast: false });
+    bulb.material.name = 'bulb'; bulb.userData.bulb = true;
+    // цепочка выключателя: шарики и колокольчик на конце — одной сеткой (она неподвижна и идёт в запекание: от неё есть тень)
+    const beads = 40, cx = 0.086, cy0 = SH.rim + 0.02, cg = []; for (let i = 0; i < beads; i++) cg.push(new THREE.SphereGeometry(0.0016, 10, 8).translate(cx, cy0 - i * 0.0046, SH.z));
+    cg.push(new THREE.LatheGeometry([[0.0008, 0.002], [0.0024, 0.001], [0.0034, -0.003], [0.0052, -0.0072], [0.0064, -0.0092], [0.0058, -0.0098], [0, -0.0094]].map((p) => new THREE.Vector2(p[0], p[1])), 20).translate(cx, cy0 - beads * 0.0046, SH.z));
+    const chain = merge(cg); chain.computeVertexNormals(); chain.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(chain.attributes.position.count * 2).fill(3.5 / atlas.h), 2));
+    add(chain, M.lamp_bead, 'lamp_chain', 0, 0, 0, L); }
+  const LW = (p) => [S.lamp.x + p[0] * LS, T + p[1] * LS, S.lamp.z + p[2] * LS];   // точка лампы → мир
 
   // ---------- монитор: плоский ЖК 19 дюймов 5 : 4 (ART-92), рамка с утопленным экраном, кнопки, подставка-пластина
   const mon = new THREE.Group(); mon.name = 'monitor'; mon.position.set(S.mon.x, T, S.mon.z); mon.rotation.y = S.mon.ry; g.add(mon);
@@ -145,14 +169,14 @@ export function buildScene(THREE) {
     for (let i = 0; i < 6; i++) add(rbox(0.075, 0.31, 0.24, 0.004), i % 3 === 2 ? M.binder2 : M.binder, 'binder', 1.33 + i * 0.082, 2.03, WZ + 0.13, { rot: [0, 0, i === 5 ? -0.09 : 0] }); }
 
   // ---------- свет (ART-49, ART-100): скрытые лампы над доской, настольная лампа, ночной свет окна справа
-  const lampPos = [S.lamp.x, T + (SH.y - 0.036) * 1.12, S.lamp.z + (SH.z + 0.006) * 1.12];      // под колбой: патрон не должен закрывать свет
+  const lampPos = LW(BULB);                                                      // источник — в центре колбы
   // Настольная лампа: спад света смягчён (decay 1) — настоящая точка в 30 см от стола даёт пересвеченное пятно и черноту вокруг,
   // а длинная колба с отражателем светит ровнее. Для запекания отражённого света — своя, физическая сила (bake).
   const lights = [
     { name: 'board_l', layer: 'board', type: 'spot', pos: [-0.55, 2.62, 0.25], target: [-0.5, 1.55, WZ], intensity: 12, color: [1.0, 0.93, 0.80], angle: 0.72, penumbra: 0.7 },
     { name: 'board_r', layer: 'board', type: 'spot', pos: [0.55, 2.62, 0.25], target: [0.5, 1.55, WZ], intensity: 12, color: [1.0, 0.93, 0.80], angle: 0.72, penumbra: 0.7 },
-    { name: 'desk_lamp', layer: 'lamp', type: 'spot', pos: lampPos, target: [S.lamp.x, T, S.lamp.z + SH.z + 0.16], intensity: 3.0, decay: 1.0, bake: 2.1, color: [1.0, 0.80, 0.52], angle: 1.25, penumbra: 0.45 },
+    { name: 'desk_lamp', layer: 'lamp', type: 'spot', pos: lampPos, target: [lampPos[0], T, lampPos[2] + 0.05], intensity: 3.0, decay: 1.0, bake: 2.1, radius: 0.0225 * LS, color: [1.0, 0.80, 0.52], angle: 1.25, penumbra: 0.45 },
     { name: 'window', layer: 'window', type: 'spot', pos: [3.6, 2.2, 3.1], target: [1.3, 1.1, -0.3], intensity: 90, color: [0.62, 0.70, 0.86], angle: 0.42, penumbra: 0.4 },
   ];
-  return { group: g, lights, materials: M, shade: SH };
+  return { group: g, lights, materials: M, shade: SH, lamp: { bulb: lampPos, r: 0.0225 * LS, scale: LS, atlas } };
 }

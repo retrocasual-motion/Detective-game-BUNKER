@@ -17,6 +17,7 @@ for name in info['res']:
         key = name + '_' + layer
         im = np.maximum(np.load(os.path.join(D, 'lm_' + key + '.npy'))[::-1, :, ::-1].astype(np.float32), 0)      # строки сверху вниз, BGR
         hot = cv2.medianBlur(im, 3); im = np.where(im > hot * 2.5 + 1e-4, hot, im)                                   # одиночные «светлячки» трассировки
+        if layer == 'lamp' and name != 'hero': im = cv2.GaussianBlur(cv2.medianBlur(cv2.medianBlur(im, 5), 5), (0, 0), 1.2)    # свет, прошедший сквозь стекло лампы, шумит цветными точками
         S = float(np.percentile(im, 99.98)) * 1.1 + 1e-6
         q = (np.sqrt(np.clip(im / S, 0, 1)) * 65535).round().astype(np.uint16)
         f = os.path.join(D, 'lm_' + key + '.png'); cv2.imwrite(f, q, [cv2.IMWRITE_PNG_COMPRESSION, 9]); info['scale'][key] = S

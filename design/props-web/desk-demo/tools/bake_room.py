@@ -14,6 +14,7 @@ from mathutils import Vector
 
 argv = sys.argv[sys.argv.index('--') + 1:]
 D = argv[0]; RES = {'hero': int(argv[1]) if len(argv) > 1 else 2048, 'room': int(argv[2]) if len(argv) > 2 else 2048}; SPP = int(argv[3]) if len(argv) > 3 else 2048
+GLASS_T = float(argv[4]) if len(argv) > 4 else 0.5
 HERO = ('desk_top', 'folder', 'sheet', 'lamp_', 'mon_'); SOFT = ('coat_cloth',)      # «soft» — мягкие вещи из симуляции: у них своя ровная развёртка
 conv = lambda p: Vector((p[0], -p[2], p[1]))                      # three.js (Y вверх) → Blender (Z вверх)
 
@@ -63,9 +64,9 @@ def join(objs, name, own_uv=False):
         m.use_nodes = True; nt = m.node_tree; n = nt.nodes.new('ShaderNodeTexImage'); n.image = img; nt.nodes.active = n
         base = m.name.split('__')[0]
         if base in ('shade_glass', 'shade_in', 'shade_rim'):          # цветное стекло пропускает свет рассеянно, белое нутро отражает
-            out = next(x for x in nt.nodes if x.type == 'OUTPUT_MATERIAL'); glass = base != 'shade_in'; col = (0.10, 0.36, 0.16, 1) if glass else (0.92, 0.89, 0.82, 1)
+            out = next(x for x in nt.nodes if x.type == 'OUTPUT_MATERIAL'); glass = base != 'shade_in'; col = (0.16, 0.62, 0.05, 1) if glass else (0.92, 0.89, 0.82, 1)
             d = nt.nodes.new('ShaderNodeBsdfDiffuse'); d.inputs[0].default_value = col; t = nt.nodes.new('ShaderNodeBsdfTranslucent'); t.inputs[0].default_value = col
-            mx = nt.nodes.new('ShaderNodeMixShader'); mx.inputs[0].default_value = 0.04 if glass else 0.45        # цветное стекло почти не пропускает: иначе на столе лежит зелёное пятно
+            mx = nt.nodes.new('ShaderNodeMixShader'); mx.inputs[0].default_value = GLASS_T if glass else 0.5      # доля света, проходящего стекло насквозь: от неё зелёный отсвет на стене над колпаком
             nt.links.new(d.outputs[0], mx.inputs[1]); nt.links.new(t.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], out.inputs[0])
     print('BAKE', name, 'faces', len(me.polygons), 'materials', len(me.materials)); return ob, img
 hero_objs = [o for o in meshes if o.name.startswith(HERO)]; soft_objs = [o for o in meshes if o.name.startswith(SOFT)]      # до объединения: потом старые объекты исчезают
@@ -80,7 +81,7 @@ for d in json.load(open(os.path.join(D, 'lights.json'), encoding='utf-8')):
     point = d['layer'] == 'lamp'
     ld = bpy.data.lights.new(d['name'], 'POINT' if point else 'SPOT')
     ld.energy = d.get('bake', d['intensity']) * 4 * math.pi; ld.color = d['color']
-    ld.shadow_soft_size = {'lamp': 0.022, 'board': 0.07, 'window': 0.4}[d['layer']]
+    ld.shadow_soft_size = d.get('radius', {'lamp': 0.022, 'board': 0.07, 'window': 0.4}[d['layer']])
     if not point: ld.spot_size = min(math.pi, 2 * d['angle']); ld.spot_blend = d['penumbra']
     ob = bpy.data.objects.new(d['name'], ld); scene.collection.objects.link(ob); aim(ob, conv(d['pos']), conv(d['target']))
     L.append(('lamp' if point else 'base', ob))
