@@ -1,0 +1,35 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/adam/sheet_v1",
+  "resolution": "2K",
+  "aspect": "2:3",
+  "refs": {
+    "ANCHOR": "E:/Projects/bunker-media/references/characters/adam/sheet_v1/AD_anchor_v3.png",
+    "FC": "E:/Projects/bunker-media/references/characters/adam/sheet_v1/AD_body_front_coat_v1.png",
+    "TC": "E:/Projects/bunker-media/references/characters/adam/sheet_v1/AD_body_34_coat_v1.png",
+    "FS": "E:/Projects/bunker-media/references/characters/adam/sheet_v1/AD_body_front_shirt_v1.png",
+    "HANDS": "E:/Projects/bunker-media/references/characters/adam/sheet_v1/AD_hands_v1.png"
+  },
+  "jobs": [
+    {
+      "label": "AD_body_front_coat_v2",
+      "refs": ["FC"],
+      "prompt": "AD_body_front_coat_v2 (label for the list only, do not draw it). Edit Image 1, keep everything else exactly identical: the man, his face, glasses, pose, clothes, light, background and framing. Only these fixes: (1) his right hand (on the left side of the picture) is empty and relaxed, nothing in his fingers; (2) the coat cuffs are only slightly softened and pilled from wear, no holes, no torn fabric. No text, no logos, no rings, no watch, no keys."
+    },
+    {
+      "label": "AD_body_34_coat_v2",
+      "refs": ["TC"],
+      "prompt": "AD_body_34_coat_v2 (label for the list only, do not draw it). Edit Image 1, keep everything else exactly identical: the man, his face, glasses, pose, clothes, light, background and framing. Only these fixes: (1) remove the keys and key ring hanging at his belt, the belt and trousers are plain there; (2) the coat cuffs are only slightly softened and pilled from wear, no holes, no torn fabric; (3) both hands empty and relaxed. No text, no logos, no rings, no watch."
+    },
+    {
+      "label": "AD_body_front_shirt_v2",
+      "refs": ["FS"],
+      "prompt": "AD_body_front_shirt_v2 (label for the list only, do not draw it). Edit Image 1, keep everything else exactly identical: the man, his face, glasses, pose, clothes, light, background and framing. Only one fix: remove the ring from the finger of his left hand (on the right side of the picture); all fingers bare, no rings on either hand. No text, no logos, no watch, no keys."
+    },
+    {
+      "label": "AD_hands_v2",
+      "aspect": "4:3",
+      "refs": ["HANDS", "ANCHOR"],
+      "prompt": "AD_hands_v2 (label for the list only, do not draw it). Image 1 shows the man's hands, Image 2 shows the man. Make a new close-up reference photograph of the same two hands with the same skin, freckles, nails and grey shirt cuffs as Image 1, but anatomically correct and natural: both hands resting flat on a plain light grey table top, palms down, seen from the front and slightly above, fingers relaxed and slightly apart, each hand clearly showing its thumb and four fingers, five digits on each hand, thumbs on the inner sides pointing toward each other. Veins and tendons visible but natural, not exaggerated, lean hands of a 47-year-old man, long fingers, short clean nails, fine greying hair on the wrists, shirt cuffs buttoned. Soft even studio light, 100mm macro lens, everything sharp, unretouched. No rings on any finger, no wedding ring, no watch, no bracelet, no text, no logos, no objects in the hands."
+    }
+  ]
+}

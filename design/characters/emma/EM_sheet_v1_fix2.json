@@ -1,0 +1,26 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/emma/sheet_v1",
+  "resolution": "2K",
+  "aspect": "3:4",
+  "refs": {
+    "ANCHOR": "E:/Projects/bunker-media/references/characters/emma/sheet_v1/EM_anchor_v1.png"
+  },
+  "jobs": [
+    {
+      "label": "EM_expr_laugh_v3_1",
+      "aspect": "3:4",
+      "refs": [
+        "ANCHOR"
+      ],
+      "prompt": "EM_expr_laugh_v3_1 (label for the list only, do not draw it). Image 1 shows the woman. Keep her facial features exactly the same as Image 1: narrow long face shape, cheeks, jaw and chin, grey-green eyes, eyebrows, thin straight nose, mouth, ears, hairline with a centre parting, skin with pores, fine lines and slight shadows under the eyes, the medium brown hair combed smoothly back into a low bun at the nape with a couple of fine flyaway hairs. Not younger, not prettier, not wider, not glamorous. The face must stay exactly as Image 1 even with the expression: the same narrow long face, the same jaw and chin, the same age 38-40; not rounder, not younger. Identity reference photograph for a character sheet. Neutral mid-grey seamless studio background, the same soft even frontal light from a large softbox with gentle fill as Image 1, no dramatic shadows, 85mm lens, sharp focus, very high detail of real skin, unretouched, little or no makeup. Head and shoulders, front view, a restrained, suppressed laugh: something amused her and she is trying not to laugh out loud, holding most of it in. Lips stay together or only slightly parted, the corners of the mouth pulled up and pressed, a small breath of laughter through the nose, cheeks lifted a little, eyes softened and crinkled at the corners, glance dropping down and slightly to the side, head tilted down a touch. Warm, a little embarrassed, human. Not a wide grin, no big row of teeth, not smug, not sinister, not a villain's smile. White cotton shirt with a turn-down collar, top button open, under a well-cut dark navy wool blazer worn normally. No text, no logos, no letters, no rings on any finger, no wedding ring, no earrings, no necklace, no brooch, no bracelet, no glasses, no badge, no nail polish."
+    },
+    {
+      "label": "EM_expr_laugh_v3_2",
+      "aspect": "3:4",
+      "refs": [
+        "ANCHOR"
+      ],
+      "prompt": "EM_expr_laugh_v3_2 (label for the list only, do not draw it). Image 1 shows the woman. Keep her facial features exactly the same as Image 1: narrow long face shape, cheeks, jaw and chin, grey-green eyes, eyebrows, thin straight nose, mouth, ears, hairline with a centre parting, skin with pores, fine lines and slight shadows under the eyes, the medium brown hair combed smoothly back into a low bun at the nape with a couple of fine flyaway hairs. Not younger, not prettier, not wider, not glamorous. The face must stay exactly as Image 1 even with the expression: the same narrow long face, the same jaw and chin, the same age 38-40; not rounder, not younger. Identity reference photograph for a character sheet. Neutral mid-grey seamless studio background, the same soft even frontal light from a large softbox with gentle fill as Image 1, no dramatic shadows, 85mm lens, sharp focus, very high detail of real skin, unretouched, little or no makeup. Head and shoulders, front view, a restrained, suppressed laugh: something amused her and she is trying not to laugh out loud, holding most of it in. Lips stay together or only slightly parted, the corners of the mouth pulled up and pressed, a small breath of laughter through the nose, cheeks lifted a little, eyes softened and crinkled at the corners, glance dropping down and slightly to the side, head tilted down a touch. Warm, a little embarrassed, human. Not a wide grin, no big row of teeth, not smug, not sinister, not a villain's smile. White cotton shirt with a turn-down collar, top button open, under a well-cut dark navy wool blazer worn normally. No text, no logos, no letters, no rings on any finger, no wedding ring, no earrings, no necklace, no brooch, no bracelet, no glasses, no badge, no nail polish."
+    }
+  ]
+}

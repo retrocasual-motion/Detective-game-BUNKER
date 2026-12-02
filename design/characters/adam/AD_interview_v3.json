@@ -1,0 +1,47 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/adam/interview_v3",
+  "resolution": "2K",
+  "aspect": "16:9",
+  "refs": {
+    "BASE": "E:/Projects/bunker-media/references/characters/adam/interview_v2/AD_IL-A_1.png",
+    "ANCHOR": "E:/Projects/bunker-media/references/characters/adam/sheet_v1/AD_anchor_v3.png"
+  },
+  "jobs": [
+    {
+      "label": "AD_OW-A_1",
+      "aspect": "16:9",
+      "refs": [
+        "BASE",
+        "ANCHOR"
+      ],
+      "prompt": "AD_OW-A_1 (label for the list only, do not draw it). Edit Image 1. Keep the man exactly the same: his face and facial features, glasses, hair, expression, gaze straight into the lens, head position, shirt, trousers, belt and build; Image 2 is his face reference, the face must stay identical to it, lean, not wider or younger. Keep the camera, the eye-level straight-on framing from just below the knees to a little above the head, and his upright seated posture square to the camera. Replace the large armchair with a plain ordinary black office chair: black fabric seat and a medium-height black fabric backrest, slim black metal frame, no armrests; the backrest is only partly visible behind his back and shoulders. Since there are no armrests, his hands now rest naturally on his thighs, fingers relaxed, five fingers on each hand, no ring. Replace the concrete wall with a smooth painted office wall (drywall) in light grey with a slight warm white undertone, a faint natural matte paint texture, completely plain and empty; about two metres behind him, evenly lit, a touch darker than his shirt. Neutral, even, soft interview light so his face is clearly and evenly visible: a large soft key from slightly left of the camera, soft fill from the right, gentle natural modelling, no deep shadows on the face; neutral white balance, true natural skin tones, no colour grading, no vignette, no halo, no shadow of him or the chair on the wall. Realistic, clean, sharp video frame. No text, no logos, no sign, no plaque, no pictures on the wall, no props, no date stamp, no other people."
+    },
+    {
+      "label": "AD_OW-A_2",
+      "aspect": "16:9",
+      "refs": [
+        "BASE",
+        "ANCHOR"
+      ],
+      "prompt": "AD_OW-A_2 (label for the list only, do not draw it). Edit Image 1. Keep the man exactly the same: his face and facial features, glasses, hair, expression, gaze straight into the lens, head position, shirt, trousers, belt and build; Image 2 is his face reference, the face must stay identical to it, lean, not wider or younger. Keep the camera, the eye-level straight-on framing from just below the knees to a little above the head, and his upright seated posture square to the camera. Replace the large armchair with a plain ordinary black office chair: black fabric seat and a medium-height black fabric backrest, slim black metal frame, no armrests; the backrest is only partly visible behind his back and shoulders. Since there are no armrests, his hands now rest naturally on his thighs, fingers relaxed, five fingers on each hand, no ring. Replace the concrete wall with a smooth painted office wall (drywall) in light grey with a slight warm white undertone, a faint natural matte paint texture, completely plain and empty; about two metres behind him, evenly lit, a touch darker than his shirt. Neutral, even, soft interview light so his face is clearly and evenly visible: a large soft key from slightly left of the camera, soft fill from the right, gentle natural modelling, no deep shadows on the face; neutral white balance, true natural skin tones, no colour grading, no vignette, no halo, no shadow of him or the chair on the wall. Realistic, clean, sharp video frame. No text, no logos, no sign, no plaque, no pictures on the wall, no props, no date stamp, no other people."
+    },
+    {
+      "label": "AD_OW-B_1",
+      "aspect": "16:9",
+      "refs": [
+        "BASE",
+        "ANCHOR"
+      ],
+      "prompt": "AD_OW-B_1 (label for the list only, do not draw it). Edit Image 1. Keep the man exactly the same: his face and facial features, glasses, hair, expression, gaze straight into the lens, head position, shirt, trousers, belt and build; Image 2 is his face reference, the face must stay identical to it, lean, not wider or younger. Keep the camera, the eye-level straight-on framing from just below the knees to a little above the head, and his upright seated posture square to the camera. Replace the large armchair with a plain ordinary black office chair: black fabric seat and a medium-height black fabric backrest, slim black metal frame, no armrests; the backrest is only partly visible behind his back and shoulders. Since there are no armrests, his hands now rest naturally on his thighs, fingers relaxed, five fingers on each hand, no ring. Replace the concrete wall with a smooth painted office wall (drywall) in a cool mid-light grey, clearly grey rather than white, faint matte paint texture, a thin plain skirting board at the very bottom edge if it shows, completely plain and empty; about two metres behind him, evenly lit. Neutral, even, soft interview light so his face is clearly and evenly visible: a large soft key from slightly left of the camera, soft fill from the right, gentle natural modelling, no deep shadows on the face; neutral white balance, true natural skin tones, no colour grading, no vignette, no halo, no shadow of him or the chair on the wall. Realistic, clean, sharp video frame. No text, no logos, no sign, no plaque, no pictures on the wall, no props, no date stamp, no other people."
+    },
+    {
+      "label": "AD_OW-B_2",
+      "aspect": "16:9",
+      "refs": [
+        "BASE",
+        "ANCHOR"
+      ],
+      "prompt": "AD_OW-B_2 (label for the list only, do not draw it). Edit Image 1. Keep the man exactly the same: his face and facial features, glasses, hair, expression, gaze straight into the lens, head position, shirt, trousers, belt and build; Image 2 is his face reference, the face must stay identical to it, lean, not wider or younger. Keep the camera, the eye-level straight-on framing from just below the knees to a little above the head, and his upright seated posture square to the camera. Replace the large armchair with a plain ordinary black office chair: black fabric seat and a medium-height black fabric backrest, slim black metal frame, no armrests; the backrest is only partly visible behind his back and shoulders. Since there are no armrests, his hands now rest naturally on his thighs, fingers relaxed, five fingers on each hand, no ring. Replace the concrete wall with a smooth painted office wall (drywall) in a cool mid-light grey, clearly grey rather than white, faint matte paint texture, a thin plain skirting board at the very bottom edge if it shows, completely plain and empty; about two metres behind him, evenly lit. Neutral, even, soft interview light so his face is clearly and evenly visible: a large soft key from slightly left of the camera, soft fill from the right, gentle natural modelling, no deep shadows on the face; neutral white balance, true natural skin tones, no colour grading, no vignette, no halo, no shadow of him or the chair on the wall. Realistic, clean, sharp video frame. No text, no logos, no sign, no plaque, no pictures on the wall, no props, no date stamp, no other people."
+    }
+  ]
+}

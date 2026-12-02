@@ -1,0 +1,20 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/adam/sheet_v1",
+  "resolution": "2K",
+  "aspect": "3:4",
+  "refs": {
+    "ANCHOR": "E:/Projects/bunker-media/references/characters/adam/sheet_v1/AD_anchor_v3.png"
+  },
+  "jobs": [
+    {
+      "label": "AD_expr_displeased_v2",
+      "refs": ["ANCHOR"],
+      "prompt": "AD_expr_displeased_v2 (label for the list only, do not draw it). Image 1 shows the man. Keep his facial features exactly the same as Image 1: face shape, lean cheeks, jaw and chin, eyes, eyebrows, nose, mouth, ears, hairline, skin with freckles and sun spots on the forehead, fine greying stubble, the short salt-and-pepper hair. He wears the same thin half-rim silver metal glasses as in Image 1, narrow rectangular lenses, metal bar on top and clear lower edge. Identity reference photograph for a character sheet. Neutral mid-grey seamless studio background, the same soft even frontal light from a large softbox with gentle fill as Image 1, no dramatic shadows, 85mm lens, sharp focus, very high detail of real skin, unretouched, no makeup. Head and shoulders, front view. Clearly and strongly displeased, a boss who has just heard something he will not accept: eyebrows pulled hard down and together, the skin between them bunched into a natural vertical fold that is clearly visible now but is still soft folded skin, not a cut or a groove; eyes narrowed, lower eyelids tense; nostrils slightly flared; lips pressed into a thin hard line with the corners pulled down; jaw clenched so the muscle at the jaw corner shows; chin slightly lowered, a cold hard stare straight into the lens. Real human emotion, not a caricature, not shouting, mouth closed. Light grey oxford button-down shirt, top button open. No date stamp, no timestamp. No text, no logos, no letters, no jewelry, no rings on any finger, no wedding ring, no watch, no bracelet, no tie, no pen in pocket, no keys, no badge."
+    },
+    {
+      "label": "AD_expr_displeased34_v1",
+      "refs": ["ANCHOR"],
+      "prompt": "AD_expr_displeased34_v1 (label for the list only, do not draw it). Image 1 shows the man. Keep his facial features exactly the same as Image 1: face shape, lean cheeks, jaw and chin, eyes, eyebrows, nose, mouth, ears, hairline, skin with freckles and sun spots on the forehead, fine greying stubble, the short salt-and-pepper hair. He wears the same thin half-rim silver metal glasses as in Image 1, narrow rectangular lenses, metal bar on top and clear lower edge, sitting a little low on the nose. Identity reference photograph for a character sheet. Neutral mid-grey seamless studio background, the same soft even frontal light from a large softbox with gentle fill as Image 1, no dramatic shadows, 85mm lens, sharp focus, very high detail of real skin, unretouched, no makeup. Head and shoulders, three-quarter view, his face turned toward the left edge of the frame, head tilted down, and he looks at the lens over the top of his glasses. Strong cold displeasure, a man ready to go against everyone in the room: eyebrows pulled hard down and together, the skin between them bunched into a natural vertical fold that is clearly visible but is still soft folded skin, not a cut or a groove; eyes narrowed; lips pressed thin with the corners down; jaw clenched. Real human emotion, controlled, not a caricature, mouth closed. Light grey oxford button-down shirt, top button open. No date stamp, no timestamp. No text, no logos, no letters, no jewelry, no rings on any finger, no wedding ring, no watch, no bracelet, no tie, no pen in pocket, no keys, no badge."
+    }
+  ]
+}

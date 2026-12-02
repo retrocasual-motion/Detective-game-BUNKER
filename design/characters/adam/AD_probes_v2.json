@@ -1,0 +1,43 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/adam/probes_v2",
+  "resolution": "2K",
+  "aspect": "2:3",
+  "refs": {
+    "A1": "E:/Projects/bunker-media/references/characters/adam/probes_v1/AD-A-1_roll.png"
+  },
+  "jobs": [
+    {
+      "label": "AD-A1-1_roll",
+      "aspect": "16:9",
+      "refs": ["A1"],
+      "prompt": "AD-A1-1 (label for the list only, do not draw it). The same man as in the reference image: keep his face, lean build, greying short hair and thin half-rim metal glasses exactly. Still frame from an ordinary 2009 consumer HD camcorder on a tripod in the common room of a renovated underground facility: warm grey painted concrete wall, lower wall panel muted mustard ochre, a brass wall lamp with a small shade at the edge of frame. Medium shot from mid-thigh up, centered, everything in focus, flat auto-exposure, mild video noise and compression. He is American, 47, lean and upright, a manager who decides for everyone and does not explain himself. Head slightly lowered, he looks straight into the lens over the top of the glasses, a deep vertical crease between the eyebrows, mouth a thin straight line, calm and cold, not smiling, not angry. More ordinary and weathered than in the reference: visible pores, uneven skin tone, light stubble, slightly tired eyes, small asymmetry, not a film actor. Grey oxford button-down shirt, sleeves buttoned at the wrist, charcoal trousers, plain black belt, a small ring with one plain key at his right hip. No date stamp, no timestamp, no on-screen text, no letters, no logos, no rings on fingers, no watch, no pen in pocket."
+    },
+    {
+      "label": "AD-A1-2_full_zip",
+      "refs": ["A1"],
+      "prompt": "AD-A1-2 (label for the list only, do not draw it). The same man as in the reference image: keep his face, greying short hair and thin half-rim metal glasses exactly, and keep him lean: narrow waist, no belly, long limbs. Plain full-length reference photograph, standing straight, facing the camera, neutral light grey paper backdrop, even soft light, everything in focus, ordinary 2009 digital camera look. He looks at the camera over the top of his glasses, deep vertical crease between the eyebrows, strict and unsmiling. He wears a plain navy blue nylon zip-up jacket of the 2000s with a small collar, open, over a grey oxford button-down shirt tucked into charcoal wool trousers, plain black belt with a small ring with one key at the right hip, plain black leather lace-up shoes, slightly worn. Ordinary clothes, slightly creased. Natural skin, pores, uneven tone. No text, no logos, no rings on fingers, no wedding ring, no watch, no tie, no pen in pocket, no jewelry."
+    },
+    {
+      "label": "AD-A1-3_full_coat",
+      "refs": ["A1"],
+      "prompt": "AD-A1-3 (label for the list only, do not draw it). The same man as in the reference image: keep his face, greying short hair and thin half-rim metal glasses exactly, and keep him lean: narrow waist, no belly, long limbs. Plain full-length reference photograph, standing straight, facing the camera, neutral light grey paper backdrop, even soft light, everything in focus, ordinary 2009 digital camera look. He looks at the camera over the top of his glasses, deep vertical crease between the eyebrows, strict and unsmiling. He wears a plain charcoal grey wool car coat, hip length, single-breasted, open, a little worn at the cuffs, over a grey oxford button-down shirt tucked into dark charcoal trousers, plain black belt with a small ring with one key at the right hip, plain black leather lace-up shoes. Conservative, practical, not expensive-looking. Natural skin, pores, uneven tone. No text, no logos, no rings on fingers, no wedding ring, no watch, no tie, no scarf, no pen in pocket, no jewelry."
+    },
+    {
+      "label": "AD-A1-4_full_field",
+      "refs": ["A1"],
+      "prompt": "AD-A1-4 (label for the list only, do not draw it). The same man as in the reference image: keep his face, greying short hair and thin half-rim metal glasses exactly, and keep him lean: narrow waist, no belly, long limbs. Plain full-length reference photograph, standing straight, facing the camera, neutral light grey paper backdrop, even soft light, everything in focus, ordinary 2009 digital camera look. He looks at the camera over the top of his glasses, deep vertical crease between the eyebrows, strict and unsmiling. He wears a plain dark tan cotton field jacket with a corduroy collar, hip length, open, unbranded, the fabric softened and faded at the edges from years of wear, over a grey oxford button-down shirt tucked into charcoal trousers, plain dark brown belt with a small ring with one key at the right hip, plain dark brown leather lace-up shoes. A practical man who used to work in the field. Natural skin, pores, uneven tone. No text, no logos, no patches, no labels, no rings on fingers, no wedding ring, no watch, no tie, no pen in pocket, no jewelry."
+    },
+    {
+      "label": "AD-A1-5_snapshot",
+      "aspect": "4:3",
+      "refs": ["A1"],
+      "prompt": "AD-A1-5 (label for the list only, do not draw it). The same man as in the reference image: keep his face, greying short hair and thin half-rim metal glasses exactly. A plain snapshot taken in 2009 with a cheap compact digital camera with direct on-camera flash in a small office: head and shoulders, he stands against a plain off-white office wall, flash glare on the forehead and on the lenses of his glasses, hard shadow behind him on the wall, slightly cool flat colours, mild sensor noise, everything in focus. He is not posing, he looks into the lens over the top of his glasses with mild impatience, deep vertical crease between the eyebrows, unsmiling. Grey oxford button-down shirt, top button open. Ordinary skin, pores, uneven tone, stubble shadow. No date stamp, no text, no logos, no letters, no rings, no watch, no pen in pocket, no jewelry."
+    },
+    {
+      "label": "AD-A1-6_close_hard",
+      "aspect": "4:5",
+      "refs": ["A1"],
+      "prompt": "AD-A1-6 (label for the list only, do not draw it). The same man as in the reference image, a little harder and more worn: keep his face, greying short hair and thin half-rim metal glasses, but slightly more gaunt cheeks, deeper lines from nose to mouth, the vertical crease between the eyebrows deeper and permanent, thinner lips. Plain head-and-shoulders reference photograph, facing the camera, neutral light grey backdrop, even soft daylight, everything in focus, ordinary 2009 digital camera look. He holds his head slightly lowered and looks at the camera over the top of the glasses: a man who decides alone and is ready to go against everyone, cold and patient, not a villain, not angry. Grey oxford button-down shirt. Natural skin, visible pores, uneven tone, stubble, slight asymmetry, not a model, not an actor. No text, no logos, no rings, no watch, no pen in pocket, no jewelry."
+    }
+  ]
+}

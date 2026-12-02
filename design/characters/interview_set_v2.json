@@ -1,0 +1,49 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/locations/interview_set/v1/",
+  "resolution": "4K",
+  "aspect": "16:9",
+  "refs": {
+    "M1": "E:/Projects/bunker-media/references/locations/interview_set/v1/AD_IS_M1_1.png",
+    "WPLATE": "E:/Projects/bunker-media/references/locations/interview_set/v1/IS_wide_empty_1.png",
+    "ANCHOR": "E:/Projects/bunker-media/references/characters/adam/sheet_v1/AD_anchor_v3.png",
+    "BODY": "E:/Projects/bunker-media/references/characters/adam/sheet_v1/AD_body_front_shirt_v3.png"
+  },
+  "jobs": [
+    {
+      "label": "IS_M_empty_1",
+      "aspect": "16:9",
+      "refs": [
+        "M1"
+      ],
+      "prompt": "IS_M_empty_1 (label for the list only, do not draw it). Edit Image 1. Remove the man completely: the guest chair stands empty in exactly the same place, its dark grey padded seat and padded backrest and black tube frame visible; where his body was, show the same plain grey wall continuing naturally. Keep everything else exactly the same: camera, framing, wall colour, light and its falloff. No person, no shadow of a person, no new objects. No text, no logos."
+    },
+    {
+      "label": "IS_M_empty_2",
+      "aspect": "16:9",
+      "refs": [
+        "M1"
+      ],
+      "prompt": "IS_M_empty_2 (label for the list only, do not draw it). Edit Image 1. Remove the man completely: the guest chair stands empty in exactly the same place, its dark grey padded seat and padded backrest and black tube frame visible; where his body was, show the same plain grey wall continuing naturally. Keep everything else exactly the same: camera, framing, wall colour, light and its falloff. No person, no shadow of a person, no new objects. No text, no logos."
+    },
+    {
+      "label": "AD_IS_Wplace_1",
+      "aspect": "16:9",
+      "refs": [
+        "WPLATE",
+        "ANCHOR",
+        "BODY"
+      ],
+      "prompt": "AD_IS_Wplace_1 (label for the list only, do not draw it). Image 1 is a fixed empty set: keep it exactly, pixel for pixel - the same camera, framing, grey wall, chair, light, colour; change nothing in the room. Seat the man from Image 2 on that chair, centred, upright and square to the camera, knees together, hands resting on his thighs, looking straight into the lens, mouth closed, calm. His face and features exactly as Image 2 (lean, not wider or younger), the same thin half-rim silver glasses; his clothes and build as Image 3: light grey oxford button-down shirt, top button open, dark charcoal trousers, black belt. He is lit by the same soft slightly warm light as the room in Image 1, the scale of his body fits the chair. No text, no logos, no rings, no watch, no other people."
+    },
+    {
+      "label": "AD_IS_Wplace_2",
+      "aspect": "16:9",
+      "refs": [
+        "WPLATE",
+        "ANCHOR",
+        "BODY"
+      ],
+      "prompt": "AD_IS_Wplace_2 (label for the list only, do not draw it). Image 1 is a fixed empty set: keep it exactly, pixel for pixel - the same camera, framing, grey wall, chair, light, colour; change nothing in the room. Seat the man from Image 2 on that chair, centred, upright and square to the camera, knees together, hands resting on his thighs, looking straight into the lens, mouth closed, calm. His face and features exactly as Image 2 (lean, not wider or younger), the same thin half-rim silver glasses; his clothes and build as Image 3: light grey oxford button-down shirt, top button open, dark charcoal trousers, black belt. He is lit by the same soft slightly warm light as the room in Image 1, the scale of his body fits the chair. No text, no logos, no rings, no watch, no other people."
+    }
+  ]
+}

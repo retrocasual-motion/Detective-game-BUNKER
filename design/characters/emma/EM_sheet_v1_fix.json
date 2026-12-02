@@ -1,0 +1,26 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/emma/sheet_v1",
+  "resolution": "2K",
+  "aspect": "3:4",
+  "refs": {
+    "ANCHOR": "E:/Projects/bunker-media/references/characters/emma/sheet_v1/EM_anchor_v1.png"
+  },
+  "jobs": [
+    {
+      "label": "EM_expr_laugh_v2",
+      "aspect": "3:4",
+      "refs": [
+        "ANCHOR"
+      ],
+      "prompt": "EM_expr_laugh_v2 (label for the list only, do not draw it). Image 1 shows the woman. Keep her facial features exactly the same as Image 1: narrow long face shape, cheeks, jaw and chin, grey-green eyes, eyebrows, thin straight nose, mouth, ears, hairline with a centre parting, skin with pores, fine lines and slight shadows under the eyes, the medium brown hair combed smoothly back into a low bun at the nape with a couple of fine flyaway hairs. Not younger, not prettier, not wider, not glamorous. The face must stay exactly as Image 1 even with the expression: the same narrow long face, hollow under the cheekbones, the same jaw and chin, the same age 38-40; not rounder, not fuller, not younger. Identity reference photograph for a character sheet. Neutral mid-grey seamless studio background, the same soft even frontal light from a large softbox with gentle fill as Image 1, no dramatic shadows, 85mm lens, sharp focus, very high detail of real skin, unretouched, little or no makeup. Head and shoulders, front view, a brief genuine laugh she tries to hold back: mouth open, upper teeth visible, eyes narrowed with fine lines at the corners, cheeks lifted only a little, head tilted down slightly, natural, not a big grin. White cotton shirt with a turn-down collar, top button open, under a well-cut dark navy wool blazer worn normally. No text, no logos, no letters, no rings on any finger, no wedding ring, no earrings, no necklace, no brooch, no bracelet, no glasses, no badge, no nail polish."
+    },
+    {
+      "label": "EM_expr_displeased34_v2",
+      "aspect": "3:4",
+      "refs": [
+        "ANCHOR"
+      ],
+      "prompt": "EM_expr_displeased34_v2 (label for the list only, do not draw it). Image 1 shows the woman. Keep her facial features exactly the same as Image 1: narrow long face shape, cheeks, jaw and chin, grey-green eyes, eyebrows, thin straight nose, mouth, ears, hairline with a centre parting, skin with pores, fine lines and slight shadows under the eyes, the medium brown hair combed smoothly back into a low bun at the nape with a couple of fine flyaway hairs. Not younger, not prettier, not wider, not glamorous. The face must stay exactly as Image 1 even with the expression: the same narrow long face, hollow under the cheekbones, the same jaw and chin, the same age 38-40; not rounder, not fuller, not younger. Identity reference photograph for a character sheet. Neutral mid-grey seamless studio background, the same soft even frontal light from a large softbox with gentle fill as Image 1, no dramatic shadows, 85mm lens, sharp focus, very high detail of real skin, unretouched, little or no makeup. Head and shoulders, three-quarter view, the left side of her face toward the camera, clearly angry with someone just off camera: eyebrows pulled hard together and down, a short vertical fold between them, eyes narrowed and fixed, lips pressed thin and tight, jaw set, nostrils tense, chin slightly up. A cold, hard, unmistakably displeased look, controlled, no shouting, not sad. White cotton shirt with a turn-down collar, top button open, under a well-cut dark navy wool blazer worn normally. No text, no logos, no letters, no rings on any finger, no wedding ring, no earrings, no necklace, no brooch, no bracelet, no glasses, no badge, no nail polish."
+    }
+  ]
+}

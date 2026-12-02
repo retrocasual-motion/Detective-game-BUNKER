@@ -1,0 +1,47 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/adam/interview_v6",
+  "resolution": "4K",
+  "aspect": "16:9",
+  "refs": {
+    "BASE": "E:/Projects/bunker-media/references/characters/adam/interview_v5/AD_CH-B_1.png",
+    "ANCHOR": "E:/Projects/bunker-media/references/characters/adam/sheet_v1/AD_anchor_v3.png"
+  },
+  "jobs": [
+    {
+      "label": "AD_OL-A_1",
+      "aspect": "16:9",
+      "refs": [
+        "BASE",
+        "ANCHOR"
+      ],
+      "prompt": "AD_OL-A_1 (label for the list only, do not draw it). Edit Image 1. Keep the man exactly the same: face and facial features, glasses, hair, expression, gaze into the lens, his seated pose, hands on his thighs, shirt, trousers, shoes; Image 2 is his face reference, the face stays identical, lean, not wider or younger. Keep the camera, the wide centred framing, the grey wall, the grey rubber skirting board, the grey carpet tiles and the soft light exactly the same. Replace the chair completely. The old chair has side loops and armrests: remove them entirely. The new chair is a plain American office guest stacking chair: a small padded seat and a small padded rectangular backrest, both upholstered in dark grey fabric; a thin black tubular steel frame with four separate straight legs ending in small black plastic glides, two front legs and two back legs, no crossbar loops, no sled base; the two back legs continue straight up as two thin black tubes that hold the backrest; absolutely no armrests. From the front you see the front edge of the grey seat under his thighs, the two front legs going straight down beside his calves, the back legs further behind, and the top corners of the grey backrest peeking out beside his waist, narrower than his shoulders. Open space between his arms and the chair sides. Remove the brown stain on the carpet near his shoes: the carpet there is clean grey like the rest. Outlets: keep only one plain white duplex power outlet, mounted horizontally just above the skirting board on the left part of the wall, near the left edge of the frame; remove all other outlets and cover plates. No text, no logos, no other props, no date stamp, no other people. No rings, no watch."
+    },
+    {
+      "label": "AD_OL-A_2",
+      "aspect": "16:9",
+      "refs": [
+        "BASE",
+        "ANCHOR"
+      ],
+      "prompt": "AD_OL-A_2 (label for the list only, do not draw it). Edit Image 1. Keep the man exactly the same: face and facial features, glasses, hair, expression, gaze into the lens, his seated pose, hands on his thighs, shirt, trousers, shoes; Image 2 is his face reference, the face stays identical, lean, not wider or younger. Keep the camera, the wide centred framing, the grey wall, the grey rubber skirting board, the grey carpet tiles and the soft light exactly the same. Replace the chair completely. The old chair has side loops and armrests: remove them entirely. The new chair is a plain American office guest stacking chair: a small padded seat and a small padded rectangular backrest, both upholstered in dark grey fabric; a thin black tubular steel frame with four separate straight legs ending in small black plastic glides, two front legs and two back legs, no crossbar loops, no sled base; the two back legs continue straight up as two thin black tubes that hold the backrest; absolutely no armrests. From the front you see the front edge of the grey seat under his thighs, the two front legs going straight down beside his calves, the back legs further behind, and the top corners of the grey backrest peeking out beside his waist, narrower than his shoulders. Open space between his arms and the chair sides. Remove the brown stain on the carpet near his shoes: the carpet there is clean grey like the rest. Outlets: keep only one plain white duplex power outlet, mounted horizontally just above the skirting board on the left part of the wall, near the left edge of the frame; remove all other outlets and cover plates. No text, no logos, no other props, no date stamp, no other people. No rings, no watch."
+    },
+    {
+      "label": "AD_OL-B_1",
+      "aspect": "16:9",
+      "refs": [
+        "BASE",
+        "ANCHOR"
+      ],
+      "prompt": "AD_OL-B_1 (label for the list only, do not draw it). Edit Image 1. Keep the man exactly the same: face and facial features, glasses, hair, expression, gaze into the lens, his seated pose, hands on his thighs, shirt, trousers, shoes; Image 2 is his face reference, the face stays identical, lean, not wider or younger. Keep the camera, the wide centred framing, the grey wall, the grey rubber skirting board, the grey carpet tiles and the soft light exactly the same. Replace the chair completely. The old chair has side loops and armrests: remove them entirely. The new chair is a plain American office guest stacking chair: a small padded seat and a small padded rectangular backrest, both upholstered in dark grey fabric; a thin black tubular steel frame with four separate straight legs ending in small black plastic glides, two front legs and two back legs, no crossbar loops, no sled base; the two back legs continue straight up as two thin black tubes that hold the backrest; absolutely no armrests. From the front you see the front edge of the grey seat under his thighs, the two front legs going straight down beside his calves, the back legs further behind, and the top corners of the grey backrest peeking out beside his waist, narrower than his shoulders. Open space between his arms and the chair sides. Remove the brown stain on the carpet near his shoes: the carpet there is clean grey like the rest. Outlets: keep exactly two plain white duplex power outlets, mounted horizontally just above the skirting board, one near the left edge of the frame and one near the right edge; remove all other outlets and cover plates, nothing near the man. No text, no logos, no other props, no date stamp, no other people. No rings, no watch."
+    },
+    {
+      "label": "AD_OL-B_2",
+      "aspect": "16:9",
+      "refs": [
+        "BASE",
+        "ANCHOR"
+      ],
+      "prompt": "AD_OL-B_2 (label for the list only, do not draw it). Edit Image 1. Keep the man exactly the same: face and facial features, glasses, hair, expression, gaze into the lens, his seated pose, hands on his thighs, shirt, trousers, shoes; Image 2 is his face reference, the face stays identical, lean, not wider or younger. Keep the camera, the wide centred framing, the grey wall, the grey rubber skirting board, the grey carpet tiles and the soft light exactly the same. Replace the chair completely. The old chair has side loops and armrests: remove them entirely. The new chair is a plain American office guest stacking chair: a small padded seat and a small padded rectangular backrest, both upholstered in dark grey fabric; a thin black tubular steel frame with four separate straight legs ending in small black plastic glides, two front legs and two back legs, no crossbar loops, no sled base; the two back legs continue straight up as two thin black tubes that hold the backrest; absolutely no armrests. From the front you see the front edge of the grey seat under his thighs, the two front legs going straight down beside his calves, the back legs further behind, and the top corners of the grey backrest peeking out beside his waist, narrower than his shoulders. Open space between his arms and the chair sides. Remove the brown stain on the carpet near his shoes: the carpet there is clean grey like the rest. Outlets: keep exactly two plain white duplex power outlets, mounted horizontally just above the skirting board, one near the left edge of the frame and one near the right edge; remove all other outlets and cover plates, nothing near the man. No text, no logos, no other props, no date stamp, no other people. No rings, no watch."
+    }
+  ]
+}

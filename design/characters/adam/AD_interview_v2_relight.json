@@ -1,0 +1,20 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/adam/interview_v2",
+  "resolution": "2K",
+  "aspect": "16:9",
+  "refs": {
+    "BASE": "E:/Projects/bunker-media/references/characters/adam/interview_v2/AD_IL-A_1.png"
+  },
+  "jobs": [
+    {
+      "label": "AD_IL-A1_relight_1",
+      "refs": ["BASE"],
+      "prompt": "AD_IL-A1_relight_1 (label for the list only, do not draw it). Edit Image 1. Keep the man, his face and facial features, glasses, hair, expression, pose, hands, clothes, the black armchair, the framing and the concrete wall texture exactly the same. Change only the lighting to a believable, slightly cinematic documentary interview look: a large soft key light from the front-left shapes his face, the right side of his face falls into a soft gentle shadow, low fill; the concrete wall behind him is about one stop darker than him, with a smooth soft falloff into darker grey toward the edges and the top corners like a natural vignette; a faint soft hair light from behind separates his hair and shoulders from the wall. No visible shadow of him or the chair on the wall, no halo or glow around him. Natural neutral skin tones, no yellow cast, slightly muted colours, realistic, not glossy. No text, no logos, no date stamp."
+    },
+    {
+      "label": "AD_IL-A1_relight_2",
+      "refs": ["BASE"],
+      "prompt": "AD_IL-A1_relight_2 (label for the list only, do not draw it). Edit Image 1. Keep the man, his face and facial features, glasses, hair, expression, pose, hands, clothes, the black armchair, the framing and the concrete wall texture exactly the same. Change only the lighting to a moody but realistic interview look: a soft slightly warm key light from the front-right at about 45 degrees, the left side of his face in soft shadow, little fill; the concrete wall is dim and cool grey-blue, clearly darker than him, a little lighter just behind his shoulders and darker toward the edges and top, like a natural vignette. No visible shadow of him or the chair on the wall, no halo or glow around him. Natural skin tones, no orange cast, muted colours, a believable film-like contrast, not glossy. No text, no logos, no date stamp."
+    }
+  ]
+}

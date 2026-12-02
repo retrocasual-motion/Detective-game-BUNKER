@@ -1,0 +1,20 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/dan/sheet_v1",
+  "resolution": "2K",
+  "aspect": "4:3",
+  "refs": {
+    "ANCHOR": "E:/Projects/bunker-media/references/characters/dan/sheet_v1/DN_anchor_v1c_2k.png",
+    "BODY": "E:/Projects/bunker-media/references/characters/dan/sheet_v1/DN_body_front_v1.png"
+  },
+  "jobs": [
+    {
+      "label": "DN_hands_v4",
+      "aspect": "4:3",
+      "refs": [
+        "ANCHOR",
+        "BODY"
+      ],
+      "prompt": "DN_hands_v4 (label for the list only, do not draw it). Image 1 shows the man; Image 2 shows his clothes. These are his hands. Identity reference photograph for a character sheet, neutral mid-grey seamless background, soft even light, 100mm macro lens, sharp focus, real skin, unretouched. Close-up of both hands of a big heavy-set 41-year-old man held in front of his body at waist height, palms down, fingers relaxed and slightly apart; behind them the plaid flannel shirt and the khaki work trousers of Image 2. The hands are fleshy and padded: broad palms, thick fingers, soft full backs of the hands. The backs of the hands are SMOOTH: veins and tendons not visible, no raised lines, no bumps, no shiny patches. Pale pinkish skin with ordinary pores, fine creases at the knuckles and a few light hairs. One small faint old scar on one knuckle, flat, matte and the same colour as the skin, hardly noticeable - no white stripes, no shiny burn. Nails cut short and straight; the fingers, knuckles and nail folds are washed and clean; only a thin dark line of grime under the tips of a few nails. No red marks, no scabs, no cuts, no plaster. On the left wrist a new polished steel watch on a steel bracelet, dark dial, no readable text; buttoned plaid shirt cuffs over the wrists. Exactly five fingers on each hand. No rings, no text."
+    }
+  ]
+}

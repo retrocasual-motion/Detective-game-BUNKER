@@ -1,0 +1,21 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/adam/sheet_v1/patches",
+  "resolution": "1K",
+  "aspect": "1:1",
+  "refs": {
+    "SH": "C:/Users/USER/AppData/Local/Temp/claude/0d98680fefe4a73b/3632d8d9-fcde-417e-9b51-956097b7478e/scratchpad/crop_shirt_hand.png",
+    "CH": "C:/Users/USER/AppData/Local/Temp/claude/0d98680fefe4a73b/3632d8d9-fcde-417e-9b51-956097b7478e/scratchpad/crop_coat_hand.png"
+  },
+  "jobs": [
+    {
+      "label": "AD_patch_shirt_hand_v1",
+      "refs": ["SH"],
+      "prompt": "AD_patch_shirt_hand (label for the list only, do not draw it). Edit Image 1, a close crop of a man's hand hanging relaxed beside his trouser leg. Keep the framing, the shirt cuff, the trousers, the background, the light, the skin, the pose and the shape of the hand exactly the same. Only remove the metal ring from the ring finger: the ring finger is bare skin with the same tone and wrinkles as the other fingers, no ring, no band, no mark. No text."
+    },
+    {
+      "label": "AD_patch_coat_hand_v1",
+      "refs": ["CH"],
+      "prompt": "AD_patch_coat_hand (label for the list only, do not draw it). Edit Image 1, a close crop of a man's hand hanging relaxed below a charcoal wool coat sleeve. Keep the framing, the sleeve, the coat, the trousers, the background and the light exactly the same. Fix only the hand: an empty, naturally relaxed hand with the thumb and four fingers slightly curled, all fingertips and nails normal skin colour, nothing held in the fingers, no dark object. No ring, no text."
+    }
+  ]
+}

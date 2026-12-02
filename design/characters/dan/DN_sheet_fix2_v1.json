@@ -1,0 +1,118 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/dan/sheet_v1",
+  "resolution": "2K",
+  "aspect": "3:4",
+  "refs": {
+    "ANCHOR": "E:/Projects/bunker-media/references/characters/dan/sheet_v1/DN_anchor_v1.png",
+    "HEAD_34L_V1": "E:/Projects/bunker-media/references/characters/dan/sheet_v1/DN_head_34L_v1.png",
+    "HEAD_34R_V1": "E:/Projects/bunker-media/references/characters/dan/sheet_v1/DN_head_34R_v1.png",
+    "EXPR_SPEAK_V1": "E:/Projects/bunker-media/references/characters/dan/sheet_v1/DN_expr_speak_v1.png",
+    "EXPR_SPEAK34_V1": "E:/Projects/bunker-media/references/characters/dan/sheet_v1/DN_expr_speak34_v1.png",
+    "EXPR_SMILE_V1": "E:/Projects/bunker-media/references/characters/dan/sheet_v1/DN_expr_smile_v1.png",
+    "EXPR_LAUGH_V2": "E:/Projects/bunker-media/references/characters/dan/sheet_v1/DN_expr_laugh_v2.png",
+    "EXPR_DISPLEASED_V1": "E:/Projects/bunker-media/references/characters/dan/sheet_v1/DN_expr_displeased_v1.png",
+    "EXPR_LISTEN_V1": "E:/Projects/bunker-media/references/characters/dan/sheet_v1/DN_expr_listen_v1.png",
+    "EXPR_TIRED_V1": "E:/Projects/bunker-media/references/characters/dan/sheet_v1/DN_expr_tired_v1.png",
+    "VEST": "E:/Projects/bunker-media/references/characters/dan/sheet_v1/DN_vest_v1.png",
+    "HANDS": "E:/Projects/bunker-media/references/characters/dan/sheet_v1/DN_hands_v2.png"
+  },
+  "jobs": [
+    {
+      "label": "DN_anchor_v1s",
+      "aspect": "3:4",
+      "refs": [
+        "ANCHOR"
+      ],
+      "prompt": "DN_anchor_v1s (label for the list only, do not draw it). Edit Image 1. Keep everything else exactly the same: the man, his face, skin, expression, head angle, hair, the shirt, the vest shape and its wear on the seams and pocket edges, the light, the framing. Only remove the brownish blotchy discoloured patch and any dark mottled stain on the vest pockets and vest front: there the canvas is the same even faded olive as the rest of the vest, plain and calm, no stains, no dark blotches, no grease marks. Do not add anything.",
+      "resolution": "4K"
+    },
+    {
+      "label": "DN_head_34L_v1s",
+      "aspect": "3:4",
+      "refs": [
+        "HEAD_34L_V1"
+      ],
+      "prompt": "DN_head_34L_v1s (label for the list only, do not draw it). Edit Image 1. Keep everything else exactly the same: the man, his face, skin, expression, head angle, hair, the shirt, the vest shape and its wear on the seams and pocket edges, the light, the framing. Only remove the brownish blotchy discoloured patch and any dark mottled stain on the vest pockets and vest front: there the canvas is the same even faded olive as the rest of the vest, plain and calm, no stains, no dark blotches, no grease marks. Do not add anything."
+    },
+    {
+      "label": "DN_head_34R_v1s",
+      "aspect": "3:4",
+      "refs": [
+        "HEAD_34R_V1"
+      ],
+      "prompt": "DN_head_34R_v1s (label for the list only, do not draw it). Edit Image 1. Keep everything else exactly the same: the man, his face, skin, expression, head angle, hair, the shirt, the vest shape and its wear on the seams and pocket edges, the light, the framing. Only remove the brownish blotchy discoloured patch and any dark mottled stain on the vest pockets and vest front: there the canvas is the same even faded olive as the rest of the vest, plain and calm, no stains, no dark blotches, no grease marks. Do not add anything."
+    },
+    {
+      "label": "DN_expr_speak_v1s",
+      "aspect": "3:4",
+      "refs": [
+        "EXPR_SPEAK_V1"
+      ],
+      "prompt": "DN_expr_speak_v1s (label for the list only, do not draw it). Edit Image 1. Keep everything else exactly the same: the man, his face, skin, expression, head angle, hair, the shirt, the vest shape and its wear on the seams and pocket edges, the light, the framing. Only remove the brownish blotchy discoloured patch and any dark mottled stain on the vest pockets and vest front: there the canvas is the same even faded olive as the rest of the vest, plain and calm, no stains, no dark blotches, no grease marks. Do not add anything."
+    },
+    {
+      "label": "DN_expr_speak34_v1s",
+      "aspect": "3:4",
+      "refs": [
+        "EXPR_SPEAK34_V1"
+      ],
+      "prompt": "DN_expr_speak34_v1s (label for the list only, do not draw it). Edit Image 1. Keep everything else exactly the same: the man, his face, skin, expression, head angle, hair, the shirt, the vest shape and its wear on the seams and pocket edges, the light, the framing. Only remove the brownish blotchy discoloured patch and any dark mottled stain on the vest pockets and vest front: there the canvas is the same even faded olive as the rest of the vest, plain and calm, no stains, no dark blotches, no grease marks. Do not add anything."
+    },
+    {
+      "label": "DN_expr_smile_v1s",
+      "aspect": "3:4",
+      "refs": [
+        "EXPR_SMILE_V1"
+      ],
+      "prompt": "DN_expr_smile_v1s (label for the list only, do not draw it). Edit Image 1. Keep everything else exactly the same: the man, his face, skin, expression, head angle, hair, the shirt, the vest shape and its wear on the seams and pocket edges, the light, the framing. Only remove the brownish blotchy discoloured patch and any dark mottled stain on the vest pockets and vest front: there the canvas is the same even faded olive as the rest of the vest, plain and calm, no stains, no dark blotches, no grease marks. Do not add anything."
+    },
+    {
+      "label": "DN_expr_laugh_v2s",
+      "aspect": "3:4",
+      "refs": [
+        "EXPR_LAUGH_V2"
+      ],
+      "prompt": "DN_expr_laugh_v2s (label for the list only, do not draw it). Edit Image 1. Keep everything else exactly the same: the man, his face, skin, expression, head angle, hair, the shirt, the vest shape and its wear on the seams and pocket edges, the light, the framing. Only remove the brownish blotchy discoloured patch and any dark mottled stain on the vest pockets and vest front: there the canvas is the same even faded olive as the rest of the vest, plain and calm, no stains, no dark blotches, no grease marks. Do not add anything."
+    },
+    {
+      "label": "DN_expr_displeased_v1s",
+      "aspect": "3:4",
+      "refs": [
+        "EXPR_DISPLEASED_V1"
+      ],
+      "prompt": "DN_expr_displeased_v1s (label for the list only, do not draw it). Edit Image 1. Keep everything else exactly the same: the man, his face, skin, expression, head angle, hair, the shirt, the vest shape and its wear on the seams and pocket edges, the light, the framing. Only remove the brownish blotchy discoloured patch and any dark mottled stain on the vest pockets and vest front: there the canvas is the same even faded olive as the rest of the vest, plain and calm, no stains, no dark blotches, no grease marks. Do not add anything."
+    },
+    {
+      "label": "DN_expr_listen_v1s",
+      "aspect": "3:4",
+      "refs": [
+        "EXPR_LISTEN_V1"
+      ],
+      "prompt": "DN_expr_listen_v1s (label for the list only, do not draw it). Edit Image 1. Keep everything else exactly the same: the man, his face, skin, expression, head angle, hair, the shirt, the vest shape and its wear on the seams and pocket edges, the light, the framing. Only remove the brownish blotchy discoloured patch and any dark mottled stain on the vest pockets and vest front: there the canvas is the same even faded olive as the rest of the vest, plain and calm, no stains, no dark blotches, no grease marks. Do not add anything."
+    },
+    {
+      "label": "DN_expr_tired_v1s",
+      "aspect": "3:4",
+      "refs": [
+        "EXPR_TIRED_V1"
+      ],
+      "prompt": "DN_expr_tired_v1s (label for the list only, do not draw it). Edit Image 1. Keep everything else exactly the same: the man, his face, skin, expression, head angle, hair, the shirt, the vest shape and its wear on the seams and pocket edges, the light, the framing. Only remove the brownish blotchy discoloured patch and any dark mottled stain on the vest pockets and vest front: there the canvas is the same even faded olive as the rest of the vest, plain and calm, no stains, no dark blotches, no grease marks. Do not add anything."
+    },
+    {
+      "label": "DN_vest_v1s",
+      "aspect": "4:3",
+      "refs": [
+        "VEST"
+      ],
+      "prompt": "DN_vest_v1s (label for the list only, do not draw it). Edit Image 1. Keep the vest, its shape, pockets, zip, fading and the light exactly the same. Only remove the dark grey-brown stain on the lower pocket and any other dark blotch: the canvas there is the same even faded olive as around it. Do not add anything."
+    },
+    {
+      "label": "DN_hands_v3",
+      "aspect": "4:3",
+      "refs": [
+        "HANDS"
+      ],
+      "prompt": "DN_hands_v3 (label for the list only, do not draw it). Edit Image 1. Keep everything the same: the hands, their fleshy shape and pose, the fingers, the watch, the shirt cuffs, the plaid shirt, the khaki trousers, the light, the framing. Change only the skin of the hands: the veins on the backs of the hands barely visible, soft and flat under the skin, no raised bulging veins; the scars and the old burn become faint, flat and matte - small pale marks at the same colour as the skin, not shiny, not raised, not white stripes. The fingers and knuckles are washed and clean: no grease on the fingertips, the knuckles or around the nails; only a thin dark line of grime under the tips of the nails, as on a man who works with machines and washes his hands."
+    }
+  ]
+}
