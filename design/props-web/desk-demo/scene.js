@@ -15,8 +15,9 @@ export const S = {
   eye: [0, 0.92, 0.86], look: [0, 0.92, -1], fov: 59.8, shift: 0.3565, k7: { fov: 66.4, shift: 0.1957 },
   // Камера вида «Стол» в игре (deskPose): глаз на 50 см выше столешницы и на 45 см позади ближнего края стола, взгляд вниз настолько,
   // чтобы верх доски был у верхнего края кадра (16,9° при 16 : 9), угол обзора 58,7°. h — высота глаза, z — место по глубине, pitch — наклон.
-  // Принятая камера (автор 03.12, вариант 1 из панели «Камера»): глаз в 37 см над столом, в 40 см перед краем стола, вниз 12°, угол 60°.
-  cam: { h: 1.14, z: 0.87, pitch: -12, fov: 60 }, camGame: { h: 1.27, z: 0.85, pitch: -16.9, fov: 58.7 }, box: { min: [-2.1, 0, -0.5], max: [2.1, 2.7, 3.0], pos: [0, 1.15, 0.4] },
+  // Принятая камера (автор 03.12, вариант 12 из панели «Камера»; вариант 1 с углом 60° отклонён — «слишком сильная перспектива»):
+  // глаз в 47 см над столом, в 70 см перед краем стола, вниз 11°, угол 45°.
+  cam: { h: 1.24, z: 1.17, pitch: -11, fov: 45 }, camGame: { h: 1.27, z: 0.85, pitch: -16.9, fov: 58.7 }, box: { min: [-2.1, 0, -0.5], max: [2.1, 2.7, 3.0], pos: [0, 1.15, 0.4] },
 };
 // имя материала → цвет (sRGB, средний цвет поверхности — он же даёт цвет отражённому свету), шероховатость, металл
 export const MATS = {
@@ -174,10 +175,10 @@ export function buildScene(THREE) {
   // ---------- полутень по бокам (ART-49): вешалка с плащом, картотека, полка с папками — пока простые формы
   { const x = -1.42, z = -0.3; add(uvMeters(new THREE.CylinderGeometry(0.018, 0.022, 1.85, 16)), M.wood_dark, 'rack_pole', x, 0.925, z); add(uvMeters(new THREE.CylinderGeometry(0.2, 0.26, 0.03, 24)), M.wood_dark, 'rack_foot', x, 0.015, z);
     const cp = [[0.0, 1.72], [0.11, 1.70], [0.17, 1.6], [0.16, 1.3], [0.19, 0.95], [0.22, 0.6], [0.2, 0.45], [0.0, 0.45]]; const coat = lathe(cp, 28); coat.scale(1.25, 1, 0.62); add(coat, M.coat, 'coat', x + 0.1, 0, z + 0.1); }
-  { const x = 1.38, z = -0.17, w = 0.47, d = 0.62, h = 1.32; add(rbox(w, h, d, 0.004), M.steel, 'cabinet', x, h / 2, z);
+  { const x = 1.82, z = -0.17, w = 0.47, d = 0.62, h = 1.32; add(rbox(w, h, d, 0.004), M.steel, 'cabinet', x, h / 2, z);
     for (let i = 0; i < 4; i++) { add(rbox(w - 0.03, h / 4 - 0.02, 0.012, 0.003), M.steel, 'cab_drawer', x, h / 8 + i * h / 4, z + d / 2 + 0.006); add(rbox(0.11, 0.018, 0.02, 0.004), M.brass, 'cab_pull', x, h / 8 + i * h / 4 + 0.07, z + d / 2 + 0.022); }
-    add(rbox(0.75, 0.03, 0.26, 0.003), M.wood_dark, 'shelf', 1.28, 1.6, WZ + 0.13);
-    for (let i = 0; i < 6; i++) add(rbox(0.075, 0.31, 0.24, 0.004), i % 3 === 2 ? M.binder2 : M.binder, 'binder', 1.01 + i * 0.082, 1.77, WZ + 0.13, { rot: [0, 0, i === 5 ? -0.09 : 0] }); }
+    add(rbox(0.75, 0.03, 0.26, 0.003), M.wood_dark, 'shelf', 1.5, 1.8, WZ + 0.13);
+    for (let i = 0; i < 6; i++) add(rbox(0.075, 0.31, 0.24, 0.004), i % 3 === 2 ? M.binder2 : M.binder, 'binder', 1.23 + i * 0.082, 1.97, WZ + 0.13, { rot: [0, 0, i === 5 ? -0.09 : 0] }); }
 
   // ---------- свет (ART-49, ART-100): скрытые лампы над доской, настольная лампа, ночной свет окна справа
   const lampPos = LW(BULB);                                                      // источник — в центре колбы
@@ -187,7 +188,7 @@ export function buildScene(THREE) {
     { name: 'board_l', layer: 'board', type: 'spot', pos: [-0.28, S.board.y + 0.68, -0.26], target: [-0.27, S.board.y - 0.06, WZ], intensity: 3.2, color: [1.0, 0.66, 0.36], angle: 0.62, penumbra: 0.7 },
     { name: 'board_r', layer: 'board', type: 'spot', pos: [0.28, S.board.y + 0.68, -0.26], target: [0.27, S.board.y - 0.06, WZ], intensity: 3.2, color: [1.0, 0.66, 0.36], angle: 0.62, penumbra: 0.7 },
     { name: 'desk_lamp', layer: 'lamp', type: 'spot', pos: lampPos, target: [lampPos[0], T, lampPos[2] + 0.05], intensity: 2.1, decay: 2, bake: 2.1, radius: 0.0225 * LS, color: [1.0, 0.80, 0.52], angle: 1.25, penumbra: 0.45 },
-    { name: 'window', layer: 'window', type: 'spot', pos: [3.6, 2.2, 3.1], target: [1.3, 1.1, -0.3], intensity: 90, color: [0.62, 0.70, 0.86], angle: 0.42, penumbra: 0.4, radius: 0.02 },
+    { name: 'window', layer: 'window', type: 'spot', pos: [3.6, 3.4, 3.1], target: [1.0, 0.9, -0.2], intensity: 110, color: [0.62, 0.70, 0.86], angle: 0.42, penumbra: 0.4, radius: 0.02 },
   ];
   return { group: g, lights, materials: M, shade: SH, lamp: { bulb: lampPos, r: 0.0225 * LS, scale: LS, atlas } };
 }
