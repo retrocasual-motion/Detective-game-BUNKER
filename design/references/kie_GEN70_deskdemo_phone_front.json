@@ -1,0 +1,35 @@
+{
+ "_about": "GEN70 — телефон с формами PH3A_2 (один в один с R21-01), снятый со стороны панели: лист GEN69 раскладку удержал, но трубку и корпус упростил. Два прогона — берётся лучший. Запуск: design/tools/kie/kie_batch.ps1 -JobFile <этот файл>.",
+ "outDir": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen70",
+ "resolution": "2K",
+ "aspect": "4:3",
+ "refs": {
+  "PH": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen67\\PH3A_2.png",
+  "LAYOUT": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen69\\ref_phone_layout.png",
+  "PHONE1": "E:\\Projects\\bunker-media\\references\\real\\R21_author_desk_things\\R21-01_phone_form.png"
+ },
+ "jobs": [
+  {
+   "label": "PH5F_1",
+   "refs": [
+    "PH",
+    "LAYOUT",
+    "PHONE1"
+   ],
+   "aspect": "4:3",
+   "resolution": "2K",
+   "prompt": "PH5F (file label, not part of the image, never draw it). Reference image 1 is a photograph of a black desk telephone. Make another photograph of exactly this SAME telephone in the same room, in the same light and with the same film look, with only the camera moved: the camera now stands at the front right of the telephone and higher, looking down at about 45 degrees, so that the whole faceplate with all its keys is seen clearly, and the handset in its cradle lies along the far left side. Keep the exact shapes of reference 1 (reference image 3 is the original photograph they come from): the low long wedge-shaped body with slab sides, the big chunky angular handset with flat chamfered ends, just as thick and heavy as in reference 1, the recessed cradle with the wide horizontal ribbed speaker grille visible under the arch of the handset, the finely pebbled black plastic, the cord socket on the side, the thick coiled cord, the large square keys standing proud of a flat faceplate with off-white printed legends. What is on the faceplate follows the layout drawing in reference image 2 exactly, and nothing else is there: one wide recessed LCD with a bevelled frame at the far end showing 555 0199; one small rectangular red signal lamp lens to the right of the LCD, lit and glowing, it is a lamp, not a key, and it is not among the keys; one row of exactly four small rectangular function keys under the LCD with tiny icons (left arrow, letter C, circular arrow, loudspeaker); exactly twelve large square digit keys in three columns and four rows: 1 2 3, 4 5 6, 7 8 9, star 0 hash; one small three-position slider at the near end. No fourth column of keys, no other buttons, no lettering except the key legends. Photorealistic, a real photograph of a real manufactured object, not a 3D render, not a cartoon, not simplified. Wear is only fine dust and a slight polish on edges and keys, no white chips. No brand names, no logos. The only red is the signal lamp."
+  },
+  {
+   "label": "PH5F_2",
+   "refs": [
+    "PH",
+    "LAYOUT",
+    "PHONE1"
+   ],
+   "aspect": "4:3",
+   "resolution": "2K",
+   "prompt": "PH5F (file label, not part of the image, never draw it). Reference image 1 is a photograph of a black desk telephone. Make another photograph of exactly this SAME telephone in the same room, in the same light and with the same film look, with only the camera moved: the camera now stands at the front right of the telephone and higher, looking down at about 45 degrees, so that the whole faceplate with all its keys is seen clearly, and the handset in its cradle lies along the far left side. Keep the exact shapes of reference 1 (reference image 3 is the original photograph they come from): the low long wedge-shaped body with slab sides, the big chunky angular handset with flat chamfered ends, just as thick and heavy as in reference 1, the recessed cradle with the wide horizontal ribbed speaker grille visible under the arch of the handset, the finely pebbled black plastic, the cord socket on the side, the thick coiled cord, the large square keys standing proud of a flat faceplate with off-white printed legends. What is on the faceplate follows the layout drawing in reference image 2 exactly, and nothing else is there: one wide recessed LCD with a bevelled frame at the far end showing 555 0199; one small rectangular red signal lamp lens to the right of the LCD, lit and glowing, it is a lamp, not a key, and it is not among the keys; one row of exactly four small rectangular function keys under the LCD with tiny icons (left arrow, letter C, circular arrow, loudspeaker); exactly twelve large square digit keys in three columns and four rows: 1 2 3, 4 5 6, 7 8 9, star 0 hash; one small three-position slider at the near end. No fourth column of keys, no other buttons, no lettering except the key legends. Photorealistic, a real photograph of a real manufactured object, not a 3D render, not a cartoon, not simplified. Wear is only fine dust and a slight polish on edges and keys, no white chips. No brand names, no logos. The only red is the signal lamp."
+  }
+ ]
+}

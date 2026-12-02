@@ -1,0 +1,20 @@
+{
+ "_about": "GEN58 — карта рельефа стены по готовой краске WK1 (GEN57): тот же кадр, но высота поверхности в оттенках серого. Запуск: design/tools/kie/kie_batch.ps1 -JobFile <этот файл>.",
+ "outDir": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen57",
+ "resolution": "2K",
+ "aspect": "1:1",
+ "refs": {
+  "WK1": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen57\\WK1_wall_paint.png"
+ },
+ "jobs": [
+  {
+   "label": "WK1_wall_height",
+   "refs": [
+    "WK1"
+   ],
+   "aspect": "1:1",
+   "resolution": "2K",
+   "prompt": "WK1H (file label, not part of the image, never draw it). Convert the reference image into its HEIGHT MAP (displacement map) for a 3D material: the very same surface, same framing, same scale, every tiny pebble of the leather-grain texture in exactly the same place. Pure greyscale: raised tops of the pebbles are light grey, the thin grooves between them are dark grey, flat mid-grey overall. Even contrast across the whole image, no lighting, no shading, no highlights, no gradient, no vignette, no colour. Very sharp. No text."
+  }
+ ]
+}

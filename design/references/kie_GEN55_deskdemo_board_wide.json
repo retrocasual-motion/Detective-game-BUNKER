@@ -1,0 +1,29 @@
+{
+ "_about": "GEN55 — доска следователя для демо стола, широкая (03.12). Автор: доска шире (около 1,5 × 0,62 м), «документы, улики и фотки должны быть хорошо видны и хорошо читаться». Листы лежат раздельно, без кнопок и теней: в сцене каждый лист — отдельная тонкая вещь со своей тенью и настоящей кнопкой (tools/make_board.py). Содержимое — фон демо по эталону K7 (как BD1, GEN53); в игре на стене карточки игры. Запуск: design/tools/kie/kie_batch.ps1 -JobFile <этот файл>.",
+ "outDir": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen55",
+ "resolution": "4K",
+ "aspect": "21:9",
+ "refs": {
+  "BD1": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen53\\BD1_board_flat.png"
+ },
+ "jobs": [
+  {
+   "label": "BD2_board_wide_a",
+   "refs": [
+    "BD1"
+   ],
+   "aspect": "21:9",
+   "resolution": "4K",
+   "prompt": "BD2 (file label, not part of the image, never draw it). Flat frontal orthographic photograph of a large cork pinboard. The cork fills the entire frame from edge to edge: no wooden frame, no wall, no background. On the cork lie about thirty separate items, the same kind as in the reference image: black-and-white and muted-colour photographs with white borders (empty rooms, corridors, concrete industrial buildings, a road at night, a pool, an entrance in a hillside), two typed letters on white paper, one printed form, one large city street map, a small second map, and several small pale-yellow sticky notes with a few handwritten scribbled words. Take the items and their look from the reference image. Arrange them loosely across the whole width in three uneven rows. IMPORTANT: the items must NOT overlap and must NOT touch each other; around every single item there is a clear strip of bare cork at least two centimetres wide. Every item lies perfectly flat on the cork, rotated by no more than two degrees. Every photograph is sharp and clear, with good contrast, easy to see. No pushpins, no nails, no tape, no string, no clips. No shadows at all: completely flat, even, shadowless light, no vignette, no gradient of brightness. Very sharp focus across the whole frame. No red colour anywhere. No logos."
+  },
+  {
+   "label": "BD2_board_wide_b",
+   "refs": [
+    "BD1"
+   ],
+   "aspect": "21:9",
+   "resolution": "4K",
+   "prompt": "BD2 (file label, not part of the image, never draw it). Flat frontal orthographic photograph of a large cork pinboard. The cork fills the entire frame from edge to edge: no wooden frame, no wall, no background. On the cork lie about thirty separate items, the same kind as in the reference image: black-and-white and muted-colour photographs with white borders (empty rooms, corridors, concrete industrial buildings, a road at night, a pool, an entrance in a hillside), two typed letters on white paper, one printed form, one large city street map, a small second map, and several small pale-yellow sticky notes with a few handwritten scribbled words. Take the items and their look from the reference image. Arrange them loosely across the whole width in three uneven rows. IMPORTANT: the items must NOT overlap and must NOT touch each other; around every single item there is a clear strip of bare cork at least two centimetres wide. Every item lies perfectly flat on the cork, rotated by no more than two degrees. Every photograph is sharp and clear, with good contrast, easy to see. No pushpins, no nails, no tape, no string, no clips. No shadows at all: completely flat, even, shadowless light, no vignette, no gradient of brightness. Very sharp focus across the whole frame. No red colour anywhere. No logos."
+  }
+ ]
+}

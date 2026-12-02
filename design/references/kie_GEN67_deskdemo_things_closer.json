@@ -1,0 +1,54 @@
+{
+ "_about": "GEN67 — вещи стола ближе к финалу (автор 03.12, второй ответ): телефон «один в один» с R21-01, только чёрный, с экранчиком, рядом служебных кнопок и красной лампой входящего звонка; компьютер бюро с детальной передней панелью как на R21-04 (замок, дисковод с кнопкой, огоньки, мелкие кнопки), чёрный, высота блока около 8,5 см. По два прогона на вещь — берётся лучший. Запуск: design/tools/kie/kie_batch.ps1 -JobFile <этот файл>.",
+ "outDir": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen67",
+ "resolution": "2K",
+ "aspect": "16:9",
+ "refs": {
+  "PHONE1": "E:\\Projects\\bunker-media\\references\\real\\R21_author_desk_things\\R21-01_phone_form.png",
+  "PCREF": "E:\\Projects\\bunker-media\\references\\real\\R21_author_desk_things\\R21-04_pc_retro.png",
+  "PCD": "E:\\Projects\\bunker-media\\references\\real\\R19_desk_pc\\R19-32.jpg",
+  "LIGHT": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen65\\crop_glass.png"
+ },
+ "jobs": [
+  {
+   "label": "PH3A_1",
+   "refs": [
+    "PHONE1"
+   ],
+   "aspect": "4:5",
+   "resolution": "2K",
+   "prompt": "PH3A (file label, not part of the image, never draw it). Reference image 1 is a photograph of a desk telephone. Recreate this photograph as exactly as possible: the same camera angle, framing, lens, depth of field, light and film look, and the SAME telephone with the same shapes and proportions: the low wedge-shaped body, the big angular handset with chamfered ends lying along it, the recessed cradle under the handset with the horizontal ribbed speaker grille, the fine pebbled plastic texture, the cord socket on the side, the thick coiled cord, the flat faceplate with large square keys with printed characters. Change ONLY this: (1) all plastic of the body, handset, keys and cord is BLACK: matte finely pebbled black plastic, the keys black with off-white printed digits, edges slightly polished by use; (2) the rectangular red lens on the faceplate is a signal lamp and it is lit: it glows red and softly tints the plastic right next to it; (3) beside the red lamp, at the far end of the faceplate, there is a small recessed LCD window in the same design language: a rectangular bevelled frame, a grey-green reflective LCD with dark seven-segment digits 555 0199; (4) between the LCD and the square digit keys there is one row of four smaller rectangular function keys with tiny off-white icons (a left arrow, the letter C, a circular arrow, a loudspeaker). Photorealistic, a real photograph of a real manufactured object, not a 3D render, not a cartoon, not simplified: real moulded plastic with fine pebbled grain, parting lines, tiny chamfers, printed legends, fine dust. No brand names, no logos. The only red in the picture is the signal lamp."
+  },
+  {
+   "label": "PH3A_2",
+   "refs": [
+    "PHONE1"
+   ],
+   "aspect": "4:5",
+   "resolution": "2K",
+   "prompt": "PH3A (file label, not part of the image, never draw it). Reference image 1 is a photograph of a desk telephone. Recreate this photograph as exactly as possible: the same camera angle, framing, lens, depth of field, light and film look, and the SAME telephone with the same shapes and proportions: the low wedge-shaped body, the big angular handset with chamfered ends lying along it, the recessed cradle under the handset with the horizontal ribbed speaker grille, the fine pebbled plastic texture, the cord socket on the side, the thick coiled cord, the flat faceplate with large square keys with printed characters. Change ONLY this: (1) all plastic of the body, handset, keys and cord is BLACK: matte finely pebbled black plastic, the keys black with off-white printed digits, edges slightly polished by use; (2) the rectangular red lens on the faceplate is a signal lamp and it is lit: it glows red and softly tints the plastic right next to it; (3) beside the red lamp, at the far end of the faceplate, there is a small recessed LCD window in the same design language: a rectangular bevelled frame, a grey-green reflective LCD with dark seven-segment digits 555 0199; (4) between the LCD and the square digit keys there is one row of four smaller rectangular function keys with tiny off-white icons (a left arrow, the letter C, a circular arrow, a loudspeaker). Photorealistic, a real photograph of a real manufactured object, not a 3D render, not a cartoon, not simplified: real moulded plastic with fine pebbled grain, parting lines, tiny chamfers, printed legends, fine dust. No brand names, no logos. The only red in the picture is the signal lamp."
+  },
+  {
+   "label": "PC3A_1",
+   "refs": [
+    "PCREF",
+    "PCD",
+    "LIGHT"
+   ],
+   "aspect": "16:9",
+   "resolution": "2K",
+   "prompt": "PC3A (file label, not part of the image, never draw it). Reference image 1 shows the retro-minimalist mood and, above all, the DETAILED FRONT PANEL wanted: a lock with a coloured latch, a disc drive with its own small button, slots, tiny round LEDs and little buttons. Reference image 2 is a real slim office desktop computer of that time. The last reference image is a crop of an approved film still: use its desk, its warm banker's lamp light from the left, its dim office and film grain. Make one film still: the computer of a county investigation bureau in 2008-2009 standing on the dark walnut desk, seen from the front, slightly above and slightly from the left, close enough that every detail of the front panel is readable. A flat desktop unit lies on the desk and a flat LCD monitor stands on top of it. No keyboard, no mouse, no cables in front. The unit: charcoal black painted steel case with a matte black plastic front, about 8.5 cm tall and 36 cm wide (thicker than a slim external drive, thinner than the unit in reference 1). The front panel is functional and detailed, the panel of reference 1 translated into black: at the left a round key lock cylinder with a small amber-orange plastic latch (the only colour accent), a recessed power button and a pinhole reset; in the centre and right a 5.25 inch optical disc drive with a tray door, a small rectangular eject button, a tiny LED, an emergency eject pinhole, a headphone socket and a small volume wheel; a column of three tiny round LEDs (green, amber, green) with tiny embossed icons; a narrow band of vent slits; two front USB ports; in the lower corner a small silver inventory sticker with a barcode and tiny unreadable print. It must feel like government and police office equipment: sturdy, utilitarian, lockable, inventoried, used for years: fine dust in the vents, light scuffs on the edges, a slightly worn eject button, no white chips. The monitor: a 19 inch widescreen 16:10 LCD with a thick matte black bezel, small buttons and a tiny green LED at the lower right, a short sturdy foot, a second small inventory sticker on the corner of the bezel; the screen shows a plain dim dark-blue desktop. Photorealistic, a real photograph of a real manufactured object, not a 3D render, not a cartoon, not simplified: real moulded plastic with fine pebbled grain, parting lines, tiny chamfers, printed legends, fine dust. No brand names, no logos. No red colour."
+  },
+  {
+   "label": "PC3A_2",
+   "refs": [
+    "PCREF",
+    "PCD",
+    "LIGHT"
+   ],
+   "aspect": "16:9",
+   "resolution": "2K",
+   "prompt": "PC3A (file label, not part of the image, never draw it). Reference image 1 shows the retro-minimalist mood and, above all, the DETAILED FRONT PANEL wanted: a lock with a coloured latch, a disc drive with its own small button, slots, tiny round LEDs and little buttons. Reference image 2 is a real slim office desktop computer of that time. The last reference image is a crop of an approved film still: use its desk, its warm banker's lamp light from the left, its dim office and film grain. Make one film still: the computer of a county investigation bureau in 2008-2009 standing on the dark walnut desk, seen from the front, slightly above and slightly from the left, close enough that every detail of the front panel is readable. A flat desktop unit lies on the desk and a flat LCD monitor stands on top of it. No keyboard, no mouse, no cables in front. The unit: charcoal black painted steel case with a matte black plastic front, about 8.5 cm tall and 36 cm wide (thicker than a slim external drive, thinner than the unit in reference 1). The front panel is functional and detailed, the panel of reference 1 translated into black: at the left a round key lock cylinder with a small amber-orange plastic latch (the only colour accent), a recessed power button and a pinhole reset; in the centre and right a 5.25 inch optical disc drive with a tray door, a small rectangular eject button, a tiny LED, an emergency eject pinhole, a headphone socket and a small volume wheel; a column of three tiny round LEDs (green, amber, green) with tiny embossed icons; a narrow band of vent slits; two front USB ports; in the lower corner a small silver inventory sticker with a barcode and tiny unreadable print. It must feel like government and police office equipment: sturdy, utilitarian, lockable, inventoried, used for years: fine dust in the vents, light scuffs on the edges, a slightly worn eject button, no white chips. The monitor: a 19 inch widescreen 16:10 LCD with a thick matte black bezel, small buttons and a tiny green LED at the lower right, a short sturdy foot, a second small inventory sticker on the corner of the bezel; the screen shows a plain dim dark-blue desktop. Photorealistic, a real photograph of a real manufactured object, not a 3D render, not a cartoon, not simplified: real moulded plastic with fine pebbled grain, parting lines, tiny chamfers, printed legends, fine dust. No brand names, no logos. No red colour."
+  }
+ ]
+}

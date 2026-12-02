@@ -1,0 +1,27 @@
+{
+ "_about": "GEN73 — карты компьютера бюро (автор 03.12: вариант PC4-N, синяя кнопка лотка справа и синяя окантовка питания слева, кнопка питания «в разы меньше»): PF1 — передняя панель блока строго анфас без света и теней (цвет и разметка деталей для модели), PS1 — крашеная сталь крышки (плитка). Запуск: design/tools/kie/kie_batch.ps1 -JobFile <этот файл>.",
+ "outDir": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen73",
+ "resolution": "4K",
+ "aspect": "21:9",
+ "refs": {
+  "PC": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen72\\PC4N_pc_plain.png"
+ },
+ "jobs": [
+  {
+   "label": "PF1_pc_front",
+   "refs": [
+    "PC"
+   ],
+   "aspect": "21:9",
+   "resolution": "4K",
+   "prompt": "PF1 (file label, not part of the image, never draw it). Reference image 1 is a photograph of a black desktop computer unit under a monitor. Make a flat technical texture photograph of ONLY the front face of this unit, for use as a texture: the front face seen exactly straight on (orthographic, no perspective at all), filling the whole width of the picture edge to edge as one long horizontal rectangle about 4.2 times wider than tall, centred, on a plain white background above and below. No desk, no monitor, no lamp. Completely even shadowless light, as on a flatbed scanner: no highlights, no gradients, no cast shadows. Keep the same matte black plastic front and its fine texture, the same recessed inner panel, the same optical disc drive with its tray door at the right, the same band of vertical vent slits and the same two USB ports at the lower right, the same silver inventory sticker with a barcode at the lower left. Changes: the power button at the left is SMALL, a round black button only 9 mm across (about one tenth of the height of the face), surrounded by a thin ring in deep navy blue (hex 1C346E); next to it one tiny green LED dot; the small rectangular eject button of the disc drive is deep navy blue plastic and next to it one tiny LED dot. Nothing else on the face: no lock, no other buttons, no logos, no brand names, no white chips. Used for years: fine dust in the recesses and vents, faint soft rub marks. Photorealistic, extremely sharp, real macro photograph."
+  },
+  {
+   "label": "PS1_pc_steel",
+   "refs": [],
+   "aspect": "1:1",
+   "resolution": "2K",
+   "prompt": "PS1 (file label, not part of the image, never draw it). A flat texture photograph of a sheet of black powder-coated steel, the lid of an office computer case from 2008, seen exactly from above and filling the whole picture edge to edge. Completely even shadowless light, as on a flatbed scanner: no highlights, no gradients, no vignette. The paint is charcoal black with a fine even orange-peel texture. Used for years in an office: a thin uneven film of fine dust, a few faint soft dull rub marks and hairline scratches in random directions, one or two very faint rings where something stood. No dents, no white chips, no bare metal, no stickers, no screws, no text. Uniform enough to tile. Photorealistic, extremely sharp macro photograph, the picture covers about 30 cm across."
+  }
+ ]
+}

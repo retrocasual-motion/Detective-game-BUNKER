@@ -1,0 +1,32 @@
+{
+ "_about": "GEN71 — правка панели телефона: формы и съёмка кадра PH5F_2 (GEN70) сохраняются, раскладка берётся с вида сверху PH4S_1 (GEN69). Два прогона — берётся лучший. Запуск: design/tools/kie/kie_batch.ps1 -JobFile <этот файл>.",
+ "outDir": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen71",
+ "resolution": "2K",
+ "aspect": "4:3",
+ "refs": {
+  "BASE": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen70\\PH5F_2.png",
+  "TOP": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen71\\ref_faceplate_top.png"
+ },
+ "jobs": [
+  {
+   "label": "PH6F_1",
+   "refs": [
+    "BASE",
+    "TOP"
+   ],
+   "aspect": "4:3",
+   "resolution": "2K",
+   "prompt": "PH6F (file label, not part of the image, never draw it). Reference image 1 is the photograph to edit. Keep everything in it identical: the camera, framing, light and film look, the big angular handset, the wedge-shaped body, the ribbed grille under the handset, the coiled cord, the finely pebbled black plastic, the style of the square keys and of the LCD frame. Change ONLY what is on the flat faceplate, so that it carries exactly the controls of reference image 2 (the same faceplate photographed from straight above) in the same arrangement: at the far end a recessed LCD showing 555 0199, a little shorter than now, and on the same line to the RIGHT of the LCD one small rectangular red signal lamp lens, lit and glowing; under them one row of exactly four small rectangular function keys with icons: left arrow, letter C, circular arrow, loudspeaker; under them exactly twelve large square digit keys in three columns and four rows, reading 1 2 3, 4 5 6, 7 8 9, star 0 hash; at the near end the small slider. Remove every other key: there are no keys to the right of the digit keys, no lamp among the keys, no key with a dot, no key with letters. Sixteen keys in total, plain smooth pebbled plastic where the removed keys were. Photorealistic, a real photograph. No brand names, no logos, no lettering except the key legends. The only red is the signal lamp."
+  },
+  {
+   "label": "PH6F_2",
+   "refs": [
+    "BASE",
+    "TOP"
+   ],
+   "aspect": "4:3",
+   "resolution": "2K",
+   "prompt": "PH6F (file label, not part of the image, never draw it). Reference image 1 is the photograph to edit. Keep everything in it identical: the camera, framing, light and film look, the big angular handset, the wedge-shaped body, the ribbed grille under the handset, the coiled cord, the finely pebbled black plastic, the style of the square keys and of the LCD frame. Change ONLY what is on the flat faceplate, so that it carries exactly the controls of reference image 2 (the same faceplate photographed from straight above) in the same arrangement: at the far end a recessed LCD showing 555 0199, a little shorter than now, and on the same line to the RIGHT of the LCD one small rectangular red signal lamp lens, lit and glowing; under them one row of exactly four small rectangular function keys with icons: left arrow, letter C, circular arrow, loudspeaker; under them exactly twelve large square digit keys in three columns and four rows, reading 1 2 3, 4 5 6, 7 8 9, star 0 hash; at the near end the small slider. Remove every other key: there are no keys to the right of the digit keys, no lamp among the keys, no key with a dot, no key with letters. Sixteen keys in total, plain smooth pebbled plastic where the removed keys were. Photorealistic, a real photograph. No brand names, no logos, no lettering except the key legends. The only red is the signal lamp."
+  }
+ ]
+}

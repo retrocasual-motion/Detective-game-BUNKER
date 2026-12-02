@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Свет кабинета</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* один экран: холст во всё окно, подпись сверху, кнопки снизу; вид намеренно только тёмный — это тёмная комната */
+  :root { color-scheme: dark; --bg: #0b0a09; --fg: #e9e2d2; --dim: #9a9282; --line: rgba(233,226,210,.28); --panel: rgba(18,16,14,.78); --on-bg: rgba(233,226,210,.92); --on-fg: #14120f; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 14px/1.35 system-ui, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+  #view { display: block; width: 100%; height: 100%; touch-action: none; }
+  #top { position: fixed; left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); top: calc(12px + env(safe-area-inset-top, 0px)); pointer-events: none; }
+  #top b { font-weight: 600; letter-spacing: .06em; text-transform: uppercase; font-size: 12px; }
+  #top span { display: block; color: var(--dim); font-size: 12px; max-width: 46em; }
+  #bar { position: fixed; left: 0; right: 0; bottom: 0; padding-block: 10px calc(10px + env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  button { font: inherit; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; min-height: 44px; cursor: pointer; }
+  button.on { background: var(--on-bg); color: var(--on-fg); border-color: transparent; }
+  button:disabled { opacity: .45; cursor: default; }
+  button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+  .sep { flex-basis: 100%; height: 0; }
+  body.clean #top, body.clean #bar { display: none; }
+</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="top"><b>Кабинет следователя · проба света</b><span id="hint"></span></div>
+<div id="bar">
+  <button id="mB">B · весь свет живой</button><button id="mC">C · живой + запечённый отражённый</button><button id="bLamp">Лампа</button>
+  <div class="sep"></div>
+  <button data-v="desk">Стол</button><button data-v="wall">Стена</button><button data-v="door">От двери</button><button data-v="lamp">У лампы</button><button data-v="right">Справа</button><button data-v="under">Под столом</button>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import { buildRoom, ROOM } from './room.js';
+
+const params = new URLSearchParams(location.hash.slice(1) || location.search.slice(1));
+if (params.get('clean') === '1') document.body.classList.add('clean');
+const canvas = document.getElementById('view');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = parseFloat(params.get('exp') || '1.0');
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x050505);
+const camera = new THREE.PerspectiveCamera(46, 1, 0.05, 30);
+
+const built = buildRoom(THREE), R = ROOM;
+const st = { mode: params.get('mode') === 'c' ? 'c' : 'b', lamp: params.get('lamp') !== '0', view: params.get('view') || 'desk', baked: false };
+const U = { lm1: { value: null }, lm2: { value: null }, lmW: { value: new THREE.Vector3(0, 0, 0) }, lmUse: { value: 0 } };
+let K = { board: 1, lamp: 1, window: 1 };
+
+// ---------- свет: живые источники с тенями
+const L = {};
+for (const d of built.lights) {
+  const l = new THREE.SpotLight(new THREE.Color(...d.color), d.intensity, 0, d.angle, d.penumbra, 2);
+  l.position.set(...d.pos); l.target.position.set(...d.target); l.castShadow = true;
+  l.shadow.mapSize.set(d.layer === 'board' ? 1024 : 2048, d.layer === 'board' ? 1024 : 2048); l.shadow.bias = -0.0004; l.shadow.normalBias = 0.012; l.shadow.radius = d.layer === 'lamp' ? 5 : 3;
+  l.shadow.camera.near = d.layer === 'lamp' ? 0.03 : 0.3; l.shadow.camera.far = d.layer === 'window' ? 9 : 5;
+  l.userData = d; scene.add(l, l.target); L[d.name] = l;
+}
+// режим B: поддельный отсвет круга лампы вверх (приём пробы desk47) — без теней
+const bounce = new THREE.PointLight(new THREE.Color(1.0, 0.74, 0.46), 0.5, 2.6, 2); bounce.position.set(R.lamp.x + 0.02, R.desk.top + 0.12, R.lamp.z + 0.24); scene.add(bounce);
+
+// ---------- сцена: либо из кода, либо запечённая из Blender (те же формы + вторая развёртка)
+const dyn = new THREE.Group(); scene.add(dyn);
+let staticRoot = null, bulb = null;
+function takeDynamic() { const keep = []; built.group.traverse((o) => { if (o.isMesh && o.userData.noBake) keep.push(o); });
+  for (const o of keep) { o.updateWorldMatrix(true, false); const m = o.matrixWorld.clone(); dyn.add(o); m.decompose(o.position, o.quaternion, o.scale); if (o.userData.bulb) bulb = o; } }
+function patchLightmap(m) {
+  m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, U);
+    let c = THREE.ShaderChunk.lights_fragment_maps; const a = 'vec3 lightMapIrradiance = lightMapTexel.rgb * lightMapIntensity;', b = 'iblIrradiance += getIBLIrradiance( geometryNormal );';
+    if (!c.includes(a) || !c.includes(b)) console.warn('[room] другой шейдер three.js: слои света не подключены');
+    c = c.replace(a, 'vec3 lightMapIrradiance = ( lightMapTexel.rgb * lmW.x + texture2D( lm1, vLightMapUv ).rgb * lmW.y + texture2D( lm2, vLightMapUv ).rgb * lmW.z ) * lmUse;').replace(b, 'iblIrradiance += getIBLIrradiance( geometryNormal ) * ( 1.0 - lmUse );');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D lm1; uniform sampler2D lm2; uniform vec3 lmW; uniform float lmUse;').replace('#include <lights_fragment_maps>', c); };
+  m.customProgramCacheKey = () => 'room-lm'; m.needsUpdate = true;
+}
+async function loadBaked() {
+  const base = 'bake/';
+  const info = await fetch(base + 'layers.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  if (!info) return false;
+  // Сетка лежит в JSON с двоичной частью строкой base64. Загрузчик glTF взял бы её запросом по data:-адресу, а страница-артефакт
+  // такие запросы отклоняет — поэтому двоичный GLB собирается здесь же, в памяти.
+  const gj = await fetch(base + 'room_baked.gltf.json').then((r) => { if (!r.ok) throw new Error('нет файла сетки'); return r.json(); });
+  const uri = gj.buffers[0].uri, raw = atob(uri.slice(uri.indexOf(',') + 1)), bl = (raw.length + 3) & ~3; delete gj.buffers[0].uri;
+  let jt = new TextEncoder().encode(JSON.stringify(gj)); const jl = (jt.length + 3) & ~3;
+  const glb = new ArrayBuffer(28 + jl + bl), dv = new DataView(glb), u8 = new Uint8Array(glb);
+  dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, glb.byteLength, true); dv.setUint32(12, jl, true); dv.setUint32(16, 0x4E4F534A, true);
+  u8.fill(0x20, 20, 20 + jl); u8.set(jt, 20); dv.setUint32(20 + jl, bl, true); dv.setUint32(24 + jl, 0x004E4942, true); for (let i = 0; i < raw.length; i++) u8[28 + jl + i] = raw.charCodeAt(i);
+  const gltf = await new GLTFLoader().parseAsync(glb, '');
+  const tl = new THREE.TextureLoader(); const tex = await Promise.all(['board', 'lamp', 'window'].map((n) => tl.loadAsync(base + 'lm_' + n + '.png')));
+  for (const t of tex) { t.channel = 1; t.flipY = false; t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; }   // 8 бит, кривая sRGB; множитель слоя — в layers.json
+  U.lm1.value = tex[1]; U.lm2.value = tex[2]; K = { board: info.k.board * info.scale.board, lamp: info.k.lamp * info.scale.lamp, window: info.k.window * info.scale.window };
+  const seen = new Set();
+  gltf.scene.traverse((o) => { if (!o.isMesh) return; o.castShadow = !/^pin_|sheet_|card_|monitor_screen|phone_lcd|tray_paper/.test(o.name); o.receiveShadow = true;
+    const u1 = o.geometry.attributes.uv1; if (u1 && info.flipV && !o.geometry.userData.flipped) { for (let i = 0; i < u1.count; i++) u1.setY(i, 1 - u1.getY(i)); u1.needsUpdate = true; o.geometry.userData.flipped = true; }   // glTF считает v сверху, картинка Blender — снизу
+    const m = o.material; if (seen.has(m)) return; seen.add(m);
+    if (/shade_in/.test(m.name)) m.side = THREE.BackSide; if (/^shade$/.test(m.name)) m.side = THREE.DoubleSide;
+    if (o.geometry.attributes.uv1) { m.lightMap = tex[0]; m.lightMapIntensity = 1; patchLightmap(m); } });
+  staticRoot = gltf.scene; scene.add(staticRoot); return true;
+}
+
+// ---------- окружение для бликов: снимок самой комнаты (в режиме B он же даёт ровный «общий» свет)
+const cubeRT = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType }); const cubeCam = new THREE.CubeCamera(0.05, 20, cubeRT); cubeCam.position.set(0, 1.15, 0.4);
+const pmrem = new THREE.PMREMGenerator(renderer); let envRT = null;
+function captureEnv() { scene.environment = null; dyn.visible = false; cubeCam.update(renderer, scene); dyn.visible = true; const rt = pmrem.fromCubemap(cubeRT.texture); if (envRT) envRT.dispose(); envRT = rt; scene.environment = rt.texture; scene.environmentIntensity = 1; }
+
+// ---------- состояние
+const VIEWS = { desk: [R.eye, R.look, 48], wall: [[0, 1.62, 1.25], [0, 1.62, -0.5], 44], door: [[-1.55, 1.66, 2.8], [0.25, 1.0, -0.3], 58], lamp: [[-0.3, 1.06, 0.58], [-0.6, 0.9, -0.1], 42], right: [[0.45, 1.42, 1.05], [1.5, 1.3, -0.3], 46], under: [[0.2, 0.95, 2.1], [0, 0.45, 0], 46] };
+function apply() {
+  const lampOn = st.lamp ? 1 : 0, c = st.mode === 'c' && st.baked;
+  L.desk_lamp.intensity = L.desk_lamp.userData.intensity * lampOn; if (bulb) bulb.material.emissiveIntensity = 3 * lampOn;
+  bounce.intensity = c ? 0 : 0.5 * lampOn; U.lmUse.value = c ? 1 : 0; U.lmW.value.set(K.board, K.lamp * lampOn, K.window);
+  const v = VIEWS[st.view] || VIEWS.desk; camera.position.set(...v[0]); camera.lookAt(...v[1]); camera.fov = v[2]; camera.updateProjectionMatrix();
+  for (const l of Object.values(L)) l.shadow.needsUpdate = true;
+  captureEnv(); render();
+  document.getElementById('mB').classList.toggle('on', st.mode === 'b'); document.getElementById('mC').classList.toggle('on', st.mode === 'c'); document.getElementById('mC').disabled = !st.baked;
+  document.getElementById('bLamp').textContent = 'Лампа: ' + (st.lamp ? 'горит' : 'погашена');
+  for (const b of document.querySelectorAll('[data-v]')) b.classList.toggle('on', b.dataset.v === st.view);
+  document.getElementById('hint').textContent = (!st.baked && params.get('src') !== 'code') ? 'Запечённый свет не загрузился' + (st.why ? ' (' + st.why + ')' : '') + ' — доступен только режим B.' : st.mode === 'b' ? 'B — прямой свет трёх источников с тенями, общий свет — ровный, от снимка комнаты; отсвет лампы — поддельный источник.'
+    : 'C — тот же прямой свет; отражённый свет каждого источника посчитан в Blender и сложен по слоям, лампа гасит свой слой.';
+}
+function render() { renderer.render(scene, camera); }
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); render(); }
+addEventListener('resize', resize);
+document.getElementById('mB').onclick = () => { st.mode = 'b'; apply(); };
+document.getElementById('mC').onclick = () => { if (st.baked) { st.mode = 'c'; apply(); } };
+document.getElementById('bLamp').onclick = () => { st.lamp = !st.lamp; apply(); };
+for (const b of document.querySelectorAll('[data-v]')) b.onclick = () => { st.view = b.dataset.v; apply(); };
+
+// ---------- выгрузка для Blender: формы без стекла и колбы + список источников
+window.__export = async () => {
+  const g = built.group.clone(true); const drop = []; g.traverse((o) => { if (o.isMesh && o.userData.noBake) drop.push(o); }); for (const o of drop) o.parent.remove(o);
+  const buf = await new GLTFExporter().parseAsync(g, { binary: true }); let s = ''; const b = new Uint8Array(buf); for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+  return { glb: btoa(s), lights: built.lights };
+};
+
+(async () => {
+  if (params.get('src') !== 'code') st.baked = await loadBaked().catch((e) => { console.warn('[room] запечённой сцены нет: ' + e.message); st.why = e.message; return false; });
+  if (st.baked) takeDynamic(); else { scene.add(built.group); built.group.traverse((o) => { if (o.userData.bulb) bulb = o; }); if (st.mode === 'c') st.mode = 'b'; }
+  resize(); apply(); window.__st = st; window.__ready = true;
+})();
+</script>
+</body>
+</html>

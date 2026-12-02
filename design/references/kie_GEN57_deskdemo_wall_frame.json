@@ -1,0 +1,30 @@
+{
+ "_about": "GEN57 — стена и рама доски «один в один как на принятом эталоне K7» (автор 03.12: стена темнее, рельеф совсем мелкий и едва заметный; рама — как на эталоне, из четырёх планок, с мягкими углами). WK1 — краска стены при плоском свете (цвет), FK1 — дерево рамы. Карта рельефа стены — отдельным заданием GEN58 по готовой WK1. Запуск: design/tools/kie/kie_batch.ps1 -JobFile <этот файл>.",
+ "outDir": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen57",
+ "resolution": "2K",
+ "aspect": "1:1",
+ "refs": {
+  "WALL": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen57\\_ref_wall_lit.png",
+  "FRAME": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen57\\_ref_frame_corner.png"
+ },
+ "jobs": [
+  {
+   "label": "WK1_wall_paint",
+   "refs": [
+    "WALL"
+   ],
+   "aspect": "1:1",
+   "resolution": "2K",
+   "prompt": "WK1 (file label, not part of the image, never draw it). Flat frontal orthographic photograph of a painted interior wall, the same wall surface as in the reference image: an office wall covered with a very fine, even, leather-grain (pebbled) vinyl wall covering under one coat of satin paint. The grain is tiny and uniform, like the reference: each pebble only two or three millimetres across; the photograph shows a wall area about 1.2 metres wide, so the grain is barely visible, a quiet even micro-texture. Colour: one even neutral warm grey with a slight olive tint, mid-dark. No stains, no cracks, no patches, no seams, no dirt, no objects. The surface is perfectly uniform from edge to edge and tiles seamlessly. Completely flat, even, shadowless frontal light: no highlights, no gradient of brightness, no vignette. Very sharp focus. No text."
+  },
+  {
+   "label": "FK1_frame_wood",
+   "refs": [
+    "FRAME"
+   ],
+   "aspect": "21:9",
+   "resolution": "2K",
+   "prompt": "FK1 (file label, not part of the image, never draw it). Top-down orthographic photograph of the flat face of plain wooden slats, the same wood as the frame of the cork board in the reference image: light tan beech or pine with a thin satin varnish, slightly yellowed with age. The wood fills the entire frame from edge to edge; straight fine grain runs from left to right along the whole length, continuous, calm, with a few thin darker grain lines and tiny pores, no knots. A little honest wear: faint handling marks, one or two tiny dents. Completely flat, even, shadowless light: no highlights, no gradient of brightness, no vignette. Very sharp focus. No text, no objects, no joints."
+  }
+ ]
+}

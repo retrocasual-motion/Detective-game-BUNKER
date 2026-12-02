@@ -1,0 +1,49 @@
+{
+ "_about": "GEN56 — стена кабинета для демо стола: дешёвые варианты ВИДА (2K), до выбора материала (03.12). Автор: «сначала реалистичные варианты стены простой генерацией… мне нравится, как стена выглядит на нашем принятом референсе». Основа — снимок нашей сцены, образец — принятый эталон K7 (ART-49), третий референс — фото окрашенных обоев под покраску (R18-05, Commons). После выбора — отдельная генерация карт стены при плоском свете. Запуск: design/tools/kie/kie_batch.ps1 -JobFile <этот файл>.",
+ "outDir": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen56",
+ "resolution": "2K",
+ "aspect": "16:9",
+ "refs": {
+  "SCENE": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\shots\\base_wall_flat.png",
+  "K7": "E:\\Projects\\bunker-media\\references\\places\\K7_cabinet_sides_v2.png",
+  "R18": "E:\\Projects\\bunker-media\\references\\real\\R18_walls\\R18-05.jpg"
+ },
+ "jobs": [
+  {
+   "label": "WV-A_as_reference",
+   "refs": [
+    "SCENE",
+    "K7",
+    "R18"
+   ],
+   "prompt": "WV-A (file label, not part of the image, never draw it). Edit the FIRST image (a 3D render of a detective's desk at night). Change ONLY the wall behind and around the cork board; keep everything else exactly as it is, pixel for pixel in place: the desk, the green banker's lamp, the monitor, the folders and papers, the dictaphone, the cork board with all its photos and notes and its thin dark wooden frame, the camera angle and the framing. The SECOND image is the approved look reference: make the wall look like the wall in it, photorealistic, like a still from a film. The wall is painted a warm grey-khaki (olive-grey) in a satin finish over a fine, even, slightly pebbled relief, exactly like in the second image. Lighting of the wall as in the second image: hidden warm lamps above the board wash the wall with a soft warm band of light just above the board, brightest in the middle, fading smoothly into deep, almost black, cool charcoal shadow towards the left and right sides and below the board; near the desk lamp the wall catches a little warm light. The light grazes the wall so its fine relief is visible. No new objects, no pictures, no shelves, no switches, no text. Do not brighten the room."
+  },
+  {
+   "label": "WV-B_painted_plaster_aged",
+   "refs": [
+    "SCENE",
+    "K7",
+    "R18"
+   ],
+   "prompt": "WV-B (file label, not part of the image, never draw it). Edit the FIRST image (a 3D render of a detective's desk at night). Change ONLY the wall behind and around the cork board; keep everything else exactly as it is, pixel for pixel in place: the desk, the green banker's lamp, the monitor, the folders and papers, the dictaphone, the cork board with all its photos and notes and its thin dark wooden frame, the camera angle and the framing. The SECOND image is the approved look reference: make the wall look like the wall in it, photorealistic, like a still from a film. The wall is old smooth plaster painted warm grey-khaki, satin finish: faint roller marks, one or two thin hairline cracks, a few soft scuffs and slightly darker patches of an old repair. Subtle, an ordinary lived-in office wall. Lighting of the wall as in the second image: hidden warm lamps above the board wash the wall with a soft warm band of light just above the board, brightest in the middle, fading smoothly into deep, almost black, cool charcoal shadow towards the left and right sides and below the board; near the desk lamp the wall catches a little warm light. The light grazes the wall so its fine relief is visible. No new objects, no pictures, no shelves, no switches, no text. Do not brighten the room."
+  },
+  {
+   "label": "WV-C_woodchip_wallpaper",
+   "refs": [
+    "SCENE",
+    "K7",
+    "R18"
+   ],
+   "prompt": "WV-C (file label, not part of the image, never draw it). Edit the FIRST image (a 3D render of a detective's desk at night). Change ONLY the wall behind and around the cork board; keep everything else exactly as it is, pixel for pixel in place: the desk, the green banker's lamp, the monitor, the folders and papers, the dictaphone, the cork board with all its photos and notes and its thin dark wooden frame, the camera angle and the framing. The SECOND image is the approved look reference: make the wall look like the wall in it, photorealistic, like a still from a film. The wall is covered with woodchip wallpaper painted warm grey-khaki, like the wall surface in the THIRD image: small irregular raised chips under the paint, and two or three barely visible vertical seams between wallpaper strips. Lighting of the wall as in the second image: hidden warm lamps above the board wash the wall with a soft warm band of light just above the board, brightest in the middle, fading smoothly into deep, almost black, cool charcoal shadow towards the left and right sides and below the board; near the desk lamp the wall catches a little warm light. The light grazes the wall so its fine relief is visible. No new objects, no pictures, no shelves, no switches, no text. Do not brighten the room."
+  },
+  {
+   "label": "WV-D_dark_slate_green",
+   "refs": [
+    "SCENE",
+    "K7",
+    "R18"
+   ],
+   "prompt": "WV-D (file label, not part of the image, never draw it). Edit the FIRST image (a 3D render of a detective's desk at night). Change ONLY the wall behind and around the cork board; keep everything else exactly as it is, pixel for pixel in place: the desk, the green banker's lamp, the monitor, the folders and papers, the dictaphone, the cork board with all its photos and notes and its thin dark wooden frame, the camera angle and the framing. The SECOND image is the approved look reference: make the wall look like the wall in it, photorealistic, like a still from a film. The wall is painted a deep slate grey-green in a satin finish over a fine, even, slightly pebbled relief like in the second image, but one step darker and cooler; the warm band of light above the board is narrower. Lighting of the wall as in the second image: hidden warm lamps above the board wash the wall with a soft warm band of light just above the board, brightest in the middle, fading smoothly into deep, almost black, cool charcoal shadow towards the left and right sides and below the board; near the desk lamp the wall catches a little warm light. The light grazes the wall so its fine relief is visible. No new objects, no pictures, no shelves, no switches, no text. Do not brighten the room."
+  }
+ ]
+}

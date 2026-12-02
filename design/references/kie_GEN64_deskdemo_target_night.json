@@ -1,0 +1,29 @@
+{
+ "_about": "GEN64 (ночь) — ночная картинка-цель (03.12): перезасветка принятой дневной цели (TG10), лампа погашена. Слова автора: гораздо темнее, в этом режиме играть не нужно — это начало игры: пришёл, включил лампу, начал расследование; лёгкий свет от окна и луны; горит только доска. A — монитор светится слабо, B — монитор выключен. Запуск: design/tools/kie/kie_batch.ps1 -JobFile <этот файл>.",
+ "outDir": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen64",
+ "resolution": "4K",
+ "aspect": "16:9",
+ "refs": {
+  "DAY": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen64\\night_src.png"
+ },
+ "jobs": [
+  {
+   "label": "TG11_night_a",
+   "refs": [
+    "DAY"
+   ],
+   "aspect": "16:9",
+   "resolution": "4K",
+   "prompt": "TG11 (file label, not part of the image, never draw it). The FIRST image is an approved film still of a detective's desk with the desk lamp on. Reproduce it EXACTLY - the same framing and camera, the same objects in the same places and of the same size - and change ONLY THE LIGHTING. It is night and the green desk lamp is switched OFF: the detective has just come into the office and has not turned the lamp on yet. The room is VERY dark, far darker than the first image. The ONLY thing that is lit is the cork board: hidden warm lamps above it wash it evenly with warm amber light, every photograph and note stays readable; the wall just above the board catches a narrow soft warm band, and this light dies away quickly. The green lamp is dark: deep bottle-green glass and dull brass with faint reflections, no glow, no pool of light on the desk. The desk is almost black: only a faint warm bounce from the board touches the far edge of the desk and the tops of the objects, with a soft reflection in the lacquer. The letter tray, the folders, the sheets of paper, the dictaphone, the telephone and the whisky tumbler are dark shapes that barely emerge from the darkness, with thin dim rim highlights. The coat on the left, the shelf with binders and the filing cabinet on the right are nearly black silhouettes. From a window out of frame on the right comes a very faint cool blue-grey moonlight: on the right part of the wall, on the cabinet and on the right end of the desk it leaves slanted bands of blinds that are EXTREMELY soft and heavily blurred, with no hard edges, so weak that they are noticed only after a moment. There are no bands on the cork board. Deep blacks, but not crushed: every shape is still readable when you look. Very atmospheric, quiet. Gentle film grain, soft vignette, cinematic colour: warm amber board, cool blue-black shadows. No text overlays, no red colour. The monitor stays ON but dim: the same desktop on a dark blue screen at low brightness, with a faint cool glow on the desk right in front of it."
+  },
+  {
+   "label": "TG11_night_b",
+   "refs": [
+    "DAY"
+   ],
+   "aspect": "16:9",
+   "resolution": "4K",
+   "prompt": "TG11 (file label, not part of the image, never draw it). The FIRST image is an approved film still of a detective's desk with the desk lamp on. Reproduce it EXACTLY - the same framing and camera, the same objects in the same places and of the same size - and change ONLY THE LIGHTING. It is night and the green desk lamp is switched OFF: the detective has just come into the office and has not turned the lamp on yet. The room is VERY dark, far darker than the first image. The ONLY thing that is lit is the cork board: hidden warm lamps above it wash it evenly with warm amber light, every photograph and note stays readable; the wall just above the board catches a narrow soft warm band, and this light dies away quickly. The green lamp is dark: deep bottle-green glass and dull brass with faint reflections, no glow, no pool of light on the desk. The desk is almost black: only a faint warm bounce from the board touches the far edge of the desk and the tops of the objects, with a soft reflection in the lacquer. The letter tray, the folders, the sheets of paper, the dictaphone, the telephone and the whisky tumbler are dark shapes that barely emerge from the darkness, with thin dim rim highlights. The coat on the left, the shelf with binders and the filing cabinet on the right are nearly black silhouettes. From a window out of frame on the right comes a very faint cool blue-grey moonlight: on the right part of the wall, on the cabinet and on the right end of the desk it leaves slanted bands of blinds that are EXTREMELY soft and heavily blurred, with no hard edges, so weak that they are noticed only after a moment. There are no bands on the cork board. Deep blacks, but not crushed: every shape is still readable when you look. Very atmospheric, quiet. Gentle film grain, soft vignette, cinematic colour: warm amber board, cool blue-black shadows. No text overlays, no red colour. The monitor is OFF: a black glossy screen with only a faint warm reflection of the lit board, no glow from it at all."
+  }
+ ]
+}

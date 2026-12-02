@@ -1,0 +1,20 @@
+{
+ "_about": "GEN75 — латунь стойки лампы (автор 03.12: стойка LM-A, «максимальная реалистичность»): плитка сатиновой состаренной латуни с токарными рисками, без света и теней — из неё шероховатость и рельеф стойки. Запуск: design/tools/kie/kie_batch.ps1 -JobFile <этот файл>.",
+ "outDir": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen75",
+ "resolution": "2K",
+ "aspect": "1:1",
+ "refs": {
+  "LAMP": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen72\\LM1_lamp_stands.png"
+ },
+ "jobs": [
+  {
+   "label": "BR1_brass_satin",
+   "refs": [
+    "LAMP"
+   ],
+   "aspect": "1:1",
+   "resolution": "2K",
+   "prompt": "BR1 (file label, not part of the image, never draw it). Reference image 1 shows banker's lamps: match the brass of the LEFT lamp's stand (colour, satin finish, fineness of the lathe lines), but the picture itself is only the flat metal sheet. A flat texture photograph of a sheet of satin-brushed antique lacquered brass, the metal of a banker's desk lamp from the 1990s, seen exactly from above and filling the whole picture edge to edge. Fine straight parallel brushing lines, like lathe lines, run perfectly HORIZONTALLY across the entire width of the picture. Warm antique brass colour under slightly yellowed lacquer. Used for years: dull soft rub marks and faint fingerprints, a few slightly darker tarnish patches, a few tiny dark pits. No deep scratches, no white marks, no bare spots, no dents, no text. Completely even shadowless light, as on a flatbed scanner: no highlights, no gradients, no vignette, no reflections of the room. Uniform enough to tile. Photorealistic, extremely sharp macro photograph, the picture covers about 8 cm across."
+  }
+ ]
+}
