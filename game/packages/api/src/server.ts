@@ -7,7 +7,7 @@ import { connectDb, migrateDb } from './db/client.ts';
 import { env } from './env.ts';
 import { createMailer } from './mail/mailer.ts';
 import { waitForDatabase } from './startup.ts';
-import { startupProblems, startupWarnings } from './startupCheck.ts';
+import { contentProblems, startupProblems, startupWarnings } from './startupCheck.ts';
 
 // Опасные настройки на внешнем адресе — не запускаться (RV-62); в разработке — предупредить.
 for (const w of startupWarnings(env)) console.warn(`api: внимание — ${w}`);
@@ -25,6 +25,16 @@ const server = JSON.parse(readFileSync(env.serverContentFile, 'utf8')) as {
   verdict: VerdictRubric;
 };
 const locked = MaterialSchema.array().parse(server.locked);
+// Контент сервера проверяется сразу (RV-60): неверный шаблон или ссылка — не запускаться.
+const broken = contentProblems(
+  server.rules,
+  new Set(locked.map((m) => m.id)),
+  server.verdict.questions.length,
+);
+if (broken.length) {
+  for (const p of broken) console.error(`api: контент — ${p}`);
+  process.exit(1);
+}
 const engine = {
   locked,
   verdict: server.verdict,

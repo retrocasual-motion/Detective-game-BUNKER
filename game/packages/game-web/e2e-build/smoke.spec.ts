@@ -1,4 +1,7 @@
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, type Page, test } from '@playwright/test';
+import { ANSWERS } from '../e2e/answers.ts';
 
 /**
  * Дымовой прогон против собранной игры (RV-77; `playwright.build.config.ts`): сборка `vite build`,
@@ -91,4 +94,22 @@ test('закрытого материала нет в ответе сервер�
   // Любой путь страницы — та же игра (index.html); правил и закрытого в ответе нет.
   for (const path of ['/server.json', '/packages/content/dist/server.json'])
     expect(await (await page.request.get(path)).text()).not.toContain('"rules"');
+});
+
+test('в собранной игре нет ответов дела (P-10, RV-83): ни в одном файле сборки', async () => {
+  const dist = join(import.meta.dirname, '../dist');
+  const files = (dir: string): string[] =>
+    readdirSync(dir).flatMap((f) => {
+      const p = join(dir, f);
+      return statSync(p).isDirectory() ? files(p) : /\.(js|html|css|json)$/.test(f) ? [p] : [];
+    });
+  const all = files(dist);
+  expect(all.length).toBeGreaterThan(0);
+  const found = all.flatMap((f) => {
+    const text = readFileSync(f, 'utf8').toLowerCase();
+    return ANSWERS.filter((a) => text.includes(a.toLowerCase())).map(
+      (a) => `${f.slice(dist.length + 1)}: ${a}`,
+    );
+  });
+  expect(found).toEqual([]);
 });
