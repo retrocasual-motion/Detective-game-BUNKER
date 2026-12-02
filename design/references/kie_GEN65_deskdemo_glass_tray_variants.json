@@ -1,0 +1,30 @@
+{
+ "_about": "GEN65 — быстрые варианты вида стакана и лотка для входящих (автор 03.12: «просто быстро сделать несколько визуальных вариантов, чтобы я выбрал… простые варианты»). По одному листу 2 × 2 на вещь; образец света и стола — вырезки из принятой дневной цели TG10. Запуск: design/tools/kie/kie_batch.ps1 -JobFile <этот файл>.",
+ "outDir": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen65",
+ "resolution": "2K",
+ "aspect": "16:9",
+ "refs": {
+  "GLASS": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen65\\crop_glass.png",
+  "TRAY": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen65\\crop_tray.png"
+ },
+ "jobs": [
+  {
+   "label": "GV1_glass_variants",
+   "refs": [
+    "GLASS"
+   ],
+   "aspect": "16:9",
+   "resolution": "2K",
+   "prompt": "GV1 (file label, not part of the image, never draw it). The reference image is a crop of an approved film still: a dark lacquered walnut desk in a dim detective's office in 2009, lit by a warm banker's lamp, with soft cinematic shadows and gentle film grain. Make a contact sheet: a 2 x 2 grid of four photorealistic film stills in exactly this light, mood and camera angle (a seated person looking down at the desk at about 30 degrees), with thin black gaps between the four cells. Each cell shows the SAME kind of object in a DIFFERENT design, large in the cell, standing on the same desk. No text, no labels, no numbers, no red colour. The object is a low whisky tumbler with about a finger of amber whisky. Top left: a plain straight-sided old fashioned tumbler with a thick heavy base, smooth glass. Top right: a cut-crystal tumbler with a deep diamond pattern. Bottom left: a tumbler with vertical facets on the lower half and a smooth rim. Bottom right: a slightly tapered tumbler with a rounded heavy base, smooth glass. Real glass: reflections of the warm lamp, caustic glow of the whisky on the desk, a soft shadow."
+  },
+  {
+   "label": "TV1_tray_variants",
+   "refs": [
+    "TRAY"
+   ],
+   "aspect": "16:9",
+   "resolution": "2K",
+   "prompt": "TV1 (file label, not part of the image, never draw it). The reference image is a crop of an approved film still: a dark lacquered walnut desk in a dim detective's office in 2009, lit by a warm banker's lamp, with soft cinematic shadows and gentle film grain. Make a contact sheet: a 2 x 2 grid of four photorealistic film stills in exactly this light, mood and camera angle (a seated person looking down at the desk at about 30 degrees), with thin black gaps between the four cells. Each cell shows the SAME kind of object in a DIFFERENT design, large in the cell, standing on the same desk. No text, no labels, no numbers, no red colour. The object is an office letter tray (an inbox) of the 2000s with a few letters and envelopes lying in it. Top left: a single clear acrylic tray with slightly scratched edges. Top right: a single smoked grey translucent plastic tray. Bottom left: a black steel wire mesh tray. Bottom right: a two-tier stacking tray of black plastic on thin metal posts. Ordinary used office things, not new: light scuffs, a little dust."
+  }
+ ]
+}

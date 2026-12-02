@@ -32,7 +32,7 @@ export const MATS = {
   wall: [0x565b51, 0.93, 0], floor: [0x2a2622, 0.8, 0], ceil: [0x6a6a64, 0.95, 0], wood_top: [0x3d2a1c, 0.38, 0], wood_dark: [0x2a1c12, 0.5, 0],
   cork: [0xa87e4f, 0.95, 0], frame: [0x9a7a52, 0.5, 0], frame_joint: [0x24160c, 0.8, 0], paper: [0xe6dfcc, 0.82, 0], note: [0xd9c65a, 0.85, 0], photo: [0x7b7972, 0.5, 0],
   card: [0xc9b384, 0.78, 0], brass: [0xb08d57, 0.26, 1], lamp_brass: [0x9c8450, 0.32, 1], lamp_bead: [0x9c8450, 0.3, 1], shade_glass: [0x12843a, 0.12, 0], shade_rim: [0x1c7a40, 0.15, 0], shade_in: [0xf2efe6, 0.55, 0],
-  plastic: [0x161718, 0.55, 0], plastic_btn: [0x232425, 0.45, 0], screen: [0x050607, 0.3, 0], steel: [0x6d7072, 0.5, 0.6], tray: [0x7d8386, 0.3, 0], whisky: [0x8a5a20, 0.15, 0], binder: [0x8b8a84, 0.7, 0],
+  plastic: [0x161718, 0.55, 0], plastic_btn: [0x232425, 0.45, 0], screen: [0x050607, 0.3, 0], steel: [0x6d7072, 0.5, 0.6], cab: [0x9c8f86, 0.55, 0], tray: [0x7d8386, 0.3, 0], whisky: [0x8a5a20, 0.15, 0], binder: [0x8b8a84, 0.7, 0],
   binder2: [0x7a5a3a, 0.7, 0], blind: [0x34342f, 0.6, 0], coat: [0x8a7a5c, 0.9, 0], chair: [0x151312, 0.6, 0], pin: [0xd8d2c0, 0.35, 0],
 };
 
@@ -206,10 +206,12 @@ export function buildScene(THREE, opts = {}) {
   // ---------- полутень по бокам (ART-49): вешалка с плащом, картотека, полка с папками — пока простые формы
   { const x = -1.3, z = -0.45; add(uvMeters(new THREE.CylinderGeometry(0.018, 0.022, 1.85, 16)), M.wood_dark, 'rack_pole', x, 0.925, z); add(uvMeters(new THREE.CylinderGeometry(0.2, 0.26, 0.03, 24)), M.wood_dark, 'rack_foot', x, 0.015, z);
     const cp = [[0.0, 1.72], [0.11, 1.70], [0.17, 1.6], [0.16, 1.3], [0.19, 0.95], [0.22, 0.6], [0.2, 0.45], [0.0, 0.45]]; const coat = lathe(cp, 28); coat.scale(1.25, 1, 0.62); add(coat, M.coat, 'coat', x + 0.1, 0, z + 0.1); }
-  { const x = 1.24, z = -0.26, w = 0.47, d = 0.46, h = 1.05; add(rbox(w, h, d, 0.004), M.steel, 'cabinet', x, h / 2, z);
-    for (let i = 0; i < 4; i++) { add(rbox(w - 0.03, h / 4 - 0.02, 0.012, 0.003), M.steel, 'cab_drawer', x, h / 8 + i * h / 4, z + d / 2 + 0.006); add(rbox(0.11, 0.018, 0.02, 0.004), M.brass, 'cab_pull', x, h / 8 + i * h / 4 + 0.07, z + d / 2 + 0.022); }
-    add(rbox(0.75, 0.03, 0.26, 0.003), M.wood_dark, 'shelf', 1.33, 1.29, WZ + 0.13);
-    for (let i = 0; i < 6; i++) add(rbox(0.075, 0.31, 0.24, 0.004), i % 3 === 2 ? M.binder2 : M.binder, 'binder', 1.04 + i * 0.082, 1.46, WZ + 0.13, { rot: [0, 0, i === 5 ? -0.09 : 0] }); }
+  { const x = 1.24, z = -0.26, w = 0.47, d = 0.46, h = 1.05; add(rbox(w, h, d, 0.004), M.cab, 'cabinet', x, h / 2, z);
+    for (let i = 0; i < 4; i++) { add(rbox(w - 0.03, h / 4 - 0.02, 0.012, 0.003), M.cab, 'cab_drawer', x, h / 8 + i * h / 4, z + d / 2 + 0.006); add(rbox(0.11, 0.018, 0.02, 0.004), M.brass, 'cab_pull', x, h / 8 + i * h / 4 + 0.07, z + d / 2 + 0.022); }
+    // полка по принятой цели TG10: тонкая доска 18 мм на стальном уголке, папки меньше настоящих (22,5 см) — автор 03.12: «папки меньше, полку тоньше»
+    add(rbox(0.75, 0.018, 0.22, 0.003), M.wood_dark, 'shelf', 1.33, 1.30, WZ + 0.11);
+    add(rbox(0.022, 0.13, 0.004, 0.001), M.steel, 'shelf_bracket', 1.0, 1.226, WZ + 0.003); add(rbox(0.022, 0.004, 0.17, 0.001), M.steel, 'shelf_bracket', 1.0, 1.289, WZ + 0.086);
+    for (let i = 0; i < 6; i++) add(rbox(0.06, 0.225, 0.2, 0.004), i % 3 === 2 ? M.binder2 : M.binder, 'binder', 1.02 + i * 0.066, 1.4215, WZ + 0.11, { rot: [0, 0, i === 5 ? -0.09 : 0] }); }
 
   // ---------- свет (ART-49, ART-100): скрытые лампы над доской, настольная лампа, ночной свет окна справа
   const lampPos = LW(BULB);                                                      // источник — в центре колбы
