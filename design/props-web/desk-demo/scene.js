@@ -33,7 +33,7 @@ export const MATS = {
   cork: [0xa87e4f, 0.95, 0], frame: [0x9a7a52, 0.5, 0], frame_joint: [0x24160c, 0.8, 0], paper: [0xe6dfcc, 0.82, 0], note: [0xd9c65a, 0.85, 0], photo: [0x7b7972, 0.5, 0],
   card: [0xc9b384, 0.78, 0], brass: [0xb08d57, 0.26, 1], lamp_brass: [0x9c8450, 0.32, 1], lamp_bead: [0x9c8450, 0.3, 1], shade_glass: [0x12843a, 0.12, 0], shade_rim: [0x1c7a40, 0.15, 0], shade_in: [0xf2efe6, 0.55, 0],
   plastic: [0x161718, 0.55, 0], plastic_btn: [0x232425, 0.45, 0], screen: [0x050607, 0.3, 0], steel: [0x6d7072, 0.5, 0.6], cab: [0x9c8f86, 0.55, 0], tray: [0x7d8386, 0.3, 0], whisky: [0x8a5a20, 0.15, 0], binder: [0x8b8a84, 0.7, 0],
-  binder2: [0x7a5a3a, 0.7, 0], blind: [0x34342f, 0.6, 0], coat: [0x8a7a5c, 0.9, 0], chair: [0x151312, 0.6, 0], pin: [0xd8d2c0, 0.35, 0],
+  binder2: [0x7a5a3a, 0.7, 0], pc_front: [0x1c1c1d, 0.55, 0], pc_steel: [0x1a1a1a, 0.5, 0], pc_btn: [0x1a1a1c, 0.45, 0], pc_tag: [0xb4b4b0, 0.4, 0], pc_dark: [0x060606, 0.85, 0], blind: [0x34342f, 0.6, 0], coat: [0x8a7a5c, 0.9, 0], chair: [0x151312, 0.6, 0], pin: [0xd8d2c0, 0.35, 0],
 };
 
 export function buildScene(THREE, opts = {}) {
@@ -126,14 +126,15 @@ export function buildScene(THREE, opts = {}) {
     const plain = (ge) => { const uv = ge.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i), (2 + uv.getY(i) * 3) / atlas.h); return ge; };       // без патины: строки 2…5 карты (чистый металл)
     const arc = (cx, cy, r, a0, a1, n) => Array.from({ length: n + 1 }, (_, i) => { const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
     // основание, колонна, шар-шарнир — одним профилем (мм): радиус, высота
-    const prof = [[0, 0], [95, 0], [98.5, 1.2], [100, 4], [100, 30], [99, 38], [96, 44], [91, 48.2], [87, 49.6], [85.6, 50.6], [85, 53], [84, 55.2], [78, 58.4], [60, 68], [42, 78], [31, 84], [25.5, 86.6], [24, 88.2], [24.6, 90],
-      [26.2, 91.4], [26.2, 94], [24.4, 96], [22, 97], [21.4, 99], [21.6, 101], [22.6, 102.6], [22.6, 107], [21.9, 107.8], [22.6, 108.6], [22.6, 160], [21.9, 160.8], [22.6, 161.6], [22.6, 166], [21, 170], [17, 173], [12.5, 175], [10.2, 177],
-      [11.6, 178.4], [10.2, 179.8], [11.6, 181.2], [10.2, 182.6], ...arc(0, 194, 12.2, -62, 68, 14), [8.4, 206.6], [8.2, 209]].map((q) => [q[0] * mm, q[1] * mm]);
+    // стойка LM-A (автор 03.12, gen72/LM1 слева): ступенчатое круглое основание, точёная «ваза» с поясками, тонкая прямая колонка до колпака
+    const prof = [[0, 0], [68, 0], [72, 1.2], [74, 4.5], [74, 16], [73, 19.5], [70, 22.5], [65, 24.5], [60, 25.6], [57, 26.4], [55.4, 28], [55, 30.5], [54, 33], [51.5, 35.2], [47.5, 36.6], [43.5, 37.4], [38, 38.6], [31, 41.2], [24.5, 45.4], [19.5, 51],
+      [16.3, 57.5], [14.6, 63], [14.2, 66], [15, 67.2], [17.2, 68], [17.8, 69.6], [17.2, 71.2], [15, 72], [12.6, 73.4], [11.4, 77], [11, 83], [11.8, 90], [14.2, 99], [17.6, 109], [20.2, 119], [21, 127], [20.4, 135], [18.4, 142.5], [15.6, 149], [13, 154],
+      [11.9, 158], [12.4, 160], [15.6, 161.2], [16.6, 162.8], [16.6, 164.4], [15.6, 166], [12.4, 167], [10, 168.4], [9.4, 171], [8, 172.6], [7, 173.2]].map((q) => [q[0] * mm, q[1] * mm]);
     add(turned(prof, 96), M.lamp_brass, 'lamp_base', 0, 0, 0, L);
     const hy = BULB[1], hz0 = SH.z - 0.046, hz1 = SH.z - 0.012;                 // патрон: латунный стакан, ось — к сидящему
-    add(plain(new THREE.CylinderGeometry(0.0082, 0.0082, hy - 0.0165 - 0.207, 28, 1, true)), M.lamp_brass, 'lamp_stem', 0, (hy - 0.0165 + 0.207) / 2, 0, L);
+    add(plain(new THREE.CylinderGeometry(0.007, 0.007, hy - 0.0165 - 0.172, 28, 1, true)), M.lamp_brass, 'lamp_stem', 0, (hy - 0.0165 + 0.172) / 2, 0, L);
     add(turned([[0, -0.019], [0.0145, -0.019], [0.0168, -0.0172], [0.0175, -0.015], [0.0175, 0.0135], [0.0162, 0.0152], [0.0162, 0.0168], [0.0135, 0.0185], [0.0128, 0.021], [0, 0.021]], 40).rotateX(Math.PI / 2), M.lamp_brass, 'lamp_socket', 0, hy, (hz0 + hz1) / 2, L);
-    add(turned([[0.0082, -0.004], [0.011, -0.003], [0.0122, 0], [0.011, 0.003], [0.0082, 0.004]], 28), M.lamp_brass, 'lamp_collar', 0, hy - 0.019, 0, L);
+    add(turned([[0.007, -0.004], [0.0102, -0.003], [0.0114, 0], [0.0102, 0.003], [0.007, 0.004]], 28), M.lamp_brass, 'lamp_collar', 0, hy - 0.019, 0, L);
     // планка внутри колпака: держит стекло за торцевые ручки
     add(plain(new THREE.BoxGeometry(2 * SH.A - 0.012, 0.0028, 0.012)), M.lamp_brass, 'lamp_bar', 0, SH.rim + SH.yp + 0.0016, SH.z, L);
     const hood = new THREE.Group(); hood.name = 'lamp_hood'; hood.position.set(0, SH.rim + SH.yp, SH.z); hood.rotation.x = SH.tilt; lamp.add(hood);
@@ -162,20 +163,58 @@ export function buildScene(THREE, opts = {}) {
     add(chain, M.lamp_bead, 'lamp_chain', 0, 0, 0, L); }
   const lc = Math.cos(S.lamp.ry), ls = Math.sin(S.lamp.ry), LW = (p) => [S.lamp.x + (p[0] * lc + p[2] * ls) * LS, T + p[1] * LS, S.lamp.z + (-p[0] * ls + p[2] * lc) * LS];   // точка лампы → мир
 
-  // ---------- монитор: плоский ЖК 19 дюймов 5 : 4 (ART-92), рамка с утопленным экраном, кнопки, подставка-пластина
-  const mon = new THREE.Group(); mon.name = 'monitor'; mon.position.set(S.mon.x, T + 0.034 * S.mon.k, S.mon.z); mon.rotation.y = S.mon.ry; mon.scale.setScalar(S.mon.k); g.add(mon);
-  // дисковод под монитором (как в игре: 28 × 22 см, низкий) — пока простая форма с прорезью лотка и кнопкой
-  add(rbox(0.3, 0.034, 0.24, 0.003), M.plastic, 'mon_drive', 0, -0.017, 0.02, { parent: mon }); add(rbox(0.15, 0.006, 0.004, 0.001), M.plastic_btn, 'mon_drive_bay', 0.03, -0.016, 0.141, { parent: mon }); add(rbox(0.022, 0.008, 0.004, 0.001), M.plastic_btn, 'mon_drive_btn', 0.12, -0.02, 0.141, { parent: mon });
-  { const P = { parent: mon }, sw = 0.376, sh = 0.301, bz = 0.019, bb = 0.03, W = sw + 2 * bz, Hh = sh + bz + bb, cy = 0.078 + Hh / 2, tilt = -0.07;
+  // ---------- компьютер бюро под монитором (автор 03.12, вид PC4-N): плоский блок 34 × 9,3 × 30 см — стальной кожух и пластиковая
+  // передняя панель. Панель — фото анфас (GEN73 PF1) одной картинкой: все детали стоят по его разметке (доли кадра u, vt — сверху),
+  // у крупного рельефа своя геометрия: утопленное поле, дверца лотка, синяя кнопка лотка, прорези насквозь, гнёзда USB.
+  // Кнопка питания — маленькая, 9 мм в синем кольце (автор: «в разы меньше»); рядом зелёный огонёк. Белых сколов нет.
+  const PCD = { w: 0.34, h: 0.093, d: 0.30, foot: 0.004 };
+  { const pc = new THREE.Group(); pc.name = 'pc'; pc.position.set(S.mon.x, T + PCD.foot + PCD.h / 2, S.mon.z); pc.rotation.y = S.mon.ry; g.add(pc);
+    const P = { parent: pc }, W = PCD.w, Hb = PCD.h, D = PCD.d, zf = D / 2, bz = 0.012, rec = 0.0025, b = 0.0005;
+    const X = (u) => (u - 0.5) * W, Y = (vt) => (0.5 - vt) * Hb;
+    const proj = (geo) => { const q = geo.attributes.position, uv = new THREE.BufferAttribute(new Float32Array(q.count * 2), 2); for (let i = 0; i < q.count; i++) uv.setXY(i, q.getX(i) / W + 0.5, q.getY(i) / Hb + 0.5); geo.setAttribute('uv', uv); geo.computeVertexNormals(); return geo; };
+    const hole = (u0, vt0, u1, vt1, r) => new THREE.Path(rrect((u1 - u0) * W, (vt1 - vt0) * Hb, r).getPoints(6).map((v) => new THREE.Vector2(v.x + X((u0 + u1) / 2), v.y + Y((vt0 + vt1) / 2))));
+    // накладка: скруглённая плитка по рамке фото, от z0 до z1
+    const slab = (u0, vt0, u1, vt1, z0, z1, r = 0.0008) => { const ge = new THREE.ExtrudeGeometry(rrect((u1 - u0) * W - 2 * b, (vt1 - vt0) * Hb - 2 * b, r), { depth: z1 - z0 - b, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 2, curveSegments: 5 });
+      ge.translate(X((u0 + u1) / 2), Y((vt0 + vt1) / 2), z0); return proj(ge); };
+    const REC = [0.037, 0.089, 0.961, 0.687], VENT = { u0: 0.521, du: 0.01877, n: 14, w: 0.0027, vt0: 0.742, vt1: 0.946 }, USB = [[0.811, 0.800, 0.862, 0.891], [0.879, 0.800, 0.9305, 0.891]];
+    // кожух: крашеная сталь (плитка 30 см); между кожухом и панелью — щель полмиллиметра
+    add(rbox(W, Hb, D - bz - 0.0006, 0.0012), M.pc_steel, 'pc_case', 0, 0, -(bz + 0.0006) / 2, P);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(new THREE.CylinderGeometry(0.009, 0.0095, PCD.foot, 18), M.plastic_btn, 'pc_foot', sx * (W / 2 - 0.03), -Hb / 2 - PCD.foot / 2, sz * (D / 2 - 0.035), P);
+    // передняя панель: рамка с вырезами (поле, прорези, гнёзда)
+    const fr = rrect(W - 2 * b, Hb - 2 * b, 0.0022); fr.holes.push(hole(...REC, 0.0035));
+    for (let i = 0; i < VENT.n; i++) { const u = VENT.u0 + i * VENT.du, hw = VENT.w / W / 2; fr.holes.push(hole(u - hw, VENT.vt0, u + hw, VENT.vt1, VENT.w / 2 - 0.0001)); }
+    for (const q of USB) fr.holes.push(hole(...q, 0.0005));
+    const bezel = new THREE.ExtrudeGeometry(fr, { depth: bz - 2 * b, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 2, curveSegments: 6 }); bezel.translate(0, 0, zf - bz + b); add(proj(bezel), M.pc_front, 'pc_bezel', 0, 0, 0, P);
+    // дно поля и гнёзд — то же фото на 2,5 мм глубже; за прорезями — тёмная пустота корпуса
+    const back = rrect(W - 0.004, Hb - 0.004, 0.001), vu0 = VENT.u0 - 0.008, vu1 = VENT.u0 + (VENT.n - 1) * VENT.du + 0.008; back.holes.push(hole(vu0, VENT.vt0 - 0.02, vu1, VENT.vt1 + 0.02, 0.0005));
+    add(proj(new THREE.ShapeGeometry(back, 6).translate(0, 0, zf - rec)), M.pc_front, 'pc_panel', 0, 0, 0, P);
+    add(new THREE.PlaneGeometry((vu1 - vu0) * W + 0.004, (VENT.vt1 - VENT.vt0 + 0.04) * Hb + 0.004), M.pc_dark, 'pc_vent_dark', X((vu0 + vu1) / 2), Y((VENT.vt0 + VENT.vt1) / 2), zf - 0.009, P);
+    // дисковод: лицевая вставка, дверца лотка, синяя кнопка лотка (огонёк диска — на фото)
+    add(slab(0.518, 0.142, 0.949, 0.651, zf - rec - b, zf - rec + 0.0005, 0.0012), M.pc_front, 'pc_drive', 0, 0, 0, P);
+    add(slab(0.541, 0.187, 0.925, 0.428, zf - rec, zf - rec + 0.0014, 0.001), M.pc_front, 'pc_tray_door', 0, 0, 0, P);
+    add(slab(0.871, 0.510, 0.917, 0.574, zf - rec, zf - rec + 0.0019, 0.001), M.pc_front, 'pc_eject', 0, 0, 0, P);
+    // кнопка питания: тело вращения 12 мм (кольцо-оправа, синее кольцо, клавиша 9 мм), на нём вырезка кнопки с того же фото
+    const bx = X(0.1268), by = (0.6169 - 0.5) * Hb, R = 0.006, mm = 0.001;
+    // профиль: [радиус детали, высота, радиус того же места на фото кнопки] (мм) — синее кольцо на детали шире, чем на фото (1 мм), чтобы читалось с места сидящего
+    const bq = [[6.3, 0, 6.25], [6.2, 0.5, 6.1], [5.8, 1.0, 5.47], [4.75, 1.0, 4.88], [4.65, 0.2, 4.82], [4.45, 0.2, 4.73], [4.2, 0.6, 4.5], [2.5, 0.85, 2.65], [0, 0.9, 0]], bp = bq.map((q) => new THREE.Vector2(q[0] * mm, q[1] * mm));
+    const bg = new THREE.LatheGeometry(bp, 48).rotateX(Math.PI / 2); bg.computeVertexNormals(); { const q = bg.attributes.position, uv = bg.attributes.uv, nr = bq.length;
+      for (let i = 0; i < q.count; i++) { const r = Math.hypot(q.getX(i), q.getY(i)), k = r > 1e-7 ? bq[i % nr][2] * mm / r : 0; uv.setXY(i, 0.5 + q.getX(i) * k / (2 * R * 1.08), 0.5 + q.getY(i) * k / (2 * R * 1.08)); } }
+    add(bg, M.pc_btn, 'pc_power', bx, by, zf - rec, P);
+    const led = add(new THREE.SphereGeometry(0.0013, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x3be06a }), 'pc_led', bx + 0.0125, by, zf - rec - 0.0004, { parent: pc, noBake: true, cast: false }); led.userData.led = true; }
+
+  // ---------- монитор: плоский ЖК 19 дюймов 5 : 4 (ART-92), рамка с утопленным экраном, подставка-пластина; стоит на блоке компьютера.
+  // На рамке — только огонёк и наклейка учёта (автор 03.12: кнопки лишние); шея короче прежней: верх монитора почти там же, где на принятой цели
+  const mon = new THREE.Group(); mon.name = 'monitor'; mon.position.set(S.mon.x, T + PCD.foot + PCD.h, S.mon.z); mon.rotation.y = S.mon.ry; mon.scale.setScalar(S.mon.k); g.add(mon);
+  { const P = { parent: mon }, sw = 0.376, sh = 0.301, bz = 0.019, bb = 0.03, W = sw + 2 * bz, Hh = sh + bz + bb, cy = 0.05 + Hh / 2, tilt = -0.07;
     const head = new THREE.Group(); head.position.set(0, cy, 0); head.rotation.x = tilt; mon.add(head); const HP = { parent: head };
     const fr = rrect(W, Hh, 0.007), hole = new THREE.Path(rrect(sw, sh, 0.002).getPoints(8).map((v) => new THREE.Vector2(v.x, v.y + (bb - bz) / 2))); fr.holes.push(hole);
     const bezel = new THREE.ExtrudeGeometry(fr, { depth: 0.006, bevelEnabled: true, bevelThickness: 0.0016, bevelSize: 0.0016, bevelSegments: 3, curveSegments: 6 }); add(uvMeters(bezel), M.plastic, 'mon_bezel', 0, 0, 0.012, HP);
     const body = new THREE.ExtrudeGeometry(rrect(W, Hh, 0.007), { depth: 0.022, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.0005, bevelSegments: 3, curveSegments: 6 }); add(uvMeters(body), M.plastic, 'mon_body', 0, 0, -0.014, HP);
     const back = new THREE.ExtrudeGeometry(rrect(W * 0.72, Hh * 0.7, 0.03), { depth: 0.026, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 4, curveSegments: 8 }); add(uvMeters(back), M.plastic, 'mon_back', 0, 0, -0.05, HP);
     const scr = add(new THREE.PlaneGeometry(sw + 0.004, sh + 0.004), M.screen, 'mon_screen', 0, (bb - bz) / 2, 0.0125, Object.assign({ cast: false, noBake: true }, HP)); scr.userData.screen = true;
-    for (let i = 0; i < 5; i++) add(new THREE.CylinderGeometry(0.0026, 0.0026, 0.002, 14).rotateX(Math.PI / 2), M.plastic_btn, 'mon_btn', W / 2 - 0.03 - i * 0.014, -Hh / 2 + bb / 2 - 0.002, 0.0198, HP);
+    add(new THREE.PlaneGeometry(0.0415 / S.mon.k, 0.0132 / S.mon.k), M.pc_tag, 'mon_tag', -W / 2 + 0.014 + 0.0208 / S.mon.k, -Hh / 2 + bb / 2 - 0.001, 0.0199, HP);      // наклейка учёта со штрихкодом
     const led = add(new THREE.CircleGeometry(0.0016, 12), new THREE.MeshBasicMaterial({ color: 0x3be06a }), 'mon_led', W / 2 - 0.014, -Hh / 2 + bb / 2 - 0.002, 0.0199, Object.assign({ noBake: true, cast: false }, HP)); led.userData.led = true;
-    add(rbox(0.07, 0.09, 0.03, 0.006, 0.012), M.plastic, 'mon_neck', 0, 0.057, -0.045, P);
+    add(rbox(0.07, 0.07, 0.03, 0.006, 0.012), M.plastic, 'mon_neck', 0, 0.047, -0.045, P);
     add(rbox(0.25, 0.014, 0.19, 0.005, 0.03), M.plastic, 'mon_foot', 0, 0.007, -0.02, P); }
 
   // ---------- папки на столе: картон с вырезом-язычком, листы внутри; стопка слева и раскрытая работа в центре

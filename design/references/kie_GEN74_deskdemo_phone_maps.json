@@ -1,0 +1,33 @@
+{
+ "_about": "GEN74 — карты телефона бюро (автор 03.12: вариант PH7-B без наклейки внизу; формы — R21-01, гладкий сатиновый пластик, синие служебные кнопки): PT1 — корпус строго сверху без трубки и шнура (цвет и разметка панели, гнёзд трубки и решётки), PH1 — трубка сверху и сбоку. Без света и теней. Запуск: design/tools/kie/kie_batch.ps1 -JobFile <этот файл>.",
+ "outDir": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen74",
+ "resolution": "4K",
+ "aspect": "1:1",
+ "refs": {
+  "PH": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen72\\PH7B_phone_blue.png",
+  "OFF": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen69\\PH4S_1.png",
+  "LAY": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen69\\ref_phone_layout.png"
+ },
+ "jobs": [
+  {
+   "label": "PT1_phone_top",
+   "refs": [
+    "PH",
+    "OFF",
+    "LAY"
+   ],
+   "aspect": "1:1",
+   "resolution": "4K",
+   "prompt": "PT1 (file label, not part of the image, never draw it). Reference image 1 is a photograph of a black office desk telephone: keep exactly its design, its smooth satin black injection-moulded plastic, its keys and their colours. Reference image 2 shows the same kind of telephone from above and, in its right panel, with the handset lifted off: use it only for what lies under the handset - two cradle recesses, the hook switch in the upper recess and the ribbed speaker grille between them. Reference image 3 is a layout diagram: follow its arrangement of the parts, but there is NO slider at the bottom. Make a flat technical texture photograph of the BODY of this telephone only, with the handset and the coiled cord removed completely and not in the picture: seen exactly from above, straight down (orthographic, no perspective at all), the body a rounded rectangle about 20 cm wide and 23 cm long that fills the height of the picture, centred on a plain white background. Left third of the body: the handset cradle - an upper recess with the hook switch, a ribbed grille of horizontal slits below it, a lower recess. Right two thirds: the flat faceplate. At its top a rectangular LCD window that is switched off: blank pale grey-green glass, no digits. To the right of the LCD one square signal lamp lens, NOT lit: dark red translucent plastic. Below them a row of exactly four small rectangular keys in deep navy blue (hex 1C346E) with white icons: a left arrow, the letter C, a circular arrow, a loudspeaker. Below them exactly twelve black square digit keys in four rows of three - 1 2 3, 4 5 6, 7 8 9, * 0 # - with light grey numerals. Below the keys only plain smooth plastic. Used for years: fine dust in the recesses and around the keys, a faint soft shine on the key tops. Completely even shadowless light, as on a flatbed scanner: no highlights, no gradients, no cast shadows. Photorealistic, extremely sharp, a real macro photograph of a real manufactured object. No brand names, no logos, no stickers, no white chips. "
+  },
+  {
+   "label": "PH1_handset",
+   "refs": [
+    "PH"
+   ],
+   "aspect": "4:3",
+   "resolution": "4K",
+   "prompt": "PH1 (file label, not part of the image, never draw it). Reference image 1 is a photograph of a black office desk telephone. Make a flat technical texture photograph of its HANDSET only, without the cord and without the telephone body, as two views side by side on a plain white background, both orthographic with no perspective: on the left the handset seen exactly from above as it lies in the cradle (its outer back side), on the right the same handset seen exactly from the side (its profile, with the ear cap and the mouth cap pointing down). Both views are vertical, the same size, the handset about 21 cm long filling most of the height of the picture. Keep exactly the heavy angular shape of the handset in the reference: a broad flat back with chamfered edges and thick blocky ends. Smooth satin black injection-moulded plastic, a little glossier than the body; a fine mould seam along the side; faint soft rub marks where the hand holds it, fine dust in the seam. Completely even shadowless light, as on a flatbed scanner: no highlights, no gradients, no cast shadows. Photorealistic, extremely sharp, a real macro photograph of a real manufactured object. No brand names, no logos, no stickers, no white chips. "
+  }
+ ]
+}
