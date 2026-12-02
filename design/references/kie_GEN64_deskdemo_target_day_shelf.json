@@ -1,0 +1,22 @@
+{
+ "_about": "GEN64 (день) — правка автора к принятой дневной цели TG9-B (03.12): папки на полке справа меньше, полка тоньше, как на вырезке из эталона. Результат вклеивается в TG9-B только участком полки (gen64/TG10_day_final.png). Запуск: design/tools/kie/kie_batch.ps1 -JobFile <этот файл>.",
+ "outDir": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen64",
+ "resolution": "4K",
+ "aspect": "16:9",
+ "refs": {
+  "DAY": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen64\\day_src.png",
+  "SHELF": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen64\\ref_shelf.png"
+ },
+ "jobs": [
+  {
+   "label": "TG10_day",
+   "refs": [
+    "DAY",
+    "SHELF"
+   ],
+   "aspect": "16:9",
+   "resolution": "4K",
+   "prompt": "TG10 (file label, not part of the image, never draw it). The FIRST image is an approved film still of a detective's desk in the evening. Reproduce it EXACTLY - the same framing and camera, the same objects in the same places and of the same size, the same light, colours and film grain - and change ONLY ONE thing: the wall shelf with lever-arch binders in the top right corner. Make the shelf a THIN plain wooden board, about 2 cm thick, resting on a small metal angle bracket. Make the binders clearly SMALLER: about two thirds of their present height and width - a neat row of five or six upright lever-arch binders, grey and tan, with blank paper spine labels and round finger holes, the last one leaning slightly. The SECOND image is a reference of such a shelf: use it only for the thickness of the board, the bracket and the proportions of the binders, not for the light, the colours or the framing. The shelf stays at the same height and is still cut by the right edge of the frame. The binders do NOT reach the top of the frame: dark wall is visible above them. Between the cork board and the shelf a strip of empty dark wall remains. The shelf and the binders stay in the same dim warm shadow as now. Do not change anything else. No text overlays, no red colour."
+  }
+ ]
+}
