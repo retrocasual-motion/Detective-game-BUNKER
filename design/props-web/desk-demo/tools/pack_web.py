@@ -13,7 +13,7 @@ js['buffers'][0]['uri'] = 'data:application/octet-stream;base64,' + base64.b64en
 json.dump(js, open(os.path.join(D, 'room_baked.gltf.json'), 'w'), separators=(',', ':'))
 info = json.load(open(os.path.join(D, 'layers.json'))); info['scale'] = {}
 for name in info['res']:
-    for layer in ('base', 'lamp'):
+    for layer in info.get('layers', ['base', 'lamp']):
         key = name + '_' + layer
         im = np.maximum(np.load(os.path.join(D, 'lm_' + key + '.npy'))[::-1, :, ::-1].astype(np.float32), 0)      # строки сверху вниз, BGR
         hot = cv2.medianBlur(im, 3); im = np.where(im > hot * 2.5 + 1e-4, hot, im)                                   # одиночные «светлячки» трассировки

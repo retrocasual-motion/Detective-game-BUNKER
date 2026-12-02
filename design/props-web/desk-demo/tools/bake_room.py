@@ -84,7 +84,7 @@ for d in json.load(open(os.path.join(D, 'lights.json'), encoding='utf-8')):
     ld.shadow_soft_size = d.get('radius', {'lamp': 0.022, 'board': 0.07, 'window': 0.4}[d['layer']])
     if not point: ld.spot_size = min(math.pi, 2 * d['angle']); ld.spot_blend = d['penumbra']
     ob = bpy.data.objects.new(d['name'], ld); scene.collection.objects.link(ob); aim(ob, conv(d['pos']), conv(d['target']))
-    L.append(('lamp' if point else 'base', ob))
+    L.append((d['layer'], ob))
 
 # --- калибровка единиц: точечный источник «1 кд» в метре над площадкой
 bpy.ops.mesh.primitive_plane_add(size=0.4, location=(0, 0, -40)); cal = bpy.context.active_object; cal.name = 'cal'
@@ -101,7 +101,8 @@ print('BAKE calibration k', k); clo.hide_render = True; cal.hide_render = True
 
 # --- слои: весь свет (прямой и отражённый), без цвета поверхности
 stats = {}
-for layer in ('base', 'lamp'):
+LAYERS = list(dict.fromkeys(ly for ly, _ in L))                  # в порядке источников: доска, лампа, окно
+for layer in LAYERS:
     for ly, ob in L: ob.hide_render = ly != layer
     for name, (ob, img) in groups.items():
         bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.context.view_layer.objects.active = ob
@@ -114,5 +115,5 @@ bpy.ops.object.select_all(action='DESELECT')
 for name, (ob, img) in groups.items(): ob.select_set(True)
 bpy.context.view_layer.objects.active = groups['hero'][0]
 bpy.ops.export_scene.gltf(filepath=os.path.join(D, 'room_baked.glb'), export_format='GLB', use_selection=True, export_apply=True, export_texcoords=True, export_normals=True, export_materials='EXPORT')
-json.dump({'k': k, 'res': RES, 'spp': SPP, 'mean': stats}, open(os.path.join(D, 'layers.json'), 'w'), indent=1)
+json.dump({'k': k, 'res': RES, 'spp': SPP, 'layers': LAYERS, 'mean': stats}, open(os.path.join(D, 'layers.json'), 'w'), indent=1)
 print('BAKE done')

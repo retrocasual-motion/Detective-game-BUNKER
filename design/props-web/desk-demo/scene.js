@@ -16,7 +16,7 @@ export const MATS = {
   cork: [0xa87e4f, 0.95, 0], frame: [0x4a3322, 0.5, 0], paper: [0xe6dfcc, 0.82, 0], note: [0xd9c65a, 0.85, 0], photo: [0x7b7972, 0.5, 0],
   card: [0xc9b384, 0.78, 0], brass: [0xb08d57, 0.26, 1], lamp_brass: [0x9c8450, 0.32, 1], lamp_bead: [0x9c8450, 0.3, 1], shade_glass: [0x12843a, 0.12, 0], shade_rim: [0x1c7a40, 0.15, 0], shade_in: [0xf2efe6, 0.55, 0],
   plastic: [0x161718, 0.55, 0], plastic_btn: [0x232425, 0.45, 0], screen: [0x050607, 0.3, 0], steel: [0x6d7072, 0.5, 0.6], binder: [0x8b8a84, 0.7, 0],
-  binder2: [0x7a5a3a, 0.7, 0], coat: [0x8a7a5c, 0.9, 0], chair: [0x151312, 0.6, 0], pin: [0xd8d2c0, 0.35, 0],
+  binder2: [0x7a5a3a, 0.7, 0], blind: [0x34342f, 0.6, 0], coat: [0x8a7a5c, 0.9, 0], chair: [0x151312, 0.6, 0], pin: [0xd8d2c0, 0.35, 0],
 };
 
 export function buildScene(THREE) {
@@ -56,6 +56,9 @@ export function buildScene(THREE) {
     add(wb(0.1, y0, len), M.wall, 'wall_right_low', x, y0 / 2, (S.back + WZ) / 2); add(wb(0.1, H - y1, len), M.wall, 'wall_right_top', x, (H + y1) / 2, (S.back + WZ) / 2);
     add(wb(0.1, y1 - y0, zc - ww / 2 - WZ), M.wall, 'wall_right_a', x, (y0 + y1) / 2, (WZ + zc - ww / 2) / 2); add(wb(0.1, y1 - y0, S.back - zc - ww / 2), M.wall, 'wall_right_b', x, (y0 + y1) / 2, (S.back + zc + ww / 2) / 2); }
   add(rbox(0.05, 2.05, 0.9, 0.004), M.wood_dark, 'door', -S.half + 0.03, 1.025, 2.2);
+  // жалюзи в окне справа: от них ночной свет ложится полосами (ART-100); само окно в кадр стола не попадает
+  { const zc = 0.9, ww = 1.2, y0 = 0.95, y1 = 2.25, pitch = 0.06, bl = []; for (let y = y0 + 0.03; y < y1; y += pitch) bl.push(new THREE.BoxGeometry(0.05, 0.0018, ww).rotateZ(-0.2).translate(S.half - 0.035, y, zc));
+    add(uvMeters(merge(bl)), M.blind, 'blinds', 0, 0, 0); }
 
   // ---------- доска: рама, пробка, листы на булавках (в игре карточки — слой интерфейса; здесь — пустые листы для вида)
   { const B = S.board, z = WZ + 0.004, fw = 0.045;
@@ -175,8 +178,8 @@ export function buildScene(THREE) {
   const lights = [
     { name: 'board_l', layer: 'board', type: 'spot', pos: [-0.55, 2.62, 0.25], target: [-0.5, 1.55, WZ], intensity: 12, color: [1.0, 0.93, 0.80], angle: 0.72, penumbra: 0.7 },
     { name: 'board_r', layer: 'board', type: 'spot', pos: [0.55, 2.62, 0.25], target: [0.5, 1.55, WZ], intensity: 12, color: [1.0, 0.93, 0.80], angle: 0.72, penumbra: 0.7 },
-    { name: 'desk_lamp', layer: 'lamp', type: 'spot', pos: lampPos, target: [lampPos[0], T, lampPos[2] + 0.05], intensity: 3.0, decay: 1.0, bake: 2.1, radius: 0.0225 * LS, color: [1.0, 0.80, 0.52], angle: 1.25, penumbra: 0.45 },
-    { name: 'window', layer: 'window', type: 'spot', pos: [3.6, 2.2, 3.1], target: [1.3, 1.1, -0.3], intensity: 90, color: [0.62, 0.70, 0.86], angle: 0.42, penumbra: 0.4 },
+    { name: 'desk_lamp', layer: 'lamp', type: 'spot', pos: lampPos, target: [lampPos[0], T, lampPos[2] + 0.05], intensity: 2.1, decay: 2, bake: 2.1, radius: 0.0225 * LS, color: [1.0, 0.80, 0.52], angle: 1.25, penumbra: 0.45 },
+    { name: 'window', layer: 'window', type: 'spot', pos: [3.6, 2.2, 3.1], target: [1.3, 1.1, -0.3], intensity: 90, color: [0.62, 0.70, 0.86], angle: 0.42, penumbra: 0.4, radius: 0.012 },
   ];
   return { group: g, lights, materials: M, shade: SH, lamp: { bulb: lampPos, r: 0.0225 * LS, scale: LS, atlas } };
 }
