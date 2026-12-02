@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { deskSettled, expect, START, savedPut, sheet, test, toWall } from './fixtures.ts';
+import { deskSettled, expect, must, START, savedPut, sheet, test, toWall } from './fixtures.ts';
 
 // Новое дело, как у игрока: папки дела и пакет вещдоков на столе не открыты (A-260, FM-B).
 test.use({ sealed: true });
@@ -47,11 +47,8 @@ async function openFolder(page: Page, id: string, close = true) {
 /** Короб вещдоков или коробку — в руки и вскрыть: короб уходит из рук, коробка остаётся вскрытой. */
 async function openSealed(page: Page, id: string) {
   // За верх: перед коробом может лежать стопка листов — щелчок в середину взял бы лист (took.ts).
-  const box = await page.getByTestId(`container-${id}`).boundingBox();
-  await page.mouse.click(
-    (box?.x ?? 0) + (box?.width ?? 0) / 2,
-    (box?.y ?? 0) + (box?.height ?? 0) * 0.15,
-  );
+  const box = must(await page.getByTestId(`container-${id}`).boundingBox(), 'box');
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.15);
   await page.getByTestId('envelope-open').dispatchEvent('click');
   if (id === 'seized') await expect(page.getByTestId('held')).toBeHidden();
   else {
@@ -310,8 +307,8 @@ test('OPS-A: опись — на планшете на столе отдельн
   await expect.poll(async () => (await allPieces(page)).includes('04')).toBe(true);
   await deskSettled(page);
   await page.waitForTimeout(800);
-  const at = await grab(page, '04');
-  await page.mouse.click(at?.x ?? 0, at?.y ?? 0);
+  const at = must(await grab(page, '04'), 'at');
+  await page.mouse.click(at.x, at.y);
   await expect(page.getByTestId('viewer-paper')).toContainText('Опись материалов дела');
   // Читается одна, не вместе со стартовой стопкой.
   await expect(page.getByTestId('desk-next')).toBeDisabled();

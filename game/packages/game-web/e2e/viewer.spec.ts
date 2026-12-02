@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, STRIP, sheet, test, toWall } from './fixtures.ts';
+import { expect, must, STRIP, sheet, test, toWall } from './fixtures.ts';
 
 test.beforeEach(async ({ page }) => {
   await toWall(page);
@@ -60,10 +60,10 @@ test('щелчок мимо листа закрывает просмотрщик
 test('крестик — у угла листа, закрывает', async ({ page }) => {
   await sheet(page, '01').click(STRIP);
   const close = page.getByTestId('viewer').getByRole('button', { name: 'Закрыть' });
-  const paper = await page.getByTestId('viewer-paper').boundingBox();
-  const btn = await close.boundingBox();
-  expect((btn?.x ?? 0) - ((paper?.x ?? 0) + (paper?.width ?? 0))).toBeLessThan(40);
-  expect((btn?.y ?? 0) - (paper?.y ?? 0)).toBeLessThan(40);
+  const paper = must(await page.getByTestId('viewer-paper').boundingBox(), 'paper');
+  const btn = must(await close.boundingBox(), 'btn');
+  expect(btn.x - (paper.x + paper.width)).toBeLessThan(40);
+  expect(btn.y - paper.y).toBeLessThan(40);
   await close.click();
   await expect(page.getByTestId('viewer')).toBeHidden();
 });
@@ -225,10 +225,10 @@ test('колесо — ближе к точке под курсором: она 
   await page.mouse.move(at.x, at.y);
   for (let i = 0; i < 6; i++) await page.mouse.wheel(0, -120);
   await expect
-    .poll(async () => (await word.boundingBox())?.width ?? 0)
+    .poll(async () => must(await word.boundingBox(), 'word').width)
     .toBeGreaterThan(before.width * 2);
-  const after = await word.boundingBox();
-  expect(Math.abs((after?.x ?? 0) + (after?.width ?? 0) / 2 - at.x)).toBeLessThan(12);
+  const after = must(await word.boundingBox(), 'after');
+  expect(Math.abs(after.x + after.width / 2 - at.x)).toBeLessThan(12);
   await expect(page.getByTestId('viewer-closeup')).toBeVisible();
 });
 
@@ -253,9 +253,9 @@ test('стрелки при открытом просмотрщике не пе�
 test('строки шапки письма не склеиваются: «Кому:» ниже «От:»', async ({ page }) => {
   await sheet(page, '01').click(STRIP);
   const paper = page.getByTestId('viewer-paper');
-  const from = await paper.getByText('От:', { exact: true }).boundingBox();
-  const to = await paper.getByText('Кому:', { exact: true }).boundingBox();
-  expect(to?.y ?? 0).toBeGreaterThan((from?.y ?? 0) + 5);
+  const from = must(await paper.getByText('От:', { exact: true }).boundingBox(), 'from');
+  const to = must(await paper.getByText('Кому:', { exact: true }).boundingBox(), 'to');
+  expect(to.y).toBeGreaterThan(from.y + 5);
 });
 
 /** Знаков в каждой строке абзацев листа — по прямоугольникам символов. */
@@ -315,13 +315,13 @@ test('крестик неподвижен у верхнего правого у�
   page,
 }) => {
   await sheet(page, '07').click(STRIP);
-  const paper = await page.getByTestId('viewer-paper').boundingBox();
+  const paper = must(await page.getByTestId('viewer-paper').boundingBox(), 'paper');
   if (!paper) throw new Error('нет листа');
   const close = page.getByTestId('viewer').getByRole('button', { name: 'Закрыть' });
-  const top = await close.boundingBox();
-  expect(Math.abs((top?.y ?? 0) - paper.y)).toBeLessThan(12);
+  const top = must(await close.boundingBox(), 'top');
+  expect(Math.abs(top.y - paper.y)).toBeLessThan(12);
   // Правее торчащей стопки страниц (этап 4b).
-  expect((top?.x ?? 0) - (paper.x + paper.width)).toBeLessThan(56);
+  expect(top.x - (paper.x + paper.width)).toBeLessThan(56);
   await page.mouse.move(paper.x + paper.width / 2, paper.y + paper.height - 40, { steps: 4 });
   await page.waitForTimeout(250);
   expect(await close.boundingBox()).toEqual(top);
@@ -391,12 +391,15 @@ test('RD-A: лист со стены — листы его папки подря
 test('RD-A: ↑ при открытом листе со стола — лист закрыт, взгляд на стене', async ({ page }) => {
   await page.keyboard.press('ArrowDown');
   await expect(page.getByTestId('scene')).toHaveAttribute('data-view', 'desk');
-  const paper = await page.evaluate(() =>
-    (
-      window as unknown as { __desk: { grab(id: string): { x: number; y: number } | null } }
-    ).__desk.grab('15'),
+  const paper = must(
+    await page.evaluate(() =>
+      (
+        window as unknown as { __desk: { grab(id: string): { x: number; y: number } | null } }
+      ).__desk.grab('15'),
+    ),
+    'газета 15',
   );
-  await page.mouse.click(paper?.x ?? 0, paper?.y ?? 0);
+  await page.mouse.click(paper.x, paper.y);
   await expect(page.getByTestId('viewer')).toBeVisible();
   await page.keyboard.press('ArrowUp');
   await expect(page.getByTestId('viewer')).toBeHidden();

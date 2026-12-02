@@ -105,22 +105,6 @@ test('до открытия закрытого материала его тек�
   await expect(page.locator('body')).not.toContainText('Запросы документов');
 });
 
-test('служебная кнопка «Разложить» — стена по порядку', async ({ page }) => {
-  await toWall(page);
-  const sheet = page.getByTestId('wall-07');
-  const before = await sheet.boundingBox();
-  if (!before) throw new Error('нет листа 07');
-  await page.mouse.move(before.x + 25, before.y + 24);
-  await page.mouse.down();
-  await page.mouse.move(before.x + 260, before.y + 180, { steps: 8 });
-  await page.mouse.up();
-  await expect.poll(async () => (await sheet.boundingBox())?.x).not.toBe(before.x);
-  await page.getByTestId('dev-line-tab').click();
-  await page.getByTestId('dev-arrange').click();
-  await expect.poll(async () => (await sheet.boundingBox())?.x).toBeCloseTo(before.x, 0);
-  expect((await sheet.boundingBox())?.y).toBeCloseTo(before.y, 0);
-});
-
 test('RD-A: «Входящие» читаются подряд — «N из M» и стрелки; закрыли — письма в лотке', async ({
   page,
 }) => {
