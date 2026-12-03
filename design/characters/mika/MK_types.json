@@ -1,0 +1,166 @@
+{
+ "outDir": "E:/Projects/bunker-media/references/characters/mika/types_v6",
+ "aspect": "3:4",
+ "jobs": [
+  {
+   "label": "MT-1z",
+   "model": "z-image",
+   "prompt": "Film still, close portrait of a beautiful charming Japanese-American woman, 28, a smart curious young reporter. Short wavy chestnut-brown bob to the jaw, parted on the side, big warm eyes, dimples, light open smile, thin gold frame. Round glasses, the eyes clearly seen. Baggy faded sand hoodie, white T-shirt, 2009. Looks into the camera. Soft daylight, plain light wall, 85 mm photo, natural skin with pores, almost no make-up, feminine, no jewellery, no text."
+  },
+  {
+   "label": "MT-2z",
+   "model": "z-image",
+   "prompt": "Film still, close portrait of a beautiful charming Japanese-American woman, 28, a smart curious young reporter. Sleek black bob with full straight bangs, cat-like eyes, full lips, cool mysterious half-smile, small black frame. Round glasses, the eyes clearly seen. Baggy faded sand hoodie, white T-shirt, 2009. Looks into the camera. Soft daylight, plain light wall, 85 mm photo, natural skin with pores, almost no make-up, feminine, no jewellery, no text."
+  },
+  {
+   "label": "MT-3z",
+   "model": "z-image",
+   "prompt": "Film still, close portrait of a beautiful charming Japanese-American woman, 28, a smart curious young reporter. Curly fluffy short dark hair like a cloud, soft round face, freckle-free golden skin, joyful look, tortoiseshell frame. Round glasses, the eyes clearly seen. Baggy faded sand hoodie, white T-shirt, 2009. Looks into the camera. Soft daylight, plain light wall, 85 mm photo, natural skin with pores, almost no make-up, feminine, no jewellery, no text."
+  },
+  {
+   "label": "MT-4z",
+   "model": "z-image",
+   "prompt": "Film still, close portrait of a beautiful charming Japanese-American woman, 28, a smart curious young reporter. Very short pixie cut, delicate elfin face, huge eyes, long neck, gentle surprise, thin silver frame. Round glasses, the eyes clearly seen. Baggy faded sand hoodie, white T-shirt, 2009. Looks into the camera. Soft daylight, plain light wall, 85 mm photo, natural skin with pores, almost no make-up, feminine, no jewellery, no text."
+  },
+  {
+   "label": "MT-5z",
+   "model": "z-image",
+   "prompt": "Film still, close portrait of a beautiful charming Japanese-American woman, 28, a smart curious young reporter. Half American: light brown short shaggy hair, hazel eyes, straight nose, wide mouth, bold look, thin black frame. Round glasses, the eyes clearly seen. Baggy faded sand hoodie, white T-shirt, 2009. Looks into the camera. Soft daylight, plain light wall, 85 mm photo, natural skin with pores, almost no make-up, feminine, no jewellery, no text."
+  },
+  {
+   "label": "MT-6z",
+   "model": "z-image",
+   "prompt": "Film still, close portrait of a beautiful charming Japanese-American woman, 28, a smart curious young reporter. Short hair gathered in a tiny messy ponytail, loose strands around the face, oval face, lively eyebrows, wire frame. Round glasses, the eyes clearly seen. Baggy faded sand hoodie, white T-shirt, 2009. Looks into the camera. Soft daylight, plain light wall, 85 mm photo, natural skin with pores, almost no make-up, feminine, no jewellery, no text."
+  },
+  {
+   "label": "MT-7z",
+   "model": "z-image",
+   "prompt": "Film still, close portrait of a beautiful charming Japanese-American woman, 28, a smart curious young reporter. Asymmetrical black bob, longer on one side, sharp cheekbones, narrow eyes, confident ironic smile, thick black frame. Round glasses, the eyes clearly seen. Baggy faded sand hoodie, white T-shirt, 2009. Looks into the camera. Soft daylight, plain light wall, 85 mm photo, natural skin with pores, almost no make-up, feminine, no jewellery, no text."
+  },
+  {
+   "label": "MT-8z",
+   "model": "z-image",
+   "prompt": "Film still, close portrait of a beautiful charming Japanese-American woman, 28, a smart curious young reporter. Grown-out short hair dyed dark honey with black roots, sun-kissed skin, wide smile, carefree, brown frame. Round glasses, the eyes clearly seen. Baggy faded sand hoodie, white T-shirt, 2009. Looks into the camera. Soft daylight, plain light wall, 85 mm photo, natural skin with pores, almost no make-up, feminine, no jewellery, no text."
+  },
+  {
+   "label": "MT-9z",
+   "model": "z-image",
+   "prompt": "Film still, close portrait of a beautiful charming Japanese-American woman, 28, a smart curious young reporter. Chin-length black hair tucked behind the ears, middle parting, calm classical Japanese beauty, oval face, thin gold frame. Round glasses, the eyes clearly seen. Baggy faded sand hoodie, white T-shirt, 2009. Looks into the camera. Soft daylight, plain light wall, 85 mm photo, natural skin with pores, almost no make-up, feminine, no jewellery, no text."
+  },
+  {
+   "label": "MT-10z",
+   "model": "z-image",
+   "prompt": "Film still, close portrait of a beautiful charming Japanese-American woman, 28, a smart curious young reporter. 1960s style short soft cap of dark hair with a side-swept fringe, doe eyes, small mouth, playful, round tortoiseshell frame. Round glasses, the eyes clearly seen. Baggy faded sand hoodie, white T-shirt, 2009. Looks into the camera. Soft daylight, plain light wall, 85 mm photo, natural skin with pores, almost no make-up, feminine, no jewellery, no text."
+  },
+  {
+   "label": "MT-11z",
+   "model": "z-image",
+   "prompt": "Film still, close portrait of a beautiful charming Japanese-American woman, 28, a smart curious young reporter. Layered wolf cut to the nape, wispy curtain fringe, strong dark eyebrows, smoky deep eyes, slight smile, thin dark metal frame. Round glasses, the eyes clearly seen. Baggy faded sand hoodie, white T-shirt, 2009. Looks into the camera. Soft daylight, plain light wall, 85 mm photo, natural skin with pores, almost no make-up, feminine, no jewellery, no text."
+  },
+  {
+   "label": "MT-12z",
+   "model": "z-image",
+   "prompt": "Film still, close portrait of a beautiful charming Japanese-American woman, 28, a smart curious young reporter. Short hair with tiny baby bangs, heart-shaped face, small gap between the front teeth, mischievous grin, clear plastic frame. Round glasses, the eyes clearly seen. Baggy faded sand hoodie, white T-shirt, 2009. Looks into the camera. Soft daylight, plain light wall, 85 mm photo, natural skin with pores, almost no make-up, feminine, no jewellery, no text."
+  },
+  {
+   "label": "MT-13z",
+   "model": "z-image",
+   "prompt": "Film still, close portrait of a beautiful charming Japanese-American woman, 28, a smart curious young reporter. Short black hair slicked back by the hand, high forehead, noble features, slightly tired clever eyes, thin steel frame. Round glasses, the eyes clearly seen. Baggy faded sand hoodie, white T-shirt, 2009. Looks into the camera. Soft daylight, plain light wall, 85 mm photo, natural skin with pores, almost no make-up, feminine, no jewellery, no text."
+  },
+  {
+   "label": "MT-14z",
+   "model": "z-image",
+   "prompt": "Film still, close portrait of a beautiful charming Japanese-American woman, 28, a smart curious young reporter. Fluffy short bob blown by wind, rosy cheeks, petite baby face, sparkling eyes, about to laugh, large thin frame. Round glasses, the eyes clearly seen. Baggy faded sand hoodie, white T-shirt, 2009. Looks into the camera. Soft daylight, plain light wall, 85 mm photo, natural skin with pores, almost no make-up, feminine, no jewellery, no text."
+  },
+  {
+   "label": "MT-15z",
+   "model": "z-image",
+   "prompt": "Film still, close portrait of a beautiful charming Japanese-American woman, 28, a smart curious young reporter. Half American: short dark curls, green-brown eyes, defined jaw, full lips, attentive look, head tilted, bronze frame. Round glasses, the eyes clearly seen. Baggy faded sand hoodie, white T-shirt, 2009. Looks into the camera. Soft daylight, plain light wall, 85 mm photo, natural skin with pores, almost no make-up, feminine, no jewellery, no text."
+  },
+  {
+   "label": "MT-16z",
+   "model": "z-image",
+   "prompt": "Film still, close portrait of a beautiful charming Japanese-American woman, 28, a smart curious young reporter. Short soft bob with light air bangs, long almond eyes, thin graceful face, warm quiet curiosity, thin rose-brown frame. Round glasses, the eyes clearly seen. Baggy faded sand hoodie, white T-shirt, 2009. Looks into the camera. Soft daylight, plain light wall, 85 mm photo, natural skin with pores, almost no make-up, feminine, no jewellery, no text."
+  },
+  {
+   "label": "MT-1s",
+   "model": "seedream",
+   "prompt": "Film still, close portrait of a beautiful charming Japanese-American woman, 28, a smart curious young reporter. Short wavy chestnut-brown bob to the jaw, parted on the side, big warm eyes, dimples, light open smile, thin gold frame. Round glasses, the eyes clearly seen. Baggy faded sand hoodie, white T-shirt, 2009. Looks into the camera. Soft daylight, plain light wall, 85 mm photo, natural skin with pores, almost no make-up, feminine, no jewellery, no text."
+  },
+  {
+   "label": "MT-2s",
+   "model": "seedream",
+   "prompt": "Film still, close portrait of a beautiful charming Japanese-American woman, 28, a smart curious young reporter. Sleek black bob with full straight bangs, cat-like eyes, full lips, cool mysterious half-smile, small black frame. Round glasses, the eyes clearly seen. Baggy faded sand hoodie, white T-shirt, 2009. Looks into the camera. Soft daylight, plain light wall, 85 mm photo, natural skin with pores, almost no make-up, feminine, no jewellery, no text."
+  },
+  {
+   "label": "MT-3s",
+   "model": "seedream",
+   "prompt": "Film still, close portrait of a beautiful charming Japanese-American woman, 28, a smart curious young reporter. Curly fluffy short dark hair like a cloud, soft round face, freckle-free golden skin, joyful look, tortoiseshell frame. Round glasses, the eyes clearly seen. Baggy faded sand hoodie, white T-shirt, 2009. Looks into the camera. Soft daylight, plain light wall, 85 mm photo, natural skin with pores, almost no make-up, feminine, no jewellery, no text."
+  },
+  {
+   "label": "MT-4s",
+   "model": "seedream",
+   "prompt": "Film still, close portrait of a beautiful charming Japanese-American woman, 28, a smart curious young reporter. Very short pixie cut, delicate elfin face, huge eyes, long neck, gentle surprise, thin silver frame. Round glasses, the eyes clearly seen. Baggy faded sand hoodie, white T-shirt, 2009. Looks into the camera. Soft daylight, plain light wall, 85 mm photo, natural skin with pores, almost no make-up, feminine, no jewellery, no text."
+  },
+  {
+   "label": "MT-5s",
+   "model": "seedream",
+   "prompt": "Film still, close portrait of a beautiful charming Japanese-American woman, 28, a smart curious young reporter. Half American: light brown short shaggy hair, hazel eyes, straight nose, wide mouth, bold look, thin black frame. Round glasses, the eyes clearly seen. Baggy faded sand hoodie, white T-shirt, 2009. Looks into the camera. Soft daylight, plain light wall, 85 mm photo, natural skin with pores, almost no make-up, feminine, no jewellery, no text."
+  },
+  {
+   "label": "MT-6s",
+   "model": "seedream",
+   "prompt": "Film still, close portrait of a beautiful charming Japanese-American woman, 28, a smart curious young reporter. Short hair gathered in a tiny messy ponytail, loose strands around the face, oval face, lively eyebrows, wire frame. Round glasses, the eyes clearly seen. Baggy faded sand hoodie, white T-shirt, 2009. Looks into the camera. Soft daylight, plain light wall, 85 mm photo, natural skin with pores, almost no make-up, feminine, no jewellery, no text."
+  },
+  {
+   "label": "MT-7s",
+   "model": "seedream",
+   "prompt": "Film still, close portrait of a beautiful charming Japanese-American woman, 28, a smart curious young reporter. Asymmetrical black bob, longer on one side, sharp cheekbones, narrow eyes, confident ironic smile, thick black frame. Round glasses, the eyes clearly seen. Baggy faded sand hoodie, white T-shirt, 2009. Looks into the camera. Soft daylight, plain light wall, 85 mm photo, natural skin with pores, almost no make-up, feminine, no jewellery, no text."
+  },
+  {
+   "label": "MT-8s",
+   "model": "seedream",
+   "prompt": "Film still, close portrait of a beautiful charming Japanese-American woman, 28, a smart curious young reporter. Grown-out short hair dyed dark honey with black roots, sun-kissed skin, wide smile, carefree, brown frame. Round glasses, the eyes clearly seen. Baggy faded sand hoodie, white T-shirt, 2009. Looks into the camera. Soft daylight, plain light wall, 85 mm photo, natural skin with pores, almost no make-up, feminine, no jewellery, no text."
+  },
+  {
+   "label": "MT-9s",
+   "model": "seedream",
+   "prompt": "Film still, close portrait of a beautiful charming Japanese-American woman, 28, a smart curious young reporter. Chin-length black hair tucked behind the ears, middle parting, calm classical Japanese beauty, oval face, thin gold frame. Round glasses, the eyes clearly seen. Baggy faded sand hoodie, white T-shirt, 2009. Looks into the camera. Soft daylight, plain light wall, 85 mm photo, natural skin with pores, almost no make-up, feminine, no jewellery, no text."
+  },
+  {
+   "label": "MT-10s",
+   "model": "seedream",
+   "prompt": "Film still, close portrait of a beautiful charming Japanese-American woman, 28, a smart curious young reporter. 1960s style short soft cap of dark hair with a side-swept fringe, doe eyes, small mouth, playful, round tortoiseshell frame. Round glasses, the eyes clearly seen. Baggy faded sand hoodie, white T-shirt, 2009. Looks into the camera. Soft daylight, plain light wall, 85 mm photo, natural skin with pores, almost no make-up, feminine, no jewellery, no text."
+  },
+  {
+   "label": "MT-11s",
+   "model": "seedream",
+   "prompt": "Film still, close portrait of a beautiful charming Japanese-American woman, 28, a smart curious young reporter. Layered wolf cut to the nape, wispy curtain fringe, strong dark eyebrows, smoky deep eyes, slight smile, thin dark metal frame. Round glasses, the eyes clearly seen. Baggy faded sand hoodie, white T-shirt, 2009. Looks into the camera. Soft daylight, plain light wall, 85 mm photo, natural skin with pores, almost no make-up, feminine, no jewellery, no text."
+  },
+  {
+   "label": "MT-12s",
+   "model": "seedream",
+   "prompt": "Film still, close portrait of a beautiful charming Japanese-American woman, 28, a smart curious young reporter. Short hair with tiny baby bangs, heart-shaped face, small gap between the front teeth, mischievous grin, clear plastic frame. Round glasses, the eyes clearly seen. Baggy faded sand hoodie, white T-shirt, 2009. Looks into the camera. Soft daylight, plain light wall, 85 mm photo, natural skin with pores, almost no make-up, feminine, no jewellery, no text."
+  },
+  {
+   "label": "MT-13s",
+   "model": "seedream",
+   "prompt": "Film still, close portrait of a beautiful charming Japanese-American woman, 28, a smart curious young reporter. Short black hair slicked back by the hand, high forehead, noble features, slightly tired clever eyes, thin steel frame. Round glasses, the eyes clearly seen. Baggy faded sand hoodie, white T-shirt, 2009. Looks into the camera. Soft daylight, plain light wall, 85 mm photo, natural skin with pores, almost no make-up, feminine, no jewellery, no text."
+  },
+  {
+   "label": "MT-14s",
+   "model": "seedream",
+   "prompt": "Film still, close portrait of a beautiful charming Japanese-American woman, 28, a smart curious young reporter. Fluffy short bob blown by wind, rosy cheeks, petite baby face, sparkling eyes, about to laugh, large thin frame. Round glasses, the eyes clearly seen. Baggy faded sand hoodie, white T-shirt, 2009. Looks into the camera. Soft daylight, plain light wall, 85 mm photo, natural skin with pores, almost no make-up, feminine, no jewellery, no text."
+  },
+  {
+   "label": "MT-15s",
+   "model": "seedream",
+   "prompt": "Film still, close portrait of a beautiful charming Japanese-American woman, 28, a smart curious young reporter. Half American: short dark curls, green-brown eyes, defined jaw, full lips, attentive look, head tilted, bronze frame. Round glasses, the eyes clearly seen. Baggy faded sand hoodie, white T-shirt, 2009. Looks into the camera. Soft daylight, plain light wall, 85 mm photo, natural skin with pores, almost no make-up, feminine, no jewellery, no text."
+  },
+  {
+   "label": "MT-16s",
+   "model": "seedream",
+   "prompt": "Film still, close portrait of a beautiful charming Japanese-American woman, 28, a smart curious young reporter. Short soft bob with light air bangs, long almond eyes, thin graceful face, warm quiet curiosity, thin rose-brown frame. Round glasses, the eyes clearly seen. Baggy faded sand hoodie, white T-shirt, 2009. Looks into the camera. Soft daylight, plain light wall, 85 mm photo, natural skin with pores, almost no make-up, feminine, no jewellery, no text."
+  }
+ ]
+}
