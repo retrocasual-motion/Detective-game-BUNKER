@@ -1,0 +1,26 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/kate/sheet_v1",
+  "resolution": "2K",
+  "aspect": "3:4",
+  "refs": {
+    "ANCHOR": "E:/Projects/bunker-media/references/characters/kate/sheet_v1/KT_anchor_v1_2k.png"
+  },
+  "jobs": [
+    {
+      "label": "KT_expr_displeased_v3",
+      "aspect": "3:4",
+      "refs": [
+        "ANCHOR"
+      ],
+      "prompt": "KT_expr_displeased_v3 (label for the list only, do not draw it). Image 1 shows the woman. Keep her facial features exactly the same as Image 1: face shape, jaw and chin, brown eyes, thick straight red-brown eyebrows, nose, mouth, ears, the same freckles, the same auburn-red hair with the soft side-swept fringe and the low bun. Age 36. The skin between the eyebrows is smooth and flat: no crease, no dent. Fair skin with pores and uneven tone, no make-up, no smoothing. Identity reference photograph, neutral light grey seamless studio background, the same soft even light as Image 1, 85mm lens, sharp, unretouched, head and shoulders, the same size of the head as in Image 1. Front view. A restrained disapproval, acted the way a good film actor does it, with very little: the lips are closed and slightly pressed, the corners of the mouth a little down, the head turned a few degrees away while the eyes stay on the lens, a level, cool, unconvinced look, lower eyelids slightly tightened. The forehead is completely relaxed and smooth, both eyebrows stay level and far apart as in Image 1; the chin is smooth, not wrinkled. The same moss green fine-knit sweater over a white T-shirt. No earrings, no necklace, no glasses, no pen, no hairpins, no text, no logos."
+    },
+    {
+      "label": "KT_expr_tired_v3",
+      "aspect": "3:4",
+      "refs": [
+        "ANCHOR"
+      ],
+      "prompt": "KT_expr_tired_v3 (label for the list only, do not draw it). Image 1 shows the woman. Keep her facial features exactly the same as Image 1: face shape, jaw and chin, brown eyes, thick straight red-brown eyebrows, nose, mouth, ears, the same freckles, the same auburn-red hair with the soft side-swept fringe and the low bun. Age 36. The skin between the eyebrows is smooth and flat: no crease, no dent. Fair skin with pores and uneven tone, no make-up, no smoothing. Identity reference photograph, neutral light grey seamless studio background, the same soft even light as Image 1, 85mm lens, sharp, unretouched, head and shoulders, the same size of the head as in Image 1. Front view. Ordinary tiredness at the end of a long shift, she is healthy and awake: eyes open but soft, upper eyelids only slightly heavier than in Image 1, light shadows under the eyes, the mouth closed and relaxed, a faint kind half-smile, the gaze resting a little below the camera, shoulders a little dropped, two or three more strands out of the bun. The same moss green fine-knit sweater over a white T-shirt. No earrings, no necklace, no glasses, no pen, no hairpins, no text, no logos."
+    }
+  ]
+}
