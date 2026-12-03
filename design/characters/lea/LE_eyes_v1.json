@@ -1,0 +1,26 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/lea/sheet_v1",
+  "resolution": "2K",
+  "aspect": "3:4",
+  "refs": {
+    "F": "E:/Projects/bunker-media/references/characters/lea/sheet_v1/_LE-P2_face.png"
+  },
+  "jobs": [
+    {
+      "label": "LE-P5_face",
+      "aspect": "3:4",
+      "refs": [
+        "F"
+      ],
+      "prompt": "Edit this close-up portrait. Keep the same woman and everything else exactly: framing, face shape, skin with its pores, hair, eyebrows, nose, eye colour, light, colours. Change only the feeling in her eyes: she hides a deep old grief. The eyes are open and look into the lens, softly moist and shining along the lower lid, the upper lids heavier toward the outer corners, the lower lids relaxed, faint tired shadows under the eyes; the gaze is far away. The lips stay calm with no smile. No tears, no frown, no crease between the eyebrows, no make-up, no text."
+    },
+    {
+      "label": "LE-P6_face",
+      "aspect": "3:4",
+      "refs": [
+        "F"
+      ],
+      "prompt": "Edit this close-up portrait. Keep the same woman and everything else exactly: framing, face shape, skin with its pores, hair, eyebrows, nose, eye colour, light, colours. Change only the feeling in her eyes: she has been grieving for a year and nobody here knows. The eyes look into the lens but do not take part in the polite expression of the face: wet shine in the eyes, slightly reddened rims, the outer ends of the upper lids and of the eyebrows sink a little, as in a quietly sad person. She is awake and attentive, not sleepy. The lips almost keep their polite shape. No tears, no frown, no crease between the eyebrows, no make-up, no text."
+    }
+  ]
+}

@@ -1,13 +1,17 @@
-# Lea, anchor candidates in one head size (by the pupils), portraits above, skin close-ups below.  Run: python anchor_sheet.py out.jpg
+# Lea, anchor candidates in one head size (by the pupils), portraits above, skin close-ups below.  Run: python anchor_sheet.py out.jpg 1|2|3
 import sys
 from PIL import Image, ImageDraw, ImageFont
 
-S = "E:/Projects/bunker-media/references/characters/lea/sheet_v1/LE-anchor-"
+S = "E:/Projects/bunker-media/references/characters/lea/sheet_v1/"
 K = 3584 / 500
-P = {"P": (207, 284, 255), "T": (209, 301, 267), "PT1": (210, 297, 269), "PT2": (204, 296, 261)}
+SETS = {"1": {"LE-anchor-P": (207, 284, 255), "LE-anchor-T": (209, 301, 267), "LE-anchor-PT1": (210, 297, 269),
+              "LE-anchor-PT2": (204, 296, 261)},
+        "2": {"LE-P1": (207, 284, 255), "LE-P2": (208, 283, 255), "LE-T1": (208, 302, 268), "LE-T2": (208, 303, 268)},
+        "3": {"LE-P5": (208, 283, 255), "LE-T1": (208, 302, 268), "LE-T2": (208, 303, 268)}}
+P = SETS[sys.argv[2]]
 f = ImageFont.truetype("arial.ttf", 44)
 W, H1, H2 = 692, 923, 760
-s = Image.new("RGB", ((W + 8) * 4, H1 + H2 + 72), "white")
+s = Image.new("RGB", ((W + 8) * len(P), H1 + H2 + 72), "white")
 d = ImageDraw.Draw(s)
 for i, (n, (l, r, y)) in enumerate(P.items()):
     im = Image.open(S + n + ".png").convert("RGB")
@@ -18,5 +22,5 @@ for i, (n, (l, r, y)) in enumerate(P.items()):
         x = min(max((l + r) / 2 - cw / 2, 0), im.width - cw)
         t = min(max(y - ch * up, 0), im.height - ch)
         s.paste(im.resize((W, H), Image.LANCZOS, (x, t, x + cw, t + ch)), (i * (W + 8), top))
-    d.text((i * (W + 8) + 10, H1 + H2 + 16), "LE-" + n, font=f, fill="black")
+    d.text((i * (W + 8) + 10, H1 + H2 + 16), n, font=f, fill="black")
 s.save(sys.argv[1], quality=92)
