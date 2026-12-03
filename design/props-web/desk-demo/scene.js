@@ -206,7 +206,7 @@ export function buildScene(THREE, opts = {}) {
   // ---------- монитор: плоский ЖК 19 дюймов 5 : 4 (ART-92), рамка с утопленным экраном, подставка-пластина; стоит на блоке компьютера.
   // На рамке — только огонёк и наклейка учёта (автор 03.12: кнопки лишние); шея короче прежней: верх монитора почти там же, где на принятой цели
   const mon = new THREE.Group(); mon.name = 'monitor'; mon.position.set(S.mon.x, T + PCD.foot + PCD.h, S.mon.z); mon.rotation.y = S.mon.ry; mon.scale.setScalar(S.mon.k); g.add(mon);
-  { const P = { parent: mon }, sw = 0.376, sh = 0.301, bz = 0.019, bb = 0.03, W = sw + 2 * bz, Hh = sh + bz + bb, cy = 0.05 + Hh / 2, tilt = -0.07;
+  { const P = { parent: mon }, sw = 0.4816, sh = 0.301, bz = 0.019, bb = 0.03, W = sw + 2 * bz, Hh = sh + bz + bb, cy = 0.05 + Hh / 2, tilt = -0.07;
     const head = new THREE.Group(); head.position.set(0, cy, 0); head.rotation.x = tilt; mon.add(head); const HP = { parent: head };
     const fr = rrect(W, Hh, 0.007), hole = new THREE.Path(rrect(sw, sh, 0.002).getPoints(8).map((v) => new THREE.Vector2(v.x, v.y + (bb - bz) / 2))); fr.holes.push(hole);
     const bezel = new THREE.ExtrudeGeometry(fr, { depth: 0.006, bevelEnabled: true, bevelThickness: 0.0016, bevelSize: 0.0016, bevelSegments: 4, curveSegments: 14 }); { const UL = 0.0571, UR = 0.9439, VB = 0.0796, VT = 0.9319, sy = (bb - bz) / 2, seg3 = (t, a0, a1, a2, a3, b1, b2) => t < a1 ? b1 * Math.max(0, (t - a0) / (a1 - a0)) : t < a2 ? b1 + (b2 - b1) * (t - a1) / (a2 - a1) : b2 + (1 - b2) * Math.min(1, (t - a2) / (a3 - a2));
@@ -329,19 +329,23 @@ export function buildScene(THREE, opts = {}) {
     add(rbox(0.022, 0.021, 0.024, 0.003, 0.004, 4, 8), M.ice, 'glass_ice', 0.011, 0.032, -0.007, Object.assign({ rot: [-0.25, 1.15, 0.35] }, GP));
     const hm = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }); hm.name = 'fx_glass_hl'; FX.glassHl = hm;      // блики граней, кромки и лёд над жидкостью — фото стакана на чёрном (GEN76 GS1), сложением цвета
     const hs = add(new THREE.CylinderGeometry(R1 + 0.0005, R0 + (R1 - R0) * wy1 / Hg + 0.0005, Hg - wy1, 96, 1, true).rotateY(Math.PI / 2).translate(0, (Hg + wy1) / 2, 0), hm, 'glass_hl', 0, 0, 0, GP); hs.receiveShadow = false; hs.renderOrder = 4;
+    const gsm = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthWrite: false }); gsm.name = 'fx_glass_shadow'; FX.glassShadow = gsm;      // автор 03.12: тень остаётся тёмной, каустика — поверх неё
+    const gs = add(new THREE.PlaneGeometry(0.40, 0.15).rotateX(-Math.PI / 2).translate(0.17, 0, 0), gsm, 'glass_shadow', S.glass.x, T + 0.0004, S.glass.z, { noBake: true, cast: false }); gs.receiveShadow = false; gs.renderOrder = 2; gs.rotation.y = -Math.atan2(S.glass.z - S.lamp.z, S.glass.x - S.lamp.x);
     const cm = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: true }); cm.name = 'fx_caustic'; FX.caustic = cm;
     const cl = add(new THREE.PlaneGeometry(0.22, 0.114).rotateX(-Math.PI / 2).translate(0.097, 0, 0), cm, 'glass_caustic', S.glass.x, T + 0.0006, S.glass.z, { noBake: true, cast: false }); cl.receiveShadow = false; cl.renderOrder = 3;
     cl.rotation.y = -Math.atan2(S.glass.z - S.lamp.z, S.glass.x - S.lamp.x); }      // виски запекается: от него на столе тень стакана
 
   // ---------- полутень по бокам (ART-49): вешалка с плащом, картотека, полка с папками — пока простые формы
-  { const x = -1.3, z = -0.45; add(uvMeters(new THREE.CylinderGeometry(0.018, 0.022, 1.85, 16)), M.wood_dark, 'rack_pole', x, 0.925, z); add(uvMeters(new THREE.CylinderGeometry(0.2, 0.26, 0.03, 24)), M.wood_dark, 'rack_foot', x, 0.015, z);
-    const cp = [[0.0, 1.72], [0.11, 1.70], [0.17, 1.6], [0.16, 1.3], [0.19, 0.95], [0.22, 0.6], [0.2, 0.45], [0.0, 0.45]]; const coat = lathe(cp, 28); coat.scale(1.25, 1, 0.62); add(coat, M.coat, 'coat', x + 0.1, 0, z + 0.1); }
-  { const x = 1.24, z = -0.26, w = 0.47, d = 0.46, h = 1.05; add(rbox(w, h, d, 0.004), M.cab, 'cabinet', x, h / 2, z);
+  { const km = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false }); km.name = 'fx_coat'; FX.coat = km;      // вешалка с пальто — картинка на плоскости (GEN77), размер и поворот задаёт страница
+    const cm2 = add(new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0), km, 'coat_pic', -1.3, 0, -0.44, { noBake: true, cast: false }); cm2.receiveShadow = false; cm2.visible = false; FX.coatMesh = cm2; }
+  // шкаф по цели TG10: в кадре боковая стенка, угол и край ящиков — шкаф мелкий и выше глаз
+  { const x = 1.23, z = WZ + 0.105, w = 0.47, d = 0.21, h = 1.17; add(rbox(w, h, d, 0.004), M.cab, 'cabinet', x, h / 2, z);
     for (let i = 0; i < 4; i++) { add(rbox(w - 0.03, h / 4 - 0.02, 0.012, 0.003), M.cab, 'cab_drawer', x, h / 8 + i * h / 4, z + d / 2 + 0.006); add(rbox(0.11, 0.018, 0.02, 0.004), M.brass, 'cab_pull', x, h / 8 + i * h / 4 + 0.07, z + d / 2 + 0.022); }
     // полка по принятой цели TG10: тонкая доска 18 мм на стальном уголке, папки меньше настоящих (22,5 см) — автор 03.12: «папки меньше, полку тоньше»
-    add(rbox(0.75, 0.018, 0.22, 0.003), M.wood_dark, 'shelf', 1.33, 1.30, WZ + 0.11);
-    add(rbox(0.022, 0.13, 0.004, 0.001), M.steel, 'shelf_bracket', 1.0, 1.226, WZ + 0.003); add(rbox(0.022, 0.004, 0.17, 0.001), M.steel, 'shelf_bracket', 1.0, 1.289, WZ + 0.086);
-    for (let i = 0; i < 6; i++) add(rbox(0.06, 0.225, 0.2, 0.004), i % 3 === 2 ? M.binder2 : M.binder, 'binder', 1.02 + i * 0.066, 1.4215, WZ + 0.11, { rot: [0, 0, i === 5 ? -0.09 : 0] }); }
+    add(rbox(0.48, 0.018, 0.18, 0.003), M.wood_dark, 'shelf', 1.08, 1.30, WZ + 0.09);
+    add(rbox(0.022, 0.13, 0.004, 0.001), M.steel, 'shelf_bracket', 0.87, 1.226, WZ + 0.003); add(rbox(0.022, 0.004, 0.15, 0.001), M.steel, 'shelf_bracket', 0.87, 1.289, WZ + 0.076);
+    for (let i = 0; i < 7; i++) { const bx = 0.96 + i * 0.045; add(rbox(0.042, 0.2, 0.16, 0.004), i % 3 === 0 ? M.binder : M.binder2, 'binder', bx, 1.409, WZ + 0.09, { rot: [0, 0, i === 6 ? -0.09 : 0] });
+      if (i < 6) { add(new THREE.PlaneGeometry(0.026, 0.066), M.paper, 'binder_label', bx, 1.409 + 0.045, WZ + 0.1708); add(new THREE.CircleGeometry(0.008, 24), M.pc_dark, 'binder_hole', bx, 1.409 - 0.062, WZ + 0.1708); } } }
 
   // ---------- свет (ART-49, ART-100): скрытые лампы над доской, настольная лампа, ночной свет окна справа
   const lampPos = LW(BULB);                                                      // источник — в центре колбы
