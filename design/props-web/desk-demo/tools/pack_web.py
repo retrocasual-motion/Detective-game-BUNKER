@@ -18,6 +18,9 @@ for name in info['res']:
         im = np.maximum(np.load(os.path.join(D, 'lm_' + key + '.npy'))[::-1, :, ::-1].astype(np.float32), 0)      # строки сверху вниз, BGR
         hot = cv2.medianBlur(im, 3); im = np.where(im > hot * 2.5 + 1e-4, hot, im)                                   # одиночные «светлячки» трассировки
         if layer == 'lamp' and name != 'hero': im = cv2.GaussianBlur(cv2.medianBlur(cv2.medianBlur(im, 5), 5), (0, 0), 1.2)    # свет, прошедший сквозь стекло лампы, шумит цветными точками
+        if layer == 'lamp' and name == 'hero':                                                                       # вещи стола: тот же шум точками на панели системного блока (автор 03.12: «опять появился шум, эти точки»).
+            m5 = cv2.medianBlur(cv2.medianBlur(im, 5), 5); d = np.abs(im - m5).max(2, keepdims=True) / (m5.max(2, keepdims=True) + 1e-3)      # Точка — то, что сильно отличается от окружения 5 × 5; ровные места и границы теней остаются как были
+            w = cv2.GaussianBlur(np.clip((d - 0.06) / 0.1, 0, 1), (0, 0), 0.8); w = w[..., None] if w.ndim == 2 else w; im = im * (1 - w) + m5 * w
         S = float(np.percentile(im, 99.98)) * 1.1 + 1e-6
         q = (np.sqrt(np.clip(im / S, 0, 1)) * 65535).round().astype(np.uint16)
         f = os.path.join(D, 'lm_' + key + '.png'); cv2.imwrite(f, q, [cv2.IMWRITE_PNG_COMPRESSION, 9]); info['scale'][key] = S
