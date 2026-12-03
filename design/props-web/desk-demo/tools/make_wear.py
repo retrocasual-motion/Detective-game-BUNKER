@@ -52,15 +52,20 @@ nrm, rough, mask = wear(c); save('mon_plastic', c, nrm, rough, mask)
 
 # ---------------- стакан: жидкость со льдом, развёртка вокруг цилиндра
 s = rd('GS1_glass_side.png'); l = s.max(2); xs = np.where((l > 0.08).mean(0) > 0.02)[0]; cx = (xs[0] + xs[-1]) / 2; R = (xs[-1] - xs[0]) / 2 * 0.93; YT, YB = 1085, 1800
-th = (np.linspace(-1, 1, 1024, dtype=np.float32)) * np.radians(75); mx = np.tile((cx + R * np.sin(th))[None, :], (512, 1)).astype(np.float32); my = np.tile(np.linspace(YT, YB, 512, dtype=np.float32)[:, None], (1, 1024))
+th = (np.linspace(-1, 1, 1024, dtype=np.float32)) * np.radians(58); mx = np.tile((cx + R * np.sin(th))[None, :], (512, 1)).astype(np.float32); my = np.tile(np.linspace(YT, YB, 512, dtype=np.float32)[:, None], (1, 1024))
 w = cv2.remap(s, mx, my, cv2.INTER_LINEAR); w = np.hstack([w, w[:, ::-1]]); cv2.imwrite(os.path.join(OUT, 'whisky_side.jpg'), u8(w), [cv2.IMWRITE_JPEG_QUALITY, 93]); print('whisky side', w.shape, 'mean', (w.reshape(-1, 3).mean(0)[::-1] * 255).round())
+# блики пустой части стакана (над жидкостью, с кромкой и льдом над поверхностью): тот же снимок на чёрном, развёрнут так же — накладывается сложением цвета
+ys = np.where((l > 0.08).mean(1) > 0.02)[0]; Y0 = ys[0] - 6; my = np.tile(np.linspace(Y0, YT, 640, dtype=np.float32)[:, None], (1, 1024)); mx = np.tile((cx + (R / 0.93 * 0.985) * np.sin(th))[None, :], (640, 1)).astype(np.float32)
+hl = cv2.remap(s, mx, my, cv2.INTER_LINEAR); hl = np.clip((hl - 0.03) / 0.97, 0, 1) * np.clip(0.35 + (1 - np.linspace(0, 1, 640, dtype=np.float32)) / 0.3, 0, 1)[:, None, None];      # к зеркалу жидкости блики слабее: иначе верх виски белеет
+hl = np.hstack([hl, hl[:, ::-1]]); cv2.imwrite(os.path.join(OUT, 'glass_hl.jpg'), u8(hl), [cv2.IMWRITE_JPEG_QUALITY, 93]); print('glass highlights', hl.shape, 'rim row', Y0)
 # ---------------- каустика: веер света от стакана по столу (стакан с фото вырезан)
 c = rd('GC1_caustic.png'); l = c.max(2); ring = l[:, 150:1000] > 0.45; rx0, ry0, rx1, ry1 = box(ring, 0.03); gr = (ry1 - ry0) / 2; gx, gy = 150 + rx0 + gr, (ry0 + ry1) / 2; ppm = gr / 0.038      # справа к кольцу примыкает веер — радиус берётся по высоте
 print('caustic glass centre', round(gx), round(gy), 'r', round(gr), 'px per m', round(ppm))
 LEN, WID = 0.22, 0.114; q = c[int(gy - WID / 2 * ppm):int(gy + WID / 2 * ppm), int(gx):int(gx + LEN * ppm)]; q = np.clip((q - 0.055) / 0.9, 0, 1)
-hh, ww = q.shape[:2]; yy, xx = np.mgrid[0:hh, 0:ww].astype(np.float32); d = np.hypot(xx, yy - hh / 2); q = q * np.clip((d - gr * 1.1) / (gr * 0.12), 0, 1)[..., None]
+hh, ww = q.shape[:2]; yy, xx = np.mgrid[0:hh, 0:ww].astype(np.float32); d = np.hypot(xx, yy - hh / 2); q = q * np.clip((d - gr * 1.28) / (gr * 0.3), 0, 1)[..., None]
 fade = np.clip((ww - xx) / (ww * 0.12), 0, 1) * np.clip(np.minimum(yy, hh - 1 - yy) / (hh * 0.1), 0, 1); q = q * fade[..., None]
-q = cv2.resize(q, (1024, int(round(1024 * hh / ww / 4) * 4)), interpolation=cv2.INTER_AREA); cv2.imwrite(os.path.join(OUT, 'caustic.jpg'), u8(q), [cv2.IMWRITE_JPEG_QUALITY, 93]); print('caustic', q.shape, 'plane m', LEN, WID)
+q[..., 1] = np.clip(q[..., 1] * 1.3 + q[..., 2] * 0.06, 0, 1); q[..., 0] = np.maximum(q[..., 0], q[..., 2] * 0.1)      # фото вышло красно-оранжевым («лазер»): теплее к янтарю
+q = cv2.resize(q, (1024, int(round(1024 * hh / ww / 4) * 4)), interpolation=cv2.INTER_AREA); q = q * 0.3 + blur(q, 4) * 0.4 + blur(q, 14) * 0.3; cv2.imwrite(os.path.join(OUT, 'caustic.jpg'), u8(q), [cv2.IMWRITE_JPEG_QUALITY, 93]); print('caustic', q.shape, 'plane m', LEN, WID)
 
 # ---------------- рама доски: четыре полосы дерева, у каждой планки своя (снимок — 1,65 × 0,92 м)
 wd = rd('FW1_frame_wood.png'); PPM = wd.shape[1] / 1.65; RH = int(round(0.06 * PPM)); rows = [wd[y:y + RH] for y in (int(a) for a in sys.argv[3].split(','))] if len(sys.argv) > 3 else [wd[y:y + RH] for y in (80, 1620, 2240, 2840)]
@@ -72,5 +77,6 @@ wl = rd('WL1_wall.png'); Hh, Ww = wl.shape[:2]
 if len(sys.argv) > 4:                                                      # заплатка на резкое пятно: x0,y0,x1,y1,сдвиг x,сдвиг y
     px0, py0, px1, py1, sx, sy = (int(v) for v in sys.argv[4].split(',')); m = np.zeros((Hh, Ww), np.float32); m[py0:py1, px0:px1] = 1; m = blur(m, 60)[..., None]; wl = wl * (1 - m) + np.roll(np.roll(wl, -sx, 1), -sy, 0) * m
 wl = cv2.resize(wl, (4096, int(round(4096 * Hh / Ww / 4) * 4)), interpolation=cv2.INTER_AREA)
-g = lum(wl); big = blur(g, 12) - blur(g, 220); mid = blur(g, 3) - blur(g, 30)
-save('wall_w', wl, None, np.clip(0.66 - 3.0 * big - 2.0 * mid, 0.45, 0.88), np.clip(0.55 + 14.0 * big + 8.0 * mid, 0.1, 1.0)); print('wall', wl.shape, 'mean', (wl.reshape(-1, 3).mean(0)[::-1] * 255).round(), 'big std', round(float(big.std()), 4))
+wl = np.clip(wl + 1.2 * np.dstack([blur(wl[..., k], 14) - blur(wl[..., k], 240) for k in range(3)]), 0, 1)      # пятна покраски на «плоском» фото едва видны — усилены вдвое
+g = lum(wl); big = blur(g, 12) - blur(g, 220); mid = blur(g, 3) - blur(g, 30); big /= float(big.std()) + 1e-6; mid /= float(mid.std()) + 1e-6
+save('wall_w', wl, None, np.clip(0.66 - 0.06 * big - 0.03 * mid, 0.45, 0.88), np.clip(0.5 + 0.3 * big + 0.16 * mid, 0.04, 1.0)); print('wall', wl.shape, 'mean', (wl.reshape(-1, 3).mean(0)[::-1] * 255).round(), 'big std', round(float(big.std()), 4))

@@ -323,12 +323,14 @@ export function buildScene(THREE, opts = {}) {
     // развёрнутым вокруг; сверху — зеркало жидкости и два кубика льда; на столе — накладка светом (каустика, GEN76 GC1), вытянута от лампы
     const wy0 = 0.005, wy1 = 0.034, wr0 = R0 - 0.0036, wr1 = R0 + (R1 - R0) * 0.4 - 0.0034;
     add(new THREE.LatheGeometry([[0, wy0 + 0.001], [wr0 - 0.002, wy0 + 0.001], [wr1 - 0.002, wy1 - 0.001], [0, wy1 - 0.001]].map((q) => new THREE.Vector2(q[0], q[1])), 48), M.whisky_core, 'glass_whisky', 0, 0, 0, { parent: gl });
-    add(new THREE.CylinderGeometry(wr1, wr0, wy1 - wy0, 96, 1, true).translate(0, (wy0 + wy1) / 2, 0), M.whisky, 'glass_whisky_side', 0, 0, 0, GP);
+    add(new THREE.CylinderGeometry(wr1, wr0, wy1 - wy0, 96, 1, true).rotateY(Math.PI / 2).translate(0, (wy0 + wy1) / 2, 0), M.whisky, 'glass_whisky_side', 0, 0, 0, GP);
     add(new THREE.CircleGeometry(wr1, 64).rotateX(-Math.PI / 2), M.whisky_top, 'glass_whisky_top', 0, wy1, 0, GP);
     add(rbox(0.024, 0.022, 0.023, 0.003, 0.004, 4, 8), M.ice, 'glass_ice', -0.008, 0.036, 0.005, Object.assign({ rot: [0.32, 0.5, 0.2] }, GP));
     add(rbox(0.022, 0.021, 0.024, 0.003, 0.004, 4, 8), M.ice, 'glass_ice', 0.011, 0.032, -0.007, Object.assign({ rot: [-0.25, 1.15, 0.35] }, GP));
+    const hm = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }); hm.name = 'fx_glass_hl'; FX.glassHl = hm;      // блики граней, кромки и лёд над жидкостью — фото стакана на чёрном (GEN76 GS1), сложением цвета
+    const hs = add(new THREE.CylinderGeometry(R1 + 0.0005, R0 + (R1 - R0) * wy1 / Hg + 0.0005, Hg - wy1, 96, 1, true).rotateY(Math.PI / 2).translate(0, (Hg + wy1) / 2, 0), hm, 'glass_hl', 0, 0, 0, GP); hs.receiveShadow = false; hs.renderOrder = 4;
     const cm = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: true }); cm.name = 'fx_caustic'; FX.caustic = cm;
-    const cl = add(new THREE.PlaneGeometry(0.22, 0.114).rotateX(-Math.PI / 2).translate(0.11, 0, 0), cm, 'glass_caustic', S.glass.x, T + 0.0006, S.glass.z, { noBake: true, cast: false }); cl.receiveShadow = false; cl.renderOrder = 3;
+    const cl = add(new THREE.PlaneGeometry(0.22, 0.114).rotateX(-Math.PI / 2).translate(0.097, 0, 0), cm, 'glass_caustic', S.glass.x, T + 0.0006, S.glass.z, { noBake: true, cast: false }); cl.receiveShadow = false; cl.renderOrder = 3;
     cl.rotation.y = -Math.atan2(S.glass.z - S.lamp.z, S.glass.x - S.lamp.x); }      // виски запекается: от него на столе тень стакана
 
   // ---------- полутень по бокам (ART-49): вешалка с плащом, картотека, полка с папками — пока простые формы
