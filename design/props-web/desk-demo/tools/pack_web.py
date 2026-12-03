@@ -9,9 +9,27 @@ D = sys.argv[1]
 b = open(os.path.join(D, 'room_baked.glb'), 'rb').read()
 assert b[:4] == b'glTF'; n = struct.unpack('<I', b[12:16])[0]; js = json.loads(b[20:20 + n]); o = 20 + n
 m = struct.unpack('<I', b[o:o + 4])[0]; assert b[o + 4:o + 8] == b'BIN\x00'; binb = b[o + 8:o + 8 + m]
+# Лишние атрибуты точек (цвета COLOR_n: в них Blender превращает служебный атрибут сдвига стены) странице не нужны, а файл с ними
+# выходит за предел страницы-артефакта — 16 МБ на файл. Убираем их и собираем двоичную часть заново только из нужных кусков.
+for me in js['meshes']:
+    for pr in me['primitives']:
+        for k in [k for k in pr['attributes'] if k.startswith('COLOR_') or k.startswith('_')]: del pr['attributes'][k]
+used = sorted({a for me in js['meshes'] for pr in me['primitives'] for a in list(pr['attributes'].values()) + ([pr['indices']] if 'indices' in pr else [])})
+assert not js.get('animations') and not js.get('skins') and not js.get('images')
+amap = {a: i for i, a in enumerate(used)}; js['accessors'] = [js['accessors'][a] for a in used]
+for me in js['meshes']:
+    for pr in me['primitives']:
+        pr['attributes'] = {k: amap[v] for k, v in pr['attributes'].items()}
+        if 'indices' in pr: pr['indices'] = amap[pr['indices']]
+vused = sorted({a['bufferView'] for a in js['accessors']}); vmap = {v: i for i, v in enumerate(vused)}; out = bytearray(); views = []
+for v in vused:
+    bv = dict(js['bufferViews'][v]); o0 = bv.get('byteOffset', 0); out += bytes(-len(out) % 4); bv['byteOffset'] = len(out); out += binb[o0:o0 + bv['byteLength']]; views.append(bv)
+for a in js['accessors']: a['bufferView'] = vmap[a['bufferView']]
+js['bufferViews'] = views; binb = bytes(out); js['buffers'][0]['byteLength'] = len(binb)
 js['buffers'][0]['uri'] = 'data:application/octet-stream;base64,' + base64.b64encode(binb).decode('ascii')
 json.dump(js, open(os.path.join(D, 'room_baked.gltf.json'), 'w'), separators=(',', ':'))
 info = json.load(open(os.path.join(D, 'layers.json'))); info['scale'] = {}
+if os.path.exists(os.path.join(D, 'push.json')): info['push'] = json.load(open(os.path.join(D, 'push.json')))      # сцена запечена со сдвинутой стеной
 for name in info['res']:
     for layer in info.get('layers', ['base', 'lamp']):
         key = name + '_' + layer

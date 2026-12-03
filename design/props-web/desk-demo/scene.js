@@ -271,6 +271,7 @@ export function buildScene(THREE, opts = {}) {
   // слева гнёзда трубки и решётка, справа панель — экранчик, красная лампа входящего, 4 синие служебные кнопки, 12 цифровых.
   // Верх корпуса — фото строго сверху (GEN74 PT1) одной картинкой, детали стоят по его разметке (доли кадра u, vt — сверху);
   // у каждой кнопки своя деталь (в игре нажимается каждая), гнёзда и решётка — настоящие вырезы. Трубка — угловатая, со снятыми фасками.
+  let PHI = null;      // места частей телефона в осях его верхней панели — для нажатий, трубки и экранчика на странице
   { const ph = new THREE.Group(); ph.name = 'phone'; ph.position.set(S.phone.x, T, S.phone.z); ph.rotation.y = S.phone.ry; g.add(ph);
     const P = { parent: ph }, W = 0.19, L = 0.2324, Hb = 0.074, Hf = 0.03, a = Math.atan((Hb - Hf) / L), Ls = L / Math.cos(a), b = 0.0006, hTop = (z) => (Hb + Hf) / 2 - z * Math.tan(a);
     // стенки: кольцо по плану, верх срезан по наклону; внутри темно (видно сквозь решётку)
@@ -305,6 +306,8 @@ export function buildScene(THREE, opts = {}) {
     const FU = [[0.427, 0.535], [0.561, 0.666], [0.694, 0.8], [0.825, 0.933]], KU = [[0.459, 0.584], [0.616, 0.741], [0.773, 0.898]], KV = [[0.355, 0.446], [0.471, 0.561], [0.586, 0.677], [0.701, 0.790]];
     FU.forEach((u, i) => add(slab([u[0], 0.248, u[1], 0.300], -0.0006, 0.0018, 0.0022), M.ph_top, 'phone_fkey' + i, 0, 0, 0, TP));
     KV.forEach((v, r) => KU.forEach((u, c) => add(slab([u[0], v[0], u[1], v[1]], -0.0006, 0.0026, 0.003, 0.0008), M.ph_top, 'phone_key' + (r * 3 + c), 0, 0, 0, TP)));
+    PHI = { pos: [S.phone.x, T, S.phone.z], ry: S.phone.ry, topY: (Hb + Hf) / 2, rx: -(Math.PI / 2 - a), keys: KV.flatMap((v) => KU.map((u) => box(u[0], v[0], u[1], v[1]))), fkeys: FU.map((u) => box(u[0], 0.248, u[1], 0.300)), hook: box(0.177, 0.097, 0.245, 0.219), lcd: box(...LCD),
+      dsp: { y0: (() => { const [, h, , cy] = box(0.405, 0.045, 0.962, 0.208); return cy - h / 2; })(), rx: 0.2, z: 0.0004 }, hs: { x: X(0.21), y: 0.001, hw: 0.0305, hl: 0.1085, lift: [-0.012, -0.012, 0.03], yaw: -8 * Math.PI / 180 } };
     // трубка (по PH7-B): тело по сечениям вдоль длины. Сечение — стенки и выпуклая спинка со скруглёнными плечами; концы — тяжёлые блоки,
     // уходящие в гнёзда, под рукоятью просвет (видна решётка), рукоять чуть уже концов, торцы скруглены. Спинка — фото сверху (GEN74 PH1), низ и торцы — пластик
     { const hx = X(0.21), hy = 0.001, E = 0.029, Wg = 0.0235, Lh = 0.1075, K = 16, NY = 96, R = K + 3, sm = (e0, e1, x) => { const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
@@ -323,9 +326,12 @@ export function buildScene(THREE, opts = {}) {
       let bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(bp, 3)); bg.setIndex(bidx); bg = bg.toNonIndexed(); bg.computeVertexNormals();
       add(uvMeters(bg), M.ph_plastic, 'phone_handset_under', 0, 0, 0, TP); }
     // витой шнур: от нижнего конца трубки по столу влево и назад, к гнезду в левой стенке (в запекание не идёт — слишком мелкая сетка)
-    { const base = new THREE.CatmullRomCurve3([[-0.055, 0.04, 0.112], [-0.058, 0.02, 0.135], [-0.075, 0.0072, 0.15], [-0.12, 0.0072, 0.12], [-0.145, 0.0072, 0.04], [-0.13, 0.0072, -0.04], [-0.105, 0.011, -0.074], [-0.094, 0.014, -0.08]].map((q) => new THREE.Vector3(...q)));
-      class Coil extends THREE.Curve { getPoint(t, o = new THREE.Vector3()) { const q = base.getPoint(t), tg = base.getTangent(t), up = Math.abs(tg.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0), n1 = new THREE.Vector3().crossVectors(tg, up).normalize(), n2 = new THREE.Vector3().crossVectors(tg, n1), k = Math.min(1, t / 0.03, (1 - t) / 0.03), an = t * 96 * Math.PI * 2; return o.copy(q).addScaledVector(n1, Math.cos(an) * 0.0052 * k).addScaledVector(n2, Math.sin(an) * 0.0052 * k); } }
-      const coil = new Coil(); coil.arcLengthDivisions = 6000; add(new THREE.TubeGeometry(coil, 3400, 0.0016, 10, false), M.plastic, 'phone_cord', 0, 0, 0, { parent: ph, noBake: true }); } }
+    // трубка снята (на странице — по щелчку): второй шнур, конец поднят вместе с трубкой; виден один из двух
+    { const P0 = [[-0.055, 0.04, 0.112], [-0.058, 0.02, 0.135], [-0.075, 0.0072, 0.15], [-0.12, 0.0072, 0.12], [-0.145, 0.0072, 0.04], [-0.13, 0.0072, -0.04], [-0.105, 0.011, -0.074], [-0.094, 0.014, -0.08]], P1 = [[-0.081, 0.071, 0.122], [-0.086, 0.045, 0.146], [-0.094, 0.0125, 0.156]].concat(P0.slice(3));
+      const mk = (pts, name, vis) => { const base = new THREE.CatmullRomCurve3(pts.map((q) => new THREE.Vector3(...q)));
+        class Coil extends THREE.Curve { getPoint(t, o = new THREE.Vector3()) { const q = base.getPoint(t), tg = base.getTangent(t), up = Math.abs(tg.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0), n1 = new THREE.Vector3().crossVectors(tg, up).normalize(), n2 = new THREE.Vector3().crossVectors(tg, n1), k = Math.min(1, t / 0.03, (1 - t) / 0.03), an = t * 96 * Math.PI * 2; return o.copy(q).addScaledVector(n1, Math.cos(an) * 0.0052 * k).addScaledVector(n2, Math.sin(an) * 0.0052 * k); } }
+        const coil = new Coil(); coil.arcLengthDivisions = 6000; const e = add(new THREE.TubeGeometry(coil, 2100, 0.0016, 8, false), M.plastic, name, 0, 0, 0, { parent: ph, noBake: true }); e.visible = vis; e.userData.cord = vis ? 'down' : 'up'; };
+      mk(P0, 'phone_cord', true); mk(P1, 'phone_cordup', false); } }
   // стакан GL2 (автор 03.12: рифлёный, тонкое дно, низкий, без льда; «для атмосферы», роли в деле нет): снаружи вертикальные грани до гладкого пояска у кромки
   { const gl = new THREE.Group(); gl.name = 'glass'; gl.position.set(S.glass.x, T, S.glass.z); g.add(gl); const GP = { parent: gl, noBake: true, cast: false }, R0 = 0.036, R1 = 0.038, Hg = 0.084, nF = 64, seg = nF * 6, rows = 20, pos = [], uv = [], idx = [];
     const sm = (e0, e1, x) => { const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
@@ -373,5 +379,5 @@ export function buildScene(THREE, opts = {}) {
     { name: 'desk_lamp', layer: 'lamp', type: 'spot', pos: lampPos, target: [lampPos[0], T, lampPos[2] + 0.05], intensity: 2.1, decay: 2, bake: 2.1, radius: 0.0225 * LS, color: [1.0, 0.80, 0.52], angle: 1.25, penumbra: 0.45 },
     { name: 'window', layer: 'window', type: 'spot', pos: [3.6, 3.4, 3.1], target: [1.0, 0.9, -0.2], intensity: 110, color: [0.62, 0.70, 0.86], angle: 0.42, penumbra: 0.4, radius: 0.02 },
   ];
-  return { group: g, lights, materials: M, fx: FX, shade: SH, lamp: { bulb: lampPos, r: 0.0225 * LS, scale: LS, atlas } };
+  return { group: g, lights, materials: M, fx: FX, shade: SH, phone: PHI, lamp: { bulb: lampPos, r: 0.0225 * LS, scale: LS, atlas } };
 }

@@ -22,7 +22,10 @@
   button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
   #more { position: fixed; top: calc(56px + env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); width: min(300px, calc(100% - 32px)); box-sizing: border-box; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px; display: flex; flex-wrap: wrap; gap: 6px; z-index: 3; }
   #more button { flex: 1 1 45%; } #warn { position: fixed; z-index: 5; top: calc(58px + env(safe-area-inset-top, 0px)); left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); max-width: 560px; margin: 0 auto; box-sizing: border-box; background: rgba(40,26,10,.94); border: 1px solid #c9a15a; border-radius: 12px; padding: 10px 12px; display: flex; gap: 10px; align-items: center; font-size: 13px; }
-  #warn span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; } #warn button { flex: 0 0 auto; min-height: 38px; padding: 6px 12px; }
+  #perf { position: fixed; z-index: 6; left: max(16px, env(safe-area-inset-left, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: min(560px, calc(100% - 32px)); box-sizing: border-box; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 13px; }
+#perf pre { margin: 0 0 8px; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.5 ui-monospace, Consolas, monospace; user-select: text; -webkit-user-select: text; }
+#perf div { display: flex; gap: 6px; }
+#warn span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; } #warn button { flex: 0 0 auto; min-height: 38px; padding: 6px 12px; }
   body.clean #warn { display: none; }
   #how, #lst { flex-basis: 100%; margin: 2px 2px 0; font-size: 12px; color: var(--dim); }
   @media (max-width: 720px), (max-height: 500px) { #top #tt { display: none; } #top { justify-content: flex-end; } }
@@ -44,10 +47,11 @@
   <div id="tools"><button id="bLamp">Лампа</button><button id="bMore" aria-expanded="false" aria-controls="more">Ещё</button></div></div>
 <div id="warn" hidden role="alert"><span id="warnT"></span><button id="warnB">Обновить</button></div>
 <div id="more" hidden>
-  <button id="bScreen">Монитор</button><button id="bGlass">Стакан</button><button id="bKeys">Кнопки</button><button id="bHaze">Дымка</button><button id="bWood">Дерево</button><button id="bWd">Стена</button><button id="bBs">Доска</button><button id="bCab">Шкаф</button><button id="bBind">Папки</button><button id="bFilm">Плёнка</button><button id="bCam">Камера</button><button id="bVar">Вариант</button><button id="bFit">Кадр целиком</button>
+  <button id="bScreen">Монитор</button><button id="bGlass">Стакан</button><button id="bKeys">Кнопки</button><button id="bHaze">Дымка</button><button id="bWood">Дерево</button><button id="bWd">Стена</button><button id="bBs">Доска</button><button id="bCab">Шкаф</button><button id="bBind">Папки</button><button id="bFilm">Плёнка</button><button id="bCam">Камера</button><button id="bVar">Вариант</button><button id="bRing">Входящий: нет</button><button id="bFit">Кадр целиком</button><button id="bPerf">Скорость</button>
   <p id="how">Один палец или мышь — двигать кадр. Два пальца или колесо — приближать. Двойное касание — вернуть.</p>
   <p id="lst"></p>
 </div>
+<div id="perf" hidden><pre id="perfT"></pre><div><button id="perfC">Скопировать</button><button id="perfX">Закрыть</button></div></div>
 <div id="bar">
   <button data-v="desk">Стол</button><button data-v="lamp">Лампа</button><button data-v="monitor">Монитор</button><button data-v="pcq">Компьютер</button><button data-v="phone">Телефон</button><button data-v="glass">Стакан</button><button data-v="tray">Лоток</button><button data-v="folders">Папки</button><button data-v="top">Столешница</button><button data-v="wall">Доска</button><button data-v="wide">Общий</button>
 </div>
@@ -85,7 +89,7 @@ canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); warn('�
 const dpr = devicePixelRatio || 1, SSF = parseFloat(params.get('ss') || (dpr >= 1.5 ? '1' : '2'));
 renderer.setPixelRatio(Math.min(dpr * SSF, 3));
 renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.AgXToneMapping; const EXP0 = parseFloat(params.get('exp') || '1.0'); renderer.toneMappingExposure = EXP0;
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;      // комната неподвижна: тени пересчитываются при смене состояния (captureEnv), а не каждый кадр
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x030303);
 const camera = new THREE.PerspectiveCamera(46, 1, 0.03, 30);
 const FR = ({ k: 1, a: 1, b: 1, c: 1, d: 1, old: 1 })[params.get('fr')] ? params.get('fr') : 'k';      // вариант рамы доски
@@ -111,7 +115,8 @@ const mkG = () => ({ lm1: { value: null }, lm2: { value: null }, lmW: { value: n
 // ---------- поверхности: фото-карты по имени материала
 const TL = new THREE.TextureLoader();
 const PBS = { a: 'серые', b: 'тёплые серые', c: 'графит', 0: 'синие' }; let PB = PBS[params.get('pb')] ? params.get('pb') : 'a'; const PBF = () => (PB === '0' ? 'ph_top_a.jpg' : 'ph_top_pb' + PB + '.jpg');      // кнопки телефона: автор 03.12 — выделить, но не синим
-const tex = (file, srgb, rep) => { const own = file.includes('/'); const t = TL.load((own ? '' : 'tex/') + file, () => later(), undefined, () => console.warn('[desk] нет карты ' + file)); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 16; if (own) t.flipY = false;      // карты из Blender лежат по развёртке glTF
+const TXC = {};      // одна карта — одна загрузка в видеопамять: повторный вызов берёт копию с общим источником (свои повтор и сдвиг)
+const tex = (file, srgb, rep) => { const own = file.includes('/'), key = file + (srgb ? '|s' : '|l'), c0 = TXC[key]; let t; if (c0) { t = c0.t.clone(); c0.more.push(t); if (c0.done) t.needsUpdate = true; } else { const c = TXC[key] = { t: null, more: [], done: false }; t = c.t = TL.load((own ? '' : 'tex/') + file, () => { c.done = true; for (const q of c.more) q.needsUpdate = true; later(); }, undefined, () => console.warn('[desk] нет карты ' + file)); } t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 16; if (own) t.flipY = false;      // карты из Blender лежат по развёртке glTF
   if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); if (rep[2] != null) t.offset.set(rep[2], rep[3]); } return t; };
 const glowTex = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const q = c.getContext('2d'), g = q.createLinearGradient(0, 0, 256, 0);
   g.addColorStop(0, '#2a2a2a'); g.addColorStop(0.5, '#ffffff'); g.addColorStop(1, '#2a2a2a'); q.fillStyle = g; q.fillRect(0, 0, 256, 64);
@@ -170,7 +175,7 @@ const LIB = {
   wood_dark: Object.assign(P({ map: tex('wood_a.jpg', true, [0.45, 1.1]), color: 0x8a7a70, normalMap: tex('wood_n.png', false, [0.45, 1.1]), normalScale: new THREE.Vector2(0.4, 0.4), roughness: 0.5, metalness: 0 }), { userData: { fillK: pf('wdf', '0.3'), fillY: 1.15 } }),
   frame: frameMat(),
   wall: wallMat(),
-  cork: Object.assign(P({ map: tex('board_a.jpg', true), color: new THREE.Color(1.0, 0.84, 0.6), roughness: 0.9, metalness: 0 }), { userData: { dirK: 0.25, wash: 'cork', goboK: 0, lampWarm: 1, lampK: pf('ckl', '0.6'), lampBlur: pf('lbr', '0.006'), lampCap: pf('ckcap', '0') || undefined } }),      // доска с листами — одна картинка; блик ослаблен, а свет ламп сверху сжат (boardCap): верх не выгорает, низ не тонет — листы читаются по всей доске
+  cork: Object.assign(P({ map: tex('board_a.jpg', true), color: new THREE.Color(1.0, 0.84, 0.6), roughness: 0.9, metalness: 0 }), { userData: { dirK: 0.25, wash: 'cork', goboK: 0, lampWarm: 1, lampK: pf('ckl', '1'), lampBlur: pf('lbr', '0.006'), lampCap: pf('ckcap', '0') || undefined } }),      // доска с листами — одна картинка; блик ослаблен, а свет ламп сверху сжат (boardCap): верх не выгорает, низ не тонет — листы читаются по всей доске
   tray_paper: Object.assign(P({ color: new THREE.Color(0xe9e3d2).multiplyScalar(pf('tpk', '0.62')), normalMap: tex('paper_n.png', false, [1, 1]), normalScale: new THREE.Vector2(0.14, 0.14), roughness: 0.84, metalness: 0, side: THREE.DoubleSide }), { userData: { lampK: pf('tpl', '1.6'), lampWarm: 1, lampGrad: pf('tpg', '0.035'), boardK: pf('tpb', '0.3'), boardCap: 1.2, moonK: pf('tpmk', '0.1') } }),
   paper: P({ color: 0xe9e3d2, normalMap: tex('paper_n.png', false, [1, 1]), normalScale: new THREE.Vector2(pf('pns', '0.14'), pf('pns', '0.14')), roughness: 0.84, metalness: 0, side: THREE.DoubleSide }),
   note: P({ color: 0xd9c65a, roughness: 0.86, metalness: 0, side: THREE.DoubleSide }), photo: P({ color: 0x8b8982, roughness: 0.42, metalness: 0, side: THREE.DoubleSide }),
@@ -324,16 +329,30 @@ function uvRight(root) { root.updateMatrixWorld(true); const v = new THREE.Vecto
           uv[i * 2 + 1] = c01((ly + 0.1) / 0.2); } }
       o.geometry.setAttribute('color', new THREE.BufferAttribute(col, 3)); }
     o.geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); }); }
-function pushWall(root) { root.updateMatrixWorld(true); const v = new THREE.Vector3(), n = new THREE.Vector3(), d = new THREE.Vector3(), m3 = new THREE.Matrix3(), seen = new Set(), WZ = S.wallZ;
-  root.traverse((o) => { if (!o.isMesh || seen.has(o.geometry)) return; seen.add(o.geometry); const p = o.geometry.attributes.position, mat = (o.material.name || '').split('__')[0], off = new Float32Array(p.count * 3), isB = mat === 'binder' || mat === 'binder2'; m3.setFromMatrix4(o.matrixWorld).invert(); let k = 0;
-    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); n.copy(v); const near = v.z < WZ + 0.26 && v.x > 0.8;
-      if (mat === 'cork' || mat === 'frame' || mat === 'frame_joint') n.set(v.x * BS, BRD_Y0 + BDY + (v.y - BRD_Y0) * BS, WZ - WD + (v.z - WZ) * BS);      // доска растёт от нижней кромки
-      else if (mat === 'cab' || (near && v.x > 0.97 && v.y < 1.2)) n.set(v.x + CABDX, v.y, v.z - WD);      // шкаф с ручками
-      else if (isB || (near && v.y >= 1.33)) n.set(v.x + SDX + BDX, v.y, v.z - WD - (isB ? 0 : 0.004));      // папки с ярлыками
-      else if (near && v.y >= 1.15) n.set(v.x + SDX, v.y, v.z - WD);      // полка с уголком
-      else if (v.z <= WZ + 0.0005) n.z = v.z - WD;      // стена с доской; у пола, потолка и боковых стен — дальний край
+// правило сдвига стены с доской и вещей у неё; P — набор чисел (на странице — выбранный, у запечённой сцены — свой, из layers.json)
+const PUSH0 = { wd: WD, bs: BS, sdx: SDX, cabdx: CABDX, bdx: BDX, bdy: BDY };
+function pushMap(v, mat, n, P) { const WZ = S.wallZ, isB = mat === 'binder' || mat === 'binder2', near = v.z < WZ + 0.26 && v.x > 0.8; n.copy(v);
+  if (mat === 'cork' || mat === 'frame' || mat === 'frame_joint') n.set(v.x * P.bs, BRD_Y0 + P.bdy + (v.y - BRD_Y0) * P.bs, WZ - P.wd + (v.z - WZ) * P.bs);      // доска растёт от нижней кромки
+  else if (mat === 'cab' || (near && v.x > 0.97 && v.y < 1.2)) n.set(v.x + P.cabdx, v.y, v.z - P.wd);      // шкаф с ручками
+  else if (isB || (near && v.y >= 1.33)) n.set(v.x + P.sdx + P.bdx, v.y, v.z - P.wd - (isB ? 0 : 0.004));      // папки с ярлыками
+  else if (near && v.y >= 1.15) n.set(v.x + P.sdx, v.y, v.z - P.wd);      // полка с уголком
+  else if (v.z <= WZ + 0.0005) n.z = v.z - P.wd;      // стена с доской; у пола, потолка и боковых стен — дальний край
+  return n; }
+function pushWall(root) { root.updateMatrixWorld(true); const v = new THREE.Vector3(), n = new THREE.Vector3(), d = new THREE.Vector3(), m3 = new THREE.Matrix3(), seen = new Set();
+  root.traverse((o) => { if (!o.isMesh || seen.has(o.geometry)) return; seen.add(o.geometry); const p = o.geometry.attributes.position, mat = (o.material.name || '').split('__')[0], off = new Float32Array(p.count * 3); m3.setFromMatrix4(o.matrixWorld).invert(); let k = 0;
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); pushMap(v, mat, n, PUSH0);
       if (n.distanceToSquared(v) > 1e-12) { d.subVectors(n, v).applyMatrix3(m3); p.setXYZ(i, p.getX(i) + d.x, p.getY(i) + d.y, p.getZ(i) + d.z); off[i * 3] = v.x - n.x; off[i * 3 + 1] = v.y - n.y; off[i * 3 + 2] = v.z - n.z; k++; } }
     if (k) { p.needsUpdate = true; o.geometry.setAttribute('rpOff', new THREE.BufferAttribute(off, 3)); o.geometry.computeBoundingBox(); o.geometry.computeBoundingSphere(); } }); }
+// обратный ход: свет в Blender посчитан для уже сдвинутой стены (числа P — в layers.json), а формулы света и развёртка шкафа живут в прежних
+// координатах. Возвращаем точки на прежние места — дальше всё идёт как раньше (uvRight, затем pushWall с числами страницы)
+function unpushWall(root, P) { root.updateMatrixWorld(true); const w = new THREE.Vector3(), f = new THREE.Vector3(), n = new THREE.Vector3(), d = new THREE.Vector3(), m3 = new THREE.Matrix3(), seen = new Set(), WZ = S.wallZ; let miss = 0, moved = 0;
+  root.traverse((o) => { if (!o.isMesh || seen.has(o.geometry)) return; seen.add(o.geometry); const p = o.geometry.attributes.position, mat = (o.material.name || '').split('__')[0], isB = mat === 'binder' || mat === 'binder2', brd = mat === 'cork' || mat === 'frame' || mat === 'frame_joint'; m3.setFromMatrix4(o.matrixWorld).invert(); let k = 0;
+    for (let i = 0; i < p.count; i++) { w.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld);
+      const cs = brd ? [[w.x / P.bs, BRD_Y0 + (w.y - BRD_Y0 - P.bdy) / P.bs, WZ + (w.z - WZ + P.wd) / P.bs]] : [[w.x - P.cabdx, w.y, w.z + P.wd], [w.x - P.sdx - P.bdx, w.y, w.z + P.wd + (isB ? 0 : 0.004)], [w.x - P.sdx, w.y, w.z + P.wd], [w.x, w.y, w.z + P.wd], [w.x, w.y, w.z]]; let ok = false;
+      for (const c of cs) { f.set(c[0], c[1], c[2]); if (pushMap(f, mat, n, P).distanceToSquared(w) < 1e-8) { ok = true; break; } }
+      if (!ok) { miss++; continue; } if (f.distanceToSquared(w) > 1e-12) { d.subVectors(f, w).applyMatrix3(m3); p.setXYZ(i, p.getX(i) + d.x, p.getY(i) + d.y, p.getZ(i) + d.z); k++; } }
+    if (k) { moved += k; p.needsUpdate = true; } });
+  if (miss) console.warn('[desk] обратный сдвиг стены: не нашли прежнее место у ' + miss + ' точек'); window.__unpush = { moved, miss }; }
 function takeDynamic() { const keep = []; built.group.traverse((o) => { if (o.isMesh && o.userData.noBake) keep.push(o); });
   for (const o of keep) { o.updateWorldMatrix(true, false); const m = o.matrixWorld.clone(); dyn.add(o); m.decompose(o.position, o.quaternion, o.scale); } dress(dyn); }
 const HALF = (() => { const t = new Uint16Array(65536); for (let i = 0; i < 65536; i++) t[i] = THREE.DataUtils.toHalfFloat(i / 65535); return t; })();
@@ -360,7 +379,7 @@ async function loadBaked(half) {
   const LY = ['board', 'lamp', 'window'];
   const made = []; try { for (const g of Object.keys(info.res)) { const t = []; for (const ly of LY) { const q = await lm16(base + 'lm_' + g + '_' + ly + '.png', half); made.push(q); t.push(q); }
     G[g].base = t[0]; G[g].lm1.value = t[1]; G[g].lm2.value = t[2]; G[g].k = LY.map((ly) => info.k * info.scale[g + '_' + ly]); } } catch (e) { for (const q of made) q.dispose(); throw e; }
-  dress(gltf.scene); scene.add(gltf.scene); uvRight(gltf.scene); pushWall(gltf.scene); return true;
+  dress(gltf.scene); scene.add(gltf.scene); if (info.push) unpushWall(gltf.scene, info.push); uvRight(gltf.scene); pushWall(gltf.scene); return true;
 }
 
 // ---------- отражения: снимок самой комнаты; шейдер привязывает его к стенам
@@ -369,7 +388,7 @@ const pmrem = new THREE.PMREMGenerator(renderer); let envRT = null;
 // у латуни лампы — свой снимок окружения, от самой лампы: в нём светящееся нутро колпака над основанием и стол под ним
 const cubeRT2 = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType }), cubeCam2 = new THREE.CubeCamera(0.02, 20, cubeRT2); cubeCam2.position.set(S.lamp.x, S.top + 0.17, S.lamp.z + 0.02); let envRT2 = null;
 // проба «задняя часть комнаты для отражений» (параметр back, по умолчанию выключена): окно с жалюзи и дверь со светом из коридора видны только снимку окружения
-function captureEnv() { scene.environment = null; UM.mirOn.value = 0; cubeCam.update(renderer, scene); const rt = pmrem.fromCubemap(cubeRT.texture); if (envRT) envRT.dispose(); envRT = rt; scene.environment = rt.texture;
+function captureEnv() { renderer.shadowMap.needsUpdate = true; scene.environment = null; UM.mirOn.value = 0; cubeCam.update(renderer, scene); const rt = pmrem.fromCubemap(cubeRT.texture); if (envRT) envRT.dispose(); envRT = rt; scene.environment = rt.texture;
   if (brassMeshes.length) { for (const o of brassMeshes) o.visible = false; cubeCam2.update(renderer, scene); for (const o of brassMeshes) o.visible = true; const r2 = pmrem.fromCubemap(cubeRT2.texture); for (const k of ['lamp_brass', 'lamp_bead']) each(k, (m) => { m.envMap = r2.texture; m.needsUpdate = true; }); if (envRT2) envRT2.dispose(); envRT2 = r2; } }
 // зеркальный проход для лака столешницы: сцена, отражённая в плоскости стола; размытие — уровнями уменьшенной копии по шероховатости
 const mirror = new Reflector(new THREE.PlaneGeometry(S.deskW, S.deskD), { textureWidth: 1024, textureHeight: 1024, clipBias: 0.0005, multisample: 4 }); mirror.rotation.x = -Math.PI / 2; mirror.position.set(0, S.top, 0); mirror.updateMatrixWorld(true);
@@ -505,6 +524,39 @@ function setIes() { const pr = IES.find((q) => q.id === IESK.slice(0, 5)), P = (
   let sum = 0, n = 0; const hw = S.board.w / 2 * BS, hh = S.board.h / 2 * BS, cy = U.uBs.value.y; for (let i = 0; i < 24; i++) for (let j = 0; j < 10; j++) { sum += iesLum(pr, P, -hw + (i + 0.5) * hw / 12, cy - hh + (j + 0.5) * hh / 5); n++; }
   U.uIesT.value = IEST[IESK]; U.uIes.value.set(1, P[5] * Math.PI / 180, 0.5 / pr.nh, 1); U.uIesC.value.set(P[4], Math.max(sum / n, 1e-4), pf('iesl0', '0.15'), pf('iesl1', '0.7')); }
 setIes();
+// замер скорости (автор 04.12): кнопка «Скорость» считает на этом компьютере цену одного кадра без ожидания экрана,
+// цену смены состояния (лампа, вид), память карт и видеокарту — чтобы знать, что оптимизировать под слабый ноутбук
+{ const box = document.getElementById('perf'), txt = document.getElementById('perfT'), gl = renderer.getContext(), px = new Uint8Array(4);
+  const sync = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px), med = (a) => a.slice().sort((x, y) => x - y)[a.length >> 1], f1 = (x) => x.toFixed(1).replace('.', ',');
+  const cost = (fn, n) => { fn(); sync(); const r = []; for (let i = 0; i < n; i++) { const t = performance.now(); fn(); sync(); r.push(performance.now() - t); } return med(r); };
+  const texMem = () => { let b = 0, n = 0, big = 0; const seen = new Set(), one = (t) => { if (!t || !t.isTexture) return; const id = t.source ? t.source.uuid : t.uuid; if ( !t.isTexture || !t.image || seen.has(id)) return; seen.add(id); const w = t.image.width || 0, h = t.image.height || 0; b += w * h * (t.type === THREE.HalfFloatType ? 8 : 4) * (t.generateMipmaps === false ? 1 : 4 / 3); n++; if (Math.max(w, h) >= 4096) big++; };
+    scene.traverse((o) => { for (const m of [].concat(o.material || [])) { for (const k in m) one(m[k]); if (m.uniforms) for (const k in m.uniforms) one(m.uniforms[k] && m.uniforms[k].value); } }); for (const k in U) one(U[k] && U[k].value); return [n, b / 1048576, big]; };
+  const frames = (n) => new Promise((res) => { const ts = [], step = (t) => { ts.push(t); render(); if (ts.length <= n) requestAnimationFrame(step); else { const d = []; for (let i = 1; i < ts.length; i++) d.push(ts[i] - ts[i - 1]); res(med(d)); } }; requestAnimationFrame(step); });
+  const verdict = (ms) => ms <= 16.7 ? 'хватает на 60 кадров в секунду' : ms <= 33.4 ? 'хватает на 30 кадров в секунду, на 60 — нет' : 'меньше 30 кадров в секунду';
+  window.__perf = async () => { const pr0 = renderer.getPixelRatio(), cv = renderer.domElement, ext = gl.getExtension('WEBGL_debug_renderer_info'), gpu = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+    renderer.info.autoReset = false; renderer.info.reset(); render(); const calls = renderer.info.render.calls, tris = renderer.info.render.triangles; renderer.info.autoReset = true;
+    const size = cv.width + '×' + cv.height, full = cost(render, 12), state = cost(() => { captureEnv(); render(); }, 5), scr = await frames(60);
+    let half = null, hs = ''; if (pr0 > dpr * 1.01) { renderer.setPixelRatio(dpr); resize(); hs = cv.width + '×' + cv.height; half = cost(render, 12); renderer.setPixelRatio(pr0); resize(); }
+    let plain = null; if (st.film) { st.film = false; plain = cost(render, 12); st.film = true; }
+    const [tn, tm, big] = texMem(); let dl = 0; try { for (const e of performance.getEntriesByType('resource')) dl += e.encodedBodySize || 0; } catch (e) { /* не страшно */ }
+    const L = ['Замер скорости · вид «' + st.view + '», лампа ' + (st.lamp ? 'горит' : 'погашена'),
+      'Окно ' + innerWidth + '×' + innerHeight + ', плотность экрана ' + f1(dpr) + ', кадр считается ' + size,
+      'Видеокарта: ' + gpu,
+      'Один кадр (движение камеры): ' + f1(full) + ' мс — ' + verdict(full),
+      'На экране сейчас: ' + f1(1000 / scr) + ' кадров в секунду'];
+    if (half != null) L.push('Тот же кадр без сглаживания ×' + f1(pr0 / dpr) + ' (' + hs + '): ' + f1(half) + ' мс');
+    if (plain != null) L.push('Тот же кадр без плёнки, дымки и затенения углов: ' + f1(plain) + ' мс');
+    L.push('Смена состояния (лампа, вид): ' + f1(state) + ' мс', 'Вызовов отрисовки ' + calls + ', треугольников ' + Math.round(tris / 1000) + ' тыс.',
+      'Карт ' + tn + ' (из них 4096 и больше — ' + big + '), в видеопамяти около ' + Math.round(tm) + ' МБ', 'Скачано ' + Math.round(dl / 1048576) + ' МБ');
+    later(); return L.join('\n'); };
+  // разбор для оптимизации: треугольники по вещам (один проход сцены) и карты по размеру
+  window.__perfDetail = () => { const tri = {}, tx = [], seen = new Set(), one = (t, who) => { if (!t || !t.isTexture) return; const id = t.source ? t.source.uuid : t.uuid; if ( !t.isTexture || !t.image || seen.has(id)) return; seen.add(id); const w = t.image.width || 0, h = t.image.height || 0, src = t.image.src ? t.image.src.split('/').pop().split('?')[0] : (t.name || (t.isDataTexture ? 'расчётная' : 'холст')) + ' · ' + who; tx.push([src, w, h, Math.round(w * h * (t.type === THREE.HalfFloatType ? 8 : 4) * (t.generateMipmaps === false ? 1 : 4 / 3) / 104857.6) / 10]); };
+    scene.traverse((o) => { if (!o.isMesh || !o.geometry) return; let top = o; while (top.parent && top.parent !== scene && top.parent.name !== 'desk_demo') top = top.parent; const g = o.geometry, n = (g.index ? g.index.count : g.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1), k = top.name || o.name || '?'; tri[k] = (tri[k] || 0) + Math.round(n);
+      for (const m of [].concat(o.material || [])) { for (const q in m) one(m[q], (m.name || k) + '.' + q); if (m.uniforms) for (const q in m.uniforms) one(m.uniforms[q] && m.uniforms[q].value, (m.name || k) + '.' + q); } }); for (const q in U) one(U[q] && U[q].value, 'U.' + q);
+    return JSON.stringify({ tri: Object.entries(tri).sort((a, b) => b[1] - a[1]), tx: tx.sort((a, b) => b[3] - a[3]) }); };
+  document.getElementById('bPerf').onclick = async () => { box.hidden = false; txt.textContent = 'Считаю, несколько секунд…'; await new Promise((r) => setTimeout(r, 80)); try { txt.textContent = await window.__perf(); } catch (e) { txt.textContent = 'Замер не получился: ' + e.message; } };
+  document.getElementById('perfC').onclick = () => { const t = txt.textContent, sel = () => { const r = document.createRange(); r.selectNodeContents(txt); const g = getSelection(); g.removeAllRanges(); g.addRange(r); }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).catch(sel); else sel(); };
+  document.getElementById('perfX').onclick = () => { box.hidden = true; }; }
 { const bh = document.getElementById('bHaze'), name = () => { bh.textContent = 'Атмосфера: ' + ATS[AT][0]; }; name(); bh.onclick = () => { const o = ['a', 'b', 'c', 'd']; AT = o[(o.indexOf(AT) + 1) % 4]; name(); apply(); later(); }; }
 { const bk = document.getElementById('bKeys'), name = () => { bk.textContent = 'Кнопки: ' + PBS[PB]; }; name();
   bk.onclick = () => { const ks = ['a', 'b', 'c', '0']; PB = ks[(ks.indexOf(PB) + 1) % ks.length]; name(); const a = tex(PBF(), true); for (const m of [LIB.ph_top, ...Object.values(INST.ph_top || {})]) { m.map = a; m.needsUpdate = true; } later(); }; }
@@ -527,9 +579,10 @@ for (const b of document.querySelectorAll('[data-v]')) b.onclick = () => { st.vi
   canvas.addEventListener('pointerdown', (e) => { pts.set(e.pointerId, [e.clientX, e.clientY]); try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* указатель уже отпущен */ } moved = 0; if (pts.size === 2) [pd, pc] = two(); });
   canvas.addEventListener('pointermove', (e) => { const p = pts.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; moved += Math.abs(dx) + Math.abs(dy); p[0] = e.clientX; p[1] = e.clientY;
     if (pts.size === 1) pan(dx, dy); else if (pts.size === 2) { const [d, c] = two(); if (pd > 0 && d > 0) { pan(c[0] - pc[0], c[1] - pc[1]); zoomAt(d / pd, c[0], c[1]); } pd = d; pc = c; } redraw(); });
-  const up = (e) => { if (!pts.delete(e.pointerId)) return; if (pts.size === 2) [pd, pc] = two();
+  const up = (e) => { if (!pts.delete(e.pointerId)) return; if (pts.size === 2) [pd, pc] = two(); if (e.type === 'pointerup' && !pts.size && moved < 6 && phoneTap(e.clientX, e.clientY, true)) { tapT = 0; return; }      // щелчок по детали телефона
     if (e.type === 'pointerup' && e.pointerType !== 'mouse' && !pts.size && moved < 12) { const now = performance.now(); if (now - tapT < 320 && tapP && Math.hypot(e.clientX - tapP[0], e.clientY - tapP[1]) < 40) { tapT = 0; home(); } else { tapT = now; tapP = [e.clientX, e.clientY]; } } };
-  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up); canvas.addEventListener('dblclick', home);
+  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up); canvas.addEventListener('dblclick', (e) => { if (!phoneTap(e.clientX, e.clientY, false)) home(); });      // двойной щелчок по кнопке телефона — это два нажатия, а не «вернуть кадр»
+  document.getElementById('bRing').onclick = () => phRing(!PH.ring);
   if (params.get('pz')) { const q = params.get('pz').split(',').map(Number); pz.z = q[0]; pz.x = q[1] || 0; pz.y = q[2] || 0; }
   if (params.get('wz')) { const q = params.get('wz').split(',').map(Number); wv.x = q[0]; wv.y = q[1]; wv.d = q[2]; } }
 
@@ -584,12 +637,61 @@ if (params.get('dev') !== '0') { const hold = new THREE.Group(); hold.position.s
   blob.rotation.x = -Math.PI / 2; blob.position.set(0.004, -0.0112, 0.004); blob.renderOrder = 2; hold.add(blob); }
 
 // ---------- выгрузка для Blender: формы и средний цвет поверхности, без фото-карт, свечения и экрана
+// ---------- телефон следователя: вид состояний (автор 04.12). Звонок, гудки и линии уже есть в игре (deskphone/call.ts, PhoneLook { offHook, pressed });
+// здесь — только как это выглядит: утопленная кнопка, снятая трубка со шнуром и рычагом, цифры на экранчике, лампа входящего.
+// Детали в запечённой сцене слиты по материалам, поэтому части находятся по местам точек в осях верхней панели телефона (built.phone).
+const PH = { meshes: [], hs: 0, press: new Float32Array(19), digits: '', last: '', ring: false, lit: false }, PHK = '123456789*0#';
+const lcdC = document.createElement('canvas'); lcdC.width = 1024; lcdC.height = 230; const lcdT = new THREE.CanvasTexture(lcdC); lcdT.colorSpace = THREE.SRGBColorSpace; lcdT.anisotropy = 8;
+function lcdDraw() { const c = lcdC.getContext('2d'), W = 58, H = 132, T = 13, G = 20, x0 = 44, y0 = 49, SEG = { 0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abfgcd' };
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 1024, 230); c.fillStyle = c.strokeStyle = 'rgba(12,16,11,0.9)'; c.lineCap = 'round';
+  const bar = (x, y, w, h) => { const r = Math.min(w, h) / 2; c.beginPath(); if (w > h) { c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.lineTo(x + w, y + r); c.lineTo(x + w - r, y + h); c.lineTo(x + r, y + h); c.lineTo(x, y + r); } else { c.moveTo(x + r, y); c.lineTo(x + w, y + r); c.lineTo(x + w, y + h - r); c.lineTo(x + r, y + h); c.lineTo(x, y + h - r); c.lineTo(x, y + r); } c.closePath(); c.fill(); };
+  [...PH.digits.slice(-12)].forEach((ch, i) => { const x = x0 + i * (W + G), h2 = (H - T) / 2; c.setTransform(1, 0, -0.07, 1, x + 0.07 * (y0 + H), y0);      // лёгкий наклон, как у сегментных экранчиков
+    if (SEG[ch]) { const q = { a: [1, 0, W - 2, T], g: [1, h2, W - 2, T], d: [1, H - T, W - 2, T], f: [0, 1, T, h2 + T - 2], b: [W - T, 1, T, h2 + T - 2], e: [0, h2 + 1, T, h2 + T - 2], c: [W - T, h2 + 1, T, h2 + T - 2] }; for (const k of SEG[ch]) bar(...q[k]); }
+    else { c.lineWidth = T * 0.8; c.beginPath(); if (ch === '*') for (const a of [0, 1, 2]) { const an = Math.PI / 2 + a * Math.PI / 3, r = W * 0.5; c.moveTo(W / 2 - r * Math.cos(an), H / 2 - r * Math.sin(an)); c.lineTo(W / 2 + r * Math.cos(an), H / 2 + r * Math.sin(an)); }
+      else for (const k of [0.3, 0.7]) { c.moveTo(W * k, H * 0.14); c.lineTo(W * k, H * 0.86); c.moveTo(0, H * (k * 0.9 + 0.05)); c.lineTo(W, H * (k * 0.9 + 0.05)); } c.stroke(); } });
+  lcdT.needsUpdate = true; }
+function phoneRig() { const I = built.phone; if (!I) return; scene.updateMatrixWorld(true);
+  const TOP = new THREE.Matrix4().makeTranslation(I.pos[0], I.pos[1], I.pos[2]).multiply(new THREE.Matrix4().makeRotationY(I.ry)).multiply(new THREE.Matrix4().makeTranslation(0, I.topY, 0)).multiply(new THREE.Matrix4().makeRotationX(I.rx)), INV = TOP.clone().invert(), q = new THREE.Vector3(), cnt = new Uint32Array(19);
+  const inR = (r, m) => Math.abs(q.x - r[2]) <= r[0] / 2 + m && Math.abs(q.y - r[3]) <= r[1] / 2 + m;
+  scene.traverse((o) => { if (!o.isMesh || !o.geometry) return; if (o.userData.cord) { PH['cord_' + o.userData.cord] = o; return; } const mat = (o.material.name || '').split('__')[0]; if (mat !== 'ph_top' && mat !== 'ph_hand' && mat !== 'ph_plastic') return;
+    const p = o.geometry.attributes.position, nr = o.geometry.attributes.normal, part = new Uint8Array(p.count), base = new Float32Array(p.count * 3), baseN = new Float32Array(p.count * 3), toTop = INV.clone().multiply(o.matrixWorld), toLoc = o.matrixWorld.clone().invert().multiply(TOP); let n = 0;
+    for (let i = 0; i < p.count; i++) { q.fromBufferAttribute(p, i); base[i * 3] = q.x; base[i * 3 + 1] = q.y; base[i * 3 + 2] = q.z; baseN[i * 3] = nr.getX(i); baseN[i * 3 + 1] = nr.getY(i); baseN[i * 3 + 2] = nr.getZ(i); q.applyMatrix4(toTop); let c = 0;
+      if (mat === 'ph_hand') c = 17; else if (mat === 'ph_plastic') { if (Math.abs(q.x - I.hs.x) <= I.hs.hw && Math.abs(q.y - I.hs.y) <= I.hs.hl && q.z > -0.0125) c = 17; }
+      else { if (q.z > -0.0012 && q.z < 0.004) { for (let k = 0; k < 12 && !c; k++) if (inR(I.keys[k], 0.0004)) c = k + 1; for (let k = 0; k < 4 && !c; k++) if (inR(I.fkeys[k], 0.0004)) c = 13 + k; } if (!c && q.z > -0.0142 && q.z < -0.0042 && inR(I.hook, 0.0004)) c = 18; }
+      part[i] = c; if (c) { n++; cnt[c]++; } }
+    o.userData.phPart = part; PH.meshes.push({ o, part, n, base, baseN, toTop, toLoc, lin: new THREE.Matrix3().setFromMatrix4(toLoc) }); });
+  const dg = new THREE.Mesh(new THREE.PlaneGeometry(I.lcd[0] * 0.94, I.lcd[1] * 0.62), new THREE.MeshBasicMaterial({ map: lcdT, transparent: true, depthWrite: false })); dg.name = 'phone_digits'; dg.matrixAutoUpdate = false; dg.renderOrder = 4;
+  dg.matrix.copy(TOP).multiply(new THREE.Matrix4().makeTranslation(0, I.dsp.y0, I.dsp.z)).multiply(new THREE.Matrix4().makeRotationX(I.dsp.rx)).multiply(new THREE.Matrix4().makeTranslation(I.lcd[2], I.lcd[3] - I.dsp.y0, 0.0017)); scene.add(dg);
+  PH.counts = Array.from(cnt); lcdDraw(); }
+function phoneApply() { const I = built.phone; if (!I || !PH.meshes.length) return; const v = new THREE.Vector3(), nn = new THREE.Vector3(), d = new THREE.Vector3(), M = new THREE.Matrix4(), m3 = new THREE.Matrix3(), e = PH.hs * PH.hs * (3 - 2 * PH.hs);
+  const H = new THREE.Matrix4().makeTranslation(I.hs.x + I.hs.lift[0] * e, I.hs.y + I.hs.lift[1] * e, I.hs.lift[2] * e).multiply(new THREE.Matrix4().makeRotationZ(I.hs.yaw * e)).multiply(new THREE.Matrix4().makeTranslation(-I.hs.x, -I.hs.y, 0));
+  for (const r of PH.meshes) { if (!r.n) continue; const p = r.o.geometry.attributes.position, nr = r.o.geometry.attributes.normal; M.copy(r.toLoc).multiply(H).multiply(r.toTop); m3.setFromMatrix4(M);
+    for (let i = 0; i < p.count; i++) { const c = r.part[i]; if (!c) continue; v.set(r.base[i * 3], r.base[i * 3 + 1], r.base[i * 3 + 2]);
+      if (c === 17) { v.applyMatrix4(M); nn.set(r.baseN[i * 3], r.baseN[i * 3 + 1], r.baseN[i * 3 + 2]).applyMatrix3(m3).normalize(); nr.setXYZ(i, nn.x, nn.y, nn.z); } else v.add(d.set(0, 0, c === 18 ? 0.006 * e : -PH.press[c]).applyMatrix3(r.lin));
+      p.setXYZ(i, v.x, v.y, v.z); } p.needsUpdate = true; nr.needsUpdate = true; }
+  if (PH.cord_down) PH.cord_down.visible = PH.hs < 0.5; if (PH.cord_up) PH.cord_up.visible = PH.hs >= 0.5;
+  each('ph_lamp', (m) => { m.emissive.setRGB(1, 0.02, 0.01); m.emissiveIntensity = PH.lit ? pf('tell', '0.55') : 0; }); }
+let phRaf = 0, phBlink = 0; const phAnim = [];
+function phTick(now) { phRaf = 0; for (let i = phAnim.length - 1; i >= 0; i--) if (phAnim[i](now)) phAnim.splice(i, 1); phoneApply(); render(); if (phAnim.length) phRaf = requestAnimationFrame(phTick); }
+const phGo = (f) => { phAnim.push(f); if (!phRaf) phRaf = requestAnimationFrame(phTick); };
+function phPress(c) { const t0 = performance.now(), D = c <= 12 ? 0.002 : 0.0015; phGo((now) => { const t = Math.max(0, (now - t0) / 200); PH.press[c] = D * (t < 0.35 ? t / 0.35 : Math.max(0, 1 - (t - 0.35) / 0.65)); return t >= 1; }); }
+function phHandset(up) { const t0 = performance.now(), a = PH.hs, b = up ? 1 : 0; if (up) phRing(false); else { if (PH.digits) PH.last = PH.digits; PH.digits = ''; lcdDraw(); }
+  phGo((now) => { const t = Math.min(1, Math.max(0, (now - t0) / 260)); PH.hs = a + (b - a) * t; renderer.shadowMap.needsUpdate = true; return t >= 1; }); }
+function phRing(on) { PH.ring = on; clearInterval(phBlink); PH.lit = on; if (on) phBlink = setInterval(() => { PH.lit = !PH.lit; phoneApply(); render(); }, 450); phoneApply(); render(); const b = document.getElementById('bRing'); if (b) b.textContent = 'Входящий: ' + (on ? 'идёт' : 'нет'); }
+function phAct(c) { if (c >= 1 && c <= 12) { phPress(c); PH.digits = (PH.digits + PHK[c - 1]).slice(-24); } else if (c === 13) { phPress(c); PH.digits = PH.digits.slice(0, -1); } else if (c === 14) { phPress(c); PH.digits = ''; } else if (c === 15) { phPress(c); if (PH.last) PH.digits = PH.last; } else if (c === 16) phPress(c); else if (c === 17) phHandset(PH.hs < 0.5); lcdDraw(); }
+const phRay = new THREE.Raycaster(), phV = new THREE.Vector2();
+function phoneTap(x, y, act) { if (!PH.meshes.length) return false; phV.set(2 * x / innerWidth - 1, 1 - 2 * y / innerHeight); camera.updateMatrixWorld(); phRay.setFromCamera(phV, camera); const h = phRay.intersectObjects(PH.meshes.map((r) => r.o), false)[0]; if (!h || !h.face) return false; const c = h.object.userData.phPart[h.face.a]; if (c && c !== 18 && act) phAct(c); return c > 0 && c !== 18; }
+// для снимков и проверки по кадрам: window.__phone({ hs: 0…1, key: номер детали, depth: 0…1, digits: '…', lit: true })
+window.__phone = (o = {}) => { if (o.hs != null) PH.hs = o.hs; PH.press.fill(0); if (o.key) PH.press[o.key] = (o.key <= 12 ? 0.002 : 0.0015) * (o.depth != null ? o.depth : 1); if (o.digits != null) { PH.digits = o.digits; lcdDraw(); } if (o.lit != null) PH.lit = !!o.lit; renderer.shadowMap.needsUpdate = true; phoneApply(); render(); return JSON.stringify({ counts: PH.counts, hs: PH.hs, digits: PH.digits }); };
+window.__phoneTap = (x, y) => phoneTap(x, y, true); window.__phoneState = () => JSON.stringify({ digits: PH.digits, last: PH.last, hs: PH.hs, ring: PH.ring });
+
 window.__export = async () => {
   const g = built.group.clone(true); const drop = [], plain = {}; g.traverse((o) => { if (o.userData.noBake) drop.push(o); }); for (const o of drop) o.parent.remove(o);
   g.traverse((o) => { if (!o.isMesh) return; const k = o.material.name, d = MATS[k]; if (!d) return;
     plain[k] = plain[k] || Object.assign(new THREE.MeshStandardMaterial({ color: d[0], roughness: d[1], metalness: d[2] }), { name: k }); o.material = plain[k]; });
   const buf = await new GLTFExporter().parseAsync(g, { binary: true }); let s = ''; const b = new Uint8Array(buf); for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
-  return { glb: btoa(s), lights: built.lights };
+  const dy = BRD_Y0 + BDY + S.board.h / 2 * BS - S.board.y;      // светильники доски едут вместе с доской
+  return { glb: btoa(s), push: PUSH0, lights: built.lights.map((d) => d.layer === 'board' ? Object.assign({}, d, { pos: [d.pos[0] * BS, d.pos[1] + dy, d.pos[2] - WD], target: [d.target[0] * BS, d.target[1] + dy, d.target[2] - WD] }) : d) };
 };
 
 (async () => {
@@ -599,6 +701,7 @@ window.__export = async () => {
   document.getElementById('lst').textContent = 'Свет: ' + (st.baked ? 'рассчитанный, ' + (st.lm === 'half' ? 'облегчённые карты' : 'полные карты') : CODE ? 'без расчёта (по запросу)' : 'без расчёта — не загрузился');
   if (!st.baked && !CODE) warn('Рассчитанный свет не загрузился: комната показана без него, судить о свете по этому виду нельзя. Причина: ' + st.why);
   if (st.baked) takeDynamic(); else { scene.add(built.group); dress(built.group); uvRight(built.group); pushWall(built.group); }
+  phoneRig(); { const t = (params.get('tel') || '').split(',').filter(Boolean), o = {}; for (const k of t) { if (k === 'up') o.hs = 1; else if (k === 'ring') o.lit = true; else if (k[0] === 'd') o.digits = k.slice(1); else if (k[0] === 'k') o.key = parseInt(k.slice(1), 10); } if (t.length) window.__phone(o); }      // tel=up,d0612,k5,ring — состояние телефона для снимков
   resize(); apply(); window.__st = st; window.__ready = true;
   if (params.get('dbg')) window.__desk = { THREE, scene, camera, renderer, U, built, render };      // отладка: что лежит под точкой кадра
 })();
