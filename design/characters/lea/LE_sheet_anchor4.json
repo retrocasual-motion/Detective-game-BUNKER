@@ -1,0 +1,45 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/lea/sheet_v1",
+  "resolution": "4K",
+  "aspect": "3:4",
+  "refs": {
+    "T": "E:/Projects/bunker-media/references/characters/lea/sheet_v1/LE-T1_2k.png",
+    "P": "E:/Projects/bunker-media/references/characters/lea/sheet_v1/LE-P5_2k.png"
+  },
+  "jobs": [
+    {
+      "label": "LE-M1",
+      "aspect": "3:4",
+      "refs": [
+        "T"
+      ],
+      "prompt": "LE-M1 (label for the list only, do not draw it). Edit this portrait. The same woman with exactly the same facial features, eye colour, black wavy hair, clothes, scarf, pose and framing as Image 1, only a few years YOUNGER: she is 30 and looks it. The lines beside the mouth and on the cheeks and the streaks on the forehead are gone, the cheeks are a little fuller and fresher. SKIN, the middle between smooth and lined: real unretouched skin of a 30-year-old without make-up - fine visible pores, slightly uneven tone, a few barely visible freckles, the very first thin lines under the eyes and at their outer corners, a faint redness near the nostrils. Not airbrushed, not waxy; but no deep lines, no scars, no streaks on the forehead, no moles, no dark spots, no grey shadow on the jaw. The skin between the eyebrows is smooth and flat. EYES: an old sadness hidden deep in the eyes: the face is composed, the lips keep a faint polite smile that does not reach the eyes; a soft moist shine, the upper lids a little heavier at the outer corners, a quiet distant gaze into the lens. No tears. Natural black hair, not blue. Face turned squarely to the camera, soft even frontal light on both sides of the face, plain light grey background, sharp focus. No earrings, no necklace, no text, no logos."
+    },
+    {
+      "label": "LE-M2",
+      "aspect": "3:4",
+      "refs": [
+        "T"
+      ],
+      "prompt": "LE-M2 (label for the list only, do not draw it). Edit this portrait. The same woman with exactly the same facial features, eye colour, black wavy hair, clothes, scarf, pose and framing as Image 1, only a few years YOUNGER: she is 30 and looks it. The lines beside the mouth and on the cheeks and the streaks on the forehead are gone, the cheeks are a little fuller and fresher. The expression is a touch softer. SKIN, the middle between smooth and lined: real unretouched skin of a 30-year-old without make-up - fine visible pores, slightly uneven tone, a few barely visible freckles, the very first thin lines under the eyes and at their outer corners, a faint redness near the nostrils. Not airbrushed, not waxy; but no deep lines, no scars, no streaks on the forehead, no moles, no dark spots, no grey shadow on the jaw. The skin between the eyebrows is smooth and flat. EYES: an old sadness hidden deep in the eyes: the face is composed, the lips keep a faint polite smile that does not reach the eyes; a soft moist shine, the upper lids a little heavier at the outer corners, a quiet distant gaze into the lens. No tears. Natural black hair, not blue. Face turned squarely to the camera, soft even frontal light on both sides of the face, plain light grey background, sharp focus. No earrings, no necklace, no text, no logos."
+    },
+    {
+      "label": "LE-M3",
+      "aspect": "3:4",
+      "refs": [
+        "T",
+        "P"
+      ],
+      "prompt": "LE-M3 (label for the list only, do not draw it). Make ONE woman out of two, who could be sisters. Image 1 gives the main part: the face shape, jaw, cheekbones, nose, the black wavy hair with the side parting, the clothes, the scarf, the pose. Image 2 gives the rest: the fresh even skin, the clear open eyes with their blue-grey colour, the calm lips. She is 30. SKIN, the middle between smooth and lined: real unretouched skin of a 30-year-old without make-up - fine visible pores, slightly uneven tone, a few barely visible freckles, the very first thin lines under the eyes and at their outer corners, a faint redness near the nostrils. Not airbrushed, not waxy; but no deep lines, no scars, no streaks on the forehead, no moles, no dark spots, no grey shadow on the jaw. The skin between the eyebrows is smooth and flat. EYES: an old sadness hidden deep in the eyes: the face is composed, the lips keep a faint polite smile that does not reach the eyes; a soft moist shine, the upper lids a little heavier at the outer corners, a quiet distant gaze into the lens. No tears. Natural black hair, not blue. Face turned squarely to the camera, soft even frontal light on both sides of the face, plain light grey background, sharp focus. No earrings, no necklace, no text, no logos."
+    },
+    {
+      "label": "LE-M4",
+      "aspect": "3:4",
+      "refs": [
+        "T",
+        "P"
+      ],
+      "prompt": "LE-M4 (label for the list only, do not draw it). Make ONE woman out of two, who could be sisters. Image 1 gives the main part: the face shape, jaw, cheekbones, nose, the black wavy hair with the side parting, the clothes, the scarf, the pose. Image 2 gives the rest: a little of the finer, clearer proportions of the lower face, the fullness of the lips and the freshness of the skin; the eyes are grey-green, between the two. She is 30. SKIN, the middle between smooth and lined: real unretouched skin of a 30-year-old without make-up - fine visible pores, slightly uneven tone, a few barely visible freckles, the very first thin lines under the eyes and at their outer corners, a faint redness near the nostrils. Not airbrushed, not waxy; but no deep lines, no scars, no streaks on the forehead, no moles, no dark spots, no grey shadow on the jaw. The skin between the eyebrows is smooth and flat. EYES: an old sadness hidden deep in the eyes: the face is composed, the lips keep a faint polite smile that does not reach the eyes; a soft moist shine, the upper lids a little heavier at the outer corners, a quiet distant gaze into the lens. No tears. Natural black hair, not blue. Face turned squarely to the camera, soft even frontal light on both sides of the face, plain light grey background, sharp focus. No earrings, no necklace, no text, no logos."
+    }
+  ]
+}

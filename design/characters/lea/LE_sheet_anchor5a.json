@@ -1,0 +1,29 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/lea/sheet_v1",
+  "resolution": "4K",
+  "aspect": "3:4",
+  "refs": {
+    "M": "E:/Projects/bunker-media/references/characters/lea/sheet_v1/LE-M1c_2k.png",
+    "P": "E:/Projects/bunker-media/references/characters/lea/sheet_v1/LE-P5_2k.png"
+  },
+  "jobs": [
+    {
+      "label": "LE-M5",
+      "aspect": "3:4",
+      "refs": [
+        "M",
+        "P"
+      ],
+      "prompt": "LE-M5 (label for the list only, do not draw it). A woman of 30 who is the daughter-like mix of the women in Image 1 and Image 2: anyone who knows either of them sees the likeness. From Image 1: the soft oval face shape, jaw and chin, the cheeks, the smile. From Image 2: the eyes with their blue-grey colour and shape, the eyebrows, the nose, the fuller lips. A new photograph: identity reference portrait, she faces the camera squarely, head level, looks into the lens, 85 mm lens, head and shoulders, the head about 40 percent of the picture height, plain neutral light grey background. SKIN, the middle between smooth and lined: real unretouched skin of a 30-year-old without make-up - fine visible pores, slightly uneven tone, a few barely visible freckles, the very first thin lines under the eyes and at their outer corners, a faint redness near the nostrils. Not airbrushed, not waxy; but no deep lines, no scars, no streaks on the forehead, no moles, no dark spots, no grey shadow on the jaw. The skin between the eyebrows is smooth and flat. EYES: an old sadness hidden deep in the eyes: the face is composed, the lips keep a faint polite smile that does not reach the eyes; a soft moist shine, the upper lids a little heavier at the outer corners, a quiet distant gaze into the lens. No tears. Wavy natural black hair to the shoulders, side parting, a little tousled. Charcoal cotton shirt with a small collar buttoned up; an old silk scarf, muted faded ochre, tied in a small knot at the side of the neck, on the right side of the picture. Natural black hair, not blue. Face turned squarely to the camera, soft even frontal light on both sides of the face, plain light grey background, sharp focus. No earrings, no necklace, no text, no logos."
+    },
+    {
+      "label": "LE-M6",
+      "aspect": "3:4",
+      "refs": [
+        "M",
+        "P"
+      ],
+      "prompt": "LE-M6 (label for the list only, do not draw it). A woman of 30 whose face is exactly half-way between the faces in Image 1 and Image 2, as if the two portraits were morphed together: every feature - eyes, eyebrows, nose, lips, jaw - is the average of the two; the face shape a little closer to Image 1; grey-green-blue eyes. A new photograph: identity reference portrait, she faces the camera squarely, head level, looks into the lens, 85 mm lens, head and shoulders, the head about 40 percent of the picture height, plain neutral light grey background. SKIN, the middle between smooth and lined: real unretouched skin of a 30-year-old without make-up - fine visible pores, slightly uneven tone, a few barely visible freckles, the very first thin lines under the eyes and at their outer corners, a faint redness near the nostrils. Not airbrushed, not waxy; but no deep lines, no scars, no streaks on the forehead, no moles, no dark spots, no grey shadow on the jaw. The skin between the eyebrows is smooth and flat. EYES: an old sadness hidden deep in the eyes: the face is composed, the lips keep a faint polite smile that does not reach the eyes; a soft moist shine, the upper lids a little heavier at the outer corners, a quiet distant gaze into the lens. No tears. Wavy natural black hair to the shoulders, side parting, a little tousled. Charcoal cotton shirt with a small collar buttoned up; an old silk scarf, muted faded ochre, tied in a small knot at the side of the neck, on the right side of the picture. Natural black hair, not blue. Face turned squarely to the camera, soft even frontal light on both sides of the face, plain light grey background, sharp focus. No earrings, no necklace, no text, no logos."
+    }
+  ]
+}
