@@ -1,0 +1,29 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/kate/merge_v1",
+  "resolution": "2K",
+  "aspect": "4:5",
+  "refs": {
+    "H": "E:/Projects/bunker-media/references/characters/kate/compare_v1/KF-H_port_n.png",
+    "HAIR": "E:/Projects/bunker-media/references/characters/kate/merge_v1/hair_swatch_A.png"
+  },
+  "jobs": [
+    {
+      "label": "KM-C",
+      "aspect": "4:5",
+      "refs": [
+        "H",
+        "HAIR"
+      ],
+      "prompt": "KM-C (label for the list only, do not draw it). Edit the photograph Image 1. Her face stays exactly the same: bone structure, strong jaw, warm brown eyes, nose, mouth, thick straight eyebrow shape, age 36, same framing, pose, sweater. Image 2 is only a colour swatch of hair, there is no person in it. IMPORTANT, the main change: her hair is now LIGHT COPPER GINGER like the swatch in Image 2 - a light, warm, orange-gold natural red, clearly a redhead at first glance; no dark brown, no mahogany, no burgundy anywhere, also in the bun and at the roots. The eyebrows become a matching soft ginger-brown, clearly lighter than now, same shape. Hairstyle: combed back softly from the forehead, no fringe, forehead open, a low loose bun at the nape, a few short strands at the temples. Add light freckles: faint, small, pale ginger, gathered over the nose bridge and the upper cheeks, a few on the forehead, almost none on the chin and around the mouth; fair skin. Smooth skin between the eyebrows, no crease. No bluish spots under the eyes. Natural pink lips without lipstick, a barely visible kind smile. Real skin with pores, unretouched. Plain neutral light grey background. No earrings, no hairpins, no text."
+    },
+    {
+      "label": "KM-D",
+      "aspect": "4:5",
+      "refs": [
+        "H",
+        "HAIR"
+      ],
+      "prompt": "KM-D (label for the list only, do not draw it). Edit the photograph Image 1. Her face stays exactly the same: bone structure, strong jaw, warm brown eyes, nose, mouth, thick straight eyebrow shape, age 36, same framing, pose, sweater. Image 2 is only a colour swatch of hair, there is no person in it. IMPORTANT, the main change: her hair is now LIGHT COPPER GINGER like the swatch in Image 2 - a light, warm, orange-gold natural red, clearly a redhead at first glance; no dark brown, no mahogany, no burgundy anywhere, also in the bun and at the roots. The eyebrows become a matching soft ginger-brown, clearly lighter than now, same shape. Hairstyle unchanged: the soft side-swept fringe and the low loose bun. Add light freckles: faint, small, pale ginger, gathered over the nose bridge and the upper cheeks, a few on the forehead, almost none on the chin and around the mouth; fair skin. Smooth skin between the eyebrows, no crease. No bluish spots under the eyes. Natural pink lips without lipstick, a barely visible kind smile. Real skin with pores, unretouched. Plain neutral light grey background. No earrings, no hairpins, no text."
+    }
+  ]
+}
