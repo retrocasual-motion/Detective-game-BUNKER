@@ -44,7 +44,7 @@
   <div id="tools"><button id="bLamp">Лампа</button><button id="bMore" aria-expanded="false" aria-controls="more">Ещё</button></div></div>
 <div id="warn" hidden role="alert"><span id="warnT"></span><button id="warnB">Обновить</button></div>
 <div id="more" hidden>
-  <button id="bScreen">Монитор</button><button id="bGlass">Стакан</button><button id="bKeys">Кнопки</button><button id="bHaze">Дымка</button><button id="bWood">Дерево</button><button id="bWd">Стена</button><button id="bBs">Доска</button><button id="bIes">Свет доски</button><button id="bCab">Шкаф</button><button id="bBind">Папки</button><button id="bFilm">Плёнка</button><button id="bCam">Камера</button><button id="bVar">Вариант</button><button id="bFit">Кадр целиком</button>
+  <button id="bScreen">Монитор</button><button id="bGlass">Стакан</button><button id="bKeys">Кнопки</button><button id="bHaze">Дымка</button><button id="bWood">Дерево</button><button id="bWd">Стена</button><button id="bBs">Доска</button><button id="bCab">Шкаф</button><button id="bBind">Папки</button><button id="bFilm">Плёнка</button><button id="bCam">Камера</button><button id="bVar">Вариант</button><button id="bFit">Кадр целиком</button>
   <p id="how">Один палец или мышь — двигать кадр. Два пальца или колесо — приближать. Двойное касание — вернуть.</p>
   <p id="lst"></p>
 </div>
@@ -369,12 +369,8 @@ const pmrem = new THREE.PMREMGenerator(renderer); let envRT = null;
 // у латуни лампы — свой снимок окружения, от самой лампы: в нём светящееся нутро колпака над основанием и стол под ним
 const cubeRT2 = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType }), cubeCam2 = new THREE.CubeCamera(0.02, 20, cubeRT2); cubeCam2.position.set(S.lamp.x, S.top + 0.17, S.lamp.z + 0.02); let envRT2 = null;
 // проба «задняя часть комнаты для отражений» (параметр back, по умолчанию выключена): окно с жалюзи и дверь со светом из коридора видны только снимку окружения
-const BACKK = pf('back', '0'); let BACK = null;
-if (BACKK > 0) { BACK = new THREE.Group(); const cv = document.createElement('canvas'); cv.width = 64; cv.height = 256; const cx = cv.getContext('2d'); cx.fillStyle = '#000'; cx.fillRect(0, 0, 64, 256); cx.fillStyle = '#fff'; for (let i = 0; i < 16; i++) cx.fillRect(0, i * 16 + 3, 64, 9);
-  const win = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.0), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), color: new THREE.Color(0.35, 0.5, 1.0).multiplyScalar(BACKK * 1.5), toneMapped: false })); win.position.set(0.9, 1.55, 1.8); win.rotation.y = Math.PI;
-  const door = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.9), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.0, 0.8, 0.55).multiplyScalar(BACKK * 3), toneMapped: false })); door.position.set(-1.1, 1.5, 1.8); door.rotation.y = Math.PI; BACK.add(win, door); BACK.visible = false; scene.add(BACK); }
-function captureEnv() { scene.environment = null; UM.mirOn.value = 0; if (BACK) BACK.visible = true; cubeCam.update(renderer, scene); const rt = pmrem.fromCubemap(cubeRT.texture); if (envRT) envRT.dispose(); envRT = rt; scene.environment = rt.texture;
-  if (brassMeshes.length) { for (const o of brassMeshes) o.visible = false; cubeCam2.update(renderer, scene); for (const o of brassMeshes) o.visible = true; const r2 = pmrem.fromCubemap(cubeRT2.texture); for (const k of ['lamp_brass', 'lamp_bead']) each(k, (m) => { m.envMap = r2.texture; m.needsUpdate = true; }); if (envRT2) envRT2.dispose(); envRT2 = r2; } if (BACK) BACK.visible = false; }
+function captureEnv() { scene.environment = null; UM.mirOn.value = 0; cubeCam.update(renderer, scene); const rt = pmrem.fromCubemap(cubeRT.texture); if (envRT) envRT.dispose(); envRT = rt; scene.environment = rt.texture;
+  if (brassMeshes.length) { for (const o of brassMeshes) o.visible = false; cubeCam2.update(renderer, scene); for (const o of brassMeshes) o.visible = true; const r2 = pmrem.fromCubemap(cubeRT2.texture); for (const k of ['lamp_brass', 'lamp_bead']) each(k, (m) => { m.envMap = r2.texture; m.needsUpdate = true; }); if (envRT2) envRT2.dispose(); envRT2 = r2; } }
 // зеркальный проход для лака столешницы: сцена, отражённая в плоскости стола; размытие — уровнями уменьшенной копии по шероховатости
 const mirror = new Reflector(new THREE.PlaneGeometry(S.deskW, S.deskD), { textureWidth: 1024, textureHeight: 1024, clipBias: 0.0005, multisample: 4 }); mirror.rotation.x = -Math.PI / 2; mirror.position.set(0, S.top, 0); mirror.updateMatrixWorld(true);
 { const t = mirror.getRenderTarget().texture; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; UM.tMir.value = t; }
@@ -497,7 +493,7 @@ document.getElementById('bScreen').onclick = () => { st.screen = !st.screen; app
 document.getElementById('bFilm').onclick = () => { st.film = !st.film; apply(); };
 // Свет доски: расчётная кривая либо настоящий профиль светильника (файл IES → ies.js). У каждого профиля своя расстановка: [сила, от стены м, над верхом доски м, прицел ниже верха м, доля рисунка на самой доске, поворот °]
 const IESP = { calc: [pf('wlg', '0.6'), pf('wld', '0.35'), pf('wlh', '0.8'), pf('wla', '0.15'), 0, 0], 'IES-A': [0.7, 0.35, 1.0, 40, 0.5, 0], 'IES-B': [0.7, 0.3, 1.1, 40, 0.6, 0], 'IES-B2': [0.7, 0.5, 0.5, 0.3, 0.9, 0], 'IES-C': [0.7, 0.4, 1.05, 40, 0.5, 0], 'IES-D': [0.7, 0.5, 1.1, 40, 0.5, 90] };      // прицел 40 — ось прямо вниз (потолочный светильник у стены); IES-B2 — тот же трековый прожектор, наведённый на доску
-const IEST = {}; let IESK = params.get('ies') || (() => { try { return localStorage.getItem('deskIes'); } catch (e) { return null; } })() || 'calc'; if (!IESP[IESK]) IESK = 'calc';
+const IEST = {}; let IESK = params.get('ies') || 'calc'; if (!IESP[IESK]) IESK = 'calc';
 function iesLum(pr, P, x, y) {      // то же, что rpLum в шейдере: нужно для средней освещённости доски (опора яркости)
   const hh = S.board.h / 2 * BS, top = U.uBs.value.y + hh, ay = P[2] + P[3], r0 = ay * ay + P[1] * P[1], al = Math.sqrt(r0), a = [0, -ay / al, -P[1] / al]; let e = 0;
   for (const [fx, w] of [[-0.506 * BS, 1], [-0.02 * BS, 0.77], [0.506 * BS, 1]]) { const v = [x - fx, y - top - P[2], -P[1]], r2 = v[0] * v[0] + v[1] * v[1] + v[2] * v[2], r = Math.sqrt(r2), d = v.map((q) => q / r), t = Math.acos(Math.min(1, d[1] * a[1] + d[2] * a[2])) * 180 / Math.PI; if (t >= 90) continue;
@@ -508,8 +504,6 @@ function setIes() { const pr = IES.find((q) => q.id === IESK.slice(0, 5)), P = (
   if (!IEST[IESK]) { const d = new Uint16Array(pr.nv * pr.nh); for (let i = 0; i < d.length; i++) d[i] = THREE.DataUtils.toHalfFloat(pr.data[i]); const t = new THREE.DataTexture(d, pr.nv, pr.nh, THREE.RedFormat, THREE.HalfFloatType); t.wrapS = THREE.ClampToEdgeWrapping; t.wrapT = THREE.RepeatWrapping; t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; IEST[IESK] = t; }
   let sum = 0, n = 0; const hw = S.board.w / 2 * BS, hh = S.board.h / 2 * BS, cy = U.uBs.value.y; for (let i = 0; i < 24; i++) for (let j = 0; j < 10; j++) { sum += iesLum(pr, P, -hw + (i + 0.5) * hw / 12, cy - hh + (j + 0.5) * hh / 5); n++; }
   U.uIesT.value = IEST[IESK]; U.uIes.value.set(1, P[5] * Math.PI / 180, 0.5 / pr.nh, 1); U.uIesC.value.set(P[4], Math.max(sum / n, 1e-4), pf('iesl0', '0.15'), pf('iesl1', '0.7')); }
-{ const bi = document.getElementById('bIes'), ks = Object.keys(IESP), name = () => { const pr = IES.find((q) => q.id === IESK.slice(0, 5)); bi.textContent = 'Свет доски: ' + (pr ? IESK : 'расчётный'); bi.title = pr ? pr.name : 'расчётная кривая силы света'; }; name();
-  bi.onclick = () => { IESK = ks[(ks.indexOf(IESK) + 1) % ks.length]; try { localStorage.setItem('deskIes', IESK); } catch (e) { /* не страшно */ } name(); setIes(); later(); }; }
 setIes();
 { const bh = document.getElementById('bHaze'), name = () => { bh.textContent = 'Атмосфера: ' + ATS[AT][0]; }; name(); bh.onclick = () => { const o = ['a', 'b', 'c', 'd']; AT = o[(o.indexOf(AT) + 1) % 4]; name(); apply(); later(); }; }
 { const bk = document.getElementById('bKeys'), name = () => { bk.textContent = 'Кнопки: ' + PBS[PB]; }; name();
