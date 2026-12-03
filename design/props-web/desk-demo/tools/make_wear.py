@@ -65,7 +65,7 @@ LEN, WID = 0.22, 0.114; q = c[int(gy - WID / 2 * ppm):int(gy + WID / 2 * ppm), i
 hh, ww = q.shape[:2]; yy, xx = np.mgrid[0:hh, 0:ww].astype(np.float32); d = np.hypot(xx, yy - hh / 2); q = q * np.clip((d - gr * 1.28) / (gr * 0.3), 0, 1)[..., None]
 fade = np.clip((ww - xx) / (ww * 0.12), 0, 1) * np.clip(np.minimum(yy, hh - 1 - yy) / (hh * 0.1), 0, 1); q = q * fade[..., None]
 q[..., 1] = np.clip(q[..., 1] * 1.3 + q[..., 2] * 0.06, 0, 1); q[..., 0] = np.maximum(q[..., 0], q[..., 2] * 0.1)      # фото вышло красно-оранжевым («лазер»): теплее к янтарю
-q = cv2.resize(q, (1024, int(round(1024 * hh / ww / 4) * 4)), interpolation=cv2.INTER_AREA); q = q * 0.3 + blur(q, 4) * 0.4 + blur(q, 14) * 0.3; cv2.imwrite(os.path.join(OUT, 'caustic.jpg'), u8(q), [cv2.IMWRITE_JPEG_QUALITY, 93]); print('caustic', q.shape, 'plane m', LEN, WID)
+q = cv2.resize(q, (1024, int(round(1024 * hh / ww / 4) * 4)), interpolation=cv2.INTER_AREA); q = q * 0.3 + blur(q, 4) * 0.4 + blur(q, 14) * 0.3; q = q * (np.clip((1 - np.linspace(0, 1, q.shape[1], dtype=np.float32)) / 0.5, 0, 1) ** 1.3)[None, :, None] * np.clip((0.82 - np.abs(np.linspace(-1, 1, q.shape[0], dtype=np.float32))) / 0.3, 0, 1)[:, None, None]; cv2.imwrite(os.path.join(OUT, 'caustic.jpg'), u8(q), [cv2.IMWRITE_JPEG_QUALITY, 93]); print('caustic', q.shape, 'plane m', LEN, WID)
 
 # ---------------- рама доски: четыре полосы дерева, у каждой планки своя (снимок — 1,65 × 0,92 м)
 wd = rd('FW1_frame_wood.png'); PPM = wd.shape[1] / 1.65; RH = int(round(0.06 * PPM)); rows = [wd[y:y + RH] for y in (int(a) for a in sys.argv[3].split(','))] if len(sys.argv) > 3 else [wd[y:y + RH] for y in (80, 1620, 2240, 2840)]

@@ -30,7 +30,7 @@ export const S = {
 // имя материала → цвет (sRGB, средний цвет поверхности — он же даёт цвет отражённому свету), шероховатость, металл
 export const MATS = {
   wall: [0x565b51, 0.93, 0], floor: [0x2a2622, 0.8, 0], ceil: [0x6a6a64, 0.95, 0], wood_top: [0x3d2a1c, 0.38, 0], wood_dark: [0x2a1c12, 0.5, 0],
-  cork: [0xa87e4f, 0.95, 0], frame: [0x9a7a52, 0.5, 0], frame_joint: [0x24160c, 0.8, 0], paper: [0xe6dfcc, 0.82, 0], note: [0xd9c65a, 0.85, 0], photo: [0x7b7972, 0.5, 0],
+  cork: [0xa87e4f, 0.95, 0], frame: [0x9a7a52, 0.5, 0], frame_joint: [0x24160c, 0.8, 0], paper: [0xe6dfcc, 0.82, 0], tray_paper: [0xcfc9ba, 0.84, 0], note: [0xd9c65a, 0.85, 0], photo: [0x7b7972, 0.5, 0],
   card: [0xc9b384, 0.78, 0], brass: [0xb08d57, 0.26, 1], lamp_brass: [0x9c8450, 0.32, 1], lamp_bead: [0x9c8450, 0.3, 1], shade_glass: [0x12843a, 0.12, 0], shade_rim: [0x1c7a40, 0.15, 0], shade_in: [0xf2efe6, 0.55, 0],
   plastic: [0x161718, 0.55, 0], plastic_btn: [0x232425, 0.45, 0], screen: [0x050607, 0.3, 0], steel: [0x6d7072, 0.5, 0.6], cab: [0x9c8f86, 0.55, 0], tray: [0x7d8386, 0.3, 0], whisky: [0x8a5a20, 0.15, 0], binder: [0x8b8a84, 0.7, 0],
   binder2: [0x7a5a3a, 0.7, 0], pc_front: [0x1c1c1d, 0.55, 0], pc_steel: [0x1a1a1a, 0.5, 0], tray_rod: [0x1a1a1a, 0.5, 0], mon_front: [0x161617, 0.55, 0], mon_foot: [0x161617, 0.55, 0], mon_plastic: [0x161617, 0.55, 0], whisky_core: [0x6a3208, 0.2, 0], whisky_top: [0x8a4610, 0.08, 0], ice: [0xd8c4a0, 0.12, 0], pc_btn: [0x1a1a1c, 0.45, 0], pc_tag: [0xb4b4b0, 0.4, 0], pc_dark: [0x060606, 0.85, 0], ph_top: [0x1c1c1d, 0.5, 0], ph_lcd: [0x8a9488, 0.2, 0], ph_lamp: [0x4a0f10, 0.3, 0], ph_hand: [0x1c1c1d, 0.45, 0], ph_plastic: [0x191919, 0.5, 0], glass_cut: [0xdfe6e8, 0.05, 0], glass_thin: [0xdfe6e8, 0.05, 0], tray_mesh: [0x161616, 0.5, 0], blind: [0x34342f, 0.6, 0], coat: [0x8a7a5c, 0.9, 0], chair: [0x151312, 0.6, 0], pin: [0xd8d2c0, 0.35, 0],
@@ -252,7 +252,7 @@ export function buildScene(THREE, opts = {}) {
       for (let i = 1; i < pts.length - 1; i++) ix.push(0, i, i + 1); ge.setIndex(ix); ge.computeVertexNormals(); add(ge, M.tray_mesh, 'tray_mesh_' + nm, 0, 0, 0, { parent: tr, noBake: true, cast: false }); };
     poly([dd, c, bb, a], 'floor'); poly([a, bb, B, A], 'back'); poly([dd, a, A, MA, Dd], 'left'); poly([bb, c, C, MB, B], 'right'); poly([c, dd, Dd, C], 'front');
     // письма: стопка лежит неровно, одна папка-вкладыш бежевая
-    [[0, 0, 0.01], [0.006, -0.004, 0.05], [-0.012, 0.006, -0.09], [0.009, 0.004, 0.11], [-0.004, -0.005, -0.035]].forEach((q, i) => add(sheetGeo(0.297, 0.21, 0.0006, 0.0012), i === 2 ? M.card : M.paper, 'tray_letter', q[0], y0 + 0.002 + i * 0.0018, q[1], { parent: tr, rot: [0, q[2], 0] })); }
+    [[0, 0, 0.01], [0.006, -0.004, 0.05], [-0.012, 0.006, -0.09], [0.009, 0.004, 0.11], [-0.004, -0.005, -0.035]].forEach((q, i) => add(sheetGeo(0.297, 0.21, 0.0006, 0.0012), i === 2 ? M.card : M.tray_paper, 'tray_letter', q[0], y0 + 0.002 + i * 0.0018, q[1], { parent: tr, rot: [0, q[2], 0] })); }
   // ---------- телефон бюро (автор 03.12, вид PH7-B без наклейки; формы — референс автора R21-01): клиновидный корпус 19 × 23,2 см,
   // слева гнёзда трубки и решётка, справа панель — экранчик, красная лампа входящего, 4 синие служебные кнопки, 12 цифровых.
   // Верх корпуса — фото строго сверху (GEN74 PT1) одной картинкой, детали стоят по его разметке (доли кадра u, vt — сверху);
