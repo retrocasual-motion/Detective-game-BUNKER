@@ -1,7 +1,8 @@
-# Mika, video 06, final frame from MF-1 (04.12), code only: shoe badge removed, a faint ink smudge on the middle finger
-# (canon hint) instead of the generated dot, wall colour as on the IS plate, fine grain. Run from the repo root: python design/characters/mika/finish_video06.py
+# Mika, video 06, final frame from MF-1 (04.12), code only: shoe badge removed, accidental ballpoint strokes on the fingers
+# (canon hint, ink.py) instead of the generated dot, wall colour as on the IS plate, fine grain. Run from the repo root: python design/characters/mika/finish_video06.py
 import cv2
 import numpy as np
+from ink import reskin, stroke
 
 C = "E:/Projects/bunker-media/references/"
 D = C + "characters/mika/interview_m_v1/"
@@ -67,16 +68,15 @@ cv2.imwrite(".preview/mika_final/_w.jpg", (wall * 255).astype(np.uint8))
 w = cv2.resize(cv2.GaussianBlur(wall, (0, 0), 3), (WW, HH))[..., None]
 f *= 1 + (gain - 1) * (w + (1 - w) * .25)
 
-# the hint: ink on the side of the right middle finger, where the pen touches it
-yy, xx = np.mgrid[:HH, :WW].astype(np.float32)
-hx, hy = at(RH, 1036 - 605, 322)
-r = np.exp(-(((xx - hx) / 9) ** 2 + ((yy - hy) / 22) ** 2) ** 1.3)
-n = cv2.GaussianBlur(rng.normal(0, 1, (HH, WW)).astype(np.float32), (0, 0), 4)
-r = r * np.clip(.75 + n * 3.5, .2, 1)
+# the hint: the pen slipped over the fingers; the same strokes as in MK_hands_v3
+h = lambda x, y: (2408 + x, 1204 + y)
+m = np.zeros((HH, WW), np.uint8); cv2.ellipse(m, h(258, 211), (19, 9), -14, 0, 360, 255, -1)
+f = reskin(f, m, 2.5, 2)
+f = stroke(f, h(337, 236), h(352, 278), .05, 2.6, .85, 1)
+f = stroke(f, h(324, 252), h(337, 272), .04, 2.2, .55, 2)
+f = stroke(f, h(262, 304), h(285, 320), -.06, 2.5, .7, 8)
+f = stroke(f, h(248, 106), h(226, 134), .05, 2.3, .35, 4)
 lab = cv2.cvtColor(np.clip(f, 0, 255) / 255, cv2.COLOR_BGR2LAB)
-lab[..., 0] -= 11 * r
-lab[..., 1] -= 5 * r
-lab[..., 2] -= 17 * r
 lab[..., 0] += cv2.GaussianBlur(rng.normal(0, 1, (HH, WW)).astype(np.float32), (0, 0), 1.3) * 1.6
 out = np.clip(cv2.cvtColor(lab, cv2.COLOR_LAB2BGR) * 255 + .5, 0, 255).astype(np.uint8)
 cv2.imwrite(D + "MK_IS_M_v1.png", out)

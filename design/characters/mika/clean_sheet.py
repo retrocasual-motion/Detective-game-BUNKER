@@ -1,6 +1,7 @@
 # Mika's sheet, retouch by code: the second ring on the left hand, shoe badges, an extra ink spot; the left profile is the mirrored right one.
 # Run: python clean_sheet.py
 import cv2, numpy as np
+from ink import reskin, stroke
 S = "E:/Projects/bunker-media/references/characters/mika/sheet_v2/"
 rng = np.random.default_rng(1)
 
@@ -57,6 +58,13 @@ m = blank(a); cv2.ellipse(m, tuple(int(v) for v in z(o, [(370, 290)], 3)[0]), (2
 ring = blank(a); cv2.polylines(ring, [z(o, [(255, 265), (290, 205), (400, 145), (560, 125)], 3)], False, 255, 16); m[ring > 0] = 0
 low = cv2.GaussianBlur(a, (0, 0), 2.5); f = cv2.inpaint(a.clip(0, 255).astype(np.uint8), m, 8, cv2.INPAINT_TELEA).astype(np.float32)
 f = cv2.GaussianBlur(f, (0, 0), 2.5) + (a - low); w = cv2.GaussianBlur(m.astype(np.float32) / 255, (0, 0), 2)[..., None]; w[ring > 0] = 0
-cv2.imwrite(S + "MK_hands_v2c.png", (a * (1 - w) + f * w).clip(0, 255).astype(np.uint8))
+a = a * (1 - w) + f * w
+m = blank(a); cv2.ellipse(m, (250 + 651, 400 + 878), (50, 60), -20, 0, 360, 255, -1); a = reskin(a, m, 4, 4)      # the soft generated blot
+h = lambda x, y: (250 + x, 400 + y)
+a = stroke(a, h(792, 762), h(836, 846), .05, 4.4, .85, 1)        # the pen slipped along the index finger, twice
+a = stroke(a, h(766, 796), h(797, 836), .04, 3.8, .55, 2)
+a = stroke(a, h(633, 862), h(692, 889), -.07, 4.2, .7, 8)        # middle finger, where the pen rests
+a = stroke(a, h(742, 352), h(700, 428), .05, 4.0, .35, 4)        # an older, half washed one on the back of the hand
+cv2.imwrite(S + "MK_hands_v3.png", a.clip(0, 255).astype(np.uint8))
 
 cv2.imwrite(S + "MK_head_profL_v3.png", cv2.imread(S + "MK_head_profR_v1.png")[:, ::-1])
