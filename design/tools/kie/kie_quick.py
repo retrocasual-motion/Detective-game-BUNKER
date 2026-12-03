@@ -1,11 +1,12 @@
-# Quick cheap try-outs on kie.ai (text only): z-image 0.8 cr, seedream 4.5 - 6.5 cr. For choosing a look; final pictures - kie_batch.ps1.
-# Usage: python kie_quick.py job.json   job: {"outDir", "aspect", "jobs": [{"label", "model": "z-image"|"seedream", "prompt"}]}
+# Quick cheap try-outs on kie.ai (text only): z-image 0.8 cr, seedream 4.5 - 6.5 cr, nano-banana-2 1K - 8 cr. For choosing a look; final pictures - kie_batch.ps1.
+# Usage: python kie_quick.py job.json   job: {"outDir", "aspect", "jobs": [{"label", "model": "z-image"|"seedream"|"nb2", "prompt"}]}
 # The key is read from KIE_API_KEY (process or Windows user variable) and is never printed.
 import json, os, pathlib, sys, time, urllib.request, winreg
 from concurrent.futures import ThreadPoolExecutor
 
 API = "https://api.kie.ai/api/v1"
-M = {"z-image": ("z-image", {}, .8), "seedream": ("seedream/4.5-text-to-image", {"quality": "basic", "nsfw_checker": False}, 6.5)}
+M = {"z-image": ("z-image", {}, .8), "seedream": ("seedream/4.5-text-to-image", {"quality": "basic", "nsfw_checker": False}, 6.5),
+     "nb2": ("nano-banana-2", {"resolution": "1K", "output_format": "png"}, 8)}
 key = os.environ.get("KIE_API_KEY")
 if not key:
     with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as k:
