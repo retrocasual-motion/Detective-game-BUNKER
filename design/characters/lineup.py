@@ -7,8 +7,9 @@ from PIL import Image, ImageDraw, ImageFont
 C = "E:/Projects/bunker-media/references/characters/"
 # name, file, height cm with shoes, crown row, sole row, centre column
 ROWS = [("Адам, 183 см", "adam/sheet_v1/AD_body_front_shirt_v3p.png", 185, None, 2412, 858),
-        ("Эмма, 169 см", "emma/sheet_v1/EM_body_front_blazer_v1p.png", 171, None, 2452, 852),
-        ("Дэн, 185 см", "dan/sheet_v1/DN_body_front_v1p.png", 188, None, 2408, 850)]
+        ("Эмма, 169 см", "emma/sheet_v1/EM_body_front_blazer_v1pb.png", 171, None, 2452, 852),
+        ("Дэн, 185 см", "dan/sheet_v1/DN_body_front_v1p.png", 188, None, 2408, 850),
+        ("Кейт, 165 см", "kate/sheet_v1/KT_body_front_v1p.png", 167, None, 2444, 862)]
 PX, W, TOP, H = 7.0, 640, 205, 1500          # pixels per cm, column width, top of the ruler in cm
 font = ImageFont.truetype("arial.ttf", 34)
 small = ImageFont.truetype("arial.ttf", 24)
