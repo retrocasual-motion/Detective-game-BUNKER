@@ -44,7 +44,7 @@
   <div id="tools"><button id="bLamp">Лампа</button><button id="bMore" aria-expanded="false" aria-controls="more">Ещё</button></div></div>
 <div id="warn" hidden role="alert"><span id="warnT"></span><button id="warnB">Обновить</button></div>
 <div id="more" hidden>
-  <button id="bScreen">Монитор</button><button id="bGlass">Стакан</button><button id="bKeys">Кнопки</button><button id="bWood">Дерево</button><button id="bFilm">Плёнка</button><button id="bCam">Камера</button><button id="bVar">Вариант</button><button id="bFit">Кадр целиком</button>
+  <button id="bScreen">Монитор</button><button id="bGlass">Стакан</button><button id="bKeys">Кнопки</button><button id="bHaze">Дымка</button><button id="bWood">Дерево</button><button id="bFilm">Плёнка</button><button id="bCam">Камера</button><button id="bVar">Вариант</button><button id="bFit">Кадр целиком</button>
   <p id="how">Один палец или мышь — двигать кадр. Два пальца или колесо — приближать. Двойное касание — вернуть.</p>
   <p id="lst"></p>
 </div>
@@ -338,8 +338,19 @@ function renderMirror() { if (!MIR || !deskTops.length) { UM.mirOn.value = 0; re
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }));
 composer.addPass(new RenderPass(scene, camera));
 const gtao = new GTAOPass(scene, camera, 4, 4); gtao.updateGtaoMaterial({ radius: 0.05, distanceExponent: 1.5, thickness: 1.0, scale: 1.0, samples: 16 }); gtao.blendIntensity = 0.55; composer.addPass(gtao);
-const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), pf('bloom', '0.2'), 0.9, pf('bloomt', '2.5')); composer.addPass(bloom);
+// ---------- дымка ночью: воздух комнаты. Туман по расстоянию и свет окна и доски, рассеянный в объёме (шаги вдоль луча зрения до поверхности) — при сдвиге и увеличении кадра остаётся на месте в комнате
 const VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }';
+const hazeP = new ShaderPass({ uniforms: { tDiffuse: { value: null }, tDepth: { value: null }, uGoboT: { value: null }, uPI: { value: new THREE.Matrix4() }, uCW: { value: new THREE.Matrix4() }, uGoboC: { value: new THREE.Vector3() }, uGoboR: { value: new THREE.Vector3() }, uGoboU: { value: new THREE.Vector3() }, uGoboD: { value: new THREE.Vector3() }, uGoboS: { value: new THREE.Vector3(1, 1, 1) },
+  uFog: { value: new THREE.Vector4() }, uBeam: { value: new THREE.Vector3() }, uWarmH: { value: new THREE.Vector3() }, uBrdH: { value: new THREE.Vector4(0, S.board.y, S.board.w / 2, S.wallZ) } }, vertexShader: VS, fragmentShader: `uniform sampler2D tDiffuse; uniform sampler2D tDepth; uniform sampler2D uGoboT; uniform mat4 uPI; uniform mat4 uCW; uniform vec3 uGoboC; uniform vec3 uGoboR; uniform vec3 uGoboU; uniform vec3 uGoboD; uniform vec3 uGoboS; uniform vec4 uFog; uniform vec3 uBeam; uniform vec3 uWarmH; uniform vec4 uBrdH; varying vec2 vUv;
+float ign( vec2 p ){ return fract( 52.9829189 * fract( dot( p, vec2( 0.06711056, 0.00583715 ) ) ) ); }
+void main(){ vec3 c = texture2D( tDiffuse, vUv ).rgb; float z = texture2D( tDepth, vUv ).x; vec4 v = uPI * vec4( vUv * 2.0 - 1.0, z * 2.0 - 1.0, 1.0 ); v.xyz /= v.w;
+  float dist = min( length( v.xyz ), 6.0 ), f = 1.0 - exp( -max( dist - ${pf('hzd0', '0.5').toFixed(2)}, 0.0 ) * uFog.a ), j = ign( gl_FragCoord.xy ), ab = 0.0, aw = 0.0; vec3 rd = normalize( ( uCW * vec4( v.xyz, 0.0 ) ).xyz ), ro = uCW[ 3 ].xyz;
+  for ( int i = 0; i < 10; i++ ) { vec3 p = ro + rd * dist * ( float( i ) + j ) / 10.0, q = p - uGoboC; vec2 g = vec2( dot( q, uGoboR ) / uGoboS.x, dot( q, uGoboU ) / uGoboS.y );
+    ab += ( texture2D( uGoboT, clamp( g * 0.5 + 0.5, 0.0, 1.0 ), 2.5 ).r * smoothstep( 1.0, 0.55, abs( g.x ) ) * smoothstep( 1.0, 0.55, abs( g.y ) ) + ${pf('hzhl', '0.45').toFixed(2)} * exp( -dot( g, g ) * 0.4 ) ) * smoothstep( ${pf('hzbl', '2.4').toFixed(2)}, 0.1, -dot( q, uGoboD ) );
+    aw += ( 1.0 - smoothstep( uBrdH.z * 0.55, uBrdH.z * 1.05, abs( p.x - uBrdH.x ) ) ) * exp( -max( p.z - uBrdH.w, 0.0 ) / ${pf('hzwd', '0.28').toFixed(2)} ) * exp( -abs( p.y - uBrdH.y - 0.2 ) / 0.45 ); }
+  c = c * ( 1.0 - ${pf('hzab', '0.15').toFixed(2)} * f ) + uFog.rgb * f + ( uBeam * ab + uWarmH * aw ) * dist * 0.1; gl_FragColor = vec4( max( c, 0.0 ), 1.0 ); }` }); composer.addPass(hazeP);
+const HZS = { 0: ['нет', 0], a: ['лёгкая', 0.55], b: ['средняя', 1], c: ['густая', 1.7] }; let HZ = HZS[params.get('hz')] ? params.get('hz') : 'b';
+const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), pf('bloom', '0.2'), 0.9, pf('bloomt', '2.5')); composer.addPass(bloom);
 const grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uHaze: { value: new THREE.Vector3() }, uLift: { value: new THREE.Vector3() } }, vertexShader: VS, fragmentShader: `uniform sampler2D tDiffuse; uniform vec3 uHaze; uniform vec3 uLift; varying vec2 vUv;
 void main(){ vec3 c = texture2D( tDiffuse, vUv ).rgb; vec2 hq = ( vUv - vec2( 0.5, 0.70 ) ) * vec2( 1.5, 1.15 ); c += uLift; c += uHaze * ( ${pf('hz0', '0.02').toFixed(3)} + exp( -dot( hq, hq ) * 4.0 ) );      // дымка: воздух чуть светится тёплым там, где свет ламп падает на доску
   float l = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
@@ -379,6 +390,7 @@ function apply() {
   const on = st.lamp ? 1 : 0, c = st.baked;
   const si = on ? 0 : 1, dim = ART.dim[si], win = ART.win[si]; U.uDim.value = dim; U.uBG.value.set(...ART.bg[si]); U.uWash.value.set(1.0, 0.58, 0.27).multiplyScalar(ART.wash[si]); U.uBLight.value.set(1.0, 0.54, 0.22).multiplyScalar(pf('bl', '3.2') * ART.bl[si]); U.uWin.value.set(0.82, 0.96, 1.2).multiplyScalar(win); U.uAmb.value.set(...(on ? [0.75, 0.9, 1.15] : (params.get('ambc') || '0.5,0.78,1.3').split(',').map(Number))).multiplyScalar(ART.amb[si] * Math.PI); grade.uniforms.uHaze.value.set(1.0, 0.72, 0.42).multiplyScalar(ART.haze[si]); grade.uniforms.uLift.value.set(...(on ? [0.002, 0.002, 0.0042] : (params.get('liftc') || '0.0012,0.002,0.0055').split(',').map(Number))).multiplyScalar(ART.lift[si]); U.uFillCol.value.set(1.0, 0.8, 0.55).multiplyScalar(ART.fill[si]); U.uSide.value = ART.side[si]; U.uNF.value.set(0.24, 0.14, 0.15).multiplyScalar(ART.nf[si]); U.uGoboCol.value.set(...(params.get('goboc2') || '0.46,0.6,1.0').split(',').map(Number)).multiplyScalar(ART.gobo[si]); U.uScrCol.value.set(0.55, 0.68, 1.0).multiplyScalar(st.screen ? ART.scr[si] : 0); renderer.toneMappingExposure = EXP0 * ART.exp[si];
   setGobo(on);
+  { const k = on ? 0 : HZS[HZ][1], h = hazeP.uniforms, v3 = (n, d) => (params.get(n) || d).split(',').map(Number); hazeP.enabled = k > 0; h.uFog.value.set(...v3('hzc', '0.002,0.0034,0.009'), pf('hzk', '0.4')).multiplyScalar(k); h.uFog.value.w = pf('hzk', '0.4') * Math.sqrt(k); h.uBeam.value.set(...v3('hzbc', '0.0055,0.012,0.03')).multiplyScalar(k * pf('hzb', '3.2')); h.uWarmH.value.set(...v3('hzwc', '0.02,0.011,0.005')).multiplyScalar(k * pf('hzw', '3')); }      // дымка только при погашенной лампе
   L.desk_lamp.intensity = L.desk_lamp.userData.intensity * on * LG; for (const l of Object.values(L)) if (l.userData.layer === 'board') l.intensity = l.userData.intensity * dim; L.window.intensity = L.window.userData.intensity * win;
   if (built.fx.glassShadow) { const m = built.fx.glassShadow; m.map = GLSH[st.gl]; m.color.setHex(0xffffff); m.opacity = 1; m.blending = THREE.MultiplyBlending; m.visible = !!on; m.needsUpdate = true; }      // тень стакана от лампы: без лампы её нет
   if (built.fx.caustic) { const m = built.fx.caustic, b = st.gl === 'b'; if (!GLMAP.a) GLMAP.a = tex('caustic.jpg', true); m.map = b ? glFocus : GLMAP.a; m.blending = b ? THREE.CustomBlending : THREE.AdditiveBlending; m.blendEquation = THREE.AddEquation; m.blendSrc = b ? THREE.DstColorFactor : THREE.SrcAlphaFactor; m.blendDst = THREE.OneFactor; m.needsUpdate = true;
@@ -402,7 +414,7 @@ function apply() {
   document.getElementById('bFilm').textContent = 'Плёнка: ' + (st.film ? 'есть' : 'нет'); for (const b of document.querySelectorAll('[data-v]')) b.classList.toggle('on', b.dataset.v === st.view);
   document.getElementById('hint').textContent = (c ? (VAR === 'dm2' ? 'Смешанный путь: лампа — кодом, монитор и плащ — из Blender (износ по форме, складки ткани). ' : 'Всё кодом; свечение стекла лампы считается в каждой точке от колбы. ') + 'Свет комнаты посчитан трассировкой и лежит слоями; лампа гасит свой слой.' : 'Запечённый свет не загрузился' + (st.why ? ' (' + st.why + ')' : '') + ' — показан только живой свет.');
 }
-function render() { renderMirror(); if (st.film) composer.render(); else renderer.render(scene, camera); }
+function render() { renderMirror(); if (hazeP.enabled) { const h = hazeP.uniforms; h.tDepth.value = gtao.gtaoMaterial.uniforms.tDepth.value; h.uGoboT.value = U.uGoboT.value; h.uPI.value.copy(camera.projectionMatrixInverse); h.uCW.value.copy(camera.matrixWorld); for (const k of ['uGoboC', 'uGoboR', 'uGoboU', 'uGoboD', 'uGoboS']) h[k].value.copy(U[k].value); } if (st.film) composer.render(); else renderer.render(scene, camera); }
 const wv = { x: 0, y: S.board.y, d: 1.5 }, wallView = () => [[wv.x, wv.y, S.wallZ + wv.d], [wv.x, wv.y, S.wallZ], 44];
 function placeCamera() { const v = st.view === 'wall' ? wallView() : (VIEWS[st.view] || deskView()); camera.position.set(...v[0]); camera.lookAt(...v[1]); camera.fov = v[2]; proj(); }
 // кадр как фотография: pz — увеличение и сдвиг готового кадра (в долях экрана), камера при этом стоит на месте — ракурс остаётся игровым
@@ -422,6 +434,7 @@ document.getElementById('bLamp').onclick = () => { st.lamp = !st.lamp; apply(); 
     const a = tex('desk_' + WOOD + '.webp', true); for (const m of [LIB.wood_top, ...Object.values(INST.wood_top || {})]) { m.map = a; m.needsUpdate = true; } later(); }; }
 document.getElementById('bScreen').onclick = () => { st.screen = !st.screen; apply(); };
 document.getElementById('bFilm').onclick = () => { st.film = !st.film; apply(); };
+{ const bh = document.getElementById('bHaze'), name = () => { bh.textContent = 'Дымка: ' + HZS[HZ][0]; }; name(); bh.onclick = () => { const o = ['a', 'b', 'c', '0']; HZ = o[(o.indexOf(HZ) + 1) % 4]; name(); apply(); later(); }; }
 { const bk = document.getElementById('bKeys'), name = () => { bk.textContent = 'Кнопки: ' + PBS[PB]; }; name();
   bk.onclick = () => { const ks = ['a', 'b', 'c', '0']; PB = ks[(ks.indexOf(PB) + 1) % ks.length]; name(); const a = tex(PBF(), true); for (const m of [LIB.ph_top, ...Object.values(INST.ph_top || {})]) { m.map = a; m.needsUpdate = true; } later(); }; }
 document.getElementById('bGlass').onclick = () => { st.gl = st.gl === 'a' ? 'b' : 'a'; apply(); };
