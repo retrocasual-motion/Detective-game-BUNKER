@@ -1,0 +1,88 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/mika/sheet_v2",
+  "resolution": "2K",
+  "aspect": "3:4",
+  "refs": {
+    "ANCHOR": "E:/Projects/bunker-media/references/characters/mika/sheet_v2/MK_anchor_v1_2k.png",
+    "FRONT": "E:/Projects/bunker-media/references/characters/mika/sheet_v2/MK_body_front_v1.png",
+    "PROFR": "E:/Projects/bunker-media/references/characters/mika/sheet_v2/MK_head_profR_v1.png",
+    "LAUGH": "E:/Projects/bunker-media/references/characters/mika/sheet_v2/MK_expr_laugh_v1.png",
+    "HAND": "E:/Projects/bunker-media/references/characters/mika/sheet_v2/_hand.png"
+  },
+  "jobs": [
+    {
+      "label": "MK_head_profL_v2",
+      "aspect": "3:4",
+      "refs": [
+        "ANCHOR",
+        "PROFR"
+      ],
+      "prompt": "MK_head_profL_v2 (label for the list only, do not draw it). Image 1 shows the woman. Keep her facial features exactly the same as Image 1: face shape, jaw and chin, dark brown eyes, straight dark eyebrows, nose, full lips. Japanese-American, 28, youthful but clearly an adult. Smooth between the eyebrows, no crease, no dent. Real skin with fine visible pores, slightly uneven tone, natural unpainted lips, no make-up, not smoothed. The same straight black bob ending just above the shoulders, with thin see-through bangs. Identity reference photograph for a character sheet. Neutral light grey seamless background, the same soft daylight from the front left as Image 1, 85mm lens, tack sharp, very high detail of real skin and hair, unretouched. Head and shoulders, the head about 40 percent of the picture height. The same oversized washed-black hooded sweatshirt, hood on the back, black drawstrings, white T-shirt at the neck. The hair hangs straight down over the ears, both ears are completely hidden, nothing is tucked behind the ear. Image 2 shows her profile from the other side: same forehead, small nose, lips and chin. Exact 90 degree side profile, only one eye visible, her nose pointing to the LEFT edge of the frame. No glasses, no earrings, no necklace, no moles, no freckles, no bag, no badge, no text, no logos."
+    },
+    {
+      "label": "MK_head_back34_v2",
+      "aspect": "3:4",
+      "refs": [
+        "ANCHOR",
+        "PROFR"
+      ],
+      "prompt": "MK_head_back34_v2 (label for the list only, do not draw it). Image 1 shows the woman. Keep her facial features exactly the same as Image 1: face shape, jaw and chin, dark brown eyes, straight dark eyebrows, nose, full lips. Japanese-American, 28, youthful but clearly an adult. Smooth between the eyebrows, no crease, no dent. Real skin with fine visible pores, slightly uneven tone, natural unpainted lips, no make-up, not smoothed. The same straight black bob ending just above the shoulders, with thin see-through bangs. Identity reference photograph for a character sheet. Neutral light grey seamless background, the same soft daylight from the front left as Image 1, 85mm lens, tack sharp, very high detail of real skin and hair, unretouched. Head and shoulders, the head about 40 percent of the picture height. The same oversized washed-black hooded sweatshirt, hood on the back, black drawstrings, white T-shirt at the neck. The hair hangs straight down over the ears, both ears are completely hidden, nothing is tucked behind the ear. Seen from behind, three-quarter back view: the blunt even line of the black bob, only a little of the cheek and jaw, the hood lying on the back. No glasses, no earrings, no necklace, no moles, no freckles, no bag, no badge, no text, no logos."
+    },
+    {
+      "label": "MK_head_high_v2",
+      "aspect": "3:4",
+      "refs": [
+        "ANCHOR"
+      ],
+      "prompt": "MK_head_high_v2 (label for the list only, do not draw it). Image 1 shows the woman. Keep her facial features exactly the same as Image 1: face shape, jaw and chin, dark brown eyes, straight dark eyebrows, nose, full lips. Japanese-American, 28, youthful but clearly an adult. Smooth between the eyebrows, no crease, no dent. Real skin with fine visible pores, slightly uneven tone, natural unpainted lips, no make-up, not smoothed. The same straight black bob ending just above the shoulders, with thin see-through bangs. Identity reference photograph for a character sheet. Neutral light grey seamless background, the same soft daylight from the front left as Image 1, 85mm lens, tack sharp, very high detail of real skin and hair, unretouched. Head and shoulders, the head about 40 percent of the picture height. The same oversized washed-black hooded sweatshirt, hood on the back, black drawstrings, white T-shirt at the neck. The hair hangs straight down over the ears, both ears are completely hidden, nothing is tucked behind the ear. The camera hangs near the ceiling in front of her and looks steeply down, 50 degrees, like a security camera but sharp. We see mostly the top of the head and the parting, the face strongly foreshortened, the shoulders and the toes of her shoes far below. She looks straight ahead, not at the camera. No glasses, no earrings, no necklace, no moles, no freckles, no bag, no badge, no text, no logos."
+    },
+    {
+      "label": "MK_expr_speak_v2",
+      "aspect": "3:4",
+      "refs": [
+        "ANCHOR",
+        "LAUGH"
+      ],
+      "prompt": "MK_expr_speak_v2 (label for the list only, do not draw it). Image 1 shows the woman. Keep her facial features exactly the same as Image 1: face shape, jaw and chin, dark brown eyes, straight dark eyebrows, nose, full lips. Japanese-American, 28, youthful but clearly an adult. Smooth between the eyebrows, no crease, no dent. Real skin with fine visible pores, slightly uneven tone, natural unpainted lips, no make-up, not smoothed. The same straight black bob ending just above the shoulders, with thin see-through bangs. Identity reference photograph for a character sheet. Neutral light grey seamless background, the same soft daylight from the front left as Image 1, 85mm lens, tack sharp, very high detail of real skin and hair, unretouched. Head and shoulders, the head about 40 percent of the picture height. The same oversized washed-black hooded sweatshirt, hood on the back, black drawstrings, white T-shirt at the neck. Image 2 shows her laughing: the teeth are exactly the same teeth. Front view, caught mid-word in a quick lively speech: mouth a little open, only the edges of the upper teeth visible, eyes into the lens. No glasses, no earrings, no necklace, no moles, no freckles, no bag, no badge, no text, no logos."
+    },
+    {
+      "label": "MK_body_front_v2",
+      "aspect": "2:3",
+      "refs": [
+        "ANCHOR",
+        "FRONT",
+        "PROFR"
+      ],
+      "prompt": "MK_body_front_v2 (label for the list only, do not draw it). Image 1 shows the woman. Keep her facial features exactly the same as Image 1: face shape, jaw and chin, dark brown eyes, straight dark eyebrows, nose, full lips. Japanese-American, 28, youthful but clearly an adult. Smooth between the eyebrows, no crease, no dent. Real skin with fine visible pores, slightly uneven tone, natural unpainted lips, no make-up, not smoothed. The same straight black bob ending just above the shoulders, with thin see-through bangs. Full-length identity reference photograph, head to shoes fully in frame with space above and below, camera at chest height, 50mm lens, neutral light grey seamless studio, soft even light, everything sharp, unretouched. She is 163 cm tall, 54 kg, small ordinary build, not a fashion model; natural adult proportions, her height is seven heads, the head is not enlarged. Relaxed slightly slouched stance, weight on one leg. Clothes exactly as in Image 2: oversized washed-black hooded sweatshirt with the sleeves pushed up to the elbows, loose faded blue jeans with turned-up hems, worn black canvas high-top sneakers with white toes, plain canvas at the ankle, no star, no badge. The sneakers are completely plain unbranded black canvas, the turned-up hems hang over the ankles and hide the top of the shoes. Image 3 shows her side profile. Short nails with black polish. Her RIGHT hand wears three thin plain silver rings (index, middle, ring finger), her LEFT hand wears one thin plain ring on the index finger only. Empty hands. Pure neutral grey background without any colour tint. Facing the camera, arms down, backs of the hands half visible: the three rings are on the hand at the LEFT side of the picture. No glasses, no earrings, no necklace, no moles, no freckles, no bag, no badge, no text, no logos."
+    },
+    {
+      "label": "MK_body_34_v2",
+      "aspect": "2:3",
+      "refs": [
+        "ANCHOR",
+        "FRONT",
+        "PROFR"
+      ],
+      "prompt": "MK_body_34_v2 (label for the list only, do not draw it). Image 1 shows the woman. Keep her facial features exactly the same as Image 1: face shape, jaw and chin, dark brown eyes, straight dark eyebrows, nose, full lips. Japanese-American, 28, youthful but clearly an adult. Smooth between the eyebrows, no crease, no dent. Real skin with fine visible pores, slightly uneven tone, natural unpainted lips, no make-up, not smoothed. The same straight black bob ending just above the shoulders, with thin see-through bangs. Full-length identity reference photograph, head to shoes fully in frame with space above and below, camera at chest height, 50mm lens, neutral light grey seamless studio, soft even light, everything sharp, unretouched. She is 163 cm tall, 54 kg, small ordinary build, not a fashion model; natural adult proportions, her height is seven heads, the head is not enlarged. Relaxed slightly slouched stance, weight on one leg. Clothes exactly as in Image 2: oversized washed-black hooded sweatshirt with the sleeves pushed up to the elbows, loose faded blue jeans with turned-up hems, worn black canvas high-top sneakers with white toes, plain canvas at the ankle, no star, no badge. The sneakers are completely plain unbranded black canvas, the turned-up hems hang over the ankles and hide the top of the shoes. Image 3 shows her side profile. Short nails with black polish. Her RIGHT hand wears three thin plain silver rings (index, middle, ring finger), her LEFT hand wears one thin plain ring on the index finger only. Empty hands. Pure neutral grey background without any colour tint. Body and head turned 45 degrees towards the left edge of the picture, arms hanging relaxed. No glasses, no earrings, no necklace, no moles, no freckles, no bag, no badge, no text, no logos."
+    },
+    {
+      "label": "MK_body_side_v2",
+      "aspect": "2:3",
+      "refs": [
+        "ANCHOR",
+        "FRONT",
+        "PROFR"
+      ],
+      "prompt": "MK_body_side_v2 (label for the list only, do not draw it). Image 1 shows the woman. Keep her facial features exactly the same as Image 1: face shape, jaw and chin, dark brown eyes, straight dark eyebrows, nose, full lips. Japanese-American, 28, youthful but clearly an adult. Smooth between the eyebrows, no crease, no dent. Real skin with fine visible pores, slightly uneven tone, natural unpainted lips, no make-up, not smoothed. The same straight black bob ending just above the shoulders, with thin see-through bangs. Full-length identity reference photograph, head to shoes fully in frame with space above and below, camera at chest height, 50mm lens, neutral light grey seamless studio, soft even light, everything sharp, unretouched. She is 163 cm tall, 54 kg, small ordinary build, not a fashion model; natural adult proportions, her height is seven heads, the head is not enlarged. Relaxed slightly slouched stance, weight on one leg. Clothes exactly as in Image 2: oversized washed-black hooded sweatshirt with the sleeves pushed up to the elbows, loose faded blue jeans with turned-up hems, worn black canvas high-top sneakers with white toes, plain canvas at the ankle, no star, no badge. The sneakers are completely plain unbranded black canvas, the turned-up hems hang over the ankles and hide the top of the shoes. Image 3 shows her side profile. Short nails with black polish. Her RIGHT hand wears three thin plain silver rings (index, middle, ring finger), her LEFT hand wears one thin plain ring on the index finger only. Empty hands. Pure neutral grey background without any colour tint. Exact side view, facing the left edge of the frame. The near hand is her LEFT hand: exactly one ring, on the index finger. No glasses, no earrings, no necklace, no moles, no freckles, no bag, no badge, no text, no logos."
+    },
+    {
+      "label": "MK_hands_v2",
+      "aspect": "4:3",
+      "refs": [
+        "ANCHOR",
+        "HAND"
+      ],
+      "prompt": "MK_hands_v2 (label for the list only, do not draw it). The hands of the young woman in Image 1; Image 2 shows her right hand with its slim fingers and rings. Close-up identity reference photograph, plain light grey table, soft even daylight, 100mm macro lens, sharp, unretouched. She sits opposite the camera: both forearms come in from the TOP edge, palms down, fingers pointing to the BOTTOM of the picture, pushed-up cuffs of the black sweatshirt. Slim small delicate hands of a woman in her twenties, long narrow fingers, smooth young skin with fine pores and soft knuckles, hardly any veins. Short nails, black polish slightly chipped at two tips. The hand on the LEFT side of the picture wears three thin plain silver rings on index, middle and ring fingers, and has a faint washed-out smudge of blue ink on the side of the middle finger, easy to miss. The hand on the RIGHT side wears one thin ring on the index finger and nothing else. The thumbs are bare, no rings on thumbs. Exactly five fingers on each hand. No glasses, no earrings, no necklace, no moles, no freckles, no bag, no badge, no text, no logos."
+    }
+  ]
+}
