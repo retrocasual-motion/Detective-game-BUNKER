@@ -52,7 +52,7 @@ def join(objs, name, own_uv=False):
     if not me.uv_layers: me.uv_layers.new(name='UVMap')
     me.uv_layers.new(name='lm'); me.uv_layers.active_index = me.uv_layers.find('lm')
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
-    if not own_uv: bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.0025, area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
+    if not own_uv: bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.006, area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
     bpy.ops.object.mode_set(mode='OBJECT'); me = ob.data
     if own_uv:
         src, dst = me.uv_layers[0], me.uv_layers['lm']
@@ -95,7 +95,7 @@ cl = bpy.data.lights.new('cal_light', 'POINT'); cl.energy = 4 * math.pi; cl.shad
 clo = bpy.data.objects.new('cal_light', cl); scene.collection.objects.link(clo); clo.location = (0, 0, -39)
 for _, ob in L: ob.hide_render = True
 bpy.ops.object.select_all(action='DESELECT'); cal.select_set(True); bpy.context.view_layer.objects.active = cal
-bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT'}, margin=2, use_clear=True)
+bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT'}, margin=6, use_clear=True)
 px = list(cimg.pixels); c = (16 * 32 + 16) * 4; k = 1.0 / ((px[c] + px[c + 1] + px[c + 2]) / 3)
 print('BAKE calibration k', k); clo.hide_render = True; cal.hide_render = True
 

@@ -1,0 +1,28 @@
+# touch.py <url> <out_dir> — проверка жестов: сдвиг одним пальцем, щипок двумя, двойное касание; кадры после каждого шага
+import sys, os
+from playwright.sync_api import sync_playwright
+url, out = sys.argv[1], sys.argv[2]; os.makedirs(out, exist_ok=True)
+with sync_playwright() as p:
+    b = p.chromium.launch(args=['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'])
+    cx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, has_touch=True, is_mobile=True)
+    pg = cx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.goto(url); pg.wait_for_function('window.__ready === true', timeout=40000); pg.wait_for_timeout(900)
+    cdp = cx.new_cdp_session(pg)
+    def touch(t, pts): cdp.send('Input.dispatchTouchEvent', {'type': t, 'touchPoints': [{'x': x, 'y': y, 'id': i} for i, (x, y) in enumerate(pts)]})
+    def shot(n): pg.wait_for_timeout(350); pg.screenshot(path=os.path.join(out, n + '.png'))
+    shot('t0_start')
+    touch('touchStart', [(200, 400)])
+    for i in range(1, 11): touch('touchMove', [(200 - 15 * i, 400)])
+    touch('touchEnd', []); shot('t1_drag_left')
+    touch('touchStart', [(170, 420), (220, 420)])
+    for i in range(1, 11): touch('touchMove', [(170 - 12 * i, 420), (220 + 12 * i, 420)])
+    touch('touchEnd', []); shot('t2_pinch_out')
+    touch('touchStart', [(200, 400)])
+    for i in range(1, 11): touch('touchMove', [(200 + 10 * i, 400 + 20 * i)])
+    touch('touchEnd', []); shot('t3_drag_zoomed')
+    for k in range(2): touch('touchStart', [(200, 400)]); touch('touchEnd', []); pg.wait_for_timeout(90)
+    shot('t4_double_tap')
+    pg.tap('#bMore'); shot('t5_more'); pg.tap('#bLamp'); pg.tap('button[data-v="wall"]'); shot('t6_wall')
+    touch('touchStart', [(170, 420), (220, 420)])
+    for i in range(1, 11): touch('touchMove', [(170 - 12 * i, 420), (220 + 12 * i, 420)])
+    touch('touchEnd', []); shot('t7_wall_pinch')
+    print('errors:', errs); b.close()
