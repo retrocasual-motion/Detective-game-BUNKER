@@ -1,0 +1,30 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/mika/outfits_v1",
+  "resolution": "2K",
+  "aspect": "16:9",
+  "refs": {
+    "BASE": "E:/Projects/bunker-media/references/characters/mika/outfits_v1/RS-4.png",
+    "H1": "E:/Projects/bunker-media/references/characters/mika/sheet_v2/L6-1.png",
+    "H2": "E:/Projects/bunker-media/references/characters/mika/sheet_v2/L6-2.png"
+  },
+  "jobs": [
+    {
+      "label": "RT-1",
+      "aspect": "16:9",
+      "refs": [
+        "BASE",
+        "H1"
+      ],
+      "prompt": "RT-1 (label for the list only, do not draw it). Photograph 1 again, the same woman, the same pose, clothes, hands, pen, chair, wall, light and framing; change only her hairstyle to the one from Image 2: long straight black hair with an off-centre parting, no bangs, forehead open, falling over the shoulders to the chest. The face stays exactly the same. Real photographic texture, natural stray hairs. One pen, two hands, two legs. No text, no logos on the shoes."
+    },
+    {
+      "label": "RT-2",
+      "aspect": "16:9",
+      "refs": [
+        "BASE",
+        "H2"
+      ],
+      "prompt": "RT-2 (label for the list only, do not draw it). Photograph 1 again, the same woman, the same pose, clothes, hands, pen, chair, wall, light and framing; change only her hairstyle to the one from Image 2: long softly layered black hair with see-through bangs, strands framing the cheeks, tousled ends falling to the chest. The face stays exactly the same. Real photographic texture, natural stray hairs. One pen, two hands, two legs. No text, no logos on the shoes."
+    }
+  ]
+}
