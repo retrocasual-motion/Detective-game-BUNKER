@@ -1,5 +1,5 @@
 # Kate, video 04, final frame: body and hands of KT_IS_M_4 (author 03.12), head of KT_IS_M_1_e (true freckles and eyes),
-# watch strap, envelope corner and bag from the edited crop KT_IS_hands. Run: python compose_video04.py -> KT_IS_M_v1.png
+# watch strap and bag from the edited crop KT_IS_hands. Run: python compose_video04.py -> KT_IS_M_v1.png
 import os
 import cv2
 import numpy as np
@@ -49,8 +49,7 @@ if os.path.exists(D + "KT_IS_hands.png"):
     e = cv2.warpAffine(e, M, (x1 - x0, y1 - y0), flags=cv2.INTER_LANCZOS4 + cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE)
     cf, ef = c.astype(np.float32), e.astype(np.float32)
     ef += cv2.GaussianBlur(cf, (0, 0), 60) - cv2.GaussianBlur(ef, (0, 0), 60)
-    # the generator put the envelope under her hand: the bag comes back from the frame, a small corner goes in the pocket
-    paper = ef.copy()
+    # the generator put the envelope under her hand: the bag comes back from the frame; no envelope (author 03.12)
     h_, w_ = c.shape[:2]
 
     def poly(pts, blur):
@@ -70,20 +69,8 @@ if os.path.exists(D + "KT_IS_hands.png"):
     lo[:] = L * (1 - k) + R * k
     lo[530:730, 640:940] += cl
     bag = bag * (1 - sc) + lo * sc
-    pm = poly([(505, 560), (560, 535), (640, 560), (780, 490), (880, 520), (870, 560), (795, 672), (600, 618)], 4)
+    pm = poly([(505, 560), (560, 535), (640, 560), (780, 490), (880, 520), (870, 560), (825, 684), (640, 680), (598, 618)], 4)
     ef = ef * (1 - pm) + bag * pm
-    R2 = cv2.getRotationMatrix2D((782, 650), 143, .95)                  # the lower tip of the paper, turned to point up
-    R2[:, 2] += np.float64([690 - 782, 655 - 650])
-    tip = cv2.warpAffine(paper, R2, (w_, h_), flags=cv2.INTER_LANCZOS4)
-    pt = np.float32([[640, 609], [782, 652], [856, 534]])[None]
-    tri = cv2.transform(pt, R2)[0]
-    tm = np.clip((poly(tri, 4) - .42) * 5, 0, 1)                        # worn, rounded corner
-    tm = cv2.GaussianBlur(tm, (0, 0), .8)[..., None]
-    seam = np.interp(np.arange(w_), [300, 480, 800], [676, 686, 692])[None, :]
-    up = (np.arange(h_)[:, None] < seam - 1).astype(np.float32)[..., None]
-    sh = cv2.GaussianBlur(tm * up, (0, 0), 5)[..., None]
-    ef = ef * (1 - .4 * sh * up * (1 - tm))
-    ef = ef * (1 - tm * up) + tip * np.float32([.90, .93, .96]) * tm * up
     m = np.zeros(c.shape[:2], np.float32)
     m[45:-45, 45:-45] = 1
     m = cv2.GaussianBlur(m, (0, 0), 15)[..., None]
