@@ -1,8 +1,8 @@
-# Mika, video 06, final frame from MF-1 (04.12), code only: shoe badge removed, accidental ballpoint strokes on the fingers
+# Mika, video 06, final frame from MF-1 (04.12), code only: shoe badge removed, one accidental ballpoint line on the index finger
 # (canon hint, ink.py) instead of the generated dot, wall colour as on the IS plate, fine grain. Run from the repo root: python design/characters/mika/finish_video06.py
 import cv2
 import numpy as np
-from ink import reskin, stroke
+from ink import stroke
 
 C = "E:/Projects/bunker-media/references/"
 D = C + "characters/mika/interview_m_v1/"
@@ -30,10 +30,14 @@ def heal(mask, r=9, grain=2.2, soft=3):                          # inpaint + gra
     im[y0:y1, x0:x1] = np.clip(a * (1 - w) + b * w, 0, 255).astype(np.uint8)
 
 
-# the generated dot under the middle ring
+# the generated dot under the middle ring: clean skin from lower on the same finger
+X0, Y0 = 2408 + 180, 1204 + 120                                  # points measured on a 5x close-up
 m = np.zeros((HH, WW), np.uint8)
-cv2.circle(m, tuple(at(RH, 1013 - 605, 226).astype(int)), int(11 * 220 / 600 * K), 255, -1)
-heal(m, 7)
+cv2.fillPoly(m, [(np.array([(285, 455), (330, 424), (380, 408), (440, 400), (472, 401), (478, 450), (466, 520), (430, 556), (360, 560), (300, 520)]) / 5 + (X0, Y0)).round().astype(np.int32)], 255)
+sl = np.s_[Y0 + 60:Y0 + 135, X0 + 40:X0 + 125]
+src = im[Y0 + 60 + 86:Y0 + 135 + 86, X0 + 40 + 12:X0 + 125 + 12].astype(np.float32)
+w = cv2.GaussianBlur(m[sl].astype(np.float32) / 255, (0, 0), 2)[..., None]
+im[sl] = (im[sl] * (1 - w) + src * w).clip(0, 255).astype(np.uint8)
 
 # the ankle badge: canvas of the shoe from the neighbouring area
 cx, cy = at(SHOE, 2303 - 1815, 252)
@@ -68,14 +72,8 @@ cv2.imwrite(".preview/mika_final/_w.jpg", (wall * 255).astype(np.uint8))
 w = cv2.resize(cv2.GaussianBlur(wall, (0, 0), 3), (WW, HH))[..., None]
 f *= 1 + (gain - 1) * (w + (1 - w) * .25)
 
-# the hint: the pen slipped over the fingers; the same strokes as in MK_hands_v3
-h = lambda x, y: (2408 + x, 1204 + y)
-m = np.zeros((HH, WW), np.uint8); cv2.ellipse(m, h(258, 211), (19, 9), -14, 0, 360, 255, -1)
-f = reskin(f, m, 2.5, 2)
-f = stroke(f, h(337, 236), h(352, 278), .05, 2.6, .85, 1)
-f = stroke(f, h(324, 252), h(337, 272), .04, 2.2, .55, 2)
-f = stroke(f, h(262, 304), h(285, 320), -.06, 2.5, .7, 8)
-f = stroke(f, h(248, 106), h(226, 134), .05, 2.3, .35, 4)
+# the hint: one short accidental pen line on the index finger, nothing else (author 04.12)
+f = stroke(f, (2408 + 338, 1204 + 238), (2408 + 352, 1204 + 276), .05, 2.4, .7, 1)
 lab = cv2.cvtColor(np.clip(f, 0, 255) / 255, cv2.COLOR_BGR2LAB)
 lab[..., 0] += cv2.GaussianBlur(rng.normal(0, 1, (HH, WW)).astype(np.float32), (0, 0), 1.3) * 1.6
 out = np.clip(cv2.cvtColor(lab, cv2.COLOR_LAB2BGR) * 255 + .5, 0, 255).astype(np.uint8)

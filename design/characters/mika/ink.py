@@ -1,25 +1,9 @@
-# Accidental ballpoint strokes on skin (Mika's hint, 04.12): a thin blue-violet line that skips in the skin grooves, starts with a dot
+# An accidental ballpoint line on skin (Mika's hint, 04.12): a thin blue-violet line that skips in the skin grooves, starts with a dot
 # of ink and fades out at the end. Used by clean_sheet.py and finish_video06.py.
 import cv2
 import numpy as np
 
 INK = np.array([.60, .24, .22], np.float32)                      # what a solid line lets through, BGR
-
-
-def reskin(a, mask, s=4., soft=2):                               # take a colour spot out, keep the skin texture: the colour is stretched from the border
-    ys, xs = np.where(mask); q = int(s * 6)
-    sl = np.s_[ys.min() - q:ys.max() + q, xs.min() - q:xs.max() + q]
-    out = a.astype(np.float32).copy(); b = out[sl].copy(); k = mask[sl] == 0
-    ok = k.astype(np.float32)[..., None]
-    low = cv2.GaussianBlur(b * ok, (0, 0), s) / (cv2.GaussianBlur(ok, (0, 0), s)[..., None] + 1e-4)      # border colour without the spot
-    z = np.where(k[..., None], low, low[k].mean(0)).astype(np.float32)
-    for r in (16, 8, 4, 2, 1):
-        for _ in range(300):
-            z = cv2.blur(z, (2 * r + 1, 2 * r + 1)); z[k] = low[k]
-    f = z + (b - cv2.GaussianBlur(b, (0, 0), s))
-    w = cv2.GaussianBlur(1 - ok[..., 0], (0, 0), soft)[..., None]
-    out[sl] = b * (1 - w) + f * w
-    return out
 
 
 def stroke(a, p0, p1, bend=0., width=4., dark=.8, seed=0):       # p0 -> p1 in pixels; bend = sagitta in parts of the length
