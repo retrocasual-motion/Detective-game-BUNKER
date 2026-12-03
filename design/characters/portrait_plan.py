@@ -10,7 +10,8 @@ A = {"Адам": ("adam/sheet_v1/AD_anchor_v3.png", (1434, 1625), (2156, 1631), 
      "Эмма": ("emma/sheet_v1/EM_anchor_v1.png", (1511, 1422), (2019, 1428), 62),
      "Дэн": ("dan/sheet_v1/DN_anchor_v1c.png", (1523, 1374), (2061, 1374), 64),
      "KT-anchor-1": ("kate/sheet_v1/KT-anchor-1.png", (1441, 1555), (2146, 1553), 62),
-     "KT-anchor-2": ("kate/sheet_v1/KT-anchor-2.png", (1548, 1706), (2140, 1701), 62)}
+     "KT-anchor-2": ("kate/sheet_v1/KT-anchor-2.png", (1548, 1706), (2140, 1701), 62),
+     "Лея": ("lea/sheet_v1/LE_anchor_v1.png", (1452, 1838), (2158, 1832), 62)}
 
 
 def plan(name, w=800):

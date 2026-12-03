@@ -1,0 +1,87 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/lea/sheet_v1",
+  "resolution": "2K",
+  "aspect": "3:4",
+  "refs": {
+    "ANCHOR": "E:/Projects/bunker-media/references/characters/lea/sheet_v1/LE_anchor_v1_2k.png",
+    "L34": "E:/Projects/bunker-media/references/characters/lea/sheet_v1/LE_head_34L_v1.png",
+    "BODY": "E:/Projects/bunker-media/references/characters/lea/sheet_v1/LE_body_front_v1.png"
+  },
+  "jobs": [
+    {
+      "label": "LE_head_34R_v2",
+      "aspect": "3:4",
+      "refs": [
+        "ANCHOR",
+        "L34"
+      ],
+      "prompt": "LE_head_34R_v2 (label for the list only, do not draw it). Image 1 shows the woman. Keep her facial features exactly the same as Image 1: face shape, jaw and chin, blue-grey eyes, dark brown straight soft eyebrows, nose, mouth, ears. Age 32. The skin between the eyebrows is smooth and flat: no crease, no dent. Real fair skin with visible pores, uneven tone and first fine lines by the eyes, as in Image 1, no make-up, no smoothing, not pink. The same black wavy hair, loose, to the shoulders, with the parting a little toward her right side and the fuller wave over her left temple. Deep in her eyes there is an old sadness that she hides; the face itself stays calm. Identity reference photograph for a character sheet. Neutral light grey seamless studio background, the same soft even frontal light as Image 1, no dramatic shadows, 85mm lens, tack sharp, very high detail of real skin, unretouched. Head and shoulders, the head about 38 percent of the picture height. Three-quarter view: head and body turned 45 degrees, her nose points to the RIGHT edge of the frame, eyes looking where the nose points, mouth closed. Image 2 shows her turned the other way: the same straight slim nose with a small neat tip, evenly lit, no dark shadow on it. The scarf knot is on the far side. The same charcoal grey washed cotton shirt with a small collar, top button open, worn for years, clean. The same old soft silk scarf in faded ochre with a thin brown border, close around the neck, tied in one small knot on the LEFT side of her neck (her own left), two short ends. No earrings, no necklace, no rings, no glasses, no pencil, no hairpins, no badge, no text, no logos."
+    },
+    {
+      "label": "LE_head_profL_v2",
+      "aspect": "3:4",
+      "refs": [
+        "ANCHOR"
+      ],
+      "prompt": "LE_head_profL_v2 (label for the list only, do not draw it). Image 1 shows the woman. Keep her facial features exactly the same as Image 1: face shape, jaw and chin, blue-grey eyes, dark brown straight soft eyebrows, nose, mouth, ears. Age 32. The skin between the eyebrows is smooth and flat: no crease, no dent. Real fair skin with visible pores, uneven tone and first fine lines by the eyes, as in Image 1, no make-up, no smoothing, not pink. The same black wavy hair, loose, to the shoulders, with the parting a little toward her right side and the fuller wave over her left temple. Identity reference photograph for a character sheet. Neutral light grey seamless studio background, the same soft even frontal light as Image 1, no dramatic shadows, 85mm lens, tack sharp, very high detail of real skin, unretouched. Head and shoulders, the head about 38 percent of the picture height. A STRICT side profile like a passport profile photo: the camera is exactly perpendicular to her gaze, the head turned a full 90 degrees, nose pointing to the LEFT edge of the frame. Only one eye, one eyebrow, one nostril and half of the mouth exist in the picture; the far eye and far cheek cannot be seen. A clean outline of forehead, straight slim nose, lips and chin against the grey. Hair tucked behind the ear. The same charcoal grey washed cotton shirt with a small collar, top button open, worn for years, clean. The same old soft silk scarf in faded ochre with a thin brown border, close around the neck, tied in one small knot on the LEFT side of her neck (her own left), two short ends. No earrings, no necklace, no rings, no glasses, no pencil, no hairpins, no badge, no text, no logos."
+    },
+    {
+      "label": "LE_head_back34_v2",
+      "aspect": "3:4",
+      "refs": [
+        "ANCHOR"
+      ],
+      "prompt": "LE_head_back34_v2 (label for the list only, do not draw it). Identity reference photograph for a character sheet. Neutral light grey seamless studio background, the same soft even frontal light as Image 1, no dramatic shadows, 85mm lens, tack sharp, very high detail of real skin, unretouched. Head and shoulders, the head about 38 percent of the picture height. The woman of Image 1 photographed FROM BEHIND, she stands with her back to the camera and looks away from us: we see the back of her head, her black wavy loose hair to the shoulders with a soft natural parting at the crown, the back of the shirt and shoulders. Her head is turned a little to the left, so past the hair only the edge of the left cheekbone and jaw is seen; no eyes, no nose, no mouth. The ochre scarf shows only as a narrow strip between hair and collar. The same charcoal grey washed cotton shirt with a small collar, top button open, worn for years, clean. No earrings, no necklace, no rings, no glasses, no pencil, no hairpins, no badge, no text, no logos."
+    },
+    {
+      "label": "LE_expr_speak_v2",
+      "aspect": "3:4",
+      "refs": [
+        "ANCHOR"
+      ],
+      "prompt": "LE_expr_speak_v2 (label for the list only, do not draw it). Image 1 shows the woman. Keep her facial features exactly the same as Image 1: face shape, jaw and chin, blue-grey eyes, dark brown straight soft eyebrows, nose, mouth, ears. Age 32. The skin between the eyebrows is smooth and flat: no crease, no dent. Real fair skin with visible pores, uneven tone and first fine lines by the eyes, as in Image 1, no make-up, no smoothing, not pink. The same black wavy hair, loose, to the shoulders, with the parting a little toward her right side and the fuller wave over her left temple. Deep in her eyes there is an old sadness that she hides; the face itself stays calm. Identity reference photograph for a character sheet. Neutral light grey seamless studio background, the same soft even frontal light as Image 1, no dramatic shadows, 85mm lens, tack sharp, very high detail of real skin, unretouched. Head and shoulders, the head about 38 percent of the picture height. Front view, she is speaking quietly, caught on a soft vowel: the lips parted naturally about a centimetre, only the lower edges of the upper front teeth are seen, even, natural off-white, close together; the lower teeth are hidden by the lip, darkness of the mouth between. Attentive, eyes into the lens. The same charcoal grey washed cotton shirt with a small collar, top button open, worn for years, clean. The same old soft silk scarf in faded ochre with a thin brown border, close around the neck, tied in one small knot on the LEFT side of her neck (her own left), two short ends. No earrings, no necklace, no rings, no glasses, no pencil, no hairpins, no badge, no text, no logos."
+    },
+    {
+      "label": "LE_hands_v2",
+      "aspect": "4:3",
+      "refs": [
+        "ANCHOR"
+      ],
+      "prompt": "LE_hands_v2 (label for the list only, do not draw it). These are the hands of the 32-year-old slim woman in Image 1. Close-up identity reference photograph from her own point of view: both hands rest side by side on a plain light grey table, palms down, relaxed, fingers pointing to the top of the picture, cuffs of the charcoal cotton shirt at the wrists. Soft even neutral light, 100mm macro lens, sharp, unretouched. Beautiful slender hands with long thin fingers, young smooth fair skin of the same calm tone as her face, not red, fine pores, only light creases on the knuckles, veins almost invisible, short oval clean nails without polish. Her left hand is on the LEFT of the picture. On its ring finger, between the palm knuckle and the middle joint, close to the palm knuckle, a narrow straight band 4 mm wide where a ring was worn for years: the skin there is a shade paler and a touch narrower, easy to miss. No ring anywhere. Exactly five fingers on each hand. No earrings, no necklace, no rings, no glasses, no pencil, no hairpins, no badge, no text, no logos."
+    },
+    {
+      "label": "LE_head_high_v1",
+      "aspect": "3:4",
+      "refs": [
+        "ANCHOR"
+      ],
+      "prompt": "LE_head_high_v1 (label for the list only, do not draw it). Image 1 shows the woman. Keep her facial features exactly the same as Image 1: face shape, jaw and chin, blue-grey eyes, dark brown straight soft eyebrows, nose, mouth, ears. Age 32. The skin between the eyebrows is smooth and flat: no crease, no dent. Real fair skin with visible pores, uneven tone and first fine lines by the eyes, as in Image 1, no make-up, no smoothing, not pink. The same black wavy hair, loose, to the shoulders, with the parting a little toward her right side and the fuller wave over her left temple. Identity reference photograph for a character sheet. Neutral light grey seamless studio background, the same soft even frontal light as Image 1, no dramatic shadows, 85mm lens, tack sharp, very high detail of real skin, unretouched. Head and shoulders, the head about 38 percent of the picture height. HIGH ANGLE: the camera hangs near the ceiling in front of her and looks steeply down, 45 degrees. She does not know about it: she looks straight ahead along the floor of the room, NOT at the camera, head level. So we see mostly the top of her head and the parting, the forehead, the upper eyelids, the nose from above, a small foreshortened chin, the tops of both shoulders and the grey floor behind her. Relaxed, calm face. The same charcoal grey washed cotton shirt with a small collar, top button open, worn for years, clean. The same old soft silk scarf in faded ochre with a thin brown border, close around the neck, tied in one small knot on the LEFT side of her neck (her own left), two short ends. No earrings, no necklace, no rings, no glasses, no pencil, no hairpins, no badge, no text, no logos."
+    },
+    {
+      "label": "LE_expr_displeased_v1",
+      "aspect": "3:4",
+      "refs": [
+        "ANCHOR"
+      ],
+      "prompt": "LE_expr_displeased_v1 (label for the list only, do not draw it). Image 1 shows the woman. Keep her facial features exactly the same as Image 1: face shape, jaw and chin, blue-grey eyes, dark brown straight soft eyebrows, nose, mouth, ears. Age 32. The skin between the eyebrows is smooth and flat: no crease, no dent. Real fair skin with visible pores, uneven tone and first fine lines by the eyes, as in Image 1, no make-up, no smoothing, not pink. The same black wavy hair, loose, to the shoulders, with the parting a little toward her right side and the fuller wave over her left temple. Identity reference photograph for a character sheet. Neutral light grey seamless studio background, the same soft even frontal light as Image 1, no dramatic shadows, 85mm lens, tack sharp, very high detail of real skin, unretouched. Head and shoulders, the head about 38 percent of the picture height. Front view. A restrained disapproval, acted the way a good film actor does it, with very little: lips closed and slightly pressed, the corners of the mouth a little down, the head turned a few degrees away while the eyes stay on the lens, a level, cool, unconvinced look, lower eyelids slightly tightened. The forehead is relaxed and smooth, both eyebrows level and far apart; the chin smooth. The same charcoal grey washed cotton shirt with a small collar, top button open, worn for years, clean. The same old soft silk scarf in faded ochre with a thin brown border, close around the neck, tied in one small knot on the LEFT side of her neck (her own left), two short ends. No earrings, no necklace, no rings, no glasses, no pencil, no hairpins, no badge, no text, no logos."
+    },
+    {
+      "label": "LE_expr_sad_v1",
+      "aspect": "3:4",
+      "refs": [
+        "ANCHOR"
+      ],
+      "prompt": "LE_expr_sad_v1 (label for the list only, do not draw it). Image 1 shows the woman. Keep her facial features exactly the same as Image 1: face shape, jaw and chin, blue-grey eyes, dark brown straight soft eyebrows, nose, mouth, ears. Age 32. The skin between the eyebrows is smooth and flat: no crease, no dent. Real fair skin with visible pores, uneven tone and first fine lines by the eyes, as in Image 1, no make-up, no smoothing, not pink. The same black wavy hair, loose, to the shoulders, with the parting a little toward her right side and the fuller wave over her left temple. Identity reference photograph for a character sheet. Neutral light grey seamless studio background, the same soft even frontal light as Image 1, no dramatic shadows, 85mm lens, tack sharp, very high detail of real skin, unretouched. Head and shoulders, the head about 38 percent of the picture height. Front view. A moment when she thinks nobody is looking and stops hiding her grief: the face is still, the mouth closed and soft, the gaze has dropped a little below and past the camera, the eyes slightly moist and far away, upper eyelids a little heavy. No tears, no frown, no drama; it must read at a glance as deep quiet sadness. The same charcoal grey washed cotton shirt with a small collar, top button open, worn for years, clean. The same old soft silk scarf in faded ochre with a thin brown border, close around the neck, tied in one small knot on the LEFT side of her neck (her own left), two short ends. No earrings, no necklace, no rings, no glasses, no pencil, no hairpins, no badge, no text, no logos."
+    },
+    {
+      "label": "LE_body_34_v1",
+      "aspect": "2:3",
+      "refs": [
+        "ANCHOR",
+        "BODY",
+        "L34"
+      ],
+      "prompt": "LE_body_34_v1 (label for the list only, do not draw it). Image 1 shows the woman. Keep her facial features exactly the same as Image 1: face shape, jaw and chin, blue-grey eyes, dark brown straight soft eyebrows, nose, mouth, ears. Age 32. The skin between the eyebrows is smooth and flat: no crease, no dent. Real fair skin with visible pores, uneven tone and first fine lines by the eyes, as in Image 1, no make-up, no smoothing, not pink. The same black wavy hair, loose, to the shoulders, with the parting a little toward her right side and the fuller wave over her left temple. Full-length identity reference photograph, head to shoes fully in frame with space above and below, the camera at chest height, 50mm lens, neutral light grey seamless studio, soft even light, everything sharp, unretouched. She is 171 cm tall, 53 kg, thin, with long limbs and narrow shoulders, healthy, not a fashion model; natural adult proportions, her height is seven and a half heads - the head is not enlarged. Standing quietly, arms relaxed at her sides, empty hands. The charcoal shirt is loose, hangs over the trousers, long sleeves buttoned at the wrists; dark plain trousers, plain worn dark flat shoes. Image 2 shows the same woman standing: keep the same clothes, shoes, figure and the same size of the head against the body. Three-quarter view, the whole body turned 45 degrees, her nose pointing to the left edge of the frame. The same old soft silk scarf in faded ochre with a thin brown border, close around the neck, tied in one small knot on the LEFT side of her neck (her own left), two short ends. No earrings, no necklace, no rings, no glasses, no pencil, no hairpins, no badge, no text, no logos."
+    }
+  ]
+}
