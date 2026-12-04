@@ -1,8 +1,8 @@
 # phone_drag.py — проверка трубки телефона настоящей мышью, по кадрам (правило «движение — проверять по кадрам»).
 # Запуск: python tools/phone_drag.py <base_url> <out_dir> [view=phone] [WxH] [доп. параметры адреса]
 # Часы страницы идут шагами (window.__phTime): между кадрами ровно 40 мс, сколько бы ни снимался сам снимок.
-# Серии: b_click — щелчок (снять); c_down — щелчок (положить); d_drag — взять и нести по дуге; e_drop — отпустить в стороне;
-#        f_back — отнести к рычагу; g_hang — отпустить над рычагом. В консоль — состояние после каждого шага.
+# Серии: b_click — щелчок (снять); c_down — щелчок (положить); d_pull — потянуть мышью (та же анимация снятия);
+#        e_pull — потянуть ещё раз (укладка). В консоль — состояние после каждого шага.
 import sys, os, json
 from playwright.sync_api import sync_playwright
 base, out = sys.argv[1], sys.argv[2]; view = sys.argv[3] if len(sys.argv) > 3 else 'phone'; W, H = (int(v) for v in (sys.argv[4] if len(sys.argv) > 4 else '1920x1080').split('x')); extra = sys.argv[5] if len(sys.argv) > 5 else ''
@@ -23,17 +23,14 @@ with sync_playwright() as p:
     for i in range(9): s = step('c_down')
     print('после второго щелчка', s)
     x, y = pg.evaluate('window.__phonePt(17)'); pg.mouse.move(x, y); pg.mouse.down(); n[0] = 0
-    path = [(-4, -3), (-10, -8), (-25, -20), (-50, -45), (-90, -70), (-140, -85), (-190, -80), (-230, -50), (-250, -10), (-240, 40)]
-    for dx, dy in path: pg.mouse.move(x + dx, y + dy, steps=2); s = step('d_drag')
-    for i in range(6): s = step('d_drag')
-    print('несём', s); pg.mouse.up(); n[0] = 0
-    for i in range(6): s = step('e_drop')
-    print('отпустили в стороне', s)
+    for dx, dy in [(-4, -3), (-12, -10), (-30, -24), (-60, -40)]: pg.mouse.move(x + dx, y + dy, steps=2); s = step('d_pull')
+    pg.mouse.up()
+    for i in range(7): s = step('d_pull')
+    print('потянули — снята', s)
     x3, y3 = pg.evaluate('window.__phonePt(17)'); pg.mouse.move(x3, y3); pg.mouse.down(); n[0] = 0
-    for k in range(1, 11): pg.mouse.move(x3 + (x - x3) * k / 10, y3 + (y - y3) * k / 10, steps=2); s = step('f_back')
-    for i in range(5): s = step('f_back')
-    print('над рычагом', s); pg.mouse.up(); n[0] = 0
-    for i in range(9): s = step('g_hang')
-    print('положили', s)
+    for dx, dy in [(4, 3), (12, 10), (30, 24)]: pg.mouse.move(x3 + dx, y3 + dy, steps=2); s = step('e_pull')
+    pg.mouse.up()
+    for i in range(8): s = step('e_pull')
+    print('потянули ещё раз — лежит', s)
     for t in log: print('  %s %02d  e=%.3f  c=(%.4f, %.4f)' % (t[0], t[1], t[2], t[3][0], t[3][1]))
     print('сообщения:', [m for m in msgs if 'favicon' not in m][:6]); b.close()
