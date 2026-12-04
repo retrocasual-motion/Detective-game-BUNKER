@@ -148,7 +148,7 @@ let WALL = null;
 // камера кадра: поза между столом и доской, поверх — увеличение и сдвиг кадра q = [увеличение, x, y] и подгонка кадра под форму окна
 function camSet(u, q) {
   if (PATH) { const a = PATH.poses.desk, b = PATH.poses.wall, m = (x, y) => x + (y - x) * u; camera.position.set(m(a.p[0], b.p[0]), m(a.p[1], b.p[1]), m(a.p[2], b.p[2])); camera.rotation.set(m(a.pitch, b.pitch) * Math.PI / 180, 0, 0); camera.updateMatrixWorld(true);
-    camP.fov = m(a.fov, b.fov); camP.aspect = FW / FH; camP.near = PATH.near; camP.far = PATH.far; camP.updateProjectionMatrix(); camera.projectionMatrix.copy(camP.projectionMatrix); } else camera.projectionMatrix.fromArray(M.cam.proj);
+    camP.fov = m(a.fov, b.fov); camP.aspect = FW / FH; camP.near = PATH.near; camP.far = PATH.far; camP.updateProjectionMatrix(); camera.projectionMatrix.copy(camP.projectionMatrix); camera.projectionMatrix.elements[9] = m(a.sh || 0, b.sh || 0); } else camera.projectionMatrix.fromArray(M.cam.proj);      /* сдвиг кадра вниз без наклона камеры: у доски глаз стоит выше вещей стола */
   const a = innerWidth / innerHeight, sx = Math.max(PZA / a, 1) * q[0], sy = Math.max(a / PZA, 1) * q[0], e = camera.projectionMatrix.elements; for (let c = 0; c < 16; c += 4) { e[c] = sx * e[c] + q[1] * e[c + 3]; e[c + 1] = sy * e[c + 1] + q[2] * e[c + 3]; }
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); FIN.uniforms.uPZ.value.set(sx, sy, q[1], q[2]); CARD.dirty = true; }
 
@@ -179,9 +179,9 @@ function viewPass() { const u = FIN.uniforms; let mode = st.view === 'wall' ? 1 
   u.uMode.value = mode; if (WALL) { if (CARD.dirty) { CARD.dirty = false; renderer.setRenderTarget(CARD.rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(CARD.scene, camera); } u.uCards.value = 1; u.tCards.value = CARD.rt.texture; }
   renderer.setRenderTarget(null); renderer.setClearColor(0x000000, 1); }
 function goView(v, fast) { if (!PATH || IN.act || (v !== 'desk' && v !== 'wall')) return; if (v === st.view && !CT.on) return; const name = st.lamp ? 'on' : 'off', to = v === 'wall' ? 1 : 0;
-  if (fast) { CT.on = false; CT.id++; st.view = v; CT.u = to; pz.z = 1; pz.x = pz.y = 0; pzFit(); navUi(); draw(); return; } if (!PT[name]) return;
-  CT.pz0 = CT.on ? CT.pzc.slice() : [pz.z, pz.x, pz.y]; CT.u0 = CT.on ? CT.u : (st.view === 'wall' ? 1 : 0); CT.u1 = to; CT.u = CT.u0; CT.pzc = CT.pz0.slice(); CT.pz1 = [1, 0, 0]; CT.state = name;      /* переход начинается с того, что сейчас на экране, — и посреди прошлого перехода тоже */
-  st.view = v; pz.z = 1; pz.x = pz.y = 0; CT.on = true; CT.t0 = clock != null ? clock : performance.now(); const id = ++CT.id; navUi();
+  if (fast) { CT.on = false; CT.id++; st.view = v; CT.u = to; pzHome(v); pzFit(); navUi(); draw(); return; } if (!PT[name]) return;
+  CT.pz0 = CT.on ? CT.pzc.slice() : [pz.z, pz.x, pz.y]; CT.u0 = CT.on ? CT.u : (st.view === 'wall' ? 1 : 0); CT.u1 = to; CT.u = CT.u0; CT.pzc = CT.pz0.slice(); CT.pz1 = [v === 'wall' ? wallFit() : 1, 0, 0]; CT.state = name;      /* переход начинается с того, что сейчас на экране, — и посреди прошлого перехода тоже */
+  st.view = v; pzHome(v); CT.on = true; CT.t0 = clock != null ? clock : performance.now(); const id = ++CT.id; navUi();
   go((now) => { if (id !== CT.id) return true; const t = Math.max(0, Math.min(1, (now - CT.t0) / CT_MS)), e = ctEase(t), m = (a, b) => a + (b - a) * e; CT.u = m(CT.u0, CT.u1); CT.pzc = [m(CT.pz0[0], CT.pz1[0]), m(CT.pz0[1], CT.pz1[1]), m(CT.pz0[2], CT.pz1[2])]; if (t >= 1) { CT.on = false; CT.u = to; pzFit(); } draw(); return t >= 1; }); }
 function navUi() { const ok = !!(PATH && PT[st.lamp ? 'on' : 'off']) && !IN.act; $('navUp').hidden = !(ok && st.view === 'desk'); $('navDown').hidden = !(ok && st.view === 'wall');
   if (st.ready && !IN.act) $('hint').textContent = st.view === 'wall' ? 'Доска: листы и нити живые. Потяни лист — перенести; потяни от кнопки к другому листу — нить; двойной щелчок по нити — снять. Стрелка вниз — к столу.' : 'Комната — готовый кадр, живые только диктофон и листы на доске. Щёлкни по диктофону — взять в руки; стрелка вверх — к доске; мышь или палец по комнате — двигать и приближать кадр.'; }
@@ -225,9 +225,11 @@ window.__wallPt = (id, dx, dy) => { const a = WALL && WALL.at(id); if (!a) retur
 
 // ---------- кадр как фотография: сдвиг и увеличение (в покое); окно другой формы — кадр заполняет его целиком
 const pz = { z: 1, x: 0, y: 0 }, PZA = FW / FH; let W = 1, H = 1, LW = 0, LH = 0;
+const wallFit = () => { const f = PATH && PATH.poses.wall.fit, a = innerWidth / innerHeight; return f ? Math.max(1, Math.min(1 / (Math.max(PZA / a, 1) * f[0]), 1 / (Math.max(a / PZA, 1) * f[1]))) : 1; };      /* у доски: доска с рамой — во всё окно по ширине или по высоте */
+const pzHome = (v) => { pz.z = v === 'wall' ? wallFit() : 1; pz.x = pz.y = 0; };
 function pzFit() { const a = innerWidth / innerHeight, kx = Math.max(PZA / a, 1), ky = Math.max(a / PZA, 1); pz.z = Math.max(1, Math.min(4, pz.z)); const sx = kx * pz.z, sy = ky * pz.z; pz.x = Math.max(1 - sx, Math.min(sx - 1, pz.x)); pz.y = Math.max(1 - sy, Math.min(sy - 1, pz.y));
   if (CT.on) camSet(CT.u, CT.pzc); else camSet(st.view === 'wall' ? 1 : 0, [pz.z, pz.x, pz.y]); }
-function resize() { renderer.setSize(innerWidth, innerHeight, false); W = canvas.width; H = canvas.height; { const cs = dpr >= 1.5 ? 1 : Math.max(1, Math.min(2, 3840 / W)); CARD.rt.setSize(Math.round(W * cs), Math.round(H * cs)); CARD.U.uRes.value.set(CARD.rt.width, CARD.rt.height); }      /* на обычном экране листы считаются вдвое крупнее холста и уменьшаются — как весь кадр в полной странице: буквы и тонкие линии той же плотности */ if (WR.a) { WR.a.setSize(W, H); WR.b.setSize(W, H); } pzFit(); draw(); }
+function resize() { renderer.setSize(innerWidth, innerHeight, false); W = canvas.width; H = canvas.height; { const cs = dpr >= 1.5 ? 1 : Math.max(1, Math.min(2, 3840 / W)); CARD.rt.setSize(Math.round(W * cs), Math.round(H * cs)); CARD.U.uRes.value.set(CARD.rt.width, CARD.rt.height); }      /* на обычном экране листы считаются вдвое крупнее холста и уменьшаются — как весь кадр в полной странице: буквы и тонкие линии той же плотности */ if (WR.a) { WR.a.setSize(W, H); WR.b.setSize(W, H); } if (st.view === 'wall' && !CT.on) pzHome('wall'); pzFit(); draw(); }
 addEventListener('resize', resize);
 function liveSize() { const w = Math.round(W * Q), h = Math.round(H * Q); if (w === LW && h === LH) return; LW = w; LH = h; composer.setPixelRatio(1); composer.setSize(w, h); cov.setSize(w, h); }
 
@@ -297,7 +299,7 @@ window.__devPt = () => { const v = IN.car.position.clone().project(IN.act ? L : 
   const up = (e) => { if (wallUp(e)) return; const p = pts.get(e.pointerId); if (!p) return; pts.delete(e.pointerId); if (pts.size === 2) [pd, pc] = two(); canvas.style.cursor = ''; if (e.type !== 'pointerup' || pts.size || p.b !== 0 || p.m >= 6) return; const touch = e.pointerType !== 'mouse', now = performance.now();
     if (p.held) { if (!IN.on) return; if (!p.hit) inDrop(); else if (touch) { if (now - iTap < 320) { iTap = 0; inReset(); } else iTap = now; } return; }      /* щелчок мимо вещи — положить; двойное касание по вещи — как было */
     if (IN.act || CT.on || st.view !== 'desk') return; if (p.hit) { tapT = 0; inStart(touch); return; }      /* щелчок по диктофону — взять в руки */
-    if (touch) { if (now - tapT < 320 && tapP && Math.hypot(e.clientX - tapP[0], e.clientY - tapP[1]) < 40) { tapT = 0; pz.z = 1; pz.x = pz.y = 0; redraw(); } else { tapT = now; tapP = [e.clientX, e.clientY]; } } };
+    if (touch) { if (now - tapT < 320 && tapP && Math.hypot(e.clientX - tapP[0], e.clientY - tapP[1]) < 40) { tapT = 0; pzHome(st.view); redraw(); } else { tapT = now; tapP = [e.clientX, e.clientY]; } } };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up); canvas.addEventListener('dblclick', (e) => { if (IN.act || CT.on) return; if (st.view === 'wall') { wallDbl(e); return; } pz.z = 1; pz.x = pz.y = 0; redraw(); }); }
 
 // ---------- замер: сколько скачано и сколько стоит кадр
