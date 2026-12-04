@@ -71,15 +71,15 @@ let Q = params.get('q') ? pf('q', '2') : (dpr >= 1.5 ? 1 : 2); const QAUTO = !pa
 const TL = new THREE.TextureLoader(), img = async (n) => { const t = await TL.loadAsync(D + n); t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter; return t; };
 const [FW, FH] = M.size, PB = M.patch, black = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); black.needsUpdate = true;
 const FIN = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, vertexShader: VS, uniforms: { tR0: { value: black }, tR1: { value: black }, tA0: { value: black }, tA1: { value: black }, tG0: { value: black }, tG1: { value: black }, tLive: { value: black }, tCov: { value: black }, tW0: { value: black }, tW1: { value: black }, tWA: { value: black }, tWB: { value: black }, tCards: { value: black }, tMk: { value: black },
-  uMode: { value: 0 }, uF: { value: 0 }, uCards: { value: 0 }, uLamp: { value: st.lk }, uA: { value: 1 }, uG: { value: 0 }, uDim: { value: 0 }, uLive: { value: 0 }, uPx: { value: 1 }, uBg: { value: new THREE.Vector3() }, uPZ: { value: new THREE.Vector4(1, 1, 0, 0) },
+  uMode: { value: 0 }, uF: { value: 0 }, uPri: { value: 0 }, uCards: { value: 0 }, uLamp: { value: st.lk }, uA: { value: 1 }, uG: { value: 0 }, uDim: { value: 0 }, uLive: { value: 0 }, uPx: { value: 1 }, uBg: { value: new THREE.Vector3() }, uPZ: { value: new THREE.Vector4(1, 1, 0, 0) },
   uPatch: { value: new THREE.Vector4(PB[0] / FW, 1 - PB[3] / FH, PB[2] / FW, 1 - PB[1] / FH) }, uPS: { value: new THREE.Vector2(PB[2] - PB[0], PB[3] - PB[1]) }, uFe: { value: new THREE.Vector4(PB[0] > 0 ? 1 : 0, PB[3] < FH ? 1 : 0, PB[2] < FW ? 1 : 0, PB[1] > 0 ? 1 : 0) } },
   fragmentShader: `uniform sampler2D tR0; uniform sampler2D tR1; uniform sampler2D tA0; uniform sampler2D tA1; uniform sampler2D tG0; uniform sampler2D tG1; uniform sampler2D tLive; uniform sampler2D tCov; uniform sampler2D tW0; uniform sampler2D tW1; uniform sampler2D tWA; uniform sampler2D tWB; uniform sampler2D tCards; uniform sampler2D tMk;
-uniform float uMode; uniform float uF; uniform float uCards; uniform float uLamp; uniform float uA; uniform float uG; uniform float uDim; uniform float uLive; uniform float uPx; uniform vec3 uBg; uniform vec4 uPZ; uniform vec4 uPatch; uniform vec2 uPS; uniform vec4 uFe; varying vec2 vUv;
+uniform float uMode; uniform float uF; uniform float uPri; uniform float uCards; uniform float uLamp; uniform float uA; uniform float uG; uniform float uDim; uniform float uLive; uniform float uPx; uniform vec3 uBg; uniform vec4 uPZ; uniform vec4 uPatch; uniform vec2 uPS; uniform vec4 uFe; varying vec2 vUv;
 float h( vec2 p ){ vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
 void main(){ vec2 uv = ( ( vUv * 2.0 - 1.0 - uPZ.zw ) / uPZ.xy ) * 0.5 + 0.5;      // кадр двигают и увеличивают, как фотографию
   vec3 c, ca; float mk = 0.0;      // mk — что стоит перед стеной: там листы доски не видны
   if ( uMode > 1.5 ) { vec4 a = texture2D( tWA, vUv ), b = texture2D( tWB, vUv );      // переход: два соседних опорных кадра, уже сдвинутых под нынешнюю камеру; растянутым участкам сетки доверия меньше
-    float ha = step( 0.505, a.a ), hb = step( 0.505, b.a ), wa = step( 0.01, a.a ) * mix( 0.04, 1.0, ha ) * ( 1.001 - uF ), wb = step( 0.01, b.a ) * mix( 0.04, 1.0, hb ) * ( uF + 0.001 ), ws = max( wa + wb, 1e-5 );
+    float ha = step( 0.505, a.a ), hb = step( 0.505, b.a ), wa = step( 0.01, a.a ) * mix( 0.04, 1.0, ha ) * ( 1.001 - uF ), wb = step( 0.01, b.a ) * mix( 0.04 * ( 1.0 - uPri ), 1.0, hb ) * ( uF + 0.001 ), ws = max( wa + wb, 1e-5 );
     c = ca = ( a.rgb * wa + b.rgb * wb ) / ws; mk = ( ( a.a - 0.02 - 0.5 * ha ) * wa + ( b.a - 0.02 - 0.5 * hb ) * wb ) / ( 0.47 * ws ); }
   else if ( uMode > 0.5 ) c = ca = mix( texture2D( tW1, uv ).rgb, texture2D( tW0, uv ).rgb, uLamp );      // у доски
   else { c = mix( texture2D( tR1, uv ).rgb, texture2D( tR0, uv ).rgb, uLamp ); ca = c; vec2 pq = ( uv - uPatch.xy ) / ( uPatch.zw - uPatch.xy );
@@ -146,8 +146,12 @@ const CARD = { dirty: true, scene: new THREE.Scene(), rt: new THREE.WebGLRenderT
   uRes: { value: new THREE.Vector2(1, 1) }, uPZc: FIN.uniforms.uPZ, uCam: { value: camera.position }, uBeam: { value: new THREE.Vector3() }, uGC: { value: new THREE.Vector3() }, uGD: { value: new THREE.Vector3(0, -1, 0) }, uGS: { value: new THREE.Vector3(1, 1, 1) } } };
 let WALL = null;
 // камера кадра: поза между столом и доской, поверх — увеличение и сдвиг кадра q = [увеличение, x, y] и подгонка кадра под форму окна
+// У доски перспектива не меняется (автор 04.12): угол зрения прежний, кадр не увеличивается. Опорный кадр доски снят для окна 16 : 9 — с самой близкой точки;
+// в окне другой формы камера и в пути, и на остановке стоит дальше в wallK раз — там, где доска с рамой входит в это окно целиком. На такой остановке кадр
+// доски сдвигается как объёмный (вещи перед стеной встают на свои места), а полосы за его краями берутся из соседнего, более дальнего опорного кадра.
 function camSet(u, q) {
-  if (PATH) { const a = PATH.poses.desk, b = PATH.poses.wall, m = (x, y) => x + (y - x) * u; camera.position.set(m(a.p[0], b.p[0]), m(a.p[1], b.p[1]), m(a.p[2], b.p[2])); camera.rotation.set(m(a.pitch, b.pitch) * Math.PI / 180, 0, 0); camera.updateMatrixWorld(true);
+  if (PATH) { const a = PATH.poses.desk, b = PATH.poses.wall, m = (x, y) => x + (y - x) * u, bz = b.zw != null ? b.zw + (b.p[2] - b.zw) * wallK() : b.p[2];
+    camera.position.set(m(a.p[0], b.p[0]), m(a.p[1], b.p[1]), m(a.p[2], bz)); camera.rotation.set(m(a.pitch, b.pitch) * Math.PI / 180, 0, 0); camera.updateMatrixWorld(true);
     camP.fov = m(a.fov, b.fov); camP.aspect = FW / FH; camP.near = PATH.near; camP.far = PATH.far; camP.updateProjectionMatrix(); camera.projectionMatrix.copy(camP.projectionMatrix); camera.projectionMatrix.elements[9] = m(a.sh || 0, b.sh || 0); } else camera.projectionMatrix.fromArray(M.cam.proj);      /* сдвиг кадра вниз без наклона камеры: у доски глаз стоит выше вещей стола */
   const a = innerWidth / innerHeight, sx = Math.max(PZA / a, 1) * q[0], sy = Math.max(a / PZA, 1) * q[0], e = camera.projectionMatrix.elements; for (let c = 0; c < 16; c += 4) { e[c] = sx * e[c] + q[1] * e[c + 3]; e[c + 1] = sy * e[c + 1] + q[2] * e[c + 3]; }
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); FIN.uniforms.uPZ.value.set(sx, sy, q[1], q[2]); CARD.dirty = true; }
@@ -172,15 +176,18 @@ function warp(rt, k) { const f = KF[k], u = WR.mat.uniforms, F = FIN.uniforms; u
   if (k === 0) { u.uSrc.value = 0; u.tC.value = F.tR0.value; u.tC2.value = F.tR1.value; u.tPa.value = F.tA0.value; u.tPa2.value = F.tA1.value; } else if (k === PATH.K) { u.uSrc.value = 1; u.tC.value = F.tW0.value; u.tC2.value = F.tW1.value; } else { u.uSrc.value = 2; u.tC.value = PT[CT.state][k]; }
   WR.mat.uniformsNeedUpdate = true; renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(WR.scene, finCam); }
 // что показывает кадр: стол, доску или переход между ними; листы доски перерисовываются, только когда сменились сами или камера
-function viewPass() { const u = FIN.uniforms; let mode = st.view === 'wall' ? 1 : 0; if (CT.on) { camSet(CT.u, CT.pzc); mode = CT.u <= 0 ? 0 : CT.u >= 1 ? 1 : 2; }
-  if (mode === 2) { const x = CT.u * PATH.K, i = Math.min(PATH.K - 1, Math.floor(x)), o = { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }; if (!WR.a) { WR.a = new THREE.WebGLRenderTarget(W, H, o); WR.b = new THREE.WebGLRenderTarget(W, H, o); }
-    warp(WR.a, i); warp(WR.b, i + 1); u.tWA.value = WR.a.texture; u.tWB.value = WR.b.texture; u.uF.value = x - i; }
+function viewPass() { const u = FIN.uniforms, pw = PATH && PATH.poses.wall, dz = PATH ? PATH.poses.desk.p[2] : 0, kap = pw && pw.zw != null ? (dz - (pw.zw + (pw.p[2] - pw.zw) * wallK())) / (dz - pw.p[2]) : 1;      /* kap — где на пути опорных кадров останавливается камера (1 — у последнего) */
+  let mode = st.view === 'wall' ? 1 : 0, x = 0, rest = false; if (CT.on) { camSet(CT.u, CT.pzc); mode = CT.u <= 0 ? 0 : CT.u >= 1 ? 1 : 2; x = CT.u * PATH.K * kap; }
+  if (mode === 1 && kap < 0.999) { mode = 2; x = PATH.K * kap; rest = true; }      /* остановка дальше последнего опорного кадра */
+  if (mode === 2) { const i = Math.min(PATH.K - 1, Math.floor(x)), o = { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }; if (!WR.a) { WR.a = new THREE.WebGLRenderTarget(W, H, o); WR.b = new THREE.WebGLRenderTarget(W, H, o); }
+    if (rest) { const nm = st.lamp ? 'on' : 'off'; if (PT[nm]) CT.state = nm; warp(WR.a, i === 0 || PT[CT.state] ? i : PATH.K); warp(WR.b, PATH.K); u.uF.value = 1; u.uPri.value = 1; }      /* главный — точный кадр доски, более дальний сосед — только где главный не видит */
+    else { warp(WR.a, i); warp(WR.b, i + 1); u.uF.value = x - i; u.uPri.value = 0; } u.tWA.value = WR.a.texture; u.tWB.value = WR.b.texture; }
   else if (PATH) u.tMk.value = (KF[mode ? PATH.K : 0] || { m: black }).m;
   u.uMode.value = mode; if (WALL) { if (CARD.dirty) { CARD.dirty = false; renderer.setRenderTarget(CARD.rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(CARD.scene, camera); } u.uCards.value = 1; u.tCards.value = CARD.rt.texture; }
   renderer.setRenderTarget(null); renderer.setClearColor(0x000000, 1); }
 function goView(v, fast) { if (!PATH || IN.act || (v !== 'desk' && v !== 'wall')) return; if (v === st.view && !CT.on) return; const name = st.lamp ? 'on' : 'off', to = v === 'wall' ? 1 : 0;
   if (fast) { CT.on = false; CT.id++; st.view = v; CT.u = to; pzHome(v); pzFit(); navUi(); draw(); return; } if (!PT[name]) return;
-  CT.pz0 = CT.on ? CT.pzc.slice() : [pz.z, pz.x, pz.y]; CT.u0 = CT.on ? CT.u : (st.view === 'wall' ? 1 : 0); CT.u1 = to; CT.u = CT.u0; CT.pzc = CT.pz0.slice(); CT.pz1 = [v === 'wall' ? wallFit() : 1, 0, 0]; CT.state = name;      /* переход начинается с того, что сейчас на экране, — и посреди прошлого перехода тоже */
+  CT.pz0 = CT.on ? CT.pzc.slice() : (st.view === 'wall' ? [1, 0, 0] : [pz.z, pz.x, pz.y]); CT.u0 = CT.on ? CT.u : (st.view === 'wall' ? 1 : 0); CT.u1 = to; CT.u = CT.u0; CT.pzc = CT.pz0.slice(); CT.pz1 = [1, 0, 0]; CT.state = name;      /* в пути кадр не увеличивается: под окно подводит положение камеры */      /* переход начинается с того, что сейчас на экране, — и посреди прошлого перехода тоже */
   st.view = v; pzHome(v); CT.on = true; CT.t0 = clock != null ? clock : performance.now(); const id = ++CT.id; navUi();
   go((now) => { if (id !== CT.id) return true; const t = Math.max(0, Math.min(1, (now - CT.t0) / CT_MS)), e = ctEase(t), m = (a, b) => a + (b - a) * e; CT.u = m(CT.u0, CT.u1); CT.pzc = [m(CT.pz0[0], CT.pz1[0]), m(CT.pz0[1], CT.pz1[1]), m(CT.pz0[2], CT.pz1[2])]; if (t >= 1) { CT.on = false; CT.u = to; pzFit(); } draw(); return t >= 1; }); }
 function navUi() { const ok = !!(PATH && PT[st.lamp ? 'on' : 'off']) && !IN.act; $('navUp').hidden = !(ok && st.view === 'desk'); $('navDown').hidden = !(ok && st.view === 'wall');
@@ -225,8 +232,8 @@ window.__wallPt = (id, dx, dy) => { const a = WALL && WALL.at(id); if (!a) retur
 
 // ---------- кадр как фотография: сдвиг и увеличение (в покое); окно другой формы — кадр заполняет его целиком
 const pz = { z: 1, x: 0, y: 0 }, PZA = FW / FH; let W = 1, H = 1, LW = 0, LH = 0;
-const wallFit = () => { const f = PATH && PATH.poses.wall.fit, a = innerWidth / innerHeight; return f ? Math.max(1, Math.min(1 / (Math.max(PZA / a, 1) * f[0]), 1 / (Math.max(a / PZA, 1) * f[1]))) : 1; };      /* у доски: доска с рамой — во всё окно по ширине или по высоте */
-const pzHome = (v) => { pz.z = v === 'wall' ? wallFit() : 1; pz.x = pz.y = 0; };
+const wallK = () => { const f = PATH && PATH.poses.wall.fit, a = innerWidth / innerHeight; return f ? Math.max(1, Math.max(PZA / a, 1) * f[0], Math.max(a / PZA, 1) * f[1]) : 1; };      /* у доски: во сколько раз дальше опорного кадра встаёт камера, чтобы доска с рамой вошла в окно целиком */
+const pzHome = (v) => { pz.z = 1; pz.x = pz.y = 0; };
 function pzFit() { const a = innerWidth / innerHeight, kx = Math.max(PZA / a, 1), ky = Math.max(a / PZA, 1); pz.z = Math.max(1, Math.min(4, pz.z)); const sx = kx * pz.z, sy = ky * pz.z; pz.x = Math.max(1 - sx, Math.min(sx - 1, pz.x)); pz.y = Math.max(1 - sy, Math.min(sy - 1, pz.y));
   if (CT.on) camSet(CT.u, CT.pzc); else camSet(st.view === 'wall' ? 1 : 0, [pz.z, pz.x, pz.y]); }
 function resize() { renderer.setSize(innerWidth, innerHeight, false); W = canvas.width; H = canvas.height; { const cs = dpr >= 1.5 ? 1 : Math.max(1, Math.min(2, 3840 / W)); CARD.rt.setSize(Math.round(W * cs), Math.round(H * cs)); CARD.U.uRes.value.set(CARD.rt.width, CARD.rt.height); }      /* на обычном экране листы считаются вдвое крупнее холста и уменьшаются — как весь кадр в полной странице: буквы и тонкие линии той же плотности */ if (WR.a) { WR.a.setSize(W, H); WR.b.setSize(W, H); } if (st.view === 'wall' && !CT.on) pzHome('wall'); pzFit(); draw(); }
