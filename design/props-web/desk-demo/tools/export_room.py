@@ -12,5 +12,6 @@ with sync_playwright() as p:
     r = pg.evaluate('window.__export()')
     open(os.path.join(out, 'room.glb'), 'wb').write(base64.b64decode(r['glb']))
     json.dump(r['lights'], open(os.path.join(out, 'lights.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    if r.get('push'): json.dump(r['push'], open(os.path.join(out, 'push.json'), 'w', encoding='utf-8'), indent=1)      # числа сдвига стены и доски: по ним страница возвращает точки на прежние места
     print('glb', os.path.getsize(os.path.join(out, 'room.glb')), 'bytes; lights', len(r['lights']), '; errors', errs)
     b.close()
