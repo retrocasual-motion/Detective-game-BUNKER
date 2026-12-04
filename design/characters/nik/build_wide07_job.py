@@ -1,0 +1,13 @@
+# Nik, video 07: the generator adds (1) the lower legs to _wide_low.png, (2) two identity discs at the neckline to a chest crop of the medium frame. 2K, 4 x 18 cr.
+import json, pathlib, cv2
+C = "E:/Projects/bunker-media/references/characters/nik/"; D = C + "interview_m_v1/"; a = cv2.imread(D + "NK_IS_M_v1.png"); k = a.shape[1] / 1920
+cv2.imwrite(D + "_chest.png", a[int(400 * k):int(600 * k), int(870 * k):int(1070 * k)])
+W = ("Image 1 is the lower part of a photo montage. A man sits on a chair leaning forward, hands clasped. Both his legs are cut off by a straight horizontal line just below the knees, and the chair has a second, wrong seat edge under that line. Make it one real photograph. "
+     "Keep everything above the cut exactly as it is: the same framing, hands, tattoo, jacket, knees, the upper rounded seat between his thighs, wall, baseboard, socket, carpet tiles, colours. "
+     "Continue both legs straight down from the cut: the same dark blue worn jeans with natural folds, shins vertical, about as long as his thighs, hems over plain dark brown leather work boots as in Image 2, both soles flat on the carpet, shoulder-width apart, toes turned slightly out, in front of the chair's front legs and a little lower in the picture than their feet. "
+     "Remove the lower duplicate seat edge; the thin black chair legs go up to the upper seat and are partly hidden behind his shins. Soft contact shadows under the boots and the chair. Natural texture, no smoothing. No text, no logos, no other objects.")
+T = ("Image 1 is a crop of a real photograph: a man's neck, a grey T-shirt and an open brown jacket, with a thin steel ball chain at the neck. Keep the whole picture exactly as it is, the same framing, skin, fabric, light. "
+     "Change one thing: the two ends of the chain meet in the middle at the base of the throat, just above the T-shirt neckline, and on it hang two small round flat worn steel identity discs, 2.5 cm wide, one partly covering the other, their lower third tucked behind the T-shirt neckline. "
+     "Dull scratched steel with a small soft highlight, a small hole for the chain, a soft shadow on the skin. The surface is worn smooth: no readable letters or numbers. No other jewellery.")
+jobs = [{"label": f"NW07-{n}", "aspect": "16:9", "refs": ["LOW", "BODY"], "prompt": W} for n in (1, 2)] + [{"label": f"NT07-{n}", "aspect": "1:1", "refs": ["CHEST"], "prompt": T} for n in (1, 2)]
+(pathlib.Path(__file__).parent / "NK_wide07.json").write_text(json.dumps({"outDir": D[:-1], "resolution": "2K", "aspect": "16:9", "refs": {"LOW": D + "_wide_low.png", "BODY": C + "sheet_v1/NK_body_front_v2.png", "CHEST": D + "_chest.png"}, "jobs": jobs}, ensure_ascii=False, indent=2), encoding="utf-8")

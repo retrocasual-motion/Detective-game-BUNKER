@@ -1,0 +1,27 @@
+# Nik's sheet, 2K, 13 x 18 cr. Forearms are always generated clean: the tattoo is put on by code (tattoo.py), so it is the same everywhere.
+import json, pathlib
+C = "E:/Projects/bunker-media/references/characters/nik/"
+ID = ("Image 1 shows the man. Keep his face exactly, a strict likeness: face shape, jaw, slightly broad nose, mouth, straight dark eyebrows, grey-blue eyes, short dark hair about two centimetres with first grey at the temples. 39 years old, clean-shaven with a hint of stubble. Smooth between the eyebrows, no crease, no dent. Real skin with fine pores, slightly uneven tone, not smoothed, not oily. ")
+SC = "The only scar on him is the single thin pale line above his LEFT eyebrow as in Image 1; no other scars anywhere. "
+HD = ("Identity reference photograph for a character sheet. Neutral light grey seamless background, soft daylight from the front left, 85mm lens, tack sharp, very high detail of real skin and hair, unretouched. Head and shoulders, the head about 40 percent of the picture height. "
+      "The same open brown waxed-canvas jacket with a dark corduroy collar over a washed grey T-shirt, thin steel ball chain at the neck going under the T-shirt. ")
+NO = " No beard, no glasses, no earrings, no moles, no tattoo, no watch, no rings, no text, no logos."
+BD = ("Full-length identity reference photograph, head to shoes fully in frame with space above and below, camera at chest height, 50mm lens, neutral light grey seamless studio, soft even light, everything sharp, unretouched. He is 178 cm tall, 80 kg, dense strong ordinary build, not a bodybuilder, not a fashion model; his height is seven and a half heads. Straight military bearing, still, arms hanging, hands open. "
+      "Clothes: open brown waxed-canvas jacket with dark corduroy collar exactly as in Image 2, sleeves pushed up to the elbows, plain washed grey T-shirt, dark blue worn jeans, plain dark brown leather work boots. Both forearms bare and clean. Five fingers on each hand. ")
+H = {"head_34L": "Three-quarter view, his face turned toward the LEFT edge of the frame by 45 degrees, eyes follow the face direction.",
+     "head_34R": "Three-quarter view, his face turned toward the RIGHT edge of the frame by 45 degrees, eyes follow the face direction.",
+     "head_profL": "Exact 90 degree side profile, only one eye visible, his nose pointing to the LEFT edge of the frame.",
+     "head_profR": "Exact 90 degree side profile, only one eye visible, his nose pointing to the RIGHT edge of the frame. From this side the forehead is completely clean, the scar is not visible.",
+     "head_back34": "Seen from behind, three-quarter back view: short neat nape, an ear, a little of the cheek and jaw, the corduroy collar.",
+     "head_high": "The camera hangs near the ceiling in front of him and looks steeply down, 50 degrees, like a security camera but sharp: mostly the top of the head, the face strongly foreshortened, shoulders, the toes of his boots far below. He looks straight ahead, not at the camera.",
+     "expr_speak": "Front view, caught mid-word in a short dry sentence: mouth a little open, only the edges of natural slightly uneven upper teeth visible, eyes into the lens, guarded.",
+     "expr_halfsmile": "Front view, a rare tired half-smile, lips closed, one corner of the mouth a little higher, the eyes become warmer. Restrained, not a grin.",
+     "expr_anger": "Front view, anger held back: jaw set, lips pressed thin, nostrils a little wide, a hard direct look; the forehead stays smooth, the eyebrows stay level.",
+     "expr_grief": "Front view, guilt he cannot hide for a second: the eyes slip down and to the side, slightly wet and reddened rims, mouth a little loose; no tears, no grimace."}
+B = {"body_front": ("2:3", "Front view, facing the camera."), "body_34": ("2:3", "Three-quarter view, body turned toward the left edge of the frame."), }
+jobs = [{"label": f"NK_{k}_v1", "refs": ["ANCHOR"], "prompt": f"NK_{k}_v1 (label for the list only, do not draw it). " + ID + SC + HD + v + NO} for k, v in H.items()]
+jobs += [{"label": f"NK_{k}_v1", "aspect": a, "refs": ["ANCHOR", "JACKET"], "prompt": f"NK_{k}_v1 (label for the list only, do not draw it). " + ID + SC + BD + v + NO} for k, (a, v) in B.items()]
+jobs += [{"label": "NK_hands_v1", "aspect": "4:3", "refs": ["ANCHOR", "JACKET"], "prompt": "NK_hands_v1 (label for the list only, do not draw it). The hands and forearms of the man in Image 1 (Image 2 shows him seated). Close-up identity reference photograph, plain light grey table, soft even daylight, 100mm macro lens, sharp, unretouched. "
+          "He sits opposite the camera: both forearms come in from the TOP edge, brown waxed-canvas sleeves pushed up to the elbows at the top of the frame, palms down, fingers pointing to the BOTTOM. The whole outer forearms are seen from elbow to fingertips. Strong dense working hands of a 39-year-old, dark fine hairs on the forearms, faint veins, a little dirt only under two nails, short nails. Skin completely clean: no tattoo, no scars, no spots. Exactly five fingers on each hand. No watch, no rings, no text."}]
+(pathlib.Path(__file__).parent / "NK_sheet_v1.json").write_text(json.dumps({"outDir": C + "sheet_v1", "resolution": "2K", "aspect": "3:4", "refs": {"ANCHOR": C + "sheet_v1/NK_anchor_v1_2k.png", "JACKET": C + "room_v1/NR5.png"}, "jobs": jobs}, ensure_ascii=False, indent=2), encoding="utf-8")
+print(len(jobs))
