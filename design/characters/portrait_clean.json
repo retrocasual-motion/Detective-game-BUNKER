@@ -1,0 +1,24 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/skin_refresh_v1/",
+  "aspect": "3:4",
+  "jobs": [
+    {
+      "label": "DN_P6",
+      "model": "seedream-edit",
+      "ref": "E:/Projects/bunker-media/references/characters/skin_refresh_v1/DN_in5.png",
+      "prompt": "Sharpen this soft picture into a real sharp photograph of the same person (a heavy fair-skinned man of 42 with thin short hair, clean-shaven, calm, slightly rosy cheeks). Full frontal face, looking straight into the lens. Keep the composition, face shape, features, age, expression, hair outline, clothes, plain empty wall, light and colours exactly the same and in the same place; only the fine surface is new: real dry matte human skin with fine visible pores and natural soft unevenness, not retouched, not airbrushed, no make-up, no oily shine, no separate dots, specks and flakes, single hairs, clear irises. Unretouched RAW photograph, no text."
+    },
+    {
+      "label": "GB_P6",
+      "model": "seedream-edit",
+      "ref": "E:/Projects/bunker-media/references/characters/skin_refresh_v1/GB_in5.png",
+      "prompt": "Sharpen this soft picture into a real sharp photograph of the same person (a brown-skinned man of 34 with short pure black hair without grey). Full frontal face, looking straight into the lens. Keep the composition, face shape, features, age, expression, hair outline, clothes, plain empty wall, light and colours exactly the same and in the same place; only the fine surface is new: real dry matte human skin with fine visible pores and natural soft unevenness, not retouched, not airbrushed, no make-up, no oily shine, no separate dots, specks and flakes, single hairs, clear irises. Unretouched RAW photograph, no text."
+    },
+    {
+      "label": "LE_P6",
+      "model": "seedream-edit",
+      "ref": "E:/Projects/bunker-media/references/characters/skin_refresh_v1/LE_in5.png",
+      "prompt": "Sharpen this soft picture into a real sharp photograph of the same person (a woman with wavy black hair and pale clear skin). Full frontal face, looking straight into the lens. Keep the composition, face shape, features, age, expression, hair outline, clothes, plain empty wall, light and colours exactly the same and in the same place; only the fine surface is new: real dry matte human skin with fine visible pores and natural soft unevenness, not retouched, not airbrushed, no make-up, no oily shine, no separate dots, specks and flakes, single hairs, clear irises. Unretouched RAW photograph, no text."
+    }
+  ]
+}

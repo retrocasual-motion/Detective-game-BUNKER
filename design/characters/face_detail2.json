@@ -1,0 +1,12 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/face_detail_v2/",
+  "aspect": "1:1",
+  "jobs": [
+    {
+      "label": "GB_r5",
+      "model": "seedream-edit",
+      "ref": "E:/Projects/bunker-media/references/characters/face_detail_v2/GB_in.png",
+      "prompt": "Sharpen this soft picture into a real sharp photograph of the same person (a brown-skinned man of 34 with exactly the same thick combed black hair). Full frontal face, looking straight into the lens. Keep the composition, face shape, features, expression, hair outline, collar, wall, light and colours exactly the same and in the same place; only the fine surface is new: real dry matte human skin with fine visible pores and natural soft unevenness, not retouched, not airbrushed, no make-up, no oily shine, no separate dots, specks and flakes, single hairs, clear irises. Unretouched RAW photograph, no text."
+    }
+  ]
+}

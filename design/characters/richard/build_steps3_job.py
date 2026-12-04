@@ -1,0 +1,11 @@
+# Newspaper photo, round 3 (author: frame 1, only one other man, a rescuer, blurred, who really goes somewhere on the stairs). nb2, 3 x 8 cr.
+import json, pathlib
+C = "E:/Projects/bunker-media/references/characters/richard/"
+P = ("{l} (label for the list only, do not draw it). Image 1 is a first version of a news photograph, Image 2 is the face of the seated man. Take the photograph again: real black-and-white press photo, American suburb, December 1987, Kodak Tri-X, honest grain, 85mm lens, eye level. "
+     "Keep from Image 1: the seated man in the foreground with the same pose, dark open coat, white shirt, grey blanket slipping from his shoulders, the same emptied face that sees nothing, looking straight ahead; the concrete outdoor stairway with thin dirty snow, the brick wall of the shopping centre, the 1980s cars far behind. His face is recognised at first sight as the man of Image 2 and is sharp. "
+     "Layout of the place: one straight narrow flight of steps rises behind him, up to a door of the shopping centre; a steel handrail on one side, the brick wall on the other. The seated man sits on the lower steps, close to the handrail, so that there is free room to pass beside him. "
+     "Exactly ONE other person in the whole picture: a 1980s American fireman in a long dark turnout coat with light reflective stripes and a helmet, {v} He is seen whole or almost whole, out of focus and with motion blur, his feet stand on the steps. Nobody else, no other legs or arms at the edges. "
+     "Five fingers on each hand. No readable text, no signs, no logos, no blood, no border.")
+V = ["walking up the stairs behind the seated man, seen from the back, toward the door at the top.", "coming down the stairs toward us, higher up behind the seated man, on the free side of the steps.", "running up the stairs, seen from the back, already near the open door at the top, strongly blurred."]
+jobs = [{"label": f"RU-{i}", "model": "nb2", "ref": [C + "steps_v2/RT-3.png", C + "sheet_v1/face_young.png"], "prompt": P.format(l=f"RU-{i}", v=v)} for i, v in enumerate(V, 1)]
+(pathlib.Path(__file__).parent / "RH_steps3.json").write_text(json.dumps({"outDir": C + "steps_v3", "aspect": "3:2", "jobs": jobs}, ensure_ascii=False, indent=2), encoding="utf-8")

@@ -17,7 +17,13 @@ H = {"Authorization": "Bearer " + key, "Content-Type": "application/json", "User
 
 def call(path, body=None):
     r = urllib.request.Request(API + path, json.dumps(body).encode() if body else None, H)
-    return json.load(urllib.request.urlopen(r, timeout=60))
+    for k in range(5):  # reading is repeated after a broken connection; a paid launch is not (it could be charged twice)
+        try:
+            return json.load(urllib.request.urlopen(r, timeout=60))
+        except OSError:
+            if body or k == 4:
+                raise
+            time.sleep(5)
 
 
 def refs(j):
@@ -35,6 +41,13 @@ def upload(path):
 
 
 def run(j):
+    try:
+        return go(j)
+    except OSError as e:
+        return f"{j['label']}: network {e}"
+
+
+def go(j):
     model, extra, _ = M[j["model"]]
     if j.get("ref"):
         extra = {**extra, "image_urls" if "seedream" in model else "image_input": [urls[p] for p in refs(j)]}
