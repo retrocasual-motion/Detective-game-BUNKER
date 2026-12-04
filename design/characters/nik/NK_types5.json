@@ -1,0 +1,51 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/nik/types_v1",
+  "aspect": "3:4",
+  "jobs": [
+    {
+      "label": "NK37",
+      "model": "nb2",
+      "ref": "E:/Projects/bunker-media/references/characters/nik/types_v1/NK32.png",
+      "prompt": "New photograph of the same man as in the reference image: same bone structure, nose, mouth, dark eyebrows, grey-blue eyes, dark hair with first grey. Not a copy of that photo: new pose, newly shot. He is 39, a former army combat engineer who has seen men die and carries guilt. Hair cropped to one centimetre. Looks straight into the lens, level and unblinking, gives nothing away. Hard, closed, disciplined, yet still attractive; not a villain, not a thug: the hardness is in stillness and in tired eyes, and under it there is grief. Leaner than in the reference, weathered real skin with pores, faint lines at the eyes, slight shadows under them, a firm jaw. Clean-shaven with a hint of shadow. One thin old pale scar just above his left eyebrow. The skin between the eyebrows is flat and smooth, no crease, no frown. Fitted plain washed T-shirt, charcoal, thin steel ball chain at the neck, dense strong shoulders. Plain empty grey-lilac wall, single soft window light from the left, the other side of the face falls into shadow, 85mm lens, sharp eyes. No smile, no beard, no glasses, no text, no logos."
+    },
+    {
+      "label": "NK38",
+      "model": "nb2",
+      "ref": "E:/Projects/bunker-media/references/characters/nik/types_v1/NK32.png",
+      "prompt": "New photograph of the same man as in the reference image: same bone structure, nose, mouth, dark eyebrows, grey-blue eyes, dark hair with first grey. Not a copy of that photo: new pose, newly shot. He is 39, a former army combat engineer who has seen men die and carries guilt. Hair as in the reference, slightly shorter at the sides. Three-quarter turn, eyes on the lens, jaw set, wary. Hard, closed, disciplined, yet still attractive; not a villain, not a thug: the hardness is in stillness and in tired eyes, and under it there is grief. Leaner than in the reference, weathered real skin with pores, faint lines at the eyes, slight shadows under them, a firm jaw. Clean-shaven with a hint of shadow. One thin old pale scar just above his left eyebrow. The skin between the eyebrows is flat and smooth, no crease, no frown. Fitted plain washed T-shirt, faded olive, thin steel ball chain at the neck, dense strong shoulders. Plain empty grey-lilac wall, single soft window light from the left, the other side of the face falls into shadow, 85mm lens, sharp eyes. No smile, no beard, no glasses, no text, no logos."
+    },
+    {
+      "label": "NK39",
+      "model": "nb2",
+      "ref": "E:/Projects/bunker-media/references/characters/nik/types_v1/NK32.png",
+      "prompt": "New photograph of the same man as in the reference image: same bone structure, nose, mouth, dark eyebrows, grey-blue eyes, dark hair with first grey. Not a copy of that photo: new pose, newly shot. He is 39, a former army combat engineer who has seen men die and carries guilt. Hair two centimetres, pushed forward. Head slightly lowered, looks from under level eyebrows, exhausted and steady. Hard, closed, disciplined, yet still attractive; not a villain, not a thug: the hardness is in stillness and in tired eyes, and under it there is grief. Leaner than in the reference, weathered real skin with pores, faint lines at the eyes, slight shadows under them, a firm jaw. Clean-shaven with a hint of shadow. One thin old pale scar just above his left eyebrow. The skin between the eyebrows is flat and smooth, no crease, no frown. Fitted plain washed T-shirt, dark grey, thin steel ball chain at the neck, dense strong shoulders. Plain empty grey-lilac wall, single soft window light from the left, the other side of the face falls into shadow, 85mm lens, sharp eyes. No smile, no beard, no glasses, no text, no logos."
+    },
+    {
+      "label": "NK40",
+      "model": "nb2",
+      "ref": "E:/Projects/bunker-media/references/characters/nik/types_v1/NK32.png",
+      "prompt": "New photograph of the same man as in the reference image: same bone structure, nose, mouth, dark eyebrows, grey-blue eyes, dark hair with first grey. Not a copy of that photo: new pose, newly shot. He is 39, a former army combat engineer who has seen men die and carries guilt. Hair cropped very short at the sides, two centimetres on top. Looks past the camera, far away, remembering; lips pressed together. Hard, closed, disciplined, yet still attractive; not a villain, not a thug: the hardness is in stillness and in tired eyes, and under it there is grief. Leaner than in the reference, weathered real skin with pores, faint lines at the eyes, slight shadows under them, a firm jaw. Clean-shaven with a hint of shadow. One thin old pale scar just above his left eyebrow. The skin between the eyebrows is flat and smooth, no crease, no frown. Fitted plain washed T-shirt, navy, thin steel ball chain at the neck, dense strong shoulders. Plain empty grey-lilac wall, single soft window light from the left, the other side of the face falls into shadow, 85mm lens, sharp eyes. No smile, no beard, no glasses, no text, no logos."
+    },
+    {
+      "label": "NK41",
+      "model": "nb2",
+      "ref": "E:/Projects/bunker-media/references/characters/nik/types_v1/NK32.png",
+      "prompt": "New photograph of the same man as in the reference image: same bone structure, nose, mouth, dark eyebrows, grey-blue eyes, dark hair with first grey. Not a copy of that photo: new pose, newly shot. He is 39, a former army combat engineer who has seen men die and carries guilt. Hair one and a half centimetres. Upright, chin level, as if standing in front of an officer, cold polite distance, a flicker of pain in the eyes. Hard, closed, disciplined, yet still attractive; not a villain, not a thug: the hardness is in stillness and in tired eyes, and under it there is grief. Leaner than in the reference, weathered real skin with pores, faint lines at the eyes, slight shadows under them, a firm jaw. Clean-shaven with a hint of shadow. One thin old pale scar just above his left eyebrow. The skin between the eyebrows is flat and smooth, no crease, no frown. Fitted plain washed T-shirt, washed black, thin steel ball chain at the neck, dense strong shoulders. Plain empty grey-lilac wall, single soft window light from the left, the other side of the face falls into shadow, 85mm lens, sharp eyes. No smile, no beard, no glasses, no text, no logos."
+    },
+    {
+      "label": "NK42",
+      "model": "nb2",
+      "prompt": "Casting portrait, medium close-up, of an unknown 39-year-old British man, a one-of-a-kind private face that does not resemble any actor or public figure. A former army combat engineer who has seen men die and carries guilt. Short dark hair, straight dark eyebrows, pale grey eyes, hollow cheeks, strong chin. Looks straight into the lens. Hard, closed, disciplined and magnetic; not a villain, not a thug: hardness in stillness and tired eyes, grief under it. Lean strong face, weathered real skin with pores, faint lines at the eyes, clean-shaven with a hint of shadow, slightly broad nose, dense shoulders. One thin old pale scar just above his left eyebrow. The skin between the eyebrows is flat and smooth, no crease, no frown. Washed plain T-shirt, thin steel ball chain. Plain empty grey-lilac wall, single soft window light from the left, the other side in shadow, 85mm lens, sharp eyes. No smile, no beard, no glasses, no text, no logos."
+    },
+    {
+      "label": "NK43",
+      "model": "nb2",
+      "prompt": "Casting portrait, medium close-up, of an unknown 39-year-old British man, a one-of-a-kind private face that does not resemble any actor or public figure. A former army combat engineer who has seen men die and carries guilt. Short dark hair with grey at the temples, deep-set blue-grey eyes, a nose once broken, wide jaw. Three-quarter turn, eyes on the lens. Hard, closed, disciplined and magnetic; not a villain, not a thug: hardness in stillness and tired eyes, grief under it. Lean strong face, weathered real skin with pores, faint lines at the eyes, clean-shaven with a hint of shadow, slightly broad nose, dense shoulders. One thin old pale scar just above his left eyebrow. The skin between the eyebrows is flat and smooth, no crease, no frown. Washed plain T-shirt, thin steel ball chain. Plain empty grey-lilac wall, single soft window light from the left, the other side in shadow, 85mm lens, sharp eyes. No smile, no beard, no glasses, no text, no logos."
+    },
+    {
+      "label": "NK44",
+      "model": "nb2",
+      "prompt": "Casting portrait, medium close-up, of an unknown 39-year-old British man, a one-of-a-kind private face that does not resemble any actor or public figure. A former army combat engineer who has seen men die and carries guilt. Very short black hair, heavy-lidded dark green eyes, high cheekbones, a firm full mouth. Looks slightly down and away, then back at you. Hard, closed, disciplined and magnetic; not a villain, not a thug: hardness in stillness and tired eyes, grief under it. Lean strong face, weathered real skin with pores, faint lines at the eyes, clean-shaven with a hint of shadow, slightly broad nose, dense shoulders. One thin old pale scar just above his left eyebrow. The skin between the eyebrows is flat and smooth, no crease, no frown. Washed plain T-shirt, thin steel ball chain. Plain empty grey-lilac wall, single soft window light from the left, the other side in shadow, 85mm lens, sharp eyes. No smile, no beard, no glasses, no text, no logos."
+    }
+  ]
+}
