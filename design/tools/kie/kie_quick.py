@@ -1,12 +1,13 @@
 # Quick cheap try-outs on kie.ai (text only): z-image 0.8 cr, seedream 4.5 - 6.5 cr, nano-banana-2 1K - 8 cr. For choosing a look; final pictures - kie_batch.ps1.
-# Usage: python kie_quick.py job.json   job: {"outDir", "aspect", "jobs": [{"label", "model": "z-image"|"seedream"|"nb2", "prompt", "ref": "optional local image or list, nb2 only"}]}
+# Usage: python kie_quick.py job.json   job: {"outDir", "aspect", "jobs": [{"label", "model": "z-image"|"seedream"|"nb2"|"seedream-edit" (4K, 6.5 cr), "prompt", "ref": "optional local image or list, nb2 and seedream-edit only"}]}
 # The key is read from KIE_API_KEY (process or Windows user variable) and is never printed.
 import json, os, pathlib, sys, time, urllib.request, winreg
 from concurrent.futures import ThreadPoolExecutor
 
 API = "https://api.kie.ai/api/v1"
 M = {"z-image": ("z-image", {}, .8), "seedream": ("seedream/4.5-text-to-image", {"quality": "basic", "nsfw_checker": False}, 6.5),
-     "nb2": ("nano-banana-2", {"resolution": "1K", "output_format": "png"}, 8)}
+     "nb2": ("nano-banana-2", {"resolution": "1K", "output_format": "png"}, 8),
+     "seedream-edit": ("seedream/4.5-edit", {"quality": "high", "nsfw_checker": False}, 6.5)}
 key = os.environ.get("KIE_API_KEY")
 if not key:
     with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as k:
@@ -36,7 +37,7 @@ def upload(path):
 def run(j):
     model, extra, _ = M[j["model"]]
     if j.get("ref"):
-        extra = {**extra, "image_input": [urls[p] for p in refs(j)]}
+        extra = {**extra, "image_urls" if "seedream" in model else "image_input": [urls[p] for p in refs(j)]}
     r = call("/jobs/createTask", {"model": model, "input": {"prompt": j["prompt"], "aspect_ratio": spec.get("aspect", "3:4"), **extra}})
     if r.get("code") != 200:
         return f"{j['label']}: {r.get('code')} {r.get('msg')}"

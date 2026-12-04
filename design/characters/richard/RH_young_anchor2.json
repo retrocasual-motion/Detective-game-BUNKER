@@ -1,0 +1,17 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/richard/sheet_v1",
+  "resolution": "4K",
+  "aspect": "4:5",
+  "refs": {
+    "FACE": "E:/Projects/bunker-media/references/characters/richard/sheet_v1/face_young2.png"
+  },
+  "jobs": [
+    {
+      "label": "RYB-1",
+      "refs": [
+        "FACE"
+      ],
+      "prompt": "RYB-1 (label for the list only, do not draw it). Image 1 shows the man. Create a studio identity reference portrait of the same man. Keep his facial features exactly the same as Image 1: face shape, straight forehead, the eyes with their exact shape, upper lids, muted grey-green colour and calm sober direct gaze with a trace of sadness, straight level eyebrows, long straight nose, closed narrow mouth, chin, ears, hairline, thick wavy dark-brown hair brushed back. Not prettier, not older. Head and shoulders, front view, facing the camera straight, eyes looking into the lens, neutral expression, mouth closed. American man, 35. Neutral light warm-grey seamless studio background, soft even frontal light from a large softbox with gentle fill, no dramatic shadows, 85mm lens, f/11, the whole face equally sharp from the nose to the ears, very high detail. Real healthy skin of a man who shaved an hour ago: clear, one even natural tone, the same fine natural texture everywhere on the forehead, nose, cheeks, chin and neck; no freckles, no moles, no spots, no stubble, no oily shine. The area between the eyebrows is flat and smooth, the chin is relaxed. Unretouched photograph, not glamorous, no makeup. Clothes: a plain dark navy wool suit jacket, a white cotton shirt, collar open by one button, no tie. No text, no logos, no glasses."
+    }
+  ]
+}
