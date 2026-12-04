@@ -7,7 +7,7 @@ C = "E:/Projects/bunker-media/references/characters/"; S = C + "skin_refresh_v1/
 # frame in, frame out, clean portrait, head middle (full px), words
 V = {"DN": ("dan/interview_m_v1/DN_IS_M_v2", "dan/interview_m_v1/DN_IS_M_v3", "DN_P4", (2733, 590), "a heavy fair-skinned man of 42 with thin short hair, clean-shaven"),
      "NK": ("nik/interview_m_v1/NK_IS_M_v5", "nik/interview_m_v1/NK_IS_M_v6", "NK_P4", (2746, 920), "a lean man of 41 with a thin pale scar on the forehead, clean-shaven"),
-     "LE": ("lea/interview_m_v2/LE_IS_M_v4", "lea/interview_m_v2/LE_IS_M_v5", "LE_P1", (2829, 749), "a woman with wavy black hair and pale clear skin"),
+     "LE": ("lea/interview_m_v2/LE_IS_M_v4", "lea/interview_m_v2/LE_IS_M_v5", "LE_P1", (2829, 749), "a woman of 35 with wavy black hair, pale skin and her own light natural freckles on the nose and the upper cheeks, small soft lines under the eyes"),
      "GB": ("gabriel/interview_m_v1/GB_IS_M_solo", "gabriel/interview_m_v1/GB_IS_M_solo2", "GB_P1", (2733, 711), "a brown-skinned man of 34 with exactly the same thick combed black hair")}
 # One reference only: with the clean portrait as Image 2 the head turned to three quarters (r1); the words "turn of the head" do the same.
 P = ("Sharpen this soft picture into a real sharp photograph of the same person ({w}). Full frontal face, looking straight into the lens. Keep the composition, face shape, features, expression, hair outline, collar, wall, light and colours exactly the same and in the same place; only the fine surface is new: "
@@ -28,7 +28,7 @@ if sys.argv[1] == "job":
     for k in sys.argv[3:] or V:
         v = V[k]; x, y = box(v[3]); c = cv2.imread(C + v[0] + ".png")[y:y + N, x:x + N]; cv2.imwrite(O + k + "_crop.png", c); c = clean(k, c)
         if k == 'GB' and pathlib.Path(C + v[1] + '.png').exists(): c = cv2.imread(C + v[1] + '.png')[y:y + N, x:x + N]  # the second step starts from the first, already without shine
-        s = cv2.resize(cv2.resize(c, (360, 360) if k == 'DN' else (440, 440), interpolation=cv2.INTER_AREA), (1024, 1024), interpolation=cv2.INTER_CUBIC); cv2.imwrite(O + k + "_in.png", s)
+        s = cv2.resize(cv2.resize(c, {'DN': (360, 360), 'LE': (640, 640)}.get(k, (440, 440)), interpolation=cv2.INTER_AREA), (1024, 1024), interpolation=cv2.INTER_CUBIC); cv2.imwrite(O + k + "_in.png", s)
         cv2.imwrite(O + k + "_skin.png", cv2.resize(cv2.imread(S + v[2] + ".png"), (1080, 1443), interpolation=cv2.INTER_AREA))
         jobs.append({"label": f"{k}_{r}", "model": "seedream-edit", "ref": O + k + "_in.png", "prompt": P.format(w=v[4])})
     (pathlib.Path(__file__).parent / "face_detail2.json").write_text(json.dumps({"outDir": O, "aspect": "1:1", "jobs": jobs}, ensure_ascii=False, indent=2), encoding="utf-8")
