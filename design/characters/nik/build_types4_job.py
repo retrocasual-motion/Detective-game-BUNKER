@@ -1,0 +1,11 @@
+# Nik, round 3b: replacements for NK22 and NK31 (too close to known actors). Unknown faces, plain wall, dark hair and light eyes like NK19/NK21/NK32.
+import json, pathlib
+P = ("Casting portrait, medium close-up, of an unknown 38-year-old British man, a one-of-a-kind private face that does not resemble any actor or public figure. A quiet former army engineer who repairs radios. {t} "
+     "Attractive in a natural, human way, likeable and intriguing, solid build, upright. Clean-shaven, slightly broad nose, smooth relaxed forehead with no frown and no crease between the eyebrows. One tiny old scar, a pale hairline just above his left eyebrow, almost invisible. "
+     "{c} {p} Behind him only a plain empty grey-lilac wall. Big soft window light from the left, gentle shadows, 85mm lens, sharp eyes. Healthy real skin with fine pores, few lines, not retouched. No beard, no glasses, no moles, no text, no logos.")
+T = [("Short dark brown crop, one centimetre, straight dark eyebrows, pale grey-green eyes set slightly wide, broad cheekbones, a soft full lower lip.", "Faded navy work shirt, open collar, thin ball chain.", "Looks into the lens calmly, the start of a smile in the eyes."),
+     ("Short black hair, two centimetres, textured, thick eyebrows, light blue eyes with long lashes, a long oval face, slightly uneven mouth with a kind corner.", "Washed charcoal T-shirt, thin ball chain.", "Head tilted a little, listening closely."),
+     ("Short dark hair with a low uneven hairline, deep-set hazel eyes, a broad nose with a soft bump, strong rounded jaw, faint freckles.", "Dark olive overshirt over a grey T-shirt, thin ball chain.", "Turned three-quarters, glances back at the lens, warm and a little guarded."),
+     ("Short ash-brown crop, clear grey eyes with slightly drooping outer corners that look sad and gentle, wide cheekbones, square chin, warm light skin.", "Heavy off-white henley, thin ball chain.", "Looks from slightly under the eyebrows, thoughtful, quietly amused.")]
+jobs = [{"label": f"NK{n}", "model": "nb2", "prompt": P.format(t=t, c=c, p=p)} for n, (t, c, p) in enumerate(T, 33)]
+(pathlib.Path(__file__).parent / "NK_types4.json").write_text(json.dumps({"outDir": "E:/Projects/bunker-media/references/characters/nik/types_v1", "aspect": "3:4", "jobs": jobs}, ensure_ascii=False, indent=2), encoding="utf-8")
