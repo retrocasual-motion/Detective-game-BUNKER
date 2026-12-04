@@ -1,0 +1,16 @@
+# Nik, roll 07, a real new 4K photograph instead of the collage (05.12: the author - "photoshopped", hands distorted). 4 x 24 cr.
+# RA: Image 1 = the composition (NK_IS_M_v4, small), re-photographed. RB: Image 1 = the empty set, the pose from the accepted NK_IS_M_v1.
+import json, pathlib
+from PIL import Image
+C = "E:/Projects/bunker-media/references/characters/nik/"; O = C + "interview_m_v1/"; PL = "E:/Projects/bunker-media/references/locations/interview_set/v1/IS_M_window_empty.png"
+Image.open(O + "NK_IS_M_v4.png").convert("RGB").resize((1920, 1072), Image.LANCZOS).save(O + "_comp.png")
+Image.open(O + "NK_IS_M_v1.png").convert("RGB").crop((1900, 2100, 3600, 3072)).save(O + "_hands.png")
+Q = ("Real unretouched photograph, full-frame camera, 50 mm lens at f/5.6 on a tripod, RAW file, true crisp detail everywhere: pores and shaved stubble, single hairs, the weave of the waxed canvas, denim texture, fine hairs and knuckle creases on the hands. "
+     "The man is the man of Image 2, exactly his face: 39, hard, closed, tired, level eyes into the lens, mouth closed. The only scar is the thin pale line above his LEFT eyebrow (RIGHT side of the picture). Smooth between the eyebrows, no crease, no dent. "
+     "HANDS and forearms exactly as in Image 3, which is a close-up of them: he leans forward a little, forearms on his thighs, hands loosely clasped between the knees, one hand over the other with the thumb on top; natural size, natural short forearms, exactly five fingers on each hand, all fingers are inside the picture with some space below them. "
+     "BODY: 178 cm, 80 kg, ordinary natural proportions, the head is not small and not large for the body. He sits in the exact middle of the chair. Both thin black vertical posts of the chair back are visible beside his elbows, the grey seat is visible between his thighs. "
+     "CLOTHES as in Image 1: open brown waxed-canvas jacket with dark corduroy collar, sleeves rolled to the elbows, washed grey T-shirt, worn dark blue jeans, a thin steel ball chain with two small plain round flat steel discs on the chest. Both forearms clean: no tattoo. "
+     "LIGHT: one large soft light from the front left, gentle natural shadows, a soft shadow on the wall on the left; the same pale cool wall as in Image 1, true living skin colour, not pink, not purple. Not a collage, no smoothing, no beauty filter, no watch, no rings, no text, no logos.")
+A = "Photograph the scene of Image 1 anew. Image 1 is only a soft rough collage: keep its framing, the wall, the chair, his place, his size and the position of his knees in the frame exactly: his legs are NOT wider than in Image 1, both chair posts stay visible on both sides of him exactly where they are, the seat reaches the bottom edge of the picture; everything in it must become a sharp real photograph with correct anatomy. "
+jobs = [{"label": f"{k}{n}", "refs": [r, "ANCHOR", "POSE"], "prompt": f"{k}{n} (label for the list only, do not draw it). " + t + Q} for k, r, t in (("RC-", "COMP", A),) for n in (1, 2, 3)]
+(pathlib.Path(__file__).parent / "NK_real07.json").write_text(json.dumps({"outDir": C + "real_v1", "resolution": "4K", "aspect": "16:9", "refs": {"COMP": O + "_comp.png", "ANCHOR": C + "sheet_v1/NK_anchor_v1_2k.png", "POSE": O + "_hands.png"}, "jobs": jobs}, ensure_ascii=False, indent=2), encoding="utf-8")

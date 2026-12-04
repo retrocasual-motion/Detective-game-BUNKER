@@ -3,8 +3,8 @@ import sys
 from PIL import Image, ImageDraw, ImageFont
 Image.MAX_IMAGE_PIXELS = None
 C = "E:/Projects/bunker-media/references/"; f = ImageFont.truetype("arialbd.ttf", 26)
-V = [("Адам", "adam/interview_m_v1/AD_IS_M_1_c_1080"), ("Эмма", "emma/interview_m_v1/EM_IS_M_2_c_1080"), ("Дэн", "dan/interview_m_v1/DN_IS_M_1_c_1080"),
-     ("Кейт", "kate/interview_m_v1/KT_IS_M_v2_1080"), ("Лея", "lea/interview_m_v2/LE_IS_M_v4_1080"), ("Мика", "mika/interview_m_v1/MK_IS_M_v2_1080"), ("Ник", "nik/interview_m_v1/NK_IS_M_v4_1080")]
+V = [("Адам", "adam/interview_m_v1/AD_IS_M_1_c_1080"), ("Эмма", "emma/interview_m_v1/EM_IS_M_v2_1080"), ("Дэн", "dan/interview_m_v1/DN_IS_M_v2_1080"),
+     ("Кейт", "kate/interview_m_v1/KT_IS_M_v3_1080"), ("Лея", "lea/interview_m_v2/LE_IS_M_v4_1080"), ("Мика", "mika/interview_m_v1/MK_IS_M_v3_1080"), ("Ник", "nik/interview_m_v1/NK_IS_M_v5_1080")]
 def plate(y): return Image.open(C + "locations/interview_set/v1/IS_wide_empty_1.png").convert("RGB").crop((1074, y, 1074 + 3378, y + 1900)).resize((1920, 1080), 3)
 I = [("Пустая комната", plate(200))] + [(n, Image.open(C + "characters/" + p + ".png").convert("RGB")) for n, p in V]
 S = Image.new("RGB", (4 * 608, 2 * 688), "white")
