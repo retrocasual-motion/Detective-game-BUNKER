@@ -1,5 +1,5 @@
 # Quick cheap try-outs on kie.ai (text only): z-image 0.8 cr, seedream 4.5 - 6.5 cr, nano-banana-2 1K - 8 cr. For choosing a look; final pictures - kie_batch.ps1.
-# Usage: python kie_quick.py job.json   job: {"outDir", "aspect", "jobs": [{"label", "model": "z-image"|"seedream"|"nb2", "prompt", "ref": "optional local image, nb2 only"}]}
+# Usage: python kie_quick.py job.json   job: {"outDir", "aspect", "jobs": [{"label", "model": "z-image"|"seedream"|"nb2", "prompt", "ref": "optional local image or list, nb2 only"}]}
 # The key is read from KIE_API_KEY (process or Windows user variable) and is never printed.
 import json, os, pathlib, sys, time, urllib.request, winreg
 from concurrent.futures import ThreadPoolExecutor
@@ -19,6 +19,11 @@ def call(path, body=None):
     return json.load(urllib.request.urlopen(r, timeout=60))
 
 
+def refs(j):
+    r = j.get("ref") or []
+    return [r] if isinstance(r, str) else r
+
+
 def upload(path):
     p, b, n = pathlib.Path(path), b"kiequickboundary", bytes([13, 10])
     def part(name, val, fn=""):
@@ -31,7 +36,7 @@ def upload(path):
 def run(j):
     model, extra, _ = M[j["model"]]
     if j.get("ref"):
-        extra = {**extra, "image_input": [urls[j["ref"]]]}
+        extra = {**extra, "image_input": [urls[p] for p in refs(j)]}
     r = call("/jobs/createTask", {"model": model, "input": {"prompt": j["prompt"], "aspect_ratio": spec.get("aspect", "3:4"), **extra}})
     if r.get("code") != 200:
         return f"{j['label']}: {r.get('code')} {r.get('msg')}"
@@ -56,7 +61,7 @@ out = pathlib.Path(spec["outDir"])
 out.mkdir(parents=True, exist_ok=True)
 bal = call("/chat/credit")["data"]
 print("jobs", len(spec["jobs"]), "cost", round(sum(M[j["model"]][2] for j in spec["jobs"]), 1), "balance", bal)
-urls = {p: upload(p) for p in {j["ref"] for j in spec["jobs"] if j.get("ref")}}
+urls = {p: upload(p) for p in {p for j in spec["jobs"] for p in refs(j)}}
 with ThreadPoolExecutor(8) as ex:
     for m in ex.map(run, spec["jobs"]):
         print(m, flush=True)
