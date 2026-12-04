@@ -1,0 +1,12 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/richard/frames_v1/",
+  "aspect": "3:4",
+  "jobs": [
+    {
+      "label": "RF3-site",
+      "model": "seedream-edit",
+      "ref": "E:/Projects/bunker-media/references/characters/richard/frames_v1/ref_now.png",
+      "prompt": "Image 1 shows the man; use it only for his identity. Take a completely new photograph of the same man: identical face, eyes, level eyebrows, long straight nose, closed narrow mouth, chin, hairline, hair brushed back. American man, 55, lean, grey hair. Official portrait for the management page of a company website, January 2009. Exact front view, the face straight to the lens, shoulders level, seen from the waist up, empty space above the head, his head a quarter of the picture height. Level calm gaze, closed mouth, no smile, reserved. Plain even light blue-grey paper background. Flat even studio light from the front, almost no shadows, as in an ordinary company photo studio. Dark charcoal wool suit with plain empty lapels, one button closed. The whole face equally sharp. Real healthy clean-shaven skin, even in tone, fine natural texture, no spots. The area between the eyebrows is smooth. No necktie, the collar of the white shirt is open by one button, no watch, no badge. No text, no letters, no logos anywhere."
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/richard/frames_v1/",
+  "aspect": "16:9",
+  "jobs": [
+    {
+      "label": "RF3-film",
+      "model": "seedream-edit",
+      "ref": "E:/Projects/bunker-media/references/characters/richard/frames_v1/ref_now.png",
+      "prompt": "Image 1 shows the man; use it only for his identity. Take a completely new photograph of the same man: identical face, eyes, level eyebrows, long straight nose, closed narrow mouth, chin, hairline, hair brushed back. American man, 55, 186 cm, lean, grey hair. He sits behind a wide plain dark walnut desk and speaks to the viewer with calm sober authority, looking into the lens, not smiling, forearms on the desk, hands loosely together. Close medium shot from the chest up, the camera near and at his eye level: he is the main thing in the picture, slightly left of the centre, his head more than a third of the picture height, only a narrow strip of the desk at the bottom with his hands. Behind him a floor-to-ceiling glass wall with thin dark mullions; beyond it, far away and out of focus, the front range of the Rocky Mountains in August, bare blue-grey slopes, dry foothills with pine, pale hazy sky. A real company office of 2009: a low cabinet, a closed folder. The front of the shirt is plain, only buttons. Dark charcoal wool suit. Frame of a corporate film shot in 2009 with a professional HD camcorder: even daylight from the side window and one soft lamp, the man sharp, natural colour, slightly cool. Real healthy clean-shaven skin, even in tone, fine natural texture, no spots. The area between the eyebrows is smooth. No necktie, the collar of the white shirt is open by one button, no watch, no badge. No text, no letters, no logos anywhere."
+    }
+  ]
+}
