@@ -4,7 +4,7 @@
 # без вещи), грани снимка окружения, источники света, настройки обработки, камеру и место вещи.
 # В папку ложится: room_on/off.webp — комната без вещи; dev_on/off_a.webp — участок с лежащей вещью; dev_on/off_g.webp —
 # тот же участок с тенью и отражением вещи без неё; env_on/off.png — окружение (6 граней, цвет и показатель яркости); lite.json.
-# Путь стол → доска (window.__litePath, K+1 опорных кадров, 0 — стол, K — доска, все с вещами стола): path_on/off_i.webp — кадры 1…K (вдвое мельче);
+# Путь стол → доска (window.__litePath, K+1 опорных кадров, 0 — стол, K — доска, все с вещами стола; вещи в каждом сдвинуты проходом своего шага — frames[k].g): path_on/off_i.webp — кадры 1…K (вдвое мельче);
 # plate_on/off.webp — плита доски (window.__litePlate): стена с доской без стола и вещей, шире кадра, — у доски показывается она; pd_i.png — глубина в узлах сетки (красный — обратное расстояние, синий — узел на разрыве глубины);
 # pm_i.png — что стоит перед стеной (заслоняет листы доски). light_on/off.png — свет доски для живых листов (window.__liteLight).
 import sys, os, io, json, base64
@@ -55,7 +55,9 @@ with sync_playwright() as p:
                 edge, near = edges(dv); dv = np.where(edge, near, dv); edge, near = edges(dv)      # край вещи целиком уходит с вещью (узлы у разрыва берут ближнюю глубину): растягивается только фон рядом, сам край не ломается «лесенкой»; растянутым участкам доверяют меньше
                 r = np.clip(np.rint((dv - path['dz'][0]) / path['dz'][1] * 255), 0, 255).astype(np.uint8); save_png(Image.fromarray(np.stack([r, np.zeros_like(r), (edge * 255).astype(np.uint8)], axis=2), 'RGB'), 'pd_%d.png' % i)
                 m = d['mask']; mk = np.frombuffer(base64.b64decode(m['data']), dtype=np.uint8).reshape(m['h'], m['w'])[::-1]; save_png(Image.fromarray(mk, 'L'), 'pm_%d.png' % i); path['mask'] = [m['w'], m['h']]
-                path['frames'].append({'e': d['e'], **d['cam']}); path.update({'near': d['near'], 'far': d['far'], 'poses': d['poses']}); print('  кадр %d: глубина %.2f…%.2f м, на разрыве %.1f %% узлов, перед стеной %.1f %% кадра' % (i, float(z.min()), float(z.max()), 100 * edge.mean(), 100 * (mk > 127).mean()))
+                path['frames'].append({'e': d['e'], 'g': d.get('g', 0), **d['cam']}); path.update({'near': d['near'], 'far': d['far'], 'poses': d['poses']})
+                if d.get('wx') and d['wx']['g'] > 0: path['wx'] = d['wx']      # проход к доске: длина для окна 16 : 9, граница «вещи стола», места камеры у стола и у доски
+                print('  кадр %d: глубина %.2f…%.2f м, на разрыве %.1f %% узлов, перед стеной %.1f %% кадра' % (i, float(z.min()), float(z.max()), 100 * edge.mean(), 100 * (mk > 127).mean()))
     for name, lamp in (('on', 1), ('off', 0)):
         d = pg.evaluate('window.__litePlate(%d)' % lamp); save(png(d.pop('color')), 'plate_%s.webp' % name); path['plate'] = d
     for name in ('wall_on.webp', 'wall_off.webp'):      # прежний кадр у доски страница больше не берёт
