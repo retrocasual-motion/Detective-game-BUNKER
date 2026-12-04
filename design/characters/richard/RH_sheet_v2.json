@@ -1,0 +1,24 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/richard/sheet_v1",
+  "resolution": "2K",
+  "aspect": "3:4",
+  "refs": {
+    "ANCHOR": "E:/Projects/bunker-media/references/characters/richard/sheet_v1/RH_anchor_v3_2k.png"
+  },
+  "jobs": [
+    {
+      "label": "RH_head_profL_v2",
+      "refs": [
+        "ANCHOR"
+      ],
+      "prompt": "RH_head_profL_v2 (label for the list only, do not draw it). Image 1 shows the man. Keep his face exactly, a strict likeness: face shape, straight forehead with two or three faint lines, level eyebrows, straight nose, closed narrow mouth, grey-green eyes, thick wavy dark-grey hair brushed back with lighter grey temples. 55 years old, exactly as in Image 1, not older and not younger. Clean, even, well-groomed skin of one natural colour with a very fine uniform texture and the soft lines of his age, perfectly close-shaved; natural, not waxy, not glossy. The skin between the eyebrows is flat and smooth, the chin rounded and relaxed. Identity reference photograph for a character sheet. Plain light warm-grey seamless background, very soft window light from the front left, 85mm lens, sharp, natural. Head and shoulders, the head about 40 percent of the picture height. The same clothes as in Image 1: tailored dark charcoal suit jacket of smooth fine wool, white shirt, collar open by one button, no tie. Strict side view like on a coin: the camera stands exactly at his shoulder, forehead, nose, lips and chin draw one clean outline against the background, only the near eye and the near eyebrow exist in the picture; his nose points to the LEFT edge of the frame. The skin of the cheek, jaw and neck is as clear and even as in Image 1, soft medium-format film look, calm closed expression. No tie, no beard, no glasses, no earrings, no watch, no rings, no badge, no pocket square, no text, no logos."
+    },
+    {
+      "label": "RH_expr_speak_v2",
+      "refs": [
+        "ANCHOR"
+      ],
+      "prompt": "RH_expr_speak_v2 (label for the list only, do not draw it). Image 1 shows the man. Keep his face exactly, a strict likeness: face shape, straight forehead with two or three faint lines, level eyebrows, straight nose, closed narrow mouth, grey-green eyes, thick wavy dark-grey hair brushed back with lighter grey temples. 55 years old, exactly as in Image 1, not older and not younger. Clean, even, well-groomed skin of one natural colour with a very fine uniform texture and the soft lines of his age, perfectly close-shaved; natural, not waxy, not glossy. The skin between the eyebrows is flat and smooth, the chin rounded and relaxed. Identity reference photograph for a character sheet. Plain light warm-grey seamless background, very soft window light from the front left, 85mm lens, sharp, natural. Head and shoulders, the head about 40 percent of the picture height. The same clothes as in Image 1: tailored dark charcoal suit jacket of smooth fine wool, white shirt, collar open by one button, no tie. Front view, caught mid-word in a short calm order spoken to somebody behind the camera: the lips just parted by a few millimetres as on the sound 'eh', behind them the lower edges of the upper front teeth in soft shadow, the lower teeth hidden by the lower lip, the gaze steady and sober; no smile. No tie, no beard, no glasses, no earrings, no watch, no rings, no badge, no pocket square, no text, no logos."
+    }
+  ]
+}
