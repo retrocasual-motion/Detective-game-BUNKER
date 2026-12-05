@@ -1,0 +1,76 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/richard/types_v2",
+  "aspect": "3:4",
+  "jobs": [
+    {
+      "label": "RK1",
+      "model": "nb2",
+      "prompt": "RK1 (label for the list only, do not draw it). Casting portrait for a serious film, head and shoulders, of an unknown American man of 51, a one-of-a-kind private face that does not resemble any actor, politician or public figure. A founder people follow: bright, charming, certain he is doing good, with an old grief he never mentions. Dark hair greying only at the temples, an angular face, clear grey eyes, a straight nose. In his prime, fit and youthful for his age, attractive in a natural human way; only light lines at the eyes. Hair combed back, clean-shaven. Clean even healthy skin with a fine natural texture: no freckles, no moles, no spots, no dots, no blotches. Smooth rounded chin. Smooth between the eyebrows. Dark expensive jacket, open-collar white shirt without a tie. The trace of a smile, fully focused on you. Plain light grey wall, soft window light from the left, 85mm lens, sharp eyes, natural colours. No glasses, no beard, no jewellery, no text, no logos."
+    },
+    {
+      "label": "RK2",
+      "model": "nb2",
+      "prompt": "RK2 (label for the list only, do not draw it). Casting portrait for a serious film, head and shoulders, of an unknown American man of 51, a one-of-a-kind private face that does not resemble any actor, politician or public figure. A founder people follow: bright, charming, certain he is doing good, with an old grief he never mentions. Thick salt-and-pepper hair with loose volume, warm brown eyes, strong dark eyebrows, a wide expressive mouth. In his prime, fit and youthful for his age, attractive in a natural human way; only light lines at the eyes. Hair combed back, clean-shaven. Clean even healthy skin with a fine natural texture: no freckles, no moles, no spots, no dots, no blotches. Smooth rounded chin. Smooth between the eyebrows. Dark expensive jacket, open-collar pale blue shirt without a tie. Relaxed, has just laughed. Plain light grey wall, soft window light from the left, 85mm lens, sharp eyes, natural colours. No glasses, no beard, no jewellery, no text, no logos."
+    },
+    {
+      "label": "RK3",
+      "model": "nb2",
+      "prompt": "RK3 (label for the list only, do not draw it). Casting portrait for a serious film, head and shoulders, of an unknown American man of 51, a one-of-a-kind private face that does not resemble any actor, politician or public figure. A founder people follow: bright, charming, certain he is doing good, with an old grief he never mentions. Dark blond hair turning silver, light blue eyes, a lean sportsman's face, high cheekbones. In his prime, fit and youthful for his age, attractive in a natural human way; only light lines at the eyes. Hair combed back, clean-shaven. Clean even healthy skin with a fine natural texture: no freckles, no moles, no spots, no dots, no blotches. Smooth rounded chin. Smooth between the eyebrows. Dark expensive jacket, open-collar white shirt without a tie. Calm direct look, slightly raised chin. Plain light grey wall, soft window light from the left, 85mm lens, sharp eyes, natural colours. No glasses, no beard, no jewellery, no text, no logos."
+    },
+    {
+      "label": "RK4",
+      "model": "nb2",
+      "prompt": "RK4 (label for the list only, do not draw it). Casting portrait for a serious film, head and shoulders, of an unknown American man of 51, a one-of-a-kind private face that does not resemble any actor, politician or public figure. A founder people follow: bright, charming, certain he is doing good, with an old grief he never mentions. Black hair with one silver streak from the forehead, pale skin, deep dark eyes, a thin refined nose. In his prime, fit and youthful for his age, attractive in a natural human way; only light lines at the eyes. Hair combed back, clean-shaven. Clean even healthy skin with a fine natural texture: no freckles, no moles, no spots, no dots, no blotches. Smooth rounded chin. Smooth between the eyebrows. Dark expensive jacket, open-collar black shirt without a tie. Attentive, unreadable, gentle. Plain light grey wall, soft window light from the left, 85mm lens, sharp eyes, natural colours. No glasses, no beard, no jewellery, no text, no logos."
+    },
+    {
+      "label": "RK5",
+      "model": "nb2",
+      "prompt": "RK5 (label for the list only, do not draw it). Casting portrait for a serious film, head and shoulders, of an unknown American man of 51, a one-of-a-kind private face that does not resemble any actor, politician or public figure. A founder people follow: bright, charming, certain he is doing good, with an old grief he never mentions. Chestnut hair with grey sides, hazel eyes with soft lids, a broad open friendly face, a strong neck. In his prime, fit and youthful for his age, attractive in a natural human way; only light lines at the eyes. Hair combed back, clean-shaven. Clean even healthy skin with a fine natural texture: no freckles, no moles, no spots, no dots, no blotches. Smooth rounded chin. Smooth between the eyebrows. Dark expensive jacket, open-collar light grey shirt without a tie. Kind half-smile, trustworthy. Plain light grey wall, soft window light from the left, 85mm lens, sharp eyes, natural colours. No glasses, no beard, no jewellery, no text, no logos."
+    },
+    {
+      "label": "RK6",
+      "model": "nb2",
+      "prompt": "RK6 (label for the list only, do not draw it). Casting portrait for a serious film, head and shoulders, of an unknown American man of 51, a one-of-a-kind private face that does not resemble any actor, politician or public figure. A founder people follow: bright, charming, certain he is doing good, with an old grief he never mentions. Short silver hair, tanned skin, bright eyes, dark lashes, a sculpted face that looks younger than the hair. In his prime, fit and youthful for his age, attractive in a natural human way; only light lines at the eyes. Hair combed back, clean-shaven. Clean even healthy skin with a fine natural texture: no freckles, no moles, no spots, no dots, no blotches. Smooth rounded chin. Smooth between the eyebrows. Dark expensive jacket, open-collar white shirt without a tie. Three-quarter turn, eyes on the lens, amused. Plain light grey wall, soft window light from the left, 85mm lens, sharp eyes, natural colours. No glasses, no beard, no jewellery, no text, no logos."
+    },
+    {
+      "label": "RK7",
+      "model": "nb2",
+      "prompt": "RK7 (label for the list only, do not draw it). Casting portrait for a serious film, head and shoulders, of an unknown American man of 51, a one-of-a-kind private face that does not resemble any actor, politician or public figure. A founder people follow: bright, charming, certain he is doing good, with an old grief he never mentions. Wavy dark grey hair reaching the ears, an artistic long face, green-grey eyes, a slightly crooked nose. In his prime, fit and youthful for his age, attractive in a natural human way; only light lines at the eyes. Hair combed back, clean-shaven. Clean even healthy skin with a fine natural texture: no freckles, no moles, no spots, no dots, no blotches. Smooth rounded chin. Smooth between the eyebrows. Dark expensive jacket, open-collar dark blue shirt without a tie. Thoughtful, listening. Plain light grey wall, soft window light from the left, 85mm lens, sharp eyes, natural colours. No glasses, no beard, no jewellery, no text, no logos."
+    },
+    {
+      "label": "RK8",
+      "model": "nb2",
+      "prompt": "RK8 (label for the list only, do not draw it). Casting portrait for a serious film, head and shoulders, of an unknown American man of 51, a one-of-a-kind private face that does not resemble any actor, politician or public figure. A founder people follow: bright, charming, certain he is doing good, with an old grief he never mentions. Greying dark hair with a high widow's peak, almond-shaped dark eyes, Mediterranean features, full lips. In his prime, fit and youthful for his age, attractive in a natural human way; only light lines at the eyes. Hair combed back, clean-shaven. Clean even healthy skin with a fine natural texture: no freckles, no moles, no spots, no dots, no blotches. Smooth rounded chin. Smooth between the eyebrows. Dark expensive jacket, open-collar white shirt without a tie. Quiet confidence, lips closed. Plain light grey wall, soft window light from the left, 85mm lens, sharp eyes, natural colours. No glasses, no beard, no jewellery, no text, no logos."
+    },
+    {
+      "label": "RK9",
+      "model": "seedream",
+      "prompt": "Casting portrait for a serious film, head and shoulders, of an unknown American man of 51, a one-of-a-kind private face that does not resemble any actor, politician or public figure. A founder people follow: bright, charming, certain he is doing good, with an old grief he never mentions. Dark hair greying only at the temples, an angular face, clear grey eyes, a straight nose. In his prime, fit and youthful for his age, attractive in a natural human way; only light lines at the eyes. Hair combed back, clean-shaven. Clean even healthy skin with a fine natural texture: no freckles, no moles, no spots, no dots, no blotches. Smooth rounded chin. Smooth between the eyebrows. Dark expensive jacket, open-collar white shirt without a tie. The trace of a smile, fully focused on you. Plain light grey wall, soft window light from the left, 85mm lens, sharp eyes, natural colours. No glasses, no beard, no jewellery, no text, no logos."
+    },
+    {
+      "label": "RK10",
+      "model": "seedream",
+      "prompt": "Casting portrait for a serious film, head and shoulders, of an unknown American man of 51, a one-of-a-kind private face that does not resemble any actor, politician or public figure. A founder people follow: bright, charming, certain he is doing good, with an old grief he never mentions. Thick salt-and-pepper hair with loose volume, warm brown eyes, strong dark eyebrows, a wide expressive mouth. In his prime, fit and youthful for his age, attractive in a natural human way; only light lines at the eyes. Hair combed back, clean-shaven. Clean even healthy skin with a fine natural texture: no freckles, no moles, no spots, no dots, no blotches. Smooth rounded chin. Smooth between the eyebrows. Dark expensive jacket, open-collar pale blue shirt without a tie. Relaxed, has just laughed. Plain light grey wall, soft window light from the left, 85mm lens, sharp eyes, natural colours. No glasses, no beard, no jewellery, no text, no logos."
+    },
+    {
+      "label": "RK11",
+      "model": "seedream",
+      "prompt": "Casting portrait for a serious film, head and shoulders, of an unknown American man of 51, a one-of-a-kind private face that does not resemble any actor, politician or public figure. A founder people follow: bright, charming, certain he is doing good, with an old grief he never mentions. Dark blond hair turning silver, light blue eyes, a lean sportsman's face, high cheekbones. In his prime, fit and youthful for his age, attractive in a natural human way; only light lines at the eyes. Hair combed back, clean-shaven. Clean even healthy skin with a fine natural texture: no freckles, no moles, no spots, no dots, no blotches. Smooth rounded chin. Smooth between the eyebrows. Dark expensive jacket, open-collar white shirt without a tie. Calm direct look, slightly raised chin. Plain light grey wall, soft window light from the left, 85mm lens, sharp eyes, natural colours. No glasses, no beard, no jewellery, no text, no logos."
+    },
+    {
+      "label": "RK12",
+      "model": "seedream",
+      "prompt": "Casting portrait for a serious film, head and shoulders, of an unknown American man of 51, a one-of-a-kind private face that does not resemble any actor, politician or public figure. A founder people follow: bright, charming, certain he is doing good, with an old grief he never mentions. Chestnut hair with grey sides, hazel eyes with soft lids, a broad open friendly face, a strong neck. In his prime, fit and youthful for his age, attractive in a natural human way; only light lines at the eyes. Hair combed back, clean-shaven. Clean even healthy skin with a fine natural texture: no freckles, no moles, no spots, no dots, no blotches. Smooth rounded chin. Smooth between the eyebrows. Dark expensive jacket, open-collar light grey shirt without a tie. Kind half-smile, trustworthy. Plain light grey wall, soft window light from the left, 85mm lens, sharp eyes, natural colours. No glasses, no beard, no jewellery, no text, no logos."
+    },
+    {
+      "label": "RK13",
+      "model": "seedream",
+      "prompt": "Casting portrait for a serious film, head and shoulders, of an unknown American man of 51, a one-of-a-kind private face that does not resemble any actor, politician or public figure. A founder people follow: bright, charming, certain he is doing good, with an old grief he never mentions. Short silver hair, tanned skin, bright eyes, dark lashes, a sculpted face that looks younger than the hair. In his prime, fit and youthful for his age, attractive in a natural human way; only light lines at the eyes. Hair combed back, clean-shaven. Clean even healthy skin with a fine natural texture: no freckles, no moles, no spots, no dots, no blotches. Smooth rounded chin. Smooth between the eyebrows. Dark expensive jacket, open-collar white shirt without a tie. Three-quarter turn, eyes on the lens, amused. Plain light grey wall, soft window light from the left, 85mm lens, sharp eyes, natural colours. No glasses, no beard, no jewellery, no text, no logos."
+    },
+    {
+      "label": "RK14",
+      "model": "seedream",
+      "prompt": "Casting portrait for a serious film, head and shoulders, of an unknown American man of 51, a one-of-a-kind private face that does not resemble any actor, politician or public figure. A founder people follow: bright, charming, certain he is doing good, with an old grief he never mentions. Wavy dark grey hair reaching the ears, an artistic long face, green-grey eyes, a slightly crooked nose. In his prime, fit and youthful for his age, attractive in a natural human way; only light lines at the eyes. Hair combed back, clean-shaven. Clean even healthy skin with a fine natural texture: no freckles, no moles, no spots, no dots, no blotches. Smooth rounded chin. Smooth between the eyebrows. Dark expensive jacket, open-collar dark blue shirt without a tie. Thoughtful, listening. Plain light grey wall, soft window light from the left, 85mm lens, sharp eyes, natural colours. No glasses, no beard, no jewellery, no text, no logos."
+    }
+  ]
+}

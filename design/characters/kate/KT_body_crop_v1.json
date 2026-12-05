@@ -1,0 +1,36 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/kate/sheet_v1",
+  "resolution": "1K",
+  "aspect": "4:3",
+  "refs": {
+    "KT_bc_feetF": "E:/Projects/bunker-media/references/characters/kate/sheet_v1/_KT_bc_feetF.png",
+    "KT_bc_feetS": "E:/Projects/bunker-media/references/characters/kate/sheet_v1/_KT_bc_feetS.png",
+    "KT_bc_wrist": "E:/Projects/bunker-media/references/characters/kate/sheet_v1/_KT_bc_wrist.png"
+  },
+  "jobs": [
+    {
+      "label": "KT_bc_feetF",
+      "aspect": "4:3",
+      "refs": [
+        "KT_bc_feetF"
+      ],
+      "prompt": "Edit this photograph. Keep everything else exactly the same: framing, position and size of everything, light, colours, softness, grain. Change only one thing: the small dark scribble drawn on the skin of the foot above the shoe is removed; plain clean skin of the same tone there. No tattoo, no writing, no marks on the skin."
+    },
+    {
+      "label": "KT_bc_feetS",
+      "aspect": "4:3",
+      "refs": [
+        "KT_bc_feetS"
+      ],
+      "prompt": "Edit this photograph. Keep everything else exactly the same: framing, position and size of everything, light, colours, softness, grain. Change only one thing: the small dark scribble drawn on the skin of the foot above the shoe is removed; plain clean skin of the same tone there. No tattoo, no writing, no marks on the skin."
+    },
+    {
+      "label": "KT_bc_wrist",
+      "aspect": "4:3",
+      "refs": [
+        "KT_bc_wrist"
+      ],
+      "prompt": "Edit this photograph. Keep everything else exactly the same: framing, position and size of everything, light, colours, softness, grain. Change only one thing: the small metal watch case in the middle of the strap is replaced by a continuous plain dark brown leather strap of the same width with a small plain steel buckle: the watch face is on the other side of the wrist and is not seen. No dial, no case, no text."
+    }
+  ]
+}

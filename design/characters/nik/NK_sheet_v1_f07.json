@@ -1,0 +1,30 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/nik/sheet_v1",
+  "resolution": "2K",
+  "aspect": "3:4",
+  "refs": {
+    "ANCHOR": "E:/Projects/bunker-media/references/characters/nik/sheet_v1/NK_anchor_v1_2k.png",
+    "PROF": "E:/Projects/bunker-media/references/characters/nik/sheet_v1/_prof.png"
+  },
+  "jobs": [
+    {
+      "label": "NK_head_profL_v3",
+      "aspect": "3:4",
+      "resolution": "2K",
+      "refs": [
+        "ANCHOR",
+        "PROF"
+      ],
+      "prompt": "NK_head_profL_v3 (label for the list only, do not draw it). Image 1 shows the man. Keep his face exactly, a strict likeness: face shape, jaw, slightly broad nose, mouth, straight dark eyebrows, grey-blue eyes, short dark hair about two centimetres with first grey at the temples. 39 years old, clean-shaven with a hint of stubble. Smooth between the eyebrows, no crease, no dent. Real skin with fine pores, slightly uneven tone, not smoothed, not oily. The only scar on him is the single thin pale line above his LEFT eyebrow as in Image 1; no other scars anywhere. Identity reference photograph for a character sheet. Neutral light grey seamless background, soft daylight from the front left, 85mm lens, tack sharp, very high detail of real skin and hair, unretouched. Head and shoulders, the head about 40 percent of the picture height. The same open brown waxed-canvas jacket with a dark corduroy collar over a washed grey T-shirt, thin steel ball chain at the neck going under the T-shirt. Copy the head turn of Image 2 exactly: a strict side profile of the same man, his nose pointing to the LEFT edge, only one eye, the far eye and far eyebrow are not visible at all, shoulders edge-on. No beard, no glasses, no earrings, no moles, no tattoo, no watch, no rings, no text, no logos."
+    },
+    {
+      "label": "NK_expr_anger_v3",
+      "aspect": "3:4",
+      "resolution": "2K",
+      "refs": [
+        "ANCHOR"
+      ],
+      "prompt": "NK_expr_anger_v3 (label for the list only, do not draw it). Image 1 shows the man. Keep his face exactly, a strict likeness: face shape, jaw, slightly broad nose, mouth, straight dark eyebrows, grey-blue eyes, short dark hair about two centimetres with first grey at the temples. 39 years old, clean-shaven with a hint of stubble. Smooth between the eyebrows, no crease, no dent. Real skin with fine pores, slightly uneven tone, not smoothed, not oily. The only scar on him is the single thin pale line above his LEFT eyebrow as in Image 1; no other scars anywhere. Identity reference photograph for a character sheet. Neutral light grey seamless background, soft daylight from the front left, 85mm lens, tack sharp, very high detail of real skin and hair, unretouched. Head and shoulders, the head about 40 percent of the picture height. The same open brown waxed-canvas jacket with a dark corduroy collar over a washed grey T-shirt, thin steel ball chain at the neck going under the T-shirt. Front view. Someone has just humiliated him in front of others and he snaps back with one short word: the mouth open on the word, lower teeth slightly visible, jaw pushed forward, nostrils flared, eyes wide, cold and burning into the lens, neck tendons standing out. Frightening for a second, yet controlled. The skin between the eyebrows stays smooth. No beard, no glasses, no earrings, no moles, no tattoo, no watch, no rings, no text, no logos."
+    }
+  ]
+}

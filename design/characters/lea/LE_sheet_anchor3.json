@@ -1,0 +1,29 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/lea/sheet_v1",
+  "resolution": "4K",
+  "aspect": "3:4",
+  "refs": {
+    "P": "E:/Projects/bunker-media/references/characters/lea/sheet_v1/LE-anchor-P_2k.png",
+    "LOOK": "E:/Projects/bunker-media/references/characters/lea/sheet_v1/LE-T2_2k.png"
+  },
+  "jobs": [
+    {
+      "label": "LE-P3",
+      "aspect": "3:4",
+      "refs": [
+        "P",
+        "LOOK"
+      ],
+      "prompt": "LE-P3 (label for the list only, do not draw it). Edit this portrait. The same woman: keep her facial features exactly the same as Image 1 - face shape, jaw, eye colour, eyebrows, nose, mouth, ears - and keep the haircut with its waves, the shirt, the pose, the light grey background and the soft even frontal light. Change two things. 1) HAIR: natural black hair, deep soft black with only a faint warm brown sheen where the light falls, not blue, not dyed-looking, single strands visible; eyebrows stay dark brown. 2) EYES: change the LOOK of her eyes clearly. Image 2 is another woman and shows only the expression wanted: a deep hidden sadness, upper eyelids lowered over the top of the iris and heavier at the outer corners, moist shining eyes, a gaze that goes through the viewer. Give the woman of Image 1 the same look with her own blue-grey eyes and her own face; take nothing else from Image 2. The lips are calm and closed without a smile, their corners level. The forehead and eyebrows stay completely relaxed: no frown, no vertical crease, no dent between the eyebrows. Real unretouched skin without make-up: pores, slightly uneven tone, fine soft lines under the eyes; clean light skin along the jaw without any grey shadow or stubble, no moles, no dark spots. The ochre silk scarf is tied in a small knot at the side of the neck, on the right side of the picture. The head is about 38 percent of the picture height. No earrings, no necklace, no text, no logos."
+    },
+    {
+      "label": "LE-P4",
+      "aspect": "3:4",
+      "refs": [
+        "P",
+        "LOOK"
+      ],
+      "prompt": "LE-P4 (label for the list only, do not draw it). Edit this portrait. The same woman: keep her facial features exactly the same as Image 1 - face shape, jaw, eye colour, eyebrows, nose, mouth, ears - and keep the haircut with its waves, the shirt, the pose, the light grey background and the soft even frontal light. Change two things. 1) HAIR: natural black hair, deep soft black with only a faint warm brown sheen where the light falls, not blue, not dyed-looking, single strands visible; eyebrows stay dark brown. 2) EYES: change the LOOK of her eyes clearly. Image 2 is another woman and shows only the expression wanted: a deep hidden sadness, upper eyelids lowered over the top of the iris and heavier at the outer corners, moist shining eyes, a gaze that goes through the viewer. Give the woman of Image 1 the same look with her own blue-grey eyes and her own face; take nothing else from Image 2. She tries to hide it with a small polite smile of the lips only; her eyes do not smile. Soft tired shadows under the eyes. The forehead and eyebrows stay completely relaxed: no frown, no vertical crease, no dent between the eyebrows. Real unretouched skin without make-up: pores, slightly uneven tone, fine soft lines under the eyes; clean light skin along the jaw without any grey shadow or stubble, no moles, no dark spots. The ochre silk scarf is tied in a small knot at the side of the neck, on the right side of the picture. The head is about 38 percent of the picture height. No earrings, no necklace, no text, no logos."
+    }
+  ]
+}

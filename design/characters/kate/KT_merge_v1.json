@@ -1,0 +1,29 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/kate/merge_v1",
+  "resolution": "2K",
+  "aspect": "4:5",
+  "refs": {
+    "H": "E:/Projects/bunker-media/references/characters/kate/compare_v1/KF-H_port_n.png",
+    "A": "E:/Projects/bunker-media/references/characters/kate/compare_v1/KF-A_port_n.png"
+  },
+  "jobs": [
+    {
+      "label": "KM-A",
+      "aspect": "4:5",
+      "refs": [
+        "H",
+        "A"
+      ],
+      "prompt": "KM-A (label for the list only, do not draw it). Edit Image 1. Keep this woman's face exactly: the same face shape and jaw, the same warm brown eyes, the same nose, the same mouth, the same eyebrow shape and thickness, age 36; same framing, pose, sweater and light. She must be recognisably the woman of Image 1, not the woman of Image 2. Change the hair: take the hair of Image 2 - the same light natural copper red, combed back softly from the forehead with no fringe, a low loose bun at the nape, a few short strands at the temples. Change the skin: give her the natural freckles and the fair Irish skin tone of Image 2 - soft light-brown freckles of different sizes over the nose, cheeks and forehead, a few on the neck, irregular and natural, not painted dots. The eyebrows become red-brown to match the hair, a little softer, not black and not drawn on. The skin between the eyebrows and the forehead above is smooth - no vertical crease, no dent. No bluish spots under the eyes, only ordinary slight tiredness. Real skin with pores, unretouched. Plain neutral light grey background. No earrings, no hairpins, no pen, no text."
+    },
+    {
+      "label": "KM-B",
+      "aspect": "4:5",
+      "refs": [
+        "H",
+        "A"
+      ],
+      "prompt": "KM-B (label for the list only, do not draw it). Edit Image 1. Keep this woman's face exactly: the same face shape and jaw, the same warm brown eyes, the same nose, the same mouth, the same eyebrow shape and thickness, age 36; same framing, pose, sweater and light. She must be recognisably the woman of Image 1, not the woman of Image 2. Change the hair colour to the light natural copper red of Image 2; keep the hairstyle of Image 1 with its soft side-swept fringe and the low loose bun. Change the skin: give her the natural freckles and the fair Irish skin tone of Image 2 - soft light-brown freckles of different sizes over the nose, cheeks and forehead, a few on the neck, irregular and natural, not painted dots. The eyebrows become red-brown to match the hair, a little softer, not black and not drawn on. The skin between the eyebrows and the forehead above is smooth - no vertical crease, no dent. No bluish spots under the eyes, only ordinary slight tiredness. Real skin with pores, unretouched. Plain neutral light grey background. No earrings, no hairpins, no pen, no text."
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/richard/steps_v3",
+  "aspect": "3:2",
+  "jobs": [
+    {
+      "label": "RV-2",
+      "model": "seedream-edit",
+      "ref": [
+        "E:/Projects/bunker-media/references/characters/richard/steps_v3/RU-3.png",
+        "E:/Projects/bunker-media/references/characters/richard/sheet_v1/face_young.png"
+      ],
+      "prompt": "Image 1 is a black-and-white press photograph, Image 2 is the face of the seated man. Photograph exactly the same scene again in full quality: the same composition, the same seated man with the grey blanket on his shoulders, dark open coat, white shirt, his face is sharp and is recognised as the man of Image 2. His expression is the one of Image 1, not of Image 2: a father an hour after the death of his child, completely emptied: slack grey face, lips slightly parted, heavy swollen eyelids, unfocused dull eyes that look past the camera a little downward, dishevelled hair fallen on the forehead, shoulders sunk, head slightly lowered. He does not look into the lens. Behind him, on the free side of the steps, one single fireman runs up the stairs toward the open door, seen from the back: he is far more blurred than now, out of focus and smeared by his own motion, long turnout coat with light stripes, helmet. The concrete steps, thin dirty snow, steel handrail, brick wall and 1980s American cars stay as they are; the background is soft. Intact shirt cuffs, five fingers on each hand. Real 35mm black-and-white film, Kodak Tri-X, natural fine grain, available winter daylight, December 1987. Nobody else in the picture. No text, no signs, no logos, no border."
+    },
+    {
+      "label": "RV-3",
+      "model": "seedream-edit",
+      "ref": "E:/Projects/bunker-media/references/characters/richard/steps_v3/RU-3.png",
+      "prompt": "Image 1 is a black-and-white press photograph. Photograph exactly the same scene again in full quality: the same composition, the same seated man with the grey blanket on his shoulders, dark open coat, white shirt, exactly the same man with exactly the same face; completely emptied by grief: lips slightly parted, heavy swollen eyelids, unfocused eyes that look past the camera a little downward, dishevelled hair, sunk shoulders. He does not look into the lens. Behind him, on the free side of the steps, one single fireman runs up the stairs toward the open door, seen from the back: he is far more blurred than now, out of focus and smeared by his own motion, long turnout coat with light stripes, helmet. The concrete steps, thin dirty snow, steel handrail, brick wall and 1980s American cars stay as they are; the background is soft. Intact shirt cuffs, five fingers on each hand. Real 35mm black-and-white film, Kodak Tri-X, natural fine grain, available winter daylight, December 1987. Nobody else in the picture. No text, no signs, no logos, no border."
+    }
+  ]
+}

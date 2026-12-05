@@ -1,0 +1,18 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/lea/sheet_v1",
+  "resolution": "2K",
+  "aspect": "3:4",
+  "refs": {
+    "F": "E:/Projects/bunker-media/references/characters/lea/sheet_v1/_LE-M1_face.png"
+  },
+  "jobs": [
+    {
+      "label": "LE-M7_face",
+      "aspect": "3:4",
+      "refs": [
+        "F"
+      ],
+      "prompt": "Retouch this close-up portrait by hand, minimally. Keep everything exactly the same: framing, face, features, expression and look of the eyes, hair, light, colours, pores and natural texture of the skin, the thin lines under the eyes. Change only: remove the whitish vertical streaks in the middle of the forehead above the eyebrows, so that the forehead has the same even porous skin as the rest; remove the single dark dots and moles on the forehead, cheeks and chin. No smoothing of the rest."
+    }
+  ]
+}

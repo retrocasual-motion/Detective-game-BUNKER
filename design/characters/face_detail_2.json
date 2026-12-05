@@ -1,0 +1,51 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/face_detail_v1/",
+  "resolution": "2K",
+  "aspect": "1:1",
+  "refs": {
+    "ADC": "E:/Projects/bunker-media/references/characters/face_detail_v1/AD_crop.png",
+    "ADR": "E:/Projects/bunker-media/references/characters/face_detail_v1/AD_ref.png",
+    "EMC": "E:/Projects/bunker-media/references/characters/face_detail_v1/EM_crop.png",
+    "EMR": "E:/Projects/bunker-media/references/characters/face_detail_v1/EM_ref.png",
+    "DNC": "E:/Projects/bunker-media/references/characters/face_detail_v1/DN_crop.png",
+    "DNR": "E:/Projects/bunker-media/references/characters/face_detail_v1/DN_ref.png",
+    "KTC": "E:/Projects/bunker-media/references/characters/face_detail_v1/KT_crop.png",
+    "KTR": "E:/Projects/bunker-media/references/characters/face_detail_v1/KT_ref.png",
+    "MKC": "E:/Projects/bunker-media/references/characters/face_detail_v1/MK_crop.png",
+    "MKR": "E:/Projects/bunker-media/references/characters/face_detail_v1/MK_ref.png"
+  },
+  "jobs": [
+    {
+      "label": "AD_f2",
+      "refs": [
+        "ADC",
+        "ADR"
+      ],
+      "prompt": "AD_f2 (label for the list only, do not draw it). Image 1 is a crop from a video frame: the skin on it is too smooth and soft. Photograph exactly the same picture again as a real sharp photograph: the same framing, the same position and size of the head, eyes, nose, mouth, ears, hair outline, collar, the same expression, the same wall, light and colours - every contour stays in place. Only the surface becomes real: take the skin from Image 2 (the same person, a thin 53-year-old man in thin metal glasses: the glasses stay exactly in place): fine pores, slightly uneven tone, fine natural lines, single hairs, clear irises, separate eyelashes. Matte, not oily, not pink, not older, not retouched, no exaggerated texture. The skin between the eyebrows stays smooth: no new crease, no dent. No text. The glasses are copied exactly from Image 1: the same lens outline, the same height on the nose, the same rim, the same bridge; the eyes and the mouth stay at exactly the same pixels. No deeper wrinkles than in Image 1."
+    },
+    {
+      "label": "AD_f3",
+      "refs": [
+        "ADC",
+        "ADR"
+      ],
+      "prompt": "AD_f3 (label for the list only, do not draw it). Image 1 is a crop from a video frame: the skin on it is too smooth and soft. Photograph exactly the same picture again as a real sharp photograph: the same framing, the same position and size of the head, eyes, nose, mouth, ears, hair outline, collar, the same expression, the same wall, light and colours - every contour stays in place. Only the surface becomes real: take the skin from Image 2 (the same person, a thin 53-year-old man in thin metal glasses: the glasses stay exactly in place): fine pores, slightly uneven tone, fine natural lines, single hairs, clear irises, separate eyelashes. Matte, not oily, not pink, not older, not retouched, no exaggerated texture. The skin between the eyebrows stays smooth: no new crease, no dent. No text. The glasses are copied exactly from Image 1: the same lens outline, the same height on the nose, the same rim, the same bridge; the eyes and the mouth stay at exactly the same pixels. No deeper wrinkles than in Image 1."
+    },
+    {
+      "label": "DN_f2",
+      "refs": [
+        "DNC",
+        "DNR"
+      ],
+      "prompt": "DN_f2 (label for the list only, do not draw it). Image 1 is a crop from a video frame: the skin on it is too smooth and soft. Photograph exactly the same picture again as a real sharp photograph: the same framing, the same position and size of the head, eyes, nose, mouth, ears, hair outline, collar, the same expression, the same wall, light and colours - every contour stays in place. Only the surface becomes real: take the skin from Image 2 (the same person, a heavy fair-skinned man): fine pores, slightly uneven tone, fine natural lines, single hairs, clear irises, separate eyelashes. Matte, not oily, not pink, not older, not retouched, no exaggerated texture. The skin between the eyebrows stays smooth: no new crease, no dent. No text. Dry clean skin: no droplets, no white dots, no flakes, no bumps, no pimples. No deeper wrinkles than in Image 1."
+    },
+    {
+      "label": "DN_f3",
+      "refs": [
+        "DNC",
+        "DNR"
+      ],
+      "prompt": "DN_f3 (label for the list only, do not draw it). Image 1 is a crop from a video frame: the skin on it is too smooth and soft. Photograph exactly the same picture again as a real sharp photograph: the same framing, the same position and size of the head, eyes, nose, mouth, ears, hair outline, collar, the same expression, the same wall, light and colours - every contour stays in place. Only the surface becomes real: take the skin from Image 2 (the same person, a heavy fair-skinned man): fine pores, slightly uneven tone, fine natural lines, single hairs, clear irises, separate eyelashes. Matte, not oily, not pink, not older, not retouched, no exaggerated texture. The skin between the eyebrows stays smooth: no new crease, no dent. No text. Dry clean skin: no droplets, no white dots, no flakes, no bumps, no pimples. No deeper wrinkles than in Image 1."
+    }
+  ]
+}

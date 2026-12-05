@@ -1,0 +1,17 @@
+# Tom Bernard, round 2: z-image gave one catalogue face twelve times; eight really different types (nano-banana-2, 8 cr each).
+import json, pathlib
+P = ("Casting portrait of an unknown 33-year-old American man of French descent, a one-of-a-kind private face that does not resemble any actor, model or public figure. He repairs cars in a small Colorado town, coaches a children's baseball team and fixes everything for everyone; he talks easily and people love him. {t} "
+     "Common to the family: fair colouring, wide cheekbones, straight eyebrows sitting high above the eyes, a short nose with a rounded tip, short hair, several days of light stubble on the cheeks and chin. "
+     "Attractive in a natural human way, not handsome like an advertisement. {e} The skin between the eyebrows is flat and smooth. Healthy real skin, even in tone, fine natural texture, faint lines at the eyes, not retouched. {s} "
+     "Front view, head and shoulders, plain light warm-grey wall, big soft window light from the left, gentle shadows, 85mm lens, the whole face sharp. No glasses, no hat, no jewellery, no moles, no text, no logos.")
+T = [("A long soft oval face, large heavy-lidded grey eyes, fine light-brown hair already thin at the temples, ears that stick out, a long flexible comic mouth.", "Eyes narrowed a little, one corner of the mouth up, about to joke.", "Rust-brown checked flannel shirt."),
+     ("A broad round face, small bright blue eyes almost hidden by smile folds, thick straw hair cut at home, full cheeks, a short strong neck, a little overweight in the face.", "Closed-mouth smile that reaches the eyes.", "Faded red-brown checked cotton shirt."),
+     ("A lean bony face, very wide cheekbones and hollow cheeks, pale green eyes set far apart, reddish-blond stubble, sandy wiry hair standing up, thin expressive lips.", "Curious, squinting as if against the sun.", "Brown and ochre checked shirt."),
+     ("Breton features: a square short face, dense ash-blond hair with a low hairline, deep-set dark-blue eyes, thick light eyebrows, a big lower lip, strong chin.", "Calm, kind, patient, the trace of a smile.", "Brick-red small-checked shirt."),
+     ("A boyish face with a high round forehead, big brown eyes with light lashes, soft dark-blond curls cut short, a small mouth, a narrow chin.", "Open friendly look, eyebrows slightly raised.", "Warm brown checked shirt."),
+     ("A weathered outdoors face, older than his years, sunburnt nose and cheeks, light eyes with white creases at the corners, crew-cut hair bleached by the sun, a wide straight mouth.", "Squints warmly, listens to you.", "Washed-out terracotta checked shirt."),
+     ("A gentle asymmetrical face, one eyebrow a little higher, one eye slightly more open, hazel eyes, light chestnut hair brushed to the side, soft jaw, a dimple on one cheek only.", "Half-smile to one side, shy and ironic.", "Chestnut-and-cream checked shirt."),
+     ("A large calm face, heavy cheekbones, slightly slanting grey-blue eyes, fair almost white eyebrows, short flaxen hair, a wide flat mouth, big build, thick neck.", "Good-natured, tired after work, corners of the mouth raised.", "Dark red-brown checked flannel shirt.")]
+O = "E:/Projects/bunker-media/references/characters/tom/types_v2"
+jobs = [{"label": f"TC{n}", "model": "nb2", "prompt": P.format(t=t, e=e, s=s)} for n, (t, e, s) in enumerate(T, 1)]
+(pathlib.Path(__file__).parent / "TB_types2.json").write_text(json.dumps({"outDir": O, "aspect": "3:4", "jobs": jobs}, ensure_ascii=False, indent=2), encoding="utf-8")

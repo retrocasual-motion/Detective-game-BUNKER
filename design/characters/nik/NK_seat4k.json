@@ -1,0 +1,29 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/nik/seat_v1",
+  "resolution": "4K",
+  "aspect": "4:5",
+  "refs": {
+    "A": "E:/Projects/bunker-media/references/characters/nik/interview_m_v1/_seatA.png",
+    "CHAIR": "E:/Projects/bunker-media/references/characters/nik/interview_m_v1/_chair.png"
+  },
+  "jobs": [
+    {
+      "label": "NS4-1",
+      "aspect": "4:5",
+      "refs": [
+        "A",
+        "CHAIR"
+      ],
+      "prompt": "Image 1 is a rough montage for one photograph: a man's real upper body, a real office chair, and flat blue shapes that only mark where his legs go. Image 2 shows the same chair empty. Make it one real photograph, same framing, same room, same light. The man sits on this chair with his weight on the seat, leaning forward, forearms on his thighs, hands clasped in front. Keep his face, hair, jacket, T-shirt, steel discs, hands and tattoo exactly. His knees are wide apart, the shins go straight down OUTSIDE the two front chair legs, dark blue worn jeans, dark brown leather work boots flat on the carpet. The chair must be clearly visible and the same as in Image 2: between his legs the whole front edge of the grey fabric seat and both thin black front legs down to the floor, the rear legs behind them; beside his body on the right side of the picture a vertical strip of the grey backrest and its black metal post. The seat cushion carries him: the thighs press on it, with a soft contact shadow. Shadow of the man and the chair on the carpet. Natural skin, natural cloth folds. No text, no other objects. Both front chair legs are fully visible from the seat to the floor, each with a gap of carpet between it and the boot. Neutral colours as in Image 1."
+    },
+    {
+      "label": "NS4-2",
+      "aspect": "4:5",
+      "refs": [
+        "A",
+        "CHAIR"
+      ],
+      "prompt": "Image 1 is a rough montage for one photograph: a man's real upper body, a real office chair, and flat blue shapes that only mark where his legs go. Image 2 shows the same chair empty. Make it one real photograph, same framing, same room, same light. The man sits on this chair with his weight on the seat, leaning forward, forearms on his thighs, hands clasped in front. Keep his face, hair, jacket, T-shirt, steel discs, hands and tattoo exactly. His knees are wide apart, the shins go straight down OUTSIDE the two front chair legs, dark blue worn jeans, dark brown leather work boots flat on the carpet. The chair must be clearly visible and the same as in Image 2: between his legs the whole front edge of the grey fabric seat and both thin black front legs down to the floor, the rear legs behind them; beside his body on the right side of the picture a vertical strip of the grey backrest and its black metal post. The seat cushion carries him: the thighs press on it, with a soft contact shadow. Shadow of the man and the chair on the carpet. Natural skin, natural cloth folds. No text, no other objects. Both front chair legs are fully visible from the seat to the floor, each with a gap of carpet between it and the boot. Neutral colours as in Image 1."
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/richard/steps_v3/",
+  "aspect": "3:2",
+  "jobs": [
+    {
+      "label": "RW-2",
+      "model": "seedream-edit",
+      "ref": "E:/Projects/bunker-media/references/characters/richard/steps_v3/RH_newspaper_v2.png",
+      "prompt": "Add only one thing to this black-and-white press photograph: a second fireman who follows the first one. The first fireman stays in the dark doorway at the top exactly as he is. The second one is several steps behind him, on the landing between the two flights of stairs, to the right of the door, against the light brick wall, seen from behind, walking up towards the door, in the same helmet and dark coat with reflective bands. He is only a little larger than the first one, his helmet is at the height of the upper part of the door, and there is clear empty wall between the two silhouettes, so both read separately. Out of focus, slightly blurred by movement. The long flight of steps in front stays empty. The sitting man, his face, blanket, coat, hands, the railings, snow, wall and cars stay exactly the same and in the same place. No text."
+    }
+  ]
+}

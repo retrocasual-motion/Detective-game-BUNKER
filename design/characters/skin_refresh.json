@@ -1,0 +1,30 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/skin_refresh_v1/",
+  "aspect": "3:4",
+  "jobs": [
+    {
+      "label": "DN_P4",
+      "model": "seedream-edit",
+      "ref": "E:/Projects/bunker-media/references/characters/skin_refresh_v1/DN_ref4.png",
+      "prompt": "Image 1 is a tiny soft low-quality snapshot of the person; use it only for the identity, take neither its softness nor its light. Take a completely new photograph of the same person: identical face shape, eyes, eyelids, eyebrows, nose, mouth, chin, ears, hairline, hairstyle and expression; not younger, not prettier. American man, 42, heavy, thick neck, fair skin a little ruddy on the cheeks, light eyebrows, short brown receding hair. Skin: even, calm, clean-shaven, no spots, no dark smudges. Round heavy cheeks, small calm eyes. Head and shoulders, front view, looking into the lens, portrait from the middle of the chest, the top of the hair well inside the picture. Plain light grey studio background, soft even frontal light from the front, 85mm lens, f/11, the whole face equally sharp from the nose to the ears. The same real fine skin texture on the forehead, nose, cheeks, chin and neck, no retouching, no make-up. Clothes: washed olive-brown work vest over a blue-grey plaid flannel shirt. Unretouched RAW studio photograph, neutral white balance. No text, no logos."
+    },
+    {
+      "label": "NK_P4",
+      "model": "seedream-edit",
+      "ref": [
+        "E:/Projects/bunker-media/references/characters/skin_refresh_v1/NK_ref.png",
+        "E:/Projects/bunker-media/references/characters/skin_refresh_v1/NK_P3_s.png"
+      ],
+      "prompt": "Take a new photograph of the man of Image 1: exactly his face, his 41 years, strong cheekbones, the lines on his forehead and at his eyes, full dark eyebrows, tired steady gaze, and the same thin pale straight scar that starts above the eyebrow on the right side of the picture and runs up the forehead. Image 2 shows only how the surface of his skin should look: clean, matte, even, without spots, dots and blotches; do not take the younger face from it. Plain light grey wall behind, soft even light from the front, 85mm lens, f/11, the whole face equally sharp. Portrait from the middle of the chest, the top of the hair well inside the picture. Clothes: brown waxed-cotton jacket with a darker corduroy collar, grey T-shirt, thin chain at the neck. Unretouched RAW studio photograph, neutral white balance. No text, no logos, no lamps."
+    },
+    {
+      "label": "LE_P4",
+      "model": "seedream-edit",
+      "ref": [
+        "E:/Projects/bunker-media/references/characters/skin_refresh_v1/LE_P1_s.png",
+        "E:/Projects/bunker-media/references/characters/skin_refresh_v1/LE_ref.png"
+      ],
+      "prompt": "Take a new photograph of the woman of Image 1: exactly the same face, eyes, barely visible closed smile and the same clear natural skin. Her hair is exactly as in Image 2: wavy, black, falling forward along both cheeks, the ears are hidden under the hair. Plain light grey wall behind, soft even light from the front, 85mm lens, f/11, the whole face equally sharp. Portrait from the middle of the chest, the top of the hair well inside the picture. Clothes: dark grey washed denim shirt, mustard-yellow silk neckerchief tied on the side. Unretouched RAW studio photograph, neutral white balance. No text, no logos, no lamps."
+    }
+  ]
+}

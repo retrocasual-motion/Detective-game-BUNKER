@@ -1,0 +1,87 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/mika/outfits_v1",
+  "resolution": "4K",
+  "aspect": "16:9",
+  "refs": {
+    "H1": "E:/Projects/bunker-media/references/characters/mika/sheet_v2/L6-1.png",
+    "H2": "E:/Projects/bunker-media/references/characters/mika/sheet_v2/L6-2.png",
+    "H4": "E:/Projects/bunker-media/references/characters/mika/sheet_v2/L6-4.png",
+    "PLATE": "E:/Projects/bunker-media/references/characters/lea/interview_m_v2/_plate_small.png"
+  },
+  "jobs": [
+    {
+      "label": "MO-A",
+      "aspect": "16:9",
+      "resolution": "4K",
+      "refs": [
+        "H1",
+        "H2",
+        "H4"
+      ],
+      "prompt": "MO-A (label for the list only, do not draw it). Costume fitting photograph for a film: the SAME woman shown three times side by side, full length from the top of the hair to the soles, equal height, standing on the same floor line, filling about 88 percent of the picture height, evenly spaced, not overlapping. Her face is exactly the one from the three references. The three figures differ only in hairstyle: LEFT - hair from Image 1 (long straight black hair, off-centre parting, no bangs); MIDDLE - hair from Image 2 (long layered hair with see-through bangs); RIGHT - hair from Image 3 (straight black bob with see-through bangs). She is 29, an adult with a slightly leaner, more experienced face than in the references, the same eyes, eyebrows, nose and lips; natural unpainted lips, calm poker face, sly eyes. Height 163 cm, 54 kg, ordinary slim build, natural proportions, not a fashion model. All three wear the same clothes: an oversized washed-black hooded sweatshirt with the sleeves pushed up to the elbows, white T-shirt showing at the neck, loose faded blue jeans with turned-up hems, worn black canvas high-top sneakers with white toes. Relaxed natural stance, weight on one leg, one hand in a pocket, looking at the camera. Short nails with black polish, two thin silver rings on the right index and middle fingers, a cheap ballpoint pen in the right hand. Plain light neutral grey studio wall and floor, soft even daylight, 70 mm lens at chest height. Real unretouched photograph, RAW file, true detail in weave, seams, folds, hair and skin, fine grain; clothes are worn and ordinary, clean, of the year 2008. Not smoothed, not 3D, not an illustration. No glasses, no bag, no necklace, no text, no logos, no red or turquoise. "
+    },
+    {
+      "label": "MO-B",
+      "aspect": "16:9",
+      "resolution": "4K",
+      "refs": [
+        "H1",
+        "H2",
+        "H4"
+      ],
+      "prompt": "MO-B (label for the list only, do not draw it). Costume fitting photograph for a film: the SAME woman shown three times side by side, full length from the top of the hair to the soles, equal height, standing on the same floor line, filling about 88 percent of the picture height, evenly spaced, not overlapping. Her face is exactly the one from the three references. The three figures differ only in hairstyle: LEFT - hair from Image 1 (long straight black hair, off-centre parting, no bangs); MIDDLE - hair from Image 2 (long layered hair with see-through bangs); RIGHT - hair from Image 3 (straight black bob with see-through bangs). She is 29, an adult with a slightly leaner, more experienced face than in the references, the same eyes, eyebrows, nose and lips; natural unpainted lips, calm poker face, sly eyes. Height 163 cm, 54 kg, ordinary slim build, natural proportions, not a fashion model. All three wear the same clothes: a worn soft black leather biker jacket, unzipped, over a grey marl hooded sweatshirt with the hood out, slim faded black jeans, worn black canvas high-top sneakers. Relaxed natural stance, weight on one leg, one hand in a pocket, looking at the camera. Short nails with black polish, two thin silver rings on the right index and middle fingers, a cheap ballpoint pen in the right hand. Plain light neutral grey studio wall and floor, soft even daylight, 70 mm lens at chest height. Real unretouched photograph, RAW file, true detail in weave, seams, folds, hair and skin, fine grain; clothes are worn and ordinary, clean, of the year 2008. Not smoothed, not 3D, not an illustration. No glasses, no bag, no necklace, no text, no logos, no red or turquoise. "
+    },
+    {
+      "label": "MO-C",
+      "aspect": "16:9",
+      "resolution": "4K",
+      "refs": [
+        "H1",
+        "H2",
+        "H4"
+      ],
+      "prompt": "MO-C (label for the list only, do not draw it). Costume fitting photograph for a film: the SAME woman shown three times side by side, full length from the top of the hair to the soles, equal height, standing on the same floor line, filling about 88 percent of the picture height, evenly spaced, not overlapping. Her face is exactly the one from the three references. The three figures differ only in hairstyle: LEFT - hair from Image 1 (long straight black hair, off-centre parting, no bangs); MIDDLE - hair from Image 2 (long layered hair with see-through bangs); RIGHT - hair from Image 3 (straight black bob with see-through bangs). She is 29, an adult with a slightly leaner, more experienced face than in the references, the same eyes, eyebrows, nose and lips; natural unpainted lips, calm poker face, sly eyes. Height 163 cm, 54 kg, ordinary slim build, natural proportions, not a fashion model. All three wear the same clothes: a thin matte black nylon hooded windbreaker, half-zipped, slightly too big, gathered cuffs pushed up, over a grey T-shirt, wide stone-grey cargo trousers, worn grey running shoes. Relaxed natural stance, weight on one leg, one hand in a pocket, looking at the camera. Short nails with black polish, two thin silver rings on the right index and middle fingers, a cheap ballpoint pen in the right hand. Plain light neutral grey studio wall and floor, soft even daylight, 70 mm lens at chest height. Real unretouched photograph, RAW file, true detail in weave, seams, folds, hair and skin, fine grain; clothes are worn and ordinary, clean, of the year 2008. Not smoothed, not 3D, not an illustration. No glasses, no bag, no necklace, no text, no logos, no red or turquoise. "
+    },
+    {
+      "label": "MO-D",
+      "aspect": "16:9",
+      "resolution": "4K",
+      "refs": [
+        "H1",
+        "H2",
+        "H4"
+      ],
+      "prompt": "MO-D (label for the list only, do not draw it). Costume fitting photograph for a film: the SAME woman shown three times side by side, full length from the top of the hair to the soles, equal height, standing on the same floor line, filling about 88 percent of the picture height, evenly spaced, not overlapping. Her face is exactly the one from the three references. The three figures differ only in hairstyle: LEFT - hair from Image 1 (long straight black hair, off-centre parting, no bangs); MIDDLE - hair from Image 2 (long layered hair with see-through bangs); RIGHT - hair from Image 3 (straight black bob with see-through bangs). She is 29, an adult with a slightly leaner, more experienced face than in the references, the same eyes, eyebrows, nose and lips; natural unpainted lips, calm poker face, sly eyes. Height 163 cm, 54 kg, ordinary slim build, natural proportions, not a fashion model. All three wear the same clothes: a big second-hand men's flannel shirt in muted navy and grey check, open, sleeves rolled, over a black hooded sweatshirt, loose black trousers, scuffed black lace-up boots. Relaxed natural stance, weight on one leg, one hand in a pocket, looking at the camera. Short nails with black polish, two thin silver rings on the right index and middle fingers, a cheap ballpoint pen in the right hand. Plain light neutral grey studio wall and floor, soft even daylight, 70 mm lens at chest height. Real unretouched photograph, RAW file, true detail in weave, seams, folds, hair and skin, fine grain; clothes are worn and ordinary, clean, of the year 2008. Not smoothed, not 3D, not an illustration. No glasses, no bag, no necklace, no text, no logos, no red or turquoise. "
+    },
+    {
+      "label": "RS-1",
+      "aspect": "16:9",
+      "resolution": "2K",
+      "refs": [
+        "H1",
+        "PLATE"
+      ],
+      "prompt": "RS-1 (label for the list only, do not draw it). The woman from Image 1 (exactly her face and her hair: long straight black hair, off-centre parting, no bangs) waits for an interview to start in 2008. She is 29, an adult with a slightly leaner, more experienced face than in the references, the same eyes, eyebrows, nose and lips; natural unpainted lips, calm poker face, sly eyes. Height 163 cm, 54 kg, ordinary slim build, natural proportions, not a fashion model. Image 2 is only a small sketch of the place: the same framing, the same plain grey office wall and grey upholstered guest chair with thin black frame, no armrests, in the same spot; photograph this place anew with real texture. Horizontal medium shot from the front, camera at chest height; she is in the middle, seen from the top of the head to just below the knees, empty wall on both sides; her head, chin to crown, is 19 percent of the picture height. She sits with one leg crossed over the other at the knee, leaning back, one forearm on the upper knee, idly turning the pen between her fingers, watching the person behind the camera. She wears an oversized washed-black hooded sweatshirt with the sleeves pushed up to the elbows, white T-shirt showing at the neck, loose faded blue jeans with turned-up hems, worn black canvas high-top sneakers with white toes. Short nails with black polish, two thin silver rings on the right index and middle fingers, a cheap ballpoint pen in the right hand. One large soft light from the front left, outside the frame. Neutral true colours. Real unretouched photograph, RAW file, true detail in weave, seams, folds, hair and skin, fine grain; clothes are worn and ordinary, clean, of the year 2008. Not smoothed, not 3D, not an illustration. No glasses, no bag, no necklace, no text, no logos, no red or turquoise. "
+    },
+    {
+      "label": "RS-2",
+      "aspect": "16:9",
+      "resolution": "2K",
+      "refs": [
+        "H2",
+        "PLATE"
+      ],
+      "prompt": "RS-2 (label for the list only, do not draw it). The woman from Image 1 (exactly her face and her hair: long layered black hair with see-through bangs) waits for an interview to start in 2008. She is 29, an adult with a slightly leaner, more experienced face than in the references, the same eyes, eyebrows, nose and lips; natural unpainted lips, calm poker face, sly eyes. Height 163 cm, 54 kg, ordinary slim build, natural proportions, not a fashion model. Image 2 is only a small sketch of the place: the same framing, the same plain grey office wall and grey upholstered guest chair with thin black frame, no armrests, in the same spot; photograph this place anew with real texture. Horizontal medium shot from the front, camera at chest height; she is in the middle, seen from the top of the head to just below the knees, empty wall on both sides; her head, chin to crown, is 19 percent of the picture height. She sits with one leg crossed over the other at the knee, leaning back, one forearm on the upper knee, idly turning the pen between her fingers, watching the person behind the camera. She wears an oversized washed-black hooded sweatshirt with the sleeves pushed up to the elbows, white T-shirt showing at the neck, loose faded blue jeans with turned-up hems, worn black canvas high-top sneakers with white toes. Short nails with black polish, two thin silver rings on the right index and middle fingers, a cheap ballpoint pen in the right hand. One large soft light from the front left, outside the frame. Neutral true colours. Real unretouched photograph, RAW file, true detail in weave, seams, folds, hair and skin, fine grain; clothes are worn and ordinary, clean, of the year 2008. Not smoothed, not 3D, not an illustration. No glasses, no bag, no necklace, no text, no logos, no red or turquoise. "
+    },
+    {
+      "label": "RS-4",
+      "aspect": "16:9",
+      "resolution": "2K",
+      "refs": [
+        "H4",
+        "PLATE"
+      ],
+      "prompt": "RS-4 (label for the list only, do not draw it). The woman from Image 1 (exactly her face and her hair: straight black bob with see-through bangs) waits for an interview to start in 2008. She is 29, an adult with a slightly leaner, more experienced face than in the references, the same eyes, eyebrows, nose and lips; natural unpainted lips, calm poker face, sly eyes. Height 163 cm, 54 kg, ordinary slim build, natural proportions, not a fashion model. Image 2 is only a small sketch of the place: the same framing, the same plain grey office wall and grey upholstered guest chair with thin black frame, no armrests, in the same spot; photograph this place anew with real texture. Horizontal medium shot from the front, camera at chest height; she is in the middle, seen from the top of the head to just below the knees, empty wall on both sides; her head, chin to crown, is 19 percent of the picture height. She sits with one leg crossed over the other at the knee, leaning back, one forearm on the upper knee, idly turning the pen between her fingers, watching the person behind the camera. She wears an oversized washed-black hooded sweatshirt with the sleeves pushed up to the elbows, white T-shirt showing at the neck, loose faded blue jeans with turned-up hems, worn black canvas high-top sneakers with white toes. Short nails with black polish, two thin silver rings on the right index and middle fingers, a cheap ballpoint pen in the right hand. One large soft light from the front left, outside the frame. Neutral true colours. Real unretouched photograph, RAW file, true detail in weave, seams, folds, hair and skin, fine grain; clothes are worn and ordinary, clean, of the year 2008. Not smoothed, not 3D, not an illustration. No glasses, no bag, no necklace, no text, no logos, no red or turquoise. "
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+# Richard Hale, round 6: a relaxed face - a direct edit of the brows (E) and a new photograph of another day (D). nb2, 8 cr each.
+import json, pathlib
+T = "E:/Projects/bunker-media/references/characters/richard/"; V5, V4, V3 = T + "types_v5/", T + "types_v4/", T + "types_v3/"
+E = ("{k} (label for the list only, do not draw it). Edit this photograph: change only the expression. Lower the inner ends of the eyebrows so that both eyebrows lie straight and horizontal; remove the two vertical frown folds between the eyebrows completely, flat skin there; smooth the raised forehead, leave only two faint horizontal lines; lift the corners of the mouth to level; make the eyes clear and dry, the folds under them half as deep. "
+     "He now looks calm and neutral, unreadable, as if listening. Same man, hair, clothes, framing. Natural skin with pores, neutral white balance.")
+D = ("{k} (label for the list only, do not draw it). A different photograph of the man from Image 1 taken on a calm ordinary morning, years before he looked so tired: 52 years old, same bones, nose, ears, eye colour and hair type. An ID-card photo of a company founder: expression completely blank and relaxed, eyebrows straight and low, forehead smooth at rest, flat smooth skin between the eyebrows, mouth level. "
+     "A steady gaze with something closed deep inside. Grey hair combed back neatly, clean-shaven, light natural lines, real skin with pores without spots, chin without a cleft. Strictly frontal, head upright, eyes into the lens, head and shoulders; charcoal suit jacket, white open collar, no tie. Flat even neutral daylight from the front, light grey wall, sharp. No text.")
+R = [("RQ3-1", E, V5 + "RP3-2.png"), ("RQ3-2", D, V3 + "RM3.png"), ("RQ3-3", D, V4 + "RN3-2.png"), ("RQ5-1", E, V4 + "RN5-1.png"), ("RQ5-2", D, V3 + "RM5.png"), ("RQ5-3", D, V4 + "RN5-1.png")]
+jobs = [{"label": k, "model": "nb2", "ref": r, "prompt": p.format(k=k)} for k, p, r in R]
+(pathlib.Path(__file__).parent / "RH_types6.json").write_text(json.dumps({"outDir": T + "types_v6", "aspect": "3:4", "jobs": jobs}, ensure_ascii=False, indent=2), encoding="utf-8")

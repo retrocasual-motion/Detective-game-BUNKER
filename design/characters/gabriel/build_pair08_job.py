@@ -1,0 +1,11 @@
+# Gabriel, roll 08: cheap try-outs of the composition (Gabriel on the usual chair, Mika on a second one). 8 cr each, then one 4K photograph.
+import json, pathlib
+C = "E:/Projects/bunker-media/references/characters/"; O = C + "gabriel/interview_m_v1/"
+P = ("{k} (label for the list only, do not draw it). Real photograph, documentary video frame, 2009, tripod camera straight ahead at chest height. Image 1 is the empty room with two identical chairs: keep the room, the framing and both chairs exactly where they are, same size. "
+     "On the RIGHT chair (centre of the picture) sits the man from Image 2: the same face, plain mustard T-shirt without any print, worn blue jeans; he sits upright in the middle of the seat, right hand on his thigh, smiles modestly into the camera and {w}. A small skin-coloured plaster is on his LEFT index finger. The top of his head is about 13 % from the top of the picture, his eyes 23 %. "
+     "On the LEFT chair sits the woman from Image 3: the same face, black bob with a fringe, black hoodie, loose blue jeans, small rings, black nails; she is his interpreter: {m}. She is a little shorter: her eyes at 27 % from the top. Heads of both are the same size in the picture. Normal human proportions, both are cut by the bottom edge at the thighs. No text, no logos, no armrests, no other objects.")
+M = {"GP1": ("raises his open left hand in a small greeting beside his shoulder", "she sits upright, hands with a blue pen in her lap, her head turned a little to him, eyes on the camera"),
+     "GP2": ("raises his open left hand in a small greeting beside his shoulder", "she leans forward a little, elbows on her thighs, a blue pen in her fingers, and looks sideways at him, listening"),
+     "GP3": ("waves shyly with his left hand at chest height", "she sits with one leg crossed over the other, hands clasped on the knee with a blue pen, calm look into the camera")}
+j = {"outDir": O, "aspect": "16:9", "jobs": [{"label": k, "model": "nb2", "ref": [O + "_room2.png", C + "gabriel/sheet_v1/GB_anchor_v1_2k.png", C + "mika/interview_m_v1/MK_IS_M_v3_1080.png"], "prompt": P.format(k=k, w=w, m=m)} for k, (w, m) in M.items()]}
+(pathlib.Path(__file__).parent / "GB_pair08.json").write_text(json.dumps(j, ensure_ascii=False, indent=2), encoding="utf-8")

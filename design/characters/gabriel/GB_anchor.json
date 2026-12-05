@@ -1,0 +1,27 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/gabriel/sheet_v1",
+  "resolution": "4K",
+  "aspect": "3:4",
+  "refs": {
+    "FACE": "E:/Projects/bunker-media/references/characters/gabriel/types_v1/GB9.png",
+    "SHIRT": "E:/Projects/bunker-media/references/characters/gabriel/outfits_v1/GW6.png"
+  },
+  "jobs": [
+    {
+      "label": "GA-3",
+      "refs": [
+        "FACE",
+        "SHIRT"
+      ],
+      "prompt": "GA-3 (label for the list only, do not draw it). Image 1 shows the man: keep his face exactly, a strict likeness: face shape, cheekbones, nose, mouth, dark eyebrows, brown eyes, short black hair with a few grey hairs at the temples, warm brown skin. He is 34 years old and looks exactly as young as in Image 1, not older. He is gentle, polite and attentive; level eyes into the lens, mouth closed, relaxed, the shadow of a kind smile. New photograph, a portrait for a character sheet: front view, head and shoulders, head straight, the head about 45 percent of the picture height, neutral light grey seamless background, very soft large window light from the left as in Image 1, the other side of the face falls gently into shadow, low contrast, no flash, no highlights on the forehead and the nose, 85mm lens, tack sharp. Real unretouched matte dry skin like in Image 1: fine pores, slightly uneven tone, a hint of shaved stubble, single fine hairs; not smoothed, no shine, no sweat, no deep wrinkles, a smooth calm forehead. The skin between the eyebrows is flat and smooth: no vertical line, no crease, no dent, no frown; the eyebrows are relaxed and apart. Clothes: the plain mustard-yellow cotton T-shirt of Image 2, old, soft, clearly faded from hundreds of washes, the colour paler at the seams and shoulders, the round collar slightly stretched; no print at all. No beard, no moustache, no glasses, no earrings, no chain, no moles, no text, no logos."
+    },
+    {
+      "label": "GA-4",
+      "refs": [
+        "FACE",
+        "SHIRT"
+      ],
+      "prompt": "GA-4 (label for the list only, do not draw it). Image 1 shows the man: keep his face exactly, a strict likeness: face shape, cheekbones, nose, mouth, dark eyebrows, brown eyes, short black hair with a few grey hairs at the temples, warm brown skin. He is 34 years old and looks exactly as young as in Image 1, not older. He is gentle, polite and attentive; level eyes into the lens, mouth closed, relaxed, the shadow of a kind smile. New photograph, a portrait for a character sheet: front view, head and shoulders, head straight, the head about 45 percent of the picture height, neutral light grey seamless background, very soft large window light from the left as in Image 1, the other side of the face falls gently into shadow, low contrast, no flash, no highlights on the forehead and the nose, 85mm lens, tack sharp. Real unretouched matte dry skin like in Image 1: fine pores, slightly uneven tone, a hint of shaved stubble, single fine hairs; not smoothed, no shine, no sweat, no deep wrinkles, a smooth calm forehead. The skin between the eyebrows is flat and smooth: no vertical line, no crease, no dent, no frown; the eyebrows are relaxed and apart. Clothes: the plain mustard-yellow cotton T-shirt of Image 2, old, soft, clearly faded from hundreds of washes, the colour paler at the seams and shoulders, the round collar slightly stretched; no print at all. No beard, no moustache, no glasses, no earrings, no chain, no moles, no text, no logos."
+    }
+  ]
+}

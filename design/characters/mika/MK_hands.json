@@ -1,0 +1,18 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/mika/sheet_v2",
+  "resolution": "2K",
+  "aspect": "4:3",
+  "refs": {
+    "H": "E:/Projects/bunker-media/references/characters/mika/sheet_v2/MK_hands_v2.png"
+  },
+  "jobs": [
+    {
+      "label": "MK_hands_v4",
+      "aspect": "4:3",
+      "refs": [
+        "H"
+      ],
+      "prompt": "MK_hands_v4 (label for the list only, do not draw it). The same photograph as Image 1: the same two hands, the same pose, rings, black nail polish, sleeves, table, framing and light. The only change: the skin is completely clean. Remove the blue-violet ink blots on the middle finger. No ink, no stains, no bruises, no grey or blue spots anywhere, even natural young skin with its real fine pores and knuckle lines. Sharp unretouched photograph. No text."
+    }
+  ]
+}

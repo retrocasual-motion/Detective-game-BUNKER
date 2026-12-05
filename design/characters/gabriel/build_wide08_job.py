@@ -1,0 +1,12 @@
+# Roll 08, wide: the medium frame GB_IS_M_v1 in its window of the room; the generator photographs the lower part. 2 x 24 cr.
+import json, pathlib, cv2, numpy as np
+C = "E:/Projects/bunker-media/references/characters/"; O = C + "gabriel/interview_m_v1/"; L = "E:/Projects/bunker-media/references/locations/interview_set/v1/"
+b = cv2.imread(L + "IS_wide_empty_1.png").astype(np.float32); D = round(630 * 3378 / 1920); q = np.roll(b, -D, 1); w = np.zeros(b.shape[:2], np.float32); w[1300:2900, 2180 - D:3320 - D] = 1
+w = cv2.GaussianBlur(w, (0, 0), 25)[..., None]; b = b * (1 - w) + q * w      # the second chair
+m = cv2.resize(cv2.imread(O + "GB_IS_M_v1.png"), (3378, 1885), interpolation=cv2.INTER_AREA).astype(np.float32); w = np.zeros(m.shape[:2], np.float32); w[80:1868, 20:2420] = 1; w = cv2.GaussianBlur(w, (0, 0), 12)[..., None]
+b[200:2085, 1074:4452] = b[200:2085, 1074:4452] * (1 - w) + m * w; b = np.uint8(np.clip(b, 0, 255)); cv2.imwrite(O + "_wide08.png", b); cv2.imwrite(".preview/rost/_a.jpg", b[::3, ::3])
+P = ("{k} (label for the list only, do not draw it). Image 1 is a photograph of two people sitting on two identical chairs, seen from the front in a plain interview room; its lower part is a rough montage without legs. Photograph the same scene anew as ONE real sharp photograph: the same camera, framing, room, wall, skirting, socket, carpet, light; both heads, bodies, hands and chairs stay in exactly the same place and size. "
+     "The lower part becomes real and natural. The man: his knees point at the camera, shins in the same worn blue jeans go straight down, feet a little apart, worn plain brown leather work boots flat on the carpet. The woman: loose blue jeans of the same cloth, knees together, black canvas high-top sneakers with white toe caps and white laces, flat on the carpet, toes turned slightly in. Normal leg length. "
+     "Each chair stands on four thin straight matt black metal legs, the front ones seen beside the shins, all touching the floor; soft contact shadows under the shoes and the chair legs. No seams, no double edges, no extra legs or chairs, no armrests. Everything in crisp focus. Neutral light. No text.")
+jobs = [{"label": k, "refs": ["COMP"], "prompt": P.format(k=k)} for k in ("GV-1", "GV-2")]
+(pathlib.Path(__file__).parent / "GB_wide08.json").write_text(json.dumps({"outDir": O, "resolution": "4K", "aspect": "16:9", "refs": {"COMP": O + "_wide08.png"}, "jobs": jobs}, ensure_ascii=False, indent=2), encoding="utf-8")

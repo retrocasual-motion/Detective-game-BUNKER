@@ -1,0 +1,24 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/nik/tattoo_v1",
+  "aspect": "16:9",
+  "jobs": [
+    {
+      "label": "NT5",
+      "model": "nb2",
+      "ref": [
+        "E:/Projects/bunker-media/references/characters/nik/tattoo_v1/NT2.png",
+        "E:/Projects/bunker-media/references/characters/nik/tattoo_v1/NT3.png"
+      ],
+      "prompt": "One picture split into two halves by a thin white line, same layout as the reference images. LEFT half: a clean flat drawing of a tattoo, black ink on white paper. RIGHT half: macro photograph of the same man's outer left forearm (same skin and hairs as in the references) with exactly the same design tattooed, 3.5 cm tall. DESIGN: the collar badge of British army engineers. A round ball and short neck band drawn as in Image 1: outline, a little simple shading. The flames are exactly those of Image 2: nine separate pointed flames, one in the middle and four on each side, slim outlines, compact, no taller than the ball with the neck. No ribbon, no letters, nothing below the ball. Twenty-year-old cheap single-needle tattoo: blue-grey, soft slightly spread lines, uneven fading, hairs over it, matte real skin with pores. No numbers, no other ornaments."
+    },
+    {
+      "label": "NT6",
+      "model": "nb2",
+      "ref": [
+        "E:/Projects/bunker-media/references/characters/nik/tattoo_v1/NT2.png",
+        "E:/Projects/bunker-media/references/characters/nik/tattoo_v1/NT3.png"
+      ],
+      "prompt": "One picture split into two halves by a thin white line, same layout as the reference images. LEFT half: a clean flat drawing of a tattoo, black ink on white paper. RIGHT half: macro photograph of the same man's outer left forearm (same skin and hairs as in the references) with exactly the same design tattooed, 4.5 cm tall. DESIGN: the collar badge of British army engineers. A round ball and short neck band drawn as in Image 1: outline, a little simple shading. The flames are exactly those of Image 2: nine separate pointed flames, one in the middle and four on each side, slim outlines, compact, no taller than the ball with the neck. Directly below the ball a small curved ribbon scroll with the single word UBIQUE in plain small capitals; on the skin the letters are blurred with age and only just legible. Twenty-year-old cheap single-needle tattoo: blue-grey, soft slightly spread lines, uneven fading, hairs over it, matte real skin with pores. No numbers, no other ornaments."
+    }
+  ]
+}

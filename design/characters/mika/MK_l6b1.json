@@ -1,0 +1,75 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/mika/sheet_v2",
+  "resolution": "2K",
+  "aspect": "3:4",
+  "refs": {
+    "L6": "E:\\Projects\\bunker-media\\references\\characters\\mika\\sheet_v2\\_L6.png",
+    "B1": "E:\\Projects\\bunker-media\\references\\characters\\mika\\sheet_v2\\_B1.png"
+  },
+  "jobs": [
+    {
+      "label": "L6-1",
+      "aspect": "3:4",
+      "refs": [
+        "L6"
+      ],
+      "prompt": "L6-1 (label for the list only, do not draw it). Image 1 shows a woman. Take a NEW photograph of exactly this woman: the same person, the same face shape, eyes, eyebrows, nose and lips; she is an adult of 29. Hair: the same long straight black hair as in Image 1, off-centre parting, no bangs, loose over the shoulders. She faces the camera, eyes into the lens. Expression: calm poker face, lips closed, a barely noticeable sly glint in the eyes: an undercover reporter who has already understood everything. Loose plain black hooded sweatshirt, hood on the back, white T-shirt. Plain neutral mid-grey background, soft daylight from the front left, neutral white balance. Head and shoulders, 85 mm lens at eye level, the head about 45 percent of the picture height. No glasses. Real unretouched photograph, RAW file: living skin with visible pores, slightly uneven tone, faint lines under the eyes, natural unpainted lips, stray hairs, fine grain; not smoothed, not plastic, not 3D. No make-up, no freckles, no moles, no jewellery. Smooth between the eyebrows. No text, no logos."
+    },
+    {
+      "label": "L6-2",
+      "aspect": "3:4",
+      "refs": [
+        "L6"
+      ],
+      "prompt": "L6-2 (label for the list only, do not draw it). Image 1 shows a woman. Take a NEW photograph of exactly this woman: the same person, the same face shape, eyes, eyebrows, nose and lips; she is an adult of 29. Hair: long softly layered hair falling below the shoulders, very dark brown, almost black; airy see-through bangs reaching the eyelashes, longer strands framing the cheeks, slightly tousled flicked-out ends. She faces the camera, eyes into the lens. Expression: calm poker face, lips closed, a barely noticeable sly glint in the eyes: an undercover reporter who has already understood everything. Loose plain black hooded sweatshirt, hood on the back, white T-shirt. Plain neutral mid-grey background, soft daylight from the front left, neutral white balance. Head and shoulders, 85 mm lens at eye level, the head about 45 percent of the picture height. No glasses. Real unretouched photograph, RAW file: living skin with visible pores, slightly uneven tone, faint lines under the eyes, natural unpainted lips, stray hairs, fine grain; not smoothed, not plastic, not 3D. No make-up, no freckles, no moles, no jewellery. Smooth between the eyebrows. No text, no logos."
+    },
+    {
+      "label": "L6-3",
+      "aspect": "3:4",
+      "refs": [
+        "L6"
+      ],
+      "prompt": "L6-3 (label for the list only, do not draw it). Image 1 shows a woman. Take a NEW photograph of exactly this woman: the same person, the same face shape, eyes, eyebrows, nose and lips; she is an adult of 29. Hair: long softly layered hair falling below the shoulders, very dark brown, almost black; airy see-through bangs reaching the eyelashes, longer strands framing the cheeks, slightly tousled flicked-out ends. Her head and shoulders are turned about 30 degrees, eyes back to the camera. Expression: calm poker face, lips closed, a barely noticeable sly glint in the eyes: an undercover reporter who has already understood everything. Loose plain black hooded sweatshirt, hood on the back, white T-shirt. Plain neutral mid-grey background, soft daylight from the front left, neutral white balance. Head and shoulders, 85 mm lens at eye level, the head about 45 percent of the picture height. No glasses. Real unretouched photograph, RAW file: living skin with visible pores, slightly uneven tone, faint lines under the eyes, natural unpainted lips, stray hairs, fine grain; not smoothed, not plastic, not 3D. No make-up, no freckles, no moles, no jewellery. Smooth between the eyebrows. No text, no logos."
+    },
+    {
+      "label": "L6-4",
+      "aspect": "3:4",
+      "refs": [
+        "L6"
+      ],
+      "prompt": "L6-4 (label for the list only, do not draw it). Image 1 shows a woman. Take a NEW photograph of exactly this woman: the same person, the same face shape, eyes, eyebrows, nose and lips; she is an adult of 29. Hair: a blunt straight black bob just above the shoulders with thin see-through bangs. She faces the camera, eyes into the lens. Expression: calm poker face, lips closed, a barely noticeable sly glint in the eyes: an undercover reporter who has already understood everything. Loose plain black hooded sweatshirt, hood on the back, white T-shirt. Plain neutral mid-grey background, soft daylight from the front left, neutral white balance. Head and shoulders, 85 mm lens at eye level, the head about 45 percent of the picture height. No glasses. Real unretouched photograph, RAW file: living skin with visible pores, slightly uneven tone, faint lines under the eyes, natural unpainted lips, stray hairs, fine grain; not smoothed, not plastic, not 3D. No make-up, no freckles, no moles, no jewellery. Smooth between the eyebrows. No text, no logos."
+    },
+    {
+      "label": "B1-1",
+      "aspect": "3:4",
+      "refs": [
+        "B1"
+      ],
+      "prompt": "B1-1 (label for the list only, do not draw it). Image 1 shows a woman. Take a NEW photograph of exactly this woman: the same person, the same face shape, eyes, eyebrows, nose and lips; she is an adult of 29. Hair: the same blunt black bob with thin see-through bangs as in Image 1. She faces the camera, eyes into the lens. Expression: calm poker face, lips closed, a barely noticeable sly glint in the eyes: an undercover reporter who has already understood everything. Loose plain black hooded sweatshirt, hood on the back, white T-shirt. Plain neutral mid-grey background, soft daylight from the front left, neutral white balance. Head and shoulders, 85 mm lens at eye level, the head about 45 percent of the picture height. No glasses. Real unretouched photograph, RAW file: living skin with visible pores, slightly uneven tone, faint lines under the eyes, natural unpainted lips, stray hairs, fine grain; not smoothed, not plastic, not 3D. No make-up, no freckles, no moles, no jewellery. Smooth between the eyebrows. No text, no logos."
+    },
+    {
+      "label": "B1-2",
+      "aspect": "3:4",
+      "refs": [
+        "B1"
+      ],
+      "prompt": "B1-2 (label for the list only, do not draw it). Image 1 shows a woman. Take a NEW photograph of exactly this woman: the same person, the same face shape, eyes, eyebrows, nose and lips; she is an adult of 29. Hair: long softly layered hair falling below the shoulders, very dark brown, almost black; airy see-through bangs reaching the eyelashes, longer strands framing the cheeks, slightly tousled flicked-out ends. She faces the camera, eyes into the lens. Expression: calm poker face, lips closed, a barely noticeable sly glint in the eyes: an undercover reporter who has already understood everything. Loose plain black hooded sweatshirt, hood on the back, white T-shirt. Plain neutral mid-grey background, soft daylight from the front left, neutral white balance. Head and shoulders, 85 mm lens at eye level, the head about 45 percent of the picture height. No glasses. Real unretouched photograph, RAW file: living skin with visible pores, slightly uneven tone, faint lines under the eyes, natural unpainted lips, stray hairs, fine grain; not smoothed, not plastic, not 3D. No make-up, no freckles, no moles, no jewellery. Smooth between the eyebrows. No text, no logos."
+    },
+    {
+      "label": "B1-3",
+      "aspect": "3:4",
+      "refs": [
+        "B1"
+      ],
+      "prompt": "B1-3 (label for the list only, do not draw it). Image 1 shows a woman. Take a NEW photograph of exactly this woman: the same person, the same face shape, eyes, eyebrows, nose and lips; she is an adult of 29. Hair: long softly layered hair falling below the shoulders, very dark brown, almost black; airy see-through bangs reaching the eyelashes, longer strands framing the cheeks, slightly tousled flicked-out ends. Her head and shoulders are turned about 30 degrees, eyes back to the camera. Expression: calm poker face, lips closed, a barely noticeable sly glint in the eyes: an undercover reporter who has already understood everything. Loose plain black hooded sweatshirt, hood on the back, white T-shirt. Plain neutral mid-grey background, soft daylight from the front left, neutral white balance. Head and shoulders, 85 mm lens at eye level, the head about 45 percent of the picture height. No glasses. Real unretouched photograph, RAW file: living skin with visible pores, slightly uneven tone, faint lines under the eyes, natural unpainted lips, stray hairs, fine grain; not smoothed, not plastic, not 3D. No make-up, no freckles, no moles, no jewellery. Smooth between the eyebrows. No text, no logos."
+    },
+    {
+      "label": "B1-4",
+      "aspect": "3:4",
+      "refs": [
+        "B1"
+      ],
+      "prompt": "B1-4 (label for the list only, do not draw it). Image 1 shows a woman. Take a NEW photograph of exactly this woman: the same person, the same face shape, eyes, eyebrows, nose and lips; she is an adult of 29. Hair: long straight black hair, off-centre parting, no bangs, loose over the shoulders. She faces the camera, eyes into the lens. Expression: calm poker face, lips closed, a barely noticeable sly glint in the eyes: an undercover reporter who has already understood everything. Loose plain black hooded sweatshirt, hood on the back, white T-shirt. Plain neutral mid-grey background, soft daylight from the front left, neutral white balance. Head and shoulders, 85 mm lens at eye level, the head about 45 percent of the picture height. No glasses. Real unretouched photograph, RAW file: living skin with visible pores, slightly uneven tone, faint lines under the eyes, natural unpainted lips, stray hairs, fine grain; not smoothed, not plastic, not 3D. No make-up, no freckles, no moles, no jewellery. Smooth between the eyebrows. No text, no logos."
+    }
+  ]
+}

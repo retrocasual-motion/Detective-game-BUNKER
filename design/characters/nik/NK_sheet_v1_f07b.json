@@ -1,0 +1,19 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/nik/sheet_v1",
+  "resolution": "2K",
+  "aspect": "3:4",
+  "refs": {
+    "ANCHOR": "E:/Projects/bunker-media/references/characters/nik/sheet_v1/NK_anchor_v1_2k.png",
+    "PROF": "E:/Projects/bunker-media/references/characters/nik/sheet_v1/_prof.png"
+  },
+  "jobs": [
+    {
+      "label": "NK_head_profL_v4",
+      "refs": [
+        "PROF",
+        "ANCHOR"
+      ],
+      "prompt": "NK_head_profL_v4 (label for the list only, do not draw it). Image 1 is a small soft picture of a man in strict side profile. Photograph exactly the same view again, sharp and in very high detail: the same exact 90 degree profile with his nose pointing to the LEFT edge, the same head, ear, hair and shoulders; do not turn the head toward the camera at all, one eye only. Image 2 shows the same man from the front, for skin, hair and the thin scar above his left eyebrow. Framing: head and shoulders, the head about 40 percent of the picture height, neutral light grey background, soft daylight, real unretouched skin with pores. No beard, no glasses, no earrings, no moles, no tattoo, no watch, no rings, no text, no logos."
+    }
+  ]
+}

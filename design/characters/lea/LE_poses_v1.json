@@ -1,0 +1,47 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/lea/interview_m_v1",
+  "resolution": "4K",
+  "aspect": "16:9",
+  "refs": {
+    "STILL": "E:/Projects/bunker-media/references/characters/lea/interview_m_v1/_v1_2k.png",
+    "HANDS": "E:/Projects/bunker-media/references/characters/lea/sheet_v1/LE_hands_v2c.png"
+  },
+  "jobs": [
+    {
+      "label": "LP-A",
+      "aspect": "16:9",
+      "refs": [
+        "STILL",
+        "HANDS"
+      ],
+      "prompt": "LP-A (label for the list only, do not draw it). Edit Image 1, a video still of a woman sitting on a chair. Change ONLY the position of her arms and hands; her head, face, gaze, hair, scarf, shirt, the chair, the wall, light, colour and framing stay exactly as they are. New pose: her hands lie in her lap with the fingers loosely interlaced, thumbs touching, the left hand a little on top. Natural, relaxed, unposed, as people sit when a camera is on. Slim hands as in Image 2 with long thin fingers, short natural nails, calm skin, correct anatomy, exactly five fingers on each hand, the hands in proportion to the head. At the base of the left ring finger only a barely noticeable slightly paler band of skin, no edge. No rings, no watch, no objects, no text."
+    },
+    {
+      "label": "LP-B",
+      "aspect": "16:9",
+      "refs": [
+        "STILL",
+        "HANDS"
+      ],
+      "prompt": "LP-B (label for the list only, do not draw it). Edit Image 1, a video still of a woman sitting on a chair. Change ONLY the position of her arms and hands; her head, face, gaze, hair, scarf, shirt, the chair, the wall, light, colour and framing stay exactly as they are. New pose: her hands lie in her lap, the right hand loosely holds the fingers of the left hand, and the right thumb rests on the base of the left ring finger, as if from a habit of turning a ring that is not there any more. Natural, relaxed, unposed, as people sit when a camera is on. Slim hands as in Image 2 with long thin fingers, short natural nails, calm skin, correct anatomy, exactly five fingers on each hand, the hands in proportion to the head. At the base of the left ring finger only a barely noticeable slightly paler band of skin, no edge. No rings, no watch, no objects, no text."
+    },
+    {
+      "label": "LP-C",
+      "aspect": "16:9",
+      "refs": [
+        "STILL",
+        "HANDS"
+      ],
+      "prompt": "LP-C (label for the list only, do not draw it). Edit Image 1, a video still of a woman sitting on a chair. Change ONLY the position of her arms and hands; her head, face, gaze, hair, scarf, shirt, the chair, the wall, light, colour and framing stay exactly as they are. New pose: her left hand lies palm down on her thigh, the right hand is raised to her neck and two fingers absently hold the hanging end of the scarf. Natural, relaxed, unposed, as people sit when a camera is on. Slim hands as in Image 2 with long thin fingers, short natural nails, calm skin, correct anatomy, exactly five fingers on each hand, the hands in proportion to the head. At the base of the left ring finger only a barely noticeable slightly paler band of skin, no edge. No rings, no watch, no objects, no text."
+    },
+    {
+      "label": "LP-D",
+      "aspect": "16:9",
+      "refs": [
+        "STILL",
+        "HANDS"
+      ],
+      "prompt": "LP-D (label for the list only, do not draw it). Edit Image 1, a video still of a woman sitting on a chair. Change ONLY the position of her arms and hands; her head, face, gaze, hair, scarf, shirt, the chair, the wall, light, colour and framing stay exactly as they are. New pose: her right forearm lies across her lap, the right hand open and relaxed on the left thigh; the left arm is folded over her body and the left hand quietly holds the right arm just below the elbow, a closed, shy pose, not crossed arms. Natural, relaxed, unposed, as people sit when a camera is on. Slim hands as in Image 2 with long thin fingers, short natural nails, calm skin, correct anatomy, exactly five fingers on each hand, the hands in proportion to the head. At the base of the left ring finger only a barely noticeable slightly paler band of skin, no edge. No rings, no watch, no objects, no text."
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+# Richard in the old film: RY38-1 looked 45, now 37-38, between the face of 1987 and the present one. nb2, 2 x 8 cr.
+import json, pathlib
+C = "E:/Projects/bunker-media/references/characters/richard/young_v1/"
+T = " Keep his identity: face shape, long straight nose, straight level eyebrows, narrow mouth, grey-green eyes, ears, the wave of the hair brushed back. Clothes: a dark navy suit jacket with the wider shoulders of 1992, a white shirt, the collar open by one button, no tie. Plain light grey background, soft daylight. Calm, sure of himself, reserved; no smile. Clean even natural skin, smooth between the eyebrows, the chin smooth. Natural photograph, no text."
+J = [("RY37-1", "RY38-1", "Edit the portrait in Image 1: the same man, but ten years younger, he is 35 years old: fresh firm skin, smooth forehead, no folds under the eyes, no lines from nose to mouth, fuller cheeks, dark-brown hair without grey."),
+     ("RY37-2", "RY31-3", "Edit the portrait in Image 1: the same man five years later, he is 37 years old: the face a little leaner and firmer, the first faint lines at the eyes, dark-brown hair a little shorter with two or three grey hairs at the temples.")]
+(pathlib.Path(__file__).parent / "RH_young3.json").write_text(json.dumps({"outDir": C[:-1], "aspect": "3:4", "jobs": [{"label": l, "model": "nb2", "ref": C + r + ".png", "prompt": l + " (label for the list only, do not draw it). " + p + T} for l, r, p in J]}, ensure_ascii=False, indent=2), encoding="utf-8")

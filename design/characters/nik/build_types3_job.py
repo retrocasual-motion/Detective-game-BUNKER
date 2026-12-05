@@ -1,0 +1,20 @@
+# Nik, round 3 (author 04.12: all faces repel, NK19 is the closest): likeable leading-actor faces, short hair instead of a shaved head, a live pose.
+import json, pathlib
+P = ("Still from a prestige British drama series, medium close-up of its leading actor, 38, in the part of Nick, a quiet former army engineer who now repairs radios. {t} Very handsome in a natural, human way, instantly likeable and intriguing, "
+     "a face you trust and want to know more about. {h} Clean-shaven, slightly broad nose, smooth relaxed forehead with no frown and no crease between the eyebrows. A single tiny old scar, a pale hairline above his left eyebrow, almost invisible. "
+     "{c} {p} Muted grey-lilac wall, big soft window light from the left, gentle shadows, flattering but real, 85mm lens, sharp eyes. Healthy real skin with fine pores, few lines, not retouched. No beard, no glasses, no earrings, no text, no logos.")
+D = "Short dark textured hair, about two centimetres long."
+T = [("Black hair, thick straight dark eyebrows, pale green eyes, fair skin, strong chin.", D, "Faded navy work shirt with rolled sleeves, thin ball chain at the open collar.", "Sits leaning forward with forearms on his knees, looks up into the lens with calm warm attention."),
+     ("Dark brown hair, dark eyebrows, deep blue-grey eyes with long lashes, high cheekbones.", D, "Washed charcoal T-shirt, thin ball chain.", "Head tilted a little, a private half-smile in the eyes."),
+     ("Black hair, olive skin, soft dark brown eyes, a full mouth, Anglo-Italian looks.", "Short black wavy crop.", "Heavy ecru henley with pushed-up sleeves, thin ball chain.", "Arms loosely folded, relaxed shoulders, listening."),
+     ("Dark hair, green-hazel eyes, a lean elegant face, defined jaw, Welsh looks.", "Short crop, slightly tousled on top.", "Dark olive field jacket over a grey T-shirt, thin ball chain.", "Turned three-quarters, glances at the lens as if just called by name."),
+     ("Chestnut hair, warm amber-brown eyes, freckles across the nose, boyish smile lines.", "Short chestnut crop.", "Soft dark green crew-neck jumper, thin ball chain at the neck.", "Holds back a smile."),
+     ("Sandy blond hair, clear grey-blue eyes, strong open face, sun-kissed skin.", "Short sandy crop pushed forward.", "Faded denim work shirt, sleeves rolled, thin ball chain.", "Chin resting on one fist, thoughtful."),
+     ("Black British, deep brown skin, beautiful symmetrical features, gentle dark eyes.", "Very short neat black hair.", "Washed olive T-shirt, thin ball chain.", "Calm, kind, looks straight at you."),
+     ("Mixed-race, golden-brown skin, light hazel eyes, strong eyebrows, full lips.", "Short tight black curls.", "Charcoal knitted polo shirt, thin ball chain.", "A quiet, slightly amused look from under the eyebrows."),
+     ("British South Asian, warm brown skin, large expressive dark eyes, thick eyebrows, strong nose.", "Short black hair.", "Faded navy overshirt over a white T-shirt, thin ball chain.", "Leans back, at ease, watching."),
+     ("Auburn hair, pale skin, light green eyes, sculpted cheekbones, Scottish looks.", "Short auburn crop.", "Grey-brown wool jumper with a worn collar, thin ball chain.", "Serious and gentle, as if remembering something."),
+     ("Dark blond hair, hooded grey eyes, a slightly crooked nose that makes him more attractive, strong mouth.", "Short dark blond crop.", "Black T-shirt under an open brown canvas work jacket, thin ball chain.", "Dry humour in the eyes."),
+     ("Black hair with the first silver threads, blue eyes, dark eyebrows, refined strong features, Irish-English looks.", D, "Grey marl T-shirt, thin ball chain.", "Looks slightly past the lens, lost in thought, vulnerable.")]
+jobs = [{"label": f"NK{n}", "model": "nb2", "prompt": P.format(t=t, h=h, c=c, p=p)} for n, (t, h, c, p) in enumerate(T, 21)]
+(pathlib.Path(__file__).parent / "NK_types3.json").write_text(json.dumps({"outDir": "E:/Projects/bunker-media/references/characters/nik/types_v1", "aspect": "3:4", "jobs": jobs}, ensure_ascii=False, indent=2), encoding="utf-8")

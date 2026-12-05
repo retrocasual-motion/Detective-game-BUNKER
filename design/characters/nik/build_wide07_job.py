@@ -1,0 +1,12 @@
+# Nik, roll 07, wide: the new medium photograph (NK_IS_M_v5) stands in its window of the room; the generator re-photographs the lower half (shins, boots, chair legs). 2 x 24 cr.
+import json, pathlib, cv2, numpy as np
+C = "E:/Projects/bunker-media/references/characters/nik/"; L = "E:/Projects/bunker-media/references/locations/interview_set/v1/"
+b = cv2.imread(C + "interview_m_v1/NK_IS_W_v3.png").astype(np.float32); m = cv2.resize(cv2.imread(C + "interview_m_v1/NK_IS_M_v5.png"), (3378, 1885), interpolation=cv2.INTER_AREA).astype(np.float32)
+w = np.zeros(m.shape[:2], np.float32); w[60:1885, 700:2600] = 1; w[1860:] = 0; w = cv2.GaussianBlur(w, (0, 0), 14)[..., None]
+p = b[200:2085, 1074:4452]; k = cv2.GaussianBlur(p, (0, 0), 90)[900, 500] / cv2.GaussianBlur(m, (0, 0), 90)[900, 500]; print("gain", k)
+b[200:2085, 1074:4452] = p * (1 - w) + m * k * w; b = np.uint8(np.clip(b, 0, 255)); cv2.imwrite(C + "interview_m_v1/_wide5.png", b); cv2.imwrite(".preview/rost/_i.jpg", b[600:3072, 1500:4100][::2, ::2])
+P = ("Image 1 is a photograph of a man sitting on a chair, seen from the front in a plain interview room; its lower part is a rough montage. Photograph the same scene anew as ONE real sharp photograph: the same camera, framing, room, wall, skirting, socket, carpet, light; the man's head, jacket, arms, clasped hands, thighs and the chair back stay in exactly the same place and size. "
+     "The lower part becomes real and natural: from his knees, which point at the camera, the shins in the same dark blue jeans go straight down, feet a little apart, worn brown leather ankle boots flat on the carpet in front of the chair; normal leg length, soft folds behind the knees and above the boots; seat front edge visible between the thighs under his hands; "
+     "the chair stands on four thin straight matt black metal legs, the two front ones visible just outside his shins, all four touching the floor, symmetrical; soft contact shadows under the boots and under the chair legs. No seams, no double edges, no extra legs, no armrests. Everything in crisp focus. Neutral light. No text. His face is that of Image 2.")
+jobs = [{"label": f"RW-{n}", "refs": ["COMP", "ANCHOR"], "prompt": f"RW-{n} (label for the list only, do not draw it). " + P} for n in (1, 2)]
+(pathlib.Path(__file__).parent / "NK_wide07.json").write_text(json.dumps({"outDir": C + "real_v1", "resolution": "4K", "aspect": "16:9", "refs": {"ANCHOR": C + "sheet_v1/NK_anchor_v1_2k.png", "COMP": C + "interview_m_v1/_wide5.png"}, "jobs": jobs}, ensure_ascii=False, indent=2), encoding="utf-8")

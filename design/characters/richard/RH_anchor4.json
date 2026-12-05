@@ -1,0 +1,25 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/richard/sheet_v1",
+  "resolution": "4K",
+  "aspect": "4:5",
+  "refs": {
+    "RW6": "E:/Projects/bunker-media/references/characters/richard/sheet_v1/face_RW6.png",
+    "RW2": "E:/Projects/bunker-media/references/characters/richard/sheet_v1/face_RW2.png"
+  },
+  "jobs": [
+    {
+      "label": "RA-7",
+      "refs": [
+        "RW6"
+      ],
+      "prompt": "RA-7 (label for the list only, do not draw it). Image 1 shows the man and his exact expression. It is a small low-quality snapshot: use it only for the likeness and the gaze, not for the skin, light or framing. Strict likeness: strong regular face, straight medium-low forehead, thick wavy dark-grey hair brushed back with lighter grey temples, straight nose, full level eyebrows, grey-green eyes, closed mouth. He is 54 years old: thin crow's feet, soft natural folds under the eyes, lines from nose to mouth, a few faint lines on the forehead; not younger, not older. The gaze: calm, sober, steady, straight into the lens, eyes normally open, clean and dry; only a trace of an old sadness deep in them. The rest of the face is neutral and closed, mouth level, no smile, no frown. Take a completely new studio photograph on a medium-format camera, 110mm lens, f/8, extremely sharp from the eyelashes to the jacket: portrait from the middle of the chest up, both shoulders fully in the picture, front view, head straight, the head about 42 percent of the picture height, plain light warm-grey seamless background, very soft large window light from the left, gentle shadow on the other side, low contrast, no flash, neutral white balance. Real unretouched matte skin photographed at full resolution: distinct fine pores, fine natural lines, single crisp hairs, freshly shaved; natural colour; not smoothed, not painted, no streaks, no spots, no moles, no dots. The skin between the eyebrows is flat and smooth: no vertical line, no crease, no dent. The chin is smooth and rounded, no cleft, no dimple. Clothes: an expensive tailored dark charcoal suit jacket of smooth fine worsted wool, plain, with crisp lapels, not denim, not coarse; a white fine cotton poplin shirt, collar open by one button, no tie. No glasses, no beard, no text, no logos."
+    },
+    {
+      "label": "RA-8",
+      "refs": [
+        "RW2"
+      ],
+      "prompt": "RA-8 (label for the list only, do not draw it). Image 1 shows the man and his exact expression. It is a small low-quality snapshot: use it only for the likeness and the gaze, not for the skin, light or framing. Strict likeness: strong regular face, straight medium-low forehead, thick wavy dark-grey hair brushed back with lighter grey temples, straight nose, full level eyebrows, grey-green eyes, closed mouth. He is 54 years old: thin crow's feet, soft natural folds under the eyes, lines from nose to mouth, a few faint lines on the forehead; not younger, not older. The gaze: calm, sober, steady, straight into the lens, eyes normally open, clean and dry; only a trace of an old sadness deep in them. The rest of the face is neutral and closed, mouth level, no smile, no frown. Take a completely new studio photograph on a medium-format camera, 110mm lens, f/8, extremely sharp from the eyelashes to the jacket: portrait from the middle of the chest up, both shoulders fully in the picture, front view, head straight, the head about 42 percent of the picture height, plain light warm-grey seamless background, very soft large window light from the left, gentle shadow on the other side, low contrast, no flash, neutral white balance. Real unretouched matte skin photographed at full resolution: distinct fine pores, fine natural lines, single crisp hairs, freshly shaved; natural colour; not smoothed, not painted, no streaks, no spots, no moles, no dots. The skin between the eyebrows is flat and smooth: no vertical line, no crease, no dent. The chin is smooth and rounded, no cleft, no dimple. Clothes: an expensive tailored dark charcoal suit jacket of smooth fine worsted wool, plain, with crisp lapels, not denim, not coarse; a white fine cotton poplin shirt, collar open by one button, no tie. No glasses, no beard, no text, no logos."
+    }
+  ]
+}
