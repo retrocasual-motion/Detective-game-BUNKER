@@ -6,10 +6,10 @@
 3D-план в Blender с облётом.
 
 ## Next Step
-Phase 6: показ автору, PR в main, «мержим?»; затем ждать ответов BP0–BP11.
+Phase 7: ждать выбора автора по CHOICES.md §2 (CP, TV, BP8, LV, ST); затем аудит таймингов и опись под выбранный CP.
 
 ## Current Phase
-Phase 6
+Phase 7
 
 ## Phases
 
@@ -44,8 +44,16 @@ Phase 6
 - **Status:** complete
 
 ### Phase 6: Показ, PR, «мержим?»
-- [ ] .preview/bunker-places/, SendUserFile
-- [ ] WHERE_WE_STOPPED строка, PR в main
+- [x] .preview/bunker-places/, SendUserFile
+- [x] WHERE_WE_STOPPED строка, PR в main (#165)
+- **Status:** complete
+
+### Phase 7: Ответы автора 06.12 — компактный план v2 и доска решений
+- [x] Ответы BP0–BP11 и главный принцип («место служит игроку») — CHOICES.md §1, RULES_FROM_MEMORY §6а, память
+- [x] Компактный план v2 (CP-B) в Blender: `bunker_blockout.py ... v2`, сравнение v1/v2, карточки комнат
+- [x] Доска решений `design/places/CHOICES.md`: канон / решить / одобрить
+- [ ] Выбор автора: CP, TV, BP8 (язык, видимость), LV, ST (пробы ~25 кредитов после «да»)
+- [ ] detective-auditor по таймингам выбранного CP; опись INVENTORY под CP; своды пакетом по «собираем»
 - **Status:** in_progress
 
 ## Decisions Made
