@@ -6,7 +6,8 @@ from PIL import Image, ImageDraw, ImageFont
 B = "E:/Projects/bunker-media/blender"
 PXM = 14.0  # пикселей на метр в итоговой картинке
 EXT = {"v1": {"up": ((-72, 62), (-13, 9)), "low": ((-10, 62), (-12, 22.5))},
-       "v2": {"up": ((-21, 36), (-12, 32)), "low": ((-8, 36), (-12, 14.5))}}
+       "v2": {"up": ((-21, 36), (-12, 32)), "low": ((-8, 36), (-12, 14.5))},
+       "v2_1": {"up": ((-27, 36), (-12, 32)), "low": ((-12, 36), (-12, 14.5))}}
 F = ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf", 30); FS = ImageFont.truetype("C:/Windows/Fonts/arial.ttf", 22)
 
 def crop(ver, lvl):
@@ -28,7 +29,11 @@ def crop(ver, lvl):
            stroke_width=3, stroke_fill=(40, 38, 34))
     return c
 
-rows = [("Сейчас (v1): по метрам E08", "v1"), ("Компактно (v2, предложение CP-B): время событий то же", "v2")]
+import sys
+if "v2_1" in sys.argv:   # python compare_plans.py v2_1  ->  places_v2_1/compare_v1_v2_1.jpg
+    rows = [("Было (v1): по метрам E08", "v1"), ("CP-B после проверки таймингов (v2.1): время событий то же", "v2_1")]
+else:
+    rows = [("Сейчас (v1): по метрам E08", "v1"), ("Компактно (v2, предложение CP-B): время событий то же", "v2")]
 tiles = {(v, l): crop(v, l) for _, v in rows for l in ("up", "low")}
 W = max(tiles[(v, "up")].width + tiles[(v, "low")].width + 60 for _, v in rows) + 40
 Hh = sum(max(tiles[(v, "up")].height, tiles[(v, "low")].height) + 90 for _, v in rows) + 70
@@ -41,4 +46,4 @@ for title, v in rows:
         t = tiles[(v, lvl)]; sheet.paste(t, (x, y + 30)); d.text((x, y), nm, fill=(220, 215, 205), font=FS); x += t.width + 60
     y += max(tiles[(v, "up")].height, tiles[(v, "low")].height) + 46
 d.rectangle((20, Hh - 40, 20 + 10 * PXM, Hh - 32), fill=(245, 242, 235)); d.text((30 + 10 * PXM, Hh - 50), "10 м", fill=(245, 242, 235), font=FS)
-sheet.save(f"{B}/places_v2/compare_v1_v2.jpg", quality=90); print(sheet.size)
+sheet.save(f"{B}/places_{rows[1][1]}/compare_v1_{rows[1][1]}.jpg", quality=90); print(sheet.size)
