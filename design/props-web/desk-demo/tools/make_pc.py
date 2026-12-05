@@ -34,6 +34,16 @@ def despeck(f, keep, k, thr, amax, dmax):                    # светлые т
     op = np.dstack([cv2.morphologyEx(np.ascontiguousarray(f[..., c]), cv2.MORPH_OPEN, ker) for c in range(3)])
     w = np.clip(blur(cv2.dilate(small[cc].astype(np.float32), np.ones((3, 3), np.uint8)), 1.0) * 1.4, 0, 1)[..., None] * (1 - keep); print('despeck: points', int(small.sum()))
     return f * (1 - w) + op * w
+def dedust(f, gain, L, protect=None, sig=4):                      # светлая пыль полями (у кромок точки сливаются, despeck их пропускает) в кадре читается как шум из точек:
+    g = lum(u8(f)); pos = np.maximum(g - blur(g, sig), 0)       # всё мелкое светлее окружения приглушается до gain; тёмное (поры, щели) не трогается
+    m = cv2.dilate((pos > 0.03).astype(np.uint8), np.ones((2, 2), np.uint8)); keep = np.zeros_like(m)
+    for a in range(0, 180, 15):                               # длинные тонкие следы (царапины, светлая кромка рамки) остаются, но без зернистости — правило «потёртости не чистить»
+        t = np.radians(a); e = np.zeros((L, L), np.uint8); c = (L - 1) / 2; cv2.line(e, (int(round(c - c * np.cos(t))), int(round(c - c * np.sin(t)))), (int(round(c + c * np.cos(t))), int(round(c + c * np.sin(t)))), 1, 1)
+        keep |= cv2.morphologyEx(m, cv2.MORPH_OPEN, e)
+    keep &= 1 - cv2.dilate(cv2.morphologyEx(m, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))), np.ones((13, 13), np.uint8))      # плотное поле пыли проходит проверку «линия» в любом направлении: след — только то, что тоньше 9 пикселей
+    wl = np.clip(blur(cv2.dilate(keep, np.ones((5, 5), np.uint8)).astype(np.float32), 1.5), 0, 1)[..., None]; print('dedust: line px', int(keep.sum()))
+    out = f * ((g - pos * (1 - gain)) / np.maximum(g, 1e-4))[..., None]; out = out * (1 - wl) + np.dstack([blur(np.ascontiguousarray(f[..., c]), 1.6) for c in range(3)]) * wl
+    return out if protect is None else out * (1 - protect[..., None]) + f * protect[..., None]
 
 # ---------------- передняя панель: тёмный прямоугольник на белом поле
 im = cv2.imread(os.path.join(GEN, 'PF1_pc_front.png')); H, W = im.shape[:2]; g = lum(im)
@@ -53,10 +63,11 @@ print('tag uv box', round(tx0 / TW, 4), round(1 - ty1 / TH, 4), round(tx1 / TW, 
 cv2.imwrite(os.path.join(OUT, 'pc_tag_a.jpg'), u8(f[ty0:ty1, tx0:tx1]), [cv2.IMWRITE_JPEG_QUALITY, 94])
 # большая кнопка и её огонёк с панели убираются: заплатка из чистой панели правее
 px0, px1, py0, py1 = int(cx - Ro * 1.28), int(lx + Ro * 0.5), int(cy - Ro * 1.28), int(cy + Ro * 1.28); f = patch(f, px0, py0, px1, py1, (px1 - px0) + int(Ro * 0.25), 0, Ro * 0.09)
-f = despeck(f, 0.2, 11, 0.022, 110, 16)
+f = despeck(f, 0.0, 11, 0.016, 160, 20); f = despeck(f, 0.0, 5, 0.011, 40, 8); PR = np.clip(blur(cv2.dilate((blur(lum(u8(f)), 2) > 0.5).astype(np.float32), np.ones((15, 15), np.uint8)), 4), 0, 1); PR[int(TH * 0.71):int(TH * 0.80), int(TW * 0.805):int(TW * 0.935)] = 1; PR = blur(PR, 3); f = dedust(f, 0.3, 91, protect=PR, sig=20)      # пыль «облаками» у кромок: в кадре панель мельче карты в 3–4 раза, и облака читаются точками
+f = dedust(f, 0.25, 91, protect=PR)
 cv2.imwrite(os.path.join(OUT, '_pc_front_view.jpg'), u8(f), [cv2.IMWRITE_JPEG_QUALITY, 90])
 g = lum(u8(f)); fine = g - blur(g, 2.2); dust = np.clip((blur(g, 3) - blur(g, 40)) * 10, 0, 1); bright = np.clip((g - 0.35) / 0.3, 0, 1)
-rough = np.clip(0.5 + 0.3 * dust + 1.6 * np.abs(fine), 0.25, 0.92); rough = rough * (1 - bright) + 0.4 * bright      # наклейка — гладкая плёнка
+rough = np.clip(0.5 + 0.3 * dust + 0.8 * np.abs(fine), 0.25, 0.92); rough = rough * (1 - bright) + 0.4 * bright      # наклейка — гладкая плёнка
 save('pc_front', f, normal_from(blur(fine, 0.6) * (1 - bright), 7.0), rough)
 
 # ---------------- сталь крышки: плитка без шва
@@ -64,7 +75,7 @@ s = cv2.imread(os.path.join(GEN, 'PS1_pc_steel.png')).astype(np.float32) / 255.0
 s = patch(s, int(0.74 * n), int(0.53 * n), int(0.95 * n), int(0.74 * n), -int(0.5 * n), -int(0.3 * n), n * 0.012)      # круг от стакана — заплатка из чистого места
 m = int(n * 0.04); s = cv2.resize(s[m:-m, m:-m], (2048, 2048), interpolation=cv2.INTER_AREA)
 lo = np.dstack([blur(s[..., c], 200) for c in range(3)]); mean = lo.reshape(-1, 3).mean(0); s = s / (lo + 1e-4) * mean      # убрать перепад света по кадру
-d = s - mean; s = np.clip(mean + np.where(d > 0, d * 0.4, d), 0, 1); s = despeck(s, 0.2, 7, 0.016, 60, 11)                                                     # светлые следы — тише, тёмные — как есть
+d = s - mean; s = np.clip(mean + np.where(d > 0, d * 0.4, d), 0, 1); s = despeck(s, 0.0, 7, 0.012, 80, 12); s = despeck(s, 0.0, 4, 0.009, 30, 6); s = dedust(s, 0.4, 41)                                                     # светлые следы — тише, тёмные — как есть
 s = tile2(s); g = lum(u8(s)); fine = g - blur(g, 1.8); dust = np.clip((blur(g, 4) - blur(g, 60)) * 9, 0, 1)
 save('pc_steel', s, normal_from(blur(fine, 0.5), 7.0), np.clip(0.46 + 0.32 * dust + 1.8 * np.abs(fine), 0.25, 0.9))
 print('mean front', [round(float(v), 3) for v in f.reshape(-1, 3).mean(0)[::-1]], 'mean steel', [round(float(v), 3) for v in s.reshape(-1, 3).mean(0)[::-1]])
