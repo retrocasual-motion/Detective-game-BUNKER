@@ -71,7 +71,7 @@ SPACES = [
     ("Комната анкет", "up", 43.3, 48.3, 2.0, 6.0, "work", "room"),
     ("Хоз. помещение", "up", 48.6, 51.7, 2.0, 6.0, "serv", "room"),
     # нижний уровень
-    ("Нижний коридор", "low", 0.0, 52.0, -1.0, 1.0, "serv", "corrx"),
+    ("Нижний коридор", "low", 0.0, 52.4, -1.0, 1.0, "serv", "corrx"),
     ("Узел переходов", "low", -1.6, 0.4, -9.0, 1.0, "serv", "corry"),
     ("Узел переходов ", "low", -1.6, 14.0, -9.0, -7.0, "serv", "corrx"),
     ("Западная галерея", "low", 14.0, 52.0, -9.0, -7.0, "serv", "corrx"),
@@ -184,6 +184,9 @@ def ribs(name, x0, x1, y0, y1, z0, axis, step=1.8, depth=0.12, thick=0.18):
     bm = bmesh.new()
     segs = 12
     while t < L1 - 0.3:
+        rx, ry = (t, c) if axis == "x" else (c, t)
+        if any(vx0 - 0.3 <= rx <= vx1 + 0.3 and vy0 - 1.2 <= ry <= vy1 + 1.2 for _, vx0, vx1, vy0, vy1 in VOIDS):
+            t += step; continue
         outer, inner = [], []
         for i in range(segs + 1):
             a = i / segs * math.pi
@@ -435,10 +438,10 @@ FLY = [
     ((-7.5, -4.0, 4 + EYE), (10.0, -4.0, 4 + EYE), 0.0, "Выход в верхний коридор"),
     ((-1.0, -4.0, 4 + EYE), (-1.0, 0.0, 4 + 1.2), 0.6, "Медкабинет (дверь)"),
     ((3.0, -4.0, 4 + EYE), (40.0, -4.0, 4 + EYE), 0.0, "Верхний коридор, 40 м"),
-    ((39.0, -4.0, 4 + EYE), (40.5, 1.0, 4 + EYE), 0.0, "Поворот"),
+    ((40.5, -4.3, 4 + EYE), (40.5, 1.5, 4 + EYE), 0.3, "Поворот"),
     ((40.5, 0.0, 4 + EYE), (52.0, 0.0, 4 + EYE), 0.3, "Восточный служебный коридор"),
-    ((44.0, 0.0, 4 + EYE), (45.8, -3.0, 4 + 1.3), 0.6, "Дверь кабинета руководителя"),
-    ((45.8, 0.0, 4 + EYE), (45.8, 4.0, 4 + 1.2), 0.8, "Комната анкет напротив"),
+    ((45.8, 0.7, 4 + EYE), (45.8, -3.0, 4 + 1.3), 0.8, "Дверь кабинета руководителя"),
+    ((45.8, -0.7, 4 + EYE), (45.8, 4.0, 4 + 1.2), 0.8, "Комната анкет напротив"),
     ((47.5, 0.0, 4 + EYE), (53.0, 0.0, 4 + 1.0), 0.0, "К площадке"),
     ((52.6, 0.9, 4 + EYE), (56.0, -0.2, 0.2), 1.2, "Площадка: проём и подножие внизу"),
     ((53.0, -1.05, 4 + EYE), (58.0, -1.05, 1.5), 0.3, "Марш вниз"),
@@ -456,10 +459,11 @@ def render_fly(fps=25, speed=3.0, w=1280, h=720):
     sc = bpy.context.scene
     show({"mass_fly", "floors", "frames", "stair", "fly_extra"})
     c = cam("cam_fly"); c.data.type = "PERSP"; c.data.lens = 18; c.data.clip_start = 0.05
-    frames, labels = [], []
+    frames, labels, arrive = [], [], []
     for i in range(len(FLY) - 1):
         p0, t0, hold, lab = FLY[i]; p1, t1, _, _ = FLY[i + 1]
         p0, p1, t0, t1 = map(Vector, (p0, p1, t0, t1))
+        arrive.append((len(frames) + max(1, int(hold * fps) // 2), lab))
         for k in range(int(hold * fps)):
             frames.append((p0, t0)); labels.append(lab)
         n = max(2, int((p1 - p0).length / speed * fps))
@@ -468,6 +472,7 @@ def render_fly(fps=25, speed=3.0, w=1280, h=720):
             # взгляд опережает движение: смешиваем текущую и следующую цель
             frames.append((p0.lerp(p1, a), t0.lerp(t1, min(1.0, s * 1.4)))); labels.append(lab if a < 0.5 else FLY[i + 1][3])
     p, t, hold, lab = FLY[-1]
+    arrive.append((len(frames) + max(1, int(hold * fps) // 2), lab))
     for k in range(int(hold * fps) + fps):
         frames.append((Vector(p), Vector(t))); labels.append(lab)
     for f, (pos, tgt) in enumerate(frames, start=1):
@@ -476,36 +481,59 @@ def render_fly(fps=25, speed=3.0, w=1280, h=720):
         c.keyframe_insert("location", frame=f); c.keyframe_insert("rotation_euler", frame=f)
     sc.frame_start, sc.frame_end = 1, len(frames); sc.render.fps = fps
     json.dump(labels, open(os.path.join(OUT, "fly_labels.json"), "w", encoding="utf-8"), ensure_ascii=False)
-    # видео
+    # видео с подписями мест: отдельная сцена-монтаж (сцена облёта + текстовые полосы)
+    ed = bpy.data.scenes.new("fly_edit")
+    ed.render.resolution_x, ed.render.resolution_y, ed.render.resolution_percentage = w, h, 100
+    ed.render.fps = fps; ed.frame_start, ed.frame_end = 1, len(frames)
+    seq = ed.sequence_editor_create()
+    strips = seq.strips if hasattr(seq, "strips") else seq.sequences
+    st = strips.new_scene("fly", sc, 1, 1)
     try:
-        sc.render.image_settings.media_type = "VIDEO"
+        st.scene_input = "CAMERA"
     except Exception:
         pass
-    sc.render.image_settings.file_format = "FFMPEG"
-    sc.render.ffmpeg.format = "MPEG4"; sc.render.ffmpeg.codec = "H264"
-    sc.render.ffmpeg.constant_rate_factor = "HIGH"
-    sc.render.filepath = os.path.join(OUT, "fly_v1_raw.mp4")
-    bpy.ops.render.render(animation=True)
-    # кадры для телефона: по одному в каждой точке облёта
+    st.scene_camera = c
+    segs, start = [], 1
+    for f in range(2, len(labels) + 2):
+        if f > len(labels) or labels[f - 1] != labels[start - 1]:
+            if labels[start - 1]: segs.append((start, f, labels[start - 1]))
+            start = f
+    for k, (f0, f1, lab) in enumerate(segs):
+        try:
+            tx = strips.new_effect(f"t{k}", "TEXT", 2, f0, length=f1 - f0)
+        except TypeError:
+            tx = strips.new_effect(f"t{k}", "TEXT", 2, f0, frame_end=f1)
+        tx.text = lab; tx.font_size = 40
+        for attr, val in (("use_box", True), ("box_color", (0.1, 0.1, 0.1, 0.65)), ("color", (0.96, 0.95, 0.92, 1.0)),
+                          ("location", (0.04, 0.08)), ("align_x", "LEFT"), ("anchor_x", "LEFT"), ("align_y", "BOTTOM"),
+                          ("anchor_y", "BOTTOM"), ("box_margin", 0.012)):
+            try: setattr(tx, attr, val)
+            except Exception: pass
+    try:
+        ed.render.image_settings.media_type = "VIDEO"
+    except Exception:
+        pass
+    ed.render.image_settings.file_format = "FFMPEG"
+    ed.render.ffmpeg.format = "MPEG4"; ed.render.ffmpeg.codec = "H264"
+    ed.render.ffmpeg.constant_rate_factor = "HIGH"
+    ed.render.use_sequencer = True
+    ed.view_settings.view_transform = "Standard"
+    ed.render.filepath = os.path.join(OUT, "fly_v1.mp4")
+    with bpy.context.temp_override(scene=ed):
+        bpy.ops.render.render(animation=True, scene=ed.name)
+    # кадры для телефона: точка облёта — середина задержки (или момент прибытия)
     try:
         sc.render.image_settings.media_type = "IMAGE"
     except Exception:
         pass
     sc.render.image_settings.file_format = "JPEG"; sc.render.image_settings.quality = 88
-    idx, f = [], 1
-    seen = set()
-    for f, lab in enumerate(labels, start=1):
-        if lab and lab not in seen:
-            seen.add(lab); idx.append((f, lab))
-    stills = []
-    for n, (f, lab) in enumerate(idx, start=1):
-        # кадр в середине задержки, если она есть
-        g = f
-        while g < len(labels) and labels[g] == lab and (frames[g][0] - frames[f - 1][0]).length < 0.01:
-            g += 1
-        sc.frame_set(min(len(frames), (f + g) // 2 if g > f else f + 10))
+    stills, n = [], 0
+    for f, lab in arrive:
+        if not lab: continue
+        n += 1
+        sc.frame_set(min(len(frames), max(1, f)))
         sc.render.filepath = os.path.join(OUT, f"fly_{n:02d}.jpg")
-        bpy.ops.render.render(write_still=True)
+        bpy.ops.render.render(write_still=True, scene=sc.name)
         stills.append((f"fly_{n:02d}.jpg", lab))
     json.dump(stills, open(os.path.join(OUT, "fly_stills.json"), "w", encoding="utf-8"), ensure_ascii=False)
 

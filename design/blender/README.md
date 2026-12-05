@@ -61,7 +61,7 @@
 | Файл | Что | Когда |
 |---|---|---|
 | `README.md` | этот файл | есть |
-| `bunker_blockout.py` | скрипт сцены: оба уровня, комнаты, двери, своды с рёбрами, восточная и общая лестницы; отчёт путей против E08; рендеры `-- plan axo fly`. Запуск: `blender.exe -b --factory-startup -P design/blender/bunker_blockout.py -- plan axo fly`; результат — `bunker-media/blender/places_v1/` | есть, 06.12 (v1) |
+| `bunker_blockout.py` | скрипт сцены: оба уровня, комнаты, двери, своды с рёбрами, восточная и общая лестницы; отчёт путей против E08; рендеры `-- plan axo fly` (планы, объёмный вид по уровням, облёт `fly_v1.mp4` с подписями и кадры точек). Запуск: `blender.exe -b --factory-startup -P design/blender/bunker_blockout.py -- plan axo fly`; результат — `bunker-media/blender/places_v1/` | есть, 06.12 (v1) |
 | `annotate_plan.py` | подписи на планах (PIL) после `-- plan`: `python design/blender/annotate_plan.py` | есть, 06.12 |
 | `cameras.md` | камеры и точки съёмки: материал → позиция → объектив → высота | после блокаута |
 | `PROPS_PIPELINE_PROPOSAL.md` | вещи в руках и на столе: процесс от референса до GLB в игре, пути D3-A…D3-D (предложено, не канон) | есть, 25.11 |
