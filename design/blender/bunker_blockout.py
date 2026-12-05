@@ -1,0 +1,535 @@
+"""Серый 3D-план бункера VAULTLINE (блокаут v1, BK-B шаг 2).
+
+Запуск (без окна):
+  "C:/Program Files/Blender Foundation/Blender 5.1/blender.exe" -b -P design/blender/bunker_blockout.py -- [plan] [fly] [axo]
+
+Что делает:
+  * строит оба уровня из сплошного бетона, вырезая помещения (размеры — design/places/INVENTORY.md, [3D v1]);
+  * шахта восточной лестницы: площадка 3 x 1,5, марш 42°, ограждение 1,07, проём, подножие (A-281, 22);
+  * считает пути из E08 по точкам и пишет отчёт route_report.txt;
+  * рендерит: план сверху каждого уровня (plan), облёт по коридорам (fly, mp4 + кадры), общий вид обоих уровней (axo);
+  * сохраняет .blend.
+Выход — E:/Projects/bunker-media/blender/places_v1/ (медиа вне git, ART-10).
+Оси: x — восток, y — север, метры. Нижний уровень: пол z = 0; верхний: пол z = 4 (01 §1: от пола до пола ~4 м).
+"""
+import bpy, bmesh, math, os, sys, json
+from mathutils import Vector
+
+OUT = "E:/Projects/bunker-media/blender/places_v1"
+os.makedirs(OUT, exist_ok=True)
+ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else ["plan", "fly", "axo"]
+
+H = 3.2          # высота уровня в чистоте (07)
+LVL = {"low": 0.0, "up": 4.0}
+WALL_H = 2.3     # высота стены до начала свода в коридорах
+
+# ---------- цвета (арт-библия §5; полы — светлее, чтобы читался план) ----------
+def hexc(h, a=1.0):
+    h = h.lstrip("#"); return (int(h[0:2], 16) / 255, int(h[2:4], 16) / 255, int(h[4:6], 16) / 255, a)
+ZONE = {
+    "live": hexc("#c9a85e"),   # охра (жилые)
+    "work": hexc("#4f8f96"),   # бирюза (рабочие)
+    "serv": hexc("#8e8e66"),   # олива (служебные)
+    "corr": hexc("#b9b2a6"),   # коридоры — тёплый серый
+    "stair": hexc("#7d7d55"),
+    "open": hexc("#d9d2c4"),   # вопрос / не назначено
+    "out": hexc("#9fb0a0"),    # вне бункера (тоннель)
+}
+CONCRETE = hexc("#9a948a")
+METAL = hexc("#55585a")
+RAIL = hexc("#6b6f48")
+
+# ---------- помещения: имя, уровень, x0, x1, y0, y1, зона, тип (room/corr/void) ----------
+SPACES = [
+    # верхний уровень
+    ("Шлюз", "up", -54.0, -48.3, -2.0, 2.0, "serv", "room"),
+    ("Коридор жилого блока", "up", -48.0, -24.0, -1.0, 1.0, "live", "corrx"),
+    ("Жилая 1", "up", -28.6, -24.6, 1.3, 6.3, "live", "room"),
+    ("Жилая 3", "up", -33.0, -29.0, 1.3, 6.3, "live", "room"),
+    ("Жилая 5", "up", -37.4, -33.4, 1.3, 6.3, "live", "room"),
+    ("Жилая 2", "up", -28.6, -24.6, -6.3, -1.3, "live", "room"),
+    ("Жилая 4", "up", -33.0, -29.0, -6.3, -1.3, "live", "room"),
+    ("Жилая 6", "up", -37.4, -33.4, -6.3, -1.3, "live", "room"),
+    ("Санузел М", "up", -41.8, -37.7, 1.3, 6.3, "live", "room"),
+    ("Санузел Ж", "up", -41.8, -37.7, -6.3, -1.3, "live", "room"),
+    ("Душевая", "up", -46.0, -42.1, 1.3, 6.3, "live", "room"),
+    ("? (бельевая)", "up", -46.0, -42.1, -6.3, -1.3, "open", "room"),
+    ("Общая зона", "up", -24.0, -6.0, -11.0, 3.0, "live", "room"),
+    ("Общая лестница (верх)", "up", -6.0, -4.4, -9.6, -7.4, "stair", "room"),
+    ("Медкабинет", "up", -5.5, 0.5, -2.7, 2.8, "work", "room"),
+    ("Кабинет координатора", "up", 0.8, 5.8, -2.7, 2.3, "work", "room"),
+    ("Верхний коридор", "up", -6.0, 41.3, -5.0, -3.0, "corr", "corrx"),
+    ("Склад мед.", "up", 6.0, 9.5, -9.0, -5.3, "work", "room"),
+    ("? служебная", "up", 9.8, 15.0, -9.0, -5.3, "open", "room"),
+    ("? служебная ", "up", 15.3, 20.0, -9.0, -5.3, "open", "room"),
+    ("? вентиляционная", "up", 20.3, 28.0, -9.0, -5.3, "open", "room"),
+    ("Поворот", "up", 39.5, 41.5, -5.0, 1.0, "corr", "corry"),
+    ("Восточный служебный коридор", "up", 41.0, 51.7, -1.0, 1.0, "corr", "corrx"),
+    ("ниша С", "up", 45.0, 46.6, 1.0, 1.7, "corr", "room"),
+    ("ниша Ю", "up", 45.0, 46.6, -1.7, -1.0, "corr", "room"),
+    ("Кабинет руководителя", "up", 41.8, 49.8, -7.0, -2.0, "work", "room"),
+    ("Комната анкет", "up", 43.3, 48.3, 2.0, 6.0, "work", "room"),
+    ("Хоз. помещение", "up", 48.6, 51.7, 2.0, 6.0, "serv", "room"),
+    # нижний уровень
+    ("Нижний коридор", "low", 0.0, 52.0, -1.0, 1.0, "serv", "corrx"),
+    ("Узел переходов", "low", -1.6, 0.4, -9.0, 1.0, "serv", "corry"),
+    ("Узел переходов ", "low", -1.6, 14.0, -9.0, -7.0, "serv", "corrx"),
+    ("Западная галерея", "low", 14.0, 52.0, -9.0, -7.0, "serv", "corrx"),
+    ("Радиопост", "low", 52.3, 59.5, -9.5, -1.8, "work", "room"),
+    ("Холодный склад", "low", -8.0, -1.9, -6.6, -1.0, "serv", "room"),
+    ("Техническая", "low", 12.0, 21.0, -6.3, -1.4, "serv", "room"),
+    ("Проход к кухне", "low", 13.3, 14.9, 1.0, 12.0, "serv", "corry"),
+    ("Кухня", "low", 8.0, 22.0, 12.0, 20.0, "live", "room"),
+    ("Склад", "low", 22.3, 30.0, 12.0, 20.0, "serv", "room"),
+    ("Снаряжение", "low", 0.0, 7.7, 12.0, 20.0, "serv", "room"),
+    ("Кладовая", "low", 26.0, 33.0, 1.4, 7.0, "serv", "room"),
+    ("Узел связи", "low", 41.0, 47.0, 1.8, 6.4, "work", "room"),
+    ("Аппаратная узла", "low", 47.3, 59.5, 1.8, 6.4, "work", "room"),
+]
+# сквозные пустоты (оба уровня): шахта восточной лестницы, клетка общей лестницы
+VOIDS = [
+    ("Шахта восточной лестницы", 52.0, 59.5, -1.5, 1.5),
+    ("Общая лестница", -4.4, 3.5, -9.6, -7.4),
+]
+# объёмы без помещений (только подпись на плане)
+MASSES = [("Агрегаты и резервуары", "low", 21.3, 51.7, -6.3, -1.4)]
+# тоннель к поверхности (BP1-A, предложено)
+TUNNEL = ("Тоннель к порталу (BP1)", "up", -70.0, -54.3, -1.5, 1.5)
+
+# двери: уровень, x, y, ось проёма ('x' — дверь в стене, параллельной оси x), ширина, зона рамы
+DOORS = [
+    ("up", -48.15, 0.0, "y", 1.2, "serv"),          # шлюз — коридор жилого блока
+    ("up", -54.15, 0.0, "y", 1.6, "serv"),          # дверь объекта (гермодверь)
+    ("up", -26.6, 1.15, "x", 0.9, "live"), ("up", -31.0, 1.15, "x", 0.9, "live"), ("up", -35.4, 1.15, "x", 0.9, "live"),
+    ("up", -26.6, -1.15, "x", 0.9, "live"), ("up", -31.0, -1.15, "x", 0.9, "live"), ("up", -35.4, -1.15, "x", 0.9, "live"),
+    ("up", -39.75, 1.15, "x", 0.9, "live"), ("up", -39.75, -1.15, "x", 0.9, "live"),
+    ("up", -44.0, 1.15, "x", 0.9, "live"), ("up", -44.0, -1.15, "x", 0.9, "open"),
+    ("up", -24.0, 0.0, "y", 2.0, "live"),           # жилой блок — общая зона (широкий проход)
+    ("up", -6.0, -4.0, "y", 2.0, "corr"),           # общая зона — верхний коридор
+    ("up", -6.0, -8.5, "y", 1.6, "stair"),          # общая зона — общая лестница
+    ("up", -1.0, -2.85, "x", 1.0, "work"),          # медкабинет
+    ("up", 3.3, -2.85, "x", 1.0, "work"),           # кабинет координатора
+    ("up", 7.75, -5.15, "x", 1.0, "work"),          # склад мед.
+    ("up", 12.4, -5.15, "x", 1.0, "open"), ("up", 17.65, -5.15, "x", 1.0, "open"), ("up", 24.15, -5.15, "x", 1.0, "open"),
+    ("up", 40.5, -4.0, "y", 2.0, "corr"),           # противопожарная дверь на повороте
+    ("up", 45.8, -1.85, "x", 1.0, "work"),          # кабинет руководителя
+    ("up", 45.8, 1.85, "x", 1.0, "work"),           # комната анкет
+    ("up", 50.15, 1.5, "x", 0.9, "serv"),           # хоз. помещение
+    ("up", 51.85, 0.0, "y", 1.0, "stair"),          # коридор — верхняя площадка (BP9)
+    ("low", 0.2, 0.0, "y", 1.6, "serv"),            # противопожарная дверь нижнего коридора
+    ("low", 14.0, -8.0, "y", 1.6, "serv"),          # противопожарная дверь галереи
+    ("low", 52.15, -8.0, "y", 1.0, "work"),         # радиопост
+    ("low", -1.75, -3.8, "y", 1.4, "serv"),         # холодный склад
+    ("low", 16.0, -1.2, "x", 1.2, "serv"),          # техническая
+    ("low", 14.1, 1.0, "x", 1.4, "serv"),           # проход к кухне
+    ("low", 14.1, 12.0, "x", 1.2, "live"),          # кухня
+    ("low", 7.85, 16.0, "y", 1.2, "serv"),          # снаряжение (из кухни)
+    ("low", 22.15, 16.0, "y", 1.2, "serv"),         # склад (из кухни)
+    ("low", 29.5, 1.2, "x", 1.0, "serv"),           # кладовая
+    ("low", 44.0, 1.4, "x", 1.0, "work"),           # узел связи (8 м до подножия)
+    ("low", 47.15, 4.0, "y", 1.0, "work"),          # узел — аппаратная
+]
+DOOR_H = 2.1
+
+# ---------- утилиты ----------
+COL = {}
+def coll(name):
+    if name not in COL:
+        c = bpy.data.collections.new(name); bpy.context.scene.collection.children.link(c); COL[name] = c
+    return COL[name]
+
+def box(name, x0, x1, y0, y1, z0, z1, color=CONCRETE, col="misc"):
+    me = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    bm.to_mesh(me); bm.free()
+    ob = bpy.data.objects.new(name, me)
+    ob.location = ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)
+    ob.scale = (abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
+    ob.color = color
+    coll(col).objects.link(ob)
+    return ob
+
+def vault(name, x0, x1, y0, y1, z0, axis, col, wall_h=WALL_H, crown=H, segs=12):
+    """Вырез коридора со сводом: прямоугольник до wall_h, дальше полуэллипс до crown. axis — вдоль чего коридор."""
+    w = (y1 - y0) if axis == "x" else (x1 - x0)
+    L0, L1 = (x0, x1) if axis == "x" else (y0, y1)
+    c = (y0 + y1) / 2 if axis == "x" else (x0 + x1) / 2
+    prof = [(-w / 2, -0.05), (w / 2, -0.05)]
+    for i in range(segs + 1):
+        a = i / segs * math.pi
+        prof.append((math.cos(a) * w / 2, wall_h + math.sin(a) * (crown - wall_h)))
+    prof = [prof[0], prof[1]] + prof[2:]
+    bm = bmesh.new()
+    def P(u, v, t):
+        return (t, c + u, z0 + v) if axis == "x" else (c + u, t, z0 + v)
+    ring0 = [bm.verts.new(P(u, v, L0)) for u, v in prof]
+    ring1 = [bm.verts.new(P(u, v, L1)) for u, v in prof]
+    n = len(prof)
+    bm.faces.new(ring0[::-1]); bm.faces.new(ring1)
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new((ring0[i], ring0[j], ring1[j], ring1[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    ob = bpy.data.objects.new(name, me); coll(col).objects.link(ob)
+    return ob
+
+def ribs(name, x0, x1, y0, y1, z0, axis, step=1.8, depth=0.12, thick=0.18):
+    """Рёбра свода: тонкие арки внутри коридора через step метров."""
+    w = (y1 - y0) if axis == "x" else (x1 - x0)
+    L0, L1 = (x0, x1) if axis == "x" else (y0, y1)
+    c = (y0 + y1) / 2 if axis == "x" else (x0 + x1) / 2
+    t = L0 + step / 2
+    bm = bmesh.new()
+    segs = 12
+    while t < L1 - 0.3:
+        outer, inner = [], []
+        for i in range(segs + 1):
+            a = i / segs * math.pi
+            outer.append((math.cos(a) * w / 2, WALL_H + math.sin(a) * (H - WALL_H)))
+            inner.append((math.cos(a) * (w / 2 - depth), WALL_H + math.sin(a) * (H - WALL_H - depth)))
+        # пилястры до пола
+        outer = [(w / 2, 0.0)] + outer + [(-w / 2, 0.0)]
+        inner = [(w / 2 - depth, 0.0)] + inner + [(-w / 2 + depth, 0.0)]
+        def P(u, v, tt):
+            return (tt, c + u, z0 + v) if axis == "x" else (c + u, tt, z0 + v)
+        for tt0, tt1 in [(t - thick / 2, t + thick / 2)]:
+            vo0 = [bm.verts.new(P(u, v, tt0)) for u, v in outer]
+            vi0 = [bm.verts.new(P(u, v, tt0)) for u, v in inner]
+            vo1 = [bm.verts.new(P(u, v, tt1)) for u, v in outer]
+            vi1 = [bm.verts.new(P(u, v, tt1)) for u, v in inner]
+            m = len(outer)
+            for i in range(m - 1):
+                bm.faces.new((vo0[i], vo0[i + 1], vi0[i + 1], vi0[i]))
+                bm.faces.new((vo1[i], vi1[i], vi1[i + 1], vo1[i + 1]))
+                bm.faces.new((vi0[i], vi0[i + 1], vi1[i + 1], vi1[i]))
+        t += step
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    ob = bpy.data.objects.new(name, me); ob.color = hexc("#8c867b"); coll("fly_extra").objects.link(ob)
+    return ob
+
+def cyl(name, p0, p1, r, color, col):
+    p0, p1 = Vector(p0), Vector(p1)
+    d = p1 - p0
+    me = bpy.data.meshes.new(name); bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=10, radius1=r, radius2=r, depth=d.length)
+    bm.to_mesh(me); bm.free()
+    ob = bpy.data.objects.new(name, me)
+    ob.location = (p0 + p1) / 2
+    ob.rotation_mode = "QUATERNION"; ob.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(d.normalized())
+    ob.color = color; coll(col).objects.link(ob)
+    return ob
+
+def boolean_carve(target, cutters_col):
+    mod = target.modifiers.new("carve", "BOOLEAN")
+    mod.operation = "DIFFERENCE"
+    mod.operand_type = "COLLECTION"
+    mod.collection = cutters_col
+    for s in ("MANIFOLD", "EXACT"):
+        try:
+            mod.solver = s; break
+        except Exception:
+            pass
+    return mod
+
+def apply_mod(ob):
+    bpy.context.view_layer.objects.active = ob
+    for o in bpy.context.view_layer.objects: o.select_set(False)
+    ob.select_set(True)
+    for m in list(ob.modifiers):
+        bpy.ops.object.modifier_apply(modifier=m.name)
+
+# ---------- сборка ----------
+def build(mode):
+    """mode 'plan' — без потолка, прямые вырезы; 'fly' — свод в коридорах и потолок."""
+    cut = coll(f"cut_{mode}")
+    for name, lvl, x0, x1, y0, y1, zone, kind in SPACES + [TUNNEL + ("out", "corrx")]:
+        z0 = LVL[lvl]
+        if mode == "plan" or kind == "room":
+            ztop = z0 + (H if mode == "fly" else H + 0.5)
+            box(f"c_{name}", x0, x1, y0, y1, z0, ztop, col=cut.name)
+        else:
+            vault(f"c_{name}", x0, x1, y0, y1, z0, "x" if kind == "corrx" else "y", cut.name)
+    for name, x0, x1, y0, y1 in VOIDS:
+        box(f"c_{name}", x0, x1, y0, y1, 0.0, (4.0 + H) if mode == "fly" else 20, col=cut.name)
+    for lvl, x, y, ax, w, zone in DOORS:
+        z0 = LVL[lvl]
+        if ax == "x":
+            box(f"d_{lvl}{x}{y}", x - w / 2, x + w / 2, y - 0.6, y + 0.6, z0, z0 + DOOR_H, col=cut.name)
+        else:
+            box(f"d_{lvl}{x}{y}", x - 0.6, x + 0.6, y - w / 2, y + w / 2, z0, z0 + DOOR_H, col=cut.name)
+    # окно поста в стене шахты (07, L906)
+    box("w_окно поста", 58.35, 59.15, -1.95, -1.35, 1.1, 1.65, col=cut.name)
+    cut.hide_render = True
+    masses = []
+    for lvl, z0 in LVL.items():
+        top = z0 + (4.0 if mode == "fly" else H)
+        xs = (-72.0, 62.0) if lvl == "up" else (-10.0, 62.0)
+        ys = (-13.0, 9.0) if lvl == "up" else (-12.0, 22.5)
+        m = box(f"mass_{lvl}_{mode}", xs[0], xs[1], ys[0], ys[1], z0 - (0.0 if lvl == "up" else 0.6), top,
+                color=(hexc("#5f5a52") if mode == "plan" else CONCRETE), col=f"mass_{mode}")
+        boolean_carve(m, cut)
+        masses.append(m)
+    return masses
+
+def build_floors_and_frames():
+    col = "floors"
+    for name, lvl, x0, x1, y0, y1, zone, kind in SPACES + [TUNNEL + ("out", "corrx")]:
+        z0 = LVL[lvl]
+        box(f"f_{name}", x0, x1, y0, y1, z0 + 0.0, z0 + 0.02, color=ZONE[zone], col=col)
+    # рамы дверей цветом зоны
+    for lvl, x, y, ax, w, zone in DOORS:
+        z0 = LVL[lvl]; c = ZONE[zone]
+        if ax == "x":
+            box("fr", x - w / 2 - 0.08, x - w / 2, y - 0.25, y + 0.25, z0, z0 + DOOR_H, color=c, col="frames")
+            box("fr", x + w / 2, x + w / 2 + 0.08, y - 0.25, y + 0.25, z0, z0 + DOOR_H, color=c, col="frames")
+            box("fr", x - w / 2 - 0.08, x + w / 2 + 0.08, y - 0.25, y + 0.25, z0 + DOOR_H, z0 + DOOR_H + 0.08, color=c, col="frames")
+        else:
+            box("fr", x - 0.25, x + 0.25, y - w / 2 - 0.08, y - w / 2, z0, z0 + DOOR_H, color=c, col="frames")
+            box("fr", x - 0.25, x + 0.25, y + w / 2, y + w / 2 + 0.08, z0, z0 + DOOR_H, color=c, col="frames")
+            box("fr", x - 0.25, x + 0.25, y - w / 2 - 0.08, y + w / 2 + 0.08, z0 + DOOR_H, z0 + DOOR_H + 0.08, color=c, col="frames")
+
+def build_east_stair():
+    """Площадка 3 x 1,5 (x 52..53.5), проём к востоку, марш вдоль южной стены 42°, подножие (A-281, 22)."""
+    col = "stair"
+    z_up = LVL["up"]
+    # площадка — рифлёный металл
+    box("Площадка", 52.0, 53.5, -1.5, 1.5, z_up - 0.12, z_up, color=METAL, col=col)
+    # марш: 20 ступеней, перепад 4 м, проекция 4,45 м -> ~42°
+    n, x_top, run, w0, w1 = 20, 53.5, 4.45, -1.5, -0.6
+    rise, go = 4.0 / n, run / n
+    for i in range(n):
+        x0 = x_top + i * go; z = z_up - (i + 1) * rise
+        box(f"ступень{i}", x0, x0 + go + 0.03, w0, w1, z, z + 0.04, color=METAL, col=col)
+    # косоур
+    cyl("косоур", (x_top, -0.6, z_up - 0.15), (x_top + run, -0.6, 0.05), 0.07, METAL, col)
+    # ограждение площадки (восточный край, x = 53.5): стойка у стены, промежуточная, угловая
+    zr = z_up + 1.07
+    posts = [(53.5, 1.45), (53.5, 0.8), (53.5, -0.6)]
+    for i, (x, y) in enumerate(posts):
+        cyl(f"стойка{i}", (x, y, z_up), (x, y, zr), 0.025, RAIL, col)
+    cyl("поручень площадки", (53.5, 1.45, zr), (53.5, -0.6, zr), 0.025, RAIL, col)
+    cyl("перекладина площадки", (53.5, 1.45, z_up + 0.53), (53.5, -0.6, z_up + 0.53), 0.018, RAIL, col)
+    # литая плита угловой стойки
+    box("Литая плита угловой стойки", 53.38, 53.62, -0.72, -0.48, z_up, z_up + 0.03, color=hexc("#5a4a3a"), col=col)
+    # ограждение марша (северный край марша, y = -0.6)
+    for i, t in enumerate((0.0, 0.33, 0.66, 1.0)):
+        x = x_top + t * run; zb = z_up - t * 4.0
+        cyl(f"стойка марша{i}", (x, -0.6, zb), (x, -0.6, zb + 1.0), 0.022, RAIL, col)
+    cyl("поручень марша", (x_top, -0.6, z_up + 1.0), (x_top + run, -0.6, 1.0), 0.022, RAIL, col)
+    # решётка переговорного окна
+    for k in range(6):
+        x = 58.4 + k * 0.14
+        cyl(f"решётка{k}", (x, -1.55, 1.1), (x, -1.55, 1.65), 0.008, METAL, col)
+    # лента и плафоны не ставлю: состояние «до 13.10»
+    # общая лестница: один марш ~8 м по уклону (07), с верхнего уровня (x -4.4) на нижний (x 2.5), ширина 1,4
+    n, run = 24, 6.9
+    for i in range(n):
+        x0 = -4.4 + i * run / n; z = 4.0 - (i + 1) * 4.0 / n
+        box(f"ступень общей{i}", x0, x0 + run / n + 0.03, -9.4, -8.0, z, z + 0.05, color=hexc("#8a8a6a"), col=col)
+    cyl("поручень общей", (-4.4, -8.0, 4.0 + 1.0), (2.5, -8.0, 1.0), 0.025, RAIL, col)
+
+def build_ceilings_fly():
+    """Рёбра свода в коридорах (только для облёта)."""
+    for name, lvl, x0, x1, y0, y1, zone, kind in SPACES:
+        if kind in ("corrx", "corry"):
+            ribs(f"рёбра {name}", x0, x1, y0, y1, LVL[lvl], "x" if kind == "corrx" else "y")
+
+# ---------- пути (E08) ----------
+ROUTES = {
+    # имя: (точки x, y, z(уровень пола), канон м)
+    "кабинет -> площадка (E08 ~6)": ([(45.8, 0, 4), (52.7, 0, 4)], 6),
+    "комната анкет -> медкабинет (E08 ~45)": ([(45.8, 0, 4), (40.5, 0, 4), (40.5, -4, 4), (-1.0, -4, 4)], 45),
+    "радио -> подножие (E08 ~112)": ([(55.5, -6, 0), (52.0, -8, 0), (-0.6, -8, 0), (-0.6, 0, 0), (52.5, 0, 0)], 112),
+    "кухня -> подножие (E08 ~50)": ([(14.1, 12, 0), (14.1, 0, 0), (52.5, 0, 0)], 50),
+    "кухня -> площадка кольцом (E08 ~114)": ([(14.1, 12, 0), (14.1, 0, 0), (-0.6, 0, 0), (-0.6, -8, 0), (3.5, -8.5, 0), (-4.4, -8.5, 4), (-6.5, -8.5, 4), (-6.5, -4, 4), (40.5, -4, 4), (40.5, 0, 4), (52.7, 0, 4)], 114),
+    "техническая -> площадка кольцом (E08 ~104)": ([(16, 0, 0), (-0.6, 0, 0), (-0.6, -8, 0), (3.5, -8.5, 0), (-4.4, -8.5, 4), (-6.5, -8.5, 4), (-6.5, -4, 4), (40.5, -4, 4), (40.5, 0, 4), (52.7, 0, 4)], 104),
+    "радио -> площадка кольцом (E08 ~126)": ([(55.5, -6, 0), (52.0, -8, 0), (3.5, -8.5, 0), (-4.4, -8.5, 4), (-6.5, -8.5, 4), (-6.5, -4, 4), (40.5, -4, 4), (40.5, 0, 4), (52.7, 0, 4)], 126),
+    "узел связи (дверь) -> подножие (A-282 8)": ([(44.0, 0, 0), (52.0, 0, 0)], 8),
+    "общая лестница -> начало верхнего коридора (07 14)": ([(-4.4, -8.5, 4), (-6.5, -8.5, 4), (-6.5, -4, 4), (0.5, -4, 4)], 14),
+}
+def route_report():
+    lines = ["Пути по серому плану v1 и канон (E08, 07). Длина — по осям, марши — по уклону.", ""]
+    for name, (pts, canon) in ROUTES.items():
+        L = sum((Vector(pts[i + 1]) - Vector(pts[i])).length for i in range(len(pts) - 1))
+        lines.append(f"{name:52s} план {L:6.1f} м   канон {canon:4d} м   разница {L - canon:+5.1f} ({(L - canon) / canon * 100:+.0f} %)")
+    txt = "\n".join(lines)
+    open(os.path.join(OUT, "route_report.txt"), "w", encoding="utf-8").write(txt)
+    print(txt)
+
+# ---------- рендер ----------
+def setup_render(w, h, light="STUDIO"):
+    sc = bpy.context.scene
+    sc.render.engine = "BLENDER_WORKBENCH"
+    sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = w, h, 100
+    sh = sc.display.shading
+    sh.light = light; sh.color_type = "OBJECT"
+    sh.show_cavity = True; sh.cavity_type = "BOTH"
+    sh.show_shadows = True; sh.shadow_intensity = 0.45
+    sh.show_object_outline = True
+    sc.display.light_direction = (0.45, -0.35, 0.82)
+    sc.render.film_transparent = False
+    sc.world = sc.world or bpy.data.worlds.new("w")
+    sc.view_settings.view_transform = "Standard"
+
+def cam(name):
+    cd = bpy.data.cameras.new(name); ob = bpy.data.objects.new(name, cd)
+    bpy.context.scene.collection.objects.link(ob); bpy.context.scene.camera = ob
+    return ob
+
+def show(colnames_visible):
+    for n, c in COL.items():
+        vis = n in colnames_visible
+        c.hide_render = not vis
+
+def render_plan():
+    setup_render(2600, 1000, light="FLAT")
+    c = cam("cam_plan"); c.data.type = "ORTHO"
+    meta = {}
+    for lvl, (cx, cy, scale) in {"up": (-5.0, -2.0, 136.0), "low": (26.0, 5.5, 110.0)}.items():
+        # объекты уровня: массы и полы/рамы по высоте
+        show({"mass_plan", "floors", "frames", "stair"})
+        for o in list(COL["mass_plan"].objects) + list(COL["floors"].objects) + list(COL["frames"].objects) + list(COL["stair"].objects):
+            zc = o.location.z if not o.name.startswith("mass") else (o.location.z - 0.5)
+            mine = (zc < 3.9) if lvl == "low" else (zc >= 3.5)
+            if o.name.startswith("mass_"):
+                mine = (f"mass_{lvl}_" in o.name)
+            o.hide_render = not mine
+        c.location = (cx, cy, 40.0); c.rotation_euler = (0, 0, 0); c.data.ortho_scale = scale
+        bpy.context.scene.render.filepath = os.path.join(OUT, f"plan_{lvl}.png")
+        bpy.ops.render.render(write_still=True)
+        meta[lvl] = {"cx": cx, "cy": cy, "scale": scale, "w": 2600, "h": 1000}
+    for o in bpy.data.objects: o.hide_render = False
+    json.dump(meta, open(os.path.join(OUT, "plan_meta.json"), "w"))
+
+def render_axo():
+    """Каждый уровень отдельно, вид сверху-с юго-запада под ~55°, чтобы видеть полы комнат."""
+    setup_render(2400, 1300)
+    sh = bpy.context.scene.display.shading
+    sh.shadow_intensity = 0.25; sh.cavity_ridge_factor = 0.6; sh.cavity_valley_factor = 0.6
+    for o in COL["mass_plan"].objects: o.color = CONCRETE
+    show({"mass_plan", "floors", "frames", "stair"})
+    objs = [o for col in ("mass_plan", "floors", "frames", "stair") for o in COL[col].objects]
+    c = cam("cam_axo"); c.data.type = "ORTHO"
+    views = {"up": ((-5.0, -2.0, 4.0), 118.0), "low": ((26.0, 5.0, 0.0), 82.0)}
+    for lvl, (tgt, scale) in views.items():
+        for o in objs:
+            if o.name.startswith("mass_"):
+                mine = f"mass_{lvl}_" in o.name
+            else:
+                mine = (o.location.z < 3.9) if lvl == "low" else (o.location.z >= 3.5)
+            o.hide_render = not mine
+        t = Vector(tgt)
+        c.location = t + Vector((-30.0, -55.0, 90.0))
+        c.rotation_euler = (t - c.location).to_track_quat("-Z", "Y").to_euler()
+        c.data.ortho_scale = scale
+        bpy.context.scene.render.filepath = os.path.join(OUT, f"axo_{lvl}.png")
+        bpy.ops.render.render(write_still=True)
+    for o in bpy.data.objects: o.hide_render = False
+
+# облёт: (точка взгляда глаза, куда смотрим, задержка с)
+EYE = 1.6
+FLY = [
+    ((-20.0, -2.0, 4 + EYE), (-6.0, -4.0, 4 + EYE), 0.5, "Общая зона"),
+    ((-7.5, -4.0, 4 + EYE), (10.0, -4.0, 4 + EYE), 0.0, "Выход в верхний коридор"),
+    ((-1.0, -4.0, 4 + EYE), (-1.0, 0.0, 4 + 1.2), 0.6, "Медкабинет (дверь)"),
+    ((3.0, -4.0, 4 + EYE), (40.0, -4.0, 4 + EYE), 0.0, "Верхний коридор, 40 м"),
+    ((39.0, -4.0, 4 + EYE), (40.5, 1.0, 4 + EYE), 0.0, "Поворот"),
+    ((40.5, 0.0, 4 + EYE), (52.0, 0.0, 4 + EYE), 0.3, "Восточный служебный коридор"),
+    ((44.0, 0.0, 4 + EYE), (45.8, -3.0, 4 + 1.3), 0.6, "Дверь кабинета руководителя"),
+    ((45.8, 0.0, 4 + EYE), (45.8, 4.0, 4 + 1.2), 0.8, "Комната анкет напротив"),
+    ((47.5, 0.0, 4 + EYE), (53.0, 0.0, 4 + 1.0), 0.0, "К площадке"),
+    ((52.6, 0.9, 4 + EYE), (56.0, -0.2, 0.2), 1.2, "Площадка: проём и подножие внизу"),
+    ((53.0, -1.05, 4 + EYE), (58.0, -1.05, 1.5), 0.3, "Марш вниз"),
+    ((57.6, -1.05, 0.3 + EYE), (59.0, -1.6, 1.4), 0.8, "Окно поста у подножия"),
+    ((55.5, 0.3, EYE), (44.0, 0.5, 1.2), 0.8, "Подножие: дверь узла в 8 м"),
+    ((44.0, 0.0, EYE), (0.0, 0.0, EYE), 0.0, "Нижний коридор"),
+    ((-0.6, 0.0, EYE), (-0.6, -8.0, EYE), 0.0, "Узел переходов"),
+    ((-0.6, -8.0, EYE), (14.0, -8.0, EYE), 0.0, ""),
+    ((3.0, -8.0, EYE), (-4.0, -8.5, 3.6), 0.8, "Общая лестница вверх"),
+    ((14.0, -8.0, EYE), (52.0, -8.0, EYE), 0.0, "Западная галерея, 38 м"),
+    ((50.5, -8.0, EYE), (53.0, -8.0, 1.2), 1.0, "Дверь радиопоста"),
+]
+def render_fly(fps=25, speed=3.0, w=1280, h=720):
+    setup_render(w, h)
+    sc = bpy.context.scene
+    show({"mass_fly", "floors", "frames", "stair", "fly_extra"})
+    c = cam("cam_fly"); c.data.type = "PERSP"; c.data.lens = 18; c.data.clip_start = 0.05
+    frames, labels = [], []
+    for i in range(len(FLY) - 1):
+        p0, t0, hold, lab = FLY[i]; p1, t1, _, _ = FLY[i + 1]
+        p0, p1, t0, t1 = map(Vector, (p0, p1, t0, t1))
+        for k in range(int(hold * fps)):
+            frames.append((p0, t0)); labels.append(lab)
+        n = max(2, int((p1 - p0).length / speed * fps))
+        for k in range(n):
+            a = k / n; s = a * a * (3 - 2 * a)
+            # взгляд опережает движение: смешиваем текущую и следующую цель
+            frames.append((p0.lerp(p1, a), t0.lerp(t1, min(1.0, s * 1.4)))); labels.append(lab if a < 0.5 else FLY[i + 1][3])
+    p, t, hold, lab = FLY[-1]
+    for k in range(int(hold * fps) + fps):
+        frames.append((Vector(p), Vector(t))); labels.append(lab)
+    for f, (pos, tgt) in enumerate(frames, start=1):
+        c.location = pos
+        c.rotation_euler = (tgt - pos).to_track_quat("-Z", "Y").to_euler()
+        c.keyframe_insert("location", frame=f); c.keyframe_insert("rotation_euler", frame=f)
+    sc.frame_start, sc.frame_end = 1, len(frames); sc.render.fps = fps
+    json.dump(labels, open(os.path.join(OUT, "fly_labels.json"), "w", encoding="utf-8"), ensure_ascii=False)
+    # видео
+    try:
+        sc.render.image_settings.media_type = "VIDEO"
+    except Exception:
+        pass
+    sc.render.image_settings.file_format = "FFMPEG"
+    sc.render.ffmpeg.format = "MPEG4"; sc.render.ffmpeg.codec = "H264"
+    sc.render.ffmpeg.constant_rate_factor = "HIGH"
+    sc.render.filepath = os.path.join(OUT, "fly_v1_raw.mp4")
+    bpy.ops.render.render(animation=True)
+    # кадры для телефона: по одному в каждой точке облёта
+    try:
+        sc.render.image_settings.media_type = "IMAGE"
+    except Exception:
+        pass
+    sc.render.image_settings.file_format = "JPEG"; sc.render.image_settings.quality = 88
+    idx, f = [], 1
+    seen = set()
+    for f, lab in enumerate(labels, start=1):
+        if lab and lab not in seen:
+            seen.add(lab); idx.append((f, lab))
+    stills = []
+    for n, (f, lab) in enumerate(idx, start=1):
+        # кадр в середине задержки, если она есть
+        g = f
+        while g < len(labels) and labels[g] == lab and (frames[g][0] - frames[f - 1][0]).length < 0.01:
+            g += 1
+        sc.frame_set(min(len(frames), (f + g) // 2 if g > f else f + 10))
+        sc.render.filepath = os.path.join(OUT, f"fly_{n:02d}.jpg")
+        bpy.ops.render.render(write_still=True)
+        stills.append((f"fly_{n:02d}.jpg", lab))
+    json.dump(stills, open(os.path.join(OUT, "fly_stills.json"), "w", encoding="utf-8"), ensure_ascii=False)
+
+# ---------- main ----------
+def main():
+    for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)
+    for c in list(bpy.data.collections): bpy.data.collections.remove(c)
+    route_report()
+    build("plan"); build("fly")
+    for m in list(COL["mass_plan"].objects) + list(COL["mass_fly"].objects):
+        apply_mod(m)
+    for name in ("cut_plan", "cut_fly"):
+        for o in list(COL[name].objects): bpy.data.objects.remove(o, do_unlink=True)
+        bpy.data.collections.remove(COL.pop(name))
+    build_floors_and_frames(); build_east_stair(); build_ceilings_fly()
+    for name, lvl, x0, x1, y0, y1 in MASSES:
+        pass  # объём и так сплошной; подпись — на плане
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "bunker_blockout_v1.blend"))
+    if "plan" in ARGS: render_plan()
+    if "axo" in ARGS: render_axo()
+    if "fly" in ARGS: render_fly()
+    # подписи для разметки плана
+    json.dump({"spaces": [s[:7] for s in SPACES] + [TUNNEL + ("out",)], "masses": MASSES, "voids": VOIDS},
+              open(os.path.join(OUT, "layout.json"), "w", encoding="utf-8"), ensure_ascii=False)
+    print("DONE")
+
+main()
