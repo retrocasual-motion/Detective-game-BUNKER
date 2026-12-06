@@ -1096,5 +1096,25 @@
   "prompt": "design/references/kie_GEN76_places_probe.json, GEN76-O4",
   "refs": "общая зона свет",
   "verdict": "проба (наложение): раскладка совпала, без цветов зон"
+ },
+ {
+  "file": "references/places/probe_gen77/GEN77-A.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN77_stair_refurbished.json, GEN77-A",
+  "refs": "24-05 свет AL-C",
+  "verdict": "проба (наложение): SR-A: геометрия совпала; потёки ржавчины с кромки у анкеров — лишние"
+ },
+ {
+  "file": "references/places/probe_gen77/GEN77-B.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN77_stair_refurbished.json, GEN77-B",
+  "refs": "24-05 свет AL-C",
+  "verdict": "проба (наложение): SR-B: перила другие, дальние стойки площадки пропали, лишний обрезок трубы — не для кадра дела"
  }
 ]
