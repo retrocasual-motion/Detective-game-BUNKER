@@ -1206,5 +1206,25 @@
   "prompt": "design/references/kie_GEN81_stair_walls_final.json, GEN81-1",
   "refs": "design/blender/probe_stair_colors.py (stair_color_2_graphite.jpg, DT-A с коробкой)",
   "verdict": "проба (наложение): кадр совпал; трубы, щиток, выключатель, коробка внизу на месте; полоса в хомуте стальная; лишнее — рыжий бок плиты, вспышка мягче GEN78-4"
+ },
+ {
+  "file": "references/places/probe_gen82/GEN82-1.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN82_stair_realism.json, GEN82-1",
+  "refs": "references/places/probe_gen79/GEN79-2.png",
+  "verdict": "проба (правка GEN79-2 по пометкам автора): качество сохранено, кадр совпал; лишнее убрано, ржавчина только в анкерах; щиток не уменьшился; излом плиты почти не виден"
+ },
+ {
+  "file": "references/places/probe_gen82/GEN82-2.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN82_stair_realism.json, GEN82-2",
+  "refs": "stair_color_2_graphite.jpg + GEN79-2.png",
+  "verdict": "проба (3D + GEN79-2 как образец): образец перенесён целиком с решёткой, лестницами и лотками — брак"
  }
 ]
