@@ -1365,7 +1365,7 @@
   "resolution": "2400x1792",
   "prompt": "—",
   "refs": "references/places/probe_gen88/GEN88-4.png",
-  "verdict": "только таблички охрой; двери бирюзовые; стрелки светлые (перекраска, не генерация)"
+  "verdict": "только таблички охрой; двери бирюзовые; стрелки светлые (перекраска, не генерация); АВТОР 06.12: нравится, сохранить (вариант коридора на сейчас)"
  },
  {
   "file": "references/places/probe_gen89_recolor/AD-2_ohra.png",
@@ -1396,5 +1396,15 @@
   "prompt": "—",
   "refs": "references/places/probe_gen88/GEN88-4.png",
   "verdict": "жёлтый: труба, полосы, таблички; двери бирюзовые; стрелки светлые (перекраска, не генерация)"
+ },
+ {
+  "file": "references/places/probe_gen89/GEN89-1_odnotonnye_steny.png",
+  "date": "2026-12-06",
+  "model_asked": "нет (перекраска)",
+  "model_recorded": "design/blender/unify_corridor_walls.py",
+  "resolution": "2400x1792",
+  "prompt": "—",
+  "refs": "references/places/probe_gen89/GEN89-1.png",
+  "verdict": "AC-C2: стены и свод одной оливой без деления по цвету (низ поднят по яркости и тону до верха), фактура опалубки сохранена; ждёт выбора автора против AD-1"
  }
 ]
