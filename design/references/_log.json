@@ -1226,5 +1226,35 @@
   "prompt": "design/references/kie_GEN82_stair_realism.json, GEN82-2",
   "refs": "stair_color_2_graphite.jpg + GEN79-2.png",
   "verdict": "проба (3D + GEN79-2 как образец): образец перенесён целиком с решёткой, лестницами и лотками — брак"
+ },
+ {
+  "file": "references/places/probe_gen83/GEN83-1.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN83_stair_walls_edit.json, GEN83-1",
+  "refs": "references/places/probe_gen82/GEN82-1.png",
+  "verdict": "проба (правка GEN82-1): белый верх убран, ржавый излом виден; щиток не уменьшился, под плитой лишняя серая подкладка, лёгкий «пластик»"
+ },
+ {
+  "file": "references/places/probe_gen84/GEN84-1.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN84_stair_cabinet_edit.json, GEN84-1",
+  "refs": "references/places/probe_gen83/GEN83-1.png",
+  "verdict": "проба (правка цепочкой, 3-я): щиток маленький, но пропали вырванные анкеры (канон), картинка замылена — брак"
+ },
+ {
+  "file": "references/places/probe_gen85/GEN85-1.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN85_stair_one_edit.json, GEN85-1",
+  "refs": "references/places/probe_gen79/GEN79-2.png",
+  "verdict": "проба (одна правка от GEN79-2): стены едины, лишнее убрано, щиток маленький, ржавый излом и анкеры на месте, кадр совпал; осталась лестница в шахте, остаток полосы ржавый"
  }
 ]
