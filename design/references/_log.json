@@ -1116,5 +1116,45 @@
   "prompt": "design/references/kie_GEN77_stair_refurbished.json, GEN77-B",
   "refs": "24-05 свет AL-C",
   "verdict": "проба (наложение): SR-B: перила другие, дальние стойки площадки пропали, лишний обрезок трубы — не для кадра дела"
+ },
+ {
+  "file": "references/places/probe_gen78/GEN78-1.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN78_stair_colours.json, GEN78-1",
+  "refs": "design/blender/probe_stair_colors.py (цветной рендер 24-05)",
+  "verdict": "проба (наложение): олива, документально: геометрия совпала"
+ },
+ {
+  "file": "references/places/probe_gen78/GEN78-2.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN78_stair_colours.json, GEN78-2",
+  "refs": "design/blender/probe_stair_colors.py (цветной рендер 24-05)",
+  "verdict": "проба (наложение): графит: камера и ограждение сменились — брак"
+ },
+ {
+  "file": "references/places/probe_gen78/GEN78-3.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN78_stair_colours.json, GEN78-3",
+  "refs": "design/blender/probe_stair_colors.py (цветной рендер 24-05)",
+  "verdict": "проба (наложение): бронза: камера сменилась, стойка стоит — брак"
+ },
+ {
+  "file": "references/places/probe_gen78/GEN78-4.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN78_stair_colours.json, GEN78-4",
+  "refs": "design/blender/probe_stair_colors.py (цветной рендер 24-05)",
+  "verdict": "проба (наложение): графит, «киношная» вспышка: геометрия совпала; хомута нет, ржавчина на тройнике — лишняя"
  }
 ]
