@@ -314,6 +314,119 @@ def build_floors_and_frames():
             box(fr, x - 0.25, x + 0.25, y + w / 2, y + w / 2 + 0.08, z0, z0 + DOOR_H, color=c, col="frames")
             box(fr, x - 0.25, x + 0.25, y - w / 2 - 0.08, y + w / 2 + 0.08, z0 + DOOR_H, z0 + DOOR_H + 0.08, color=c, col="frames")
 
+def holes_mesh(name, x0, x1, z0, z1, y, pitch, size, color, col, margin=0.03):
+    """Сетка мелких квадратных отверстий на плоскости y (перфолист): одна сетка, не сотни объектов."""
+    bm = bmesh.new()
+    nx = int((x1 - x0 - 2 * margin) / pitch); nz = int((z1 - z0 - 2 * margin) / pitch)
+    ox = x0 + (x1 - x0 - (nx - 1) * pitch) / 2; oz = z0 + (z1 - z0 - (nz - 1) * pitch) / 2
+    h = size / 2
+    for i in range(nx):
+        for k in range(nz):
+            cx, cz = ox + i * pitch, oz + k * pitch
+            bm.faces.new([bm.verts.new(v) for v in ((cx - h, y, cz - h), (cx + h, y, cz - h), (cx + h, y, cz + h), (cx - h, y, cz + h))])
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    ob = bpy.data.objects.new(name, me); ob.color = color; coll(col).objects.link(ob)
+    return ob
+
+def window_w1(x0, x1, z0, z1, yf, col, w=0.06, d=0.04):
+    """W1: лист с частой перфорацией в раме; рама — олива (лестница — служебная зона, арт-библия)."""
+    fr = hexc("#5f5f40")
+    box("окно поста: рама Л", x0 - w, x0, yf, yf + d, z0 - w, z1 + w, color=fr, col=col)
+    box("окно поста: рама П", x1, x1 + w, yf, yf + d, z0 - w, z1 + w, color=fr, col=col)
+    box("окно поста: рама В", x0 - w, x1 + w, yf, yf + d, z1, z1 + w, color=fr, col=col)
+    box("окно поста: рама Н", x0 - w, x1 + w, yf, yf + d, z0 - w, z0, color=fr, col=col)
+    box("окно поста: перфолист", x0, x1, yf + 0.006, yf + 0.01, z0, z1, color=hexc("#7a7d7c"), col=col)
+    holes_mesh("окно поста: отверстия", x0, x1, z0, z1, yf + 0.012, 0.022, 0.011, hexc("#1d1e1f"), col)
+
+def lamp_cage(name, p, axis, col, r=0.09, L=0.2):
+    """Плафон в решётке (DL-B): колпак-цилиндр + 4 прута + основание. axis — куда смотрит от стены/потолка."""
+    p, a = Vector(p), Vector(axis).normalized()
+    base, tip = p, p + a * L
+    cyl(f"{name}: основание", base, base + a * 0.03, r + 0.025, hexc("#5f5f40"), col)
+    cyl(f"{name}: стекло", base + a * 0.03, tip - a * 0.01, r * 0.8, hexc("#f0d9a8"), col)
+    side = a.orthogonal().normalized(); side2 = a.cross(side).normalized()
+    for k, v in enumerate((side, -side, side2, -side2)):
+        cyl(f"{name}: прут{k}", base + a * 0.03 + v * r, tip + v * r, 0.006, hexc("#3b3b2c"), col)
+    cyl(f"{name}: кольцо", tip, tip + a * 0.012, r + 0.006, hexc("#3b3b2c"), col)
+
+def red_lamp(name, p, axis, col):
+    """Красная аварийная лампа (ART-20): короткий колпак красного стекла на основании."""
+    p, a = Vector(p), Vector(axis).normalized()
+    cyl(f"{name}: основание", p, p + a * 0.03, 0.07, hexc("#3a3a3a"), col)
+    cyl(f"{name}: колпак", p + a * 0.03, p + a * 0.13, 0.055, hexc("#b3261e"), col)
+
+def exit_sign(name, x0, x1, y0, y1, z0, z1, col):
+    """Указатель «ВЫХОД» (ART-24): короб и красное поле; текст и стрелка накладываются потом."""
+    box(f"{name}: короб", x0, x1, y0, y1, z0, z1, color=hexc("#d8d4c8"), col=col)
+    dx, dy = (x1 - x0), (y1 - y0)
+    if dx < dy:   # табличка в плоскости yz: красное поле с обеих сторон
+        box(f"{name}: поле", x0 - 0.004, x1 + 0.004, y0 + 0.02, y1 - 0.02, z0 + 0.02, z1 - 0.02, color=hexc("#d52b1e"), col=col)
+    else:
+        box(f"{name}: поле", x0 + 0.02, x1 - 0.02, y0 - 0.004, y1 + 0.004, z0 + 0.02, z1 - 0.02, color=hexc("#d52b1e"), col=col)
+
+def siren(name, p, axis, col):
+    """Сирена: коробка с раструбом. Только общая зона и узел переходов (решение автора 06.12), не лестница."""
+    p, a = Vector(p), Vector(axis).normalized()
+    side = a.orthogonal().normalized(); up = Vector((0, 0, 1))
+    c = p + a * 0.08
+    box(f"{name}: корпус", c.x - 0.12, c.x + 0.12, c.y - 0.12, c.y + 0.12, c.z - 0.1, c.z + 0.1, color=hexc("#6e6a60"), col=col)
+    me = bpy.data.meshes.new(f"{name}: раструб"); bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=False, segments=16, radius1=0.05, radius2=0.14, depth=0.22)
+    bm.to_mesh(me); bm.free()
+    ob = bpy.data.objects.new(f"{name}: раструб", me); ob.location = p + a * 0.31
+    ob.rotation_mode = "QUATERNION"; ob.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(a)
+    ob.color = hexc("#55524a"); coll(col).objects.link(ob)
+
+def speaker(name, p, axis, col):
+    """Динамик громкой связи (08 п. 4.1): светлый короб с тёмной сеткой."""
+    p, a = Vector(p), Vector(axis).normalized()
+    cyl(f"{name}: короб", p, p + a * 0.1, 0.13, hexc("#d8d4c8"), col)
+    cyl(f"{name}: сетка", p + a * 0.1, p + a * 0.105, 0.1, hexc("#3a3a3a"), col)
+
+def build_fixtures_v21():
+    """Светильники, тревога, указатели, сирены, динамики, счётчик дней (DL-B, решение автора 06.12; план —
+    design/places/BLENDER_VS_GENERATION.md). Свет в Workbench не горит: это места и силуэты для кадров и генерации."""
+    F = "fixtures"; UP, DN = (0, 0, -1), (0, 0, 1)
+    top = U + H - 0.12                                  # под гребнем свода
+    # восточная лестница: белый свет в решётчатых плафонах на северной стене шахты (y = 1.5), красные «выход»
+    lamp_cage("плафон шахты над площадкой", (SX + 0.75, 1.5, U + 2.55), (0, -1, 0), F)
+    lamp_cage("плафон шахты над маршем", (SX + 5.0, 1.5, U + 1.0), (0, -1, 0), F)
+    lamp_cage("плафон шахты внизу", (SX + 5.2, 1.5, 2.45), (0, -1, 0), F)
+    exit_sign("выход над дверью площадки", SX, SX + 0.05, -0.32, 0.32, U + 2.2, U + 2.42, F)
+    exit_sign("выход у подножия", SX + 7.45, SX + 7.5, -1.2, -0.56, 2.0, 2.22, F)   # восточная стена у низа марша: путь эвакуации — вверх по лестнице
+    # служебный коридор: плафоны по гребню, красные лампы на южной стене, «выход» у поворота, динамик
+    for k, x in enumerate((17.0, 20.5, 24.2)):
+        lamp_cage(f"плафон служебного коридора {k}", (x, 0.0, top), UP, F)
+    for k, x in enumerate((18.0, 23.3)):
+        red_lamp(f"аварийная лампа служебного коридора {k}", (x, -1.0, U + 2.15), (0, 1, 0), F)
+    exit_sign("выход у поворота", 16.0, 16.64, 0.95, 1.0, U + 2.05, U + 2.27, F)
+    speaker("динамик служебного коридора", (23.6, 1.0, U + 2.15), (0, -1, 0), F)
+    # поворот и верхний коридор
+    lamp_cage("плафон поворота", (15.0, -1.5, top), UP, F)
+    for k, x in enumerate((-6.0, -1.0, 4.0, 9.0, 13.0)):
+        lamp_cage(f"плафон верхнего коридора {k}", (x, -3.0, top), UP, F)
+    for k, x in enumerate((-3.5, 6.5, 11.5)):
+        red_lamp(f"аварийная лампа верхнего коридора {k}", (x, -2.0, U + 2.15), (0, -1, 0), F)
+    speaker("динамик верхнего коридора", (1.5, -2.0, U + 2.15), (0, -1, 0), F)
+    # нижний коридор (служебный): плафоны и красные лампы
+    for k, x in enumerate((7.0, 12.5, 18.0, 23.5)):
+        lamp_cage(f"плафон нижнего коридора {k}", (x, 0.0, H - 0.12), UP, F)
+    for k, x in enumerate((10.0, 21.0)):
+        red_lamp(f"аварийная лампа нижнего коридора {k}", (x, 1.0, 2.15), (0, -1, 0), F)
+    # общая зона: сирена, динамик, счётчик дней (цифры — потом)
+    siren("сирена общей зоны", (-11.0, 0.0, U + 2.6), (0, -1, 0), F)
+    speaker("динамик общей зоны", (-15.0, 0.0, U + 2.5), (0, -1, 0), F)
+    box("счётчик дней: корпус", -13.6, -12.2, -0.06, 0.0, U + 1.85, U + 2.4, color=hexc("#2a2a28"), col=F)
+    box("счётчик дней: табло", -13.5, -12.3, -0.07, -0.06, U + 1.93, U + 2.32, color=hexc("#4a1512"), col=F)
+    # узел переходов (низ): сирена на западной стене
+    siren("сирена узла переходов", (1.8, -6.5, 2.5), (1, 0, 0), F)
+    # комната анкет: настольная лампа (латунь) и лотки на столе (рисунки Леи 1–3)
+    cyl("лампа анкет: основание", (21.15, 5.05, U + 0.77), (21.15, 5.05, U + 0.79), 0.07, hexc("#b08d57"), F)
+    cyl("лампа анкет: стойка", (21.15, 5.05, U + 0.79), (21.15, 5.05, U + 1.15), 0.01, hexc("#b08d57"), F)
+    cyl("лампа анкет: абажур", (21.15, 4.95, U + 1.1), (21.15, 4.85, U + 1.02), 0.09, hexc("#2e5a4a"), F)
+    for k in range(3):
+        box(f"лоток анкет {k}", 19.75, 20.1, 4.7, 5.15, U + 0.77 + k * 0.07, U + 0.82 + k * 0.07, color=hexc("#3e2c1e"), col=F)
+
 def build_east_stair():
     """Площадка 3 x 1,5 (x 52..53.5), проём к востоку, марш вдоль южной стены 42°, подножие (A-281, 22)."""
     col = "stair"
@@ -348,10 +461,8 @@ def build_east_stair():
         x = x_top + t * run; zb = z_up - t * 4.0
         cyl(f"стойка марша{i}", (x, -0.6, zb), (x, -0.6, zb + 1.0), 0.022, RAIL, col)
     cyl("поручень марша", (x_top, -0.6, z_up + 1.0), (x_top + run, -0.6, 1.0), 0.022, RAIL, "stair_intact")
-    # решётка переговорного окна
-    for k in range(6):
-        x = SX + 6.4 + k * 0.14
-        cyl(f"решётка{k}", (x, -1.55, 1.1), (x, -1.55, 1.65), 0.008, METAL, col)
+    # переговорное окно поста: W1 — частый перфолист в оливковой раме, без полочки (окно непроходное; A-223)
+    window_w1(SX + 6.35, SX + 7.15, 1.1, 1.65, -1.5, col)
     # лента и плафоны не ставлю: состояние «до 13.10»
     # общая лестница: один марш ~8 м по уклону (07), с верхнего уровня (x -4.4) на нижний (x 2.5), ширина 1,4
     n, run = 24, 6.9
@@ -566,7 +677,7 @@ FLY = [
 def render_fly(fps=25, speed=3.0, w=1280, h=720):
     setup_render(w, h)
     sc = bpy.context.scene
-    show({"mass_fly", "floors", "frames", "stair", "fly_extra", "furn"})
+    show({"mass_fly", "floors", "frames", "stair", "fly_extra", "furn", "fixtures"})
     c = cam("cam_fly"); c.data.type = "PERSP"; c.data.lens = 18; c.data.clip_start = 0.05
     frames, labels, arrive = [], [], []
     for i in range(len(FLY) - 1):
@@ -855,7 +966,7 @@ def apply_v21():
 def render_doors(w=480, h=360):
     """Кадр на каждую дверь с обеих сторон, из глубины помещения на 2,4 м: проверка стыков глазами."""
     setup_render(w, h)
-    show({"mass_fly", "floors", "frames", "stair", "fly_extra", "furn"})
+    show({"mass_fly", "floors", "frames", "stair", "fly_extra", "furn", "fixtures"})
     c = cam("cam_door"); c.data.type = "PERSP"; c.data.lens = 16; c.data.clip_start = 0.05
     d_out = os.path.join(OUT, "doors"); os.makedirs(d_out, exist_ok=True)
     sc = bpy.context.scene
@@ -1058,7 +1169,7 @@ def build_furniture():
 def render_rooms(w=960, h=640):
     """Каждая комната с мебелью: из проёма двери внутрь, на высоте глаз (rooms_view/)."""
     setup_render(w, h)
-    show({"mass_fly", "floors", "frames", "stair", "fly_extra", "furn"})
+    show({"mass_fly", "floors", "frames", "stair", "fly_extra", "furn", "fixtures"})
     c = cam("cam_room"); c.data.type = "PERSP"; c.data.lens = 13; c.data.clip_start = 0.05
     d_out = os.path.join(OUT, "rooms_view"); os.makedirs(d_out, exist_ok=True)
     sc = bpy.context.scene
@@ -1135,6 +1246,9 @@ def build_case_props():
     box("табличка на стойке", 31.1, 31.4, -2.37, -2.35, 1.25, 1.35, color=STEEL, col=RS)
     # дверь узла закрыта (24 кадр 3)
     box("дверь узла (полотно)", 24.5, 25.5, 1.04, 1.08, 0.0, DOOR_H, color=hexc("#2f5a5e"), col=RD)
+    # стальная дверь площадки (BP9-A): обычно закрыта; 13.10 и 28.10 открыта в коридор (петли у северного края)
+    box("дверь площадки (закрыта)", 25.82, 25.88, -0.5, 0.5, U, U + DOOR_H, color=hexc("#5f5f40"), col="stair_intact")
+    box("дверь площадки (открыта)", 24.78, 25.78, 0.44, 0.5, U, U + DOOR_H, color=hexc("#5f5f40"), col=R2)
     box("дверь анкет (полотно)", 20.0, 21.0, 1.73, 1.77, U, U + DOOR_H, color=hexc("#2f5a5e"), col=RD)   # закрыта 13.10 и 28.10
 
 STATES = {"intact": {"stair_intact"}, "1310": {"case_1310", "case_after", "doors_closed"},
@@ -1228,7 +1342,7 @@ def _floor_at(x, y, z):
     return U if z >= U else 0.0
 
 def _set_state(state):
-    vis = {"mass_fly", "floors", "frames", "stair", "fly_extra", "furn"} | STATES[state]
+    vis = {"mass_fly", "floors", "frames", "stair", "fly_extra", "furn", "fixtures"} | STATES[state]
     if state == "intact": vis.add("stair_intact")
     def walk(lc):
         for ch in lc.children:
@@ -1348,6 +1462,7 @@ def main():
         for o in list(COL[name].objects): bpy.data.objects.remove(o, do_unlink=True)
         bpy.data.collections.remove(COL.pop(name))
     build_floors_and_frames(); build_east_stair(); build_ceilings_fly(); build_furniture()
+    if "v21" in ARGS: build_fixtures_v21()
     for name, lvl, x0, x1, y0, y1 in MASSES:
         pass  # объём и так сплошной; подпись — на плане
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "bunker_blockout_v1.blend"))
