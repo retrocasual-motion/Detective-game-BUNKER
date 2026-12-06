@@ -1156,5 +1156,25 @@
   "prompt": "design/references/kie_GEN78_stair_colours.json, GEN78-4",
   "refs": "design/blender/probe_stair_colors.py (цветной рендер 24-05)",
   "verdict": "проба (наложение): графит, «киношная» вспышка: геометрия совпала; хомута нет, ржавчина на тройнике — лишняя"
+ },
+ {
+  "file": "references/places/probe_gen79/GEN79-1.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN79_stair_details.json, GEN79-1",
+  "refs": "design/blender/probe_stair_colors.py (графит, рендер 24-05 с деталями стен)",
+  "verdict": "проба (наложение): детали из 3D: камера и марш сменились, рыжая ржавчина на плите — брак"
+ },
+ {
+  "file": "references/places/probe_gen79/GEN79-2.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN79_stair_details.json, GEN79-2",
+  "refs": "design/blender/probe_stair_colors.py (графит, рендер 24-05 с деталями стен)",
+  "verdict": "проба (наложение): детали + мелкие нейтральные: кадр совпал, хомут и порванная полоса видны, стены разбиты; лишнее — ржавая кромка основания и рыжий остаток полосы"
  }
 ]
