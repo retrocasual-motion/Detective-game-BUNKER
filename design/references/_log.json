@@ -1196,5 +1196,15 @@
   "prompt": "design/references/kie_GEN80_stair_walls.json, GEN80-2",
   "refs": "design/blender/probe_stair_colors.py (stair_color_2_graphite_detB.jpg)",
   "verdict": "проба (наложение): DT-B, кадр совпал, полоса VAULTLINE по шахте читается; вид остался 3D-рендером, порванной полосы нет"
+ },
+ {
+  "file": "references/places/probe_gen81/GEN81-1.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN81_stair_walls_final.json, GEN81-1",
+  "refs": "design/blender/probe_stair_colors.py (stair_color_2_graphite.jpg, DT-A с коробкой)",
+  "verdict": "проба (наложение): кадр совпал; трубы, щиток, выключатель, коробка внизу на месте; полоса в хомуте стальная; лишнее — рыжий бок плиты, вспышка мягче GEN78-4"
  }
 ]
