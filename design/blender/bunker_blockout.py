@@ -444,6 +444,7 @@ def geom_check():
                 msg = f"стык без стены {l1}: «{n1}» и «{n2}» (зазор {-gap:.2f} м)"
                 ok = (k1 != "room" and k2 != "room") or {n1, n2} in OPEN_JOINS or n1.startswith("ниша") or n2.startswith("ниша")
                 (info if ok else err).append(msg + (" — открытая арка, задумано" if {n1, n2} in OPEN_JOINS else ""))
+    if FURN: err += furn_check()
     for name, l, x0, x1, y0, y1, zone, kind in SPACES:
         (mx0, mx1), (my0, my1) = MASS_EXT[l]
         if x0 < mx0 or x1 > mx1 or y0 < my0 or y1 > my1: err.append(f"«{name}» выходит за массу уровня {l}")
@@ -483,8 +484,8 @@ def render_plan():
     meta = {}
     for lvl, (cx, cy, scale) in PLAN_VIEW.items():
         # объекты уровня: массы и полы/рамы по высоте
-        show({"mass_plan", "floors", "frames", "stair"})
-        for o in list(COL["mass_plan"].objects) + list(COL["floors"].objects) + list(COL["frames"].objects) + list(COL["stair"].objects):
+        show({"mass_plan", "floors", "frames", "stair", "furn"})
+        for o in list(COL["mass_plan"].objects) + list(COL["floors"].objects) + list(COL["frames"].objects) + list(COL["stair"].objects) + list(COL.get("furn", bpy.data.collections.new("_e")).objects):
             zc = o.location.z if not o.name.startswith("mass") else (o.location.z - 0.5)
             mine = (zc < 3.9) if lvl == "low" else (zc >= 3.5)
             if o.name.startswith("mass_"):
@@ -503,8 +504,8 @@ def render_axo():
     sh = bpy.context.scene.display.shading
     sh.shadow_intensity = 0.25; sh.cavity_ridge_factor = 0.6; sh.cavity_valley_factor = 0.6
     for o in COL["mass_plan"].objects: o.color = CONCRETE
-    show({"mass_plan", "floors", "frames", "stair"})
-    objs = [o for col in ("mass_plan", "floors", "frames", "stair") for o in COL[col].objects]
+    show({"mass_plan", "floors", "frames", "stair", "furn"})
+    objs = [o for col in ("mass_plan", "floors", "frames", "stair", "furn") if col in COL for o in COL[col].objects]
     c = cam("cam_axo"); c.data.type = "ORTHO"
     views = AXO_VIEW
     for lvl, (tgt, scale) in views.items():
@@ -548,7 +549,7 @@ FLY = [
 def render_fly(fps=25, speed=3.0, w=1280, h=720):
     setup_render(w, h)
     sc = bpy.context.scene
-    show({"mass_fly", "floors", "frames", "stair", "fly_extra"})
+    show({"mass_fly", "floors", "frames", "stair", "fly_extra", "furn"})
     c = cam("cam_fly"); c.data.type = "PERSP"; c.data.lens = 18; c.data.clip_start = 0.05
     frames, labels, arrive = [], [], []
     for i in range(len(FLY) - 1):
@@ -827,12 +828,12 @@ def apply_v21():
     ]
     MASS_EXT = {"up": ((-27.0, 36.0), (-12.0, 32.0)), "low": ((-12.0, 36.0), (-12.0, 14.5))}
     PLAN_VIEW = {"up": (4.5, 10.0, 130.0), "low": (12.0, 1.0, 82.0)}
-    AXO_VIEW = {"up": ((4.5, 9.0, 4.0), 76.0), "low": ((12.0, 1.0, 0.0), 58.0)}
+    AXO_VIEW = {"up": ((2.0, 0.0, 4.0), 86.0), "low": ((11.0, -1.0, 0.0), 64.0)}
 
 def render_doors(w=480, h=360):
     """Кадр на каждую дверь с обеих сторон, из глубины помещения на 2,4 м: проверка стыков глазами."""
     setup_render(w, h)
-    show({"mass_fly", "floors", "frames", "stair", "fly_extra"})
+    show({"mass_fly", "floors", "frames", "stair", "fly_extra", "furn"})
     c = cam("cam_door"); c.data.type = "PERSP"; c.data.lens = 16; c.data.clip_start = 0.05
     d_out = os.path.join(OUT, "doors"); os.makedirs(d_out, exist_ok=True)
     sc = bpy.context.scene
@@ -855,6 +856,210 @@ def render_doors(w=480, h=360):
             sc.render.filepath = os.path.join(d_out, f"d{k:03d}_{lvl}_{x}_{y}_{'ab'[sgn > 0]}.jpg")
             bpy.ops.render.render(write_still=True)
 
+# ---------- мебель (крупная, простыми формами; Blender — только опора кадров) ----------
+FURN = []   # (помещение, имя, x0, x1, y0, y1, z0, z1 от пола, цвет)
+WOOD, WOODL = hexc("#5b4636"), hexc("#7a5f45")
+OCHRE, TEAL, LINEN = hexc("#b08a4a"), hexc("#3f6e72"), hexc("#d6cfbf")
+STEEL, EQUIP, DARK = hexc("#a4a7a6"), hexc("#c4c0b5"), hexc("#4a4c4e")
+
+def _f(room, name, x0, x1, y0, y1, z0, z1, col):
+    FURN.append((room, name, x0, x1, y0, y1, z0, z1, col))
+
+def _chair(room, x, y, face, col=WOOD):
+    """Стул 0,44: сиденье и спинка; face — куда смотрит сидящий (N/S/E/W)."""
+    _f(room, "стул", x - 0.22, x + 0.22, y - 0.22, y + 0.22, 0.0, 0.46, col)
+    bx = {"N": (x - 0.22, x + 0.22, y - 0.22, y - 0.16), "S": (x - 0.22, x + 0.22, y + 0.16, y + 0.22),
+          "E": (x - 0.22, x - 0.16, y - 0.22, y + 0.22), "W": (x + 0.16, x + 0.22, y - 0.22, y + 0.22)}[face]
+    _f(room, "спинка", *bx, 0.46, 0.92, col)
+
+def furniture_v21():
+    FURN.clear()
+    R = {s[0]: s[2:6] for s in SPACES}
+    # жилые: две кровати у длинных стен изголовьем к дальней стене, тумбочки, шкаф и столик у двери
+    for n in range(1, 7):
+        name = f"Жилая {n}"; x0, x1, y0, y1 = R[name]
+        west = n % 2 == 1                      # нечётные — к западу от коридора, дверь в восточной стене
+        far, near = (x0, x1) if west else (x1, x0); s = 1 if west else -1
+        bx = lambda a, b: (min(far + s * a, far + s * b), max(far + s * a, far + s * b))
+        for yb in ((y0, y0 + 0.9), (y1 - 0.9, y1)):
+            _f(name, "кровать", *bx(0.0, 2.0), *yb, 0.0, 0.45, LINEN)
+            _f(name, "изголовье", *bx(0.0, 0.06), *yb, 0.45, 0.95, WOOD)
+        _f(name, "тумбочка", *bx(0.0, 0.42), y0 + 0.95, y0 + 1.4, 0.0, 0.55, WOOD)
+        _f(name, "тумбочка", *bx(0.0, 0.42), y1 - 1.4, y1 - 0.95, 0.0, 0.55, WOOD)
+        nb = lambda a, b: (min(near - s * a, near - s * b), max(near - s * a, near - s * b))
+        _f(name, "шкаф", *nb(0.0, 0.6), y0, y0 + 1.0, 0.0, 2.0, WOOD)
+        _f(name, "столик", *nb(0.0, 0.6), y1 - 0.8, y1, 0.0, 0.74, WOOD)
+        _chair(name, near - s * 0.95, y1 - 0.4, "W" if west else "E")
+    x0, x1, y0, y1 = R["Душевая"]
+    for yy in (12.4, 13.8):
+        _f("Душевая", "перегородка", x0, x0 + 1.3, yy - 0.03, yy + 0.03, 0.15, 2.0, EQUIP)
+    _f("Душевая", "скамья", x1 - 0.45, x1, y1 - 1.0, y1 - 0.1, 0.0, 0.45, WOOD)
+    x0, x1, y0, y1 = R["Санузлы"]
+    for yy in (12.6, 13.8):
+        _f("Санузлы", "перегородка", x1 - 1.4, x1, yy - 0.03, yy + 0.03, 0.15, 2.0, EQUIP)
+    _f("Санузлы", "умывальники", x0 + 0.6, x0 + 2.2, y0, y0 + 0.5, 0.0, 0.85, EQUIP)
+    # шлюз и аварийный выход
+    _f("Шлюз", "скамья", -15.0, -14.6, 17.2, 18.8, 0.0, 0.45, WOOD)
+    _f("Шлюз", "стеллаж для обуви", -11.4, -11.0, 15.7, 17.1, 0.0, 0.5, WOOD)
+    _f("Шлюз", "пульт двери", -11.9, -11.4, 18.92, 19.0, 1.1, 1.6, DARK)
+    _f("Аварийный выход", "скобы лестницы", -18.2, -18.05, 16.0, 16.8, 0.0, 3.2, STEEL)
+    # общая зона: столовая (север-запад), гостиная (юг-восток); проходы и двери свободны
+    for ty in (-2.55, -4.75):
+        _f("Общая зона", "длинный стол", -16.8, -14.2, ty - 0.45, ty + 0.45, 0.0, 0.75, WOOD)
+        for cx in (-16.35, -15.5, -14.65):
+            _chair("Общая зона", cx, ty + 0.75, "S"); _chair("Общая зона", cx, ty - 0.75, "N")
+    _f("Общая зона", "доска объявлений", -17.4, -16.0, -0.04, 0.0, 1.0, 1.9, WOODL)
+    _f("Общая зона", "кулер", -8.45, -8.1, -0.5, -0.15, 0.0, 1.1, EQUIP)
+    _f("Общая зона", "ковёр", -14.6, -9.3, -9.4, -5.9, 0.0, 0.012, OCHRE)
+    _f("Общая зона", "книжный шкаф", -17.8, -16.2, -10.0, -9.6, 0.0, 2.0, WOOD)
+    _f("Общая зона", "тумба проигрывателя", -16.0, -14.8, -10.0, -9.55, 0.0, 0.8, WOOD)
+    _f("Общая зона", "проигрыватель", -15.75, -15.25, -9.95, -9.6, 0.8, 0.92, DARK)
+    _f("Общая зона", "полка пластинок", -14.7, -14.3, -10.0, -9.6, 0.0, 0.9, WOODL)
+    _f("Общая зона", "диван", -13.6, -11.6, -10.0, -9.15, 0.0, 0.8, TEAL)
+    _f("Общая зона", "диван", -8.85, -8.0, -7.3, -5.3, 0.0, 0.8, TEAL)
+    _f("Общая зона", "кресло", -14.5, -13.75, -7.9, -7.1, 0.0, 0.85, OCHRE)
+    _f("Общая зона", "кресло", -10.6, -9.85, -9.6, -8.85, 0.0, 0.85, OCHRE)
+    _f("Общая зона", "журнальный столик", -12.9, -11.7, -7.9, -7.3, 0.0, 0.42, WOOD)
+    _f("Общая зона", "счётчик дней", -8.04, -8.0, -6.8, -5.8, 1.7, 2.2, DARK)
+    # медкабинет (опись 39): стол медика у дальней стены лицом к двери, стеклянный шкаф, кушетка, копир на тумбе
+    _f("Медкабинет", "стол медика", -24.5, -23.75, -4.1, -2.5, 0.0, 0.75, WOODL)
+    _chair("Медкабинет", -23.35, -3.3, "W")
+    _f("Медкабинет", "стеклянный шкаф", -23.2, -21.9, -0.75, -0.3, 0.0, 1.9, STEEL)
+    _f("Медкабинет", "кушетка", -23.6, -21.6, -6.2, -5.5, 0.0, 0.6, LINEN)
+    _f("Медкабинет", "тумба копира", -24.5, -23.9, -0.9, -0.3, 0.0, 0.6, WOOD)
+    _f("Медкабинет", "копир", -24.45, -23.95, -0.85, -0.35, 0.6, 0.95, EQUIP)
+    _f("Медкабинет", "щит ключей", -20.6, -20.1, -0.34, -0.3, 1.3, 1.75, WOODL)
+    _f("Медкабинет", "раковина", -19.9, -19.4, -6.2, -5.75, 0.0, 0.85, EQUIP)
+    x0, x1, y0, y1 = R["Склад мед."]
+    _f("Склад мед.", "стеллаж", x0, x0 + 0.5, y0 + 0.2, y1 - 0.2, 0.0, 2.0, STEEL)
+    _f("Склад мед.", "стеллаж", x0 + 0.8, x1 - 1.4, y0, y0 + 0.5, 0.0, 2.0, STEEL)
+    _f("Склад мед.", "стеллаж", x0 + 0.8, x1 - 1.4, y1 - 0.5, y1, 0.0, 2.0, STEEL)
+    # кабинет координатора
+    _f("Кабинет координатора", "стол", -6.4, -4.8, 2.3, 3.0, 0.0, 0.75, WOOD)
+    _chair("Кабинет координатора", -5.6, 1.85, "N")
+    _f("Кабинет координатора", "стеллаж с папками", -2.95, -2.5, 0.2, 2.2, 0.0, 2.0, WOOD)
+    _chair("Кабинет координатора", -6.8, 0.6, "E")
+    # кабинет руководителя (A-281, 25): стол посередине у дальней стены, слева шкаф, справа столик и раскладушка
+    _f("Кабинет руководителя", "стол", 19.7, 21.3, -5.45, -4.7, 0.0, 0.75, WOOD)
+    _f("Кабинет руководителя", "кресло", 20.2, 20.8, -6.25, -5.65, 0.0, 1.05, DARK)
+    _f("Кабинет руководителя", "шкаф со стеклом", 23.55, 24.0, -4.9, -3.5, 0.0, 1.9, WOOD)
+    _f("Кабинет руководителя", "приставной столик", 16.3, 16.85, -3.5, -2.75, 0.0, 0.7, WOOD)
+    _f("Кабинет руководителя", "принтер", 16.35, 16.8, -3.4, -2.85, 0.7, 0.92, EQUIP)
+    _f("Кабинет руководителя", "раскладушка", 16.3, 17.05, -6.4, -4.5, 0.0, 0.4, TEAL)
+    _f("Кабинет руководителя", "ковёр", 18.6, 22.4, -5.9, -3.3, 0.0, 0.012, OCHRE)
+    # комната анкет (40): стол лицом к двери, слева стеллаж
+    _f("Комната анкет", "стол", 19.6, 21.4, 4.6, 5.35, 0.0, 0.75, WOOD)
+    _chair("Комната анкет", 20.5, 5.7, "S")
+    _f("Комната анкет", "стеллаж", 18.5, 18.95, 3.1, 5.7, 0.0, 1.9, WOOD)
+    _f("Хоз. помещение", "полки", 25.25, 25.7, 2.0, 5.6, 0.0, 1.8, STEEL)
+    _f("Хоз. помещение", "тележка", 23.2, 23.9, 4.6, 5.4, 0.0, 0.9, DARK)
+    # низ: кухня (терминал — на западной стене), склад, снаряжение, кладовая, холодный склад
+    _f("Кухня", "рабочие столы", -7.6, -5.0, 1.5, 2.1, 0.0, 0.9, STEEL)
+    _f("Кухня", "рабочие столы", -3.8, 0.4, 1.5, 2.1, 0.0, 0.9, STEEL)
+    _f("Кухня", "плита", -5.0, -3.8, 1.5, 2.15, 0.0, 0.92, DARK)
+    _f("Кухня", "вытяжка", -5.1, -3.7, 1.5, 2.1, 1.85, 2.3, STEEL)
+    _f("Кухня", "холодильник", -7.8, -7.0, 6.85, 7.5, 0.0, 1.9, EQUIP)
+    _f("Кухня", "холодильник", -6.9, -6.1, 6.85, 7.5, 0.0, 1.9, EQUIP)
+    _f("Кухня", "стеллаж", -3.8, -1.0, 7.1, 7.5, 0.0, 1.8, STEEL)
+    _f("Кухня", "остров", -5.0, -2.0, 3.8, 4.8, 0.0, 0.9, STEEL)
+    _f("Кухня", "терминал кухни", -8.0, -7.95, 4.2, 4.8, 1.1, 1.5, DARK)
+    x0, x1, y0, y1 = R["Склад"]
+    _f("Склад", "стеллаж", x0, x0 + 0.6, y0 + 1.2, y1, 0.0, 2.2, STEEL)
+    _f("Склад", "стеллаж", x0 + 0.9, x1 - 0.9, y1 - 0.6, y1, 0.0, 2.2, STEEL)
+    _f("Склад", "стеллаж", x1 - 0.6, x1, y0 + 1.2, y1, 0.0, 2.2, STEEL)
+    _f("Склад", "стеллаж", -5.6, -4.4, 9.6, 10.6, 0.0, 2.0, STEEL)
+    x0, x1, y0, y1 = R["Снаряжение"]
+    _f("Снаряжение", "шкафчики", x0, x0 + 0.5, y0 + 1.2, y1, 0.0, 2.0, TEAL)
+    _f("Снаряжение", "стеллаж", x0 + 0.8, x1, y1 - 0.5, y1, 0.0, 2.0, STEEL)
+    _f("Снаряжение", "стеллаж", x1 - 0.5, x1, y0 + 1.2, y1 - 0.8, 0.0, 2.0, STEEL)
+    x0, x1, y0, y1 = R["Кладовая"]
+    _f("Кладовая", "полки", x0, x0 + 0.5, y0 + 1.2, y1, 0.0, 2.0, STEEL)
+    _f("Кладовая", "полки", x0 + 0.8, x1 - 0.8, y1 - 0.5, y1, 0.0, 2.0, STEEL)
+    _f("Кладовая", "полки", x1 - 0.5, x1, y0 + 1.2, y1, 0.0, 2.0, STEEL)
+    x0, x1, y0, y1 = R["Холодный склад"]
+    _f("Холодный склад", "стеллаж", x0 + 1.2, x1, y1 - 0.5, y1, 0.0, 2.0, STEEL)
+    _f("Холодный склад", "стеллаж", x0 + 1.2, x1, y0, y0 + 0.5, 0.0, 2.0, STEEL)
+    _f("Холодный склад", "стеллаж", x1 - 0.5, x1, y0 + 0.8, y1 - 0.8, 0.0, 2.0, STEEL)
+    # техническая (08 п. 6.3, 24): панель отметки в ~4 м от двери, щит генератора, насосы, бак, верстак
+    _f("Техническая", "панель отметки", -2.4, -1.6, -1.65, -1.3, 1.0, 1.8, DARK)
+    _f("Техническая", "щит генератора", -6.2, -4.2, -1.75, -1.3, 0.0, 2.0, DARK)
+    _f("Техническая", "насос", -8.8, -7.6, -6.4, -5.4, 0.0, 1.0, STEEL)
+    _f("Техническая", "насос", -7.2, -6.0, -6.4, -5.4, 0.0, 1.0, STEEL)
+    _f("Техническая", "бак суточного запаса", -9.8, -8.4, -3.6, -2.0, 0.0, 1.6, EQUIP)
+    _f("Техническая", "верстак", -4.5, -2.3, -7.0, -6.3, 0.0, 0.9, WOOD)
+    # машинный зал
+    _f("Машинный зал (агрегаты)", "генератор", 10.0, 13.5, -3.6, -2.0, 0.0, 1.6, DARK)
+    _f("Машинный зал (агрегаты)", "генератор", 19.0, 22.5, -3.6, -2.0, 0.0, 1.6, DARK)
+    _f("Машинный зал (агрегаты)", "фильтровентиляция", 14.0, 15.6, -2.4, -1.3, 0.0, 2.2, STEEL)
+    _f("Машинный зал (агрегаты)", "резервуар", 23.5, 25.3, -4.3, -2.3, 0.0, 2.0, EQUIP)
+    # узел связи: стойка линии, стол с телефоном и терминалом, заслонки в стене шахты (BP10)
+    _f("Узел связи", "стойка аппаратуры", 27.0, 28.4, 4.8, 5.4, 0.0, 2.0, DARK)
+    _f("Узел связи", "стол", 22.4, 24.0, 4.7, 5.4, 0.0, 0.75, WOOD)
+    _chair("Узел связи", 23.2, 4.3, "N")
+    _f("Узел связи", "заслонка кабельного ввода", 29.6, 30.4, 1.8, 1.9, 0.5, 1.2, STEEL)
+    _f("Узел связи", "заслонка вентиляции", 31.2, 32.2, 1.8, 1.9, 1.6, 2.3, STEEL)
+    # радиопост (50): стол оператора у дальней от шахты стены, стойка приёмника у восточной стены
+    _f("Радиопост", "стол оператора", 28.4, 30.6, -7.5, -6.8, 0.0, 0.75, WOOD)
+    _chair("Радиопост", 29.5, -6.4, "S")
+    _f("Радиопост", "стойка приёмника", 33.0, 33.5, -5.6, -3.6, 0.0, 2.0, DARK)
+
+def furn_check():
+    err = []
+    R = {s[0]: (s[1],) + tuple(s[2:6]) for s in SPACES}
+    for room, name, x0, x1, y0, y1, z0, z1, _ in FURN:
+        l, rx0, rx1, ry0, ry1 = R[room]
+        if x0 < rx0 - 0.01 or x1 > rx1 + 0.01 or y0 < ry0 - 0.01 or y1 > ry1 + 0.01:
+            err.append(f"«{name}» в «{room}» выходит в стену")
+        for dl, dx, dy, dax, dw, _z in DOORS:
+            if dl != l: continue
+            zx0, zx1, zy0, zy1 = ((dx - dw / 2 - 0.05, dx + dw / 2 + 0.05, dy - 0.9, dy + 0.9) if dax == "x" else
+                                  (dx - 0.9, dx + 0.9, dy - dw / 2 - 0.05, dy + dw / 2 + 0.05))
+            if min(x1, zx1) - max(x0, zx0) > 0.01 and min(y1, zy1) - max(y0, zy0) > 0.01 and z0 < 2.0:
+                err.append(f"«{name}» в «{room}» загораживает дверь ({dx}, {dy})")
+    for i in range(len(FURN)):
+        for j in range(i + 1, len(FURN)):
+            a, b = FURN[i], FURN[j]
+            if a[0] != b[0] or {a[1], b[1]} & {"ковёр", "спинка"} : continue
+            if (min(a[3], b[3]) - max(a[2], b[2]) > 0.01 and min(a[5], b[5]) - max(a[4], b[4]) > 0.01
+                    and min(a[7], b[7]) - max(a[6], b[6]) > 0.01):
+                err.append(f"«{a[1]}» и «{b[1]}» в «{a[0]}» пересекаются")
+    return err
+
+def build_furniture():
+    for room, name, x0, x1, y0, y1, z0, z1, col in FURN:
+        lvl = next(s[1] for s in SPACES if s[0] == room)
+        box(f"m_{room}_{name}", x0, x1, y0, y1, LVL[lvl] + 0.02 + z0, LVL[lvl] + 0.02 + z1, color=col, col="furn")
+
+def render_rooms(w=960, h=640):
+    """Каждая комната с мебелью: из проёма двери внутрь, на высоте глаз (rooms_view/)."""
+    setup_render(w, h)
+    show({"mass_fly", "floors", "frames", "stair", "fly_extra", "furn"})
+    c = cam("cam_room"); c.data.type = "PERSP"; c.data.lens = 13; c.data.clip_start = 0.05
+    d_out = os.path.join(OUT, "rooms_view"); os.makedirs(d_out, exist_ok=True)
+    sc = bpy.context.scene
+    try: sc.render.image_settings.media_type = "IMAGE"
+    except Exception: pass
+    sc.render.image_settings.file_format = "JPEG"
+    for k, (name, lvl, x0, x1, y0, y1, zone, kind) in enumerate(SPACES):
+        if kind != "room" or name.startswith("ниша") or not any(r == name for r, *_ in FURN): continue
+        z = LVL[lvl]; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        best = None
+        for dl, dx, dy, dax, dw, _ in DOORS:
+            if dl != lvl: continue
+            if dax == "x" and x0 <= dx <= x1 and min(abs(dy - y0), abs(dy - y1)) < 0.9:
+                p = Vector((dx, y0 + 0.25 if abs(dy - y0) < abs(dy - y1) else y1 - 0.25, z + 1.6))
+            elif dax == "y" and y0 <= dy <= y1 and min(abs(dx - x0), abs(dx - x1)) < 0.9:
+                p = Vector((x0 + 0.25 if abs(dx - x0) < abs(dx - x1) else x1 - 0.25, dy, z + 1.6))
+            else:
+                continue
+            dist = (p.xy - Vector((cx, cy))).length
+            if best is None or dist > best[1]: best = (p, dist)
+        if not best: continue
+        p = best[0]; t = Vector((cx, cy, z + 0.8))
+        c.location = p; c.rotation_euler = (t - p).to_track_quat("-Z", "Y").to_euler()
+        sc.render.filepath = os.path.join(d_out, f"r{k:02d}_{lvl}_{name}.jpg")
+        bpy.ops.render.render(write_still=True)
+
 # ---------- main ----------
 def main():
     if "v2" in ARGS or "v21" in ARGS:
@@ -863,6 +1068,7 @@ def main():
         apply_v21()
     for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)
     for c in list(bpy.data.collections): bpy.data.collections.remove(c)
+    if "v21" in ARGS: furniture_v21()
     route_report(); geom_check()
     if "check" in ARGS: return
     build("plan"); build("fly")
@@ -871,7 +1077,7 @@ def main():
     for name in ("cut_plan", "cut_fly"):
         for o in list(COL[name].objects): bpy.data.objects.remove(o, do_unlink=True)
         bpy.data.collections.remove(COL.pop(name))
-    build_floors_and_frames(); build_east_stair(); build_ceilings_fly()
+    build_floors_and_frames(); build_east_stair(); build_ceilings_fly(); build_furniture()
     for name, lvl, x0, x1, y0, y1 in MASSES:
         pass  # объём и так сплошной; подпись — на плане
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "bunker_blockout_v1.blend"))
@@ -879,6 +1085,7 @@ def main():
     if "axo" in ARGS: render_axo()
     if "fly" in ARGS: render_fly()
     if "doors" in ARGS: render_doors()
+    if "rooms" in ARGS: render_rooms()
     # подписи для разметки плана
     json.dump({"spaces": [s[:7] for s in SPACES] + [TUNNEL + ("out",)], "masses": MASSES, "voids": VOIDS, "sx": SX},
               open(os.path.join(OUT, "layout.json"), "w", encoding="utf-8"), ensure_ascii=False)
