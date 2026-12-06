@@ -1256,5 +1256,55 @@
   "prompt": "design/references/kie_GEN85_stair_one_edit.json, GEN85-1",
   "refs": "references/places/probe_gen79/GEN79-2.png",
   "verdict": "проба (одна правка от GEN79-2): стены едины, лишнее убрано, щиток маленький, ржавый излом и анкеры на месте, кадр совпал; осталась лестница в шахте, остаток полосы ржавый"
+ },
+ {
+  "file": "references/places/probe_gen86/GEN86-1.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN86_stair_box_corner.json, GEN86-1",
+  "refs": "references/places/probe_gen86_src.png (монтаж из GEN85-1: коробка перенесена в угол)",
+  "verdict": "проба (правка монтажа): коробка в углу, лестница в шахте убрана, полоса оцинкованная, излом и анкеры на месте; трубки коробки идут вниз"
+ },
+ {
+  "file": "references/places/probe_gen87/GEN87-1.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN87_corridors.json, GEN87-1",
+  "refs": "design/blender/probe_corridors.py (corr_22-01_day.jpg)",
+  "verdict": "проба CR-A (22-01): кадр совпал; бетон с опалубкой, панель и полосы, трубки по пяте свода; лента чёрно-белая"
+ },
+ {
+  "file": "references/places/probe_gen87/GEN87-2.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN87_corridors.json, GEN87-2",
+  "refs": "design/blender/probe_corridors.py (corr_22-01_day.jpg)",
+  "verdict": "проба CR-B (22-01): кадр совпал; жёлтая труба, разделители, стрелки без текста; у двери на лестницу жёлтого нет"
+ },
+ {
+  "file": "references/places/probe_gen87/GEN87-3.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN87_corridors.json, GEN87-3",
+  "refs": "design/blender/probe_corridors.py (corr_upper_day.jpg)",
+  "verdict": "проба CR-D (верхний коридор): дуга, бетон, полосы, без жёлтого; план не менялся — только вид"
+ },
+ {
+  "file": "references/places/probe_gen87/GEN87-4.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN87_corridors.json, GEN87-4",
+  "refs": "design/blender/probe_corridors.py (corr_upper_day.jpg)",
+  "verdict": "проба CR-D + жёлтые акценты: дуга, рёбра свода, жёлтая труба и разделители, стрелки"
  }
 ]

@@ -439,38 +439,56 @@ def build_shaft_details(variant=None):
     Ничего красного и ничего у угла с плитой (P-1); надписей нет; не улики — в деле не упоминаются."""
     F = "fixtures"
     variant = variant or ("B" if "detB" in ARGS else "A")
-    GALV, PIPE, BOXC = hexc("#9a9c98"), hexc("#b9b4a6"), hexc("#7d7f78")
+    GALV, PIPE, BOXC, DARKG = hexc("#9a9c98"), hexc("#b9b4a6"), hexc("#7d7f78"), hexc("#3a3b38")
     OLV, OLVL = hexc("#5f5f40"), hexc("#7a7c55")
     T = 0.012                                                            # толщина краски-панели
     PH = 0.9                                                             # верх оливковой панели
     STRIPES = (U + 0.97, U + 1.03, U + 1.09)                             # полоса — сразу над панелью: в 24-05 стена видна до ~1,2 м
     # служебный коридор: панель по низу, фирменная полоса из трёх линий, лоток и трубы под сводом
-    def runs(sign):
-        """Куски стены коридора между дверными проёмами (панель и полоса двери не пересекают)."""
-        cuts = sorted((dx - dw / 2 - 0.08, dx + dw / 2 + 0.08) for dl, dx, dy, dax, dw, _ in DOORS
-                      if dl == "up" and dax == "x" and 15.5 < dx < SX and 0 < dy * sign < 2.2)
-        out, x = [], 15.6
-        for c0, c1 in cuts:
+    NICH = [(x0, x1, y0, y1) for n, lv, x0, x1, y0, y1, *_ in SPACES if n.startswith("ниша") and lv == "up" and 15.5 < x0 < SX]
+    def door_cuts(yline):
+        return sorted((dx - dw / 2 - 0.08, dx + dw / 2 + 0.08) for dl, dx, dy, dax, dw, _ in DOORS
+                      if dl == "up" and dax == "x" and 15.5 < dx < SX and abs(dy - yline) < 0.3)
+    def runs(cuts, x, xend):
+        """Куски стены между вырезами (двери и ниши: панель и полоса не висят в воздухе поперёк ниши)."""
+        out = []
+        for c0, c1 in sorted(cuts):
             if c0 > x: out.append((x, c0))
             x = max(x, c1)
-        return out + ([(x, SX - 0.3)] if x < SX - 0.3 else [])
-    for side, sign, y0, y1 in (("с", 1, 1.0 - T, 1.0), ("ю", -1, -1.0, -1.0 + T)):
-        dy = -0.002 if sign > 0 else 0.002
-        for n, (x0, x1) in enumerate(runs(sign)):
-            box(f"панель коридора {side}{n}", x0, x1, y0, y1, U, U + PH, color=OLV, col=F)
-            for k, z in enumerate(STRIPES):
-                box(f"полоса VAULTLINE коридора {side}{n}.{k}", x0, x1, y0 + dy, y1 + dy, z, z + 0.035, color=OLVL, col=F)
+        return out + ([(x, xend)] if x < xend else [])
+    def panel(name, x0, x1, y0, y1, nrm):
+        """Панель до PH и три линии полосы над ней; nrm — сдвиг линий от стены в комнату (x или y)."""
+        box(f"панель коридора {name}", x0, x1, y0, y1, U, U + PH, color=OLV, col=F)
+        dx, dy = nrm
+        for k, z in enumerate(STRIPES):
+            box(f"полоса VAULTLINE коридора {name}.{k}", x0 + dx, x1 + dx, y0 + dy, y1 + dy, z, z + 0.035, color=OLVL, col=F)
+    for side, sign in (("с", 1), ("ю", -1)):
+        yw = 1.0 * sign
+        nich = [(a, b, c, d) for a, b, c, d in NICH if (c + d) * sign > 0]
+        cuts = door_cuts(yw) + [(a, b) for a, b, *_ in nich]
+        y0, y1 = (yw - T, yw) if sign > 0 else (yw, yw + T)
+        for n, (x0, x1) in enumerate(runs(cuts, 15.6, SX - 0.3)):
+            panel(f"{side}{n}", x0, x1, y0, y1, (0, -0.002 * sign))
+        for m, (a, b, c, d) in enumerate(nich):       # ниша: задняя стена (с вырезом двери) и два торца
+            yb = d if sign > 0 else c
+            by0, by1 = (yb - T, yb) if sign > 0 else (yb, yb + T)
+            for n, (x0, x1) in enumerate(runs(door_cuts(yb), a, b)):
+                panel(f"ниша {side}{m}.{n}", x0, x1, by0, by1, (0, -0.002 * sign))
+            for e, xe in enumerate((a, b)):
+                xx0, xx1 = (xe, xe + T) if e == 0 else (xe - T, xe)
+                panel(f"ниша {side}{m} торец {e}", xx0, xx1, min(c, d), max(c, d), (0.002 if e == 0 else -0.002, 0))
     # трубы и лоток коридора убраны (автор 06.12: «коридор продумать отдельно»)
     # шахта: оливковая панель по низу западной стены (по обе стороны двери) и северной стены над площадкой
     WALLS = (("запад слева от двери", (SX, SX + T, -1.5, -0.5)), ("запад справа от двери", (SX, SX + T, 0.5, 1.5)),
              ("север над площадкой", (SX, SX + 1.5, 1.5 - T, 1.5)))
     for name, (x0, x1, y0, y1) in WALLS:
         box(f"панель шахты: {name}", x0, x1, y0, y1, U, U + PH, color=OLV, col=F)
-    if variant == "A":   # DT-A: трубы вдоль северной стены шахты (из стены в стену; автору нравятся)
-        for k, (z, r) in enumerate(((U + 0.66, 0.04), (U + 0.8, 0.03))):   # в 24-05 стена видна до ~1 м
-            cyl(f"труба северной стены шахты {k}", (SX, 1.43, z), (SX + 7.5, 1.43, z), r, PIPE, F)
-            for x in (SX + 0.6, SX + 2.6, SX + 4.6, SX + 6.6):
-                box(f"кронштейн трубы {k} {x:.1f}", x - 0.02, x + 0.02, 1.38, 1.5, z - r - 0.01, z - r + 0.005, color=GALV, col=F)
+    if variant == "A":   # DT-A: трубы вдоль северной стены шахты (из стены в стену; высоты — по принятой картинке GEN85-1)
+        for k, (z, r) in enumerate(((U + 0.5, 0.04), (U + 0.36, 0.035))):
+            cyl(f"труба северной стены шахты {k}", (SX, 1.44, z), (SX + 7.5, 1.44, z), r, PIPE, F)
+            for x in (SX + 0.35, SX + 1.6, SX + 3.1, SX + 4.6, SX + 6.1):   # хомут на шпильке с кронштейном
+                cyl(f"хомут трубы {k} {x:.1f}", (x - 0.018, 1.44, z), (x + 0.018, 1.44, z), r + 0.008, GALV, F)
+                box(f"шпилька хомута {k} {x:.1f}", x - 0.006, x + 0.006, 1.44 + r, 1.5, z - 0.006, z + 0.006, color=GALV, col=F)
     else:                # DT-B: полоса VAULTLINE продолжается в шахту (север — до конца стены шахты)
         STR = (("запад слева от двери", (SX + T, SX + T + 0.002, -1.5, -0.5)),
                ("запад справа от двери", (SX + T, SX + T + 0.002, 0.68, 1.5 - T)),   # у двери — выключатель
@@ -478,15 +496,24 @@ def build_shaft_details(variant=None):
         for name, (x0, x1, y0, y1) in STR:
             for k, z in enumerate(STRIPES):
                 box(f"полоса VAULTLINE шахты {name}.{k}", x0, x1, y0, y1, z, z + 0.035, color=OLVL, col=F)
-    if variant == "A":   # щиток справа от двери — небольшой, ближе к углу (в DT-B его нет: «убрать или меньше»)
-        box("щиток у двери", SX, SX + 0.1, 1.12, 1.36, U + 0.66, U + 0.94, color=BOXC, col=F)
-        box("щиток у двери: дверца", SX + 0.1, SX + 0.11, 1.14, 1.34, U + 0.68, U + 0.92, color=hexc("#8a8c85"), col=F)
-        cyl("трубка щитка", (SX + 0.05, 1.24, U + 0.94), (SX + 0.05, 1.24, U + 3.2), 0.014, BOXC, F)
-        # внизу на северной стене, ниже площадки: распаечная коробка с короткой трубкой вверх (было в GEN79-2, автору нравится)
-        JX, JZ = SX + 1.6, U - 0.5
+    if variant == "A":   # маленькая коробка в углу справа от двери (автор: «меньше и прямо в угол»), ~24 × 25 см
+        y0, y1, z0, z1 = 1.22, 1.47, U + 0.72, U + 0.97
+        box("щиток у двери", SX, SX + 0.085, y0, y1, z0, z1, color=BOXC, col=F)
+        box("щиток у двери: крышка", SX + 0.085, SX + 0.092, y0 + 0.01, y1 - 0.01, z0 + 0.01, z1 - 0.01, color=hexc("#8a8c85"), col=F)
+        for yy, zz in ((y0 + 0.025, z0 + 0.025), (y1 - 0.025, z0 + 0.025), (y0 + 0.025, z1 - 0.025), (y1 - 0.025, z1 - 0.025)):
+            cyl(f"щиток у двери: винт {yy:.2f} {zz:.2f}", (SX + 0.092, yy, zz), (SX + 0.097, yy, zz), 0.006, GALV, F)
+        for k, yy in enumerate((y0 + 0.07, y1 - 0.07)):   # два ввода снизу, трубки вниз к трубам (GEN86-1)
+            cyl(f"щиток у двери: ввод {k}", (SX + 0.045, yy, z0 - 0.03), (SX + 0.045, yy, z0), 0.016, DARKG, F)
+            cyl(f"трубка щитка {k}", (SX + 0.045, yy, U + 0.5), (SX + 0.045, yy, z0 - 0.03), 0.011, BOXC, F)
+        # внизу на северной стене, ниже площадки: распаечная коробка с короткой трубкой вверх к трубам (GEN85-1)
+        JX, JZ = SX + 1.45, U - 0.62
         box("коробка на стене шахты", JX - 0.08, JX + 0.08, 1.5 - 0.07, 1.5, JZ, JZ + 0.16, color=BOXC, col=F)
-        cyl("трубка коробки", (JX, 1.46, JZ + 0.16), (JX, 1.46, U + 0.66 - 0.04), 0.012, BOXC, F)
-    box("выключатель у двери", SX, SX + 0.03, 0.55, 0.62, U + 0.92, U + 1.02, color=BOXC, col=F)
+        box("коробка на стене шахты: крышка", JX - 0.07, JX + 0.07, 1.5 - 0.075, 1.5 - 0.07, JZ + 0.01, JZ + 0.15, color=hexc("#8a8c85"), col=F)
+        cyl("трубка коробки", (JX, 1.465, JZ + 0.16), (JX, 1.465, U + 0.36 - 0.035), 0.011, BOXC, F)
+    # выключатель у двери (рамка и клавиша) с трубкой вверх
+    box("выключатель у двери", SX, SX + 0.025, 0.54, 0.62, U + 0.74, U + 0.82, color=BOXC, col=F)
+    box("выключатель у двери: клавиша", SX + 0.025, SX + 0.032, 0.555, 0.605, U + 0.755, U + 0.805, color=hexc("#9b9d96"), col=F)
+    cyl("трубка выключателя", (SX + 0.012, 0.58, U + 0.82), (SX + 0.012, 0.58, U + 3.2), 0.009, BOXC, F)
 
 def _corner():
     """Угол восточной лестницы (SD-B): линия ограждения площадки XL (12 см от края), стойка марша с хомутом XM,
