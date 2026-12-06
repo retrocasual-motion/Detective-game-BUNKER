@@ -195,6 +195,13 @@ def ribs(name, x0, x1, y0, y1, z0, axis, step=1.8, depth=0.12, thick=0.18):
         rx, ry = (t, c) if axis == "x" else (c, t)
         if any(vx0 - 0.3 <= rx <= vx1 + 0.3 and vy0 - 1.2 <= ry <= vy1 + 1.2 for _, vx0, vx1, vy0, vy1 in VOIDS):
             t += step; continue
+        # не ставить пилястру ребра в проём боковой двери
+        lvl = "up" if z0 > 2 else "low"
+        side = [(dx if axis == "x" else dy, dw) for dl, dx, dy, dax, dw, _ in DOORS if dl == lvl and dax == axis and
+                ((axis == "x" and x0 - 0.5 <= dx <= x1 + 0.5 and min(abs(dy - y0), abs(dy - y1)) < 0.35) or
+                 (axis == "y" and y0 - 0.5 <= dy <= y1 + 0.5 and min(abs(dx - x0), abs(dx - x1)) < 0.9))]
+        if any(abs(t - pos) < dw / 2 + 0.25 for pos, dw in side):
+            t += step; continue
         outer, inner = [], []
         for i in range(segs + 1):
             a = i / segs * math.pi
@@ -391,6 +398,59 @@ def route_report(speed=3.0):
     txt = "\n".join(lines)
     open(os.path.join(OUT, "route_report.txt"), "w", encoding="utf-8").write(txt)
     print(txt)
+
+# ---------- проверка геометрии ----------
+OPEN_JOINS = [{"Общая зона", "Коридор жилого блока"}, {"Общая зона", "Верхний коридор"}]
+def _spaces_at(lvl, x, y):
+    out = []
+    for name, l, x0, x1, y0, y1, zone, kind in SPACES + [TUNNEL + ("out", TUNNEL_KIND)]:
+        if l == lvl and x0 - 1e-3 < x < x1 + 1e-3 and y0 - 1e-3 < y < y1 + 1e-3:
+            out.append(name)
+    for name, x0, x1, y0, y1 in VOIDS:
+        if x0 - 1e-3 < x < x1 + 1e-3 and y0 - 1e-3 < y < y1 + 1e-3:
+            out.append(name)
+    return out
+
+def geom_check():
+    """Двери: середина проёма — в стене, по обе стороны — разные помещения. Помещения: стены между ними,
+    перекрытия и стыки без стены — списком; помещения внутри массы своего уровня."""
+    err, info = [], []
+    for lvl, x, y, ax, w, zone in DOORS:
+        c = _spaces_at(lvl, x, y)
+        a = _spaces_at(lvl, x, y - 0.45) if ax == "x" else _spaces_at(lvl, x - 0.45, y)
+        b = _spaces_at(lvl, x, y + 0.45) if ax == "x" else _spaces_at(lvl, x + 0.45, y)
+        tag = f"дверь {lvl} ({x}, {y}) {ax} {w} м"
+        if c: err.append(f"{tag}: рама стоит не в стене, а внутри {c}")
+        if not a or not b: err.append(f"{tag}: с одной стороны нет помещения ({a or 'стена'} | {b or 'стена'})")
+        elif set(a) == set(b): err.append(f"{tag}: с обеих сторон одно помещение {a}")
+        else: info.append(f"{tag}: {a} | {b}")
+        # края проёма не выходят за общую стену
+        for e in (-w / 2 + 0.05, w / 2 - 0.05):
+            px, py = (x + e, y) if ax == "x" else (x, y + e)
+            aa = _spaces_at(lvl, px, py - 0.45) if ax == "x" else _spaces_at(lvl, px - 0.45, py)
+            bb = _spaces_at(lvl, px, py + 0.45) if ax == "x" else _spaces_at(lvl, px + 0.45, py)
+            if not aa or not bb:
+                err.append(f"{tag}: проём шире общей стены (край {e:+.2f} упирается в массу)"); break
+    sp = [s for s in SPACES if s[0]]
+    for i in range(len(sp)):
+        for j in range(i + 1, len(sp)):
+            n1, l1, ax0, ax1, ay0, ay1, _, k1 = sp[i]; n2, l2, bx0, bx1, by0, by1, _, k2 = sp[j]
+            if l1 != l2: continue
+            ox = min(ax1, bx1) - max(ax0, bx0); oy = min(ay1, by1) - max(ay0, by0)
+            if ox > 0.01 and oy > 0.01:
+                (info if "corr" in k1 + k2 else err).append(f"перекрытие {l1}: «{n1}» и «{n2}» {ox:.2f} × {oy:.2f} м")
+            elif (abs(ox) <= 0.15 and oy > 0.3) or (abs(oy) <= 0.15 and ox > 0.3):
+                gap = ox if abs(ox) <= 0.15 else oy
+                msg = f"стык без стены {l1}: «{n1}» и «{n2}» (зазор {-gap:.2f} м)"
+                ok = (k1 != "room" and k2 != "room") or {n1, n2} in OPEN_JOINS or n1.startswith("ниша") or n2.startswith("ниша")
+                (info if ok else err).append(msg + (" — открытая арка, задумано" if {n1, n2} in OPEN_JOINS else ""))
+    for name, l, x0, x1, y0, y1, zone, kind in SPACES:
+        (mx0, mx1), (my0, my1) = MASS_EXT[l]
+        if x0 < mx0 or x1 > mx1 or y0 < my0 or y1 > my1: err.append(f"«{name}» выходит за массу уровня {l}")
+    txt = chr(10).join(["ОШИБКИ:"] + (err or ["нет"]) + ["", "К СВЕДЕНИЮ (стыки коридоров, двери):"] + info)
+    open(os.path.join(OUT, "geom_report.txt"), "w", encoding="utf-8").write(txt)
+    print(txt)
+    return err
 
 # ---------- рендер ----------
 def setup_render(w, h, light="STUDIO"):
@@ -750,9 +810,50 @@ def apply_v21():
     i = [f[3] for f in FLY].index("Западная галерея")
     FLY[i:i] = [((3.4, 3.5, EYE), (-4.0, 4.0, 1.2), 0.6, "Кухня — из узла переходов"),
                 ((3.4, -4.0, EYE), (-4.0, -4.0, 1.2), 0.6, "Техническая — из узла переходов")]
+    # стыки (проверка геометрии 06.12): где по 07 противопожарная дверь — перегородка 0,3 м поперёк коридора
+    # и проём 1,6 м; где двери нет по делу — открытая арка без рамы (общая зона -> жилой блок, -> верхний коридор)
+    fix = {"Коридор жилого блока": (None, None, -0.1, None), "Верхний коридор": (-8.1, 13.7, None, None), "Нижний коридор": (4.2, None, None, None),
+           "Западная галерея": (4.2, None, None, None), "Хоз. помещение": (None, None, 1.3, None)}
+    SPACES = [(n, l, *(v if v is not None else o for v, o in zip(fix.get(n, (None,) * 4), (x0, x1, y0, y1))), z, k)
+              for n, l, x0, x1, y0, y1, z, k in SPACES]
+    SPACES.append(("Машинный зал (агрегаты)", "low", 8.3, 25.7, -4.7, -1.3, "serv", "room"))
+    MASSES = []
+    gone = {("up", -13.0, 0.0), ("up", -8.0, -3.0), ("up", 15.0, -2.0), ("up", 24.25, 1.5), ("low", 2.9, -5.0), ("low", 3.9, 0.0)}
+    DOORS = [d for d in DOORS if (d[0], d[1], d[2]) not in gone] + [
+        ("up", 13.85, -3.0, "y", 1.6, "corr"),           # противопожарная на повороте (07, обычно открыта)
+        ("low", 4.05, 0.0, "y", 1.6, "serv"),            # противопожарная на входе нижнего коридора (07)
+        ("low", 4.05, -6.0, "y", 1.6, "serv"),           # противопожарная на выходе галереи (07)
+        ("up", 24.25, 1.15, "x", 0.9, "serv"),           # хоз. помещение
+    ]
     MASS_EXT = {"up": ((-27.0, 36.0), (-12.0, 32.0)), "low": ((-12.0, 36.0), (-12.0, 14.5))}
     PLAN_VIEW = {"up": (4.5, 10.0, 130.0), "low": (12.0, 1.0, 82.0)}
     AXO_VIEW = {"up": ((4.5, 9.0, 4.0), 76.0), "low": ((12.0, 1.0, 0.0), 58.0)}
+
+def render_doors(w=480, h=360):
+    """Кадр на каждую дверь с обеих сторон, из глубины помещения на 2,4 м: проверка стыков глазами."""
+    setup_render(w, h)
+    show({"mass_fly", "floors", "frames", "stair", "fly_extra"})
+    c = cam("cam_door"); c.data.type = "PERSP"; c.data.lens = 16; c.data.clip_start = 0.05
+    d_out = os.path.join(OUT, "doors"); os.makedirs(d_out, exist_ok=True)
+    sc = bpy.context.scene
+    try: sc.render.image_settings.media_type = "IMAGE"
+    except Exception: pass
+    sc.render.image_settings.file_format = "JPEG"
+    k = 0
+    for lvl, x, y, ax, wd, zone in DOORS:
+        z = LVL[lvl]
+        for sgn in (-1, 1):
+            off = Vector((0, sgn * 2.4, 0)) if ax == "x" else Vector((sgn * 2.4, 0, 0))
+            p = Vector((x, y, z + 1.55)) + off
+            if not _spaces_at(lvl, p.x, p.y):
+                off = off * 0.45; p = Vector((x, y, z + 1.55)) + off
+            if not _spaces_at(lvl, p.x, p.y):
+                continue
+            t = Vector((x, y, z + 1.2))
+            c.location = p; c.rotation_euler = (t - p).to_track_quat("-Z", "Y").to_euler()
+            k += 1
+            sc.render.filepath = os.path.join(d_out, f"d{k:03d}_{lvl}_{x}_{y}_{'ab'[sgn > 0]}.jpg")
+            bpy.ops.render.render(write_still=True)
 
 # ---------- main ----------
 def main():
@@ -762,7 +863,8 @@ def main():
         apply_v21()
     for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)
     for c in list(bpy.data.collections): bpy.data.collections.remove(c)
-    route_report()
+    route_report(); geom_check()
+    if "check" in ARGS: return
     build("plan"); build("fly")
     for m in list(COL["mass_plan"].objects) + list(COL["mass_fly"].objects):
         apply_mod(m)
@@ -776,6 +878,7 @@ def main():
     if "plan" in ARGS: render_plan()
     if "axo" in ARGS: render_axo()
     if "fly" in ARGS: render_fly()
+    if "doors" in ARGS: render_doors()
     # подписи для разметки плана
     json.dump({"spaces": [s[:7] for s in SPACES] + [TUNNEL + ("out",)], "masses": MASSES, "voids": VOIDS, "sx": SX},
               open(os.path.join(OUT, "layout.json"), "w", encoding="utf-8"), ensure_ascii=False)

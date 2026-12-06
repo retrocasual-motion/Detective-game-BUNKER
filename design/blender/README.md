@@ -62,7 +62,7 @@
 |---|---|---|
 | `README.md` | этот файл | есть |
 | `bunker_blockout.py` | скрипт сцены: оба уровня, комнаты, двери, своды с рёбрами, восточная и общая лестницы; отчёт путей против E08; рендеры `-- plan axo fly` (планы, объёмный вид по уровням, облёт `fly_v1.mp4` с подписями и кадры точек). Запуск: `blender.exe -b --factory-startup -P design/blender/bunker_blockout.py -- plan axo fly`; результат — `bunker-media/blender/places_v1/` | есть, 06.12 (v1) |
-| `bunker_blockout.py -- v21 …` | компактная раскладка CP-B после проверки таймингов (v2.1; `-- v2 …` — первая v2). `route_report.txt` считает прямые пути и кольца и запасы алиби в секундах против 8:44:46 и 8:44:52. Результат — `bunker-media/blender/places_v2_1/` | есть, 06.12 (v2.1) |
+| `bunker_blockout.py -- v21 …` | компактная раскладка CP-B после проверки таймингов (v2.1; `-- v2 …` — первая v2). `route_report.txt` считает прямые пути и кольца и запасы алиби в секундах против 8:44:46 и 8:44:52. Результат — `bunker-media/blender/places_v2_1/`. Проверка геометрии: `-- v21 check` → `geom_report.txt` (двери в стене, разные помещения по сторонам, стыки без стены, выход за массу); `-- v21 doors` → `doors/` — кадр на каждую дверь с обеих сторон | есть, 06.12 (v2.1) |
 | `annotate_plan.py` | подписи на планах (PIL) после `-- plan`: `python design/blender/annotate_plan.py [папка рендера]` | есть, 06.12 |
 | `compare_plans.py` | v1 и компактный план в одном масштабе с размером пятна: `python design/blender/compare_plans.py [v2_1]` | есть, 06.12 |
 | `room_cards.py` | карточки комнат с размерами: `python design/blender/room_cards.py [папка рендера]` | есть, 06.12 |
