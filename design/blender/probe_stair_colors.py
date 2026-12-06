@@ -11,7 +11,7 @@ day — обычный тёплый свет (28.10); flash — добавляе
 import bpy, os, sys, math
 from mathutils import Vector, Quaternion
 
-HERE = "E:/Projects/Detective-game-BUNKER/.claude/worktrees/bunker-places-582cd8/design/blender"
+HERE = os.path.dirname(os.path.abspath(__file__))
 g = {"__name__": "bunker_blockout", "__file__": os.path.join(HERE, "bunker_blockout.py")}
 exec(compile(open(g["__file__"], encoding="utf-8").read(), g["__file__"], "exec"), g)
 g["build_case_props"]()
