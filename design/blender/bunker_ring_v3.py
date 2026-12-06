@@ -296,6 +296,8 @@ def case_cams_v3():
 
 
 B["case_cams"] = case_cams_v3
+for _k in list(B["STATES"]):                          # кадры дела: _set_state исключает всё вне списка — детали коридоров тоже
+    B["STATES"][_k] = set(B["STATES"][_k]) | {"details"}
 _orig_show = B["show"]
 B["show"] = lambda names: _orig_show(set(names) | ({"details"} if "fixtures" in names else set()))   # детали коридоров — и в пролёте, и в кадрах дела
 B["_floor_at"] = lambda x, y, z: U if z >= U - 0.3 else 0.0
@@ -405,6 +407,31 @@ def render_fly3():
     B["render_fly"]()
 
 
+def render_refcmp():
+    """Кадры для сверки с эталоном AD-1: глаз 1,5 м, ~24 мм экв., коридор с дверями по обе стороны.
+    A (жилой, двери Ж1/Ж2) и B (рабочий, у двери координатора)."""
+    B["setup_render"](1600, 1195)
+    B["_set_state"]("2810")                          # то же состояние, что у кадров эксперта (без тела и ленты на площадке — их тут не видно)
+    sc = bpy.context.scene
+    c = B["cam"]("cam_ref"); c.data.type = "PERSP"; c.data.lens = 15.0; c.data.sensor_width = 23.6
+    c.data.sensor_fit = "HORIZONTAL"; c.data.clip_start = 0.05
+    sc.camera = c
+    shots = []
+    d1 = [d for d in D if "Жилая 1" in d.between][0]
+    ph_d, _ = R.polar(d1.p)
+    shots.append(("ref_A_zhiloy", R.W(ph_d + 3.2 / 16.6, 16.75), R.W(ph_d - 6.0 / 16.6, 16.4), LVL["up"]))
+    dc = [d for d in D if "Кабинет координатора" in d.between][0]
+    ph_c, _ = R.polar(dc.p)
+    shots.append(("ref_B_rabochiy", R.W(ph_c - 3.2 / 17.2, 17.35), R.W(ph_c + 6.0 / 17.2, 17.0), LVL["up"]))
+    for name, p, t, z0 in shots:
+        c.location = Vector((p[0], p[1], z0 + 1.5))
+        d = Vector((t[0], t[1], z0 + 1.35)) - c.location
+        c.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+        sc.render.image_settings.file_format = "JPEG"
+        sc.render.filepath = os.path.join(OUT, name + ".jpg")
+        bpy.ops.render.render(write_still=True)
+
+
 # ---------------------------------------------------------------- проверки геометрии в Blender
 def check_mass():
     rep = []
@@ -446,6 +473,7 @@ def main():
     if "axo" in ARGS: render_axo3()
     if "fly" in ARGS: render_fly3()
     if "cams" in ARGS: B["render_case_cams"]()
+    if "ref" in ARGS: render_refcmp()
     print("DONE")
 
 

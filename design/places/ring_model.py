@@ -209,6 +209,7 @@ P = dict(
     rp_door_from_end=0.75,       # дверь радиопоста от торца G, м
     g_short=0.0,                 # насколько дверь поста ближе к F, чем конец пути по G в v2.1 (подбор: путь Ника = v2.1)
     stair_arc=True,              # ST-B (автор 06.12): общая лестница по дуге R 11,45 м; False — хордой, как в v2.1
+    shaft_arc=True,              # ST-C (автор 06.12, «сначала сломанную по дуге»): шахта и восточная лестница по дуге R 20,2
 )
 
 
@@ -228,7 +229,10 @@ def build(p=None):
         mSt = Lin("x", -2.05, (-2.05 - XF) / 11.45, 11.45, sc=-8.75)
     else:
         mSt = rigid_at(-2.05, -8.75, (-2.05 - XF) / 11.45, 11.45)  # хордой
-    mSh = rigid_at(SX_OLD, 0.0, phiS, RS)                       # шахта восточной лестницы
+    if p["shaft_arc"]:                                          # шахта восточной лестницы по дуге: марш 4,45 м — прогиб ~0,13 м
+        mSh = Lin("x", SX_OLD, phiS, RS, sc=0.0)
+    else:
+        mSh = rigid_at(SX_OLD, 0.0, phiS, RS)                   # прямая, хордой
     mT = rigid_at(15.0, -1.5, phiT, 18.7)                       # поворот (радиальный)
     # ---------------- коридоры
     mE = Lin("x", XF, 0.0, RS)                                  # E и C: φ = (x − 2,9)/20,2, r = y + 20,2
@@ -259,11 +263,15 @@ def build(p=None):
     # радиопост: между концом G и шахтой; стена вдоль шахты — прямая (стена шахты), окно в ней (A-223)
     rp_in, rp_cap = 15.5, 19.75
     rp_a = 1.19
-    wall = lambda ph: 18.4 / math.cos(ph - phiS)                 # стена шахты y = −1,5 минус 0,3
-    ph_c = phiS + math.acos(18.4 / rp_cap)
+    if p["shaft_arc"]:                                           # стена шахты y = −1,5 минус 0,3 — дуга r 18,4
+        wall = lambda ph: 18.4
+        ph_c = phiS + (33.5 - SX_OLD + 0.3) / RS                 # за восточным торцом шахты (+0,3 м стена) — выступ к 19,75
+    else:
+        wall = lambda ph: 18.4 / math.cos(ph - phiS)             # прямая стена шахты
+        ph_c = phiS + math.acos(18.4 / rp_cap)
     poly = [W(rp_a + (gEnd - rp_a) * i / 30, rp_in) for i in range(31)]
     poly += [W(gEnd, rp_cap)] + [W(gEnd - (gEnd - ph_c) * i / 6, rp_cap) for i in range(1, 7)]
-    poly += [W(ph_c - (ph_c - rp_a) * i / 20, wall(ph_c - (ph_c - rp_a) * i / 20)) for i in range(1, 21)]
+    poly += [W(ph_c - (ph_c - rp_a) * i / 40, wall(ph_c - (ph_c - rp_a) * i / 40)) for i in range(0 if p["shaft_arc"] else 1, 41)]
     sp("Радиопост", "low", "work", "room", [poly], None, (26.3, 33.5, -7.5, -1.8))
     M["Радиопост"].geo = dict(a=rp_a, b=gEnd, r_in=rp_in, cap=rp_cap, ph_c=ph_c, phiS=phiS)
     # машинный зал и холодный склад — между G и E
@@ -503,7 +511,7 @@ def routes(md):
 # ---------------------------------------------------------------- радиопост: расстановка заново (окно у двери, стол у дальней стены)
 def rp_points(md):
     g = md["M"]["Радиопост"].geo; phiS = g["phiS"]; gD = md["gD"]
-    ph_win = phiS + math.atan(6.75 / 18.7)                       # середина окна W1 (SX + 6,35…7,15)
+    ph_win = polar(md["maps"]["Sh"].P(SX_OLD + 6.75, -1.5))[0]    # середина окна W1 (SX + 6,35…7,15)
     desk_ph = g["a"] + 1.2 / 15.9                                # стол — у дальнего торца, вдоль внутренней стены
     return dict(ph_win=ph_win, desk_ph=desk_ph,
                 desk_pt=W(desk_ph, 16.9),                        # где сидит оператор
@@ -523,9 +531,9 @@ def rp_furniture(md):
     out.append(("спинка", W(dph, 16.4 + 0.19), math.atan2(tvec(dph)[1], tvec(dph)[0]), 0.44, 0.06, 0.46, 0.92))
     # стойка приёмника — у стены шахты, 1,6 м до окна; табличка — на лицевой стороне (к комнате)
     xs = SX_OLD + 6.75 - 1.6
-    out.append(("стойка приёмника", shaft.P(xs, -1.8 - 0.275), aS, 1.3, 0.55, 0.0, 2.0))
-    out.append(("переговорное устройство", shaft.P(SX_OLD + 6.75, -1.8 - 0.03), aS, 0.4, 0.06, 0.85, 1.05))
-    out.append(("табличка на стойке", shaft.P(xs + 0.25, -1.8 - 0.56), aS, 0.3, 0.02, 1.25, 1.35))
+    out.append(("стойка приёмника", shaft.P(xs, -1.8 - 0.275), shaft.ang(xs, -2.0), 1.3, 0.55, 0.0, 2.0))
+    out.append(("переговорное устройство", shaft.P(SX_OLD + 6.75, -1.8 - 0.03), shaft.ang(SX_OLD + 6.75, -1.8), 0.4, 0.06, 0.85, 1.05))
+    out.append(("табличка на стойке", shaft.P(xs + 0.25, -1.8 - 0.56), shaft.ang(xs + 0.25, -2.3), 0.3, 0.02, 1.25, 1.35))
     return out
 
 
