@@ -1476,5 +1476,55 @@
   "prompt": "design/references/kie_GEN91_zones_*.json, GEN91-C_22-01",
   "refs": "design/blender/probe_corridor_zones.py / corr_22-01_dark.jpg + AD-1 или AC-C2 как образец материала",
   "verdict": "зона C, кадр 22-01 в виде AD-1: обе двери в нишах и открытая дверь на площадку с лентой держатся; лента жёлто-чёрная (цвет не в каноне), генератор добавил решётку слива посередине пола"
+ },
+ {
+  "file": "references/places/probe_gen92_zone_accents/AD-1_1_rabochaya_biryuza.png",
+  "date": "2026-12-06",
+  "model_asked": "нет (перекраска)",
+  "model_recorded": "design/blender/recolor_zone_accents.py",
+  "resolution": "2400x1792",
+  "prompt": "—",
+  "refs": "probe_gen88/GEN88-4.png + AD-1",
+  "verdict": "AD-1, акцент (труба, полосы, двери) рабочая зона, бирюза (как есть); яркость акцента как у бирюзы, таблички охрой неизменны"
+ },
+ {
+  "file": "references/places/probe_gen92_zone_accents/AD-1_2_zhilaya_terrakota.png",
+  "date": "2026-12-06",
+  "model_asked": "нет (перекраска)",
+  "model_recorded": "design/blender/recolor_zone_accents.py",
+  "resolution": "2400x1792",
+  "prompt": "—",
+  "refs": "probe_gen88/GEN88-4.png + AD-1",
+  "verdict": "AD-1, акцент (труба, полосы, двери) жилая, терракота; близко к красному — у улик нельзя (P-1); яркость акцента как у бирюзы, таблички охрой неизменны"
+ },
+ {
+  "file": "references/places/probe_gen92_zone_accents/AD-1_3_zhilaya_ohra.png",
+  "date": "2026-12-06",
+  "model_asked": "нет (перекраска)",
+  "model_recorded": "design/blender/recolor_zone_accents.py",
+  "resolution": "2400x1792",
+  "prompt": "—",
+  "refs": "probe_gen88/GEN88-4.png + AD-1",
+  "verdict": "AD-1, акцент (труба, полосы, двери) жилая, охра; сливается с табличками охрой; яркость акцента как у бирюзы, таблички охрой неизменны"
+ },
+ {
+  "file": "references/places/probe_gen92_zone_accents/AD-1_4_sluzhebnaya_oliva.png",
+  "date": "2026-12-06",
+  "model_asked": "нет (перекраска)",
+  "model_recorded": "design/blender/recolor_zone_accents.py",
+  "resolution": "2400x1792",
+  "prompt": "—",
+  "refs": "probe_gen88/GEN88-4.png + AD-1",
+  "verdict": "AD-1, акцент (труба, полосы, двери) служебная, олива; яркость акцента как у бирюзы, таблички охрой неизменны"
+ },
+ {
+  "file": "references/places/probe_gen92_zone_accents/AD-1_5_sluzhebnaya_oranzh.png",
+  "date": "2026-12-06",
+  "model_asked": "нет (перекраска)",
+  "model_recorded": "design/blender/recolor_zone_accents.py",
+  "resolution": "2400x1792",
+  "prompt": "—",
+  "refs": "probe_gen88/GEN88-4.png + AD-1",
+  "verdict": "AD-1, акцент (труба, полосы, двери) служебная, оранжевый; яркость акцента как у бирюзы, таблички охрой неизменны"
  }
 ]
