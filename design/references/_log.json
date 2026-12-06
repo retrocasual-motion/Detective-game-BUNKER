@@ -1306,5 +1306,45 @@
   "prompt": "design/references/kie_GEN87_corridors.json, GEN87-4",
   "refs": "design/blender/probe_corridors.py (corr_upper_day.jpg)",
   "verdict": "проба CR-D + жёлтые акценты: дуга, рёбра свода, жёлтая труба и разделители, стрелки"
+ },
+ {
+  "file": "references/places/probe_gen88/GEN88-1.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN88_corridor_accents.json, GEN88-1",
+  "refs": "design/blender/probe_corridors.py (corr_upper_dark.jpg, свод 48 сегм., без рёбер)",
+  "verdict": "AC-A: графитовые стены + сигнальный жёлтый (ближе всего к R2), чёрный слой, лоток с решётками; дверей кроме ближней нет"
+ },
+ {
+  "file": "references/places/probe_gen88/GEN88-2.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN88_corridor_accents.json, GEN88-2",
+  "refs": "design/blender/probe_corridors.py (corr_upper_dark.jpg, свод 48 сегм., без рёбер)",
+  "verdict": "AC-B: тёмные сине-зелёные стены + латунь/охра, таблички без стрелок, вертикальные отводы труб похожи на колонны"
+ },
+ {
+  "file": "references/places/probe_gen88/GEN88-3.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN88_corridor_accents.json, GEN88-3",
+  "refs": "design/blender/probe_corridors.py (corr_upper_dark.jpg, свод 48 сегм., без рёбер)",
+  "verdict": "AC-C: тёмные оливковые стены + сигнальный оранжевый; кабели аркой по своду читаются как рёбра; громко"
+ },
+ {
+  "file": "references/places/probe_gen88/GEN88-4.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN88_corridor_accents.json, GEN88-4",
+  "refs": "design/blender/probe_corridors.py (corr_upper_dark.jpg, свод 48 сегм., без рёбер)",
+  "verdict": "AC-D: угольный низ, бетон с опалубкой выше + бирюзовый акцент; самый спокойный; двери с выступающими рамками"
  }
 ]

@@ -123,4 +123,13 @@ flash(cam, False)
 place((-6.5, -3.0, U + 1.6), (16.0, -3.0, U + 1.25), 18, 23.6, 0)
 sc.render.resolution_x, sc.render.resolution_y = 1024, 768
 sc.render.filepath = os.path.join(OUT, "corr_upper_day.jpg"); bpy.ops.render.render(write_still=True)
+# тёмный «киношный» вариант (автор 06.12): общий уровень ниже, лампы реже и контрастнее — глубина пятнами света
+sc.view_settings.exposure = -1.1; sc.view_settings.look = "AgX - High Contrast"
+for i, o in enumerate(g_l for g_l in bpy.data.objects if g_l.type == "LIGHT" and g_l.name.startswith("L ")):
+    o.data.energy *= 1.6 if i % 2 == 0 else 0.25
+    if o.data.type == "POINT": o.data.shadow_soft_size = 0.05
+sc.render.filepath = os.path.join(OUT, "corr_upper_dark.jpg"); bpy.ops.render.render(write_still=True)
+place(c[5], c[6], c[4], sw, c[7]); sc.render.resolution_x, sc.render.resolution_y = w, h
+flash(cam, True, energy=30)
+sc.render.filepath = os.path.join(OUT, "corr_22-01_dark.jpg"); bpy.ops.render.render(write_still=True)
 print("CORR DONE")

@@ -159,7 +159,7 @@ def box(name, x0, x1, y0, y1, z0, z1, color=CONCRETE, col="misc"):
     coll(col).objects.link(ob)
     return ob
 
-def vault(name, x0, x1, y0, y1, z0, axis, col, wall_h=WALL_H, crown=H, segs=12):
+def vault(name, x0, x1, y0, y1, z0, axis, col, wall_h=WALL_H, crown=H, segs=48):  # 48: гладкая дуга (автор 06.12: «вижу всю геометрию»)
     """Вырез коридора со сводом: прямоугольник до wall_h, дальше полуэллипс до crown. axis — вдоль чего коридор."""
     w = (y1 - y0) if axis == "x" else (x1 - x0)
     L0, L1 = (x0, x1) if axis == "x" else (y0, y1)
@@ -191,7 +191,7 @@ def ribs(name, x0, x1, y0, y1, z0, axis, step=1.8, depth=0.12, thick=0.18):
     c = (y0 + y1) / 2 if axis == "x" else (x0 + x1) / 2
     t = L0 + step / 2
     bm = bmesh.new()
-    segs = 12
+    segs = 48
     while t < L1 - 0.3:
         rx, ry = (t, c) if axis == "x" else (c, t)
         if any(vx0 - 0.3 <= rx <= vx1 + 0.3 and vy0 - 1.2 <= ry <= vy1 + 1.2 for _, vx0, vx1, vy0, vy1 in VOIDS):
@@ -603,7 +603,9 @@ def build_east_stair():
     box("трафарет запад", GX + 0.2, GX + 1.4, -7.93, -7.9, 4.0 + 1.25, 4.0 + 1.5, color=hexc("#6d6a5e"), col=col)
 
 def build_ceilings_fly():
-    """Рёбра свода в коридорах (только для облёта)."""
+    """Рёбра свода в коридорах (только для облёта). Сняты по умолчанию (автор 06.12: «рамки как колонны» не нужны,
+    стена ровная, двери встроенные); вернуть — аргумент ribs."""
+    if "ribs" not in ARGS: return
     for name, lvl, x0, x1, y0, y1, zone, kind in SPACES:
         if kind in ("corrx", "corry"):
             ribs(f"рёбра {name}", x0, x1, y0, y1, LVL[lvl], "x" if kind == "corrx" else "y")
