@@ -1346,5 +1346,55 @@
   "prompt": "design/references/kie_GEN88_corridor_accents.json, GEN88-4",
   "refs": "design/blender/probe_corridors.py (corr_upper_dark.jpg, свод 48 сегм., без рёбер)",
   "verdict": "AC-D: угольный низ, бетон с опалубкой выше + бирюзовый акцент; самый спокойный; двери с выступающими рамками"
+ },
+ {
+  "file": "references/places/probe_gen89/GEN89-1.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN89_corridor_olive_orange.json, GEN89-1",
+  "refs": "references/places/probe_gen88/GEN88-4.png (одна правка)",
+  "verdict": "AC-D по формам в цветах AC-C: олива по бетону с опалубкой (фактура видна), приглушённый оранжевый у трубы, полос и табличек, тёмные стрелки, бирюзовые двери выделяются; олива серее, чем в GEN88-3"
+ },
+ {
+  "file": "references/places/probe_gen89_recolor/AD-1_tablichki_ohra.png",
+  "date": "2026-12-06",
+  "model_asked": "нет (перекраска)",
+  "model_recorded": "design/blender/recolor_corridor_accents.py",
+  "resolution": "2400x1792",
+  "prompt": "—",
+  "refs": "references/places/probe_gen88/GEN88-4.png",
+  "verdict": "только таблички охрой; двери бирюзовые; стрелки светлые (перекраска, не генерация)"
+ },
+ {
+  "file": "references/places/probe_gen89_recolor/AD-2_ohra.png",
+  "date": "2026-12-06",
+  "model_asked": "нет (перекраска)",
+  "model_recorded": "design/blender/recolor_corridor_accents.py",
+  "resolution": "2400x1792",
+  "prompt": "—",
+  "refs": "references/places/probe_gen88/GEN88-4.png",
+  "verdict": "охра/латунь: труба, полосы, таблички; двери бирюзовые; стрелки светлые (перекраска, не генерация)"
+ },
+ {
+  "file": "references/places/probe_gen89_recolor/AD-3_oranzh.png",
+  "date": "2026-12-06",
+  "model_asked": "нет (перекраска)",
+  "model_recorded": "design/blender/recolor_corridor_accents.py",
+  "resolution": "2400x1792",
+  "prompt": "—",
+  "refs": "references/places/probe_gen88/GEN88-4.png",
+  "verdict": "оранжевый: труба, полосы, таблички; двери бирюзовые; стрелки светлые (перекраска, не генерация)"
+ },
+ {
+  "file": "references/places/probe_gen89_recolor/AD-4_zholtyj.png",
+  "date": "2026-12-06",
+  "model_asked": "нет (перекраска)",
+  "model_recorded": "design/blender/recolor_corridor_accents.py",
+  "resolution": "2400x1792",
+  "prompt": "—",
+  "refs": "references/places/probe_gen88/GEN88-4.png",
+  "verdict": "жёлтый: труба, полосы, таблички; двери бирюзовые; стрелки светлые (перекраска, не генерация)"
  }
 ]
