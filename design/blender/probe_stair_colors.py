@@ -125,11 +125,14 @@ SCHEMES={"1_olive":("#4f5038","#6b6f48"),"2_graphite":("#3b3d3f","#6b6f48"),"3_b
 c=CC["24-05"]; dev=c[3]; sw,(w,h),_n,_c=DEV[dev]
 g["_set_state"]("1310"); set_mode("alarm"); place(c[5],c[6],c[4],sw,c[7])
 sc.render.resolution_x,sc.render.resolution_y=w,h; sc.camera=cam; flash(cam,True,energy=22); sc.view_settings.exposure=-0.6; sc.view_settings.look='AgX - Medium High Contrast'
+ARGS=g["ARGS"]; ONLY=[a for a in ARGS if a in SCHEMES]          # «-- v21 2_graphite detB»: одна схема, вариант стен DT-B
+SUF="_detB" if "detB" in ARGS else ""
 for name,(st,rl) in SCHEMES.items():
+    if ONLY and name not in ONLY: continue
     for ob in bpy.data.objects:
         if ob.type!="MESH": continue
         n=ob.name
         if n.startswith(STRUCT): ob.color=(*hx(st),1)
         elif any(k in n for k in RAILS) and "плит" not in n: ob.color=(*hx(rl),1)
-    sc.render.filepath=os.path.join(OUT,f"stair_color_{name}.jpg"); bpy.ops.render.render(write_still=True)
+    sc.render.filepath=os.path.join(OUT,f"stair_color_{name}{SUF}.jpg"); bpy.ops.render.render(write_still=True)
 print("COLOR DONE")
