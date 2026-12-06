@@ -241,6 +241,62 @@ def run_mapped(fn, *a, **k):
     return res
 
 
+# ---------------------------------------------------------------- восточный марш: на чём держатся ступени (автор 06.12)
+def _channel(name, xa, xb, zline, web_y, d, zt, zb, color, col, nseg=24, bf=0.07, tw=0.008, tf=0.012):
+    """Швеллер вдоль марша: стенка на web_y (к ступеням), полки на bf в сторону d; верх/низ — от линии носков zline(x).
+    Снизу срезан по полу (z >= 0): горизонтальный торец опоры."""
+    sec = [(0.0, zt), (bf, zt), (bf, zt - tf), (tw, zt - tf), (tw, zb + tf), (bf, zb + tf), (bf, zb), (0.0, zb)]
+    bm = bmesh.new(); rings = []
+    for i in range(nseg + 1):
+        x = xa + (xb - xa) * i / nseg; zl = zline(x)
+        rings.append([bm.verts.new((x, web_y + d * u, max(0.0, zl + v))) for u, v in sec])
+    for a, b in zip(rings, rings[1:]):
+        for j in range(len(sec)):
+            k = (j + 1) % len(sec)
+            bm.faces.new((a[j], a[k], b[k], b[j]))
+    bm.faces.new(rings[0][::-1]); bm.faces.new(rings[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return _mesh(name, bm, col, color)
+
+
+def build_east_stair_v3():
+    """Марш v2.1 (A-281, кадры 22/24 не меняются) + как он держится, по образцу стальных маршей вдоль бетонной стены:
+    два косоура-швеллера 200 мм вместо круглой трубы; пристенный — с зазором 3 см от стены на четырёх анкерах через
+    прокладки; ступени лежат на уголках-опорах между стенками косоуров (ширина в свету 0,80 м); внизу — опорные пластины
+    на анкерах. Ступени больше не уходят в стену. Угловая стойка, литая плита, хомут, ограждение — без изменений."""
+    before = set(bpy.data.objects)
+    B["build_east_stair"]()
+    new = [o for o in bpy.data.objects if o not in before]
+    SX, z_up = B["SX"], LVL["up"]
+    n, run = 20, 4.45; x_top = SX + 1.5; rise, go = 4.0 / n, run / n
+    W_WALL, W_IN, W_OUT = -1.5, -1.40, -0.60
+    METAL, CAST, STEEL = B["METAL"], B["CAST"], B["STEEL"]
+    box, cyl = B["box"], B["cyl"]
+    for o in new:
+        if o.name.startswith("косоур"):
+            bpy.data.objects.remove(o, do_unlink=True)
+        elif o.name.startswith("ступень") and "общей" not in o.name:
+            o.location.y = (W_IN + W_OUT) / 2; o.scale.y = W_OUT - W_IN
+    zline = lambda x: z_up - (x - x_top) * 4.0 / run + 0.04            # линия носков ступеней
+    zt, zb = 0.05, -0.25                                                # швеллер 200 по нормали при 42°
+    _channel("косоур пристенный", x_top, x_top + run, zline, W_IN, -1, zt, zb, METAL, "stair")
+    _channel("косоур открытый", x_top, x_top + run, zline, W_OUT, +1, zt, zb, METAL, "stair")
+    for i in range(n):                                                  # уголки под каждой ступенью
+        x0 = x_top + i * go; z = z_up - (i + 1) * rise
+        for y0, y1 in ((W_IN, W_IN + 0.035), (W_OUT - 0.035, W_OUT)):
+            box(f"уголок ступени {i}{'с' if y0 == W_IN else 'о'}", x0 + 0.03, x0 + go, y0, y1, z - 0.035, z, color=CAST, col="stair")
+    for t in (0.12, 0.38, 0.64, 0.90):                                  # анкеры пристенного косоура
+        x = x_top + t * run; zc = zline(x) + (zt + zb) / 2
+        box(f"прокладка анкера {t:.2f}", x - 0.06, x + 0.06, W_WALL, W_IN - 0.07 + 0.0, zc - 0.09, zc + 0.09, color=CAST, col="stair")
+        for dz in (-0.05, 0.05):
+            cyl(f"болт анкера {t:.2f}{dz:+.2f}", (x, W_IN, zc + dz), (x, W_IN + 0.014, zc + dz), 0.013, STEEL, "stair")
+    xe = x_top + run
+    for y0, y1 in ((W_IN - 0.09, W_IN + 0.02), (W_OUT - 0.02, W_OUT + 0.09)):   # опорные пластины внизу
+        box(f"опорная пластина {y0:.2f}", xe - 0.30, xe + 0.04, y0, y1, 0.0, 0.012, color=CAST, col="stair")
+        for xb in (xe - 0.25, xe - 0.0):
+            cyl(f"анкер пластины {y0:.2f}{xb - xe:+.2f}", (xb, (y0 + y1) / 2, 0.012), (xb, (y0 + y1) / 2, 0.03), 0.011, STEEL, "stair")
+
+
 # ---------------------------------------------------------------- кадры дела в новых координатах
 _orig_cams = B["case_cams"]
 
@@ -432,6 +488,25 @@ def render_refcmp():
         bpy.ops.render.render(write_still=True)
 
 
+def render_stair_close():
+    """Крупно: на чём держится восточный марш (косоуры, анкеры к стене, уголки под ступенями). Состояние до 13.10."""
+    B["setup_render"](1400, 1000)
+    B["_set_state"]("2810")
+    sc = bpy.context.scene
+    c = B["cam"]("cam_stair"); c.data.type = "PERSP"; c.data.lens = 14.0; c.data.sensor_width = 23.6
+    c.data.sensor_fit = "HORIZONTAL"; c.data.clip_start = 0.03
+    sc.camera = c
+    sh, SX = MP["Sh"], B["SX"]
+    def Wp(x, y, z): q = sh.P(x, y); return Vector((q[0], q[1], z))
+    for name, p, t in (("st_1_snizu_vdol_steny", Wp(SX + 7.2, -0.35, 1.5), Wp(SX + 3.2, -1.45, 2.4)),
+                       ("st_2_s_ploshchadki", Wp(SX + 0.5, 1.2, LVL["up"] + 1.55), Wp(SX + 3.8, -1.4, 1.9)),
+                       ("st_3_uzel_kreplenia", Wp(SX + 6.0, -0.2, 1.3), Wp(SX + 4.4, -1.48, 1.2))):
+        c.location = p; c.rotation_euler = (t - p).to_track_quat("-Z", "Y").to_euler()
+        sc.render.image_settings.file_format = "JPEG"
+        sc.render.filepath = os.path.join(OUT, name + ".jpg")
+        bpy.ops.render.render(write_still=True)
+
+
 # ---------------------------------------------------------------- проверки геометрии в Blender
 def check_mass():
     rep = []
@@ -455,7 +530,7 @@ def main():
         for o in list(COL[name].objects): bpy.data.objects.remove(o, do_unlink=True)
         bpy.data.collections.remove(COL.pop(name))
     build_floors_frames()
-    run_mapped(B["build_east_stair"])
+    run_mapped(build_east_stair_v3)
     build_furniture()
     run_mapped(B["build_fixtures_v21"]); run_mapped(B["build_shaft_details"])
     # панель и полоса коридора C из v2.1 заменены единой техникой AD-1 по всем коридорам (corridor_details_v3);
@@ -474,6 +549,7 @@ def main():
     if "fly" in ARGS: render_fly3()
     if "cams" in ARGS: B["render_case_cams"]()
     if "ref" in ARGS: render_refcmp()
+    if "stair" in ARGS: render_stair_close()
     print("DONE")
 
 
