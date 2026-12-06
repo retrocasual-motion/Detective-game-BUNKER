@@ -1,0 +1,15 @@
+{
+ "outDir": "E:/Projects/bunker-media/references/places/probe_gen91_zones",
+ "aspect": "3:2",
+ "jobs": [
+  {
+   "label": "GEN91-C_22-01",
+   "model": "nb2",
+   "prompt": "Image 1 is the exact layout: keep its camera position, lens, framing, the straight corridor, the smooth vault and every door opening at its place and size. Image 2 is only the standard for materials, finish and photographic quality of this refurbished 2006-2008 underground shelter: board-formed concrete with visible plank texture, flush steel doors, caged ceiling lamps, a neat black technical layer, a cinematic low-key photograph with warm pools of light, deep soft shadows and a darker far end. Do not copy image 2's layout, curve or object positions. This is the east service corridor seen from the turn, frame 22-01: keep exactly the two short niches with the two teal steel doors facing each other across the corridor, the open steel door at the far end to the stair landing and the striped barrier tape across the landing beyond it, exactly as in image 1. Walls: warm grey board-formed concrete above, dark charcoal concrete below about 1 m, three thin teal lines along the walls at about 1 m; doors teal as in image 2; one small blank ochre wayfinding plate with a white arrow on the near wall only. Nothing bright or coloured around the far door, the landing or the tape. Black technical layer along the vault: a few black conduits and junction boxes. A real photograph, not a render. No people, no readable text, no letters or numbers, plates are blank, no logos, no watermark.",
+   "ref": [
+    "E:/Projects/bunker-media/blender/places_v2_1/light_test/corr_22-01_dark.jpg",
+    "E:/Projects/bunker-media/references/places/probe_gen89_recolor/AD-1_tablichki_ohra.png"
+   ]
+  }
+ ]
+}

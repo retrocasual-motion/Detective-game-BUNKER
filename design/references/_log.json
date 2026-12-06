@@ -1406,5 +1406,75 @@
   "prompt": "—",
   "refs": "references/places/probe_gen89/GEN89-1.png",
   "verdict": "AC-C2: стены и свод одной оливой без деления по цвету (низ поднят по яркости и тону до верха), фактура опалубки сохранена; ждёт выбора автора против AD-1"
+ },
+ {
+  "file": "references/places/probe_gen90_doors/AC-C2_dveri_1_grafit.png",
+  "date": "2026-12-06",
+  "model_asked": "нет (перекраска)",
+  "model_recorded": "design/blender/recolor_corridor_doors.py",
+  "resolution": "2400x1792",
+  "prompt": "—",
+  "refs": "references/places/probe_gen89/GEN89-1_odnotonnye_steny.png",
+  "verdict": "AC-C2, двери графит (автор: бирюзовые слишком выделяются)"
+ },
+ {
+  "file": "references/places/probe_gen90_doors/AC-C2_dveri_2_svetlo_seryj.png",
+  "date": "2026-12-06",
+  "model_asked": "нет (перекраска)",
+  "model_recorded": "design/blender/recolor_corridor_doors.py",
+  "resolution": "2400x1792",
+  "prompt": "—",
+  "refs": "references/places/probe_gen89/GEN89-1_odnotonnye_steny.png",
+  "verdict": "AC-C2, двери светло-серый (автор: бирюзовые слишком выделяются)"
+ },
+ {
+  "file": "references/places/probe_gen90_doors/AC-C2_dveri_3_temnaya_oliva.png",
+  "date": "2026-12-06",
+  "model_asked": "нет (перекраска)",
+  "model_recorded": "design/blender/recolor_corridor_doors.py",
+  "resolution": "2400x1792",
+  "prompt": "—",
+  "refs": "references/places/probe_gen89/GEN89-1_odnotonnye_steny.png",
+  "verdict": "AC-C2, двери тёмная олива (автор: бирюзовые слишком выделяются)"
+ },
+ {
+  "file": "references/places/probe_gen90_doors/AC-C2_dveri_4_priglush_biryuza.png",
+  "date": "2026-12-06",
+  "model_asked": "нет (перекраска)",
+  "model_recorded": "design/blender/recolor_corridor_doors.py",
+  "resolution": "2400x1792",
+  "prompt": "—",
+  "refs": "references/places/probe_gen89/GEN89-1_odnotonnye_steny.png",
+  "verdict": "AC-C2, двери приглушённая бирюза (автор: бирюзовые слишком выделяются)"
+ },
+ {
+  "file": "references/places/probe_gen91_zones/GEN91-A_zhiloj.png",
+  "date": "2026-12-06",
+  "model_asked": "nano-banana-2 (дешёвая проба)",
+  "model_recorded": "nano-banana-2",
+  "resolution": "1k",
+  "prompt": "design/references/kie_GEN91_zones_*.json, GEN91-A_zhiloj",
+  "refs": "design/blender/probe_corridor_zones.py / corr_22-01_dark.jpg + AD-1 или AC-C2 как образец материала",
+  "verdict": "зона A, жилой коридор: бежевый бетон, тёмно-коричневый низ, охра на дверях, полосах и табличках; охры слишком много (всё одним цветом)"
+ },
+ {
+  "file": "references/places/probe_gen91_zones/GEN91-E_nizhnij.png",
+  "date": "2026-12-06",
+  "model_asked": "nano-banana-2 (дешёвая проба)",
+  "model_recorded": "nano-banana-2",
+  "resolution": "1k",
+  "prompt": "design/references/kie_GEN91_zones_*.json, GEN91-E_nizhnij",
+  "refs": "design/blender/probe_corridor_zones.py / corr_22-01_dark.jpg + AD-1 или AC-C2 как образец материала",
+  "verdict": "зона E, нижний служебный: однотонная олива (зеленее AC-C2), оранжевая труба и полосы, графитовые двери, лоток и кабели; работает"
+ },
+ {
+  "file": "references/places/probe_gen91_zones/GEN91-C_22-01.png",
+  "date": "2026-12-06",
+  "model_asked": "nano-banana-2 (дешёвая проба)",
+  "model_recorded": "nano-banana-2",
+  "resolution": "1k",
+  "prompt": "design/references/kie_GEN91_zones_*.json, GEN91-C_22-01",
+  "refs": "design/blender/probe_corridor_zones.py / corr_22-01_dark.jpg + AD-1 или AC-C2 как образец материала",
+  "verdict": "зона C, кадр 22-01 в виде AD-1: обе двери в нишах и открытая дверь на площадку с лентой держатся; лента жёлто-чёрная (цвет не в каноне), генератор добавил решётку слива посередине пола"
  }
 ]
