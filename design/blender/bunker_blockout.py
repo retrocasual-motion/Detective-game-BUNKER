@@ -202,6 +202,12 @@ def ribs(name, x0, x1, y0, y1, z0, axis, step=1.8, depth=0.12, thick=0.18):
                  (axis == "y" and y0 - 0.5 <= dy <= y1 + 0.5 and min(abs(dx - x0), abs(dx - x1)) < 0.9))]
         if any(abs(t - pos) < dw / 2 + 0.25 for pos, dw in side):
             t += step; continue
+        # не ставить ребро там, где стены коридора нет (ниша или открытый стык сбоку): пилястра стояла бы посреди прохода
+        if any(sl == lvl and (
+                (axis == "x" and (abs(sy0 - y1) < 0.05 or abs(sy1 - y0) < 0.05) and sx0 - 0.3 <= t <= sx1 + 0.3) or
+                (axis == "y" and (abs(sx0 - x1) < 0.05 or abs(sx1 - x0) < 0.05) and sy0 - 0.3 <= t <= sy1 + 0.3))
+               for _n, sl, sx0, sx1, sy0, sy1, *_r in SPACES if not (sx0 == x0 and sx1 == x1 and sy0 == y0 and sy1 == y1)):
+            t += step; continue
         outer, inner = [], []
         for i in range(segs + 1):
             a = i / segs * math.pi
