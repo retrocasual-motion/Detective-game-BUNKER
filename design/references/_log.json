@@ -1016,5 +1016,85 @@
   "prompt": "design/references/CHAT_PASTE_GEN15_sticker_zone_map.txt, Z2-2",
   "refs": "S2-2, P-A_zone_map, R7-08, R7-09",
   "verdict": "P-A: карта не соблюдена, видны лишние клетки — брак"
+ },
+ {
+  "file": "references/places/probe_gen76/GEN76-S1.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN76_places_probe.json, GEN76-S1",
+  "refs": "24-05 серый",
+  "verdict": "проба (наложение): геометрия совпала; добавлен плафон под площадкой"
+ },
+ {
+  "file": "references/places/probe_gen76/GEN76-S2.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN76_places_probe.json, GEN76-S2",
+  "refs": "24-05 серый",
+  "verdict": "проба (наложение): кадр перестроен — не для дела"
+ },
+ {
+  "file": "references/places/probe_gen76/GEN76-S3.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN76_places_probe.json, GEN76-S3",
+  "refs": "24-05 свет AL-C",
+  "verdict": "проба (наложение): геометрия совпала; хомут пропал"
+ },
+ {
+  "file": "references/places/probe_gen76/GEN76-S4.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN76_places_probe.json, GEN76-S4",
+  "refs": "24-05 свет AL-C",
+  "verdict": "проба (наложение): кадр перестроен, стойка стоит — против канона"
+ },
+ {
+  "file": "references/places/probe_gen76/GEN76-O1.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN76_places_probe.json, GEN76-O1",
+  "refs": "общая зона серый",
+  "verdict": "проба (наложение): камера сменилась — не совпадает"
+ },
+ {
+  "file": "references/places/probe_gen76/GEN76-O2.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN76_places_probe.json, GEN76-O2",
+  "refs": "общая зона серый",
+  "verdict": "проба (наложение): мебель сдвинута"
+ },
+ {
+  "file": "references/places/probe_gen76/GEN76-O3.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN76_places_probe.json, GEN76-O3",
+  "refs": "общая зона свет",
+  "verdict": "проба (наложение): раскладка совпала"
+ },
+ {
+  "file": "references/places/probe_gen76/GEN76-O4.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN76_places_probe.json, GEN76-O4",
+  "refs": "общая зона свет",
+  "verdict": "проба (наложение): раскладка совпала, без цветов зон"
  }
 ]
