@@ -90,13 +90,15 @@ ROOMS = {
              "by its owner, but used every day for two weeks. Dark-wood plank floor; a large plain flat-woven beige rug "
              "with a thin grey-green border, flattened and slightly darker on the path from the door to the desk. Zone "
              "colour: deep muted teal (#1f5c63). Dark mahogany furniture, as the blocks: at the back, facing the door, a "
-             "large pedestal desk with a brown leather desk chair behind it; on the desk exactly one flat-screen computer "
+             "large pedestal desk with a tall high-back brown leather executive swivel chair behind it; on the desk exactly one flat-screen computer "
              "monitor with a keyboard, one closed laptop and a brass desk lamp, nothing else; on the left a tall dark "
-             "mahogany cabinet with glass doors and plain ring binders inside (blank spines); on the right a side table "
+             "mahogany cabinet with glass doors and plain dark ring binders inside (blank spines: no labels, no stickers); on the right a side table "
              "with a printer; next to it, against the right wall, a folding camp bed folded flat and standing upright "
              "leaning on the wall, a rolled-up dark sleeping bag on the floor at its foot (the camp bed is NOT set up); "
-             "a dark travel bag on the floor at the left. On the back wall only a framed evacuation plan (no readable "
-             "text) and one plain wall switch. Light: the brass desk lamp (main warm pool) and one dim plain wall "
+             "a dark travel bag on the floor at the left. On the back wall only a framed evacuation plan — a simple "
+             "line drawing of a floor plan with no title and no text at all — and one plain wall switch. The only door "
+             "of the room is behind the camera: the side walls and the back wall have no doors and no openings. The rug "
+             "is clean: only flattened along the path, no dark spots, no smudges, no stains. Light: the brass desk lamp (main warm pool) and one dim plain wall "
              "plafond near the door; soft falloff into the corners."),
 }
 
@@ -158,10 +160,18 @@ def photo_prompt(room):
     return BASE.replace("{BAND}", BAND) + GUIDE_TXT + r["text"] + WEAR + NO_P + PHOTO_TXT
 
 
+LIKED = {"Кабинет руководителя": "E:/Projects/bunker-media/places/experiment/gen/eye_photo/EYEP_kabinet_2_liked.jpg"}  # копия EYEP_…_2.png, 1800 px
+LIKED_TXT = (" The third attached image is an earlier take of this same room that the author liked: keep its camera, "
+             "composition, light and photographic look, but follow the text wherever they differ (door, rug, chair, "
+             "plan, binders).")
+
+
 def photo_job(out, rooms):
     out = pathlib.Path(out); out.mkdir(parents=True, exist_ok=True)
-    jobs = [{"label": f"EYEP_{room}_{v}", "model": "nbpro", "prompt": photo_prompt(room),
-             "ref": [ROOMS[room]["guide"], REAL], "aspect": ROOMS[room]["aspect"]} for room in rooms for v in (1, 2)]
+    jobs = [{"label": f"EYEP_{room}_{v}", "model": "nbpro",
+             "prompt": photo_prompt(room) + (LIKED_TXT if room in LIKED else ""),
+             "ref": [ROOMS[room]["guide"], REAL] + ([LIKED[room]] if room in LIKED else []),
+             "aspect": ROOMS[room]["aspect"]} for room in rooms for v in (1, 2)]
     jf = out / "job_EYEP.json"
     jf.write_text(json.dumps({"outDir": str(out), "jobs": jobs}, ensure_ascii=False, indent=1), encoding="utf-8")
     print(jf, len(jobs), "jobs")
