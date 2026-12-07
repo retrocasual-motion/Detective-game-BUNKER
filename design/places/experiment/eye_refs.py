@@ -86,16 +86,18 @@ ROOMS = {
              "and brighter than the living rooms, with real falloff and depth."),
     "Кабинет руководителя": dict(
         guide=CAMS + "24-08.jpg", aspect="3:2",
-        text="The director's office, about 4.2 by 6 m, narrow and deep, photographed from its doorway: the best-kept "
-             "room of the shelter. Dark-wood plank floor; a large plain flat-woven beige rug with a thin grey-green "
-             "border, slightly flattened on the path from the door to the desk. Zone colour: deep muted teal (#1f5c63). "
-             "Dark mahogany furniture, as the blocks: at the back, facing the door, a large pedestal desk with a brown "
-             "leather desk chair behind it; on the desk exactly one flat-screen computer monitor with a keyboard, one "
-             "closed laptop and a brass desk lamp, nothing else; on the left a tall dark mahogany cabinet with glass "
-             "doors; on the right a side table with a printer; along the right wall near the camera a folding camp bed "
-             "with a plain blanket; a dark travel bag on the floor at the left. On the back wall only a framed "
-             "evacuation plan (no readable text) and one plain wall socket. Light: the brass desk lamp (main warm pool) "
-             "and one dim plain wall plafond near the door; soft falloff into the corners."),
+        text="The director's office, about 4.2 by 6 m, narrow and deep, photographed from its doorway: kept in order "
+             "by its owner, but used every day for two weeks. Dark-wood plank floor; a large plain flat-woven beige rug "
+             "with a thin grey-green border, flattened and slightly darker on the path from the door to the desk. Zone "
+             "colour: deep muted teal (#1f5c63). Dark mahogany furniture, as the blocks: at the back, facing the door, a "
+             "large pedestal desk with a brown leather desk chair behind it; on the desk exactly one flat-screen computer "
+             "monitor with a keyboard, one closed laptop and a brass desk lamp, nothing else; on the left a tall dark "
+             "mahogany cabinet with glass doors and plain ring binders inside (blank spines); on the right a side table "
+             "with a printer; next to it, against the right wall, a folding camp bed folded flat and standing upright "
+             "leaning on the wall, a rolled-up dark sleeping bag on the floor at its foot (the camp bed is NOT set up); "
+             "a dark travel bag on the floor at the left. On the back wall only a framed evacuation plan (no readable "
+             "text) and one plain wall switch. Light: the brass desk lamp (main warm pool) and one dim plain wall "
+             "plafond near the door; soft falloff into the corners."),
 }
 
 
@@ -129,7 +131,45 @@ def fix_job(out):
     print(jf, len(jobs), "jobs")
 
 
+# R-B (автор 08.12): виды вышли «мультяшными, сглаженными» — эталон стиля был сгенерированной картинкой, в задании
+# «свежевыкрашенная, ухоженная» и «no dirt», правка генератором сглаживала ещё. Проба: эталон — настоящее фото
+# бункера (R2_bunker, скачал автор 23.11), тихий износ словами, без правок — всё нужное сразу в задании.
+REAL = "E:/Projects/bunker-media/references/real/R2_bunker/R2_long_hall_1600.jpg"  # уменьшенная копия Long_Hall_(6109623185).jpg: загрузка оригинала обрывалась
+PHOTO_TXT = (
+    " The second attached image is a real documentary photo of a real underground shelter: match its photographic "
+    "realism — real lens, real light falloff, natural noise in the shadows, real micro-texture and honest wear; take "
+    "nothing of its layout, colours, furniture or camera from it. This must look like a real photo taken in 2009 on a "
+    "digital SLR with a wide lens, available light only, slight vignetting: real micro-texture on every surface (wood "
+    "grain and lacquer with tiny scratches, leather creases and shine on the armrests, woven rug fibres, concrete pores, "
+    "slightly uneven paint with roller marks and small touch-ups). Not CGI, not a 3D render, not smooth, not airbrushed, "
+    "not over-sharpened, no plastic look.")
+WEAR = (
+    " Quiet lived-in wear, believable and subtle: fine scuffs on the lower wall paint near the door and behind the "
+    "chair, darkened edges where hands touch furniture, fine dust in the floor corners and on top of the cabinet, "
+    "hairline cracks in the concrete. No white blotches, no white chips, no stains, no water marks, no rust.")
+NO_P = (
+    " Strictly no people, no text, no letters, no numbers, no readable labels or markings, no papers lying around, "
+    "no cups, no clocks, no posters, no maps, no windows to the outside, no extra doors, no extra furniture beyond the "
+    "listed pieces, no red decorative accents, no warning tape, no traces of any incident.")
+
+
+def photo_prompt(room):
+    r = ROOMS[room]
+    return BASE.replace("{BAND}", BAND) + GUIDE_TXT + r["text"] + WEAR + NO_P + PHOTO_TXT
+
+
+def photo_job(out, rooms):
+    out = pathlib.Path(out); out.mkdir(parents=True, exist_ok=True)
+    jobs = [{"label": f"EYEP_{room}_{v}", "model": "nbpro", "prompt": photo_prompt(room),
+             "ref": [ROOMS[room]["guide"], REAL], "aspect": ROOMS[room]["aspect"]} for room in rooms for v in (1, 2)]
+    jf = out / "job_EYEP.json"
+    jf.write_text(json.dumps({"outDir": str(out), "jobs": jobs}, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(jf, len(jobs), "jobs")
+
+
 def main():
+    if sys.argv[1] == "photo":
+        return photo_job(sys.argv[2], sys.argv[3:] or list(ROOMS))
     if sys.argv[1] == "fix":
         return fix_job(sys.argv[2])
     out, rooms = pathlib.Path(sys.argv[1]), sys.argv[2:] or list(ROOMS)
