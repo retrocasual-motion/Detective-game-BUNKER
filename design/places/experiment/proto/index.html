@@ -2,56 +2,79 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Следственный эксперимент — серый прототип (F2)</title>
+<title>Следственный эксперимент — прототип (F2)</title>
 <style>
-  :root { --bg:#f3f1ec; --ink:#2b2b2d; --mute:#8a8782; --line:#d8d5ce; --panel:#e9e6e0; --sel:#1f3b57; }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.35 Arial, sans-serif; height:100vh; display:grid;
-         grid-template-columns: 330px 1fr; grid-template-rows: 1fr auto; }
-  #side { grid-row: 1 / 3; border-right:1px solid var(--line); overflow:auto; padding:14px; }
-  #side h1 { font-size:16px; margin:0 0 4px; }
-  #side .note { color:var(--mute); font-size:12px; margin:0 0 12px; }
+  :root { --bg:#f1efea; --ink:#2b2b2d; --mute:#8a8782; --line:#d8d5ce; --edit:#d6402c; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; }
+  body { background:var(--bg); color:var(--ink); font:14px/1.3 Arial, sans-serif; display:grid;
+         grid-template-columns: 112px 1fr; grid-template-rows: 1fr auto; overflow:hidden; }
+
+  /* фишки слева */
+  #roster { grid-row:1 / 3; border-right:1px solid var(--line); padding:14px 0; display:flex; flex-direction:column;
+            align-items:center; gap:12px; overflow-y:auto; background:#ebe8e2; }
+  .chip { display:flex; flex-direction:column; align-items:center; gap:4px; cursor:grab; user-select:none; touch-action:none; }
+  .chip .disc { width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+                color:#fff; font-weight:bold; font-size:18px; box-shadow:0 2px 4px rgba(0,0,0,.25); border:3px solid #fff; }
+  .chip .nm { font-size:12px; text-align:center; line-height:1.15; }
+  .chip.placed .disc { opacity:.35; box-shadow:none; }
+  .chip.placed .nm { color:var(--mute); }
+  .chip.sel .disc { outline:3px solid var(--ink); outline-offset:2px; opacity:1; }
+  #ghost { position:fixed; pointer-events:none; width:44px; height:44px; border-radius:50%; display:none; z-index:20;
+           align-items:center; justify-content:center; color:#fff; font-weight:bold; border:3px solid #fff;
+           box-shadow:0 6px 14px rgba(0,0,0,.35); transform:translate(-50%,-50%); }
+  #ghost.bad { opacity:.45; }
+
+  /* карта */
   #map { position:relative; overflow:hidden; }
-  #map svg { width:100%; height:100%; display:block; user-select:none; }
-  #bottom { border-top:1px solid var(--line); padding:8px 14px 10px; }
-  .tok { border:1px solid var(--line); border-radius:6px; padding:8px; margin-bottom:8px; background:#fbfaf7; cursor:pointer; }
-  .tok.sel { border-color:var(--sel); box-shadow: inset 3px 0 0 var(--sel); }
-  .tok .row { display:flex; gap:6px; align-items:center; margin:4px 0; }
-  .tok label { color:var(--mute); font-size:12px; min-width:44px; }
-  .tok select, .tok input { font:inherit; padding:2px 4px; border:1px solid var(--line); border-radius:4px; background:#fff; }
-  .tok input.t { width:84px; }
-  .tok input.bad { border-color:#9a8f7a; background:#f1ece1; }
-  .var { display:block; font-size:13px; margin:2px 0 2px 50px; }
-  .var input { margin-right:4px; }
-  .arr { margin-left:50px; font-size:13px; }
-  .arr b { font-size:15px; }
-  .x { margin-left:auto; border:none; background:none; color:var(--mute); cursor:pointer; font-size:16px; }
-  button.main { font:inherit; padding:5px 10px; border:1px solid var(--ink); background:#fff; border-radius:4px; cursor:pointer; }
-  button.small { font:inherit; font-size:12px; padding:1px 6px; border:1px solid var(--line); background:#fff; border-radius:4px; cursor:pointer; }
-  #ctrl { display:flex; gap:10px; align-items:center; margin-bottom:4px; }
-  #clock { font: bold 22px/1 "Consolas", monospace; min-width:110px; }
-  #tl { width:100%; display:block; cursor:pointer; }
-  .hint { position:absolute; left:12px; bottom:8px; color:var(--mute); font-size:12px; background:rgba(243,241,236,.85); padding:2px 6px; }
+  #map svg { width:100%; height:100%; display:block; user-select:none; touch-action:none; }
+  #hint { position:absolute; left:50%; bottom:10px; transform:translateX(-50%); background:rgba(43,43,45,.86); color:#fff;
+          padding:6px 12px; border-radius:16px; font-size:13px; white-space:nowrap; pointer-events:none; }
+  #hint:empty { display:none; }
+  #pop { position:absolute; display:none; background:rgba(255,255,255,.96); border-radius:8px; box-shadow:0 3px 12px rgba(0,0,0,.2);
+         padding:6px 8px; font-size:12px; z-index:10; white-space:nowrap; }
+  #pop .who { font-weight:bold; font-size:13px; display:flex; align-items:center; gap:6px; }
+  #pop .dot { width:10px; height:10px; border-radius:50%; }
+  #pop .x { margin-left:auto; padding-left:12px; color:var(--mute); cursor:pointer; font-size:16px; line-height:1; }
+  #pop .time { display:flex; align-items:center; gap:4px; margin:3px 0; }
+  #pop .lbl { color:var(--mute); margin-right:2px; }
+  #pop .time b { font:bold 15px Consolas, monospace; min-width:70px; text-align:center; }
+  #pop button { font:inherit; border:1px solid var(--line); background:#fff; border-radius:5px; cursor:pointer; padding:1px 6px; }
+  #pop .tb { width:22px; height:22px; padding:0; font-size:14px; }
+  #pop .now { color:#555; }
+  #pop .route { color:#555; }
+  #pop .lnk { color:var(--mute); text-decoration:underline; cursor:pointer; margin-left:6px; }
+  #zoom { position:absolute; right:12px; top:12px; display:flex; flex-direction:column; gap:4px; }
+  #zoom button { width:34px; height:34px; font-size:18px; border:1px solid var(--line); background:#fff; border-radius:6px; cursor:pointer; }
+
+  /* шкала */
+  #bar { border-top:1px solid var(--line); display:grid; grid-template-columns: auto auto 1fr; align-items:center;
+         gap:16px; padding:10px 18px 12px; background:#e9e6e0; }
+  #play { width:68px; height:68px; border-radius:50%; border:none; background:var(--ink); color:#fff; font-size:28px;
+          cursor:pointer; box-shadow:0 3px 8px rgba(0,0,0,.25); display:flex; align-items:center; justify-content:center; }
+  #play:hover { background:#000; }
+  #left { display:flex; flex-direction:column; gap:6px; }
+  #clock { font:bold 34px/1 Consolas, monospace; }
+  #speed { display:flex; gap:4px; }
+  #speed button { font:inherit; font-size:12px; border:1px solid var(--line); background:#fff; border-radius:12px; padding:2px 9px; cursor:pointer; }
+  #speed button.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  #tl { width:100%; display:block; cursor:pointer; touch-action:none; }
 </style>
 </head>
 <body>
-<div id="side">
-  <h1>Следственный эксперимент</h1>
-  <p class="note">Серый прототип механики (F2). Вид — отдельным этапом дизайна. Скорость 3 м/с. Опоры времени —
-    из открытых материалов (в игре); здесь — вручную.</p>
-  <div id="list"></div>
-  <button class="main" id="add">+ фишка</button>
+<div id="roster"></div>
+<div id="map">
+  <svg id="svg"></svg>
+  <div id="hint"></div>
+  <div id="pop"></div>
+  <div id="zoom"><button id="zin" title="приблизить">+</button><button id="zout" title="отдалить">−</button><button id="zfit" title="весь план">⤢</button></div>
 </div>
-<div id="map"><svg id="svg"></svg><div class="hint" id="hint"></div></div>
-<div id="bottom">
-  <div id="ctrl">
-    <button class="main" id="play">▶</button>
-    <span id="clock">8:44:00</span>
-    <select id="speed"><option value="1">1×</option><option value="3" selected>3×</option><option value="10">10×</option></select>
-    <span class="note" style="color:var(--mute);font-size:12px">шкала: события записи 50 (радиопост) · полосы — путь каждой фишки</span>
-  </div>
+<div id="bar">
+  <button id="play" title="пуск / пауза (пробел)">▶</button>
+  <div id="left"><div id="clock">8:44:00</div><div id="speed"><button data-v="1">1×</button><button data-v="3" class="on">3×</button><button data-v="10">10×</button></div></div>
   <svg id="tl"></svg>
 </div>
+<div id="ghost"></div>
 <script type="module" src="ui.js"></script>
 </body>
 </html>

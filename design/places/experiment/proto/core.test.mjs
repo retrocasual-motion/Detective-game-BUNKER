@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildGraph, routeVariants, routeVia, shortestPath, planToken, positionAt, fmt, parseTime, SPEED } from "./core.js";
+import { buildGraph, routeVariants, routeVia, shortestPath, planToken, planRoute, locate, positionAt, fmt, parseTime, SPEED } from "./core.js";
 
 const data = JSON.parse(readFileSync(new URL("../bunker_graph_v3.json", import.meta.url), "utf8"));
 const g = buildGraph(data);
@@ -51,4 +51,37 @@ test("разбор времени", () => {
   assert.equal(parseTime("08.44"), 8 * 3600 + 44 * 60);
   assert.equal(parseTime("8:61"), null);
   assert.equal(fmt(parseTime("8:44:46")), "8:44:46");
+});
+
+const at = (id) => { const n = g.nodes.get(id); return { lvl: n.lvl, x: n.x, y: n.y }; };
+
+test("точки в любом месте: в узлах — те же метры канона", () => {
+  const r = planRoute(g, { start: 0, pts: [at("rad_desk"), at("land")] });
+  assert.equal(r.len, 72.7);
+  const viaCommon = planRoute(g, { start: 0, pts: [at("rad_desk"), at("st_top"), at("land")] });
+  assert.equal(viaCommon.len, 88.1);
+  assert.equal(planRoute(g, { start: 0, pts: [at("kit_term"), at("foot")] }).len, 41.8);
+});
+
+test("точка посреди коридора режет ось, а не срезает угол", () => {
+  const e = g.edges.filter((e) => e.kind === "corr" && g.nodes.get(e.a).lvl === "up").sort((p, q) => q.len - p.len)[0];
+  assert.ok(e && e.len > 15, "длинное ребро верхнего коридора");
+  const mid = e.pts[Math.floor(e.pts.length / 2)];
+  const L = locate(g, "up", mid[0], mid[1]);
+  assert.ok(L && L.e === e);
+  const r1 = planRoute(g, { start: 0, pts: [at(e.a), { lvl: "up", x: mid[0], y: mid[1] }] });
+  const r2 = planRoute(g, { start: 0, pts: [{ lvl: "up", x: mid[0], y: mid[1] }, at(e.b)] });
+  assert.ok(Math.abs(r1.len + r2.len - e.len) <= 0.2, `${r1.len} + ${r2.len} vs ${e.len}`);
+});
+
+test("вне помещений точку не поставить", () => {
+  assert.equal(locate(g, "up", 0, 0), null);
+});
+
+test("точка на площадке остаётся наверху, не на марше", () => {
+  const sp = g.spaces.find((s) => s.name === "Площадка");
+  const pl = sp.polys[0];
+  const cx = pl.reduce((a, p) => a + p[0], 0) / pl.length, cy = pl.reduce((a, p) => a + p[1], 0) / pl.length;
+  const L = locate(g, "up", cx, cy);
+  assert.ok(L && L.z > g.zTop - 0.3, `z=${L && L.z}`);
 });
