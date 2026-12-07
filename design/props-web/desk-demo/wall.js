@@ -11,6 +11,9 @@
 // красная прозрачная или алюминиевая, воткнута наклонно сверху, под головкой виден миллиметр иглы. У булавки с нитью поверх ложится
 // второй слой — простая петля вокруг шейки с ворсинками, под булавкой ничего не торчит (автор 05.12: «торчащая нитка внизу у булавки бесит»); прежде — петля и узел под головкой, без свисающего конца (автор 05.12: «маленькие нити мне нравились… верни их», «не нравится кусок верёвки торчащий»); он того же материала, что и нить. Свет на доске сверху: верхний бок
 // нити светлее нижнего, тени нити и булавки лежат ниже них, тень листа у верха узкая, к нижним углам (лист отходит от доски) шире и мягче.
+// Край доски (итерация 35, автор 08.12: «хочу чтобы можно было булавку прям до края поставить доски а документ немного начал выезжать за границы
+// ну как в реальности, как на рефах»): в пробке держится булавка, а не лист — головка доходит до рейки рамы, лист свешивается на раму и стену.
+// Рейка выше пробки на 15 мм и закрыла бы лист; лист остаётся ровным и на своём месте, а по глубине сравнивается так, будто он ближе к камере (over).
 const CW = 160, PIN_Y = 10, MM = 0.001, TH = 2 * MM;      // PIN_Y — булавка на 10 от верха листа, как в игре: у листа 130 мм это 8 мм, шапку документа она не закрывает
 const DOCS = [{ id: 'act11', file: 'doc_act11.webp', px: [1588, 2246], pin: 'pushred' }, { id: 'p32', file: 'doc_p32.webp', px: [1588, 2246], holes: true, pin: 'pushred' }];      // pin — какая булавка у листа: автор 07.12 выбрал красную («красный выглядит хорошо»); алюминиевая — ?pin=pushalu
 // булавки (tools/wall_assets.py → wall/meta.json): w, h — картинка, точек; r — половина поперечника валика головки, точек; mm — тот же поперечник, мм;
@@ -31,7 +34,8 @@ const SH_MM = 2, sheetShadowCv = (w, h, mg) => cv(Math.round((w + 2 * mg) / MM /
   g.putImageData(d, 0, 0); });
 const softCv = () => cv(4, 32, (g) => { const d = g.createImageData(4, 32); for (let j = 0; j < 32; j++) { const t = (j + 0.5) / 32 * 2 - 1, a = Math.exp(-t * t * 4.5); for (let i = 0; i < 4; i++) d.data[(j * 4 + i) * 4 + 3] = 255 * a; } g.putImageData(d, 0, 0); });
 
-// o: { board: { x0, x1, y0, y1, z } — пробка в мире, м; mat(kind, texture) — материал страницы со светом доски: лист ('card'), булавка ('pin'), нить ('thread');
+// o: { board: { x0, x1, y0, y1, z } — вся пробка в мире, м (без отступа от края); lip — на сколько рейка рамы заходит на пробку, м (0,0024 — рама демо);
+//      over — на сколько всё висящее на доске «ближе» к камере при сравнении глубины, м (0,0165: рейка — 15 мм над пробкой); mat(kind, texture) — материал страницы со светом доски: лист ('card'), булавка ('pin'), нить ('thread');
 //      redraw() — перерисовать кадр; cardW — ширина листа, м (0,115; настоящий А4 — 0,21); onMesh(mesh) — у детали сменилось место; shadowK — сила теней (1 — как в полной
 //      странице; в лёгкой тень ложится на готовый кадр и берётся слабее); pin — одна булавка на все листы: pushalu или pushred (без неё — у каждого листа своя);
 //      pinK — яркость булавок (1), threadK — яркость нити под светом доски (0,3); sheetShadow — плотность теней листа и нити (0,85); base — откуда брать картинки }
@@ -51,13 +55,25 @@ export function buildWall(THREE, o) {
   const TK = o.threadK || 0.3, yarnT = load(YARN.file, true), yarnM = lit('thread', yarnT, TK), softM = dark(ctex(softCv()), SHK * 0.85);
   yarnM.vertexColors = true;
   const Z0 = 0.0008, DZ = 0.0003, pg = new THREE.Group(), tg = new THREE.Group();
+  // поверх рейки: сдвиг глубины считается под камеру кадра (глубина в кадре нелинейна) по дальнему углу пробки и ставится на время рисования детали —
+  // любому материалу, которым её рисуют (свой или общий материал прохода страницы), потом возвращается. Место детали в кадре от этого не меняется
+  const LIP = o.lip != null ? o.lip : 0.0024, OVER = o.over != null ? o.over : 0.0165, v4 = new THREE.Vector3(), po = { f: -1, cam: null, u: 0, keep: [false, 0, 0] };
+  const units = (r, cam) => { const f = r.info.render.frame; if (po.f === f && po.cam === cam) return po.u; let zm = 0; for (const x of [B.x0, B.x1]) for (const y of [B.y0, B.y1]) zm = Math.max(zm, -v4.set(x, y, B.z).applyMatrix4(cam.matrixWorldInverse).z);
+    const e = cam.projectionMatrix.elements; po.f = f; po.cam = cam; po.u = e[11] === -1 && zm > 0 ? -OVER * (-e[14] / 2) / (zm * zm) * 16777216 : 0; return po.u; };
+  const before = (r, s, cam, g, m) => { po.keep = [m.polygonOffset, m.polygonOffsetFactor, m.polygonOffsetUnits]; m.polygonOffset = true; m.polygonOffsetFactor = 0; m.polygonOffsetUnits = units(r, cam); };
+  const after = (r, s, cam, g, m) => { m.polygonOffset = po.keep[0]; m.polygonOffsetFactor = po.keep[1]; m.polygonOffsetUnits = po.keep[2]; };
+  // свет доски кончается у её края: часть листа, свесившаяся на раму и стену, плавно темнеет — на FADE к 20 см от пробки (иначе лист на тёмной стене светится, как на доске)
+  const FADE = o.fade != null ? o.fade : 0.5, fade = (it) => { const p = it.card.geometry.attributes.position, c = it.card.geometry.attributes.color, s = it.g.scale.x, r = it.g.rotation.z, cs = Math.cos(r) * s, sn = Math.sin(r) * s;
+    for (let i = 0; i < p.count; i++) { const lx = p.getX(i), ly = p.getY(i), x = it.x + lx * cs - ly * sn, y = it.y + lx * sn + ly * cs, k = 1 - FADE * sm(0, 0.2, Math.hypot(Math.max(B.x0 - x, 0, x - B.x1), Math.max(B.y0 - y, 0, y - B.y1))); c.setXYZ(i, k, k, k); } c.needsUpdate = true; };
+  const fwd = (...ms) => { for (const m of ms) { m.onBeforeRender = before; m.onAfterRender = after; } };
   function add(d, x, y) { const hu = CW * d.px[1] / d.px[0], it = { id: d.id, kind: 'doc', w: CW, h: hu, x, y, rot: hangTilt(d.id), order: items.length + 1 }, w = CW * K, h = hu * K, mg = 0.024, g = new THREE.Group();
-    const card = new THREE.Mesh(new THREE.PlaneGeometry(w, h).translate(0, PIN_Y * K - h / 2, 0), lit('card', load(d.file), 1, d.holes ? 0.5 : 0.01)); card.position.z = 0.0001;
+    const cg = new THREE.PlaneGeometry(w, h, 8, 12).translate(0, PIN_Y * K - h / 2, 0); cg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(cg.attributes.position.count * 3).fill(1), 3));      /* клетки листа — для затухания света за краем пробки (fade) */
+    const card = new THREE.Mesh(cg, lit('card', load(d.file), 1, d.holes ? 0.5 : 0.01)); card.material.vertexColors = true; card.position.z = 0.0001;
     const sh = new THREE.Mesh(new THREE.PlaneGeometry(w + 2 * mg, h + 2 * mg).translate(0, PIN_Y * K - h / 2, 0), dark(ctex(sheetShadowCv(w, h, mg)), SHK));
     const k = kind(d.pin), pin = new THREE.Mesh(k.g, k.m), pinSh = new THREE.Mesh(k.sg, k.s), kn = new THREE.Mesh(k.g, k.km), knSh = new THREE.Mesh(k.sg, k.ks);
-    g.add(sh, card); group.add(g); pg.add(pinSh, knSh, pin, kn); Object.assign(it, { g, card, sh, pin, pinSh, kn, knSh, k }); items.push(it); return it; }
+    fwd(sh, card, pin, pinSh, kn, knSh); g.add(sh, card); group.add(g); pg.add(pinSh, knSh, pin, kn); Object.assign(it, { g, card, sh, pin, pinSh, kn, knSh, k }); items.push(it); return it; }
   group.add(tg, pg);
-  const cx = (B.x0 + B.x1) / 2, top = B.y1 - 0.12;
+  const cx = (B.x0 + B.x1) / 2, top = B.y1 - 0.132;
   add(DOCS[0], cx - 0.2, top); add(DOCS[1], cx + 0.2, top - 0.07);
   threads.push({ a: 'act11', b: 'p32' });
   const byId = (id) => items.find((i) => i.id === id), topOrder = () => Math.max(0, ...items.map((i) => i.order)), knot = (it) => [it.x + it.k.kOff[0], it.y + it.k.kOff[1]];
@@ -70,13 +86,13 @@ export function buildWall(THREE, o) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); return g; }
   const c0 = 0.5 - YARN.core / 2, c1 = 0.5 + YARN.core / 2, RW = TH / YARN.core, ROWS = [0, c0, 0.5, c1, 1];
   function place() { const zt = B.z + Z0 + (topOrder() + 2) * DZ + 0.0008, tied = new Set(); for (const t of threads) { tied.add(t.a); tied.add(t.b); } if (pull) tied.add(pull.from.id);
-    for (const it of items) { const lift = drag && drag.it === it; it.g.position.set(it.x, it.y, B.z + Z0 + it.order * DZ); it.g.rotation.z = it.rot * Math.PI / 180; it.g.scale.setScalar(lift ? 1.03 : 1); it.sh.position.set(lift ? 0.003 : 0, lift ? -0.009 : 0, 0); it.sh.material.opacity = (lift ? 0.6 : 1) * SHK * SK; it.sh.renderOrder = 20 + it.order * 3; it.card.renderOrder = 21 + it.order * 3;
+    for (const it of items) { const lift = drag && drag.it === it; it.g.position.set(it.x, it.y, B.z + Z0 + it.order * DZ); it.g.rotation.z = it.rot * Math.PI / 180; it.g.scale.setScalar(lift ? 1.03 : 1); fade(it); it.sh.position.set(lift ? 0.003 : 0, lift ? -0.009 : 0, 0); it.sh.material.opacity = (lift ? 0.6 : 1) * SHK * SK; it.sh.renderOrder = 20 + it.order * 3; it.card.renderOrder = 21 + it.order * 3;
       const zp = zt + 0.0005 + it.order * 0.00002; it.kn.visible = it.knSh.visible = tied.has(it.id); it.pinSh.position.set(it.x, it.y, zt + 0.0004); it.knSh.position.set(it.x, it.y, zt + 0.00042); it.pin.position.set(it.x, it.y, zp); it.kn.position.set(it.x, it.y, zp + 0.00001);
       it.pinSh.renderOrder = 902; it.knSh.renderOrder = 903; it.pin.renderOrder = 904; it.kn.renderOrder = 905; }
     while (tg.children.length) { tg.children[0].geometry.dispose(); tg.remove(tg.children[0]); }
     const line = (a, b, key, loose) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), cs = Math.abs(b[0] - a[0]) / (L || 1), sag = loose ? 0.07 * L * (0.35 + 0.65 * cs) : 0.008 * L * cs, h = hash(key), row = h % YARN.rows;
       const s0 = new THREE.Mesh(ribbon([a[0] + 0.0004, a[1] - 0.0028], [b[0] + 0.0004, b[1] - 0.0028], sag, TH * 3.2, [0, 1], 0, 1, (v) => v, 0), softM); s0.position.z = zt; s0.renderOrder = 900;
-      const s1 = new THREE.Mesh(ribbon(a, b, sag, RW, ROWS, noise(h, 3), YARN.len * TH, (v) => (row + v) / YARN.rows, 0.2), yarnM); s1.position.z = zt + 0.0002; s1.renderOrder = 901; tg.add(s0, s1); };
+      const s1 = new THREE.Mesh(ribbon(a, b, sag, RW, ROWS, noise(h, 3), YARN.len * TH, (v) => (row + v) / YARN.rows, 0.2), yarnM); s1.position.z = zt + 0.0002; s1.renderOrder = 901; fwd(s0, s1); tg.add(s0, s1); };
     for (const t of threads) { const a = byId(t.a), b = byId(t.b); if (a && b) line(knot(a), knot(b), t.a < t.b ? t.a + t.b : t.b + t.a, false); }
     if (pull && pull.to) line(knot(pull.from), pull.to, pull.from.id, true);
     if (o.onMesh) { group.updateMatrixWorld(true); for (const it of items) { o.onMesh(it.card); o.onMesh(it.pin); o.onMesh(it.kn); } for (const m of tg.children) if (m.renderOrder === 901) o.onMesh(m); }      /* странице: у листа, булавки и нити сменилось место (полной странице нужно для карты света) */
@@ -88,7 +104,8 @@ export function buildWall(THREE, o) {
     for (const it of list) { if (it === skip) continue; const [lx, ly] = local(it, bx, by); if (Math.abs(lx) <= it.w * K / 2 && ly <= PIN_Y * K && ly >= PIN_Y * K - it.h * K) return { t: 'card', it }; }
     for (const th of threads) { const a = byId(th.a), b = byId(th.b); if (seg(bx, by, knot(a), knot(b)) < 0.005) return { t: 'thread', th }; }
     return null; }
-  const clamp = (it) => { const w = it.w * K, h = it.h * K; it.x = Math.max(B.x0 + w / 2, Math.min(B.x1 - w / 2, it.x)); it.y = Math.max(B.y0 + h - PIN_Y * K, Math.min(B.y1 - PIN_Y * K, it.y)); };
+  // в пробке держится булавка: головка доходит до рейки с боков и сверху (зазор полмиллиметра), снизу до рейки доходит игла; лист при этом свешивается на раму и стену
+  const clamp = (it) => { const sx = LIP + it.k.R + 0.0005; it.x = Math.max(B.x0 + sx, Math.min(B.x1 - sx, it.x)); it.y = Math.max(B.y0 + LIP + 0.0015, Math.min(B.y1 - LIP - it.k.hOff[1] - 0.0015, it.y)); };
   const api = { group, items, threads,
     busy: () => !!(drag || pull),
     down(bx, by) { const h = hit(bx, by); if (!h || h.t === 'thread') return false; if (h.t === 'pin') pull = { from: h.it, to: null }; else { drag = { it: h.it, ox: bx - h.it.x, oy: by - h.it.y }; h.it.order = topOrder() + 1; } place(); return true; },
