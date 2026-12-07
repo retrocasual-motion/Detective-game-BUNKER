@@ -56,7 +56,8 @@ ROOMS = {
              "wooden desk with a simple chair and a flat 2009 computer terminal (centre); in the far right corner a small "
              "office copier on a low cabinet; in the right foreground, close to the camera, a tall glass-fronted medical "
              "cabinet — factory-packed supplies, bandages and bottles on the upper shelf, two plain cardboard boxes on the "
-             "middle shelf; a small board with hooks for keys on the wall near the door, far and not detailed. On the "
+             "middle shelf. No key board and no keys anywhere in this view. The only door of the room is behind the "
+             "camera: no other doors, no openings in the walls. The floor has no stains, no water marks. On the "
              "otherwise empty walls only: a small wall sink with a soap dispenser and a paper-towel holder, and a pair of "
              "plain white wall sockets with a light switch. Light: two wall lamps, bright neutral-warm — the brightest "
              "room — with soft shadows; no operating lamp, no rows of beds, no white tiles."),
@@ -71,19 +72,21 @@ ROOMS = {
              "wall intercom unit below it. On the otherwise empty walls only: a thick black antenna cable coming out of "
              "the wall through a small steel gland near the ceiling and running down to the rack in a cable clip line, "
              "and one plain wall socket. Light: the desk lamp and the faint glow of the dial — dim and warm, intimate, "
-             "the corners in soft shadow, everything still readable. No military consoles, no second receiver."),
+             "the corners in soft shadow, everything still readable. No military consoles, no second receiver. The only "
+             "door of the room is behind the camera: no other doors, no openings in the walls."),
     "Техническая": dict(
         guide=CAMS + "dv_tehnicheskaya.jpg", aspect="3:2",
         text="Wide photo from the doorway of the technical room — the pump room with the generator switchboard, about "
-             "7 by 4.4 m: the shelter's 'machine heart', tidy, maintained and freshly painted. Zone colour: muted olive "
+             "7 by 4.4 m: the shelter's 'machine heart', maintained and in daily use. Zone colour: muted olive "
              "(#5f5f40); painted concrete floor in grey. Contents as the blocks: on the left two water pumps on low "
-             "concrete plinths, connected by painted pipes with valves and coloured bands; in the far left corner a "
-             "cylindrical steel day fuel tank; along the far wall a workbench with a few tools hung neatly above it; "
+             "concrete plinths, connected by painted pipes with valves and coloured bands; in the far left corner "
+             "exactly one cylindrical steel day fuel tank; along the far wall a workbench with a few tools hung neatly above it; "
              "on the right wall, at the back, a large grey steel generator switchboard cabinet (closed doors, no "
              "readable markings), and nearer, at chest height, a small grey wall panel with a single push-button. On "
              "the otherwise empty walls only: one painted pipe with a hand valve and a round pressure gauge running into "
              "the wall, and a small light switch by the door. Light: plain round wall plafonds in wire cages, neutral "
-             "and brighter than the living rooms, with real falloff and depth."),
+             "and brighter than the living rooms, with real falloff and depth. The only door of the room is behind the "
+             "camera: no other doors, no openings in the walls."),
     "Кабинет руководителя": dict(
         guide=CAMS + "24-08.jpg", aspect="3:2",
         text="The director's office, about 4.2 by 6 m, narrow and deep, photographed from its doorway: kept in order "
@@ -160,7 +163,16 @@ def photo_prompt(room):
     return BASE.replace("{BAND}", BAND) + GUIDE_TXT + r["text"] + WEAR + NO_P + PHOTO_TXT
 
 
-LIKED = {"Кабинет руководителя": "E:/Projects/bunker-media/places/experiment/gen/eye_photo/EYEP_kabinet_2_liked.jpg"}  # копия EYEP_…_2.png, 1800 px
+LIKED = {"Кабинет руководителя": "E:/Projects/bunker-media/places/experiment/gen/eye_photo/EYEP_kabinet_2_liked.jpg",  # копия EYEP_…_2.png, 1800 px
+         # R-B, остальные три (автор 08.12): выбранные автором сглаженные виды eye_szb — только расстановка и кадр
+         "Медкабинет": "E:/Projects/bunker-media/places/experiment/gen/eye_photo/LIKED_medkabinet_1.jpg",
+         "Радиопост": "E:/Projects/bunker-media/places/experiment/gen/eye_photo/LIKED_radiopost_2.jpg",
+         "Техническая": "E:/Projects/bunker-media/places/experiment/gen/eye_photo/LIKED_tehnicheskaya_1.jpg"}
+LIKED_SMOOTH = {"Медкабинет", "Радиопост", "Техническая"}
+LIKED_SMOOTH_TXT = (" The third attached image is an earlier take of this same room whose layout and composition the author "
+                    "liked: keep its camera, composition and the placement of everything. Its rendering is too clean, smooth "
+                    "and CG-like — do NOT copy that look; the photographic look comes from the second image and the text. "
+                    "Where it differs from the text (doors, key board, stains), follow the text.")
 LIKED_TXT = (" The third attached image is an earlier take of this same room that the author liked: keep its camera, "
              "composition, light and photographic look, but follow the text wherever they differ (door, rug, chair, "
              "plan, binders).")
@@ -169,7 +181,7 @@ LIKED_TXT = (" The third attached image is an earlier take of this same room tha
 def photo_job(out, rooms):
     out = pathlib.Path(out); out.mkdir(parents=True, exist_ok=True)
     jobs = [{"label": f"EYEP_{room}_{v}", "model": "nbpro",
-             "prompt": photo_prompt(room) + (LIKED_TXT if room in LIKED else ""),
+             "prompt": photo_prompt(room) + (LIKED_SMOOTH_TXT if room in LIKED_SMOOTH else LIKED_TXT if room in LIKED else ""),
              "ref": [ROOMS[room]["guide"], REAL] + ([LIKED[room]] if room in LIKED else []),
              "aspect": ROOMS[room]["aspect"]} for room in rooms for v in (1, 2)]
     jf = out / "job_EYEP.json"
