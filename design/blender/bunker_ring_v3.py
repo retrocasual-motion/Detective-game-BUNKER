@@ -507,6 +507,53 @@ def render_stair_close():
         bpy.ops.render.render(write_still=True)
 
 
+def render_lea():
+    """Рисунки Леи (E37, A-222): вид с её стула в комнате анкет через открытую дверь на дверь кабинета напротив.
+    Состояние «до 13.10» (дверь анкет открыта, лестница цела); полотно двери кабинета — закрыто (на рисунке — дверь).
+    Глаз сидя: Лея 171 см, сиденье 0,46 + 0,75 ≈ 1,20 м; чуть вперёд от центра стула — наклон к листу."""
+    B["setup_render"](1600, 1200)
+    B["_set_state"]("intact")
+    # полотно двери кабинета (в v2.1 оно строится только с вещами дела 13.10 — здесь своё, закрытое, без пломбы)
+    sc = bpy.context.scene
+    c = B["cam"]("cam_lea"); c.data.type = "PERSP"; c.data.sensor_width = 23.6
+    c.data.sensor_fit = "HORIZONTAL"; c.data.clip_start = 0.05
+    sc.camera = c
+    rm = M["Комната анкет"].map
+    dk = [d for d in D if "Кабинет руководителя" in d.between and "ниша Ю" in d.between][0]
+    z0 = LVL["up"]
+    p = rm.P(20.5, 5.65)
+    eye = Vector((p[0], p[1], z0 + 1.20))
+    u = (math.cos(dk.ang), math.sin(dk.ang))
+    sg = 1 if (eye.x - dk.p[0]) * u[0] + (eye.y - dk.p[1]) * u[1] > 0 else -1
+    obox("полотно двери кабинета (рисунки Леи)", (dk.p[0] + sg * 0.1 * u[0], dk.p[1] + sg * 0.1 * u[1]), dk.ang,
+         0.04, 0.98, z0, z0 + DOOR_H - 0.02, hexc("#2f5a5e"), "fixtures")
+    tgt = Vector((dk.p[0], dk.p[1], z0 + 0.95))
+    rep = [f"глаз {tuple(round(v, 2) for v in eye)}, дверь кабинета {tuple(round(v, 2) for v in dk.p)}, "
+           f"расстояние {(tgt.xy - eye.xy).length:.2f} м"]
+    for name, lens, pitch in (("lea_0_ves_stol_13mm", 13.0, 20.0), ("lea_1_shiroko_18mm", 18.0, 15.0),
+                              ("lea_2_kak_glaz_24mm", 24.0, 12.0)):
+        c.data.lens = lens                  # взгляд чуть вниз — на столе стопки и лампа, дверь кабинета в верхней половине
+        dist = (tgt.xy - eye.xy).length
+        t2 = Vector((tgt.x, tgt.y, eye.z - dist * math.tan(math.radians(pitch))))
+        c.location = eye; c.rotation_euler = (t2 - eye).to_track_quat("-Z", "Y").to_euler()
+        sc.render.image_settings.file_format = "JPEG"
+        sc.render.filepath = os.path.join(OUT, name + ".jpg")
+        bpy.ops.render.render(write_still=True)
+    # сверка «так видно только из комнаты анкет»: из чьих ещё дверей дверь кабинета видна анфас (±15°)
+    import math as _m
+    ph_k, r_k = R.polar(dk.p)
+    for d in D:
+        if d is dk or d.lvl != "up": continue
+        ph, r = R.polar(d.p)
+        dx, dy = dk.p[0] - d.p[0], dk.p[1] - d.p[1]
+        nrm = (_m.cos(dk.ang), _m.sin(dk.ang))                  # направление прохода двери кабинета
+        cosang = abs(dx * nrm[0] + dy * nrm[1]) / max(1e-6, _m.hypot(dx, dy))
+        if cosang > _m.cos(_m.radians(15)) and _m.hypot(dx, dy) < 12:
+            rep.append(f"анфас (≤15°) видна из двери {d.between}: {_m.hypot(dx, dy):.2f} м")
+    open(os.path.join(OUT, "lea_report.txt"), "w", encoding="utf-8").write(chr(10).join(rep))
+    print(chr(10).join(rep))
+
+
 # ---------------------------------------------------------------- проверки геометрии в Blender
 def check_mass():
     rep = []
@@ -550,6 +597,7 @@ def main():
     if "cams" in ARGS: B["render_case_cams"]()
     if "ref" in ARGS: render_refcmp()
     if "stair" in ARGS: render_stair_close()
+    if "lea" in ARGS: render_lea()
     print("DONE")
 
 
