@@ -175,8 +175,18 @@ def main():
         sc.render.resolution_x = round(w * PX_PER_M); sc.render.resolution_y = round(h * PX_PER_M)
         sc.render.filepath = os.path.join(OUT, f"{room}.png")
         bpy.ops.render.render(write_still=True)
+        # где стоит мебель в кадре (доли ширины и высоты, верх = 0) — для задания генератору словами
+        from bpy_extras.object_utils import world_to_camera_view
+        bpy.context.view_layer.update()
+        furn = []
+        for o in bpy.data.collections["furn"].objects:
+            if o.hide_render or not o.name.startswith(f"m_{room}_"): continue
+            uv = [world_to_camera_view(sc, ob, o.matrix_world @ Vector(c)) for c in o.bound_box]
+            furn.append({"kind": o.name[len(f"m_{room}_"):].split(".")[0],
+                         "box": [round(min(p.x for p in uv), 3), round(1 - max(p.y for p in uv), 3),
+                                 round(max(p.x for p in uv), 3), round(1 - min(p.y for p in uv), 3)]})
         meta[room] = {"cx": cx, "cy": cy, "rot": ang, "w_m": w, "h_m": h, "w": sc.render.resolution_x, "h": sc.render.resolution_y,
-                      "aspect": asp, "lvl": s["lvl"]}
+                      "aspect": asp, "lvl": s["lvl"], "furn": furn}
         print("GUIDE", room, asp, sc.render.resolution_x, sc.render.resolution_y, ang)
     json.dump(meta, open(meta_p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 

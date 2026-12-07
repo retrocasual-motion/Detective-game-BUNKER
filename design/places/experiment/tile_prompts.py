@@ -1,15 +1,19 @@
 """Задания на генерацию плиток карты (GR-B): опора-рендер комнаты + вид (LK-…) + что в комнате по описи.
 
-  python tile_prompts.py <папка выхода> <модель nb2|seedream-edit|nbpro> <вид A|B|C> <комната> [<комната> …]
-печатает путь к job.json для design/tools/kie/kie_quick.py (nb2, seedream-edit) — цена до запуска там же.
+  python tile_prompts.py <папка выхода> <модель nb2|seedream-edit|nbpro> <вид A|B|C|B2> <комната> [<комната> …]
+печатает путь к job.json: nb2 и seedream-edit — design/tools/kie/kie_quick.py; nbpro — тот же формат, модель nano-banana-pro.
 
 Мебель — только из design/places/INVENTORY.md (раздел комнаты: «Мебель», «Можно» встроенное, «Нет»).
+Где стоит каждая вещь — словами по опоре (guides.json → furn, доли кадра), чтобы генератор её не переставлял.
+Цвет зоны — у каждой комнаты свой по графу v3 (арт-библия, раздел 5): жилые охра, рабочие бирюза, служебные олива.
 Личных вещей, бумаг, мелочи нет: на карте для проверки версий лишний предмет — ложная улика (P-1).
 """
 import json, sys, pathlib
 
 GUIDE = pathlib.Path("E:/Projects/bunker-media/places/experiment/gen")
+ROOT = pathlib.Path(__file__).resolve().parents[3]
 META = json.load(open(GUIDE / "guide/guides.json", encoding="utf-8"))
+SPACE = {s["name"]: s for s in json.load(open(ROOT / "design/places/experiment/bunker_graph_v3.json", encoding="utf-8"))["spaces"]}
 
 BASE = (
     "Straight top-down orthographic photo of one room of a real underground civil-defence shelter, ceiling removed, "
@@ -17,17 +21,27 @@ BASE = (
     "The attached image is the exact layout and must be followed precisely: the dark bands are the cut tops of thick "
     "concrete walls, the gaps in them are door openings, every block is a piece of furniture. Keep every wall, door "
     "opening and furniture piece at exactly the same position, size, shape and orientation as in the attached image; "
-    "do not add, remove, move, rotate or resize anything; keep the same framing and the same outline of the room. "
+    "do not add, remove, move, rotate, swap or resize anything; keep the same framing and the same outline of the room. "
     "The flat dark area outside the walls is solid rock and concrete: keep it dark, plain and matte. "
     "Walls seen from above: the cut top of the wall is rough grey concrete, with a thin visible strip of the painted "
     "inner wall face along each wall. "
 )
 NO = (
     " Strictly no people, no text, no letters, no numbers, no signs, no papers, no documents, no books lying around, "
-    "no clutter, no small loose objects on the floor, tables or beds, no extra furniture, no plants, no TV, no screens "
-    "except where stated, no windows, no rust, no dirt, no grime, no blood, no red decorative accents. "
+    "no clutter, no small loose objects on the floor, tables or beds, no extra furniture beyond the listed pieces, "
+    "no second copy of any piece, no plants, no TV, no screens except where stated, no windows, no rust, no dirt, "
+    "no grime, no stains, no blood, no red marks, no red decorative accents. "
     "Clean realistic materials with light, believable wear only."
 )
+ZONE = {
+    "live": "Zone colour of this room: muted mustard ochre (#b08a3a) — on the door frames, on a lower wall panel about 1 m "
+            "high along the walls, and in the upholstery; walls above the panel are warm grey painted concrete (#8a8275). "
+            "No teal anywhere in this room.",
+    "work": "Zone colour of this room: deep muted teal (#1f5c63) — on the door frames and on a lower wall panel about 1 m "
+            "high along the walls; walls above the panel are light warm grey painted concrete. No ochre or orange paint.",
+    "serv": "Zone colour of this room: muted olive (#5f5f40) — on the door frames and on a lower wall panel about 1 m "
+            "high; walls above are warm grey painted concrete (#8a8275).",
+}
 LOOK = {
     "A": "Look: natural, true-to-life colours of a lived-in 2009 shelter. Walls painted warm grey concrete (#8a8275) "
          "with a lower wall panel about 1 m high in the zone colour; soft warm light from wall and ceiling lamps "
@@ -38,29 +52,58 @@ LOOK = {
     "C": "Look: industrial bunker, painted concrete walls in muted grey-teal, floor of worn painted concrete or "
          "linoleum with subtle walking wear, warm fluorescent and lamp light, crisp realistic shadows, slightly "
          "desaturated photo, utilitarian but tidy.",
+    # выбор автора 07.12: как B (киношный, тёплые пятна света), но чуть светлее и без общей бирюзовой заливки —
+    # у каждой комнаты свой цвет зоны; свет только от бра и торшеров, без потолочных ламп
+    "B2": "Look: cinematic, warm and inviting top-down photograph of a lived-in room in the evening. Light comes ONLY "
+          "from wall sconces and floor lamps (brass, warm #f0d9a8 glow) — no ceiling lamps, no overhead fixtures. "
+          "Soft warm pools of light on the floor and furniture, gentle falloff and soft shadows towards the corners, "
+          "but the whole room is clearly lit and readable: medium exposure, brighter than a dim night scene, darker "
+          "than a flat daylight photo. Neutral colour grade — no overall teal or green tint; the zone colour stays a "
+          "clear accent, distinct from other rooms. Rich but slightly muted colours, subtle film-like contrast.",
 }
 ROOM = {
-    "Общая зона": "Room: the common room (dining and lounge) — the warmest, cosiest place of the shelter, living zone colour "
-        "ochre. Floor: warm wood-look linoleum. Right part: dining area — two long dark-wood tables, each with six "
-        "simple wooden chairs (the small squares). Upper middle: lounge on a large terracotta-red wool rug — two fabric "
-        "sofas, two armchairs, a low wooden coffee table. Along the upper wall: a dark wooden bookcase, a low cabinet with "
-        "a vinyl record player and a shelf of records. A water cooler near the opening. A notice board on a wall with "
-        "only blank pinned sheets. Brass wall lights and a floor lamp give warm light. Empty floor elsewhere.",
-    "Медкабинет": "Room: small medical room of the shelter, work zone colour teal — cleaner and lighter than the rest: light "
-        "painted walls, teal door frame and teal lower wall panel, neutral light, light grey linoleum floor. Furniture "
-        "exactly as the blocks: a doctor's desk with one closed computer terminal and a chair, a glass-front medicine "
-        "cabinet, a padded examination couch, a small cabinet with an office copier on it, a small key board on the wall "
-        "by the door, a small wall sink. Not an operating room: no surgical lamp, no hospital beds, no white tiles.",
-    "Жилая 3": "Room: a small two-bed bedroom of the living block, zone colour ochre. Floor: wood-look linoleum. Two single "
-        "beds along the long walls with plain grey-blue blankets and white pillows, two small bedside tables, a wardrobe, "
-        "a small table with one chair by the door. Warm bedside wall lamps. Ochre door frame.",
-    "Коридор жилого блока": "Corridor of the living block, zone colour ochre: wood-look linoleum with a subtle worn walking "
-        "path along the middle, warm ceiling lamps in a row, ochre door frames on the side door openings.",
+    "Общая зона": "Room: the common room (dining and lounge) — the warmest, cosiest place of the shelter. Floor: warm "
+        "wood-look linoleum. A large terracotta-red wool rug under the lounge. Sofas and armchairs in muted ochre and "
+        "olive fabric; tables, chairs and cabinets in dark wood.",
+    "Медкабинет": "Room: small medical room of the shelter — cleaner and lighter than the rest, light grey linoleum floor. "
+        "Not an operating room: no surgical lamp, no hospital beds, no white tiles. The doctor's desk has one closed "
+        "computer terminal on it and nothing else.",
+    "Жилая 3": "Room: a small two-bed bedroom of the living block. Floor: wood-look linoleum. Beds with plain grey-blue "
+        "blankets and white pillows, made neatly; furniture in dark wood.",
+    "Коридор жилого блока": "Corridor of the living block: wood-look linoleum with a subtle worn walking path along the "
+        "middle, door openings to the rooms on both sides, sconces on the walls.",
 }
+EN = {
+    "длинный стол": "long dark-wood dining table with six wooden chairs around it", "ковёр": "large terracotta-red rug",
+    "диван": "fabric sofa", "кресло": "fabric armchair", "журнальный столик": "low wooden coffee table",
+    "книжный шкаф": "dark wooden bookcase", "тумба проигрывателя": "low cabinet with a vinyl record player on top",
+    "полка пластинок": "small shelf of vinyl records", "доска объявлений": "notice board on the wall with a few blank pinned sheets",
+    "кулер": "water cooler", "стол медика": "doctor's desk with one chair", "стеклянный шкаф": "glass-front medicine cabinet",
+    "кушетка": "padded examination couch", "тумба копира": "small cabinet with an office copier on it",
+    "щит ключей": "small key board on the wall", "раковина": "small wall sink", "кровать": "single bed",
+    "тумбочка": "small bedside table", "шкаф": "wardrobe", "столик": "small table with one chair",
+}
+SKIP = {"стул", "спинка", "изголовье", "проигрыватель", "копир"}   # входят в соседнюю вещь
+
+
+def where(b):
+    cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+    h = ["far left", "left", "centre-left", "centre", "centre-right", "right", "far right"][min(6, int(cx * 7))]
+    v = ["very top", "top", "upper", "middle", "lower", "bottom", "very bottom"][min(6, int(cy * 7))]
+    return f"{v} {h}"
+
+
+def layout(room):
+    items = [f for f in META[room].get("furn", []) if f["kind"] not in SKIP]
+    if not items: return ""
+    parts = [f"{EN.get(f['kind'], f['kind'])} at the {where(f['box'])}" for f in items]
+    return (" Exact furniture list with positions in the attached image (each piece exactly once, nothing else): "
+            + "; ".join(parts) + ".")
 
 
 def prompt(room, look):
-    return BASE + ROOM[room] + " " + LOOK[look] + NO
+    z = SPACE[room]["zone"]
+    return BASE + ROOM[room] + layout(room) + " " + ZONE.get(z, "") + " " + LOOK[look] + NO
 
 
 def main():

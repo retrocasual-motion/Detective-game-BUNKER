@@ -1,5 +1,5 @@
 # Quick cheap try-outs on kie.ai (text only): z-image 0.8 cr, seedream 4.5 - 6.5 cr, nano-banana-2 1K - 8 cr. For choosing a look; final pictures - kie_batch.ps1.
-# Usage: python kie_quick.py job.json   job: {"outDir", "aspect", "jobs": [{"label", "model": "z-image"|"seedream"|"nb2"|"seedream-edit" (4K, 6.5 cr), "prompt", "ref": "optional local image or list, nb2 and seedream-edit only", "aspect": "optional, overrides spec aspect"}]}
+# Usage: python kie_quick.py job.json   job: {"outDir", "aspect", "jobs": [{"label", "model": "z-image"|"seedream"|"nb2"|"nbpro" (2K, 18 cr)|"seedream-edit" (4K, 6.5 cr), "prompt", "ref": "optional local image or list, nb2, nbpro and seedream-edit only", "aspect": "optional, overrides spec aspect"}]}
 # The key is read from KIE_API_KEY (process or Windows user variable) and is never printed.
 import json, os, pathlib, sys, time, urllib.request, winreg
 from concurrent.futures import ThreadPoolExecutor
@@ -7,6 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 API = "https://api.kie.ai/api/v1"
 M = {"z-image": ("z-image", {}, .8), "seedream": ("seedream/4.5-text-to-image", {"quality": "basic", "nsfw_checker": False}, 6.5),
      "nb2": ("nano-banana-2", {"resolution": "1K", "output_format": "png"}, 8),
+     "nbpro": ("nano-banana-pro", {"resolution": "2K", "output_format": "png"}, 18),
      "seedream-edit": ("seedream/4.5-edit", {"quality": "high", "nsfw_checker": False}, 6.5)}
 key = os.environ.get("KIE_API_KEY")
 if not key:
