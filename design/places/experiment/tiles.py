@@ -53,7 +53,7 @@ def keep_mask(name, m, g):
     doors = Image.new("L", g.size, 0); dd = ImageDraw.Draw(doors)
     for d in GRAPH["doors"]:
         if name in d["name"].split("|"):
-            dd.polygon(door_rect_long(d, 0.8, m), fill=255)
+            dd.polygon(door_rect_long(d, 0.8, m) if DOOR_MODE != "K" else [f(x, y) for x, y in d["rect"]], fill=255)
     return ImageChops.lighter(ImageChops.lighter(floor, wall), doors).filter(ImageFilter.GaussianBlur(1.2))
 
 
@@ -84,7 +84,10 @@ def prep():
         # проём тянем за стену ещё на 0,8 м: генератор видит сквозной проход дальше, а не тупиковую нишу с задней стенкой
         for d in GRAPH["doors"]:
             if name in d["name"].split("|"):
-                dd.polygon(door_rect_long(d, 0.8, m), fill=floor_col)
+                if DOOR_MODE == "K":   # тёмный проём только в толще стены — генератор рисует тёмный проход
+                    dd.polygon([f(x, y) for x, y in d["rect"]], fill=(24, 23, 21))
+                else:
+                    dd.polygon(door_rect_long(d, 0.8, m), fill=floor_col)
         rock = Image.new("RGB", g.size, ROCK)
         Image.composite(g, rock, keep).save(out / f"{name}.png")
         print("prep", name, g.size)
@@ -110,7 +113,7 @@ def check(folder):
 ZCOL = {"live": (176, 138, 58), "work": (31, 92, 99), "serv": (95, 95, 64)}   # арт-библия §5
 
 
-DOOR_MODE = "N"   # выбор автора 07.12 — N (проём рисует генератор как продолжение пола). A — разрыв в стене (пол продолжается, косяки цветом зоны); B — то же + закрытое полотно цветом зоны
+DOOR_MODE = "K"   # выбор автора 07.12 (2) — K: проём тёмный (тёмный проход, швы соседних плиток не видны). N (проём рисует генератор как продолжение пола). A — разрыв в стене (пол продолжается, косяки цветом зоны); B — то же + закрытое полотно цветом зоны
 # минимальные (автор 07.12: косяки и пятна отвлекают): N — ничего не рисовать; G — чистый разрыв, пол продолжается,
 # без косяков и затемнения; D — мягкая тень проёма в стене; P — светлый разрыв цветом бумаги, как на чертеже; T — стена целая, тонкая светлая черта порога
 PAPER = (236, 231, 221)
@@ -143,7 +146,7 @@ def door_pass(door, m, size, name):
     for other in door["name"].split("|"):
         if other != name and other in SPACE:
             im = ImageChops.subtract(im, room_mask(other, m, 0, size))
-            if SPACE[name]["kind"] not in ("corr", "void", "fill") and SPACE[other]["kind"] in ("corr", "void", "fill"):
+            if DOOR_MODE != "K" and SPACE[name]["kind"] not in ("corr", "void", "fill") and SPACE[other]["kind"] in ("corr", "void", "fill"):
                 # комната над коридором: проход заходит в коридор на 0,4 м и прорезает его стену в перспективе
                 ext = Image.new("L", size, 0); ImageDraw.Draw(ext).polygon(door_rect_long(door, 0.4, m), fill=255)
                 im = ImageChops.lighter(im, ImageChops.multiply(ext, wall_ring(other, m, 0.4, size)))
@@ -246,12 +249,21 @@ def cut(folder, dest):
         # плитка = пол + полоса стены 0,4 м + проёмы; толстый массив не берём (на листе — тяжёлые чёрные пятна)
         a = room_mask(name, m, 0.4)
         if DOOR_MODE not in ("N", "T"): a = ImageChops.lighter(a, door_mask(name, m))
-        if DOOR_MODE == "N":   # проём — на всю толщину стены, чтобы середина стены не закрывала проход
+        if DOOR_MODE in ("N", "K"):   # проём — на всю толщину стены, чтобы середина стены не закрывала проход
             for door in GRAPH["doors"]:
                 if name in door["name"].split("|"):
                     a = ImageChops.lighter(a, door_pass(door, m, a.size, name))
         a = a.filter(ImageFilter.GaussianBlur(1.2))
-        if DOOR_MODE != "N": paint_doors(gen, name, m)
+        if DOOR_MODE not in ("N", "K"): paint_doors(gen, name, m)
+        if DOOR_MODE == "K":
+            # в толще стены проём у обеих соседних плиток одинаково тёмный — шов между ними не виден
+            wall_only = Image.new("L", gen.size, 0)
+            for door in GRAPH["doors"]:
+                if name in door["name"].split("|"):
+                    wall_only = ImageChops.lighter(wall_only, ImageChops.subtract(door_pass(door, m, gen.size, name),
+                                                                                  room_mask(name, m, 0, gen.size)))
+            gen.paste(Image.new("RGB", gen.size, (20, 19, 17)), (0, 0),
+                      wall_only.filter(ImageFilter.GaussianBlur(0.08 * m["w"] / m["w_m"])).point(lambda v: int(v * 0.8)))
         gen.putalpha(a)
         fn = f"tile_{look}_{model}_{list(meta).index(name)}.png"
         gen.save(dest / fn)
