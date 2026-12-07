@@ -53,7 +53,7 @@ def keep_mask(name, m, g):
     doors = Image.new("L", g.size, 0); dd = ImageDraw.Draw(doors)
     for d in GRAPH["doors"]:
         if name in d["name"].split("|"):
-            dd.polygon([f(x, y) for x, y in d["rect"]], fill=255)
+            dd.polygon(door_rect_long(d, 0.8, m), fill=255)
     return ImageChops.lighter(ImageChops.lighter(floor, wall), doors).filter(ImageFilter.GaussianBlur(1.2))
 
 
@@ -81,9 +81,10 @@ def prep():
         px = [c for c, a in zip(g.getdata(), fm.getdata()) if a > 128] or [(179, 173, 161)]
         floor_col = tuple(sorted(c[i] for c in px)[len(px) // 2] for i in range(3))   # медиана пола этой опоры
         dd = ImageDraw.Draw(g)
+        # проём тянем за стену ещё на 0,8 м: генератор видит сквозной проход дальше, а не тупиковую нишу с задней стенкой
         for d in GRAPH["doors"]:
             if name in d["name"].split("|"):
-                dd.polygon([f(x, y) for x, y in d["rect"]], fill=floor_col)
+                dd.polygon(door_rect_long(d, 0.8, m), fill=floor_col)
         rock = Image.new("RGB", g.size, ROCK)
         Image.composite(g, rock, keep).save(out / f"{name}.png")
         print("prep", name, g.size)
@@ -133,6 +134,31 @@ def door_gap(door, m, size, name):
     im = Image.new("L", size, 0); ImageDraw.Draw(im).polygon([f(x, y) for x, y in door["rect"]], fill=255)
     # только полоса стены со стороны этой комнаты, без хвоста наружу (иначе проём торчит «квадратиком» на соседа)
     return ImageChops.multiply(ImageChops.multiply(im, wall_ring(name, m, 0.5, size)), room_mask(name, m, 0.25, size))
+
+
+def door_pass(door, m, size, name):
+    """Проём на всю толщину стены: прямоугольник прохода минус пол соседнего помещения (без «квадратика» на соседа)."""
+    f, _ = to_px(m)
+    im = Image.new("L", size, 0); ImageDraw.Draw(im).polygon([f(x, y) for x, y in door["rect"]], fill=255)
+    for other in door["name"].split("|"):
+        if other != name and other in SPACE:
+            im = ImageChops.subtract(im, room_mask(other, m, 0, size))
+            if SPACE[name]["kind"] not in ("corr", "void", "fill") and SPACE[other]["kind"] in ("corr", "void", "fill"):
+                # комната над коридором: проход заходит в коридор на 0,4 м и прорезает его стену в перспективе
+                ext = Image.new("L", size, 0); ImageDraw.Draw(ext).polygon(door_rect_long(door, 0.4, m), fill=255)
+                im = ImageChops.lighter(im, ImageChops.multiply(ext, wall_ring(other, m, 0.4, size)))
+    return im
+
+
+def door_rect_long(door, ext_m, m):
+    """Прямоугольник двери, вытянутый вдоль прохода на ext_m в обе стороны (для опоры: проход идёт дальше, не ниша)."""
+    f, k = to_px(m)
+    pts = [f(x, y) for x, y in door["rect"]]
+    i = max(range(4), key=lambda j: math.dist(pts[j], pts[(j + 1) % 4]))
+    ux, uy = pts[(i + 1) % 4][0] - pts[i][0], pts[(i + 1) % 4][1] - pts[i][1]
+    L = math.hypot(ux, uy); ux, uy = ux / L * ext_m * k, uy / L * ext_m * k
+    a, b, c, d = pts[i], pts[(i + 1) % 4], pts[(i + 2) % 4], pts[(i + 3) % 4]
+    return [(a[0] - ux, a[1] - uy), (b[0] + ux, b[1] + uy), (c[0] + ux, c[1] + uy), (d[0] - ux, d[1] - uy)]
 
 
 def door_mask(name, m):
@@ -220,12 +246,19 @@ def cut(folder, dest):
         # плитка = пол + полоса стены 0,4 м + проёмы; толстый массив не берём (на листе — тяжёлые чёрные пятна)
         a = room_mask(name, m, 0.4)
         if DOOR_MODE not in ("N", "T"): a = ImageChops.lighter(a, door_mask(name, m))
+        if DOOR_MODE == "N":   # проём — на всю толщину стены, чтобы середина стены не закрывала проход
+            for door in GRAPH["doors"]:
+                if name in door["name"].split("|"):
+                    a = ImageChops.lighter(a, door_pass(door, m, a.size, name))
         a = a.filter(ImageFilter.GaussianBlur(1.2))
         if DOOR_MODE != "N": paint_doors(gen, name, m)
         gen.putalpha(a)
         fn = f"tile_{look}_{model}_{list(meta).index(name)}.png"
         gen.save(dest / fn)
-        tiles[f"{look}_{model}_{name}"] = {**m, "file": fn, "look": look, "model": model, "room": name}
+        # порядок на листе: коридоры и лестницы снизу, комнаты сверху — проход сквозь стену рисует плитка комнаты
+        # (комнату генератор рисует со сквозным проёмом надёжно, длинный коридор — нет)
+        z = 0 if SPACE[name]["kind"] in ("corr", "void", "fill") else 1
+        tiles[f"{look}_{model}_{name}"] = {**m, "file": fn, "look": look, "model": model, "room": name, "z": z}
         print("tile", fn, name)
     json.dump(tiles, open(tj, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 

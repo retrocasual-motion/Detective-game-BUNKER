@@ -89,9 +89,13 @@ def doors(room):
     if not ds: return ""
     # автор 07.12: косяки цветом зоны и пятна у дверей отвлекают — проём простой, без рамки и полотна
     # выбор автора 07.12 (вариант 1): дверей кодом не рисуем; проём — логичное продолжение комнаты, не чернота
-    return (f" Door openings ({len(ds)}): each is just a plain gap through the wall; the floor of this room simply "
-            f"continues through the gap, softly lit by the room's own light, as a natural continuation of the room — "
-            f"never a black or dark hole; no door frame, no coloured trim, no door leaf, no threshold plate: " +
+    # 07.12 (2): генератор рисовал проём тупиковой нишей — задняя стенка и тёмные боковые грани; проход — сквозной
+    return (f" Door openings ({len(ds)}): each is an open THROUGH passage cut straight through the full thickness of "
+            f"the wall — the floor of this room runs on through it without a break and continues out past the wall, "
+            f"fading into the dark; it is NOT a niche: no back wall at its end, no wall across it, no dark side walls or "
+            f"shadowed jamb faces inside it (seen strictly from above, the sides of the opening are just thin edges); "
+            f"softly lit by the room's own light, never a black or dark hole; no door frame, no coloured trim, no door "
+            f"leaf, no threshold plate: " +
             "; ".join(f"at the {where((x, y, x, y))}" for x, y in ds) + ".")
 
 

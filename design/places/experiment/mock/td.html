@@ -67,7 +67,7 @@ const VAR = {
 }[v];
 const Q = new URLSearchParams(location.search);
 const LK = Q.get("lk") || "A", MODEL = Q.get("model") || "nb2";
-const TILES = VAR.tiles ? Object.values(await (await fetch("assets/tiles.json")).json()).filter((t) => t.look === `LK-${LK}` && t.model === MODEL) : [];
+const TILES = VAR.tiles ? Object.values(await (await fetch("assets/tiles.json")).json()).filter((t) => t.look === `LK-${LK}` && t.model === MODEL).sort((a, b) => (a.z || 0) - (b.z || 0)) : [];
 if (VAR.tiles) VAR.tag += ` · LK-${LK}`;
 const th = {
   mode: VAR.mode, tint: VAR.tint, wallOp: VAR.wallOp,
