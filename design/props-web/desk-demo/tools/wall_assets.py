@@ -9,7 +9,7 @@
 #                 в файле слева сама булавка, справа — её тень на бумаге (как от лампы над доской);
 #   «бочонки» — канцелярские булавки с головкой-катушкой (автор 04.12: «хочу эти варианты попробовать, а не круглая… длинная игла не должна
 #               быть видна, ведь её втащили в доску; может быть только совсем маленький кусочек»): красная прозрачная и алюминиевая, из двух
-#               совпадающих снимков — с нитью (E4: узел без свисающего конца; E2 — прежний, с хвостиком) и без неё (E3):
+#               совпадающих снимков — с нитью (E5: простая петля вокруг шейки; E4 — с узлом под булавкой, E2 — с узлом и хвостиком) и без неё (E3):
 #               контур головки обведён по снимку и дотянут до резкой границы; игла обрезана на миллиметр ниже головки; нить (петля и узел
 #               с волосками, без свисающего конца) — отдельной картинкой pin_…_knot.webp, она кладётся поверх булавки, когда к ней привязана нить;
 #   документы — готовые листы дела (акт о дефекте 11, протокол опроса 32) со следами обращения из своих карт рельефа; у протокола пробиты
@@ -161,7 +161,8 @@ def pushpins(tied_src, bare_src):
         n0, n1 = PUSH[nm]['needle']; nx = (n0 + n1) / 2; stub = 1.0 * pm; nd = ((D > 40) & (xx > n0 - 3) & (xx < n1 + 3) & (yy > yb - 6) & (yy <= yb + stub)).astype(np.float32); nd = cv2.GaussianBlur(nd, (0, 0), 0.7) * np.clip((yb + stub - yy) / (0.3 * stub), 0, 1)      # игла почти вся в доске: виден миллиметр
         # нить — только там, где снимок с нитью отличается от снимка без неё (красный отсвет прозрачной головки на бумаге есть в обоих — он не нить)
         dif = np.abs(It - Ib).max(2); P = cv2.dilate((cv2.GaussianBlur(dif, (0, 0), 2) > 22).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))).astype(np.float32)
-        S = sat_of(It); T = np.median(It[(S > 0.45) & (yy > yb + 0.5 * dw) & (np.abs(xx - ax) < dw)], 0); ar = matte(It, T, B) * P * (np.abs(xx - ax) < 1.25 * dw) * (yy > top + 0.5 * (yb - top))
+        S = sat_of(It); tm = (S > 0.45) & (dif > 40) & (yy > yd) & (np.abs(xx - ax) < dw) & (pin < 0.02); T = np.median(It[tm], 0); assert tm.sum() > 400, tm.sum();      # цвет нити — с самой петли (узла под булавкой может не быть)
+        ar = matte(It, T, B) * P * (np.abs(xx - ax) < 1.25 * dw) * (yy > top + 0.5 * (yb - top))
         ar = ar * np.clip((S - 0.3) / 0.15, 0, 1) * ((It.max(2) - It.min(2)) > 22)      # бледный розовый отсвет на бумаге и тёмный кончик иглы у узла — не нить
         ar = np.maximum(ar, cv2.morphologyEx(ar, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13))) * (dif > 12))      # тёмные ложбинки узла — нить, а не дырки
         ar = ar * (cv2.dilate((ar > 0.6).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (25, 25))) > 0)
@@ -171,7 +172,7 @@ def pushpins(tied_src, bare_src):
         thr = ar * np.maximum(1 - pin, front)      # что перекрашивать и от чего считать тень нити
         ck = ((thr > 0.9) & (ar0 > 0.9)).astype(np.float32); bl = cv2.GaussianBlur(ck, (0, 0), 4); near = np.where((bl > 1e-3)[..., None], cv2.GaussianBlur(It * ck[..., None], (0, 0), 4) / np.maximum(bl, 1e-3)[..., None], T); k = np.clip((ar0 - 0.6) / 0.35, 0, 1)[..., None]; col = np.where((pin > ar)[..., None], It, It * k + near * (1 - k))
         col, _ = recolor(col, (thr > 0.02).astype(np.float32) * np.clip(thr * 3, 0, 1))
-        ys = np.nonzero((ar > 0.5).sum(1) > 2)[0]; tail = int(ys.max()); x0, x1, y0, y1 = int(ax - 1.2 * dw), int(ax + 1.2 * dw), int(top - 0.15 * dw), int(tail + 0.45 * dw); x0, y0, x1, y1 = max(x0, 0), max(y0, 0), min(x1, w), min(y1, h); sl = (slice(y0, y1), slice(x0, x1)); cw, ch = x1 - x0, y1 - y0
+        ys = np.nonzero((ar > 0.5).sum(1) > 2)[0]; tail = int(ys.max()); x0, x1, y0, y1 = int(ax - 1.2 * dw), int(ax + 1.2 * dw), int(top - 0.15 * dw), int(max(tail + 0.45 * dw, yb + 1.4 * dw)); x0, y0, x1, y1 = max(x0, 0), max(y0, 0), min(x1, w), min(y1, h); sl = (slice(y0, y1), slice(x0, x1)); cw, ch = x1 - x0, y1 - y0
         def shadow(obj, ox, oy, sg, kk): return cv2.GaussianBlur(cv2.warpAffine(obj, np.float32([[1, 0, ox], [0, 1, oy]]), (obj.shape[1], obj.shape[0])), (0, 0), sg) * kk
         ye = yb + 0.5 * pm      # где игла входит в доску
         def fall(obj):      # тень головки: булавка воткнута наклонно и торчит из доски вверх и на зрителя, свет — сверху; тень ложится вниз от точки входа,
@@ -186,7 +187,7 @@ def pushpins(tied_src, bare_src):
         out('pin_%s.webp' % nm, np.clip(np.maximum(pin, nd), 0, 1), Ib, pin, nd)
         out('pin_%s_knot.webp' % nm, np.clip(thr, 0, 1), col, None, np.clip(thr, 0, 1))
         META['pin_' + nm] = {'w': cw, 'h': ch, 'r': round(dw / 2, 1), 'mm': PUSH_MM, 'head': [round(ax - x0, 1), round(top + 0.12 * dw - y0, 1)], 'knot': [round(ax - x0, 1), round(yd - y0, 1)], 'entry': [round(nx - x0, 1), round(yb + 0.5 * pm - y0, 1)]}
-        print('   %s: валик %.0f точек (%.1f точек на мм), высота головки %.1f мм, узел до %.1f мм ниже головки' % (nm, dw, pm, (yb - top) / pm, (tail - yb) / pm))
+        print('   %s: валик %.0f точек (%.1f точек на мм), высота головки %.1f мм, нить до %.1f мм ниже головки' % (nm, dw, pm, (yb - top) / pm, (tail - yb) / pm))
         if CHK: v = Ib.astype(np.uint8).copy(); cv2.polylines(v, [np.round(C).astype(np.int32)], True, (0, 255, 0), 1); cv2.imwrite(os.path.join(CHK, '_contour_%s.jpg' % nm), v[y0:int(yb + 2 * pm), x0:x1], [cv2.IMWRITE_JPEG_QUALITY, 92])
 
 # ---------- документы
@@ -208,6 +209,8 @@ for nm, out in (('T1_twine.png', 'thread_twine.webp'), ('T2_yarn.png', 'thread_y
     if os.path.exists(os.path.join(GEN, nm)): print('нить', nm); r = thread(os.path.join(GEN, nm), out); ref = ref or r
 if 'balls' in sys.argv[5:] and os.path.exists(os.path.join(GEN, 'P2_pins_tied.png')): print('булавки с шариком'); pins(os.path.join(GEN, 'P2_pins_tied.png'), ref)      # первая проба; автор выбрал «бочонки», в wall.js шариков нет
 G2 = os.path.join(os.path.dirname(os.path.abspath(GEN)), 'gen80')
-if os.path.exists(os.path.join(G2, 'E3_push_bare.png')): print('булавки-«бочонки»'); pushpins(os.path.join(G2, 'E4_push_knot.png' if os.path.exists(os.path.join(G2, 'E4_push_knot.png')) and 'tail' not in sys.argv[5:] else 'E2_push_tied.png'), os.path.join(G2, 'E3_push_bare.png'))      # E4 — узел без свисающего конца (автор 05.12: «не нравится кусок верёвки торчащий»); слово tail — прежний, с хвостиком
+if os.path.exists(os.path.join(G2, 'E3_push_bare.png')): print('булавки-«бочонки»'); TIED = 'E2_push_tied.png' if 'tail' in sys.argv[5:] else 'E4_push_knot.png' if 'knot' in sys.argv[5:] else next(f for f in ('E5_push_loop.png', 'E4_push_knot.png', 'E2_push_tied.png') if os.path.exists(os.path.join(G2, f))); pushpins(os.path.join(G2, TIED), os.path.join(G2, 'E3_push_bare.png'))
+# E5 — простая петля вокруг шейки, под булавкой ничего (автор 05.12: «торчащая нитка внизу у булавки бесит… которая торчит и залезает на документы»);
+# слово knot — E4 (петля и узел под булавкой, без свисающего конца), слово tail — E2 (узел и хвостик)
 print('документы'); docs()
 json.dump(META, open(os.path.join(OUT, 'meta.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1); print(json.dumps(META, ensure_ascii=False))

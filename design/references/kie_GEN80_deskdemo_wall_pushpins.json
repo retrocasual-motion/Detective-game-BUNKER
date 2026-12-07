@@ -1,11 +1,12 @@
 {
-  "_about": "GEN80 — булавки-«бочонки» для доски демо (автор 04.12, по вырезке из P2_pins_tied: «по булавке хочу эти варианты попробовать, а не круглая; она должна только еле торчать; длинная игла не должна быть видна, ведь её втащили в доску; может быть только совсем маленький кусочек»). Правка собственной генерации P2 (образец — вырезка двух «бочонков» из неё, чужих кадров нет): E1 — те же булавки без нити, E2 — с нитью; в обеих игла почти вся в доске. Запуск: design/tools/kie/kie_batch.ps1 -JobFile <этот файл>. E1 генератор перерисовал под другим углом и крупнее (пара с E2 не совпадала) — E3: та же правка строже, образцом взята сама E2. E4 (автор 05.12, по кадру из сцены со стрелкой: «мне не нравится кусок верёвки торчащий»; «маленькие нити мне нравились, они дают больше реалистичность. Верни их») — та же E2, свисающий конец нити убран, узел и волоски оставлены; в сцену идёт она.",
+  "_about": "GEN80 — булавки-«бочонки» для доски демо (автор 04.12, по вырезке из P2_pins_tied: «по булавке хочу эти варианты попробовать, а не круглая; она должна только еле торчать; длинная игла не должна быть видна, ведь её втащили в доску; может быть только совсем маленький кусочек»). Правка собственной генерации P2 (образец — вырезка двух «бочонков» из неё, чужих кадров нет): E1 — те же булавки без нити, E2 — с нитью; в обеих игла почти вся в доске. Запуск: design/tools/kie/kie_batch.ps1 -JobFile <этот файл>. E1 генератор перерисовал под другим углом и крупнее (пара с E2 не совпадала) — E3: та же правка строже, образцом взята сама E2. E4 (автор 05.12, по кадру из сцены со стрелкой: «мне не нравится кусок верёвки торчащий»; «маленькие нити мне нравились, они дают больше реалистичность. Верни их») — та же E2, свисающий конец нити убран, узел и волоски оставлены; в сцене была до 05.12. E5 (автор 05.12, по показу E4 в сцене: «торчащая нитка внизу у булавки бесит, давай её уберём; именно которая торчит и залезает на документы») — та же E4 без узла под булавкой: простая петля вокруг шейки; в сцену идёт она.",
   "outDir": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen80",
   "resolution": "2K",
   "aspect": "16:9",
   "refs": {
     "P2": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen80\\ref_P2_push_crop.png",
-    "E2": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen80\\E2_push_tied.png"
+    "E2": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen80\\E2_push_tied.png",
+    "E4": "E:\\Projects\\bunker-media\\probes\\3d\\desk_demo\\gen80\\E4_push_knot.png"
   },
   "jobs": [
     {
@@ -35,6 +36,13 @@
         "E2"
       ],
       "prompt": "E4 (file label, not part of the image, never draw it). Edit Image 1 with the smallest possible change: remove the loose end of the red string that hangs down below each knot, and nothing else. The result must match Image 1 exactly everywhere else: the two push pins stay in exactly the same places, at exactly the same size, seen from exactly the same camera angle, with the same shapes, the same materials (left: translucent dark red plastic; right: turned aluminium), the same highlights, the same light and the same matte very light warm-grey paper background. Do not move, resize, rotate, re-pose or redraw the pins, do not zoom in, do not change the camera. The loop of thin dark red twisted cotton string around the neck of each pin and the small tight knot directly under the rounded base of each pin stay exactly as they are in Image 1, in the same place and at the same size, with all their fine loose hair-like fibres sticking out around the loop and the knot. Below each knot the string does not continue: the string was cut off right at the knot, so the knot is a small compact lump with only a few short frayed fibres under it, no more than 1 mm long. Where the hanging end was in Image 1 there is now clean empty paper: no string, no twisted cord, no shadow of it. No needle and no needle tip anywhere in the picture. No text, no numbers, no marks. Photorealistic macro photograph, extremely sharp."
+    },
+    {
+      "label": "E5_push_loop",
+      "refs": [
+        "E4"
+      ],
+      "prompt": "E5 (file label, not part of the image, never draw it). Edit Image 1 with the smallest possible change: remove the twisted piece of red string and the knot that stick out below each push pin, and nothing else. The result must match Image 1 exactly everywhere else: the two push pins stay in exactly the same places, at exactly the same size, seen from exactly the same camera angle, with the same shapes, the same materials (left: translucent dark red plastic; right: turned aluminium), the same highlights, the same light and the same matte very light warm-grey paper background. Do not move, resize, rotate, re-pose or redraw the pins, do not zoom in, do not change the camera. The thin dark red twisted cotton string stays as one plain closed loop lying snugly around the pin right where it meets the paper, in the same place and at the same thickness as in Image 1, with its fine loose hair-like fibres sticking out around the loop. The loop is the same thin single strand all the way round: at the bottom it is only a thin crescent of string that follows the round lower edge of the pin base closely, exactly as thin as at the left and right sides. There is no knot, no twisted double strand, no lump, no tail and no loose end anywhere: nothing hangs down or sticks out below the loop. Where the twisted piece and the knot were in Image 1 there is now clean empty paper with only the soft weak shadow of the pin base. No needle and no needle tip anywhere in the picture. No text, no numbers, no marks. Photorealistic macro photograph, extremely sharp."
     }
   ]
 }
