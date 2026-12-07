@@ -218,6 +218,8 @@ P = dict(
 # SZ-B (автор 08.12): размеры в метрах — длина вдоль кольца × глубина по радиусу (у кабинета — ширина × глубина
 # от двери). Ограничения дела: кабинет руководителя узкий и глубокий (кадр 24-08), панель отметки в технической в 3–4 м
 # от двери (07, L215), окно радиопоста в стене шахты (A-223), двери и пути — как были (solve() держит R3, R12, R15).
+WING = dict(w_in=3.9, d_in=4.2)       # WG: ширина жилой у коридора (внутренний ряд) и глубина
+WROOMS = []
 SMALL = dict(
     boss=(4.2, 6.0),            # кабинет руководителя: 25 м², самый большой из кабинетов
     ank=(3.6, 3.6),             # комната анкет
@@ -439,14 +441,37 @@ def build(p=None):
             "Душевая": (-18.2, -14.3, 11.4, 14.8), "Жилая 2": (-11.7, -7.8, 0.3, 3.7), "Жилая 4": (-11.7, -7.8, 4.0, 7.4),
             "Жилая 6": (-11.7, -7.8, 7.7, 11.1), "Санузлы": (-11.7, -7.8, 11.4, 14.8)}
     centers = []
-    for i in range(4):
-        pcen = start - rw / 2 / rim - i * pitch
-        centers.append(pcen)
-        for nm, (r0_, r1_) in ((names_in[i], (ri0, ri1)), (names_out[i], (ro0, ro1))):
-            hw = rw / 2 / (ro0 if (p["small"] and r0_ == ro0) else rim)
-            sp(nm, "up", "live", "room", [sector(pcen - hw, pcen + hw, r0_, r1_)],
-               Room(OLDR[nm], (pcen - hw, pcen + hw), (r0_, r1_), ax_phi="y", sg_phi=-1, sg_r=1), OLDR[nm])
-    endA = centers[-1] - (rw / 2 + p["gap_in"]) / rim
+    wing = p.get("wing", "gaps")
+    if wing == "gaps":
+        for i in range(4):
+            pcen = start - rw / 2 / rim - i * pitch
+            centers.append(pcen)
+            for nm, (r0_, r1_) in ((names_in[i], (ri0, ri1)), (names_out[i], (ro0, ro1))):
+                hw = rw / 2 / (ro0 if (p["small"] and r0_ == ro0) else rim)
+                sp(nm, "up", "live", "room", [sector(pcen - hw, pcen + hw, r0_, r1_)],
+                   Room(OLDR[nm], (pcen - hw, pcen + hw), (r0_, r1_), ax_phi="y", sg_phi=-1, sg_r=1), OLDR[nm])
+        endA = centers[-1] - (rw / 2 + p["gap_in"]) / rim
+    else:
+        # WG (автор 08.12, обсуждение): жилые сомкнуты общими стенами — без клиньев пустоты между ними.
+        # Шаг задаёт внутренний ряд у стены коридора; внешний ряд мельче, чтобы площади были равны.
+        WT = 0.25                                                   # общая стена между жилыми
+        wi, din = WING["w_in"], WING["d_in"]
+        ri1 = rA - wA / 2 - 0.3; ri0 = ri1 - din
+        pa = (wi + WT) / ri1                                        # угловой шаг
+        a_in = pa / 2 * (ri1 ** 2 - ri0 ** 2) - WT * din           # площадь внутренней
+        ro0 = rA + wA / 2 + 0.3
+        ro1 = math.sqrt(ro0 ** 2 + 2 * (a_in + WT * 3.0) / pa)      # внешняя той же площади
+        st0 = H0 - 0.5 / ri1
+        off = pa / 2 if wing == "stagger" else 0.0
+        WROOMS[:] = []
+        for i in range(4):
+            for nm, (r0_, r1_), o in ((names_in[i], (ri0, ri1), 0.0), (names_out[i], (ro0, ro1), off)):
+                b1 = st0 - i * pa - o; b0 = b1 - pa + WT / r0_
+                sp(nm, "up", "live", "room", [sector(b0, b1, r0_, r1_)],
+                   Room(OLDR[nm], (b0, b1), (r0_, r1_), ax_phi="y", sg_phi=-1, sg_r=1), OLDR[nm])
+                WROOMS.append((nm, b0, b1, r0_, r1_))
+            centers.append(st0 - (i + 0.5) * pa)
+        endA = min(w[1] for w in WROOMS) - 0.3 / rA
     # шлюз, аварийный выход, тоннель — дальше по дуге
     sl1 = endA; sl0 = sl1 - 3.7 / rA
     aw0, aw1 = rA - 2.0 - 0.3 - 2.9, rA - 2.0 - 0.3
