@@ -99,6 +99,12 @@ const th = {
 const proj = projector({});
 const lay = { proj, wallH: 0, stacked: false, headPx: 46 };
 if (new URLSearchParams(location.search).get("z")) lay.focus = { li: 0, x0: -25, y0: -3.5, x1: 18, y1: -23.5 };
+// room=<имя> — приближение к одной плитке (для показа автору крупно)
+const FOCUS_ROOM = new URLSearchParams(location.search).get("room");
+if (FOCUS_ROOM) {
+  const t = TILES.find((q) => q.room === FOCUS_ROOM);
+  if (t) { const r = Math.max(t.w_m, t.h_m) * 0.55; lay.focus = { li: t.lvl === "up" ? 0 : 1, x0: t.cx - r * 1.6, y0: t.cy + r, x1: t.cx + r * 1.6, y1: t.cy - r }; }
+}
 lay.off = layoutSide(data, proj, 0, 160);
 const svg = document.getElementById("map");
 const ctx = drawMap(svg, data, th, lay, { w: 1282, h: 632 });
