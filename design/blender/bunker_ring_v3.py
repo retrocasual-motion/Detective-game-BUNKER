@@ -204,6 +204,10 @@ def map_object(ob, special=None):
     mw = ob.matrix_world.copy()          # после view_layer.update(): у box()/cyl() matrix_world иначе устаревшая
     ob.parent = None
     me.transform(mw); ob.matrix_world = Matrix.Identity(4)
+    if md["p"].get("small"):                       # SZ-B: вещи v2.1 из больших комнат — на новые места (ring_model.V21_SHIFT)
+        for key, (dx, dy) in R.V21_SHIFT.items():
+            if ob.name.startswith(key):
+                me.transform(Matrix.Translation((dx, dy, 0))); break
     vs = [v.co for v in me.vertices]
     if not vs: return
     cx = (min(v.x for v in vs) + max(v.x for v in vs)) / 2
@@ -341,6 +345,9 @@ def case_cams_v3():
             p = R.add(c, R.mul(nrm, 0.65))
             pos, tgt = (p[0], p[1], 1.4), (c[0], c[1], 1.3)
         else:
+            if md["p"].get("small"):                   # SZ-B: крупный план — вслед за переставленной вещью
+                dx, dy = R.cam_shift(cid, B["FURN"])
+                pos = (pos[0] + dx, pos[1] + dy, pos[2]); tgt = (tgt[0] + dx, tgt[1] + dy, tgt[2])
             m1, _ = owner(pos[0], pos[1], pos[2]); m2, _ = owner(tgt[0], tgt[1], tgt[2])
             p = m1.P(pos[0], pos[1]); t = m2.P(tgt[0], tgt[1])
             pos, tgt = (p[0], p[1], pos[2]), (t[0], t[1], tgt[2])
