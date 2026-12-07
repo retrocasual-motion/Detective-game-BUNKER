@@ -128,7 +128,7 @@ ROOMS = {
     "ниша Ю": dict(part_of="Восточный служебный коридор"),
     "Кабинет руководителя": dict(
         desc="Director's office: narrow and deep; a large dark-wood desk at the far wall with a leather desk chair, a "
-             "rug, teal door frame and lower panels, dark wood. The desk has a computer terminal and a brass desk lamp "
+             "rug, teal lower wall panels, dark wood. The desk has a computer terminal and a brass desk lamp "
              "on it, no papers.",
         light="Light sources (exactly these): the brass desk lamp on the desk (main warm pool) and one dim plain wall "
               "plafond near the door.",

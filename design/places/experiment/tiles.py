@@ -105,6 +105,9 @@ ZCOL = {"live": (176, 138, 58), "work": (31, 92, 99), "serv": (95, 95, 64)}   # 
 
 
 DOOR_MODE = "A"   # A — разрыв в стене (пол продолжается, косяки цветом зоны); B — то же + закрытое полотно цветом зоны
+# минимальные (автор 07.12: косяки и пятна отвлекают): N — ничего не рисовать; G — чистый разрыв, пол продолжается,
+# без косяков и затемнения; D — мягкая тень проёма в стене; P — светлый разрыв цветом бумаги, как на чертеже; T — стена целая, тонкая светлая черта порога
+PAPER = (236, 231, 221)
 
 
 def wall_ring(name, m, r_m, size=None):
@@ -157,7 +160,26 @@ def paint_doors(im, name, m):
         def inside(sx, sy):
             return 0 <= sx < im.width and 0 <= sy < im.height and fl.getpixel((int(sx), int(sy))) > 0
         if not inside(cx + ux * sh, cy + uy * sh) and inside(cx - ux * sh, cy - uy * sh): ux, uy = -ux, -uy
+        if DOOR_MODE == "T":
+            # тонкая светлая черта по оси проёма поперёк стены, только в полосе стены
+            line = Image.new("L", im.size, 0)
+            a0 = ((pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2) if math.dist(pts[0], pts[1]) < math.dist(pts[1], pts[2])                 else ((pts[1][0] + pts[2][0]) / 2, (pts[1][1] + pts[2][1]) / 2)
+            b0 = (2 * cx - a0[0], 2 * cy - a0[1])
+            ImageDraw.Draw(line).line([a0, b0], fill=255, width=max(2, int(0.035 * k)))
+            line = ImageChops.multiply(line, ImageChops.multiply(wall_ring(name, m, 0.5, im.size), room_mask(name, m, 0.25, im.size)))
+            im.paste(Image.new("RGB", im.size, PAPER), (0, 0), line.point(lambda v: v * 0.6).filter(ImageFilter.GaussianBlur(0.6)))
+            continue
+        if DOOR_MODE == "P":
+            im.paste(Image.new("RGB", im.size, PAPER), (0, 0), gap.filter(ImageFilter.GaussianBlur(0.8)))
+            continue
         layer = im.transform(im.size, Image.AFFINE, (1, 0, ux * sh, 0, 1, uy * sh), Image.BILINEAR)
+        if DOOR_MODE == "G":   # мягкий край ~0,12 м, без жёсткого прямоугольника
+            im.paste(layer, (0, 0), gap.filter(ImageFilter.GaussianBlur(0.12 * k)).point(lambda v: min(255, v * 1.6)))
+            continue
+        if DOOR_MODE == "D":   # тень проёма: стена в проёме мягко темнеет, как проход в полумрак
+            im.paste(Image.new("RGB", im.size, (22, 20, 18)), (0, 0),
+                     gap.filter(ImageFilter.GaussianBlur(0.1 * k)).point(lambda v: int(v * 0.75)))
+            continue
         layer = Image.blend(layer, Image.new("RGB", im.size, (0, 0, 0)), 0.12)   # под перемычкой чуть темнее
         d = ImageDraw.Draw(layer)
         w = max(2, int(0.06 * k))
@@ -191,8 +213,10 @@ def cut(folder, dest):
         m = meta[name]
         gen = Image.open(p).convert("RGB").resize((m["w"], m["h"]), Image.LANCZOS)
         # плитка = пол + полоса стены 0,4 м + проёмы; толстый массив не берём (на листе — тяжёлые чёрные пятна)
-        a = ImageChops.lighter(room_mask(name, m, 0.4), door_mask(name, m)).filter(ImageFilter.GaussianBlur(1.2))
-        paint_doors(gen, name, m)
+        a = room_mask(name, m, 0.4)
+        if DOOR_MODE not in ("N", "T"): a = ImageChops.lighter(a, door_mask(name, m))
+        a = a.filter(ImageFilter.GaussianBlur(1.2))
+        if DOOR_MODE != "N": paint_doors(gen, name, m)
         gen.putalpha(a)
         fn = f"tile_{look}_{model}_{list(meta).index(name)}.png"
         gen.save(dest / fn)

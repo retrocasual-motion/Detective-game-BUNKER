@@ -36,12 +36,12 @@ NO = (
     "Clean realistic materials with light, believable wear only."
 )
 ZONE = {
-    "live": "Zone colour of this room: muted mustard ochre (#b08a3a) — on the door frames, on a lower wall panel about 1 m "
+    "live": "Zone colour of this room: muted mustard ochre (#b08a3a) — on a lower wall panel about 1 m "
             "high along the walls, and in the upholstery; walls above the panel are warm grey painted concrete (#8a8275). "
             "No teal anywhere in this room.",
-    "work": "Zone colour of this room: deep muted teal (#1f5c63) — on the door frames and on a lower wall panel about 1 m "
+    "work": "Zone colour of this room: deep muted teal (#1f5c63) — on a lower wall panel about 1 m "
             "high along the walls; walls above the panel are light warm grey painted concrete. No ochre or orange paint.",
-    "serv": "Zone colour of this room: muted olive (#5f5f40) — on the door frames and on a lower wall panel about 1 m "
+    "serv": "Zone colour of this room: muted olive (#5f5f40) — on a lower wall panel about 1 m "
             "high; walls above are warm grey painted concrete (#8a8275).",
 }
 LOOK = {
@@ -87,8 +87,10 @@ def doors(room):
     from tiles import doors_of
     ds = doors_of(room, META[room])
     if not ds: return ""
-    return (f" Door openings ({len(ds)}, keep each one clearly open, cut through the full thickness of the wall, with a "
-            f"door frame in the zone colour): " + "; ".join(f"at the {where((x, y, x, y))}" for x, y in ds) + ".")
+    # автор 07.12: косяки цветом зоны и пятна у дверей отвлекают — проём простой, без рамки и полотна
+    return (f" Door openings ({len(ds)}): each is just a plain gap in the wall, the floor simply continues through it; "
+            f"no door frame, no coloured trim, no door leaf, no threshold plate: " +
+            "; ".join(f"at the {where((x, y, x, y))}" for x, y in ds) + ".")
 
 
 def prompt(room, look):
