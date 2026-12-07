@@ -63,6 +63,12 @@ LOOK = {
           "grade — no overall teal or green tint; the zone colour stays a clear accent, distinct from other rooms. "
           "Rich but slightly muted colours. No visible ceiling lamps or overhead fixtures (the ceiling is removed).",
 }
+# V-B (автор 07.12): если у комнаты есть принятый вид «на уровне глаз» (эталон или будущий кадр дела), он идёт
+# вторым кадром — только материалы и цвета, не ракурс; так карта и фото дела показывают одну комнату
+REF = (" The second attached image is the accepted eye-level photo of this very room: copy from it the materials, "
+       "colours, floor, rug, wall panels, furniture style and the level of wear, so that both pictures clearly show the "
+       "same room. Take nothing else from it: not its camera angle, not its perspective, not its framing and not its "
+       "furniture positions — the view stays strictly straight top-down, and the layout comes only from the first image.")
 # что в комнате и какой свет — для всех помещений в tile_rooms.py (правила автора 07.12)
 from tile_rooms import ROOMS, EN, SKIP
 
@@ -99,14 +105,18 @@ def prompt(room, look):
     if "part_of" in r:
         raise SystemExit(f"{room}: рисуется в плитке «{r['part_of']}», отдельного задания нет")
     z = r.get("zone", SPACE[room]["zone"])
-    return (BASE + r["desc"] + layout(room) + doors(room) + " " + ZONE.get(z, "") + " " + r["light"] + " "
-            + LOOK[look] + NO)
+    t = (BASE + r["desc"] + layout(room) + doors(room) + " " + ZONE.get(z, "") + " " + r["light"] + " "
+         + LOOK[look] + NO)
+    if r.get("look_ref"):
+        t = t.replace("The attached image", "The first attached image").replace("the attached image", "the first attached image") + REF
+    return t
 
 
 def main():
     out, model, look, rooms = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:]
     jobs = [{"label": f"LK-{look}_{model}_{r}", "model": model, "prompt": prompt(r, look),
-             "ref": str(GUIDE / "prep" / f"{r}.png"), "aspect": META[r]["aspect"]} for r in rooms]
+             "ref": [str(GUIDE / "prep" / f"{r}.png")] + ([ROOMS[r]["look_ref"]] if ROOMS[r].get("look_ref") else []),
+             "aspect": META[r]["aspect"]} for r in rooms]
     p = pathlib.Path(out); p.mkdir(parents=True, exist_ok=True)
     jf = p / f"job_LK-{look}_{model}.json"
     jf.write_text(json.dumps({"outDir": str(p), "jobs": jobs}, ensure_ascii=False, indent=1), encoding="utf-8")

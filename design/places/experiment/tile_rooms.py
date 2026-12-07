@@ -131,13 +131,19 @@ ROOMS = {
     "ниша С": dict(part_of="Восточный служебный коридор"),
     "ниша Ю": dict(part_of="Восточный служебный коридор"),
     "Кабинет руководителя": dict(
-        desc="Director's office: narrow and deep; a large dark-wood desk at the far wall with a leather desk chair, a "
-             "rug, teal door frame and lower panels, dark wood. The desk has a computer terminal and a brass desk lamp "
-             "on it, no papers.",
+        # V-B (автор 07.12): вид комнаты — принятый эталон ART-51 вторым кадром; ковёр, пол, панели — как на нём
+        look_ref="E:/Projects/bunker-media/references/places/A2_coleoffice_v4.png",
+        desc="Director's office, the best-kept room of the shelter: narrow and deep; dark-wood plank floor; light warm "
+             "grey walls with a deep teal raised-panel wainscot and teal door frame; dark mahogany furniture. On the desk "
+             "exactly: one flat-screen computer monitor with a keyboard (the terminal), one closed laptop beside it and a "
+             "brass desk lamp; no second laptop, no papers. The desk is seen strictly from above as one flat "
+             "dark-wood top. Nothing stands on the floor except the listed pieces: no boxes, crates, trays or drawers on "
+             "the floor, no visitor chairs.",
         light="Light sources (exactly these, no others): the brass desk lamp on the desk (main warm pool) and one dim plain wall "
-              "plafond near the door.",
-        en={"стол": "large dark-wood desk", "ковёр": "dark patterned rug, slightly worn on "
-            "the path from the door to the desk", "кресло": "leather desk chair"}),
+              "plafond near the door. The rug is evenly lit: no dark blotches and no shadows of things that are not in the room.",
+        en={"стол": "large dark mahogany pedestal desk", "ковёр": "one large plain flat-woven beige rug with a thin "
+            "grey-green border, filling its whole marked area, slightly flattened on the path from the door to the desk",
+            "кресло": "brown leather desk chair", "шкаф со стеклом": "dark mahogany cabinet with glass doors"}),
     "Комната анкет": dict(
         desc="Small questionnaire room: a desk with one chair at the far wall facing the door, a shelving unit on the "
              "left wall with plain stacks of blank forms (no text). Linoleum floor.",
