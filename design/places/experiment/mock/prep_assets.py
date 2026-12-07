@@ -40,3 +40,12 @@ for t in ["wood_a.jpg", "desk_a_a.jpg", "cork_a.jpg", "screen.jpg"]:
     if (TEX / t).exists():
         Image.open(TEX / t).convert("RGB").save(OUT / t, quality=88)
 print("ok", sorted(p.name for p in OUT.iterdir()))
+
+# рендеры сверху (design/blender/experiment_topdown.py) → assets/td_<вид>_<уровень>.png и td_meta.json
+TD = MEDIA / "places/experiment/td"
+if TD.exists():
+    import shutil
+    for p in TD.glob("*_*.png"):
+        shutil.copy(p, OUT / f"td_{p.name}")
+    if (TD / "meta.json").exists():
+        shutil.copy(TD / "meta.json", OUT / "td_meta.json")

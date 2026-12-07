@@ -92,9 +92,11 @@ export function drawMap(svg, data, th, lay, box) {
   LV.forEach((lvl, li) => data.spaces.filter((s) => s.lvl === lvl).forEach((s) => s.polys.forEach((pl) => pl.forEach((q) => {
     all.push(P(li, q[0], q[1], 0)); if (H) all.push(P(li, q[0], q[1], H));
   }))));
-  const [mx, Mx, my, My] = [Math.min(...all.map((p) => p[0])), Math.max(...all.map((p) => p[0])), Math.min(...all.map((p) => p[1])), Math.max(...all.map((p) => p[1]))];
+  // приближение: рамка — заданный участок уровня (как колесом в игре), подписи раскладываются заново под него
+  const fpts = lay.focus ? [P(lay.focus.li, lay.focus.x0, lay.focus.y0), P(lay.focus.li, lay.focus.x1, lay.focus.y1)] : all;
+  const [mx, Mx, my, My] = [Math.min(...fpts.map((p) => p[0])), Math.max(...fpts.map((p) => p[0])), Math.min(...fpts.map((p) => p[1])), Math.max(...fpts.map((p) => p[1]))];
   // поля в пикселях экрана: сверху место под заголовки уровней, по краям — под выноски
-  const headPx = lay.headPx ?? 46, padPx = lay.padPx ?? 22;
+  const headPx = lay.focus ? 0 : lay.headPx ?? 46, padPx = lay.focus ? 0 : lay.padPx ?? 22;
   const k = Math.min((box.w - 2 * padPx) / (Mx - mx), (box.h - headPx - 2 * padPx) / (My - my)); // пикселей на единицу
   const vw = box.w / k, vh = box.h / k;
   const vx = (mx + Mx) / 2 - vw / 2, vy = my - (headPx + padPx) / k - ((box.h - headPx - 2 * padPx) / k - (My - my)) / 2;
@@ -104,6 +106,7 @@ export function drawMap(svg, data, th, lay, box) {
   const defs = el("defs", {}, svg);
   const root = el("g", {}, svg);
   const ctx = { P, LV, k, px, root, defs, lay, th, bounds };
+  if (th.underlay) th.underlay(ctx);
 
   LV.forEach((lvl, li) => {
     const g = el("g", {}, root);
@@ -114,6 +117,8 @@ export function drawMap(svg, data, th, lay, box) {
     // тень всего уровня на бумаге (лёгкая) — только в объёме
     if (H && th.levelShadow) for (const s of sp) for (const pl of s.polys)
       el("polygon", { points: pts(poly2(pl).map((p) => [p[0] + px(5), p[1] + px(7)])), fill: th.levelShadow }, g);
+    if (th.mode === "outline") { outline(g, li, lvl, sp, poly2, pts); drawHead(g, li, lvl, sp); ctx[`g${li}`] = g; return; }
+    if (th.mode === "none") { drawHead(g, li, lvl, sp); ctx[`g${li}`] = g; return; }
     // полы: коридоры с обводкой-стеной снаружи, затем комнаты
     for (const s of sp.filter(WALK)) for (const pl of s.polys)
       el("polygon", { points: pts(poly2(pl)), fill: "none", stroke: th.wall, "stroke-width": px(th.wallW * 2), "stroke-linejoin": "round" }, g);
@@ -183,7 +188,12 @@ export function drawMap(svg, data, th, lay, box) {
     } else {
       for (const d of data.doors.filter((d) => d.lvl === lvl)) el("polygon", { points: pts(poly2(d.rect)), fill: th.walk }, g);
     }
-    // заголовок уровня
+    drawHead(g, li, lvl, sp);
+    ctx[`g${li}`] = g;
+  });
+  return ctx;
+
+  function drawHead(g, li, lvl, sp) {
     if (th.levelHead) {
       const pp = sp.flatMap((s) => s.polys.flat()).map((q) => P(li, q[0], q[1], H));
       const lx = Math.min(...pp.map((p) => p[0])), ly = Math.min(...pp.map((p) => p[1]));
@@ -192,9 +202,19 @@ export function drawMap(svg, data, th, lay, box) {
         th.levelHead(g, Math.min(...pb.map((p) => p[0])) + px(60), Math.max(...pb.map((p) => p[1])) + px(34), px, lvl);
       } else th.levelHead(g, lx, ly - px(16), px, lvl);
     }
-    ctx[`g${li}`] = g;
-  });
-  return ctx;
+  }
+  // только стены линией поверх рендера (проёмы дверей вырезаны маской); по желанию — тонировка зон
+  function outline(g, li, lvl, sp, poly2, pts) {
+    const id = `dm_${li}`;
+    const m = el("mask", { id, maskUnits: "userSpaceOnUse", x: bounds[0], y: bounds[2], width: bounds[1] - bounds[0], height: bounds[3] - bounds[2] }, defs);
+    el("rect", { x: bounds[0], y: bounds[2], width: bounds[1] - bounds[0], height: bounds[3] - bounds[2], fill: "#fff" }, m);
+    for (const d of data.doors.filter((d) => d.lvl === lvl)) el("polygon", { points: pts(poly2(d.rect)), fill: "#000", stroke: "#000", "stroke-width": px(1.5) }, m);
+    if (th.tint) for (const s of sp.filter((s) => !WALK(s) && !STAIRS.has(s.name))) for (const pl of s.polys)
+      el("polygon", { points: pts(poly2(pl)), fill: th.zone[s.zone] ?? "none", opacity: th.tint, style: "mix-blend-mode:multiply" }, g);
+    const w = el("g", { mask: `url(#${id})` }, g);
+    for (const s of sp) for (const pl of s.polys)
+      el("polygon", { points: pts(poly2(pl)), fill: "none", stroke: th.wall, "stroke-width": px(th.wallW), "stroke-linejoin": "round", opacity: th.wallOp ?? 1 }, w);
+  }
 }
 
 // подписи — после всего, чтобы лежали сверху. Порядок попыток:
@@ -316,7 +336,8 @@ export function drawLabels(ctx, data, th) {
     lines.forEach((ln, i) => {
       const t = el("text", { x: c[0], y: c[1] + fs * 0.36 + (i - (lines.length - 1) / 2) * fs * 1.0, "text-anchor": "middle",
         "font-family": th.label.font, "font-size": num ? fs * 1.1 : fs, "letter-spacing": px(th.label.spacing ?? 0),
-        fill: num ? th.label.numColor ?? th.label.color : th.label.color, style: "font-stretch:75%;font-weight:300",
+        fill: num ? th.label.numColor ?? th.label.color : th.label.color,
+        style: "font-stretch:75%;font-weight:300" + (th.label.halo ? `;paint-order:stroke;stroke:${th.label.halo};stroke-width:${px(3.2)}px;stroke-linejoin:round` : ""),
         transform: a ? `rotate(${deg} ${c[0]} ${c[1]})` : "" }, g);
       t.textContent = ln;
     });

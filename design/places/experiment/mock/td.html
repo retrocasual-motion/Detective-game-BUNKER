@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>Вид карты · рендер сверху TD</title>
+<style>
+  html,body{margin:0;width:1600px;height:900px;overflow:hidden;background:#000}
+  body{font-family:Bahnschrift;font-weight:300;font-stretch:75%;color:#efe9dc;letter-spacing:2px}
+  #desk{position:absolute;inset:-40px;background:url(assets/desk_a_a.jpg) 30% 40%/2600px auto;filter:brightness(.62) saturate(.9)}
+  #lamp{position:absolute;inset:0;background:radial-gradient(ellipse 75% 70% at 50% 42%,rgba(255,214,150,.20),rgba(0,0,0,0) 60%),radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 45%,rgba(0,0,0,.72))}
+  .top{position:absolute;top:22px;font-size:24px;text-shadow:0 1px 3px #000}
+  .br{border:1.5px solid #efe9dc;border-top:none;border-bottom:none;padding:4px 12px}
+  .red{border-color:#c4473a}
+  #crumb{position:absolute;top:70px;left:28px;font-size:18px;display:flex;gap:12px;align-items:center;text-shadow:0 1px 3px #000}
+  .esc{border:1px solid #bfb8a8;border-radius:4px;font-size:11px;padding:1px 5px;letter-spacing:1px}
+  #sheet{position:absolute;left:196px;top:96px;width:1330px;height:660px;transform:rotate(-.7deg);
+    background:#ebe5d4;box-shadow:0 18px 30px rgba(0,0,0,.55),0 2px 4px rgba(0,0,0,.4)}
+  #sheet::before{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .22 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:multiply;opacity:.55;pointer-events:none;z-index:2}
+  #sheet::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:
+     linear-gradient(90deg,rgba(0,0,0,0) 49.6%,rgba(80,60,30,.14) 49.9%,rgba(255,255,255,.3) 50.1%,rgba(0,0,0,0) 50.6%),
+     linear-gradient(0deg,rgba(0,0,0,0) 49.7%,rgba(80,60,30,.08) 49.95%,rgba(255,255,255,.2) 50.1%,rgba(0,0,0,0) 50.4%),
+     radial-gradient(ellipse at 0% 100%,rgba(120,90,40,.18),rgba(0,0,0,0) 30%)}
+  #map{position:absolute;left:24px;top:14px;width:1282px;height:632px}
+  #roster{position:absolute;left:34px;top:130px;width:120px;height:620px}
+  .chip{position:absolute;display:flex;flex-direction:column;align-items:center;font-size:14px;gap:2px;text-shadow:0 1px 3px #000}
+  .chip .disc{width:58px;height:58px;border-radius:50%;background:#e9e1cc;display:grid;place-items:center;box-shadow:2px 5px 7px rgba(0,0,0,.6)}
+  .chip img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2.5px solid}
+  .chip.on{opacity:.3}
+  #bar{position:absolute;left:28px;right:28px;bottom:18px;height:116px;display:flex;align-items:center;gap:22px}
+  #play{width:66px;height:66px;border-radius:50%;border:1.5px solid #efe9dc;display:grid;place-items:center;flex:none;background:rgba(0,0,0,.25)}
+  #clock{font-size:46px;letter-spacing:3px;width:190px;flex:none;text-shadow:0 2px 4px #000}
+  #speed{display:flex;gap:6px;font-size:17px;flex:none}
+  #speed span{padding:3px 8px;border:1px solid rgba(239,233,220,.4);background:rgba(0,0,0,.25)}
+  #speed .on{border-color:#efe9dc;background:rgba(239,233,220,.18)}
+  #ruler{flex:1;height:100px;position:relative;transform:rotate(.3deg);background:linear-gradient(#d9c79f,#cdb98d);box-shadow:0 8px 14px rgba(0,0,0,.6);border-radius:2px}
+  #ruler::before{content:"";position:absolute;inset:0;background:url(assets/wood_a.jpg) center/900px auto;mix-blend-mode:multiply;opacity:.35}
+  #tl{position:absolute;inset:0;width:100%;height:100%}
+  #hint{position:absolute;right:28px;bottom:2px;font-size:13px;color:#b9b2a3;letter-spacing:1.5px}
+  #tag{position:absolute;right:28px;top:70px;font-size:18px;text-shadow:0 1px 3px #000}
+</style></head>
+<body>
+<div id="desk"></div><div id="lamp"></div>
+<div id="sheet"><svg id="map"></svg></div>
+<div class="top" style="left:28px">МЕНЮ</div>
+<div class="top br red" style="left:130px">РЕШИТЬ ДЕЛО</div>
+<div class="top br" style="right:28px">ПОИСК</div>
+<div id="crumb"><span class="esc">ESC</span><span>СТОЛ&nbsp;&nbsp;/&nbsp;&nbsp;ЛИСТ 07</span></div>
+<div id="roster"></div>
+<div id="bar">
+  <div id="play"><svg width="26" height="28"><path d="M5,2 L24,14 L5,26 Z" fill="none" stroke="#efe9dc" stroke-width="1.8"/></svg></div>
+  <div id="clock"></div>
+  <div id="speed"><span>1×</span><span class="on">3×</span><span>10×</span></div>
+  <div id="ruler"><svg id="tl"></svg></div>
+</div>
+<div id="hint">ЛКМ — ПОЛОЖИТЬ ФИШКУ &nbsp;|&nbsp; КОЛЕСО — БЛИЖЕ &nbsp;|&nbsp; ПРОБЕЛ — ПУСК</div>
+<script type="module">
+import { load, scene, drawTimeline, PEOPLE, ORDER, NOW, hms, el } from "./mapdraw.js";
+import { projector, drawMap, drawLabels, drawStairMarks, drawRoute3, where3, token3, layoutSide, layoutStack } from "./mapdraw3d.js";
+const v = new URLSearchParams(location.search).get("v") || "a";
+const { data, g } = await load();
+const META = await (await fetch("assets/td_meta.json")).json();
+const INK = "#35322c";
+const VAR = {
+  a: { r: "real", mode: "none", tag: "TD-A · РЕНДЕР СВЕРХУ" },
+  b: { r: "persp", mode: "none", tag: "TD-B · ПЕРСПЕКТИВА" },
+  c: { r: "real", mode: "outline", wallW: 2.2, imgOp: .5, tint: .45, tag: "TD-C · РЕНДЕР ПОД РИСУНКОМ ПЛАНА" },
+  d: { r: "clay", mode: "outline", wallW: 1.1, wallOp: .7, tag: "TD-D · МАКЕТ" },
+}[v];
+const th = {
+  mode: VAR.mode, tint: VAR.tint, wallOp: VAR.wallOp,
+  walk: "#f3eee2", stair: "#ddd6c6", wall: INK, wallW: VAR.wallW ?? 1.5,
+  zone: { work: "#9fc1bd", live: "#e2c98a", serv: "#d9ae96" },
+  label: { font: "Bahnschrift", max: 21, min: 14, color: INK, upper: true, spacing: 1.2, halo: "rgba(243,238,226,.85)" },
+  levelHead: (gg, x, y, px, lvl) => {
+    const t = el("text", { x, y, "font-family": "Bahnschrift", "font-size": px(24), fill: INK, "letter-spacing": px(4), style: "font-stretch:75%;font-weight:300" }, gg);
+    t.textContent = lvl === "up" ? "ВЕРХНИЙ ЯРУС" : "НИЖНИЙ ЯРУС";
+  },
+  underlay: (ctx) => {
+    ["up", "low"].forEach((lvl, li) => {
+      const m = META[`${VAR.r}_${lvl}`];
+      const [X, Y] = ctx.P(li, m.cx - m.scale / 2, m.cy + m.scale / 2, 0);
+      const [X2] = ctx.P(li, m.cx + m.scale / 2, m.cy, 0);
+      el("image", { href: `assets/td_${VAR.r}_${lvl}.png`, x: X, y: Y, width: X2 - X, height: X2 - X, opacity: VAR.imgOp ?? 1,
+        style: "filter:drop-shadow(0 0 0 transparent)" }, ctx.root);
+    });
+  },
+};
+const proj = projector({});
+const lay = { proj, wallH: 0, stacked: false, headPx: 46 };
+if (new URLSearchParams(location.search).get("z")) lay.focus = { li: 0, x0: -25, y0: -3.5, x1: 18, y1: -23.5 };
+lay.off = layoutSide(data, proj, 0, 160);
+const svg = document.getElementById("map");
+const ctx = drawMap(svg, data, th, lay, { w: 1282, h: 632 });
+const f = el("filter", { id: "chipsh", x: "-50%", y: "-50%", width: "200%", height: "200%" }, ctx.defs); el("feGaussianBlur", { stdDeviation: ctx.px(3) }, f);
+const pen = el("filter", { id: "pencil" }, ctx.defs);
+el("feTurbulence", { type: "fractalNoise", baseFrequency: 0.08 * ctx.k, numOctaves: 2, result: "t" }, pen);
+el("feDisplacementMap", { in: "SourceGraphic", in2: "t", scale: ctx.px(3) }, pen);
+drawStairMarks(ctx, th);
+const items = scene(g);
+const gR = el("g", { filter: "url(#pencil)" }, ctx.root);
+for (const it of items) {
+  drawRoute3(ctx, gR, it.poly, { stroke: PEOPLE[it.who].c, "stroke-width": 3.5, "stroke-dasharray": "2 8", opacity: .75 });
+  drawRoute3(ctx, gR, it.poly, { stroke: PEOPLE[it.who].c, "stroke-width": 5, opacity: .85 }, it.s);
+}
+window.__labels = drawLabels(ctx, data, th);
+const gT = el("g", {}, ctx.root);
+for (const it of items) { const [X, Y] = where3(ctx, it.poly, it.s); token3(ctx, gT, X, Y, it.who, { r: 17, lift: 0 }); }
+const R = document.getElementById("roster");
+const jit = [[6,0],[40,70],[2,140],[38,210],[6,280],[42,350],[4,420],[40,490]];
+ORDER.forEach((k, i) => {
+  const on = items.some((x) => x.who === k);
+  R.insertAdjacentHTML("beforeend", `<div class="chip ${on ? "on" : ""}" style="left:${jit[i][0]}px;top:${jit[i][1]}px"><div class="disc"><img src="assets/p_${k}.jpg" style="border-color:${PEOPLE[k].c}"></div><span>${PEOPLE[k].n.toUpperCase()}</span></div>`);
+});
+document.getElementById("clock").textContent = hms(NOW);
+drawTimeline(document.getElementById("tl"), 1090, 100, items, {
+  font: "Bahnschrift", ink: INK, faint: "rgba(53,50,44,.5)", head: "#1d1b18", headW: 2, fontSize: 16, spacing: 1, right: 60, left: 14,
+  barH: 7, rowH: 19, rulerH: 34,
+  flag: (s, x, y, w, c) => el("circle", { cx: x, cy: y, r: 7, fill: "#e9e1cc", stroke: c, "stroke-width": 2.5 }, s),
+});
+document.getElementById("tl").querySelectorAll("text").forEach((t) => { t.style.fontStretch = "75%"; t.style.fontWeight = 300; });
+window.__ready = true;
+</script>
+</body></html>
