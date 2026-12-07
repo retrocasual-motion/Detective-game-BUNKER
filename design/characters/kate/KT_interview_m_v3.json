@@ -1,0 +1,18 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/kate/interview_m_v1",
+  "resolution": "2K",
+  "aspect": "4:3",
+  "refs": {
+    "CROP": "E:/Projects/bunker-media/references/characters/kate/interview_m_v1/KT_IS_M_4_crop.png"
+  },
+  "jobs": [
+    {
+      "label": "KT_IS_hands",
+      "aspect": "4:3",
+      "refs": [
+        "CROP"
+      ],
+      "prompt": "KT_IS_hands (label for the list only, do not draw it). Edit Image 1. Keep everything exactly as it is, pixel for pixel: the position, shape and size of both hands and all fingers, skin, sweater, sleeves, trousers, framing, light and colours. Change only three small things. 1) The wristwatch on the right side of the picture is worn turned around, its dial on the hidden inner side of the wrist: so remove the dial and the case completely; in their place the same thin dark leather strap simply goes around the back of the wrist, with a small plain steel buckle on it and a short strap end tucked in a loop. 2) The long low front panel of the bag at the bottom is a flat pocket: from its upper edge, in the right half of the panel, a small worn corner of an old paper envelope peeks out by about one fingernail, dull greyish-beige matte paper with a soft rubbed corner, nothing written, easily missed. 3) The pale scuff marks on the grey canvas are gone, the canvas is even, slightly faded. No text, no logos."
+    }
+  ]
+}

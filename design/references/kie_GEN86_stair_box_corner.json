@@ -1,0 +1,17 @@
+{
+ "outDir": "E:/Projects/bunker-media/references/places/probe_gen86",
+ "resolution": "2K",
+ "refs": {
+  "SRC": "E:/Projects/bunker-media/references/places/probe_gen86_src.png"
+ },
+ "jobs": [
+  {
+   "label": "GEN86-1",
+   "refs": [
+    "SRC"
+   ],
+   "aspect": "4:3",
+   "prompt": "This photograph was roughly retouched: the small grey junction box with its conduit was moved into the inner corner of the walls, right next to the corner. Edit it into a clean, seamless real photograph. Keep everything exactly as it is: camera, framing, perspective, light, colours, materials and photographic quality; the small grey box stays exactly at its new place next to the corner, same size, with its thin conduit going straight up; the light switch and its conduit stay; the landing, the broken base plate with its rusty break, the two torn-out anchor holes, the clamp with the torn strap, the paper, the door, the corridor, the pipes, the guardrail, the small junction box lower right. Change only this: 1) Remove the retouching seams: the wall around and to the left of the box is one continuous warm beige-grey painted concrete surface with smooth natural light falloff and faint formwork joints, no visible rectangles, no doubled shadows, no leftover marks where the box used to be. 2) Remove the vertical steel ladder inside the shaft below the landing on the lower right; the shaft wall there is plain and dark. 3) The loose L-shaped strap remainder lying on the floor is plain grey galvanised steel, clean, without any rust. Rust stays only on the broken edge of the base plate and inside the two anchor holes. Do not add anything else. No people, no readable text, no letters or numbers, no signs, no logos, no watermark."
+  }
+ ]
+}

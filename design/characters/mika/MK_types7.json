@@ -1,0 +1,166 @@
+{
+ "outDir": "E:/Projects/bunker-media/references/characters/mika/types_v7",
+ "aspect": "3:4",
+ "jobs": [
+  {
+   "label": "MR-1z",
+   "model": "z-image",
+   "prompt": "Documentary portrait of a Japanese-American investigative journalist, a woman of 32 with a seasoned, street-smart, attractive face. She has talked her way past guards and lied to get the truth; she is reading you. Short rough black hair pushed to one side, narrow sharp eyes, one eyebrow raised, crooked knowing smirk. Small round glasses, eyes clearly visible. Worn dark grey-brown hooded sweatshirt. Looks straight into the lens. Directional window light, deep soft shadows, plain grey wall, 85 mm photo, 2009, real skin with pores and first fine lines, no make-up, no jewellery, no text."
+  },
+  {
+   "label": "MR-2z",
+   "model": "z-image",
+   "prompt": "Documentary portrait of a Japanese-American investigative journalist, a woman of 32 with a seasoned, street-smart, attractive face. She has talked her way past guards and lied to get the truth; she is reading you. Choppy black bob to the cheekbones, sunken cheeks, heavy eyelids, a calm predatory half-smile. Small round glasses, eyes clearly visible. Worn dark grey-brown hooded sweatshirt. Looks straight into the lens. Directional window light, deep soft shadows, plain grey wall, 85 mm photo, 2009, real skin with pores and first fine lines, no make-up, no jewellery, no text."
+  },
+  {
+   "label": "MR-3z",
+   "model": "z-image",
+   "prompt": "Documentary portrait of a Japanese-American investigative journalist, a woman of 32 with a seasoned, street-smart, attractive face. She has talked her way past guards and lied to get the truth; she is reading you. Very short cropped hair, strong jaw, tanned weathered skin, unblinking stare, lips pressed in a hint of a smile. Small round glasses, eyes clearly visible. Worn dark grey-brown hooded sweatshirt. Looks straight into the lens. Directional window light, deep soft shadows, plain grey wall, 85 mm photo, 2009, real skin with pores and first fine lines, no make-up, no jewellery, no text."
+  },
+  {
+   "label": "MR-4z",
+   "model": "z-image",
+   "prompt": "Documentary portrait of a Japanese-American investigative journalist, a woman of 32 with a seasoned, street-smart, attractive face. She has talked her way past guards and lied to get the truth; she is reading you. Messy short hair with strands over one eye, chin lowered, looking over the rims of her glasses, sly and amused. Small round glasses, eyes clearly visible. Worn dark grey-brown hooded sweatshirt. Looks straight into the lens. Directional window light, deep soft shadows, plain grey wall, 85 mm photo, 2009, real skin with pores and first fine lines, no make-up, no jewellery, no text."
+  },
+  {
+   "label": "MR-5z",
+   "model": "z-image",
+   "prompt": "Documentary portrait of a Japanese-American investigative journalist, a woman of 32 with a seasoned, street-smart, attractive face. She has talked her way past guards and lied to get the truth; she is reading you. Short hair tucked behind the ears, high cheekbones, tired shadows under clever fox eyes, sceptical mouth. Small round glasses, eyes clearly visible. Worn dark grey-brown hooded sweatshirt. Looks straight into the lens. Directional window light, deep soft shadows, plain grey wall, 85 mm photo, 2009, real skin with pores and first fine lines, no make-up, no jewellery, no text."
+  },
+  {
+   "label": "MR-6z",
+   "model": "z-image",
+   "prompt": "Documentary portrait of a Japanese-American investigative journalist, a woman of 32 with a seasoned, street-smart, attractive face. She has talked her way past guards and lied to get the truth; she is reading you. Short wavy dark hair, head tilted back a little, looking down her nose, cool ironic challenge. Small round glasses, eyes clearly visible. Worn dark grey-brown hooded sweatshirt. Looks straight into the lens. Directional window light, deep soft shadows, plain grey wall, 85 mm photo, 2009, real skin with pores and first fine lines, no make-up, no jewellery, no text."
+  },
+  {
+   "label": "MR-7z",
+   "model": "z-image",
+   "prompt": "Documentary portrait of a Japanese-American investigative journalist, a woman of 32 with a seasoned, street-smart, attractive face. She has talked her way past guards and lied to get the truth; she is reading you. Uneven self-cut short hair, thin hard face, bright burning eyes, leaning forward as if asking an uncomfortable question. Small round glasses, eyes clearly visible. Worn dark grey-brown hooded sweatshirt. Looks straight into the lens. Directional window light, deep soft shadows, plain grey wall, 85 mm photo, 2009, real skin with pores and first fine lines, no make-up, no jewellery, no text."
+  },
+  {
+   "label": "MR-8z",
+   "model": "z-image",
+   "prompt": "Documentary portrait of a Japanese-American investigative journalist, a woman of 32 with a seasoned, street-smart, attractive face. She has talked her way past guards and lied to get the truth; she is reading you. Slicked back short hair, open forehead, straight thick eyebrows, poker face, only the eyes smile. Small round glasses, eyes clearly visible. Worn dark grey-brown hooded sweatshirt. Looks straight into the lens. Directional window light, deep soft shadows, plain grey wall, 85 mm photo, 2009, real skin with pores and first fine lines, no make-up, no jewellery, no text."
+  },
+  {
+   "label": "MR-9z",
+   "model": "z-image",
+   "prompt": "Documentary portrait of a Japanese-American investigative journalist, a woman of 32 with a seasoned, street-smart, attractive face. She has talked her way past guards and lied to get the truth; she is reading you. Short shaggy hair, broad cheekbones, squinting like a card player, a smile on one side of the mouth. Small round glasses, eyes clearly visible. Worn dark grey-brown hooded sweatshirt. Looks straight into the lens. Directional window light, deep soft shadows, plain grey wall, 85 mm photo, 2009, real skin with pores and first fine lines, no make-up, no jewellery, no text."
+  },
+  {
+   "label": "MR-10z",
+   "model": "z-image",
+   "prompt": "Documentary portrait of a Japanese-American investigative journalist, a woman of 32 with a seasoned, street-smart, attractive face. She has talked her way past guards and lied to get the truth; she is reading you. Short black hair with a few early grey strands, elegant worn beauty, sceptical look, one eyebrow up. Small round glasses, eyes clearly visible. Worn dark grey-brown hooded sweatshirt. Looks straight into the lens. Directional window light, deep soft shadows, plain grey wall, 85 mm photo, 2009, real skin with pores and first fine lines, no make-up, no jewellery, no text."
+  },
+  {
+   "label": "MR-11z",
+   "model": "z-image",
+   "prompt": "Documentary portrait of a Japanese-American investigative journalist, a woman of 32 with a seasoned, street-smart, attractive face. She has talked her way past guards and lied to get the truth; she is reading you. Half American, short dark brown hair, long straight nose, hooded hazel eyes, wry smile, she does not believe you. Small round glasses, eyes clearly visible. Worn dark grey-brown hooded sweatshirt. Looks straight into the lens. Directional window light, deep soft shadows, plain grey wall, 85 mm photo, 2009, real skin with pores and first fine lines, no make-up, no jewellery, no text."
+  },
+  {
+   "label": "MR-12z",
+   "model": "z-image",
+   "prompt": "Documentary portrait of a Japanese-American investigative journalist, a woman of 32 with a seasoned, street-smart, attractive face. She has talked her way past guards and lied to get the truth; she is reading you. Short asymmetrical haircut, sharp chin, feline eyes narrowed, lips slightly parted before a trick question. Small round glasses, eyes clearly visible. Worn dark grey-brown hooded sweatshirt. Looks straight into the lens. Directional window light, deep soft shadows, plain grey wall, 85 mm photo, 2009, real skin with pores and first fine lines, no make-up, no jewellery, no text."
+  },
+  {
+   "label": "MR-13z",
+   "model": "z-image",
+   "prompt": "Documentary portrait of a Japanese-American investigative journalist, a woman of 32 with a seasoned, street-smart, attractive face. She has talked her way past guards and lied to get the truth; she is reading you. Short hair damp from rain, pale tired face after a night of work, stubborn burning look, no smile. Small round glasses, eyes clearly visible. Worn dark grey-brown hooded sweatshirt. Looks straight into the lens. Directional window light, deep soft shadows, plain grey wall, 85 mm photo, 2009, real skin with pores and first fine lines, no make-up, no jewellery, no text."
+  },
+  {
+   "label": "MR-14z",
+   "model": "z-image",
+   "prompt": "Documentary portrait of a Japanese-American investigative journalist, a woman of 32 with a seasoned, street-smart, attractive face. She has talked her way past guards and lied to get the truth; she is reading you. Short ponytail at the nape with loose strands, lean face, sideways glance, conspiratorial smile. Small round glasses, eyes clearly visible. Worn dark grey-brown hooded sweatshirt. Looks straight into the lens. Directional window light, deep soft shadows, plain grey wall, 85 mm photo, 2009, real skin with pores and first fine lines, no make-up, no jewellery, no text."
+  },
+  {
+   "label": "MR-15z",
+   "model": "z-image",
+   "prompt": "Documentary portrait of a Japanese-American investigative journalist, a woman of 32 with a seasoned, street-smart, attractive face. She has talked her way past guards and lied to get the truth; she is reading you. Short thick hair, full lips, deep-set dark eyes, charming dangerous smile of a good liar. Small round glasses, eyes clearly visible. Worn dark grey-brown hooded sweatshirt. Looks straight into the lens. Directional window light, deep soft shadows, plain grey wall, 85 mm photo, 2009, real skin with pores and first fine lines, no make-up, no jewellery, no text."
+  },
+  {
+   "label": "MR-16z",
+   "model": "z-image",
+   "prompt": "Documentary portrait of a Japanese-American investigative journalist, a woman of 32 with a seasoned, street-smart, attractive face. She has talked her way past guards and lied to get the truth; she is reading you. Short bob with a side parting, oval face, polite smile that does not reach her cold attentive eyes. Small round glasses, eyes clearly visible. Worn dark grey-brown hooded sweatshirt. Looks straight into the lens. Directional window light, deep soft shadows, plain grey wall, 85 mm photo, 2009, real skin with pores and first fine lines, no make-up, no jewellery, no text."
+  },
+  {
+   "label": "MR-1s",
+   "model": "seedream",
+   "prompt": "Documentary portrait of a Japanese-American investigative journalist, a woman of 32 with a seasoned, street-smart, attractive face. She has talked her way past guards and lied to get the truth; she is reading you. Short rough black hair pushed to one side, narrow sharp eyes, one eyebrow raised, crooked knowing smirk. Small round glasses, eyes clearly visible. Worn dark grey-brown hooded sweatshirt. Looks straight into the lens. Directional window light, deep soft shadows, plain grey wall, 85 mm photo, 2009, real skin with pores and first fine lines, no make-up, no jewellery, no text."
+  },
+  {
+   "label": "MR-2s",
+   "model": "seedream",
+   "prompt": "Documentary portrait of a Japanese-American investigative journalist, a woman of 32 with a seasoned, street-smart, attractive face. She has talked her way past guards and lied to get the truth; she is reading you. Choppy black bob to the cheekbones, sunken cheeks, heavy eyelids, a calm predatory half-smile. Small round glasses, eyes clearly visible. Worn dark grey-brown hooded sweatshirt. Looks straight into the lens. Directional window light, deep soft shadows, plain grey wall, 85 mm photo, 2009, real skin with pores and first fine lines, no make-up, no jewellery, no text."
+  },
+  {
+   "label": "MR-3s",
+   "model": "seedream",
+   "prompt": "Documentary portrait of a Japanese-American investigative journalist, a woman of 32 with a seasoned, street-smart, attractive face. She has talked her way past guards and lied to get the truth; she is reading you. Very short cropped hair, strong jaw, tanned weathered skin, unblinking stare, lips pressed in a hint of a smile. Small round glasses, eyes clearly visible. Worn dark grey-brown hooded sweatshirt. Looks straight into the lens. Directional window light, deep soft shadows, plain grey wall, 85 mm photo, 2009, real skin with pores and first fine lines, no make-up, no jewellery, no text."
+  },
+  {
+   "label": "MR-4s",
+   "model": "seedream",
+   "prompt": "Documentary portrait of a Japanese-American investigative journalist, a woman of 32 with a seasoned, street-smart, attractive face. She has talked her way past guards and lied to get the truth; she is reading you. Messy short hair with strands over one eye, chin lowered, looking over the rims of her glasses, sly and amused. Small round glasses, eyes clearly visible. Worn dark grey-brown hooded sweatshirt. Looks straight into the lens. Directional window light, deep soft shadows, plain grey wall, 85 mm photo, 2009, real skin with pores and first fine lines, no make-up, no jewellery, no text."
+  },
+  {
+   "label": "MR-5s",
+   "model": "seedream",
+   "prompt": "Documentary portrait of a Japanese-American investigative journalist, a woman of 32 with a seasoned, street-smart, attractive face. She has talked her way past guards and lied to get the truth; she is reading you. Short hair tucked behind the ears, high cheekbones, tired shadows under clever fox eyes, sceptical mouth. Small round glasses, eyes clearly visible. Worn dark grey-brown hooded sweatshirt. Looks straight into the lens. Directional window light, deep soft shadows, plain grey wall, 85 mm photo, 2009, real skin with pores and first fine lines, no make-up, no jewellery, no text."
+  },
+  {
+   "label": "MR-6s",
+   "model": "seedream",
+   "prompt": "Documentary portrait of a Japanese-American investigative journalist, a woman of 32 with a seasoned, street-smart, attractive face. She has talked her way past guards and lied to get the truth; she is reading you. Short wavy dark hair, head tilted back a little, looking down her nose, cool ironic challenge. Small round glasses, eyes clearly visible. Worn dark grey-brown hooded sweatshirt. Looks straight into the lens. Directional window light, deep soft shadows, plain grey wall, 85 mm photo, 2009, real skin with pores and first fine lines, no make-up, no jewellery, no text."
+  },
+  {
+   "label": "MR-7s",
+   "model": "seedream",
+   "prompt": "Documentary portrait of a Japanese-American investigative journalist, a woman of 32 with a seasoned, street-smart, attractive face. She has talked her way past guards and lied to get the truth; she is reading you. Uneven self-cut short hair, thin hard face, bright burning eyes, leaning forward as if asking an uncomfortable question. Small round glasses, eyes clearly visible. Worn dark grey-brown hooded sweatshirt. Looks straight into the lens. Directional window light, deep soft shadows, plain grey wall, 85 mm photo, 2009, real skin with pores and first fine lines, no make-up, no jewellery, no text."
+  },
+  {
+   "label": "MR-8s",
+   "model": "seedream",
+   "prompt": "Documentary portrait of a Japanese-American investigative journalist, a woman of 32 with a seasoned, street-smart, attractive face. She has talked her way past guards and lied to get the truth; she is reading you. Slicked back short hair, open forehead, straight thick eyebrows, poker face, only the eyes smile. Small round glasses, eyes clearly visible. Worn dark grey-brown hooded sweatshirt. Looks straight into the lens. Directional window light, deep soft shadows, plain grey wall, 85 mm photo, 2009, real skin with pores and first fine lines, no make-up, no jewellery, no text."
+  },
+  {
+   "label": "MR-9s",
+   "model": "seedream",
+   "prompt": "Documentary portrait of a Japanese-American investigative journalist, a woman of 32 with a seasoned, street-smart, attractive face. She has talked her way past guards and lied to get the truth; she is reading you. Short shaggy hair, broad cheekbones, squinting like a card player, a smile on one side of the mouth. Small round glasses, eyes clearly visible. Worn dark grey-brown hooded sweatshirt. Looks straight into the lens. Directional window light, deep soft shadows, plain grey wall, 85 mm photo, 2009, real skin with pores and first fine lines, no make-up, no jewellery, no text."
+  },
+  {
+   "label": "MR-10s",
+   "model": "seedream",
+   "prompt": "Documentary portrait of a Japanese-American investigative journalist, a woman of 32 with a seasoned, street-smart, attractive face. She has talked her way past guards and lied to get the truth; she is reading you. Short black hair with a few early grey strands, elegant worn beauty, sceptical look, one eyebrow up. Small round glasses, eyes clearly visible. Worn dark grey-brown hooded sweatshirt. Looks straight into the lens. Directional window light, deep soft shadows, plain grey wall, 85 mm photo, 2009, real skin with pores and first fine lines, no make-up, no jewellery, no text."
+  },
+  {
+   "label": "MR-11s",
+   "model": "seedream",
+   "prompt": "Documentary portrait of a Japanese-American investigative journalist, a woman of 32 with a seasoned, street-smart, attractive face. She has talked her way past guards and lied to get the truth; she is reading you. Half American, short dark brown hair, long straight nose, hooded hazel eyes, wry smile, she does not believe you. Small round glasses, eyes clearly visible. Worn dark grey-brown hooded sweatshirt. Looks straight into the lens. Directional window light, deep soft shadows, plain grey wall, 85 mm photo, 2009, real skin with pores and first fine lines, no make-up, no jewellery, no text."
+  },
+  {
+   "label": "MR-12s",
+   "model": "seedream",
+   "prompt": "Documentary portrait of a Japanese-American investigative journalist, a woman of 32 with a seasoned, street-smart, attractive face. She has talked her way past guards and lied to get the truth; she is reading you. Short asymmetrical haircut, sharp chin, feline eyes narrowed, lips slightly parted before a trick question. Small round glasses, eyes clearly visible. Worn dark grey-brown hooded sweatshirt. Looks straight into the lens. Directional window light, deep soft shadows, plain grey wall, 85 mm photo, 2009, real skin with pores and first fine lines, no make-up, no jewellery, no text."
+  },
+  {
+   "label": "MR-13s",
+   "model": "seedream",
+   "prompt": "Documentary portrait of a Japanese-American investigative journalist, a woman of 32 with a seasoned, street-smart, attractive face. She has talked her way past guards and lied to get the truth; she is reading you. Short hair damp from rain, pale tired face after a night of work, stubborn burning look, no smile. Small round glasses, eyes clearly visible. Worn dark grey-brown hooded sweatshirt. Looks straight into the lens. Directional window light, deep soft shadows, plain grey wall, 85 mm photo, 2009, real skin with pores and first fine lines, no make-up, no jewellery, no text."
+  },
+  {
+   "label": "MR-14s",
+   "model": "seedream",
+   "prompt": "Documentary portrait of a Japanese-American investigative journalist, a woman of 32 with a seasoned, street-smart, attractive face. She has talked her way past guards and lied to get the truth; she is reading you. Short ponytail at the nape with loose strands, lean face, sideways glance, conspiratorial smile. Small round glasses, eyes clearly visible. Worn dark grey-brown hooded sweatshirt. Looks straight into the lens. Directional window light, deep soft shadows, plain grey wall, 85 mm photo, 2009, real skin with pores and first fine lines, no make-up, no jewellery, no text."
+  },
+  {
+   "label": "MR-15s",
+   "model": "seedream",
+   "prompt": "Documentary portrait of a Japanese-American investigative journalist, a woman of 32 with a seasoned, street-smart, attractive face. She has talked her way past guards and lied to get the truth; she is reading you. Short thick hair, full lips, deep-set dark eyes, charming dangerous smile of a good liar. Small round glasses, eyes clearly visible. Worn dark grey-brown hooded sweatshirt. Looks straight into the lens. Directional window light, deep soft shadows, plain grey wall, 85 mm photo, 2009, real skin with pores and first fine lines, no make-up, no jewellery, no text."
+  },
+  {
+   "label": "MR-16s",
+   "model": "seedream",
+   "prompt": "Documentary portrait of a Japanese-American investigative journalist, a woman of 32 with a seasoned, street-smart, attractive face. She has talked her way past guards and lied to get the truth; she is reading you. Short bob with a side parting, oval face, polite smile that does not reach her cold attentive eyes. Small round glasses, eyes clearly visible. Worn dark grey-brown hooded sweatshirt. Looks straight into the lens. Directional window light, deep soft shadows, plain grey wall, 85 mm photo, 2009, real skin with pores and first fine lines, no make-up, no jewellery, no text."
+  }
+ ]
+}

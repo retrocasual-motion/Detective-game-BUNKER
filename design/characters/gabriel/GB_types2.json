@@ -1,0 +1,36 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/gabriel/types_v1",
+  "aspect": "3:4",
+  "jobs": [
+    {
+      "label": "GB11",
+      "model": "nb2",
+      "prompt": "Close casting portrait, head and shoulders fill the frame, of an unknown 34-year-old Mexican man, a one-of-a-kind private face that does not resemble any actor or public figure. He builds furniture by hand. Collar-length wavy hair pushed back by hand, one strand loose, a lean angular face, large dark eyes, strong straight nose, expressive mouth. Black hair, broad cheekbones, clean-shaven. Magnetic and likeable like a lead in an independent film, yet a real working man: gentle on the surface, sharp and guarded underneath, carrying a worry he does not share. Strong neck, broad shoulders. The skin between the eyebrows is flat and smooth, no crease, no frown. Real healthy skin with pores and slight unevenness, not retouched. Faded forest-green T-shirt. Looks into the lens, quiet, about to say something and deciding not to. Plain flat grey-lilac wall and nothing else behind him, single soft light from the left, the other cheek in gentle shadow, 85mm lens, sharp eyes. No window in the frame, no beard, no moustache, no glasses, no jewellery, no chain, no text, no logos."
+    },
+    {
+      "label": "GB12",
+      "model": "nb2",
+      "prompt": "Close casting portrait, head and shoulders fill the frame, of an unknown 34-year-old Mexican man, a one-of-a-kind private face that does not resemble any actor or public figure. He builds furniture by hand. Thick curly hair, olive skin, light brown almost amber eyes, a broad nose, full lips, a strong wide jaw. Black hair, broad cheekbones, clean-shaven. Magnetic and likeable like a lead in an independent film, yet a real working man: gentle on the surface, sharp and guarded underneath, carrying a worry he does not share. Strong neck, broad shoulders. The skin between the eyebrows is flat and smooth, no crease, no frown. Real healthy skin with pores and slight unevenness, not retouched. Faded rust-brown T-shirt. A slow crooked half-smile, eyes serious. Plain flat grey-lilac wall and nothing else behind him, single soft light from the left, the other cheek in gentle shadow, 85mm lens, sharp eyes. No window in the frame, no beard, no moustache, no glasses, no jewellery, no chain, no text, no logos."
+    },
+    {
+      "label": "GB13",
+      "model": "nb2",
+      "prompt": "Close casting portrait, head and shoulders fill the frame, of an unknown 34-year-old Mexican man, a one-of-a-kind private face that does not resemble any actor or public figure. He builds furniture by hand. Short hair brushed forward, very wide cheekbones, narrow dark eyes, aquiline nose, a lean jaw, sun-tanned skin. Black hair, broad cheekbones, clean-shaven. Magnetic and likeable like a lead in an independent film, yet a real working man: gentle on the surface, sharp and guarded underneath, carrying a worry he does not share. Strong neck, broad shoulders. The skin between the eyebrows is flat and smooth, no crease, no frown. Real healthy skin with pores and slight unevenness, not retouched. Faded sage-green T-shirt. Three-quarter turn, eyes on the lens, listening to a conversation he pretends not to follow. Plain flat grey-lilac wall and nothing else behind him, single soft light from the left, the other cheek in gentle shadow, 85mm lens, sharp eyes. No window in the frame, no beard, no moustache, no glasses, no jewellery, no chain, no text, no logos."
+    },
+    {
+      "label": "GB14",
+      "model": "nb2",
+      "prompt": "Close casting portrait, head and shoulders fill the frame, of an unknown 34-year-old Mexican man, a one-of-a-kind private face that does not resemble any actor or public figure. He builds furniture by hand. Dense straight hair parted in the middle and tucked back, oval face, long eyelashes, soft black eyes, wide gentle mouth. Black hair, broad cheekbones, clean-shaven. Magnetic and likeable like a lead in an independent film, yet a real working man: gentle on the surface, sharp and guarded underneath, carrying a worry he does not share. Strong neck, broad shoulders. The skin between the eyebrows is flat and smooth, no crease, no frown. Real healthy skin with pores and slight unevenness, not retouched. Faded sand-coloured T-shirt. Head lowered a little, looks up, shy and warm. Plain flat grey-lilac wall and nothing else behind him, single soft light from the left, the other cheek in gentle shadow, 85mm lens, sharp eyes. No window in the frame, no beard, no moustache, no glasses, no jewellery, no chain, no text, no logos."
+    },
+    {
+      "label": "GB15",
+      "model": "nb2",
+      "prompt": "Close casting portrait, head and shoulders fill the frame, of an unknown 34-year-old Mexican man, a one-of-a-kind private face that does not resemble any actor or public figure. He builds furniture by hand. Short tousled hair, lighter warm skin with faint freckles on the nose, hazel eyes, thick eyebrows, a nose once slightly broken, strong chin. Black hair, broad cheekbones, clean-shaven. Magnetic and likeable like a lead in an independent film, yet a real working man: gentle on the surface, sharp and guarded underneath, carrying a worry he does not share. Strong neck, broad shoulders. The skin between the eyebrows is flat and smooth, no crease, no frown. Real healthy skin with pores and slight unevenness, not retouched. Faded moss-green T-shirt. Direct open look, lips pressed, hopeful and tired. Plain flat grey-lilac wall and nothing else behind him, single soft light from the left, the other cheek in gentle shadow, 85mm lens, sharp eyes. No window in the frame, no beard, no moustache, no glasses, no jewellery, no chain, no text, no logos."
+    },
+    {
+      "label": "GB16",
+      "model": "nb2",
+      "prompt": "Close casting portrait, head and shoulders fill the frame, of an unknown 34-year-old Mexican man, a one-of-a-kind private face that does not resemble any actor or public figure. He builds furniture by hand. Short black waves with a few early grey hairs, deep bronze skin, heavy-lidded eyes, wide cheekbones, square chin with a soft line, smile lines. Black hair, broad cheekbones, clean-shaven. Magnetic and likeable like a lead in an independent film, yet a real working man: gentle on the surface, sharp and guarded underneath, carrying a worry he does not share. Strong neck, broad shoulders. The skin between the eyebrows is flat and smooth, no crease, no frown. Real healthy skin with pores and slight unevenness, not retouched. Faded ochre T-shirt. Laughing a moment ago, the smile is leaving but the eyes have already gone serious. Plain flat grey-lilac wall and nothing else behind him, single soft light from the left, the other cheek in gentle shadow, 85mm lens, sharp eyes. No window in the frame, no beard, no moustache, no glasses, no jewellery, no chain, no text, no logos."
+    }
+  ]
+}

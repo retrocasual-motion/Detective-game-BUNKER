@@ -1,0 +1,26 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/mika/sheet_v2",
+  "resolution": "2K",
+  "aspect": "3:4",
+  "refs": {
+    "ANCHOR": "E:/Projects/bunker-media/references/characters/mika/sheet_v2/MK_anchor_v1_2k.png"
+  },
+  "jobs": [
+    {
+      "label": "MK_expr_sly_v2",
+      "aspect": "3:4",
+      "refs": [
+        "ANCHOR"
+      ],
+      "prompt": "MK_expr_sly_v2 (label for the list only, do not draw it). Image 1 shows the woman. Keep her facial features exactly the same as Image 1: face shape, jaw and chin, dark brown eyes, straight dark eyebrows, nose, full lips. Japanese-American, 28, youthful but clearly an adult. Smooth between the eyebrows, no crease, no dent. Real skin with fine visible pores, slightly uneven tone, natural unpainted lips, no make-up, not smoothed. The same straight black bob ending just above the shoulders, with thin see-through bangs. Identity reference photograph for a character sheet. Neutral light grey seamless background, the same soft daylight from the front left as Image 1, 85mm lens, tack sharp, very high detail of real skin and hair, unretouched. Head and shoulders, the head about 40 percent of the picture height. The same oversized washed-black hooded sweatshirt, hood on the back, black drawstrings, white T-shirt at the neck. Front view. A light sly look, all of it in the eyes: the lower lids lifted a little, a warm spark, as if she has just guessed your secret and finds it funny. Eyes into the lens. Friendly and playful, not evil, not smug, not seductive: the eyebrows are relaxed and NOT lowered, the chin is level, the head is not bowed, the lips are closed and almost neutral with only the faintest hint of amusement in the corners, no smirk, both cheeks relaxed. No glasses, no earrings, no necklace, no moles, no freckles, no bag, no badge, no text, no logos."
+    },
+    {
+      "label": "MK_expr_sly_v3",
+      "aspect": "3:4",
+      "refs": [
+        "ANCHOR"
+      ],
+      "prompt": "MK_expr_sly_v3 (label for the list only, do not draw it). Image 1 shows the woman. Keep her facial features exactly the same as Image 1: face shape, jaw and chin, dark brown eyes, straight dark eyebrows, nose, full lips. Japanese-American, 28, youthful but clearly an adult. Smooth between the eyebrows, no crease, no dent. Real skin with fine visible pores, slightly uneven tone, natural unpainted lips, no make-up, not smoothed. The same straight black bob ending just above the shoulders, with thin see-through bangs. Identity reference photograph for a character sheet. Neutral light grey seamless background, the same soft daylight from the front left as Image 1, 85mm lens, tack sharp, very high detail of real skin and hair, unretouched. Head and shoulders, the head about 40 percent of the picture height. The same oversized washed-black hooded sweatshirt, hood on the back, black drawstrings, white T-shirt at the neck. Head turned very slightly away, the eyes glance back sideways into the lens: a light sly sidelong look of a curious girl who has noticed something and keeps it to herself, one eyebrow raised by a hair. Friendly and playful, not evil, not smug, not seductive: the eyebrows are relaxed and NOT lowered, the chin is level, the head is not bowed, the lips are closed and almost neutral with only the faintest hint of amusement in the corners, no smirk, both cheeks relaxed. No glasses, no earrings, no necklace, no moles, no freckles, no bag, no badge, no text, no logos."
+    }
+  ]
+}

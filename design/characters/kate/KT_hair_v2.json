@@ -1,0 +1,34 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/kate/hair_v2",
+  "resolution": "2K",
+  "aspect": "3:2",
+  "refs": {
+    "K": "E:/Projects/bunker-media/references/characters/kate/merge_v1/KM-B1.png"
+  },
+  "jobs": [
+    {
+      "label": "HR-E",
+      "aspect": "3:2",
+      "refs": [
+        "K"
+      ],
+      "prompt": "HR-E (label for the list only, do not draw it). Two photographs of the same woman side by side, equal halves, the same plain light grey background, soft even light, the same head size in both. She is the woman of Image 1: keep her face, eyes, eyebrows, all freckles, red-auburn hair colour and the moss green sweater exactly. LEFT: head and shoulders strictly frontal, sitting upright, looking into the lens, as in Image 1. RIGHT: the same woman turned away, seen from behind at a three-quarter angle, so the hairstyle at the back of the head is clearly visible. She is a working medic: the hair is done quickly but securely, all of it gathered up, nothing touches the collar, the short side-swept fringe lies to the side and does not fall into her eyes; only a few tiny natural flyaways. New hairstyle in both halves: a compact twisted bun high on the BACK of the head, above the level of the ears (not on top of the head, not at the nape), held by a plain dark hair tie; from the front only its upper edge shows behind the crown. Slightly uneven, made without a mirror. No pen, no hairpins, no clips, no headband, no earrings, no badge, no text, no letters, no border."
+    },
+    {
+      "label": "HR-F",
+      "aspect": "3:2",
+      "refs": [
+        "K"
+      ],
+      "prompt": "HR-F (label for the list only, do not draw it). Two photographs of the same woman side by side, equal halves, the same plain light grey background, soft even light, the same head size in both. She is the woman of Image 1: keep her face, eyes, eyebrows, all freckles, red-auburn hair colour and the moss green sweater exactly. LEFT: head and shoulders strictly frontal, sitting upright, looking into the lens, as in Image 1. RIGHT: the same woman turned away, seen from behind at a three-quarter angle, so the hairstyle at the back of the head is clearly visible. She is a working medic: the hair is done quickly but securely, all of it gathered up, nothing touches the collar, the short side-swept fringe lies to the side and does not fall into her eyes; only a few tiny natural flyaways. New hairstyle in both halves: one braid coiled into a flat firm bun in the middle of the back of the head, at the level of the ears, the braided texture clearly visible, held by a plain dark hair tie; from the front the bun is not visible. No pen, no hairpins, no clips, no headband, no earrings, no badge, no text, no letters, no border."
+    },
+    {
+      "label": "HR-G",
+      "aspect": "3:2",
+      "refs": [
+        "K"
+      ],
+      "prompt": "HR-G (label for the list only, do not draw it). Two photographs of the same woman side by side, equal halves, the same plain light grey background, soft even light, the same head size in both. She is the woman of Image 1: keep her face, eyes, eyebrows, all freckles, red-auburn hair colour and the moss green sweater exactly. LEFT: head and shoulders strictly frontal, sitting upright, looking into the lens, as in Image 1. RIGHT: the same woman turned away, seen from behind at a three-quarter angle, so the hairstyle at the back of the head is clearly visible. She is a working medic: the hair is done quickly but securely, all of it gathered up, nothing touches the collar, the short side-swept fringe lies to the side and does not fall into her eyes; only a few tiny natural flyaways. New hairstyle in both halves: a ponytail at the level of the top of the ears, pulled only halfway through a plain dark hair tie, so it makes a short folded loop with the blunt ends sticking out a little; practical, everyday, a bit careless. No pen, no hairpins, no clips, no headband, no earrings, no badge, no text, no letters, no border."
+    }
+  ]
+}

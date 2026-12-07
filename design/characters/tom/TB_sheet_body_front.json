@@ -1,0 +1,12 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/tom/sheet_v1",
+  "aspect": "9:16",
+  "jobs": [
+    {
+      "label": "TB_body_front_s1",
+      "model": "seedream-edit",
+      "ref": "E:/Projects/bunker-media/references/characters/tom/sheet_v1/ref_anchor.png",
+      "prompt": "Image 1 shows the man; keep his identity exactly: broad face, full cheeks, small bright blue eyes, light straight eyebrows set high, short nose with a rounded tip, wide mouth, ears, the same thick tousled straw-blond hair with a fringe, short at the sides, the same light blond stubble. American man, 33, 183 cm, 81 kg, solid working build. Full length from head to feet, standing straight, front view, arms relaxed along the body, empty hands, the whole figure in the frame with a little space above the head and below the shoes; his head is one seventh of his height. Worn blue jeans, brown leather work boots, the checked shirt tucked loosely.  Plain empty light grey wall, soft even light from the front, 85mm lens, f/11, everything equally sharp. Real healthy skin, even in tone, fine natural texture, no spots. The area between the eyebrows is smooth. Faded red-brown checked cotton shirt, open collar, plain buttons. Unretouched RAW studio photograph. No text, no logos, no jewellery, no watch."
+    }
+  ]
+}

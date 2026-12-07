@@ -1,0 +1,12 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/richard/frames_v1/",
+  "aspect": "4:3",
+  "jobs": [
+    {
+      "label": "RF3-old",
+      "model": "seedream-edit",
+      "ref": "E:/Projects/bunker-media/references/characters/richard/frames_v1/ref_young.png",
+      "prompt": "Image 1 shows the man; use it only for his identity. Take a completely new photograph of the same man: identical face, eyes, level eyebrows, long straight nose, closed narrow mouth, chin, hairline, hair brushed back. American man, 37, thick dark-brown hair. He stands in a small company laboratory in 1991 and looks straight into the lens with relaxed, normally open eyes, smooth forehead, calm face, mouth almost closed. Front view of the face, the camera at his eye level. Arms down, the hands outside the picture. Medium shot from the waist up, his head a quarter of the picture height, the man slightly right of the centre. Around him real equipment of about 1990: beige instruments with knobs, a small beige computer with a green monochrome tube screen showing only a curve, glass flasks, racks of test tubes, a binocular microscope, white cabinets, ceiling fluorescent panels. Dark navy suit jacket of the early 1990s with slightly wide shoulders. Soft frontal light and fluorescent light, the whole face evenly lit, everything in focus. The shirt collar is small and lies under the lapels of the jacket. Only the man and the laboratory in the picture. Real healthy clean-shaven skin, even in tone, fine natural texture, no spots. The area between the eyebrows is smooth. No necktie, the collar of the white shirt is open by one button, no watch, no badge. No text, no letters, no logos anywhere."
+    }
+  ]
+}

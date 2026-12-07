@@ -1,0 +1,13 @@
+# Young Richard: 33 (newspaper photo of 1987) and 38 (old HEXON film, early 1990s). Face try-outs, nb2, 6 x 8 cr.
+import json, pathlib, cv2
+C = "E:/Projects/bunker-media/references/characters/richard/"; a = cv2.imread(C + "sheet_v1/RH_anchor_v3_2k.png")[150:1950, 200:1660]
+F = C + "sheet_v1/face_anchor.png"; cv2.imwrite(F, cv2.resize(a, (730, 900), interpolation=cv2.INTER_AREA))
+P = ("{l} (label for the list only, do not draw it). Image 1 shows a man at the age of 55. Show the same man {y}, at the age of {n}: an old photograph from his own family album. It must be the same person at first sight: the same skull and face shape, the same long straight nose with the same tip, the same straight level eyebrows, the same narrow mouth, the same grey-green eyes and their distance, the same ears and the same hairline shape with the wave of the hair brushed back. "
+     "What the years change: {h} The face is a little fuller and firmer, the forehead smooth, no folds under the eyes, no lines from nose to mouth, the neck smooth. He looks like an ordinary real man of {n}, not a model, not a boy. "
+     "{m} Front view, head and shoulders, the head about 45 percent of the picture height, looking into the lens, plain light grey background, soft daylight from the left, colour photograph. Clean even natural skin, close-shaved. The skin between the eyebrows is flat and smooth, the chin smooth and rounded. {c} No glasses, no beard, no moustache, no text, no logos.")
+H33 = ("thick wavy dark-brown hair without grey, brushed back, {} in the fashion of 1987.", "a little longer, covering the tops of the ears and touching the collar,", "full at the sides, the ears free,")
+M33 = "The expression: quiet, drained, the gaze steady and empty; no tears, no frown."; M38 = "The expression: calm, sure of himself, reserved, a man who runs a company; no smile."
+C33 = "A dark grey wool winter coat, open, over a white shirt without a tie."; C38 = "A dark navy suit jacket with the wider shoulders of 1992, a white shirt, the collar open by one button, no tie."
+jobs = [{"label": f"RY33-{i}", "model": "nb2", "ref": F, "prompt": P.format(l=f"RY33-{i}", y="22 years earlier, in 1987", n=33, h=H33[0].format(H33[1 + i % 2]), m=M33, c=C33)} for i in (1, 2, 3, 4)]
+jobs += [{"label": f"RY38-{i}", "model": "nb2", "ref": F, "prompt": P.format(l=f"RY38-{i}", y="17 years earlier, in 1992", n=38, h="thick wavy dark-brown hair brushed back, shorter, with the very first grey at the temples.", m=M38, c=C38)} for i in (1, 2)]
+(pathlib.Path(__file__).parent / "RH_young1.json").write_text(json.dumps({"outDir": C + "young_v1", "aspect": "3:4", "jobs": jobs}, ensure_ascii=False, indent=2), encoding="utf-8")

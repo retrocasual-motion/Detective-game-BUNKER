@@ -1,0 +1,30 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/nik/tattoo_v1",
+  "aspect": "16:9",
+  "jobs": [
+    {
+      "label": "NT1",
+      "model": "nb2",
+      "ref": "E:/Projects/bunker-media/references/characters/nik/room_v1/NR1.png",
+      "prompt": "One picture split into two halves by a thin white line. LEFT half: a clean flat drawing of a tattoo design, black ink on white paper, front view, centred, nothing else. RIGHT half: macro photograph of the outer side of the left forearm of the man from the reference image (same skin, same dark hairs), with exactly the same design tattooed on it, 4 cm tall, a hand's width below the elbow, upright along the arm. The tattoo was done in 1990 by a cheap garrison-town tattooist: one needle, single colour, now twenty years old, blue-grey, lines slightly spread and soft under the skin, uneven fading, hairs growing over it; matte skin, real pores, soft window light. DESIGN: the British army engineers' flaming grenade: a plain round ball with a short neck band, out of which rise exactly nine separate pointed wavy flames fanning upward symmetrically. Outline only, flames left empty. Simple, few lines, believable, hand-drawn by a modest tattooist, not a modern illustration. No letters, no numbers, no text anywhere, no skull, no extra ornaments."
+    },
+    {
+      "label": "NT2",
+      "model": "nb2",
+      "ref": "E:/Projects/bunker-media/references/characters/nik/room_v1/NR1.png",
+      "prompt": "One picture split into two halves by a thin white line. LEFT half: a clean flat drawing of a tattoo design, black ink on white paper, front view, centred, nothing else. RIGHT half: macro photograph of the outer side of the left forearm of the man from the reference image (same skin, same dark hairs), with exactly the same design tattooed on it, 5 cm tall, a hand's width below the elbow, upright along the arm. The tattoo was done in 1990 by a cheap garrison-town tattooist: one needle, single colour, now twenty years old, blue-grey, lines slightly spread and soft under the skin, uneven fading, hairs growing over it; matte skin, real pores, soft window light. DESIGN: the British army engineers' flaming grenade: a plain round ball with a short neck band, out of which rise exactly nine separate pointed wavy flames fanning upward symmetrically, and directly below the ball a small curved ribbon scroll that is completely empty. Outline with a little simple shading on the ball. Simple, few lines, believable, hand-drawn by a modest tattooist, not a modern illustration. No letters, no numbers, no text anywhere, no skull, no extra ornaments."
+    },
+    {
+      "label": "NT3",
+      "model": "nb2",
+      "ref": "E:/Projects/bunker-media/references/characters/nik/room_v1/NR1.png",
+      "prompt": "One picture split into two halves by a thin white line. LEFT half: a clean flat drawing of a tattoo design, black ink on white paper, front view, centred, nothing else. RIGHT half: macro photograph of the outer side of the left forearm of the man from the reference image (same skin, same dark hairs), with exactly the same design tattooed on it, 4 cm tall, a hand's width below the elbow, upright along the arm. The tattoo was done in 1990 by a cheap garrison-town tattooist: one needle, single colour, now twenty years old, blue-grey, lines slightly spread and soft under the skin, uneven fading, hairs growing over it; matte skin, real pores, soft window light. DESIGN: the British army engineers' flaming grenade: a plain round ball with a short neck band, out of which rise exactly nine separate pointed wavy flames fanning upward symmetrically. Solid dark ball with one small highlight, flames drawn as bold dark strokes, like a rubber stamp. Simple, few lines, believable, hand-drawn by a modest tattooist, not a modern illustration. No letters, no numbers, no text anywhere, no skull, no extra ornaments."
+    },
+    {
+      "label": "NT4",
+      "model": "nb2",
+      "ref": "E:/Projects/bunker-media/references/characters/nik/room_v1/NR1.png",
+      "prompt": "One picture split into two halves by a thin white line. LEFT half: a clean flat drawing of a tattoo design, black ink on white paper, front view, centred, nothing else. RIGHT half: macro photograph of the outer side of the left forearm of the man from the reference image (same skin, same dark hairs), with exactly the same design tattooed on it, 5 cm tall, a hand's width below the elbow, upright along the arm. The tattoo was done in 1990 by a cheap garrison-town tattooist: one needle, single colour, now twenty years old, blue-grey, lines slightly spread and soft under the skin, uneven fading, hairs growing over it; matte skin, real pores, soft window light. DESIGN: the British army bomb-disposal sleeve badge: a simple old aircraft bomb seen from the side, pointing straight down, with tail fins at the top and two plain bands around its body. Outline only. Simple, few lines, believable, hand-drawn by a modest tattooist, not a modern illustration. No letters, no numbers, no text anywhere, no skull, no extra ornaments."
+    }
+  ]
+}

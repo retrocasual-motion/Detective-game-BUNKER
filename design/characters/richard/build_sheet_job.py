@@ -1,0 +1,21 @@
+# Richard's sheet, 2K, 8 x 18 cr. Only what his materials need (film at the desk, portrait, newspaper); the right profile is mirrored by code.
+import json, pathlib
+C = "E:/Projects/bunker-media/references/characters/richard/"
+ID = ("Image 1 shows the man. Keep his face exactly, a strict likeness: face shape, straight forehead with two or three faint lines, level eyebrows, straight nose, closed narrow mouth, grey-green eyes, thick wavy dark-grey hair brushed back with lighter grey temples. 55 years old, exactly as in Image 1, not older and not younger. "
+      "Clean, even, well-groomed skin of one natural colour with a very fine uniform texture and the soft lines of his age, perfectly close-shaved; natural, not waxy, not glossy. The skin between the eyebrows is flat and smooth, the chin rounded and relaxed. ")
+HD = ("Identity reference photograph for a character sheet. Plain light warm-grey seamless background, very soft window light from the front left, 85mm lens, sharp, natural. Head and shoulders, the head about 40 percent of the picture height. The same clothes as in Image 1: tailored dark charcoal suit jacket of smooth fine wool, white shirt, collar open by one button, no tie. ")
+NO = " No tie, no beard, no glasses, no earrings, no watch, no rings, no badge, no pocket square, no text, no logos."
+BD = ("Full-length identity reference photograph, head to shoes fully in frame with space above and below, camera at chest height, 50mm lens, plain light warm-grey seamless studio, soft even light, everything sharp. He is 186 cm tall, 82 kg, lean and upright, broad straight shoulders; his height is seven and a half heads, the head is small against the body. He stands calmly and straight, weight on both feet, arms hanging, hands open and relaxed, five fingers on each hand. "
+      "Clothes: the suit of Image 1 complete - tailored dark charcoal jacket of smooth fine wool, open, matching trousers with a light crease that fall straight on the shoes, white shirt with the collar open by one button, black leather belt, plain polished black leather lace-up shoes. ")
+H = {"head_34L": "Three-quarter view, his face turned toward the LEFT edge of the frame by 45 degrees, eyes follow the face direction, calm closed expression.",
+     "head_34R": "Three-quarter view, his face turned toward the RIGHT edge of the frame by 45 degrees, eyes follow the face direction, calm closed expression.",
+     "head_profL": "Exact 90 degree side profile, only one eye visible, his nose pointing to the LEFT edge of the frame, calm closed expression.",
+     "expr_speak": "Front view, caught mid-word in a short calm order spoken to somebody behind the camera: mouth a little open, only the edges of natural upper teeth visible, the gaze steady and sober; no smile.",
+     "expr_listen": "Front view, the head lowered by a few degrees, he listens to bad news and has already decided: lips pressed softly, the gaze heavy and fixed into the lens; the eyebrows stay level, no frown, no anger."}
+J = lambda k, p, r, **x: {"label": f"RH_{k}_v1", "refs": r, "prompt": f"RH_{k}_v1 (label for the list only, do not draw it). " + p, **x}
+jobs = [J(k, ID + HD + v + NO, ["ANCHOR"]) for k, v in H.items()]
+jobs += [J(k, ID + BD + v + NO, ["ANCHOR"], aspect="2:3") for k, v in {"body_front": "Front view, facing the camera.", "body_34": "Three-quarter view, body turned toward the left edge of the frame."}.items()]
+jobs += [J("hands", "The hands of the man in Image 1. Close-up identity reference photograph, plain light grey table, soft even daylight, 100mm macro lens, sharp, natural. He sits opposite the camera: both hands come in from the TOP edge, palms down, fingers pointing to the BOTTOM, out of dark charcoal wool jacket sleeves with a centimetre of white shirt cuff. "
+           "Long lean well-kept hands of a 55-year-old man who works at a desk: fine folds at the knuckles, faint veins, short clean filed nails, even clean skin of one colour. Exactly five fingers on each hand. No watch, no rings, no text.", ["ANCHOR"], aspect="4:3")]
+(pathlib.Path(__file__).parent / "RH_sheet_v1.json").write_text(json.dumps({"outDir": C + "sheet_v1", "resolution": "2K", "aspect": "3:4", "refs": {"ANCHOR": C + "sheet_v1/RH_anchor_v3_2k.png"}, "jobs": jobs}, ensure_ascii=False, indent=2), encoding="utf-8")
+print(len(jobs), len(jobs) * 18)

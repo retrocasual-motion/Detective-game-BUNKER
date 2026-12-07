@@ -1,0 +1,66 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/tom/types_v1",
+  "aspect": "3:4",
+  "jobs": [
+    {
+      "label": "TB1",
+      "model": "z-image",
+      "prompt": "Portrait photograph of an unknown 33-year-old American man of French descent, a car mechanic from a small Colorado town who coaches children's baseball; a one-of-a-kind private face, not an actor or a model. Dark blond hair, grey-blue eyes, a generous mouth, laugh lines, ears that stick out a little. Oval face with wide cheekbones, straight eyebrows set high above the eyes, a short nose with a rounded tip. Short haircut, light blond stubble of several days on the cheeks and chin. He looks into the lens, eyes slightly narrowed in a friendly way, the corners of the closed mouth a little raised, as if he is about to tell a story. Likeable, warm, human. The skin between the eyebrows is smooth. Real healthy skin, even in tone, a little weathered by the sun. Warm red-brown checked cotton shirt, open collar. Head and shoulders, front view, plain light-grey wall, soft window light, 85mm lens, the whole face sharp. No glasses, no hat, no jewellery, no text."
+    },
+    {
+      "label": "TB2",
+      "model": "z-image",
+      "prompt": "Portrait photograph of an unknown 33-year-old American man of French descent, a car mechanic from a small Colorado town who coaches children's baseball; a one-of-a-kind private face, not an actor or a model. Light brown hair, hazel eyes, a strong wide jaw, thick neck, a slightly crooked smile. Oval face with wide cheekbones, straight eyebrows set high above the eyes, a short nose with a rounded tip. Short haircut, light blond stubble of several days on the cheeks and chin. He looks into the lens, eyes slightly narrowed in a friendly way, the corners of the closed mouth a little raised, as if he is about to tell a story. Likeable, warm, human. The skin between the eyebrows is smooth. Real healthy skin, even in tone, a little weathered by the sun. Warm red-brown checked cotton shirt, open collar. Head and shoulders, front view, plain light-grey wall, soft window light, 85mm lens, the whole face sharp. No glasses, no hat, no jewellery, no text."
+    },
+    {
+      "label": "TB3",
+      "model": "z-image",
+      "prompt": "Portrait photograph of an unknown 33-year-old American man of French descent, a car mechanic from a small Colorado town who coaches children's baseball; a one-of-a-kind private face, not an actor or a model. Sandy hair receding a little at the temples, green eyes with heavy lids, a long upper lip. Oval face with wide cheekbones, straight eyebrows set high above the eyes, a short nose with a rounded tip. Short haircut, light blond stubble of several days on the cheeks and chin. He looks into the lens, eyes slightly narrowed in a friendly way, the corners of the closed mouth a little raised, as if he is about to tell a story. Likeable, warm, human. The skin between the eyebrows is smooth. Real healthy skin, even in tone, a little weathered by the sun. Warm red-brown checked cotton shirt, open collar. Head and shoulders, front view, plain light-grey wall, soft window light, 85mm lens, the whole face sharp. No glasses, no hat, no jewellery, no text."
+    },
+    {
+      "label": "TB4",
+      "model": "z-image",
+      "prompt": "Portrait photograph of an unknown 33-year-old American man of French descent, a car mechanic from a small Colorado town who coaches children's baseball; a one-of-a-kind private face, not an actor or a model. Straw-blond hair cropped very short, pale blue eyes, full cheeks, a boyish look. Oval face with wide cheekbones, straight eyebrows set high above the eyes, a short nose with a rounded tip. Short haircut, light blond stubble of several days on the cheeks and chin. He looks into the lens, eyes slightly narrowed in a friendly way, the corners of the closed mouth a little raised, as if he is about to tell a story. Likeable, warm, human. The skin between the eyebrows is smooth. Real healthy skin, even in tone, a little weathered by the sun. Warm red-brown checked cotton shirt, open collar. Head and shoulders, front view, plain light-grey wall, soft window light, 85mm lens, the whole face sharp. No glasses, no hat, no jewellery, no text."
+    },
+    {
+      "label": "TB5",
+      "model": "z-image",
+      "prompt": "Portrait photograph of an unknown 33-year-old American man of French descent, a car mechanic from a small Colorado town who coaches children's baseball; a one-of-a-kind private face, not an actor or a model. Light brown wavy hair, brown eyes, thin lips, lean cheeks, deep smile folds. Oval face with wide cheekbones, straight eyebrows set high above the eyes, a short nose with a rounded tip. Short haircut, light blond stubble of several days on the cheeks and chin. He looks into the lens, eyes slightly narrowed in a friendly way, the corners of the closed mouth a little raised, as if he is about to tell a story. Likeable, warm, human. The skin between the eyebrows is smooth. Real healthy skin, even in tone, a little weathered by the sun. Warm red-brown checked cotton shirt, open collar. Head and shoulders, front view, plain light-grey wall, soft window light, 85mm lens, the whole face sharp. No glasses, no hat, no jewellery, no text."
+    },
+    {
+      "label": "TB6",
+      "model": "z-image",
+      "prompt": "Portrait photograph of an unknown 33-year-old American man of French descent, a car mechanic from a small Colorado town who coaches children's baseball; a one-of-a-kind private face, not an actor or a model. Dark blond tousled hair, blue-green eyes set wide apart, a small gap between the front teeth that is not visible now, soft chin. Oval face with wide cheekbones, straight eyebrows set high above the eyes, a short nose with a rounded tip. Short haircut, light blond stubble of several days on the cheeks and chin. He looks into the lens, eyes slightly narrowed in a friendly way, the corners of the closed mouth a little raised, as if he is about to tell a story. Likeable, warm, human. The skin between the eyebrows is smooth. Real healthy skin, even in tone, a little weathered by the sun. Warm red-brown checked cotton shirt, open collar. Head and shoulders, front view, plain light-grey wall, soft window light, 85mm lens, the whole face sharp. No glasses, no hat, no jewellery, no text."
+    },
+    {
+      "label": "TB7",
+      "model": "z-image",
+      "prompt": "Portrait photograph of an unknown 33-year-old American man of French descent, a car mechanic from a small Colorado town who coaches children's baseball; a one-of-a-kind private face, not an actor or a model. Ash-blond hair, deep-set grey eyes, sun wrinkles at the eyes, a square chin. Oval face with wide cheekbones, straight eyebrows set high above the eyes, a short nose with a rounded tip. Short haircut, light blond stubble of several days on the cheeks and chin. He looks into the lens, eyes slightly narrowed in a friendly way, the corners of the closed mouth a little raised, as if he is about to tell a story. Likeable, warm, human. The skin between the eyebrows is smooth. Real healthy skin, even in tone, a little weathered by the sun. Warm red-brown checked cotton shirt, open collar. Head and shoulders, front view, plain light-grey wall, soft window light, 85mm lens, the whole face sharp. No glasses, no hat, no jewellery, no text."
+    },
+    {
+      "label": "TB8",
+      "model": "z-image",
+      "prompt": "Portrait photograph of an unknown 33-year-old American man of French descent, a car mechanic from a small Colorado town who coaches children's baseball; a one-of-a-kind private face, not an actor or a model. Warm light-brown hair with a side part, large light-brown eyes with thick lashes, a full lower lip. Oval face with wide cheekbones, straight eyebrows set high above the eyes, a short nose with a rounded tip. Short haircut, light blond stubble of several days on the cheeks and chin. He looks into the lens, eyes slightly narrowed in a friendly way, the corners of the closed mouth a little raised, as if he is about to tell a story. Likeable, warm, human. The skin between the eyebrows is smooth. Real healthy skin, even in tone, a little weathered by the sun. Warm red-brown checked cotton shirt, open collar. Head and shoulders, front view, plain light-grey wall, soft window light, 85mm lens, the whole face sharp. No glasses, no hat, no jewellery, no text."
+    },
+    {
+      "label": "TB9",
+      "model": "z-image",
+      "prompt": "Portrait photograph of an unknown 33-year-old American man of French descent, a car mechanic from a small Colorado town who coaches children's baseball; a one-of-a-kind private face, not an actor or a model. Sandy hair with a cowlick over the forehead, narrow cheerful blue eyes, a broad forehead. Oval face with wide cheekbones, straight eyebrows set high above the eyes, a short nose with a rounded tip. Short haircut, light blond stubble of several days on the cheeks and chin. He looks into the lens, eyes slightly narrowed in a friendly way, the corners of the closed mouth a little raised, as if he is about to tell a story. Likeable, warm, human. The skin between the eyebrows is smooth. Real healthy skin, even in tone, a little weathered by the sun. Warm red-brown checked cotton shirt, open collar. Head and shoulders, front view, plain light-grey wall, soft window light, 85mm lens, the whole face sharp. No glasses, no hat, no jewellery, no text."
+    },
+    {
+      "label": "TB10",
+      "model": "z-image",
+      "prompt": "Portrait photograph of an unknown 33-year-old American man of French descent, a car mechanic from a small Colorado town who coaches children's baseball; a one-of-a-kind private face, not an actor or a model. Dark blond hair, hooded grey-green eyes, a strong nose bridge and a round tip, a calm wide mouth. Oval face with wide cheekbones, straight eyebrows set high above the eyes, a short nose with a rounded tip. Short haircut, light blond stubble of several days on the cheeks and chin. He looks into the lens, eyes slightly narrowed in a friendly way, the corners of the closed mouth a little raised, as if he is about to tell a story. Likeable, warm, human. The skin between the eyebrows is smooth. Real healthy skin, even in tone, a little weathered by the sun. Warm red-brown checked cotton shirt, open collar. Head and shoulders, front view, plain light-grey wall, soft window light, 85mm lens, the whole face sharp. No glasses, no hat, no jewellery, no text."
+    },
+    {
+      "label": "TB11",
+      "model": "z-image",
+      "prompt": "Portrait photograph of an unknown 33-year-old American man of French descent, a car mechanic from a small Colorado town who coaches children's baseball; a one-of-a-kind private face, not an actor or a model. Light brown hair, very light eyebrows, kind tired blue eyes, round shoulders, soft cheeks. Oval face with wide cheekbones, straight eyebrows set high above the eyes, a short nose with a rounded tip. Short haircut, light blond stubble of several days on the cheeks and chin. He looks into the lens, eyes slightly narrowed in a friendly way, the corners of the closed mouth a little raised, as if he is about to tell a story. Likeable, warm, human. The skin between the eyebrows is smooth. Real healthy skin, even in tone, a little weathered by the sun. Warm red-brown checked cotton shirt, open collar. Head and shoulders, front view, plain light-grey wall, soft window light, 85mm lens, the whole face sharp. No glasses, no hat, no jewellery, no text."
+    },
+    {
+      "label": "TB12",
+      "model": "z-image",
+      "prompt": "Portrait photograph of an unknown 33-year-old American man of French descent, a car mechanic from a small Colorado town who coaches children's baseball; a one-of-a-kind private face, not an actor or a model. Golden-brown hair, amber eyes, a tanned face with pale creases at the eyes, firm mouth. Oval face with wide cheekbones, straight eyebrows set high above the eyes, a short nose with a rounded tip. Short haircut, light blond stubble of several days on the cheeks and chin. He looks into the lens, eyes slightly narrowed in a friendly way, the corners of the closed mouth a little raised, as if he is about to tell a story. Likeable, warm, human. The skin between the eyebrows is smooth. Real healthy skin, even in tone, a little weathered by the sun. Warm red-brown checked cotton shirt, open collar. Head and shoulders, front view, plain light-grey wall, soft window light, 85mm lens, the whole face sharp. No glasses, no hat, no jewellery, no text."
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/richard/gaze_v2",
+  "aspect": "3:4",
+  "jobs": [
+    {
+      "label": "RW5",
+      "model": "nb2",
+      "ref": "E:/Projects/bunker-media/references/characters/richard/gaze_v2/RW2.png",
+      "prompt": "RW5 (label for the list only, do not draw it). Edit this portrait: make the man 6 years older, he is 54. Add thin natural crow's feet, soft folds under the eyes, a few faint horizontal lines on the forehead, slightly deeper lines from the nose to the mouth, slightly looser skin along the jaw, more grey in the hair. Do not change his gaze: eyes open exactly as now, calm, steady, dry, with the same quiet trace of sadness; eyebrows level and relaxed, flat smooth skin between them. Remove the thin white lines on the cheek, jaw and forehead. Same face, framing, clothes, light. Natural skin with pores, no spots. No text."
+    },
+    {
+      "label": "RW6",
+      "model": "nb2",
+      "ref": "E:/Projects/bunker-media/references/characters/richard/gaze_v2/RW2.png",
+      "prompt": "RW6 (label for the list only, do not draw it). Edit this portrait: make the man 8 years older, he is 54. Add thin natural crow's feet, soft folds under the eyes, a few faint horizontal lines on the forehead, slightly deeper lines from the nose to the mouth, slightly looser skin along the jaw, more grey in the hair. Do not change his gaze: eyes open exactly as now, calm, steady, dry, with the same quiet trace of sadness; eyebrows level and relaxed, flat smooth skin between them. Remove the thin white lines on the cheek, jaw and forehead. Same face, framing, clothes, light. Natural skin with pores, no spots. No text."
+    }
+  ]
+}

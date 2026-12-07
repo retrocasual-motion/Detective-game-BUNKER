@@ -1,0 +1,34 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/kate/hair_v1",
+  "resolution": "2K",
+  "aspect": "4:5",
+  "refs": {
+    "K": "E:/Projects/bunker-media/references/characters/kate/merge_v1/KM-B1.png"
+  },
+  "jobs": [
+    {
+      "label": "HR-B",
+      "aspect": "4:5",
+      "refs": [
+        "K"
+      ],
+      "prompt": "HR-B (label for the list only, do not draw it). Edit the photograph Image 1. Change ONLY how the hair is gathered. Keep everything else exactly: her face, eyes, eyebrows, every freckle, expression, skin, the red-auburn hair colour, the soft side-swept fringe, framing, head position, sweater, light, background. The low bun at the nape is gone. Instead the hair is twisted up quickly into a messy, loose bun high on the BACK of the head, held by a plain dark hair tie; its upper part is visible behind the top of her head, uneven, with ends sticking out; short strands fall by the ears and on the neck. Done in ten seconds without a mirror. The hair at both temples and near the ears is the same red-auburn, no black patches. No pen, no hairpins, no clips, no earrings, no text."
+    },
+    {
+      "label": "HR-C",
+      "aspect": "4:5",
+      "refs": [
+        "K"
+      ],
+      "prompt": "HR-C (label for the list only, do not draw it). Edit the photograph Image 1. Change ONLY how the hair is gathered. Keep everything else exactly: her face, eyes, eyebrows, every freckle, expression, skin, the red-auburn hair colour, the soft side-swept fringe, framing, head position, sweater, light, background. The low bun at the nape is gone. Instead a simple medium-high ponytail tied with a plain dark hair tie; its slightly wavy end falls forward over her right shoulder onto the sweater; short strands by the ears. The hair at both temples and near the ears is the same red-auburn, no black patches. No pen, no hairpins, no clips, no earrings, no text."
+    },
+    {
+      "label": "HR-D",
+      "aspect": "4:5",
+      "refs": [
+        "K"
+      ],
+      "prompt": "HR-D (label for the list only, do not draw it). Edit the photograph Image 1. Change ONLY how the hair is gathered. Keep everything else exactly: her face, eyes, eyebrows, every freckle, expression, skin, the red-auburn hair colour, the soft side-swept fringe, framing, head position, sweater, light, background. The low bun at the nape is gone. Instead one loose, slightly untidy braid that comes over her right shoulder and lies on the front of the sweater, ending just below the collarbone, tied with a plain dark hair tie; short strands by the ears. The hair at both temples and near the ears is the same red-auburn, no black patches. No pen, no hairpins, no clips, no earrings, no text."
+    }
+  ]
+}

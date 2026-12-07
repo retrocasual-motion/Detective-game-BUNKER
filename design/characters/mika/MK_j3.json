@@ -1,0 +1,43 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/mika/sheet_v1",
+  "resolution": "4K",
+  "aspect": "3:4",
+  "refs": {
+    "COLOR": "E:\\Projects\\bunker-media\\references\\characters\\mika\\sheet_v1\\_j3_color.png",
+    "BW": "E:\\Projects\\bunker-media\\references\\characters\\mika\\sheet_v1\\_j3_bw.png"
+  },
+  "jobs": [
+    {
+      "label": "JA-1",
+      "aspect": "3:4",
+      "refs": [
+        "COLOR"
+      ],
+      "prompt": "JA-1 (label for the list only, do not draw it). Image 1 is a film still of a woman. Take a NEW studio portrait of exactly this woman: the same person, the same face shape, cheekbones, almond eyes with that clever, knowing look, the same eyebrows, nose and full lips, the same black chin-length bob with a side parting, one side tucked behind the ear. Japanese-American, she looks 28, a little younger and fresher than in Image 1, rested, neat: hair clean and combed, tidy ends with a slight natural wave. She faces the camera squarely, head straight, eyes into the lens, 85 mm lens at eye level, head and shoulders, the head about 45 percent of the picture height. Expression: calm and friendly, lips closed, only a barely noticeable sly smile in one corner of the mouth, attentive cunning eyes that notice everything. Plain neutral light grey background, soft even daylight from the front left. Thin round metal glasses sitting properly, clear lenses without reflections. Clean baggy sand-beige hooded sweatshirt, the hood on the back, over a plain white T-shirt with a round neck; no holes, no stains. Real unretouched photograph, RAW file, full-frame camera: living skin with visible pores, slightly uneven tone, very fine lines under the eyes, natural matte lips without lipstick, single stray hairs, fine grain. Not smoothed, not plastic, not 3D. No moles, no freckles, no scars, no piercings, no earrings, no necklace, no make-up. Smooth between the eyebrows. No text, no logos."
+    },
+    {
+      "label": "JA-2",
+      "aspect": "3:4",
+      "refs": [
+        "COLOR"
+      ],
+      "prompt": "JA-2 (label for the list only, do not draw it). Image 1 is a film still of a woman. Take a NEW studio portrait of exactly this woman: the same person, the same face shape, cheekbones, almond eyes with that clever, knowing look, the same eyebrows, nose and full lips, the same black chin-length bob with a side parting, one side tucked behind the ear. Japanese-American, she looks 28, a little younger and fresher than in Image 1, rested, neat: hair clean and combed, tidy ends with a slight natural wave. She faces the camera squarely, head straight, eyes into the lens, 85 mm lens at eye level, head and shoulders, the head about 45 percent of the picture height. Expression: calm and friendly, lips closed, only a barely noticeable sly smile in one corner of the mouth, attentive cunning eyes that notice everything. Plain neutral light grey background, soft even daylight from the front left. Thin round metal glasses sitting properly, clear lenses without reflections. Clean baggy sand-beige hooded sweatshirt, the hood on the back, over a plain white T-shirt with a round neck; no holes, no stains. Real unretouched photograph, RAW file, full-frame camera: living skin with visible pores, slightly uneven tone, very fine lines under the eyes, natural matte lips without lipstick, single stray hairs, fine grain. Not smoothed, not plastic, not 3D. No moles, no freckles, no scars, no piercings, no earrings, no necklace, no make-up. Smooth between the eyebrows. No text, no logos."
+    },
+    {
+      "label": "JB-1",
+      "aspect": "3:4",
+      "refs": [
+        "BW"
+      ],
+      "prompt": "JB-1 (label for the list only, do not draw it). Image 1 is a small old black-and-white print, only for the likeness of a woman; do not copy its blur, light or lack of colour. Her hair is black, eyes dark brown, skin light warm. Take a NEW studio portrait of exactly this woman: the same person, the same face shape, cheekbones, almond eyes with that clever, knowing look, the same eyebrows, nose and full lips, the same black chin-length bob with a side parting, one side tucked behind the ear. Japanese-American, she looks 28, a little younger and fresher than in Image 1, rested, neat: hair clean and combed, tidy ends with a slight natural wave. She faces the camera squarely, head straight, eyes into the lens, 85 mm lens at eye level, head and shoulders, the head about 45 percent of the picture height. Expression: calm and friendly, lips closed, only a barely noticeable sly smile in one corner of the mouth, attentive cunning eyes that notice everything. Plain neutral light grey background, soft even daylight from the front left. Thin round metal glasses sitting properly, clear lenses without reflections. Clean baggy sand-beige hooded sweatshirt, the hood on the back, over a plain white T-shirt with a round neck; no holes, no stains. Real unretouched photograph, RAW file, full-frame camera: living skin with visible pores, slightly uneven tone, very fine lines under the eyes, natural matte lips without lipstick, single stray hairs, fine grain. Not smoothed, not plastic, not 3D. No moles, no freckles, no scars, no piercings, no earrings, no necklace, no make-up. Smooth between the eyebrows. No text, no logos."
+    },
+    {
+      "label": "JB-2",
+      "aspect": "3:4",
+      "refs": [
+        "BW"
+      ],
+      "prompt": "JB-2 (label for the list only, do not draw it). Image 1 is a small old black-and-white print, only for the likeness of a woman; do not copy its blur, light or lack of colour. Her hair is black, eyes dark brown, skin light warm. Take a NEW studio portrait of exactly this woman: the same person, the same face shape, cheekbones, almond eyes with that clever, knowing look, the same eyebrows, nose and full lips, the same black chin-length bob with a side parting, one side tucked behind the ear. Japanese-American, she looks 28, a little younger and fresher than in Image 1, rested, neat: hair clean and combed, tidy ends with a slight natural wave. She faces the camera squarely, head straight, eyes into the lens, 85 mm lens at eye level, head and shoulders, the head about 45 percent of the picture height. Expression: calm and friendly, lips closed, only a barely noticeable sly smile in one corner of the mouth, attentive cunning eyes that notice everything. Plain neutral light grey background, soft even daylight from the front left. Thin round metal glasses sitting properly, clear lenses without reflections. Clean baggy sand-beige hooded sweatshirt, the hood on the back, over a plain white T-shirt with a round neck; no holes, no stains. Real unretouched photograph, RAW file, full-frame camera: living skin with visible pores, slightly uneven tone, very fine lines under the eyes, natural matte lips without lipstick, single stray hairs, fine grain. Not smoothed, not plastic, not 3D. No moles, no freckles, no scars, no piercings, no earrings, no necklace, no make-up. Smooth between the eyebrows. No text, no logos."
+    }
+  ]
+}

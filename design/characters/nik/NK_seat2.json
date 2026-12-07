@@ -1,0 +1,66 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/nik/seat_v1",
+  "aspect": "4:5",
+  "jobs": [
+    {
+      "label": "NS-5",
+      "model": "nb2",
+      "ref": [
+        "E:/Projects/bunker-media/references/characters/nik/interview_m_v1/_adam.png",
+        "E:/Projects/bunker-media/references/characters/nik/sheet_v1/NK_body_front_v2.png",
+        "E:/Projects/bunker-media/references/characters/nik/sheet_v1/NK_anchor_v1_2k.png"
+      ],
+      "prompt": "Edit Image 1. Replace the seated man with the man from Image 2 and Image 3: same face, short dark hair greying at the temples, open brown jacket with a dark corduroy collar and rolled sleeves, grey T-shirt, thin steel chain with two small round steel discs, dark blue jeans, dark brown leather boots. Keep the room, the camera, the light, the chair and its position exactly as in Image 1. He has the same body size in the frame as the man in Image 1: same head size, same leg length, same thickness of legs, natural proportions of a fit 178 cm man. He sits exactly in the middle of the seat, the body symmetrical to the chair. He leans forward slightly from the hips, forearms resting on his thighs, hands loosely clasped between the knees. Knees shoulder-width apart, shins vertical, both boots flat on the carpet inside the chair legs. The chair is clearly readable: grey seat corners beside his thighs, both black front legs standing free to the left and to the right of his shins, the black posts and the edges of the grey backrest behind him on both sides. Plain forearms, no tattoo. Looks into the camera, calm and hard. Natural skin, not smoothed. No text."
+    },
+    {
+      "label": "NS-6",
+      "model": "nb2",
+      "ref": [
+        "E:/Projects/bunker-media/references/characters/nik/interview_m_v1/_adam.png",
+        "E:/Projects/bunker-media/references/characters/nik/sheet_v1/NK_body_front_v2.png",
+        "E:/Projects/bunker-media/references/characters/nik/sheet_v1/NK_anchor_v1_2k.png"
+      ],
+      "prompt": "Edit Image 1. Replace the seated man with the man from Image 2 and Image 3: same face, short dark hair greying at the temples, open brown jacket with a dark corduroy collar and rolled sleeves, grey T-shirt, thin steel chain with two small round steel discs, dark blue jeans, dark brown leather boots. Keep the room, the camera, the light, the chair and its position exactly as in Image 1. He has the same body size in the frame as the man in Image 1: same head size, same leg length, same thickness of legs, natural proportions of a fit 178 cm man. He sits exactly in the middle of the seat, the body symmetrical to the chair. He leans forward slightly from the hips, forearms resting on his thighs, hands loosely clasped between the knees. Knees shoulder-width apart, shins vertical, both boots flat on the carpet inside the chair legs. The chair is clearly readable: grey seat corners beside his thighs, both black front legs standing free to the left and to the right of his shins, the black posts and the edges of the grey backrest behind him on both sides. Plain forearms, no tattoo. Looks into the camera, calm and hard. Natural skin, not smoothed. No text."
+    },
+    {
+      "label": "NS-7",
+      "model": "nb2",
+      "ref": [
+        "E:/Projects/bunker-media/references/characters/nik/interview_m_v1/_adam.png",
+        "E:/Projects/bunker-media/references/characters/nik/sheet_v1/NK_body_front_v2.png",
+        "E:/Projects/bunker-media/references/characters/nik/sheet_v1/NK_anchor_v1_2k.png"
+      ],
+      "prompt": "Edit Image 1. Replace the seated man with the man from Image 2 and Image 3: same face, short dark hair greying at the temples, open brown jacket with a dark corduroy collar and rolled sleeves, grey T-shirt, thin steel chain with two small round steel discs, dark blue jeans, dark brown leather boots. Keep the room, the camera, the light, the chair and its position exactly as in Image 1. He has the same body size in the frame as the man in Image 1: same head size, same leg length, same thickness of legs, natural proportions of a fit 178 cm man. He sits exactly in the middle of the seat, the body symmetrical to the chair. He leans forward a little, elbows on the thighs close to the body, hands clasped. Knees apart just a little wider than the hips, feet flat, slightly turned out, between the front legs of the chair. The chair is clearly readable: grey seat corners beside his thighs, both black front legs standing free to the left and to the right of his shins, the black posts and the edges of the grey backrest behind him on both sides. Plain forearms, no tattoo. Looks into the camera, calm and hard. Natural skin, not smoothed. No text."
+    },
+    {
+      "label": "NS-8",
+      "model": "nb2",
+      "ref": [
+        "E:/Projects/bunker-media/references/characters/nik/interview_m_v1/_adam.png",
+        "E:/Projects/bunker-media/references/characters/nik/sheet_v1/NK_body_front_v2.png",
+        "E:/Projects/bunker-media/references/characters/nik/sheet_v1/NK_anchor_v1_2k.png"
+      ],
+      "prompt": "Edit Image 1. Replace the seated man with the man from Image 2 and Image 3: same face, short dark hair greying at the temples, open brown jacket with a dark corduroy collar and rolled sleeves, grey T-shirt, thin steel chain with two small round steel discs, dark blue jeans, dark brown leather boots. Keep the room, the camera, the light, the chair and its position exactly as in Image 1. He has the same body size in the frame as the man in Image 1: same head size, same leg length, same thickness of legs, natural proportions of a fit 178 cm man. He sits exactly in the middle of the seat, the body symmetrical to the chair. He leans forward a little, elbows on the thighs close to the body, hands clasped. Knees apart just a little wider than the hips, feet flat, slightly turned out, between the front legs of the chair. The chair is clearly readable: grey seat corners beside his thighs, both black front legs standing free to the left and to the right of his shins, the black posts and the edges of the grey backrest behind him on both sides. Plain forearms, no tattoo. Looks into the camera, calm and hard. Natural skin, not smoothed. No text."
+    },
+    {
+      "label": "NS-9",
+      "model": "nb2",
+      "ref": [
+        "E:/Projects/bunker-media/references/characters/nik/interview_m_v1/_adam.png",
+        "E:/Projects/bunker-media/references/characters/nik/sheet_v1/NK_body_front_v2.png",
+        "E:/Projects/bunker-media/references/characters/nik/sheet_v1/NK_anchor_v1_2k.png"
+      ],
+      "prompt": "Edit Image 1. Replace the seated man with the man from Image 2 and Image 3: same face, short dark hair greying at the temples, open brown jacket with a dark corduroy collar and rolled sleeves, grey T-shirt, thin steel chain with two small round steel discs, dark blue jeans, dark brown leather boots. Keep the room, the camera, the light, the chair and its position exactly as in Image 1. He has the same body size in the frame as the man in Image 1: same head size, same leg length, same thickness of legs, natural proportions of a fit 178 cm man. He sits exactly in the middle of the seat, the body symmetrical to the chair. He sits on the whole seat, the back bent forward slightly, shoulders relaxed, forearms on the thighs, fingers interlaced in front of the knees. Feet under the knees, a shoulder-width apart. The chair is clearly readable: grey seat corners beside his thighs, both black front legs standing free to the left and to the right of his shins, the black posts and the edges of the grey backrest behind him on both sides. Plain forearms, no tattoo. Looks into the camera, calm and hard. Natural skin, not smoothed. No text."
+    },
+    {
+      "label": "NS-10",
+      "model": "nb2",
+      "ref": [
+        "E:/Projects/bunker-media/references/characters/nik/interview_m_v1/_adam.png",
+        "E:/Projects/bunker-media/references/characters/nik/sheet_v1/NK_body_front_v2.png",
+        "E:/Projects/bunker-media/references/characters/nik/sheet_v1/NK_anchor_v1_2k.png"
+      ],
+      "prompt": "Edit Image 1. Replace the seated man with the man from Image 2 and Image 3: same face, short dark hair greying at the temples, open brown jacket with a dark corduroy collar and rolled sleeves, grey T-shirt, thin steel chain with two small round steel discs, dark blue jeans, dark brown leather boots. Keep the room, the camera, the light, the chair and its position exactly as in Image 1. He has the same body size in the frame as the man in Image 1: same head size, same leg length, same thickness of legs, natural proportions of a fit 178 cm man. He sits exactly in the middle of the seat, the body symmetrical to the chair. He sits on the whole seat, the back bent forward slightly, shoulders relaxed, forearms on the thighs, fingers interlaced in front of the knees. Feet under the knees, a shoulder-width apart. The chair is clearly readable: grey seat corners beside his thighs, both black front legs standing free to the left and to the right of his shins, the black posts and the edges of the grey backrest behind him on both sides. Plain forearms, no tattoo. Looks into the camera, calm and hard. Natural skin, not smoothed. No text."
+    }
+  ]
+}

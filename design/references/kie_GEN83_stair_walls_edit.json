@@ -1,0 +1,17 @@
+{
+ "outDir": "E:/Projects/bunker-media/references/places/probe_gen83",
+ "resolution": "2K",
+ "refs": {
+  "G821": "E:/Projects/bunker-media/references/places/probe_gen82/GEN82-1.png"
+ },
+ "jobs": [
+  {
+   "label": "GEN83-1",
+   "refs": [
+    "G821"
+   ],
+   "aspect": "4:3",
+   "prompt": "Edit this photograph. Keep everything exactly as it is: camera, framing, perspective, light, colours, materials and photographic quality; the landing, the guardrail, the galvanised clamp with the torn strap hanging from it, the plain galvanised L-shaped strap remainder on the floor, the sheet of paper, the door, the corridor, the pipes, the switch, the small grey junction box lower right. Change only this: 1) The walls of the stair shaft get one consistent finish everywhere, the same as the wall to the left of the doorway: olive lower panel, and above it warm beige-grey painted concrete with formwork joints all the way up to the top of the picture. No white band at the top of the walls on the right side and above the doorway: paint that area the same warm beige-grey as the rest. Leave the corridor beyond the door as it is. 2) The grey electrical cabinet at the top: make it much smaller, about a third of its size, a small shallow box, and move it to the right into the inner corner of the two walls, mounted on the wall right next to the corner; keep its thin conduit going up and the small light switch where it is. 3) The remaining half of the cast base plate: its broken edge, the side facing the anchor holes and the camera, shows the old break surface: mostly dark old rust-orange, rough and oxidised, with a very narrow strip of fresh grey metal along one edge; the rest of the plate stays painted olive. The strap remainder on the floor stays plain grey galvanised steel without rust. Do not add anything else. No people, no readable text, no letters or numbers, no signs, no logos, no watermark."
+  }
+ ]
+}

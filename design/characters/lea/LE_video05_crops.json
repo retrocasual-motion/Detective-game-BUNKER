@@ -1,0 +1,38 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/lea/interview_m_v1",
+  "resolution": "2K",
+  "aspect": "1:1",
+  "refs": {
+    "FACE": "E:/Projects/bunker-media/references/characters/lea/interview_m_v1/_face_crop.png",
+    "HANDS": "E:/Projects/bunker-media/references/characters/lea/interview_m_v1/_hands_crop.png",
+    "ANCHOR": "E:/Projects/bunker-media/references/characters/lea/sheet_v1/LE_anchor_v1_2k.png"
+  },
+  "jobs": [
+    {
+      "label": "LE_face05_1",
+      "aspect": "1:1",
+      "refs": [
+        "FACE",
+        "ANCHOR"
+      ],
+      "prompt": "LE_face05_1 (label for the list only, do not draw it). Image 1 is a slightly soft crop from a video still. Edit it into a tack sharp photograph of the same moment: the position and size of the head, the hair outline, the gaze, the scarf, the light and the plain background stay exactly where they are in Image 1. Image 2 is the same woman photographed in close-up: give her face in Image 1 the same real skin as in Image 2 - visible pores, uneven tone, tiny moles and faint freckles, first fine lines by the eyes - and the same crisp blue-grey eyes with a deep hidden sadness, single eyelashes and eyebrow hairs, natural lips, fine black hair strands. Calm closed mouth. The skin between the eyebrows smooth, no crease. No make-up, no smoothing, natural skin colour, not pink. No earrings. "
+    },
+    {
+      "label": "LE_face05_2",
+      "aspect": "1:1",
+      "refs": [
+        "FACE",
+        "ANCHOR"
+      ],
+      "prompt": "LE_face05_2 (label for the list only, do not draw it). Image 1 is a slightly soft crop from a video still. Edit it into a tack sharp photograph of the same moment: the position and size of the head, the hair outline, the gaze, the scarf, the light and the plain background stay exactly where they are in Image 1. Image 2 is the same woman photographed in close-up: give her face in Image 1 the same real skin as in Image 2 - visible pores, uneven tone, tiny moles and faint freckles, first fine lines by the eyes - and the same crisp blue-grey eyes with a deep hidden sadness, single eyelashes and eyebrow hairs, natural lips, fine black hair strands. Calm closed mouth. The skin between the eyebrows smooth, no crease. No make-up, no smoothing, natural skin colour, not pink. No earrings. "
+    },
+    {
+      "label": "LE_hands05",
+      "aspect": "1:1",
+      "refs": [
+        "HANDS"
+      ],
+      "prompt": "LE_hands05 (label for the list only, do not draw it). Edit Image 1, a close-up of a woman's hands folded in her lap. Remove the white ring from the ring finger of the upper hand completely: there is bare skin. Where the ring was, the skin is only a shade paler in a narrow soft band, hardly noticeable, no edge, no shine, no metal. Both hands have fine real skin with light knuckle creases, short natural nails, no dirt or brown marks. Keep the pose, fingers, sleeves, light, colours and framing exactly as they are. "
+    }
+  ]
+}

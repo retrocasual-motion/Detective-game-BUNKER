@@ -1,0 +1,33 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/gabriel/interview_m_v1/",
+  "resolution": "2K",
+  "aspect": "1:1",
+  "refs": {
+    "A": "E:/Projects/bunker-media/references/characters/gabriel/interview_m_v1/_fix_a.png",
+    "B": "E:/Projects/bunker-media/references/characters/gabriel/interview_m_v1/_fix_b.png",
+    "C": "E:/Projects/bunker-media/references/characters/gabriel/interview_m_v1/_fix_c.png"
+  },
+  "jobs": [
+    {
+      "label": "GX-a",
+      "refs": [
+        "A"
+      ],
+      "prompt": "GX-a (label for the list only, do not draw it). Image 1 is a crop of a real photograph. Photograph exactly the same picture again: the same framing, position, size, light, colours, sharpness and film grain, every contour stays in place. Only this changes: Remove the plaster from the finger of the hand lying on the thigh: bare natural skin, a short nail and knuckle creases there. The jeans are whole: the torn white patches and frayed spots become ordinary worn blue denim with the same folds. Nothing else changes. No text."
+    },
+    {
+      "label": "GX-b",
+      "refs": [
+        "B"
+      ],
+      "prompt": "GX-b (label for the list only, do not draw it). Image 1 is a crop of a real photograph. Photograph exactly the same picture again: the same framing, position, size, light, colours, sharpness and film grain, every contour stays in place. Only this changes: The plaster on the index finger is a real used fabric adhesive bandage: thin, soft, skin-coloured, wrapped tightly around the last joint of the finger and following its shape, slightly frayed at the edge, not wider than the finger, not a ring, not a tube; the fingertip above it is normal and as wide as the neighbouring fingertips. Nothing else changes. No text."
+    },
+    {
+      "label": "GX-c",
+      "refs": [
+        "C"
+      ],
+      "prompt": "GX-c (label for the list only, do not draw it). Image 1 is a crop of a real photograph. Photograph exactly the same picture again: the same framing, position, size, light, colours, sharpness and film grain, every contour stays in place. Only this changes: The hands in the lap get natural anatomy: five separate fingers on each hand, the right hand loosely holds the blue ballpoint pen; only two thin plain silver rings at the base of two fingers, no ring near a nail; short nails with slightly chipped black polish. Nothing else changes. No text."
+    }
+  ]
+}

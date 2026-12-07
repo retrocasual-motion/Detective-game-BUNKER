@@ -1,0 +1,30 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/richard/steps_v1",
+  "aspect": "3:2",
+  "jobs": [
+    {
+      "label": "RS-1",
+      "model": "nb2",
+      "ref": "E:/Projects/bunker-media/references/characters/richard/sheet_v1/face_young.png",
+      "prompt": "RS-1 (label for the list only, do not draw it). A real black-and-white press photograph, December 1987, 35mm Tri-X film, available winter daylight, natural grain, taken by a local newspaper photographer from a few metres away, standing lower on the stairs, at the man's eye level, 85mm lens. The man of Image 1, 33 years old, sits alone on the concrete steps of an outdoor stairway that leads from a shopping centre down to the parking lot. It is after a disaster; nothing of it is shown, only his state. He leans forward, forearms on his knees, hands hanging loose between them. His face must be recognised at first sight as the man of Image 1: the same long straight nose, straight level eyebrows, light eyes, narrow mouth, thick dark wavy hair brushed back, now a little dishevelled. His head is raised, he looks past the camera at nothing; the whole face is visible, in three-quarter view. He wears an open dark wool winter coat, a white shirt without a tie, dark trousers, black leather shoes. Ordinary body proportions, about 186 cm tall, the head not too large. Plain concrete, a steel handrail, a bare wall; the steps are empty. Quiet, respectful, not posed, not theatrical. Five fingers on each hand. No other people, no blood, no objects on the steps, no signs, no text, no logos, no border."
+    },
+    {
+      "label": "RS-2",
+      "model": "nb2",
+      "ref": "E:/Projects/bunker-media/references/characters/richard/sheet_v1/face_young.png",
+      "prompt": "RS-2 (label for the list only, do not draw it). A real black-and-white press photograph, December 1987, 35mm Tri-X film, available winter daylight, natural grain, taken by a local newspaper photographer from a few metres away, standing lower on the stairs, at the man's eye level, 50mm lens, the stairway is seen around him. The man of Image 1, 33 years old, sits alone on the concrete steps of an outdoor stairway that leads from a shopping centre down to the parking lot. It is after a disaster; nothing of it is shown, only his state. He sits bent a little, elbows on his knees, one hand holds the other. His face must be recognised at first sight as the man of Image 1: the same long straight nose, straight level eyebrows, light eyes, narrow mouth, thick dark wavy hair brushed back, now a little dishevelled. He looks straight in the direction of the camera without seeing it; the whole face is visible. He wears an open dark wool winter coat, a white shirt without a tie, dark trousers, black leather shoes. Ordinary body proportions, about 186 cm tall, the head not too large. Plain concrete, a steel handrail, a bare wall; the steps are empty. Quiet, respectful, not posed, not theatrical. Five fingers on each hand. No other people, no blood, no objects on the steps, no signs, no text, no logos, no border."
+    },
+    {
+      "label": "RS-3",
+      "model": "nb2",
+      "ref": "E:/Projects/bunker-media/references/characters/richard/sheet_v1/face_young.png",
+      "prompt": "RS-3 (label for the list only, do not draw it). A real black-and-white press photograph, December 1987, 35mm Tri-X film, available winter daylight, natural grain, taken by a local newspaper photographer from a few metres away, from the side through the handrail, 85mm lens. The man of Image 1, 33 years old, sits alone on the concrete steps of an outdoor stairway that leads from a shopping centre down to the parking lot. It is after a disaster; nothing of it is shown, only his state. He sits upright against the wall, hands open on his thighs. His face must be recognised at first sight as the man of Image 1: the same long straight nose, straight level eyebrows, light eyes, narrow mouth, thick dark wavy hair brushed back, now a little dishevelled. His face is turned toward the camera by three quarters, the eyes lowered but open. He wears an open dark wool winter coat, a white shirt without a tie, dark trousers, black leather shoes. Ordinary body proportions, about 186 cm tall, the head not too large. Plain concrete, a steel handrail, a bare wall; the steps are empty. Quiet, respectful, not posed, not theatrical. Five fingers on each hand. No other people, no blood, no objects on the steps, no signs, no text, no logos, no border."
+    },
+    {
+      "label": "RS-4",
+      "model": "nb2",
+      "ref": "E:/Projects/bunker-media/references/characters/richard/sheet_v1/face_young.png",
+      "prompt": "RS-4 (label for the list only, do not draw it). A real black-and-white press photograph, December 1987, 35mm Tri-X film, available winter daylight, natural grain, taken by a local newspaper photographer from a few metres away, from the parking lot below, 105mm lens, the steps rise behind him. The man of Image 1, 33 years old, sits alone on the concrete steps of an outdoor stairway that leads from a shopping centre down to the parking lot. It is after a disaster; nothing of it is shown, only his state. He sits on one of the lower steps, forearms on his knees, hands empty. His face must be recognised at first sight as the man of Image 1: the same long straight nose, straight level eyebrows, light eyes, narrow mouth, thick dark wavy hair brushed back, now a little dishevelled. The head is slightly lowered, the eyes look ahead under the eyebrows; the whole face is visible. He wears an open dark wool winter coat, a white shirt without a tie, dark trousers, black leather shoes. Ordinary body proportions, about 186 cm tall, the head not too large. Plain concrete, a steel handrail, a bare wall; the steps are empty. Quiet, respectful, not posed, not theatrical. Five fingers on each hand. No other people, no blood, no objects on the steps, no signs, no text, no logos, no border."
+    }
+  ]
+}

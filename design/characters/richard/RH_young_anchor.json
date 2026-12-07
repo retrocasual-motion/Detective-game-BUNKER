@@ -1,0 +1,27 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/richard/sheet_v1",
+  "resolution": "4K",
+  "aspect": "4:5",
+  "refs": {
+    "FACE": "E:/Projects/bunker-media/references/characters/richard/young_v1/face_RYE-3.png",
+    "EYES": "E:/Projects/bunker-media/references/characters/richard/young_v1/eyes_now.png"
+  },
+  "jobs": [
+    {
+      "label": "RYA-1",
+      "refs": [
+        "FACE",
+        "EYES"
+      ],
+      "prompt": "RYA-1 (label for the list only, do not draw it). Image 1 shows the man. It is a small low-quality snapshot: use it only for the likeness and the age, not for the light or framing. Strict likeness: face shape, straight smooth forehead, long straight nose, straight level eyebrows, closed narrow mouth, thick wavy dark-brown hair brushed back, without grey hair, ears free. He is 35 years old. Image 2 is a close detail of the eyes of the same man twenty years later. His eyes are already exactly these: the same shape and opening, the same upper lids that lower a little toward the outer corners, the same muted grey-green irises with a faint warm ring around the pupil, not bright, not emerald; the same calm, sober, direct gaze with a trace of sadness. The skin around them is young: smooth, with one faint line at the outer corner. Take a completely new studio photograph: medium-format camera, 110mm lens, f/8, portrait from the middle of the chest up, both shoulders fully in the picture, front view, head straight, the head about 42 percent of the picture height, plain light warm-grey seamless background; a very large soft window light from the front left, the shadow side of the face falls off softly; soft medium-format film look, Kodak Portra 160, very fine grain, low contrast, neutral white balance. Clean, clear, calm skin of one even natural colour on forehead, cheeks, chin, jaw and neck, with smooth continuous transitions from light to shadow, the texture very fine and uniform. Perfectly close-shaved this morning. Natural, not waxy, not glossy, no make-up. An ordinary real man, not a model. The skin between the eyebrows is flat and smooth. The chin is smooth, rounded and relaxed. Clothes: a plain dark navy wool suit jacket with the slightly wider shoulders of the early 1990s, a white cotton shirt, collar open by one button, no tie. No glasses, no beard, no text, no logos."
+    },
+    {
+      "label": "RYA-2",
+      "refs": [
+        "FACE",
+        "EYES"
+      ],
+      "prompt": "RYA-2 (label for the list only, do not draw it). Image 1 shows the man. It is a small low-quality snapshot: use it only for the likeness and the age, not for the light or framing. Strict likeness: face shape, straight smooth forehead, long straight nose, straight level eyebrows, closed narrow mouth, thick wavy dark-brown hair brushed back, without grey hair, ears free. He is 35 years old. Image 2 is a close detail of the eyes of the same man twenty years later. His eyes are already exactly these: the same shape and opening, the same upper lids that lower a little toward the outer corners, the same muted grey-green irises with a faint warm ring around the pupil, not bright, not emerald; the same calm, sober, direct gaze with a trace of sadness. The skin around them is young: smooth, with one faint line at the outer corner. Take a completely new studio photograph: medium-format camera, 110mm lens, f/8, portrait from the middle of the chest up, both shoulders fully in the picture, front view, head straight, the head about 42 percent of the picture height, plain light warm-grey seamless background; a very large soft window light from the front left, the shadow side of the face falls off softly; soft medium-format film look, Kodak Portra 160, very fine grain, low contrast, neutral white balance. Clean, clear, calm skin of one even natural colour on forehead, cheeks, chin, jaw and neck, with smooth continuous transitions from light to shadow, the texture very fine and uniform. Perfectly close-shaved this morning. Natural, not waxy, not glossy, no make-up. An ordinary real man, not a model. The skin between the eyebrows is flat and smooth. The chin is smooth, rounded and relaxed. Clothes: a plain dark navy wool suit jacket with the slightly wider shoulders of the early 1990s, a white cotton shirt, collar open by one button, no tie. No glasses, no beard, no text, no logos."
+    }
+  ]
+}

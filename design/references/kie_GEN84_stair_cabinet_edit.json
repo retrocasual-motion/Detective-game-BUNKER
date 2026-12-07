@@ -1,0 +1,17 @@
+{
+ "outDir": "E:/Projects/bunker-media/references/places/probe_gen84",
+ "resolution": "2K",
+ "refs": {
+  "G831": "E:/Projects/bunker-media/references/places/probe_gen83/GEN83-1.png"
+ },
+ "jobs": [
+  {
+   "label": "GEN84-1",
+   "refs": [
+    "G831"
+   ],
+   "aspect": "4:3",
+   "prompt": "Edit this photograph. Keep everything exactly as it is: camera, framing, perspective, light, colours, materials, the walls, the landing, the broken base plate with its rusty break, the anchor holes, the guardrail, the clamp and the torn strap, the strap remainder on the floor, the paper, the door, the corridor, the pipes, the switch, the small junction box lower right. Change only this: 1) Remove the large grey electrical cabinet at the top completely; where it was, the wall is plain warm beige-grey painted concrete like the wall around it. Instead, in the inner corner where the two walls meet, at the very top right of that wall next to the corner, put one small grey sheet-steel junction box, roughly 20 by 25 centimetres, much smaller than the old cabinet, with its thin conduit going straight up. The thin conduit from the light switch stays. 2) Under the remaining half of the base plate there is a light grey flat metal sheet that should not be there: remove it; the base plate sits directly on the dark graphite checker plate floor. Do not add anything else. No people, no readable text, no letters or numbers, no signs, no logos, no watermark."
+  }
+ ]
+}

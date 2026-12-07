@@ -1,0 +1,30 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/gabriel/interview_m_v1/",
+  "resolution": "4K",
+  "aspect": "16:9",
+  "refs": {
+    "GB": "E:/Projects/bunker-media/references/characters/gabriel/sheet_v1/GB_anchor_v1_2k.png",
+    "MK": "E:/Projects/bunker-media/references/characters/mika/sheet_v2/MK_anchor_v1_2k.png",
+    "SKETCH": "E:/Projects/bunker-media/references/characters/gabriel/interview_m_v1/_sketch08.png"
+  },
+  "jobs": [
+    {
+      "label": "GR-1",
+      "refs": [
+        "GB",
+        "MK",
+        "SKETCH"
+      ],
+      "prompt": "GR-1 (label for the list only, do not draw it). Real unretouched photograph, shot on a full-frame camera with a 50 mm lens at f/5.6 on a tripod, RAW file, true crisp detail everywhere from hair to knees, fine natural sensor grain. Two people wait for an interview to start in an office in 2009. Image 3 is only a small rough sketch of the shot: keep its framing exactly - the same place and size of both heads, the same two identical grey office chairs standing in the same spots, the same bare wall, the same empty space on the right - but photograph everything anew with real texture, natural bodies and one common light. THE MAN on the chair in the centre is the man from Image 1 (exactly his face, hair, eyes, age and skin, 34 years old): he sits upright in the middle of the seat, a modest warm closed-mouth smile, level attentive eyes into the lens. His LEFT hand (right side of the picture) is raised beside his shoulder in a small open-palm greeting, five real fingers, natural size; a small skin-coloured plaster is wrapped around its index finger. His RIGHT hand rests on his thigh, no plaster on it. Strong working hands, short nails, faint veins. Washed mustard cotton T-shirt, completely plain, real creases; worn blue jeans, no holes. THE WOMAN on the chair on the left is the woman from Image 2 (exactly her face, black bob with a fringe, eyes, age and skin): his interpreter, she sits upright and a little stiff, hands in her lap with a blue ballpoint pen, thin silver rings, short black nails, calm eyes into the lens, mouth closed. Washed black hoodie with two drawstrings, a strip of white T-shirt under it, loose blue jeans. Between them is a narrow strip of wall; their shoulders do not touch. The chairs: grey upholstered back, thin matt black vertical posts beside the back, no armrests. Both bodies are cut by the bottom edge at the thighs. SKIN of living people: pores, fine lines, slightly uneven tone, single hairs; matte; smooth between the eyebrows, no crease, no dent. LIGHT: one large soft window-like light from the front left, gentle natural shadows on the right side of the faces, in the folds and faint soft ones on the wall on the left of each person. Neutral true colours, not purple, not pink. Not an illustration, not 3D, no airbrushing, no smoothing, no beauty filter. No text, print, logos, watches, necklaces, earrings or glasses."
+    },
+    {
+      "label": "GR-2",
+      "refs": [
+        "GB",
+        "MK",
+        "SKETCH"
+      ],
+      "prompt": "GR-2 (label for the list only, do not draw it). Real unretouched photograph, shot on a full-frame camera with a 50 mm lens at f/5.6 on a tripod, RAW file, true crisp detail everywhere from hair to knees, fine natural sensor grain. Two people wait for an interview to start in an office in 2009. Image 3 is only a small rough sketch of the shot: keep its framing exactly - the same place and size of both heads, the same two identical grey office chairs standing in the same spots, the same bare wall, the same empty space on the right - but photograph everything anew with real texture, natural bodies and one common light. THE MAN on the chair in the centre is the man from Image 1 (exactly his face, hair, eyes, age and skin, 34 years old): he sits upright in the middle of the seat, a modest warm closed-mouth smile, level attentive eyes into the lens. His LEFT hand (right side of the picture) is raised beside his shoulder in a small open-palm greeting, five real fingers, natural size; a small skin-coloured plaster is wrapped around its index finger. His RIGHT hand rests on his thigh, no plaster on it. Strong working hands, short nails, faint veins. Washed mustard cotton T-shirt, completely plain, real creases; worn blue jeans, no holes. THE WOMAN on the chair on the left is the woman from Image 2 (exactly her face, black bob with a fringe, eyes, age and skin): his interpreter, she sits upright and a little stiff, hands in her lap with a blue ballpoint pen, thin silver rings, short black nails, calm eyes into the lens, mouth closed. Washed black hoodie with two drawstrings, a strip of white T-shirt under it, loose blue jeans. Between them is a narrow strip of wall; their shoulders do not touch. The chairs: grey upholstered back, thin matt black vertical posts beside the back, no armrests. Both bodies are cut by the bottom edge at the thighs. SKIN of living people: pores, fine lines, slightly uneven tone, single hairs; matte; smooth between the eyebrows, no crease, no dent. LIGHT: one large soft window-like light from the front left, gentle natural shadows on the right side of the faces, in the folds and faint soft ones on the wall on the left of each person. Neutral true colours, not purple, not pink. Not an illustration, not 3D, no airbrushing, no smoothing, no beauty filter. No text, print, logos, watches, necklaces, earrings or glasses."
+    }
+  ]
+}

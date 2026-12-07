@@ -1,0 +1,12 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/richard/steps_v3/",
+  "aspect": "3:2",
+  "jobs": [
+    {
+      "label": "RX-3",
+      "model": "seedream-edit",
+      "ref": "E:/Projects/bunker-media/references/characters/richard/steps_v3/engine_ref.png",
+      "prompt": "A new photograph of this fire engine alone: white American Seagrave pumper of 1980, exactly the same view from the side, cab on the right, the whole vehicle inside the picture from bumper to rear step, the same proportions, rounded cab, round headlights, beacon and siren on the roof, pump panel, hoses on top, deck gun. Soft even light of an overcast winter day, no hard shadows, slightly dirty lower panels from wet road. The background and the ground are one flat pure green colour without shadows. Plain white doors: no lettering, no numbers, no logos. No people."
+    }
+  ]
+}

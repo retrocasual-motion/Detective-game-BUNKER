@@ -1,0 +1,27 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/kate/sheet_v1",
+  "resolution": "4K",
+  "aspect": "3:4",
+  "refs": {
+    "TAIL": "E:/Projects/bunker-media/references/characters/kate/merge_v1/KM-B1_nobun.png",
+    "BUN": "E:/Projects/bunker-media/references/characters/kate/merge_v1/KM-B1.png"
+  },
+  "jobs": [
+    {
+      "label": "KT-anchor-1",
+      "aspect": "3:4",
+      "refs": [
+        "TAIL"
+      ],
+      "prompt": "KT-anchor-1 (label for the list only, do not draw it). Image 1 shows the woman. Create a studio identity reference portrait of the same woman. Keep her facial features exactly the same as Image 1: face shape, jaw and chin, brown eyes, thick straight red-brown eyebrows, nose, mouth, ears, the same freckles in the same places and the same density, and the same dark auburn-red hair colour with the soft side-swept fringe. Age 36, an Irish medic. Framing: front view, the camera exactly at eye level, head upright and perfectly straight, shoulders square, from the top of the head down to the lower chest; the head is about 38 percent of the picture height, with clear space above it; centred. Eyes into the lens, a calm neutral kind expression, mouth closed. Hair: gathered at the back into a short ponytail that is completely hidden behind her head and neck - from the front only the fringe, the smooth sides and a couple of short strands by the ears are visible; both sides of the neck are free, plain background is visible beside the neck. The hair at the temples is the same auburn-red, with no black patches. The skin between the eyebrows is smooth and flat - no vertical crease, no dent, no furrow. Fair skin with pores and an uneven tone, slight tiredness under the eyes but no bluish or purple spots; natural lips without lipstick; no make-up. Neutral light grey seamless studio background, soft even frontal light, no dramatic shadows, 85mm lens, sharp focus on the whole face, very high detail of real skin, unretouched. Clothes: plain fine-knit crew-neck sweater in muted moss green over a white T-shirt, worn for years, clean, no stains. No earrings, no necklace, no glasses, no pen, no hairpins, no badge, no text, no logos."
+    },
+    {
+      "label": "KT-anchor-2",
+      "aspect": "3:4",
+      "refs": [
+        "BUN"
+      ],
+      "prompt": "KT-anchor-2 (label for the list only, do not draw it). Image 1 shows the woman. Create a studio identity reference portrait of the same woman. Keep her facial features exactly the same as Image 1: face shape, jaw and chin, brown eyes, thick straight red-brown eyebrows, nose, mouth, ears, the same freckles in the same places and the same density, and the same dark auburn-red hair colour with the soft side-swept fringe. Age 36, an Irish medic. Framing: front view, the camera exactly at eye level, head upright and perfectly straight, shoulders square, from the top of the head down to the lower chest; the head is about 38 percent of the picture height, with clear space above it; centred. Eyes into the lens, a calm neutral kind expression, mouth closed. Hair: gathered into a low loose bun at the nape, a part of it visible beside the neck on the left side of the picture, exactly as in Image 1; a couple of short strands by the ears. The hair at the temples is the same auburn-red, with no black patches. The skin between the eyebrows is smooth and flat - no vertical crease, no dent, no furrow. Fair skin with pores and an uneven tone, slight tiredness under the eyes but no bluish or purple spots; natural lips without lipstick; no make-up. Neutral light grey seamless studio background, soft even frontal light, no dramatic shadows, 85mm lens, sharp focus on the whole face, very high detail of real skin, unretouched. Clothes: plain fine-knit crew-neck sweater in muted moss green over a white T-shirt, worn for years, clean, no stains. No earrings, no necklace, no glasses, no pen, no hairpins, no badge, no text, no logos."
+    }
+  ]
+}

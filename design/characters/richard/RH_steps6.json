@@ -1,0 +1,12 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/richard/steps_v3/",
+  "aspect": "3:2",
+  "jobs": [
+    {
+      "label": "RW-1",
+      "model": "seedream-edit",
+      "ref": "E:/Projects/bunker-media/references/characters/richard/steps_v3/RH_newspaper_v1.png",
+      "prompt": "Change only one thing in this black-and-white press photograph: the fireman behind the man is much farther away. He is now at the very top of the stairs, small in the frame, seen from behind, just stepping into the dark open doorway, out of focus and slightly blurred by movement; his whole figure is as tall as the door. The steps where he was before are empty. There is nobody else. The sitting man, his face, blanket, coat, hands, the railings, steps, snow, wall and cars stay exactly the same and in the same place. No text."
+    }
+  ]
+}

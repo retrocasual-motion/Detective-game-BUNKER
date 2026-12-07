@@ -1,0 +1,29 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/kate/interview_m_v1",
+  "resolution": "4K",
+  "aspect": "16:9",
+  "refs": {
+    "FRAME": "E:/Projects/bunker-media/references/characters/kate/interview_m_v1/KT_IS_M_1_2k.png",
+    "HANDS": "E:/Projects/bunker-media/references/characters/kate/sheet_v1/KT_hands_v2.png"
+  },
+  "jobs": [
+    {
+      "label": "KT_IS_M_3",
+      "aspect": "16:9",
+      "refs": [
+        "FRAME",
+        "HANDS"
+      ],
+      "prompt": "KT_IS_M_3 (label for the list only, do not draw it). Edit Image 1. Keep everything exactly as it is: the woman, her face, hair, sweater, position and size in the frame, the chair, the wall, the light and the colours. Change only the bag and the hands. The bag: a small plain dark grey canvas shoulder bag standing on her lap, clean and evenly coloured, a little faded, no white scuffs, no holes, no patch, no letters, no cross; its flap is closed. The big sheet of paper is gone. Instead, in the flat side pocket there is a thin strip of an old envelope: only its upper edge, a few millimetres high, peeks over the pocket edge, dull greyish paper, worn soft corner, easily missed, nothing written. The hands: calmly folded on top of the closed bag, the left hand lying relaxed on its back in the palm of the right hand, fingers softly curled, as a person sits quietly and waits. So the soft inner side of the left wrist is turned to the camera, and the watch worn as in Image 2 is seen on it: the small dial on the inner side of the wrist, a thin dark strap. No watch on the outer side. Plain clean hands of ordinary size, very short nails, exactly five fingers each, two hands only. No text, no logos, no rings."
+    },
+    {
+      "label": "KT_IS_M_4",
+      "aspect": "16:9",
+      "refs": [
+        "FRAME",
+        "HANDS"
+      ],
+      "prompt": "KT_IS_M_4 (label for the list only, do not draw it). Edit Image 1. Keep everything exactly as it is: the woman, her face, hair, sweater, position and size in the frame, the chair, the wall, the light and the colours. Change only the bag and the hands. The bag: a small plain dark grey canvas shoulder bag standing on her lap, clean and evenly coloured, a little faded, no white scuffs, no holes, no patch, no letters, no cross; its flap is closed. The big sheet of paper is gone. Instead, in the flat side pocket there is a thin strip of an old envelope: only its upper edge, a few millimetres high, peeks over the pocket edge, dull greyish paper, worn soft corner, easily missed, nothing written. The hands: both resting on top of the closed bag, the left forearm turned so that its inner side is up, the right hand loosely laid over the left fingers. So the soft inner side of the left wrist is turned to the camera, and the watch worn as in Image 2 is seen on it: the small dial on the inner side of the wrist, a thin dark strap. No watch on the outer side. Plain clean hands of ordinary size, very short nails, exactly five fingers each, two hands only. No text, no logos, no rings."
+    }
+  ]
+}

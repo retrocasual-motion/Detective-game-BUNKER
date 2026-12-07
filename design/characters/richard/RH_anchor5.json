@@ -1,0 +1,24 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/richard/sheet_v1",
+  "resolution": "4K",
+  "aspect": "4:5",
+  "refs": {
+    "FACE": "E:/Projects/bunker-media/references/characters/richard/sheet_v1/face_mid.png"
+  },
+  "jobs": [
+    {
+      "label": "RA-9",
+      "refs": [
+        "FACE"
+      ],
+      "prompt": "RA-9 (label for the list only, do not draw it). Image 1 shows the man. It is a small low-quality snapshot: use it only for the likeness, the age and the gaze, not for the light or framing. Strict likeness: strong regular face, straight forehead, thick wavy dark-grey hair brushed back with lighter grey temples, straight nose, full level eyebrows, grey-green eyes, closed mouth. He is 56 years old: soft crow's feet, light folds under the eyes, soft lines from nose to mouth, two or three faint lines across the forehead. The gaze: calm, sober, steady, straight into the lens, eyes normally open, clean and dry; only a trace of an old sadness deep in them. The rest of the face is neutral and closed, mouth level, no smile, no frown. Take a completely new studio photograph for a magazine cover: medium-format camera, 110mm lens, f/8, portrait from the middle of the chest up, both shoulders fully in the picture, front view, head straight, the head about 42 percent of the picture height, plain light warm-grey seamless background; a very large soft window light from the front left, the shadow side of the face falls off softly; low contrast, neutral white balance. His complexion is the one of a rich, well-groomed man after a careful magazine retouch: clean, clear, calm skin of one even natural colour on forehead, cheeks, chin, jaw and neck, with smooth continuous transitions from light to shadow; the natural lines of his age stay, the texture between them is very fine and uniform. Perfectly close-shaved this morning. Natural, not waxy, not glossy, no make-up. The skin between the eyebrows is flat and smooth. The chin is smooth, rounded and relaxed. Clothes: an expensive tailored dark charcoal suit jacket of smooth fine worsted wool, plain, with crisp lapels; a white fine cotton poplin shirt, collar open by one button, no tie. No glasses, no beard, no text, no logos."
+    },
+    {
+      "label": "RA-10",
+      "refs": [
+        "FACE"
+      ],
+      "prompt": "RA-10 (label for the list only, do not draw it). Image 1 shows the man. It is a small low-quality snapshot: use it only for the likeness, the age and the gaze, not for the light or framing. Strict likeness: strong regular face, straight forehead, thick wavy dark-grey hair brushed back with lighter grey temples, straight nose, full level eyebrows, grey-green eyes, closed mouth. He is 56 years old: soft crow's feet, light folds under the eyes, soft lines from nose to mouth, two or three faint lines across the forehead. The gaze: calm, sober, steady, straight into the lens, eyes normally open, clean and dry; only a trace of an old sadness deep in them. The rest of the face is neutral and closed, mouth level, no smile, no frown. Take a completely new studio photograph for a magazine cover: medium-format camera, 110mm lens, f/8, portrait from the middle of the chest up, both shoulders fully in the picture, front view, head straight, the head about 42 percent of the picture height, plain light warm-grey seamless background; a very large soft window light from the front left, the shadow side of the face falls off softly; soft medium-format film look, Kodak Portra 160, very fine grain, low contrast, neutral white balance. His complexion is the one of a rich, well-groomed man after a careful magazine retouch: clean, clear, calm skin of one even natural colour on forehead, cheeks, chin, jaw and neck, with smooth continuous transitions from light to shadow; the natural lines of his age stay, the texture between them is very fine and uniform. Perfectly close-shaved this morning. Natural, not waxy, not glossy, no make-up. The skin between the eyebrows is flat and smooth. The chin is smooth, rounded and relaxed. Clothes: an expensive tailored dark charcoal suit jacket of smooth fine worsted wool, plain, with crisp lapels; a white fine cotton poplin shirt, collar open by one button, no tie. No glasses, no beard, no text, no logos."
+    }
+  ]
+}

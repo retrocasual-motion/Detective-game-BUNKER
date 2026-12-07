@@ -1,0 +1,33 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/richard/young_v1",
+  "aspect": "3:4",
+  "jobs": [
+    {
+      "label": "RYE-1",
+      "model": "nb2",
+      "ref": [
+        "E:/Projects/bunker-media/references/characters/richard/young_v1/RY31-3.png",
+        "E:/Projects/bunker-media/references/characters/richard/young_v1/eyes_now.png"
+      ],
+      "prompt": "RYE-1 (label for the list only, do not draw it). Edit the portrait in Image 1: replace only his eyes. Image 2 shows the eyes of the same man many years later; repeat them one to one: the same almond shape and size of the opening, the same upper lids with the fold that lowers a little toward the outer corners, the same lower lids, the same irises - light grey-green with a soft yellow-green ring around the pupil and a thin darker rim -, the same direct, calm, slightly sad gaze, the same straight eyebrows above them at the same distance. Only the age differs: the skin around the eyes is that of a man of 35, with at most one faint line at the outer corners. Everything else of Image 1 stays: face, nose, mouth, hair, coat, light, background, framing. Natural photograph, smooth between the eyebrows, no text."
+    },
+    {
+      "label": "RYE-2",
+      "model": "nb2",
+      "ref": [
+        "E:/Projects/bunker-media/references/characters/richard/young_v1/RY37-2.png",
+        "E:/Projects/bunker-media/references/characters/richard/young_v1/eyes_now.png"
+      ],
+      "prompt": "RYE-2 (label for the list only, do not draw it). Edit the portrait in Image 1: replace only his eyes. Image 2 shows the eyes of the same man many years later; repeat them one to one: the same almond shape and size of the opening, the same upper lids with the fold that lowers a little toward the outer corners, the same lower lids, the same irises - light grey-green with a soft yellow-green ring around the pupil and a thin darker rim -, the same direct, calm, slightly sad gaze, the same straight eyebrows above them at the same distance. Only the age differs: the skin around the eyes is that of a man of 35, with at most one faint line at the outer corners. Everything else of Image 1 stays: face, nose, mouth, hair, jacket, light, background, framing. Natural photograph, smooth between the eyebrows, no text."
+    },
+    {
+      "label": "RYE-3",
+      "model": "nb2",
+      "ref": [
+        "E:/Projects/bunker-media/references/characters/richard/young_v1/RY37-2.png",
+        "E:/Projects/bunker-media/references/characters/richard/young_v1/eyes_now.png"
+      ],
+      "prompt": "RYE-3 (label for the list only, do not draw it). Edit the portrait in Image 1: replace only his eyes. Image 2 shows the eyes of the same man many years later; repeat them one to one: the same almond shape and size of the opening, the same upper lids with the fold that lowers a little toward the outer corners, the same lower lids, the same irises - light grey-green with a soft yellow-green ring around the pupil and a thin darker rim -, the same direct, calm, slightly sad gaze, the same straight eyebrows above them at the same distance. Only the age differs: the skin around the eyes is that of a man of 35, with at most one faint line at the outer corners. Everything else of Image 1 stays: face, nose, mouth, hair, jacket, light, background, framing. Natural photograph, smooth between the eyebrows, no text."
+    }
+  ]
+}

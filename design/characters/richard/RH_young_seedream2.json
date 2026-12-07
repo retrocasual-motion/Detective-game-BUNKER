@@ -1,0 +1,18 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/richard/sheet_v1",
+  "aspect": "3:4",
+  "jobs": [
+    {
+      "label": "RYS-3",
+      "model": "seedream-edit",
+      "ref": "E:/Projects/bunker-media/references/characters/richard/sheet_v1/face_young2.png",
+      "prompt": "Image 1 shows the man; use it only for his identity. Take a completely new photograph of the same man: identical face shape, eyes with the same upper lids, muted grey-green irises and calm sober gaze with a trace of sadness, straight level eyebrows, long straight nose, closed narrow mouth, chin, ears, hairline, thick wavy dark-brown hair brushed back. American man, 35. Head and shoulders, front view, looking into the lens, neutral expression, mouth closed, the top of the hair well inside the picture, the head about 45 percent of the picture height. Light warm-grey studio background, soft even frontal light from a large softbox, 85mm lens, f/11, the whole face equally sharp. Real healthy skin, perfectly close-shaved a minute ago: clean upper lip and jaw without stubble shadow, one even tone, fine natural texture, no freckles, no moles, no spots. The forehead and the area between the eyebrows are relaxed and smooth, without vertical lines. Dark navy wool suit jacket, white cotton shirt with one open button, no tie. Unretouched RAW studio photograph. No text, no logos."
+    },
+    {
+      "label": "RYS-4",
+      "model": "seedream-edit",
+      "ref": "E:/Projects/bunker-media/references/characters/richard/sheet_v1/face_young2.png",
+      "prompt": "Image 1 shows the man; use it only for his identity. Take a completely new photograph of the same man: identical face shape, eyes with the same upper lids, muted grey-green irises and calm sober gaze with a trace of sadness, straight level eyebrows, long straight nose, closed narrow mouth, chin, ears, hairline, thick wavy dark-brown hair brushed back. American man, 35. Head and shoulders, front view, looking into the lens, neutral expression, mouth closed, the top of the hair well inside the picture, the head about 45 percent of the picture height. Light warm-grey studio background, soft even frontal light from a large softbox, 85mm lens, f/11, the whole face equally sharp. Real healthy skin, perfectly close-shaved a minute ago: clean upper lip and jaw without stubble shadow, one even tone, fine natural texture, no freckles, no moles, no spots. The forehead and the area between the eyebrows are relaxed and smooth, without vertical lines. Dark navy wool suit jacket, white cotton shirt with one open button, no tie. Unretouched RAW studio photograph. No text, no logos."
+    }
+  ]
+}

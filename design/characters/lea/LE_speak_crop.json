@@ -1,0 +1,20 @@
+{
+  "outDir": "E:/Projects/bunker-media/references/characters/lea/sheet_v1",
+  "resolution": "2K",
+  "aspect": "1:1",
+  "refs": {
+    "CROP": "E:/Projects/bunker-media/references/characters/lea/sheet_v1/_speak_crop.png",
+    "LAUGH": "E:/Projects/bunker-media/references/characters/lea/sheet_v1/LE_expr_laugh_v1.png"
+  },
+  "jobs": [
+    {
+      "label": "LE_speak_crop",
+      "aspect": "1:1",
+      "refs": [
+        "CROP",
+        "LAUGH"
+      ],
+      "prompt": "LE_speak_crop (label for the list only, do not draw it). Edit Image 1, a close-up of a speaking woman's mouth. Change ONLY what is inside the open mouth: clean natural upper front teeth of normal shape and size, even, off-white, close together, their lower edges seen below the upper lip; below them the soft dark of the mouth and a hint of the tongue; no lower teeth. Keep the lips, skin, nose, chin, light, colour, framing and sharpness exactly as they are. Image 2 shows the same woman's teeth."
+    }
+  ]
+}
