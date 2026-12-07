@@ -104,7 +104,7 @@ ROOMS = {
               "less lit than the lounge.",
         en={"ковёр": "large terracotta-red rug"}),
     "Медкабинет": dict(
-        look_ref="E:/Projects/bunker-media/references/places/eye/EYE_medkabinet.png",  # выбор автора 08.12 (вариант 1, три правки)
+        look_ref="E:/Projects/bunker-media/references/places/eye/EYE_medkabinet.png",  # SZ-B, выбор автора 08.12: eye_szb вариант 1, правка (лишняя дверь, пятно), щит ключей срезан кадром (на щите генератор не держит 6 крючков); прежний — old_0712
         desc="Small medical room of the shelter — cleaner and lighter than the rest, light grey linoleum floor. Not an "
              "operating room: no surgical lamp, no hospital beds, no white tiles. The doctor's desk has one closed "
              "computer terminal on it and nothing else.",
@@ -142,7 +142,7 @@ ROOMS = {
     "ниша Ю": dict(part_of="Восточный служебный коридор"),
     "Кабинет руководителя": dict(
         # V-B (автор 07.12): вид комнаты — принятый эталон ART-51 вторым кадром; ковёр, пол, панели — как на нём
-        look_ref="E:/Projects/bunker-media/references/places/eye/EYE_kabinet.png",   # SZ-B: новый вид без филёнок (A2_v4 — с ними)
+        look_ref="E:/Projects/bunker-media/references/places/eye/EYE_kabinet.png",   # SZ-B, выбор автора 08.12: eye_szb вариант 1, правка K-A — раскладушка сложена у правой стены, спальник рядом (канон 25)
         desc="Director's office, the best-kept room of the shelter: narrow and deep; dark-wood plank floor; light warm "
              "grey walls with the lower metre flat-painted deep teal (no panels) and a teal door frame; dark mahogany furniture. On the desk "
              "exactly: one flat-screen computer monitor with a keyboard (the terminal), one closed laptop beside it and a "
@@ -183,7 +183,7 @@ ROOMS = {
              "painted concrete floor.",
         light=f"Light sources (exactly these, no others): one {CAGED}; neutral."),
     "Техническая": dict(
-        look_ref="E:/Projects/bunker-media/references/places/eye/EYE_tehnicheskaya.png",  # выбор автора 08.12 (вариант 2)
+        look_ref="E:/Projects/bunker-media/references/places/eye/EYE_tehnicheskaya.png",  # SZ-B, выбор автора 08.12: eye_szb вариант 1, лишняя дверь справа срезана кадром; прежний — old_0712
         desc="Technical room — the machine heart of the shelter: a generator switchboard cabinet, two water pumps, a "
              "daily fuel tank, a workbench, pipes with valves along the walls; painted concrete floor. Brighter than the "
              "living rooms.",
@@ -218,7 +218,7 @@ ROOMS = {
         light="Light sources (exactly these, no others): two plain flat white wall plafonds; neutral, strict.",
         en={"стол": "desk with a telephone, a computer terminal and one chair"}),
     "Радиопост": dict(
-        look_ref="E:/Projects/bunker-media/references/places/eye/EYE_radiopost.png",  # выбор автора 08.12 (вариант 1, правка: цифровой регистратор, оливковая рама)
+        look_ref="E:/Projects/bunker-media/references/places/eye/EYE_radiopost.png",  # SZ-B, выбор автора 08.12: eye_szb вариант 2 без правок; прежний — old_0712
         desc="Radio room, muted and calm (not a military control room): an operator's desk with one chair, a radio "
              "receiver equipment rack by the wall with a small dimly glowing dial, an intercom box and a small steel "
              "grille window in the wall towards the stair shaft. Linoleum floor.",
