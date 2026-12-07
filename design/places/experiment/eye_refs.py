@@ -4,6 +4,7 @@
 комнату. Это эталон вида, не кадр дела: обычный день «до», без мелочи из описей (кружки, журналы, бумаги, ключи) —
 её и состояние 13.10 добавляет потом сам кадр дела с проверкой detective-auditor.
 
+  python eye_refs.py fix <папка выхода>            → job.json правок выбранных видов (FIX)
   python eye_refs.py <папка выхода> [<комната> …]   → job.json для design/tools/kie/kie_quick.py (nbpro, по 2 варианта)
 
 Опора — серый кадр из 3D с камеры кадра дела (CAMERA_POINTS.md, bunker-media/blender/places_v2_1/cams), если
@@ -75,13 +76,39 @@ ROOMS = {
 }
 
 
+# правки выбранных видов (автор 07.12: медкабинет 1, радиопост 1, техническая 2) — одна правка генератором,
+# остальное не трогать; проверять крупно
+FIX = {
+    # круги правок медкабинета: 1 — пятно на полу; 2 — лишняя дверь слева (склад открывается из общей зоны);
+    # 3 — «key board» генератор понял как клавиатуру на стене. Радиопост: круг 1 снёс приёмник и блок питания,
+    # круг 2 (точнее, от исходника) — только средний блок + оливковая рама окна, принят.
+    "Медкабинет": ("../eyefix2/EYEFIX_Медкабинет.png",
+        "Edit this photo. Remove the white computer-keyboard-like panel hanging on the wall to the left of the desk, "
+        "above the teal wainscot: there is nothing on the wall there — the same painted concrete wall with its "
+        "formwork joint lines continues. Change nothing else at all: same camera, same room, same furniture, same "
+        "light, same colours."),
+}
+
+
 def prompt(room):
     r = ROOMS[room]
     t = BASE + (GUIDE_TXT if r["guide"] else "") + r["text"] + NO
     return t + STYLE_TXT.format(n="second" if r["guide"] else "only")
 
 
+def fix_job(out):
+    src = pathlib.Path(out).parent / "eye"
+    jobs = [{"label": f"EYEFIX_{room}", "model": "nbpro", "prompt": t, "ref": [str(src / f)], "aspect": ROOMS[room]["aspect"]}
+            for room, (f, t) in FIX.items()]
+    out = pathlib.Path(out); out.mkdir(parents=True, exist_ok=True)
+    jf = out / "job_EYEFIX.json"
+    jf.write_text(json.dumps({"outDir": str(out), "jobs": jobs}, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(jf, len(jobs), "jobs")
+
+
 def main():
+    if sys.argv[1] == "fix":
+        return fix_job(sys.argv[2])
     out, rooms = pathlib.Path(sys.argv[1]), sys.argv[2:] or list(ROOMS)
     jobs = []
     for room in rooms:

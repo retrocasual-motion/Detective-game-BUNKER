@@ -49,8 +49,18 @@ CAGED = "plain round ceiling-style plafond lamps in a wire cage, mounted on the 
 ROOMS = {
     # ---------------------------------------------------------------- верхний ярус
     "Тоннель к порталу (BP1)": dict(
-        desc="Entrance tunnel of the shelter: a bare concrete tunnel with a painted concrete floor, completely empty.",
-        light=f"Light sources (exactly these, no others): three {CAGED}, evenly spaced along one wall; dim, cool-neutral; "
+        # база всех коридоров — AD-1 (автор 06.12), акцент зоны меняется: служебная — терракота
+        look_ref="E:/Projects/bunker-media/references/places/probe_gen89_recolor/AD-1_tablichki_ohra.png",
+        look_ref_other=True, zone="none",
+        desc="Entrance tunnel of the shelter, built exactly like its corridors: board-formed concrete walls with a "
+             "darker lower band about 1 m high, a muted terracotta pipe on dark brackets along one wall, a black ladder "
+             "cable tray with black conduits along the other wall, a narrow floor drainage channel with a steel grating "
+             "along one wall, smooth grey painted concrete floor. Seen from above, the pipe, the cable tray and the "
+             "lamps read as narrow shapes hugging the walls. The camera looks strictly straight down: the inner wall faces "
+             "are NOT visible, only a thin strip of each; no wall is seen from the side. The light grey square at the far "
+             "left end of the attached layout is the open door passage into the airlock, cut through the wall — not a "
+             "block, not a box. Door frames in muted terracotta. No signs, no arrows.",
+        light=f"Light sources (exactly these, no others): three {CAGED}, evenly spaced along one wall; dim, warm-neutral; "
               "darker towards the far end."),
     "Шлюз": dict(
         desc="Airlock entrance room behind a heavy military blast door (no wheel): the one place where the bunker "
@@ -94,12 +104,12 @@ ROOMS = {
               "less lit than the lounge.",
         en={"ковёр": "large terracotta-red rug"}),
     "Медкабинет": dict(
+        look_ref="E:/Projects/bunker-media/references/places/eye/EYE_medkabinet.png",  # выбор автора 08.12 (вариант 1, три правки)
         desc="Small medical room of the shelter — cleaner and lighter than the rest, light grey linoleum floor. Not an "
              "operating room: no surgical lamp, no hospital beds, no white tiles. The doctor's desk has one closed "
              "computer terminal on it and nothing else.",
-        light="Light sources (exactly these, no others): two plain flat white wall-mounted plafond lights, one on each "
-              "long wall, giving clean neutral-white, slightly cool, strict clinical light. No floor lamps, no table "
-              "lamps, no warm sconces."),
+        light="Light sources (exactly these, no others): plain round white wall plafonds as on the eye-level photo, "
+              "bright neutral-warm light — the brightest room — with soft falloff. No floor lamps, no table lamps."),
     "Склад мед.": dict(
         desc="Small medical storeroom: metal shelving along three walls with plain closed cardboard boxes (no labels); "
              "light grey linoleum floor.",
@@ -173,6 +183,7 @@ ROOMS = {
              "painted concrete floor.",
         light=f"Light sources (exactly these, no others): one {CAGED}; neutral."),
     "Техническая": dict(
+        look_ref="E:/Projects/bunker-media/references/places/eye/EYE_tehnicheskaya.png",  # выбор автора 08.12 (вариант 2)
         desc="Technical room — the machine heart of the shelter: a generator switchboard cabinet, two water pumps, a "
              "daily fuel tank, a workbench, pipes with valves along the walls; painted concrete floor. Brighter than the "
              "living rooms.",
@@ -207,6 +218,7 @@ ROOMS = {
         light="Light sources (exactly these, no others): two plain flat white wall plafonds; neutral, strict.",
         en={"стол": "desk with a telephone, a computer terminal and one chair"}),
     "Радиопост": dict(
+        look_ref="E:/Projects/bunker-media/references/places/eye/EYE_radiopost.png",  # выбор автора 08.12 (вариант 1, правка: цифровой регистратор, оливковая рама)
         desc="Radio room, muted and calm (not a military control room): an operator's desk with one chair, a radio "
              "receiver equipment rack by the wall with a small dimly glowing dial, an intercom box and a small steel "
              "grille window in the wall towards the stair shaft. Linoleum floor.",

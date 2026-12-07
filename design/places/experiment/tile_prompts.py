@@ -69,6 +69,11 @@ REF = (" The second attached image is the accepted eye-level photo of this very 
        "colours, floor, rug, wall panels, furniture style and the level of wear, so that both pictures clearly show the "
        "same room. Take nothing else from it: not its camera angle, not its perspective, not its framing and not its "
        "furniture positions — the view stays strictly straight top-down, and the layout comes only from the first image.")
+REF_OTHER = (" The second attached image is the accepted eye-level look of the corridors of this same shelter (another "
+             "corridor, not this one): copy from it the materials, the finish of walls and floor, the pipe, cable tray, "
+             "lamps and drain channel and the level of care, with the accent colour named above instead of its teal. "
+             "Take nothing else from it: not its camera angle, not its perspective, not its framing, not its doors, "
+             "signs or layout — the view stays strictly straight top-down, and the layout comes only from the first image.")
 # что в комнате и какой свет — для всех помещений в tile_rooms.py (правила автора 07.12)
 from tile_rooms import ROOMS, EN, SKIP
 
@@ -108,7 +113,7 @@ def prompt(room, look):
     t = (BASE + r["desc"] + layout(room) + doors(room) + " " + ZONE.get(z, "") + " " + r["light"] + " "
          + LOOK[look] + NO)
     if r.get("look_ref"):
-        t = t.replace("The attached image", "The first attached image").replace("the attached image", "the first attached image") + REF
+        t = t.replace("The attached image", "The first attached image").replace("the attached image", "the first attached image") + (REF_OTHER if r.get("look_ref_other") else REF)
     return t
 
 
