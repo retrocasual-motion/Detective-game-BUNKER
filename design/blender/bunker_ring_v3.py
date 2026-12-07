@@ -594,7 +594,11 @@ def main():
             bpy.data.objects.remove(o, do_unlink=True)
     import corridor_details_v3 as CD
     st = CD.build(md, B, coll, prism, sweep, obox, ZC)
-    rep = check_mass() + [f"{k}: {v}" for k, v in st.items()]
+    FWc = R.furn_world(md, B["FURN"])
+    # наложения, двери и стены (растр через PIL) проверяет ring_model.py вне Blender — в Python Blender'а PIL нет
+    plan = [("мебель", R.furn_check(md, FWc)), ("пути сквозь мебель", R.route_furn_check(md, FWc)),
+            ("мебель у дверей", R.door_furn_check(md, FWc))]
+    rep = [f"{k}: {'нет' if not v else '; '.join(map(str, v))}" for k, v in plan] +           check_mass() + [f"{k}: {v}" for k, v in st.items()]
     open(os.path.join(OUT, "check_v3.txt"), "w", encoding="utf-8").write("\n".join(rep))
     print("\n".join(rep))
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "bunker_ring_v3.blend"))
