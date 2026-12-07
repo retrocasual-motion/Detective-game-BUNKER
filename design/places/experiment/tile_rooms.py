@@ -50,37 +50,40 @@ ROOMS = {
     # ---------------------------------------------------------------- верхний ярус
     "Тоннель к порталу (BP1)": dict(
         desc="Entrance tunnel of the shelter: a bare concrete tunnel with a painted concrete floor, completely empty.",
-        light=f"Light sources (exactly these): three {CAGED}, evenly spaced along one wall; dim, cool-neutral; "
+        light=f"Light sources (exactly these, no others): three {CAGED}, evenly spaced along one wall; dim, cool-neutral; "
               "darker towards the far end."),
     "Шлюз": dict(
         desc="Airlock entrance room behind a heavy military blast door (no wheel): the one place where the bunker "
              "feels like a real bunker. Painted concrete floor.",
-        light=f"Light sources (exactly these): two {CAGED}, neutral-cool, strict."),
+        light=f"Light sources (exactly these, no others): two {CAGED}, neutral-cool, strict."),
     "Аварийный выход": dict(
         desc="Small emergency-exit compartment: a vertical shaft with steel ladder rungs in the wall; bare painted "
              "concrete; nothing else.",
-        light=f"Light sources (exactly these): one {CAGED}; dim."),
+        light=f"Light sources (exactly these, no others): one {CAGED}; dim."),
     "Коридор жилого блока": dict(
-        desc="Seen strictly from directly above, flat like a floor plan — no perspective, no tilted walls; the wall "
-             "faces are only thin strips. This image shows ONLY a narrow, completely EMPTY curved corridor of the living block — no furniture of "
-             "any kind, nothing standing on the floor. Floor: wood-look linoleum with a subtle worn walking path along "
-             "the middle. The openings in the walls lead into rooms that are NOT part of this image: each opening is "
-             "a dark doorway. The open end continues as an arch into the common room — plain floor fading out.",
-        light="Light sources (exactly these): three plain round wall plafonds evenly spaced along the outer (longer) "
+        # итог 07.12: текст той плитки коридора, что на картинке 111 (автор: «один в один»)
+        desc="This image shows ONLY a narrow, completely EMPTY curved corridor of the living block — no "
+             "furniture of any kind, no beds, no benches, no shelves, no cabinets, nothing standing on the floor. Floor: "
+             "wood-look linoleum with a subtle worn walking path along the middle. The light rectangles cutting through the "
+             "thick walls on both sides are door openings into rooms that are NOT part of this image: draw each as an open "
+             "doorway with a thin ochre door frame on BOTH walls of the corridor (inner and outer), every opening clearly "
+             "visible as a dark gap in the wall; no door leaves sticking out into the corridor; keep everything beyond the "
+             "openings dark. The open left end continues as an arch into the common room — keep it as plain floor fading out.",
+        light="Light sources (exactly these, no others): three plain round wall plafonds evenly spaced along the outer (longer) "
               "wall, warm-neutral light; the corridor gets a little darker between them."),
     **{f"Жилая {i}": dict(
         desc="A small two-bed bedroom of the living block. Floor: wood-look linoleum. Beds with plain grey-blue "
              "blankets and white pillows, made neatly; furniture in dark wood. No personal belongings.",
-        light="Light sources (exactly these): two small brass wall sconces, one on the wall above the head of each "
+        light="Light sources (exactly these, no others): two small brass wall sconces, one on the wall above the head of each "
               "bed, warm and soft. No floor lamps, no ceiling light.") for i in range(1, 7)},
     "Душевая": dict(
         desc="Shower room of the living block: three shower cubicles with partitions and a bench; warm grey tiles on "
              "walls and floor, a rubber mat; clean.",
-        light="Light sources (exactly these): two plain flat white wall plafonds; soft neutral light."),
+        light="Light sources (exactly these, no others): two plain flat white wall plafonds; soft neutral light."),
     "Санузлы": dict(
         desc="Toilets of the living block: a row of toilet cubicles with partitions and a row of washbasins; warm grey "
              "tiles on walls and floor; clean.",
-        light="Light sources (exactly these): two plain flat white wall plafonds; soft neutral light."),
+        light="Light sources (exactly these, no others): two plain flat white wall plafonds; soft neutral light."),
     "Общая зона": dict(
         desc="The common room (dining and lounge) — the warmest, cosiest place of the shelter. Floor: warm wood-look "
              "linoleum. A large terracotta-red wool rug under the lounge. Sofas and armchairs in muted ochre and olive "
@@ -100,108 +103,108 @@ ROOMS = {
     "Склад мед.": dict(
         desc="Small medical storeroom: metal shelving along three walls with plain closed cardboard boxes (no labels); "
              "light grey linoleum floor.",
-        light="Light sources (exactly these): one plain flat white wall plafond; the room is a little dim at the far end."),
+        light="Light sources (exactly these, no others): one plain flat white wall plafond; the room is a little dim at the far end."),
     "Общая лестница (верх)": dict(
         desc="Top of the main staircase: a small landing and a concrete stair flight going down, plain light "
              "grey steel railing along the open side; concrete wall behind the corner post with no opening.",
-        light=f"Light sources (exactly these): one {CAGED}, neutral; the flight gets darker as it goes down."),
+        light=f"Light sources (exactly these, no others): one {CAGED}, neutral; the flight gets darker as it goes down."),
     "Кабинет координатора": dict(
         desc="Coordinator's office: a desk with one chair at the far wall, a shelving unit with plain box files, a "
              "chair for a visitor. Linoleum floor; work desk tidy, no papers.",
-        light="Light sources (exactly these): one brass desk lamp on the desk (the main warm pool of light) and one "
+        light="Light sources (exactly these, no others): one brass desk lamp on the desk (the main warm pool of light) and one "
               "dim plain wall plafond.", en={"стол": "desk with one chair and a brass desk lamp"}),
     "Верхний коридор": dict(
         desc="This image shows ONLY an empty corridor of the shelter: warm grey painted walls with the company stripe "
              "(three thin lines, no text), linoleum floor with a worn walking path; nothing standing on the floor.",
-        light="Light sources (exactly these): plain wall sconces about every five metres along one wall, warm-neutral; "
+        light="Light sources (exactly these, no others): plain wall sconces about every five metres along one wall, warm-neutral; "
               "darker between them."),
     "Поворот": dict(
         desc="This image shows ONLY the corner of the upper corridor: an empty corridor turning, with a steel fire "
              "door standing open, folded flat against the wall. Nothing standing on the floor.",
-        light="Light sources (exactly these): one plain wall sconce; dim."),
+        light="Light sources (exactly these, no others): one plain wall sconce; dim."),
     "Восточный служебный коридор": dict(
         desc="This image shows ONLY an empty service corridor with shallow niches at the doors on both sides; olive "
              "lower wall panel and the company stripe (three thin lines, no text), interrupted at the doors; painted "
              "concrete floor; at the far end a closed steel door. Nothing standing on the floor.",
-        light=f"Light sources (exactly these): three {CAGED} along the corridor; neutral, a little dim.",
+        light=f"Light sources (exactly these, no others): three {CAGED} along the corridor; neutral, a little dim.",
         zone="serv"),
     "ниша С": dict(part_of="Восточный служебный коридор"),
     "ниша Ю": dict(part_of="Восточный служебный коридор"),
     "Кабинет руководителя": dict(
         desc="Director's office: narrow and deep; a large dark-wood desk at the far wall with a leather desk chair, a "
-             "rug, teal lower wall panels, dark wood. The desk has a computer terminal and a brass desk lamp "
+             "rug, teal door frame and lower panels, dark wood. The desk has a computer terminal and a brass desk lamp "
              "on it, no papers.",
-        light="Light sources (exactly these): the brass desk lamp on the desk (main warm pool) and one dim plain wall "
+        light="Light sources (exactly these, no others): the brass desk lamp on the desk (main warm pool) and one dim plain wall "
               "plafond near the door.",
         en={"стол": "large dark-wood desk with a leather desk chair", "ковёр": "dark patterned rug, slightly worn on "
             "the path from the door to the desk", "кресло": "leather desk chair"}),
     "Комната анкет": dict(
         desc="Small questionnaire room: a desk with one chair at the far wall facing the door, a shelving unit on the "
              "left wall with plain stacks of blank forms (no text). Linoleum floor.",
-        light="Light sources (exactly these): one desk lamp on the desk — the only light; the corners stay in soft "
+        light="Light sources (exactly these, no others): one desk lamp on the desk — the only light; the corners stay in soft "
               "shadow."),
     "Хоз. помещение": dict(
         desc="Small utility room: plain shelves and a janitor's cleaning cart with a bucket; painted concrete floor.",
-        light=f"Light sources (exactly these): one {CAGED}; dim."),
+        light=f"Light sources (exactly these, no others): one {CAGED}; dim."),
     # ---------------------------------------------------------------- нижний ярус
     "Узел переходов": dict(
         desc="This image shows ONLY an empty junction corridor of the lower level: olive lower wall panel, painted "
              "concrete floor, a framed evacuation plan on the wall (no readable text); two steel fire doors standing "
              "open against the walls. Nothing standing on the floor.",
-        light=f"Light sources (exactly these): three {CAGED} along the corridor; neutral."),
+        light=f"Light sources (exactly these, no others): three {CAGED} along the corridor; neutral."),
     "Кухня": dict(
         desc="Shelter kitchen — part of the living zone, warm: stainless-steel worktops and a cooker with an extractor "
              "hood along one wall, a kitchen island, two tall fridges, a shelving unit, a small wall terminal. Floor: "
              "warm-grey tiles. Clean, no food packaging with brands.",
-        light="Light sources (exactly these): three warm wall lights above the worktops; the island gets the most "
+        light="Light sources (exactly these, no others): three warm wall lights above the worktops; the island gets the most "
               "light, the corners are softer."),
     "Склад": dict(
         desc="Food storeroom: metal shelving along the walls and one in the middle with plain closed boxes, sacks and "
              "water bottles (no readable labels); painted concrete floor.",
-        light=f"Light sources (exactly these): one {CAGED}; neutral, dim corners."),
+        light=f"Light sources (exactly these, no others): one {CAGED}; neutral, dim corners."),
     "Снаряжение": dict(
         desc="Equipment room: a row of steel lockers and metal shelving with helmets, torches and rolled sleeping bags; "
              "painted concrete floor.",
-        light=f"Light sources (exactly these): one {CAGED}; neutral."),
+        light=f"Light sources (exactly these, no others): one {CAGED}; neutral."),
     "Техническая": dict(
         desc="Technical room — the machine heart of the shelter: a generator switchboard cabinet, two water pumps, a "
              "daily fuel tank, a workbench, pipes with valves along the walls; painted concrete floor. Brighter than the "
              "living rooms.",
-        light=f"Light sources (exactly these): three {CAGED}, neutral-white, evenly spaced; the most evenly lit room."),
+        light=f"Light sources (exactly these, no others): three {CAGED}, neutral-white, evenly spaced; the most evenly lit room."),
     "Холодный склад": dict(
         desc="Cold store: a walk-in cold room with steel shelving on three walls, plain closed boxes; pale steel or "
              "painted concrete floor. Empty in the middle.",
-        light=f"Light sources (exactly these): one {CAGED}, cold white."),
+        light=f"Light sources (exactly these, no others): one {CAGED}, cold white."),
     "Западная галерея": dict(
         desc="This image shows ONLY an empty long service gallery: olive lower wall panel, painted concrete floor with "
              "a worn path; a steel fire door at the start standing open against the wall. Nothing on the floor.",
-        light=f"Light sources (exactly these): {CAGED}, about every five metres along one wall; neutral, darker "
+        light=f"Light sources (exactly these, no others): {CAGED}, about every five metres along one wall; neutral, darker "
               "between them."),
     "Машинный зал (агрегаты)": dict(
         desc="Plant room: two large diesel generators, an air filtration unit and a large water tank on plinths, "
              "pipes and ducts between them; painted concrete floor.",
-        light=f"Light sources (exactly these): three {CAGED}, neutral; machinery casts long soft shadows."),
+        light=f"Light sources (exactly these, no others): three {CAGED}, neutral; machinery casts long soft shadows."),
     "Нижний коридор": dict(
         desc="This image shows ONLY an empty long corridor of the lower level: olive lower wall panel, painted concrete "
              "floor; a steel fire door at the start standing open against the wall; at the far end it opens to the "
              "foot of a stair. Nothing standing on the floor.",
-        light=f"Light sources (exactly these): {CAGED}, about every five metres along one wall; neutral, darker "
+        light=f"Light sources (exactly these, no others): {CAGED}, about every five metres along one wall; neutral, darker "
               "between them."),
     "Кладовая": dict(
         desc="Small storeroom: plain shelves along three walls with closed boxes and cleaning supplies without labels; "
              "painted concrete floor.",
-        light=f"Light sources (exactly these): one {CAGED}; dim."),
+        light=f"Light sources (exactly these, no others): one {CAGED}; dim."),
     "Узел связи": dict(
         desc="Communications room — the only link to the outside: a long narrow room, a desk with a telephone and a "
              "computer terminal and one chair, a telephone line equipment rack; two small steel hatches in the far wall. "
              "Linoleum floor.",
-        light="Light sources (exactly these): two plain flat white wall plafonds; neutral, strict.",
+        light="Light sources (exactly these, no others): two plain flat white wall plafonds; neutral, strict.",
         en={"стол": "desk with a telephone, a computer terminal and one chair"}),
     "Радиопост": dict(
         desc="Radio room, muted and calm (not a military control room): an operator's desk with one chair, a radio "
              "receiver equipment rack by the wall with a small dimly glowing dial, an intercom box and a small steel "
              "grille window in the wall towards the stair shaft. Linoleum floor.",
-        light="Light sources (exactly these): one desk lamp on the operator's desk (main warm pool) and the faint glow "
+        light="Light sources (exactly these, no others): one desk lamp on the operator's desk (main warm pool) and the faint glow "
               "of the receiver dial; the rest of the room in soft shadow.",
         en={"стол оператора": "operator's desk with one chair and a desk lamp"}),
     # лестницы и шахта: только «как построено»; угол ограждения, стойки, плиты — нейтрально, без деталей дела (P-1)
@@ -211,7 +214,7 @@ ROOMS = {
         desc="Bottom of the main staircase: a straight concrete stair flight seen from above, coming down along a "
              "curved wall and ending on the floor of the junction corridor; plain light grey steel railing on the open "
              "side. Bare painted concrete, nothing standing on the steps.",
-        light=f"Light sources (exactly these): one {CAGED} at the foot of the stair; the upper steps darker."),
+        light=f"Light sources (exactly these, no others): one {CAGED} at the foot of the stair; the upper steps darker."),
     "стык лестницы и F": dict(part_of="Общая лестница (низ)"),
     "Площадка": dict(
         zone="serv",
@@ -219,12 +222,12 @@ ROOMS = {
              "a plain steel guard railing (handrail and mid-rail on posts) along its open edge, and a steep steel stair "
              "flight going down along the south wall; the rest of the shaft is an open drop, dark below. Nothing on "
              "the landing or the steps.",
-        light=f"Light sources (exactly these): one {CAGED} by the door of the landing; the shaft falls off into "
+        light=f"Light sources (exactly these, no others): one {CAGED} by the door of the landing; the shaft falls off into "
               "shadow below."),
     "Шахта (подножие)": dict(
         zone="serv",
         desc="Bottom of the east service stair shaft: a bare concrete floor about 3 by 4 m where the steep steel stair "
              "flight along the south wall ends; open shaft above. Completely empty floor.",
-        light=f"Light sources (exactly these): one {CAGED} on the wall near the corridor door; dim, the far corner "
+        light=f"Light sources (exactly these, no others): one {CAGED} on the wall near the corridor door; dim, the far corner "
               "in shadow."),
 }

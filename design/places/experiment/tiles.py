@@ -53,7 +53,7 @@ def keep_mask(name, m, g):
     doors = Image.new("L", g.size, 0); dd = ImageDraw.Draw(doors)
     for d in GRAPH["doors"]:
         if name in d["name"].split("|"):
-            dd.polygon(door_rect_long(d, 0.8, m) if DOOR_MODE != "K" else [f(x, y) for x, y in d["rect"]], fill=255)
+            dd.polygon(door_rect_long(d, 0.8, m) if DOOR_MODE == "N" else [f(x, y) for x, y in d["rect"]], fill=255)
     return ImageChops.lighter(ImageChops.lighter(floor, wall), doors).filter(ImageFilter.GaussianBlur(1.2))
 
 
@@ -84,7 +84,9 @@ def prep():
         # проём тянем за стену ещё на 0,8 м: генератор видит сквозной проход дальше, а не тупиковую нишу с задней стенкой
         for d in GRAPH["doors"]:
             if name in d["name"].split("|"):
-                if DOOR_MODE == "K":   # тёмный проём только в толще стены — генератор рисует тёмный проход
+                if DOOR_MODE == "V1":   # как при картинке 111
+                    dd.polygon([f(x, y) for x, y in d["rect"]], fill=(150, 149, 146))
+                elif DOOR_MODE == "K":   # тёмный проём только в толще стены — генератор рисует тёмный проход
                     dd.polygon([f(x, y) for x, y in d["rect"]], fill=(24, 23, 21))
                 else:
                     dd.polygon(door_rect_long(d, 0.8, m), fill=floor_col)
@@ -113,7 +115,9 @@ def check(folder):
 ZCOL = {"live": (176, 138, 58), "work": (31, 92, 99), "serv": (95, 95, 64)}   # арт-библия §5
 
 
-DOOR_MODE = "K"   # выбор автора 07.12 (2) — K: проём тёмный (тёмный проход, швы соседних плиток не видны). N (проём рисует генератор как продолжение пола). A — разрыв в стене (пол продолжается, косяки цветом зоны); B — то же + закрытое полотно цветом зоны
+DOOR_MODE = "V1"  # выбор автора 07.12 (итог) — V1: как картинка 111 «один в один»: проём рисует генератор сам (опора —
+# серый прямоугольник в толще стены, задание — открытый проём с тонкой рамкой цвета зоны, тёмный разрыв), код поверх
+# не рисует ничего, плитка = пол + полоса стены 0,4 м. Пробы 07.12, не взятые: K — проём тёмный (тёмный проход, швы соседних плиток не видны). N (проём рисует генератор как продолжение пола). A — разрыв в стене (пол продолжается, косяки цветом зоны); B — то же + закрытое полотно цветом зоны
 # минимальные (автор 07.12: косяки и пятна отвлекают): N — ничего не рисовать; G — чистый разрыв, пол продолжается,
 # без косяков и затемнения; D — мягкая тень проёма в стене; P — светлый разрыв цветом бумаги, как на чертеже; T — стена целая, тонкая светлая черта порога
 PAPER = (236, 231, 221)
@@ -248,13 +252,13 @@ def cut(folder, dest):
         gen = Image.open(p).convert("RGB").resize((m["w"], m["h"]), Image.LANCZOS)
         # плитка = пол + полоса стены 0,4 м + проёмы; толстый массив не берём (на листе — тяжёлые чёрные пятна)
         a = room_mask(name, m, 0.4)
-        if DOOR_MODE not in ("N", "T"): a = ImageChops.lighter(a, door_mask(name, m))
+        if DOOR_MODE not in ("N", "T", "V1"): a = ImageChops.lighter(a, door_mask(name, m))
         if DOOR_MODE in ("N", "K"):   # проём — на всю толщину стены, чтобы середина стены не закрывала проход
             for door in GRAPH["doors"]:
                 if name in door["name"].split("|"):
                     a = ImageChops.lighter(a, door_pass(door, m, a.size, name))
         a = a.filter(ImageFilter.GaussianBlur(1.2))
-        if DOOR_MODE not in ("N", "K"): paint_doors(gen, name, m)
+        if DOOR_MODE not in ("N", "K", "V1"): paint_doors(gen, name, m)
         if DOOR_MODE == "K":
             # в толще стены проём у обеих соседних плиток одинаково тёмный — шов между ними не виден
             wall_only = Image.new("L", gen.size, 0)
