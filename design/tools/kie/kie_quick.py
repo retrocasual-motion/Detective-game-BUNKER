@@ -1,5 +1,5 @@
 # Quick cheap try-outs on kie.ai (text only): z-image 0.8 cr, seedream 4.5 - 6.5 cr, nano-banana-2 1K - 8 cr. For choosing a look; final pictures - kie_batch.ps1.
-# Usage: python kie_quick.py job.json   job: {"outDir", "aspect", "jobs": [{"label", "model": "z-image"|"seedream"|"nb2"|"seedream-edit" (4K, 6.5 cr), "prompt", "ref": "optional local image or list, nb2 and seedream-edit only"}]}
+# Usage: python kie_quick.py job.json   job: {"outDir", "aspect", "jobs": [{"label", "model": "z-image"|"seedream"|"nb2"|"seedream-edit" (4K, 6.5 cr), "prompt", "ref": "optional local image or list, nb2 and seedream-edit only", "aspect": "optional, overrides spec aspect"}]}
 # The key is read from KIE_API_KEY (process or Windows user variable) and is never printed.
 import json, os, pathlib, sys, time, urllib.request, winreg
 from concurrent.futures import ThreadPoolExecutor
@@ -51,7 +51,7 @@ def go(j):
     model, extra, _ = M[j["model"]]
     if j.get("ref"):
         extra = {**extra, "image_urls" if "seedream" in model else "image_input": [urls[p] for p in refs(j)]}
-    r = call("/jobs/createTask", {"model": model, "input": {"prompt": j["prompt"], "aspect_ratio": spec.get("aspect", "3:4"), **extra}})
+    r = call("/jobs/createTask", {"model": model, "input": {"prompt": j["prompt"], "aspect_ratio": j.get("aspect", spec.get("aspect", "3:4")), **extra}})
     if r.get("code") != 200:
         return f"{j['label']}: {r.get('code')} {r.get('msg')}"
     t = r["data"]["taskId"]

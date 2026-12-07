@@ -62,7 +62,13 @@ const VAR = {
   b: { r: "persp", mode: "none", tag: "TD-B · ПЕРСПЕКТИВА" },
   c: { r: "real", mode: "outline", wallW: 2.2, imgOp: .5, tint: .45, tag: "TD-C · РЕНДЕР ПОД РИСУНКОМ ПЛАНА" },
   d: { r: "clay", mode: "outline", wallW: 1.1, wallOp: .7, tag: "TD-D · МАКЕТ" },
+  // GR-B: сгенерированные комнаты (плитки из tiles.py cut) поверх рендера TD-A; lk=A|B|C, model=nb2
+  e: { r: "real", mode: "none", imgOp: .55, tiles: true, tag: "GR-B · КОМНАТЫ ГЕНЕРАЦИЕЙ" },
 }[v];
+const Q = new URLSearchParams(location.search);
+const LK = Q.get("lk") || "A", MODEL = Q.get("model") || "nb2";
+const TILES = VAR.tiles ? Object.values(await (await fetch("assets/tiles.json")).json()).filter((t) => t.look === `LK-${LK}` && t.model === MODEL) : [];
+if (VAR.tiles) VAR.tag += ` · LK-${LK}`;
 const th = {
   mode: VAR.mode, tint: VAR.tint, wallOp: VAR.wallOp,
   walk: "#f3eee2", stair: "#ddd6c6", wall: INK, wallW: VAR.wallW ?? 1.5,
@@ -80,6 +86,14 @@ const th = {
       el("image", { href: `assets/td_${VAR.r}_${lvl}.png`, x: X, y: Y, width: X2 - X, height: X2 - X, opacity: VAR.imgOp ?? 1,
         style: "filter:drop-shadow(0 0 0 transparent)" }, ctx.root);
     });
+    for (const t of TILES) {
+      const li = t.lvl === "up" ? 0 : 1;
+      const [Xc, Yc] = ctx.P(li, t.cx, t.cy, 0);
+      const [X1] = ctx.P(li, t.cx + 1, t.cy, 0), k = X1 - Xc;
+      const W = t.w_m * k, H = t.h_m * k;
+      el("image", { href: `assets/${t.file}`, x: Xc - W / 2, y: Yc - H / 2, width: W, height: H,
+        transform: `rotate(${-t.rot} ${Xc} ${Yc})` }, ctx.root);
+    }
   },
 };
 const proj = projector({});
