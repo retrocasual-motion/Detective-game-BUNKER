@@ -88,8 +88,10 @@ def doors(room):
     ds = doors_of(room, META[room])
     if not ds: return ""
     # автор 07.12: косяки цветом зоны и пятна у дверей отвлекают — проём простой, без рамки и полотна
-    return (f" Door openings ({len(ds)}): each is just a plain gap in the wall, the floor simply continues through it; "
-            f"no door frame, no coloured trim, no door leaf, no threshold plate: " +
+    # выбор автора 07.12 (вариант 1): дверей кодом не рисуем; проём — логичное продолжение комнаты, не чернота
+    return (f" Door openings ({len(ds)}): each is just a plain gap through the wall; the floor of this room simply "
+            f"continues through the gap, softly lit by the room's own light, as a natural continuation of the room — "
+            f"never a black or dark hole; no door frame, no coloured trim, no door leaf, no threshold plate: " +
             "; ".join(f"at the {where((x, y, x, y))}" for x, y in ds) + ".")
 
 

@@ -74,11 +74,16 @@ def prep():
     for name, m in meta.items():
         g = Image.open(GUIDE / f"{name}.png").convert("RGB")
         keep = keep_mask(name, m, g)
-        # сверху над дверью видна перемычка массива — проём не виден; прорезаем его цветом пола насквозь через стену
-        f, _ = to_px(m); dd = ImageDraw.Draw(g)
+        # сверху над дверью видна перемычка массива — проём не виден; прорезаем его насквозь через стену тем же цветом,
+        # что и пол опоры (медиана): генератор продолжает пол комнаты в проём, а не рисует чёрную дыру (автор 07.12)
+        f, _ = to_px(m)
+        fm = room_mask(name, m, 0)
+        px = [c for c, a in zip(g.getdata(), fm.getdata()) if a > 128] or [(179, 173, 161)]
+        floor_col = tuple(sorted(c[i] for c in px)[len(px) // 2] for i in range(3))   # медиана пола этой опоры
+        dd = ImageDraw.Draw(g)
         for d in GRAPH["doors"]:
             if name in d["name"].split("|"):
-                dd.polygon([f(x, y) for x, y in d["rect"]], fill=(150, 149, 146))
+                dd.polygon([f(x, y) for x, y in d["rect"]], fill=floor_col)
         rock = Image.new("RGB", g.size, ROCK)
         Image.composite(g, rock, keep).save(out / f"{name}.png")
         print("prep", name, g.size)
@@ -104,7 +109,7 @@ def check(folder):
 ZCOL = {"live": (176, 138, 58), "work": (31, 92, 99), "serv": (95, 95, 64)}   # арт-библия §5
 
 
-DOOR_MODE = "A"   # A — разрыв в стене (пол продолжается, косяки цветом зоны); B — то же + закрытое полотно цветом зоны
+DOOR_MODE = "N"   # выбор автора 07.12 — N (проём рисует генератор как продолжение пола). A — разрыв в стене (пол продолжается, косяки цветом зоны); B — то же + закрытое полотно цветом зоны
 # минимальные (автор 07.12: косяки и пятна отвлекают): N — ничего не рисовать; G — чистый разрыв, пол продолжается,
 # без косяков и затемнения; D — мягкая тень проёма в стене; P — светлый разрыв цветом бумаги, как на чертеже; T — стена целая, тонкая светлая черта порога
 PAPER = (236, 231, 221)

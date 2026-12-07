@@ -63,8 +63,8 @@ ROOMS = {
     "Коридор жилого блока": dict(
         desc="This image shows ONLY a narrow, completely EMPTY curved corridor of the living block — no furniture of "
              "any kind, nothing standing on the floor. Floor: wood-look linoleum with a subtle worn walking path along "
-             "the middle. The openings in the walls lead into rooms that are NOT part of this image; keep everything "
-             "beyond them dark. The open end continues as an arch into the common room — plain floor fading out.",
+             "the middle. The openings in the walls lead into rooms that are NOT part of this image: the floor runs on "
+             "through each opening, softly lit, never a black hole. The open end continues as an arch into the common room — plain floor fading out.",
         light="Light sources (exactly these): three plain round wall plafonds evenly spaced along the outer (longer) "
               "wall, warm-neutral light; the corridor gets a little darker between them."),
     **{f"Жилая {i}": dict(
