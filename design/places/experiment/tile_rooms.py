@@ -142,7 +142,7 @@ ROOMS = {
     "ниша Ю": dict(part_of="Восточный служебный коридор"),
     "Кабинет руководителя": dict(
         # V-B (автор 07.12): вид комнаты — принятый эталон ART-51 вторым кадром; ковёр, пол, панели — как на нём
-        look_ref="E:/Projects/bunker-media/references/places/eye/EYE_kabinet.png",   # SZ-B, выбор автора 08.12: eye_szb вариант 1, правка K-A — раскладушка сложена у правой стены, спальник рядом (канон 25)
+        look_ref="E:/Projects/bunker-media/references/places/eye/EYE_kabinet.png",   # R-B (автор 08.12): фото-вид eye_photo2 вариант 2 (раскладушка сложена — K-A), правка генератором вклеена только местами (дверь, ковёр, план, ноутбук)
         desc="Director's office, the best-kept room of the shelter: narrow and deep; dark-wood plank floor; light warm "
              "grey walls with the lower metre flat-painted deep teal (no panels) and a teal door frame; dark mahogany furniture. On the desk "
              "exactly: one flat-screen computer monitor with a keyboard (the terminal), one closed laptop beside it and a "
