@@ -100,6 +100,7 @@ def show_only(room):
         pts = [o.matrix_world @ Vector(c) for c in o.bound_box]
         zc = (min(p.z for p in pts) + max(p.z for p in pts)) / 2
         vis = zf - 0.7 <= zc < zf + 3.6
+        if col == "details" and zc > zf + 2.0: vis = False      # лотки, трубы, плафоны под сводом сверху не видны
         if col == "floors": vis = vis and o.name[2:].split(".")[0] == room
         if col == "furn": vis = vis and o.name.startswith(f"m_{room}_")
         o.hide_render = not vis

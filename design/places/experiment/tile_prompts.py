@@ -9,6 +9,7 @@
 Личных вещей, бумаг, мелочи нет: на карте для проверки версий лишний предмет — ложная улика (P-1).
 """
 import json, sys, pathlib
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 GUIDE = pathlib.Path("E:/Projects/bunker-media/places/experiment/gen")
 ROOT = pathlib.Path(__file__).resolve().parents[3]
@@ -54,12 +55,12 @@ LOOK = {
          "desaturated photo, utilitarian but tidy.",
     # выбор автора 07.12: как B (киношный, тёплые пятна света), но чуть светлее и без общей бирюзовой заливки —
     # у каждой комнаты свой цвет зоны; свет только от бра и торшеров, без потолочных ламп
-    "B2": "Look: cinematic, warm and inviting top-down photograph of a lived-in room in the evening. Light comes ONLY "
-          "from wall sconces and floor lamps (brass, warm #f0d9a8 glow) — no ceiling lamps, no overhead fixtures. "
-          "Soft warm pools of light on the floor and furniture, gentle falloff and soft shadows towards the corners, "
-          "but the whole room is clearly lit and readable: medium exposure, brighter than a dim night scene, darker "
-          "than a flat daylight photo. Neutral colour grade — no overall teal or green tint; the zone colour stays a "
-          "clear accent, distinct from other rooms. Rich but slightly muted colours, subtle film-like contrast.",
+    "B2": "Look: cinematic top-down photograph with real depth: a clear light-to-shadow gradient across the room, soft "
+          "pools of light around the light sources described below, gentle falloff and soft shadows towards the "
+          "corners and under furniture, subtle film-like contrast. Medium exposure: the whole room is clearly lit and "
+          "every piece is readable — brighter than a dim night scene, darker than a flat daylight photo. Neutral colour "
+          "grade — no overall teal or green tint; the zone colour stays a clear accent, distinct from other rooms. "
+          "Rich but slightly muted colours. No visible ceiling lamps or overhead fixtures (the ceiling is removed).",
 }
 ROOM = {
     "Общая зона": "Room: the common room (dining and lounge) — the warmest, cosiest place of the shelter. Floor: warm "
@@ -70,8 +71,26 @@ ROOM = {
         "computer terminal on it and nothing else.",
     "Жилая 3": "Room: a small two-bed bedroom of the living block. Floor: wood-look linoleum. Beds with plain grey-blue "
         "blankets and white pillows, made neatly; furniture in dark wood.",
-    "Коридор жилого блока": "Corridor of the living block: wood-look linoleum with a subtle worn walking path along the "
-        "middle, door openings to the rooms on both sides, sconces on the walls.",
+    "Коридор жилого блока": "This image shows ONLY a narrow, completely EMPTY curved corridor of the living block — no "
+        "furniture of any kind, no beds, no benches, no shelves, no cabinets, nothing standing on the floor. Floor: "
+        "wood-look linoleum with a subtle worn walking path along the middle. The light rectangles cutting through the "
+        "thick walls on both sides are door openings into rooms that are NOT part of this image: draw each as an open "
+        "doorway with a thin ochre door frame on BOTH walls of the corridor (inner and outer), every opening clearly visible as a dark gap in the wall; no door leaves sticking out into the corridor; keep everything beyond the openings dark. The open left end continues "
+        "as an arch into the common room — keep it as plain floor fading out.",
+}
+# светильники — по описи (INVENTORY, «Вид») и по логике типа комнаты; только эти, количество точно (автор 07.12)
+LIGHT = {
+    "Общая зона": "Light sources — count them exactly: TWO brass floor lamps with warm fabric shades in the lounge (one "
+        "at the end of each sofa) and FOUR brass wall sconces in total, spaced far apart along the long walls. Nothing "
+        "else gives light: no table lamps, no side tables, no extra sconces. Warmest, cosiest light of the shelter; the "
+        "dining area is a little less lit than the lounge. The coffee table is empty.",
+    "Медкабинет": "Light sources (exactly these, no others): two plain flat white wall-mounted plafond lights, one on each "
+        "long wall, giving clean neutral-white, slightly cool, strict clinical light. No floor lamps, no table lamps, "
+        "no warm sconces.",
+    "Жилая 3": "Light sources (exactly these, no others): two small brass wall sconces, one on the wall above the head of "
+        "each bed, warm and soft. No floor lamps, no ceiling light.",
+    "Коридор жилого блока": "Light sources (exactly these, no others): three plain round wall plafonds evenly spaced along "
+        "the outer (longer) wall, warm-neutral light; the corridor gets a little darker between them.",
 }
 EN = {
     "длинный стол": "long dark-wood dining table with six wooden chairs around it", "ковёр": "large terracotta-red rug",
@@ -101,9 +120,18 @@ def layout(room):
             + "; ".join(parts) + ".")
 
 
+def doors(room):
+    from tiles import doors_of
+    ds = doors_of(room, META[room])
+    if not ds: return ""
+    return (f" Door openings ({len(ds)}, keep each one clearly open, cut through the full thickness of the wall, with a "
+            f"door frame in the zone colour): " + "; ".join(f"at the {where((x, y, x, y))}" for x, y in ds) + ".")
+
+
 def prompt(room, look):
     z = SPACE[room]["zone"]
-    return BASE + ROOM[room] + layout(room) + " " + ZONE.get(z, "") + " " + LOOK[look] + NO
+    return (BASE + ROOM[room] + layout(room) + doors(room) + " " + ZONE.get(z, "") + " " + LIGHT.get(room, "") + " "
+            + LOOK[look] + NO)
 
 
 def main():

@@ -15,7 +15,7 @@ GUIDE = MEDIA / "guide"
 GRAPH = json.load(open(ROOT / "design/places/experiment/bunker_graph_v3.json", encoding="utf-8"))
 SPACE = {s["name"]: s for s in GRAPH["spaces"]}
 PX = 80
-WALL = 0.45       # сколько стены оставить вокруг пола, м
+WALL = 1.7        # сколько стены оставить вокруг пола, м (стены бункера до 1,6 м; берётся только тёмный срез)
 ROCK = (38, 37, 34)
 
 
@@ -34,12 +34,38 @@ def room_mask(name, m, grow_m=0.0, size=None):
     W, H = size or (m["w"], m["h"])
     sx, sy = W / m["w"], H / m["h"]
     im = Image.new("L", (W, H), 0); d = ImageDraw.Draw(im)
+    r = grow_m * k * sx
     for pl in SPACE[name]["polys"]:
-        d.polygon([(f(x, y)[0] * sx, f(x, y)[1] * sy) for x, y in pl], fill=255)
-    if grow_m > 0:
-        r = int(grow_m * k * sx) | 1
-        im = im.filter(ImageFilter.MaxFilter(r * 2 + 1))
+        pts = [(f(x, y)[0] * sx, f(x, y)[1] * sy) for x, y in pl]
+        d.polygon(pts, fill=255)
+        if r > 0:   # расширение контура: толстая обводка + круги в вершинах (быстрее MaxFilter)
+            d.line(pts + [pts[0]], fill=255, width=int(2 * r))
+            for x, y in pts: d.ellipse((x - r, y - r, x + r, y + r), fill=255)
     return im
+
+
+def keep_mask(name, m, g):
+    """Пол комнаты + её стены (только тёмный срез массива, без пола соседей; стены бункера до 1,6 м) + проёмы её дверей."""
+    f, k = to_px(m)
+    floor = room_mask(name, m, 0.06)
+    dark = g.convert("L").point(lambda v: 255 if v < 70 else 0)
+    wall = ImageChops.multiply(room_mask(name, m, WALL), dark)
+    doors = Image.new("L", g.size, 0); dd = ImageDraw.Draw(doors)
+    for d in GRAPH["doors"]:
+        if name in d["name"].split("|"):
+            dd.polygon([f(x, y) for x, y in d["rect"]], fill=255)
+    return ImageChops.lighter(ImageChops.lighter(floor, wall), doors).filter(ImageFilter.GaussianBlur(1.2))
+
+
+def doors_of(name, m):
+    """Проёмы дверей комнаты в долях кадра (центр) — для задания генератору."""
+    f, _ = to_px(m)
+    out = []
+    for d in GRAPH["doors"]:
+        if name in d["name"].split("|"):
+            pts = [f(x, y) for x, y in d["rect"]]
+            out.append((sum(p[0] for p in pts) / 4 / m["w"], sum(p[1] for p in pts) / 4 / m["h"]))
+    return out
 
 
 def prep():
@@ -47,16 +73,12 @@ def prep():
     out = MEDIA / "prep"; out.mkdir(exist_ok=True)
     for name, m in meta.items():
         g = Image.open(GUIDE / f"{name}.png").convert("RGB")
-        # оставить: пол комнаты, стену вокруг (только тёмный срез, без пола соседей) и проёмы её дверей
-        f, k = to_px(m)
-        floor = room_mask(name, m, 0.06)
-        dark = g.convert("L").point(lambda v: 255 if v < 70 else 0)
-        wall = ImageChops.multiply(room_mask(name, m, WALL), dark)
-        doors = Image.new("L", g.size, 0); dd = ImageDraw.Draw(doors)
+        keep = keep_mask(name, m, g)
+        # сверху над дверью видна перемычка массива — проём не виден; прорезаем его цветом пола насквозь через стену
+        f, _ = to_px(m); dd = ImageDraw.Draw(g)
         for d in GRAPH["doors"]:
             if name in d["name"].split("|"):
-                dd.polygon([f(x, y) for x, y in d["rect"]], fill=255)
-        keep = ImageChops.lighter(ImageChops.lighter(floor, wall), doors).filter(ImageFilter.GaussianBlur(1.2))
+                dd.polygon([f(x, y) for x, y in d["rect"]], fill=(150, 149, 146))
         rock = Image.new("RGB", g.size, ROCK)
         Image.composite(g, rock, keep).save(out / f"{name}.png")
         print("prep", name, g.size)
@@ -79,6 +101,43 @@ def check(folder):
         print("check", p.name)
 
 
+ZCOL = {"live": (176, 138, 58), "work": (31, 92, 99), "serv": (95, 95, 64)}   # арт-библия §5
+
+
+def door_mask(name, m):
+    f, _ = to_px(m)
+    im = Image.new("L", (m["w"], m["h"]), 0); d = ImageDraw.Draw(im)
+    for door in GRAPH["doors"]:
+        if name in door["name"].split("|"):
+            d.polygon([f(x, y) for x, y in door["rect"]], fill=255)
+    return im
+
+
+def paint_doors(im, name, m):
+    """Проёмы дверей — кодом точно по графу (генератор их теряет): проход сквозь стену тёмным полом, косяки цветом зоны."""
+    f, k = to_px(m)
+    d = ImageDraw.Draw(im)
+    for door in GRAPH["doors"]:
+        rooms = door["name"].split("|")
+        if name not in rooms: continue
+        pts = [f(x, y) for x, y in door["rect"]]
+        # цвет прохода — пол этой комнаты у двери, чуть темнее (проход под перемычкой)
+        near = Image.new("L", im.size, 0); nd = ImageDraw.Draw(near)
+        cx = sum(p[0] for p in pts) / 4; cy = sum(p[1] for p in pts) / 4; r = 1.2 * k
+        nd.ellipse((cx - r, cy - r, cx + r, cy + r), fill=255)
+        near = ImageChops.multiply(near, room_mask(name, m, 0))
+        px = [im.getpixel((x, y)) for x in range(max(0, int(cx - r)), min(im.width, int(cx + r)), 3)
+              for y in range(max(0, int(cy - r)), min(im.height, int(cy + r)), 3) if near.getpixel((x, y))]
+        base = tuple(int(sorted(c[i] for c in px)[len(px) // 2] * 0.78) for i in range(3)) if px else (70, 58, 46)
+        d.polygon(pts, fill=base)
+        col = ZCOL.get(SPACE[name]["zone"], (140, 130, 115))
+        w = max(2, int(0.05 * k))
+        for i in range(4):     # косяки — длинные стороны прямоугольника (вдоль прохода)
+            a, b = pts[i], pts[(i + 1) % 4]
+            if math.dist(a, b) > math.dist(pts[(i + 1) % 4], pts[(i + 2) % 4]) * 0.999:
+                d.line([a, b], fill=col, width=w)
+
+
 def cut(folder, dest):
     """Генерация → плитка для карты: размер опоры, прозрачность вне комнаты (пол + её стены), tiles.json для td.html."""
     meta = json.load(open(GUIDE / "guides.json", encoding="utf-8"))
@@ -90,7 +149,9 @@ def cut(folder, dest):
         if name not in meta: continue
         m = meta[name]
         gen = Image.open(p).convert("RGB").resize((m["w"], m["h"]), Image.LANCZOS)
-        a = room_mask(name, m, WALL).filter(ImageFilter.GaussianBlur(1.2))
+        # плитка = пол + полоса стены 0,4 м + проёмы; толстый массив не берём (на листе — тяжёлые чёрные пятна)
+        a = ImageChops.lighter(room_mask(name, m, 0.4), door_mask(name, m)).filter(ImageFilter.GaussianBlur(1.2))
+        paint_doors(gen, name, m)
         gen.putalpha(a)
         fn = f"tile_{look}_{model}_{list(meta).index(name)}.png"
         gen.save(dest / fn)
