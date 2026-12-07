@@ -9,12 +9,14 @@
 
 Опора — серый кадр из 3D с камеры кадра дела (CAMERA_POINTS.md, bunker-media/blender/places_v2_1/cams), если
 кадр показывает комнату целиком; стиль — принятый кабинет A2_v4 (ART-51), только качество и материалы.
+SZ-B (08.12): комнаты меньше — все четыре вида заново по кадрам places_v3 (техническая — серый кадр «от двери»
+dv_tehnicheskaya, render_doorviews), без филёнок; кабинет — тоже (эталон A2_v4 с филёнками больше не эталон стен).
 Не делаем: узел связи (игрок видит только закрытую дверь — 24-03, 22-08), общая лестница (24-02 — крупный план
 улики: стойка и новая плита; это отдельная работа над кадром дела).
 """
 import json, sys, pathlib
 
-CAMS = "E:/Projects/bunker-media/blender/places_v2_1/cams/"
+CAMS = "E:/Projects/bunker-media/blender/places_v3/cams/"     # SZ-B + WG-1 (08.12): кадры дела по уменьшенным комнатам
 STYLE = "E:/Projects/bunker-media/references/places/A2_coleoffice_v4.png"
 
 GUIDE_TXT = (
@@ -26,12 +28,16 @@ GUIDE_TXT = (
 STYLE_TXT = (
     " The {n} attached image is an accepted photo of another room of the same shelter: match its photographic quality, "
     "colour grading, paint colours, materials and the ribbed vault with pipes, and its level of care and wear; take "
-    "nothing of its layout, furniture or camera from it.")
+    "nothing of its layout, furniture or camera from it, and do NOT copy its framed wall panels — here the lower wall "
+    "is flat paint with thin stripes only.")
 BASE = (
     "Realistic eye-level photograph of a room of a real underground civil-defence shelter of the 1960s, renovated in "
     "2006–2008 and lived in for two weeks by eight people; 2009, natural believable photo, not a 3D render. "
-    "Walls: painted concrete in light warm grey (#8a8275 family), a lower wall panel about 1 m high and the door "
-    "frames in the zone colour. ")
+    "Walls: painted concrete in light warm grey (#8a8275 family). " + "{BAND}" + "The door frames are in the zone colour. ")
+# автор 08.12: «квадратики» филёнок на нижней части стены убрать — бункер; остаются только полосы
+BAND = ("The lower part of the walls, about 1 m high, is simply painted in the zone colour — flat paint on flat "
+        "concrete, with three thin horizontal stripes along its top edge (no text). Absolutely no wainscoting: no "
+        "frames, no raised or recessed panels, no squares or rectangles, no mouldings on the walls. ")
 NO = (
     " Strictly no people, no text, no letters, no numbers, no readable labels or markings, no papers lying around, "
     "no cups, no clocks, no posters, no maps, no windows to the outside, no extra furniture beyond the listed pieces, "
@@ -39,40 +45,57 @@ NO = (
     "incident. Soft, real light with depth: gentle falloff into the corners, no flat even lighting, not sterile.")
 
 ROOMS = {
+    # SZ-B (08.12): комнаты меньше — опоры заново из places_v3; мебель по ring_model._small_furn; на пустые стены —
+    # 1–2 нейтральные вещи (автор 08.12), без бумаг, часов и надписей (P-1: на фото дела лишний предмет — ложная улика)
     "Медкабинет": dict(
         guide=CAMS + "39-1.jpg", aspect="3:2",
-        text="The medical room, photographed from its doorway with a wide lens: the cleanest and brightest room of the "
-             "shelter, but still a lived-in bunker, not a hospital. Zone colour: deep muted teal (#1f5c63) on the lower "
-             "wall panel and door frames. Grey linoleum floor with a faint walking path from the door to the desk. "
-             "Furniture, left to right as the blocks: a medical examination couch with a plain light cover along the "
-             "left wall; the doctor's wooden desk facing the door, with a simple chair and a flat 2009 computer terminal; "
-             "in the back right corner a small office copier on a low cabinet; on the right a tall glass-fronted medical "
-             "cabinet — factory-packed supplies, bandages and bottles on the upper shelf, two plain cardboard boxes on "
-             "the middle shelf; a small key board on the wall near the door, far and not detailed; a small sink with a "
-             "soap dispenser. Light: two wall lamps, bright neutral-warm — the brightest room — with soft shadows; no "
-             "operating lamp, no rows of beds, no white tiles."),
+        text="The medical room, about 4.4 by 4 m, photographed from its doorway with a wide lens: the cleanest and "
+             "brightest room of the shelter, but still a lived-in bunker, not a hospital. Zone colour: deep muted teal "
+             "(#1f5c63). Grey linoleum floor with a faint walking path from the door to the desk. Furniture as the "
+             "blocks: along the far wall a padded examination couch with a plain light cover (left) and the doctor's "
+             "wooden desk with a simple chair and a flat 2009 computer terminal (centre); in the far right corner a small "
+             "office copier on a low cabinet; in the right foreground, close to the camera, a tall glass-fronted medical "
+             "cabinet — factory-packed supplies, bandages and bottles on the upper shelf, two plain cardboard boxes on the "
+             "middle shelf; a small board with hooks for keys on the wall near the door, far and not detailed. On the "
+             "otherwise empty walls only: a small wall sink with a soap dispenser and a paper-towel holder, and a pair of "
+             "plain white wall sockets with a light switch. Light: two wall lamps, bright neutral-warm — the brightest "
+             "room — with soft shadows; no operating lamp, no rows of beds, no white tiles."),
     "Радиопост": dict(
         guide=CAMS + "50-1.jpg", aspect="3:2",
-        text="The shelter's radio post, photographed from beside its door: a quiet, muted working room, not a military "
-             "control room. Zone colour: deep muted teal (#1f5c63) on the lower wall panel and door frames. Floor: "
-             "grey linoleum. Furniture as the blocks: on the left a tall dark steel equipment rack with a radio "
-             "receiver, a recorder and a power unit, with a small softly lit tuning dial (plain scale, no marks); next "
-             "to it, in the wall, an interview window covered by a dense perforated steel sheet in an olive frame, and "
-             "a small wall intercom unit beside it; on the right the operator's desk with a simple chair, a flat 2009 "
-             "computer terminal and a desk lamp. Light: the desk lamp and the faint glow of the dial — dim and warm, "
-             "intimate, the corners in soft shadow, everything still readable. No military consoles, no second "
-             "receiver."),
+        text="The shelter's radio post, about 4.6 by 3.7 m, photographed from beside its door: a quiet, muted working "
+             "room, not a military control room. Zone colour: deep muted teal (#1f5c63). Floor: grey linoleum. "
+             "Furniture as the blocks: in the left foreground the operator's desk with a simple chair, a flat 2009 "
+             "computer terminal and a desk lamp; at the back a tall dark steel equipment rack with a radio receiver, a "
+             "digital recorder and a power unit, with a small softly lit tuning dial (plain scale, no marks); on the "
+             "right wall an interview window covered by a dense perforated steel sheet in an olive frame, and a small "
+             "wall intercom unit below it. On the otherwise empty walls only: a thick black antenna cable coming out of "
+             "the wall through a small steel gland near the ceiling and running down to the rack in a cable clip line, "
+             "and one plain wall socket. Light: the desk lamp and the faint glow of the dial — dim and warm, intimate, "
+             "the corners in soft shadow, everything still readable. No military consoles, no second receiver."),
     "Техническая": dict(
-        guide=None, aspect="3:2",
-        text="Wide photo from the doorway of the technical room — the pump room with the generator switchboard, a long "
-             "room about 11.6 by 5.7 m: the shelter's 'machine heart', tidy, maintained and freshly painted. Zone "
-             "colour: muted olive (#5f5f40) on the lower wall panel and door frames; painted concrete floor in grey. "
-             "Contents: a large grey steel generator switchboard cabinet on the side wall (closed doors, no readable "
-             "markings); a small wall panel with a single push-button about 4 m from the door; two pumps on low "
-             "concrete plinths, connected by painted pipes with valves and coloured bands; a cylindrical steel day tank; "
-             "a workbench along the wall with a few tools hung neatly above it; a flat 2009 terminal near the entrance. "
-             "Light: plain round wall plafonds in wire cages, neutral and brighter than the living rooms, with real "
-             "falloff and depth."),
+        guide=CAMS + "dv_tehnicheskaya.jpg", aspect="3:2",
+        text="Wide photo from the doorway of the technical room — the pump room with the generator switchboard, about "
+             "7 by 4.4 m: the shelter's 'machine heart', tidy, maintained and freshly painted. Zone colour: muted olive "
+             "(#5f5f40); painted concrete floor in grey. Contents as the blocks: on the left two water pumps on low "
+             "concrete plinths, connected by painted pipes with valves and coloured bands; in the far left corner a "
+             "cylindrical steel day fuel tank; along the far wall a workbench with a few tools hung neatly above it; "
+             "on the right wall, at the back, a large grey steel generator switchboard cabinet (closed doors, no "
+             "readable markings), and nearer, at chest height, a small grey wall panel with a single push-button. On "
+             "the otherwise empty walls only: one painted pipe with a hand valve and a round pressure gauge running into "
+             "the wall, and a small light switch by the door. Light: plain round wall plafonds in wire cages, neutral "
+             "and brighter than the living rooms, with real falloff and depth."),
+    "Кабинет руководителя": dict(
+        guide=CAMS + "24-08.jpg", aspect="3:2",
+        text="The director's office, about 4.2 by 6 m, narrow and deep, photographed from its doorway: the best-kept "
+             "room of the shelter. Dark-wood plank floor; a large plain flat-woven beige rug with a thin grey-green "
+             "border, slightly flattened on the path from the door to the desk. Zone colour: deep muted teal (#1f5c63). "
+             "Dark mahogany furniture, as the blocks: at the back, facing the door, a large pedestal desk with a brown "
+             "leather desk chair behind it; on the desk exactly one flat-screen computer monitor with a keyboard, one "
+             "closed laptop and a brass desk lamp, nothing else; on the left a tall dark mahogany cabinet with glass "
+             "doors; on the right a side table with a printer; along the right wall near the camera a folding camp bed "
+             "with a plain blanket; a dark travel bag on the floor at the left. On the back wall only a framed "
+             "evacuation plan (no readable text) and one plain wall socket. Light: the brass desk lamp (main warm pool) "
+             "and one dim plain wall plafond near the door; soft falloff into the corners."),
 }
 
 
@@ -92,7 +115,7 @@ FIX = {
 
 def prompt(room):
     r = ROOMS[room]
-    t = BASE + (GUIDE_TXT if r["guide"] else "") + r["text"] + NO
+    t = BASE.replace("{BAND}", BAND) + (GUIDE_TXT if r["guide"] else "") + r["text"] + NO
     return t + STYLE_TXT.format(n="second" if r["guide"] else "only")
 
 

@@ -35,18 +35,22 @@ NO = (
     "no traces of any incident. "
     "Clean realistic materials with light, believable wear only."
 )
+# автор 08.12: без филёнок — нижняя часть стены просто окрашена, только полосы
+FLAT = " No wainscoting: no frames, no raised or recessed panels, no squares on the walls."
 ZONE = {
-    "live": "Zone colour of this room: muted mustard ochre (#b08a3a) — on the door frames, on a lower wall panel about 1 m "
-            "high along the walls, and in the upholstery; walls above the panel are warm grey painted concrete (#8a8275). "
-            "No teal anywhere in this room.",
-    "work": "Zone colour of this room: deep muted teal (#1f5c63) — on the door frames and on a lower wall panel about 1 m "
-            "high along the walls; walls above the panel are light warm grey painted concrete. No ochre or orange paint.",
-    "serv": "Zone colour of this room: muted olive (#5f5f40) — on the door frames and on a lower wall panel about 1 m "
-            "high; walls above are warm grey painted concrete (#8a8275).",
+    "live": "Zone colour of this room: muted mustard ochre (#b08a3a) — on the door frames, as flat paint on the lower part "
+            "of the walls (about 1 m, with three thin stripes along its top), and in the upholstery; walls above are warm "
+            "grey painted concrete (#8a8275). No teal anywhere in this room." + FLAT,
+    "work": "Zone colour of this room: deep muted teal (#1f5c63) — on the door frames and as flat paint on the lower part "
+            "of the walls (about 1 m, with three thin stripes along its top); walls above are light warm grey painted "
+            "concrete. No ochre or orange paint." + FLAT,
+    "serv": "Zone colour of this room: muted olive (#5f5f40) — on the door frames and as flat paint on the lower part of "
+            "the walls (about 1 m, with three thin stripes along its top); walls above are warm grey painted concrete "
+            "(#8a8275)." + FLAT,
 }
 LOOK = {
     "A": "Look: natural, true-to-life colours of a lived-in 2009 shelter. Walls painted warm grey concrete (#8a8275) "
-         "with a lower wall panel about 1 m high in the zone colour; soft warm light from wall and ceiling lamps "
+         "with the lower metre flat-painted in the zone colour; soft warm light from wall and ceiling lamps "
          "making gentle pools of light and soft shadows; neutral daylight-balanced photo.",
     "B": "Look: dark, moody, cinematic top-down battle-map photograph, deep teal-green colour grade over everything, "
          "dim room with warm amber pools of lamp light on the floor and furniture, deep soft shadows in the corners, "
@@ -66,7 +70,7 @@ LOOK = {
 # V-B (автор 07.12): если у комнаты есть принятый вид «на уровне глаз» (эталон или будущий кадр дела), он идёт
 # вторым кадром — только материалы и цвета, не ракурс; так карта и фото дела показывают одну комнату
 REF = (" The second attached image is the accepted eye-level photo of this very room: copy from it the materials, "
-       "colours, floor, rug, wall panels, furniture style and the level of wear, so that both pictures clearly show the "
+       "colours, floor, rug, wall paint, furniture style and the level of wear, so that both pictures clearly show the "
        "same room. Take nothing else from it: not its camera angle, not its perspective, not its framing and not its "
        "furniture positions — the view stays strictly straight top-down, and the layout comes only from the first image.")
 REF_OTHER = (" The second attached image is the accepted eye-level look of the corridors of this same shelter (another "

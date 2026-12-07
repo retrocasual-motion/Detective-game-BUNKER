@@ -14,7 +14,7 @@ en — как назвать мебель этой комнаты (вид из �
 
 # общие названия мебели из сцены v3 (m_<комната>_<вид>)
 EN = {
-    "длинный стол": "long dark-wood dining table with six wooden chairs around it", "ковёр": "rug",
+    "длинный стол": "long dark-wood dining table with nine wooden chairs around it (four on each side, one at the end)", "ковёр": "rug",
     "диван": "fabric sofa", "кресло": "fabric armchair", "журнальный столик": "low wooden coffee table",
     "книжный шкаф": "dark wooden bookcase", "тумба проигрывателя": "low cabinet with a vinyl record player on top",
     "полка пластинок": "small shelf of vinyl records",
@@ -97,7 +97,7 @@ ROOMS = {
     "Общая зона": dict(
         desc="The common room (dining and lounge) — the warmest, cosiest place of the shelter. Floor: warm wood-look "
              "linoleum. A large terracotta-red wool rug under the lounge. Sofas and armchairs in muted ochre and olive "
-             "fabric; tables, chairs and cabinets in dark wood. The coffee table is empty.",
+             "fabric; tables, chairs and cabinets in dark wood. The middle of the room is an open walkway: keep it free.",
         light="Light sources — count them exactly: TWO brass floor lamps with warm fabric shades in the lounge (one at "
               "the end of each sofa) and FOUR brass wall sconces in total, spaced far apart along the long walls. "
               "Nothing else gives light: no table lamps, no side tables, no extra sconces. The dining area is a little "
@@ -133,8 +133,8 @@ ROOMS = {
              "door standing open, folded flat against the wall. Nothing standing on the floor.",
         light="Light sources (exactly these, no others): one plain wall sconce; dim."),
     "Восточный служебный коридор": dict(
-        desc="This image shows ONLY an empty service corridor with shallow niches at the doors on both sides; olive "
-             "lower wall panel and the company stripe (three thin lines, no text), interrupted at the doors; painted "
+        desc="This image shows ONLY an empty service corridor with shallow niches at the doors on both sides; flat "
+             "olive-painted lower wall band (no panels) and the company stripe (three thin lines, no text), interrupted at the doors; painted "
              "concrete floor; at the far end a closed steel door. Nothing standing on the floor.",
         light=f"Light sources (exactly these, no others): three {CAGED} along the corridor; neutral, a little dim.",
         zone="serv"),
@@ -142,9 +142,9 @@ ROOMS = {
     "ниша Ю": dict(part_of="Восточный служебный коридор"),
     "Кабинет руководителя": dict(
         # V-B (автор 07.12): вид комнаты — принятый эталон ART-51 вторым кадром; ковёр, пол, панели — как на нём
-        look_ref="E:/Projects/bunker-media/references/places/A2_coleoffice_v4.png",
+        look_ref="E:/Projects/bunker-media/references/places/eye/EYE_kabinet.png",   # SZ-B: новый вид без филёнок (A2_v4 — с ними)
         desc="Director's office, the best-kept room of the shelter: narrow and deep; dark-wood plank floor; light warm "
-             "grey walls with a deep teal raised-panel wainscot and teal door frame; dark mahogany furniture. On the desk "
+             "grey walls with the lower metre flat-painted deep teal (no panels) and a teal door frame; dark mahogany furniture. On the desk "
              "exactly: one flat-screen computer monitor with a keyboard (the terminal), one closed laptop beside it and a "
              "brass desk lamp; no second laptop, no papers. The desk is seen strictly from above as one flat "
              "dark-wood top. Nothing stands on the floor except the listed pieces: no boxes, crates, trays or drawers on "
@@ -164,7 +164,7 @@ ROOMS = {
         light=f"Light sources (exactly these, no others): one {CAGED}; dim."),
     # ---------------------------------------------------------------- нижний ярус
     "Узел переходов": dict(
-        desc="This image shows ONLY an empty junction corridor of the lower level: olive lower wall panel, painted "
+        desc="This image shows ONLY an empty junction corridor of the lower level: flat olive-painted lower wall band (no panels), painted "
              "concrete floor, a framed evacuation plan on the wall (no readable text); two steel fire doors standing "
              "open against the walls. Nothing standing on the floor.",
         light=f"Light sources (exactly these, no others): three {CAGED} along the corridor; neutral."),
@@ -193,16 +193,16 @@ ROOMS = {
              "painted concrete floor. Empty in the middle.",
         light=f"Light sources (exactly these, no others): one {CAGED}, cold white."),
     "Западная галерея": dict(
-        desc="This image shows ONLY an empty long service gallery: olive lower wall panel, painted concrete floor with "
+        desc="This image shows ONLY an empty long service gallery: flat olive-painted lower wall band (no panels), painted concrete floor with "
              "a worn path; a steel fire door at the start standing open against the wall. Nothing on the floor.",
         light=f"Light sources (exactly these, no others): {CAGED}, about every five metres along one wall; neutral, darker "
               "between them."),
     "Машинный зал (агрегаты)": dict(
-        desc="Plant room: two large diesel generators, an air filtration unit and a large water tank on plinths, "
-             "pipes and ducts between them; painted concrete floor.",
+        desc="Plant room: two large diesel generators and an air filtration unit on plinths, pipes and ducts between "
+             "them; painted concrete floor. No water tank.",
         light=f"Light sources (exactly these, no others): three {CAGED}, neutral; machinery casts long soft shadows."),
     "Нижний коридор": dict(
-        desc="This image shows ONLY an empty long corridor of the lower level: olive lower wall panel, painted concrete "
+        desc="This image shows ONLY an empty long corridor of the lower level: flat olive-painted lower wall band (no panels), painted concrete "
              "floor; a steel fire door at the start standing open against the wall; at the far end it opens to the "
              "foot of a stair. Nothing standing on the floor.",
         light=f"Light sources (exactly these, no others): {CAGED}, about every five metres along one wall; neutral, darker "
