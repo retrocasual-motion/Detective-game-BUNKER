@@ -136,7 +136,7 @@ ROOMS = {
              "on it, no papers.",
         light="Light sources (exactly these, no others): the brass desk lamp on the desk (main warm pool) and one dim plain wall "
               "plafond near the door.",
-        en={"стол": "large dark-wood desk with a leather desk chair", "ковёр": "dark patterned rug, slightly worn on "
+        en={"стол": "large dark-wood desk", "ковёр": "dark patterned rug, slightly worn on "
             "the path from the door to the desk", "кресло": "leather desk chair"}),
     "Комната анкет": dict(
         desc="Small questionnaire room: a desk with one chair at the far wall facing the door, a shelving unit on the "

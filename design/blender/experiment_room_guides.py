@@ -101,7 +101,7 @@ def show_only(room):
         zc = (min(p.z for p in pts) + max(p.z for p in pts)) / 2
         vis = zf - 0.7 <= zc < zf + 3.6
         if col == "details" and zc > zf + 2.0: vis = False      # лотки, трубы, плафоны под сводом сверху не видны
-        if col == "floors": vis = vis and o.name[2:].split(".")[0] == room
+        if col == "floors": vis = vis and o.name[2:].split(".")[0].rsplit("_", 1)[0] == room   # f_<комната>_<№>
         if col == "furn": vis = vis and o.name.startswith(f"m_{room}_")
         o.hide_render = not vis
 
@@ -134,6 +134,7 @@ def lights(room):
         bpy.data.objects.remove(o, do_unlink=True)
     s = SPACE[room]; zf = FLOOR[s["lvl"]]
     walk = s["kind"] in ("corr", "fill")
+    fallback = []
     for pl in s["polys"]:
         a = 0; cx = cy = 0
         for i in range(len(pl)):
@@ -142,6 +143,7 @@ def lights(room):
         if abs(a) < 1e-6: continue
         cx /= 3 * a; cy /= 3 * a; area = abs(a) / 2
         if walk:
+            fallback.append((cx, cy, area))
             continue
         ld = bpy.data.lights.new("g_light", "AREA"); ld.shape = "DISK"
         ld.size = max(0.8, math.sqrt(area) * 0.35); ld.energy = 40 + area * 3.5; ld.color = (1.0, 0.84, 0.66)
@@ -158,6 +160,11 @@ def lights(room):
                     acc = 0.0
                     ld = bpy.data.lights.new("g_light", "POINT"); ld.energy = 90; ld.shadow_soft_size = 0.3; ld.color = (1.0, 0.88, 0.72)
                     ob = bpy.data.objects.new("g_light", ld); bpy.context.scene.collection.objects.link(ob); ob.location = (b_[0], b_[1], zf + 2.5)
+        # мягкий общий свет в каждом коридоре: точки ставятся по рёбрам маршрута и до тоннеля, галереи не доходят
+        for cx, cy, area in fallback:
+                ld = bpy.data.lights.new("g_light", "AREA"); ld.shape = "DISK"
+                ld.size = max(1.5, math.sqrt(area) * 0.6); ld.energy = (40 + area * 3.5) * 0.7; ld.color = (1.0, 0.84, 0.66)
+                ob = bpy.data.objects.new("g_light", ld); bpy.context.scene.collection.objects.link(ob); ob.location = (cx, cy, zf + 2.6)
 
 
 def main():

@@ -239,6 +239,53 @@ def paint_doors(im, name, m):
         im.paste(layer, (0, 0), gap.filter(ImageFilter.GaussianBlur(0.6)))
 
 
+def score(gen_path, name, m):
+    """Автопроверка «не поплыло ли»: генерация против плана комнаты (бесплатно, до показа и сборки).
+    edge — доля контура пола (без проёмов), у которой в генерации есть граница стены в пределах 0,3 м;
+    rock — доля далёкой скалы (дальше 2 м от пола), ставшей светлой (стены/пол уехали наружу, перспектива);
+    dark — доля пола, ставшая тёмной (стена или скала заехала на пол)."""
+    import numpy as np
+    from scipy import ndimage
+    f, k = to_px(m)
+    g = Image.open(gen_path).convert("L").resize((m["w"], m["h"]), Image.LANCZOS)
+    L = np.asarray(g, dtype=np.float32)
+    Ls = ndimage.gaussian_filter(L, 1.2)
+    gm = np.hypot(ndimage.sobel(Ls, 0), ndimage.sobel(Ls, 1))
+    edges = gm > np.percentile(gm, 92)
+    dist = ndimage.distance_transform_edt(~edges) / k        # м до ближайшей границы на генерации
+    dm = Image.new("L", g.size, 0); dd = ImageDraw.Draw(dm)
+    for d in GRAPH["doors"]:
+        if name in d["name"].split("|"):
+            dd.polygon(door_rect_long(d, 0.3, m), fill=255)
+    doors = np.asarray(dm) > 0
+    tot = 0; ds = []
+    for pl in SPACE[name]["polys"]:
+        pts = [f(x, y) for x, y in pl]
+        for i in range(len(pts)):
+            (x0, y0), (x1, y1) = pts[i], pts[(i + 1) % len(pts)]
+            n = max(1, int(math.dist((x0, y0), (x1, y1)) / 2))
+            for t in range(n):
+                x = int(x0 + (x1 - x0) * t / n); y = int(y0 + (y1 - y0) * t / n)
+                if not (0 <= x < g.width and 0 <= y < g.height) or doors[y, x]: continue
+                tot += 1; ds.append(dist[y, x])
+    floor = np.asarray(room_mask(name, m, 0)) > 0
+    inner = floor & ~(np.asarray(wall_ring(name, m, 0.4)) > 0) & ~doors
+    far = ~(np.asarray(room_mask(name, m, 2.0)) > 0) & ~doors
+    rock = float((L[far] > 75).mean()) if far.any() else 0.0
+    dark = float((L[inner] < 35).mean()) if inner.any() else 0.0
+    # выдуманное: сильные границы генерации внутри комнаты (пол + 0,6 м), до которых от границ опоры дальше 0,35 м
+    gd = np.asarray(Image.open(MEDIA / "prep" / f"{name}.png").convert("L"), dtype=np.float32)
+    gd = ndimage.gaussian_filter(gd, 1.2)
+    ge = np.hypot(ndimage.sobel(gd, 0), ndimage.sobel(gd, 1)); ge = ge > max(8.0, np.percentile(ge, 90))
+    gdist = ndimage.distance_transform_edt(~ge) / k
+    zone = (np.asarray(room_mask(name, m, 0.6)) > 0) & ~doors
+    strong = (gm > np.percentile(gm[zone], 90)) & zone if zone.any() else zone
+    extra = float((gdist[strong] > 0.35).mean()) if strong.any() else 0.0
+    ds = np.array(ds or [9.0])
+    return {"edge": round(float((ds < 0.12).mean()), 3), "off_m": round(float(np.percentile(ds, 90)), 2),
+            "extra": round(extra, 3), "rock": round(rock, 3), "dark": round(dark, 3)}
+
+
 def cut(folder, dest):
     """Генерация → плитка для карты: размер опоры, прозрачность вне комнаты (пол + её стены), tiles.json для td.html."""
     meta = json.load(open(GUIDE / "guides.json", encoding="utf-8"))
@@ -281,4 +328,6 @@ def cut(folder, dest):
 
 if __name__ == "__main__":
     if len(sys.argv) > 4: DOOR_MODE = sys.argv[4]
-    {"prep": lambda: prep(), "check": lambda: check(sys.argv[2]), "cut": lambda: cut(sys.argv[2], sys.argv[3])}[sys.argv[1]]()
+    {"score": lambda: [print(p.name, score(p, p.stem.split("_", 2)[2], json.load(open(GUIDE / "guides.json", encoding="utf-8"))[p.stem.split("_", 2)[2]]))
+                       for p in sorted(pathlib.Path(sys.argv[2]).glob("LK-*_*.png")) if not p.stem.endswith("_check")],
+     "prep": lambda: prep(), "check": lambda: check(sys.argv[2]), "cut": lambda: cut(sys.argv[2], sys.argv[3])}[sys.argv[1]]()

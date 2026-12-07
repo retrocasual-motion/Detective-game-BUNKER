@@ -44,8 +44,8 @@ def upload(path):
 def run(j):
     try:
         return go(j)
-    except OSError as e:
-        return f"{j['label']}: network {e}"
+    except Exception as e:   # не только OSError: обрыв при скачивании (IncompleteRead) ронял всю пачку после оплаты
+        return f"{j['label']}: network {type(e).__name__} {e}"
 
 
 def go(j):
@@ -64,7 +64,16 @@ def go(j):
         if s["state"] == "success":
             url = json.loads(s["resultJson"])["resultUrls"][0]
             q = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-            (out / (j["label"] + ".png")).write_bytes(urllib.request.urlopen(q, timeout=120).read())
+            # задание уже оплачено: скачивание повторяем, а при неудаче пишем taskId и адрес, чтобы забрать вручную
+            for k in range(5):
+                try:
+                    (out / (j["label"] + ".png")).write_bytes(urllib.request.urlopen(q, timeout=120).read()); break
+                except Exception:
+                    if k == 4:
+                        with open(out / "_kie_log.jsonl", "a", encoding="utf-8") as f:
+                            f.write(json.dumps({**j, "taskId": t, "url": url, "download": "failed"}, ensure_ascii=False) + "\n")
+                        raise
+                    time.sleep(5)
             with open(out / "_kie_log.jsonl", "a", encoding="utf-8") as f:
                 f.write(json.dumps({**j, "taskId": t, "credits": s.get("creditsConsumed")}, ensure_ascii=False) + "\n")
             return f"{j['label']}: ok {s.get('creditsConsumed')}"
