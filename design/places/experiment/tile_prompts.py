@@ -31,7 +31,8 @@ NO = (
     " Strictly no people, no text, no letters, no numbers, no signs, no papers, no documents, no books lying around, "
     "no clutter, no small loose objects on the floor, tables or beds, no extra furniture beyond the listed pieces, "
     "no second copy of any piece, no plants, no TV, no screens except where stated, no windows, no rust, no dirt, "
-    "no grime, no stains, no blood, no red marks, no red decorative accents. "
+    "no grime, no stains, no blood, no red marks, no red decorative accents, no warning tape, no debris, "
+    "no traces of any incident. "
     "Clean realistic materials with light, believable wear only."
 )
 ZONE = {
@@ -62,47 +63,8 @@ LOOK = {
           "grade — no overall teal or green tint; the zone colour stays a clear accent, distinct from other rooms. "
           "Rich but slightly muted colours. No visible ceiling lamps or overhead fixtures (the ceiling is removed).",
 }
-ROOM = {
-    "Общая зона": "Room: the common room (dining and lounge) — the warmest, cosiest place of the shelter. Floor: warm "
-        "wood-look linoleum. A large terracotta-red wool rug under the lounge. Sofas and armchairs in muted ochre and "
-        "olive fabric; tables, chairs and cabinets in dark wood.",
-    "Медкабинет": "Room: small medical room of the shelter — cleaner and lighter than the rest, light grey linoleum floor. "
-        "Not an operating room: no surgical lamp, no hospital beds, no white tiles. The doctor's desk has one closed "
-        "computer terminal on it and nothing else.",
-    "Жилая 3": "Room: a small two-bed bedroom of the living block. Floor: wood-look linoleum. Beds with plain grey-blue "
-        "blankets and white pillows, made neatly; furniture in dark wood.",
-    "Коридор жилого блока": "This image shows ONLY a narrow, completely EMPTY curved corridor of the living block — no "
-        "furniture of any kind, no beds, no benches, no shelves, no cabinets, nothing standing on the floor. Floor: "
-        "wood-look linoleum with a subtle worn walking path along the middle. The light rectangles cutting through the "
-        "thick walls on both sides are door openings into rooms that are NOT part of this image: draw each as an open "
-        "doorway with a thin ochre door frame on BOTH walls of the corridor (inner and outer), every opening clearly visible as a dark gap in the wall; no door leaves sticking out into the corridor; keep everything beyond the openings dark. The open left end continues "
-        "as an arch into the common room — keep it as plain floor fading out.",
-}
-# светильники — по описи (INVENTORY, «Вид») и по логике типа комнаты; только эти, количество точно (автор 07.12)
-LIGHT = {
-    "Общая зона": "Light sources — count them exactly: TWO brass floor lamps with warm fabric shades in the lounge (one "
-        "at the end of each sofa) and FOUR brass wall sconces in total, spaced far apart along the long walls. Nothing "
-        "else gives light: no table lamps, no side tables, no extra sconces. Warmest, cosiest light of the shelter; the "
-        "dining area is a little less lit than the lounge. The coffee table is empty.",
-    "Медкабинет": "Light sources (exactly these, no others): two plain flat white wall-mounted plafond lights, one on each "
-        "long wall, giving clean neutral-white, slightly cool, strict clinical light. No floor lamps, no table lamps, "
-        "no warm sconces.",
-    "Жилая 3": "Light sources (exactly these, no others): two small brass wall sconces, one on the wall above the head of "
-        "each bed, warm and soft. No floor lamps, no ceiling light.",
-    "Коридор жилого блока": "Light sources (exactly these, no others): three plain round wall plafonds evenly spaced along "
-        "the outer (longer) wall, warm-neutral light; the corridor gets a little darker between them.",
-}
-EN = {
-    "длинный стол": "long dark-wood dining table with six wooden chairs around it", "ковёр": "large terracotta-red rug",
-    "диван": "fabric sofa", "кресло": "fabric armchair", "журнальный столик": "low wooden coffee table",
-    "книжный шкаф": "dark wooden bookcase", "тумба проигрывателя": "low cabinet with a vinyl record player on top",
-    "полка пластинок": "small shelf of vinyl records", "доска объявлений": "notice board on the wall with a few blank pinned sheets",
-    "кулер": "water cooler", "стол медика": "doctor's desk with one chair", "стеклянный шкаф": "glass-front medicine cabinet",
-    "кушетка": "padded examination couch", "тумба копира": "small cabinet with an office copier on it",
-    "щит ключей": "small key board on the wall", "раковина": "small wall sink", "кровать": "single bed",
-    "тумбочка": "small bedside table", "шкаф": "wardrobe", "столик": "small table with one chair",
-}
-SKIP = {"стул", "спинка", "изголовье", "проигрыватель", "копир"}   # входят в соседнюю вещь
+# что в комнате и какой свет — для всех помещений в tile_rooms.py (правила автора 07.12)
+from tile_rooms import ROOMS, EN, SKIP
 
 
 def where(b):
@@ -115,7 +77,8 @@ def where(b):
 def layout(room):
     items = [f for f in META[room].get("furn", []) if f["kind"] not in SKIP]
     if not items: return ""
-    parts = [f"{EN.get(f['kind'], f['kind'])} at the {where(f['box'])}" for f in items]
+    en = {**EN, **ROOMS[room].get("en", {})}
+    parts = [f"{en.get(f['kind'], f['kind'])} at the {where(f['box'])}" for f in items]
     return (" Exact furniture list with positions in the attached image (each piece exactly once, nothing else): "
             + "; ".join(parts) + ".")
 
@@ -129,8 +92,11 @@ def doors(room):
 
 
 def prompt(room, look):
-    z = SPACE[room]["zone"]
-    return (BASE + ROOM[room] + layout(room) + doors(room) + " " + ZONE.get(z, "") + " " + LIGHT.get(room, "") + " "
+    r = ROOMS[room]
+    if "part_of" in r:
+        raise SystemExit(f"{room}: рисуется в плитке «{r['part_of']}», отдельного задания нет")
+    z = r.get("zone", SPACE[room]["zone"])
+    return (BASE + r["desc"] + layout(room) + doors(room) + " " + ZONE.get(z, "") + " " + r["light"] + " "
             + LOOK[look] + NO)
 
 

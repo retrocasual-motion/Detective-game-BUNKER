@@ -104,38 +104,79 @@ def check(folder):
 ZCOL = {"live": (176, 138, 58), "work": (31, 92, 99), "serv": (95, 95, 64)}   # арт-библия §5
 
 
-def door_mask(name, m):
+DOOR_MODE = "A"   # A — разрыв в стене (пол продолжается, косяки цветом зоны); B — то же + закрытое полотно цветом зоны
+
+
+def wall_ring(name, m, r_m, size=None):
+    """Полоса ±r_m вокруг контура пола комнаты — там генератор рисует стену (верх стены и её внутреннюю грань)."""
+    f, k = to_px(m)
+    W, H = size or (m["w"], m["h"])
+    im = Image.new("L", (W, H), 0); d = ImageDraw.Draw(im); r = r_m * k
+    for pl in SPACE[name]["polys"]:
+        pts = [f(x, y) for x, y in pl]
+        d.line(pts + [pts[0]], fill=255, width=int(2 * r))
+        for x, y in pts: d.ellipse((x - r, y - r, x + r, y + r), fill=255)
+    return im
+
+
+def door_gap(door, m, size, name):
+    """Где прорезать проём на плитке комнаты name: прямоугольник прохода ∩ полоса стены вокруг этой комнаты."""
     f, _ = to_px(m)
-    im = Image.new("L", (m["w"], m["h"]), 0); d = ImageDraw.Draw(im)
+    im = Image.new("L", size, 0); ImageDraw.Draw(im).polygon([f(x, y) for x, y in door["rect"]], fill=255)
+    # только полоса стены со стороны этой комнаты, без хвоста наружу (иначе проём торчит «квадратиком» на соседа)
+    return ImageChops.multiply(ImageChops.multiply(im, wall_ring(name, m, 0.5, size)), room_mask(name, m, 0.25, size))
+
+
+def door_mask(name, m):
+    im = Image.new("L", (m["w"], m["h"]), 0)
     for door in GRAPH["doors"]:
         if name in door["name"].split("|"):
-            d.polygon([f(x, y) for x, y in door["rect"]], fill=255)
+            im = ImageChops.lighter(im, door_gap(door, m, im.size, name))
     return im
 
 
 def paint_doors(im, name, m):
-    """Проёмы дверей — кодом точно по графу (генератор их теряет): проход сквозь стену тёмным полом, косяки цветом зоны."""
+    """Проёмы дверей — кодом точно по графу (генератор их теряет). Рисуется только разрыв в стене: пол комнаты
+    продолжается в проём, по краям разрыва — косяки цветом зоны; B — ещё и закрытое стальное полотно посередине стены."""
     f, k = to_px(m)
-    d = ImageDraw.Draw(im)
+    col = ZCOL.get(SPACE[name]["zone"], (140, 130, 115))
     for door in GRAPH["doors"]:
         rooms = door["name"].split("|")
         if name not in rooms: continue
         pts = [f(x, y) for x, y in door["rect"]]
-        # цвет прохода — пол этой комнаты у двери, чуть темнее (проход под перемычкой)
-        near = Image.new("L", im.size, 0); nd = ImageDraw.Draw(near)
-        cx = sum(p[0] for p in pts) / 4; cy = sum(p[1] for p in pts) / 4; r = 1.2 * k
-        nd.ellipse((cx - r, cy - r, cx + r, cy + r), fill=255)
-        near = ImageChops.multiply(near, room_mask(name, m, 0))
-        px = [im.getpixel((x, y)) for x in range(max(0, int(cx - r)), min(im.width, int(cx + r)), 3)
-              for y in range(max(0, int(cy - r)), min(im.height, int(cy + r)), 3) if near.getpixel((x, y))]
-        base = tuple(int(sorted(c[i] for c in px)[len(px) // 2] * 0.78) for i in range(3)) if px else (70, 58, 46)
-        d.polygon(pts, fill=base)
-        col = ZCOL.get(SPACE[name]["zone"], (140, 130, 115))
-        w = max(2, int(0.05 * k))
-        for i in range(4):     # косяки — длинные стороны прямоугольника (вдоль прохода)
-            a, b = pts[i], pts[(i + 1) % 4]
-            if math.dist(a, b) > math.dist(pts[(i + 1) % 4], pts[(i + 2) % 4]) * 0.999:
-                d.line([a, b], fill=col, width=w)
+        gap = door_gap(door, m, im.size, name)
+        if not gap.getbbox(): continue
+        # проём — продолжение пола: копия пола этой комнаты, сдвинутая вдоль прохода внутрь комнаты на ~1,1 м
+        # (с фактурой и светом, а не плоской заливкой — плоское пятно на фото читается как наклейка)
+        cx = sum(p[0] for p in pts) / 4; cy = sum(p[1] for p in pts) / 4
+        long_ = max(range(4), key=lambda i: math.dist(pts[i], pts[(i + 1) % 4]))
+        ux, uy = pts[(long_ + 1) % 4][0] - pts[long_][0], pts[(long_ + 1) % 4][1] - pts[long_][1]
+        L = math.hypot(ux, uy); ux, uy = ux / L, uy / L
+        sh = 1.1 * k
+        fl = room_mask(name, m, 0)        # в какую сторону от проёма лежит пол этой комнаты
+        def inside(sx, sy):
+            return 0 <= sx < im.width and 0 <= sy < im.height and fl.getpixel((int(sx), int(sy))) > 0
+        if not inside(cx + ux * sh, cy + uy * sh) and inside(cx - ux * sh, cy - uy * sh): ux, uy = -ux, -uy
+        layer = im.transform(im.size, Image.AFFINE, (1, 0, ux * sh, 0, 1, uy * sh), Image.BILINEAR)
+        layer = Image.blend(layer, Image.new("RGB", im.size, (0, 0, 0)), 0.12)   # под перемычкой чуть темнее
+        d = ImageDraw.Draw(layer)
+        w = max(2, int(0.06 * k))
+        long_sides = [(pts[i], pts[(i + 1) % 4]) for i in range(4)
+                      if math.dist(pts[i], pts[(i + 1) % 4]) >= math.dist(pts[(i + 1) % 4], pts[(i + 2) % 4]) * 0.999]
+        for a_, b_ in long_sides:
+            d.line([a_, b_], fill=col, width=w)
+        if DOOR_MODE == "B" and len(long_sides) == 2:
+            (a1, b1), (a2, b2) = long_sides
+            # середина стены: центр разрыва вдоль прохода
+            bb = gap.getbbox()
+            gx, gy = [(bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2]
+            ux, uy = b1[0] - a1[0], b1[1] - a1[1]; L = math.hypot(ux, uy); ux, uy = ux / L, uy / L
+            px_, py_ = a2[0] - a1[0], a2[1] - a1[1]          # поперёк прохода — ширина двери
+            t = 0.05 * k
+            poly = [(gx - px_ / 2 - ux * t, gy - py_ / 2 - uy * t), (gx + px_ / 2 - ux * t, gy + py_ / 2 - uy * t),
+                    (gx + px_ / 2 + ux * t, gy + py_ / 2 + uy * t), (gx - px_ / 2 + ux * t, gy - py_ / 2 + uy * t)]
+            d.polygon(poly, fill=tuple(int(c * 0.85) for c in col))
+        im.paste(layer, (0, 0), gap.filter(ImageFilter.GaussianBlur(0.6)))
 
 
 def cut(folder, dest):
@@ -161,4 +202,5 @@ def cut(folder, dest):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 4: DOOR_MODE = sys.argv[4]
     {"prep": lambda: prep(), "check": lambda: check(sys.argv[2]), "cut": lambda: cut(sys.argv[2], sys.argv[3])}[sys.argv[1]]()
