@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>OP-C · план на доске</title>
+<style>
+  html,body{margin:0;width:1600px;height:900px;overflow:hidden;background:#000}
+  body{font-family:Bahnschrift;font-weight:300;font-stretch:75%;color:#efe9dc;letter-spacing:2px}
+  #wall{position:absolute;inset:0;background:url(assets/bg_wall.jpg) center/cover;filter:brightness(.92)}
+  #wall::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.55))}
+  .top{position:absolute;top:22px;font-size:24px;text-shadow:0 1px 3px #000}
+  .br{border:1.5px solid #efe9dc;border-top:none;border-bottom:none;padding:4px 12px}
+  .red{border-color:#c4473a}
+  #crumb{position:absolute;top:70px;left:28px;font-size:18px;display:flex;gap:12px;align-items:center;text-shadow:0 1px 3px #000}
+  .esc{border:1px solid #bfb8a8;border-radius:4px;font-size:11px;padding:1px 5px;letter-spacing:1px}
+  #sheet{position:absolute;left:232px;top:104px;width:1240px;height:600px;transform:rotate(.5deg);
+    background:#eee9dc;box-shadow:3px 10px 14px rgba(40,15,0,.45)}
+  #sheet::after{content:"";position:absolute;inset:0;background:
+     linear-gradient(90deg,rgba(0,0,0,0) 49.6%,rgba(80,60,30,.15) 49.9%,rgba(255,255,255,.3) 50.1%,rgba(0,0,0,0) 50.6%)}
+  .pin{position:absolute;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f4e3a8,#a88534 60%,#5e4718);box-shadow:3px 5px 4px rgba(40,15,0,.55)}
+  #map{position:absolute;left:20px;top:14px;width:1200px;height:572px}
+  #roster{position:absolute;left:96px;top:120px;width:110px}
+  .pol{position:absolute;width:74px;padding:5px 5px 4px;background:#f2efe6;box-shadow:2px 6px 8px rgba(40,15,0,.5);text-align:center;font-size:13px;color:#2e2b26;letter-spacing:1px}
+  .pol img{width:74px;height:74px;object-fit:cover;display:block;border-bottom:4px solid}
+  .pol.on{opacity:.35}
+  .pol .pin{left:34px;top:-6px}
+  /* полоска шкалы приколота лентой внизу доски */
+  #strip{position:absolute;left:380px;top:735px;width:1110px;height:104px;background:#efeadf;transform:rotate(-.4deg);box-shadow:2px 8px 10px rgba(40,15,0,.45)}
+  .tape{position:absolute;width:70px;height:26px;background:rgba(235,228,205,.55);border:1px solid rgba(255,255,255,.25);box-shadow:0 1px 2px rgba(0,0,0,.15)}
+  #tl{position:absolute;inset:0;width:100%;height:100%}
+  #ctrl{position:absolute;left:96px;top:752px;display:flex;align-items:center;gap:18px}
+  #play{width:62px;height:62px;border-radius:50%;border:1.5px solid #efe9dc;display:grid;place-items:center;background:rgba(0,0,0,.35)}
+  #clock{font-size:40px;letter-spacing:3px;text-shadow:0 2px 5px #000}
+  #speed{position:absolute;left:96px;top:830px;display:flex;gap:6px;font-size:16px}
+  #speed span{padding:2px 8px;border:1px solid rgba(239,233,220,.45);background:rgba(0,0,0,.3)}
+  #speed .on{border-color:#efe9dc;background:rgba(239,233,220,.2)}
+  #hint{position:absolute;right:28px;bottom:6px;font-size:13px;color:#e6dccb;letter-spacing:1.5px;text-shadow:0 1px 3px #000}
+</style></head>
+<body>
+<div id="wall"></div>
+<div id="sheet"><svg id="map"></svg>
+  <div class="pin" style="left:8px;top:8px"></div><div class="pin" style="right:8px;top:8px"></div>
+  <div class="pin" style="left:8px;bottom:8px"></div><div class="pin" style="right:8px;bottom:8px"></div></div>
+<div id="strip"><svg id="tl"></svg>
+  <div class="tape" style="left:-24px;top:34px;transform:rotate(-8deg)"></div><div class="tape" style="right:-24px;top:38px;transform:rotate(6deg)"></div></div>
+<div class="top" style="left:28px">МЕНЮ</div>
+<div class="top br red" style="left:130px">РЕШИТЬ ДЕЛО</div>
+<div class="top br" style="right:28px">ПОИСК</div>
+<div id="crumb"><span class="esc">ESC</span><span>СТЕНА&nbsp;&nbsp;/&nbsp;&nbsp;ЭКСПЕРИМЕНТ</span></div>
+<div id="roster"></div>
+<div id="ctrl"><div id="play"><svg width="24" height="26"><path d="M5,2 L22,13 L5,24 Z" fill="none" stroke="#efe9dc" stroke-width="1.8"/></svg></div><div id="clock"></div></div>
+<div id="speed"><span>1×</span><span class="on">3×</span><span>10×</span></div>
+<div id="hint">ЛКМ — ПРИКОЛОТЬ ФИШКУ &nbsp;|&nbsp; КОЛЕСО — БЛИЖЕ &nbsp;|&nbsp; ПРОБЕЛ — ПУСК</div>
+<script type="module">
+import { load, drawPlan, drawRoute, where, token, scene, drawTimeline, PEOPLE, ORDER, NOW, hms, el } from "./mapdraw.js";
+const { data, g } = await load();
+const INK = "#34312b";
+const th = {
+  pad: 10, gap: 60, head: 56,
+  walk: "#f5f1e6", stair: "#d9d2c2", wall: INK, wallW: 2.2,
+  zone: { work: "#bfd2cf", live: "#e8d6a8", serv: "#e0c3b0" },
+  label: { font: "Bahnschrift", size: 22, color: INK, upper: true, spacing: 1.5 },
+  defs: (d) => {
+    const sh = el("filter", { id: "pinsh", x: "-50%", y: "-50%", width: "200%", height: "200%" }, d);
+    el("feGaussianBlur", { stdDeviation: 2.5 }, sh);
+  },
+  levelHead: (lay, x, y, w, lvl) => {
+    const t = el("text", { x: x + 4, y: y - 24, "font-family": "Bahnschrift", "font-size": 30, fill: INK, "letter-spacing": 5 }, lay);
+    t.textContent = lvl === "up" ? "ВЕРХНИЙ ЯРУС" : "НИЖНИЙ ЯРУС";
+  },
+  stairMark: (root, X, Y, ch) => {
+    el("circle", { cx: X, cy: Y, r: 16, fill: "#f5f1e6", stroke: INK, "stroke-width": 1.8 }, root);
+    const t = el("text", { x: X, y: Y + 7, "text-anchor": "middle", "font-family": "Bahnschrift", "font-size": 20, fill: INK }, root);
+    t.textContent = ch;
+  },
+};
+const svg = document.getElementById("map");
+const ctx = drawPlan(svg, data, th);
+const items = scene(g);
+const gR = el("g", {}, svg), gT = el("g", {}, svg);
+// маршрут — нить на булавках: тень, нить, светлая жилка
+for (const it of items) {
+  const c = PEOPLE[it.who].c;
+  drawRoute(ctx, gR, it.poly, { stroke: c, "stroke-width": 2.5, "stroke-dasharray": "1 8", opacity: .7 });
+  drawRoute(ctx, gR, it.poly, { stroke: "rgba(40,15,0,.35)", "stroke-width": 5, transform: "translate(2,4)" }, it.s);
+  drawRoute(ctx, gR, it.poly, { stroke: c, "stroke-width": 4 }, it.s);
+  drawRoute(ctx, gR, it.poly, { stroke: "rgba(255,255,255,.35)", "stroke-width": 1, "stroke-dasharray": "3 3" }, it.s);
+  const w = where(ctx, it.poly, it.s);
+  token(gT, w.X, w.Y, it.who, { r: 22, base: "#f2efe6", baseW: 4, ringW: 3, sx: 4, sy: 7, shadowColor: "rgba(40,15,0,.5)", shadowFilter: "url(#pinsh)" });
+  el("circle", { cx: w.X, cy: w.Y - 24, r: 6, fill: "#b8953e", stroke: "#5e4718", "stroke-width": 1 }, gT);
+}
+svg.querySelectorAll("text").forEach((t) => { t.style.fontStretch = "75%"; t.style.fontWeight = 300; });
+const R = document.getElementById("roster");
+const pos = [[0,0,-3],[0,148,2],[0,296,-2],[0,444,3]];
+// восемь карточек в два столбца, приколоты слева от плана
+const L = document.body;
+ORDER.forEach((k, i) => {
+  const on = items.some((x) => x.who === k);
+  const col = i % 2, row = Math.floor(i / 2);
+  const x = 20 + col * 92 - 4, y = 118 + row * 146, rot = [-3, 2, 1, -2, 2, -1, -3, 2][i];
+  L.insertAdjacentHTML("beforeend", `<div class="pol ${on ? "on" : ""}" style="left:${x}px;top:${y}px;transform:rotate(${rot}deg)"><div class="pin"></div><img src="assets/p_${k}.jpg" style="border-color:${PEOPLE[k].c}">${PEOPLE[k].n}</div>`);
+});
+document.getElementById("clock").textContent = hms(NOW);
+drawTimeline(document.getElementById("tl"), 1110, 104, items, {
+  font: "Bahnschrift", ink: INK, faint: "rgba(52,49,43,.5)", head: "#1d1b18", headW: 2, fontSize: 16, spacing: 1, right: 60, left: 20,
+  barH: 6, rowH: 19, rulerH: 34,
+  flag: (s, x, y, w, c) => el("circle", { cx: x, cy: y, r: 7, fill: "#b8953e", stroke: "#5e4718", "stroke-width": 1 }, s),
+});
+document.getElementById("tl").querySelectorAll("text").forEach((t) => { t.style.fontStretch = "75%"; t.style.fontWeight = 300; });
+window.__ready = true;
+</script>
+</body></html>

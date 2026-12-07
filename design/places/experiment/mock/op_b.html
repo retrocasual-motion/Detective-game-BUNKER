@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>OP-B · программа на компьютере</title>
+<style>
+  html,body{margin:0;width:1600px;height:900px;overflow:hidden;background:#000}
+  body{font-family:Bahnschrift;font-weight:300;font-stretch:75%;color:#e9e3d6;letter-spacing:2px}
+  #bg{position:absolute;inset:0;background:url(assets/bg_desk_blur.jpg) center/cover}
+  .top{position:absolute;top:22px;font-size:24px}
+  .br{border:1.5px solid #e9e3d6;border-top:none;border-bottom:none;padding:4px 12px}
+  .red{border-color:#c4473a}
+  #crumb{position:absolute;top:70px;left:28px;font-size:18px;display:flex;gap:12px;align-items:center}
+  .esc{border:1px solid #bfb8a8;border-radius:4px;font-size:11px;padding:1px 5px;letter-spacing:1px}
+  #hint{position:absolute;right:28px;bottom:8px;font-size:13px;color:#a9a294;letter-spacing:1.5px}
+  /* монитор анфас (правило «экран всегда ровно к нам») */
+  #mon{position:absolute;left:118px;top:104px;width:1364px;height:766px;border-radius:14px;background:linear-gradient(#2b2c2e,#1b1c1e);box-shadow:0 20px 40px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08)}
+  #scr{position:absolute;left:28px;top:24px;right:28px;bottom:44px;background:url(assets/screen.jpg) center/cover;overflow:hidden;
+    font-family:Tahoma,Verdana,sans-serif;font-stretch:normal;font-weight:normal;letter-spacing:0;color:#000}
+  #scr::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.05),rgba(255,255,255,0) 40%);pointer-events:none}
+  .led{position:absolute;right:40px;bottom:18px;width:7px;height:7px;border-radius:50%;background:#5fb55a;box-shadow:0 0 6px #5fb55a}
+  /* окно в духе 2009 */
+  #win{position:absolute;left:14px;top:12px;right:14px;bottom:40px;background:#ece9d8;border:1px solid #0831d9;border-radius:7px 7px 0 0;box-shadow:2px 4px 10px rgba(0,0,0,.5)}
+  #title{height:28px;border-radius:6px 6px 0 0;background:linear-gradient(#3d95ff,#0a5bdc 18%,#0b4fd0 70%,#0841b5);color:#fff;font:bold 13px Tahoma;display:flex;align-items:center;padding-left:9px;gap:7px;text-shadow:1px 1px #0a2a7a}
+  #title .b{margin-left:auto;display:flex;gap:2px;padding-right:4px}
+  #title .b span{width:21px;height:21px;border-radius:3px;border:1px solid #fff;background:linear-gradient(#4f9bff,#1c64e0);display:grid;place-items:center;font-size:11px}
+  #title .b span.x{background:linear-gradient(#e7856a,#c3401f)}
+  #menu{height:20px;font-size:12px;display:flex;gap:14px;padding-left:8px;align-items:center;border-bottom:1px solid #c5c2b2}
+  #body{position:absolute;top:50px;left:0;right:0;bottom:84px;display:flex}
+  #list{width:132px;background:#fff;border:1px solid #7f9db9;margin:6px 0 6px 6px;overflow:hidden}
+  #list .row{display:flex;align-items:center;gap:6px;padding:4px 5px;font-size:12px;border-bottom:1px solid #eef}
+  #list .row img{width:34px;height:34px;object-fit:cover;border:2px solid}
+  #list .row.on{background:#316ac5;color:#fff}
+  #list .row.used{color:#888}
+  #canvas{flex:1;margin:6px;background:#fff;border:1px solid #7f9db9;position:relative;overflow:hidden}
+  #map{position:absolute;left:6px;top:6px;width:calc(100% - 12px);height:calc(100% - 12px);overflow:hidden}
+  #trk{position:absolute;left:6px;right:6px;bottom:24px;height:56px;display:flex;align-items:center;gap:10px;padding:0 6px;background:linear-gradient(#f7f6ef,#e3e0d0);border:1px solid #b8b5a3;border-radius:3px}
+  #play{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#8fd0ff,#1f6fd6 60%,#0b3f97);border:1px solid #0b3f97;display:grid;place-items:center;flex:none;box-shadow:0 1px 2px rgba(0,0,0,.4)}
+  #clock{font:bold 22px Tahoma;width:100px;flex:none}
+  #spd{font-size:11px;flex:none;display:flex;gap:3px}
+  #spd span{border:1px solid #888;padding:1px 4px;background:#fff}
+  #spd .on{background:#316ac5;color:#fff;border-color:#0b3f97}
+  #tl{flex:1;height:54px}
+  #status{position:absolute;left:0;right:0;bottom:0;height:20px;font-size:11px;border-top:1px solid #c5c2b2;display:flex;align-items:center;padding-left:8px;color:#333}
+  #task{position:absolute;left:0;right:0;bottom:0;height:30px;background:linear-gradient(#3168d5,#245edc 10%,#1941a5);display:flex;align-items:center}
+  #start{height:30px;padding:0 18px 0 12px;background:linear-gradient(#53b653,#3c9a3c 60%,#2f7d2f);color:#fff;font:italic bold 15px Tahoma;display:flex;align-items:center;border-radius:0 9px 9px 0;text-shadow:1px 1px #1b4d1b}
+  #tb{margin-left:8px;height:22px;width:190px;background:#1e52b7;border:1px solid #0f3a8e;border-radius:3px;color:#fff;font-size:11px;display:flex;align-items:center;padding-left:8px}
+  #clk{margin-left:auto;height:30px;padding:0 14px;background:#0f8ce9;color:#fff;font-size:11px;display:flex;align-items:center;border-left:1px solid #0b5aa5}
+</style></head>
+<body>
+<div id="bg"></div>
+<div class="top" style="left:28px">МЕНЮ</div>
+<div class="top br red" style="left:130px">РЕШИТЬ ДЕЛО</div>
+<div class="top br" style="right:28px">ПОИСК</div>
+<div id="crumb"><span class="esc">ESC</span><span>СТОЛ&nbsp;&nbsp;/&nbsp;&nbsp;КОМПЬЮТЕР</span></div>
+<div id="mon"><div id="scr">
+  <div id="win">
+    <div id="title"><span>▦</span>Реконструкция маршрутов<div class="b"><span>_</span><span>□</span><span class="x">✕</span></div></div>
+    <div id="menu"><span>Файл</span><span>Правка</span><span>Вид</span><span>Справка</span></div>
+    <div id="body"><div id="list"></div><div id="canvas"><svg id="map"></svg></div></div>
+    <div id="trk">
+      <div id="play"><svg width="16" height="18"><path d="M3,1 L15,9 L3,17 Z" fill="#fff"/></svg></div>
+      <div id="clock"></div>
+      <div id="spd"><span>1×</span><span class="on">3×</span><span>10×</span></div>
+      <svg id="tl"></svg>
+    </div>
+    <div id="status">Готово</div>
+  </div>
+  <div id="task"><div id="start">пуск</div><div id="tb">Реконструкция маршрутов</div><div id="clk">23:12</div></div>
+</div><div class="led"></div></div>
+<div id="hint">ЛКМ — ТЯНУТЬ ФИШКУ &nbsp;|&nbsp; КОЛЕСО — БЛИЖЕ &nbsp;|&nbsp; ESC — ОТОЙТИ ОТ ЭКРАНА</div>
+<script type="module">
+import { load, drawPlan, drawRoute, where, token, scene, drawTimeline, PEOPLE, ORDER, NOW, hms, el } from "./mapdraw.js";
+const { data, g } = await load();
+const INK = "#3a3a3a";
+const th = {
+  pad: 10, gap: 60, head: 50,
+  walk: "#ffffff", stair: "#d9d9d9", wall: "#555", wallW: 1.6,
+  zone: { work: "#a6d3d6", live: "#f3d98f", serv: "#ebb9a1" },
+  label: { font: "Tahoma", size: 19, color: "#222" },
+  levelHead: (lay, x, y, w, lvl) => {
+    const t = el("text", { x: x + 4, y: y - 20, "font-family": "Tahoma", "font-size": 24, "font-weight": "bold", fill: "#1c3f8f" }, lay);
+    t.textContent = lvl === "up" ? "Верхний ярус" : "Нижний ярус";
+  },
+  stairMark: (root, X, Y, ch) => {
+    el("rect", { x: X - 14, y: Y - 14, width: 28, height: 28, fill: "#fff", stroke: "#1c3f8f", "stroke-width": 2 }, root);
+    const t = el("text", { x: X, y: Y + 7, "text-anchor": "middle", "font-family": "Tahoma", "font-size": 18, "font-weight": "bold", fill: "#1c3f8f" }, root);
+    t.textContent = ch;
+  },
+};
+const svg = document.getElementById("map");
+const ctx = drawPlan(svg, data, th);
+const items = scene(g);
+const gR = el("g", {}, svg), gT = el("g", {}, svg);
+for (const it of items) {
+  drawRoute(ctx, gR, it.poly, { stroke: PEOPLE[it.who].c, "stroke-width": 3, "stroke-dasharray": "6 5", opacity: .8 });
+  drawRoute(ctx, gR, it.poly, { stroke: PEOPLE[it.who].c, "stroke-width": 5 }, it.s);
+  const w = where(ctx, it.poly, it.s);
+  token(gT, w.X, w.Y, it.who, { r: 20, ringW: 3, sy: 2, shadowColor: "rgba(0,0,0,.3)" });
+}
+const L = document.getElementById("list");
+ORDER.forEach((k) => {
+  const used = items.some((x) => x.who === k);
+  L.insertAdjacentHTML("beforeend", `<div class="row ${k === "adam" ? "on" : used ? "used" : ""}"><img src="assets/p_${k}.jpg" style="border-color:${PEOPLE[k].c}">${PEOPLE[k].n}</div>`);
+});
+document.getElementById("clock").textContent = hms(NOW);
+drawTimeline(document.getElementById("tl"), 1000, 54, items, {
+  font: "Tahoma", ink: "#222", faint: "#999", head: "#1c3f8f", headW: 2, fontSize: 11, right: 50, left: 6,
+  barH: 5, rowH: 7, rulerH: 22,
+});
+window.__ready = true;
+</script>
+</body></html>

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>OP-D · экран игры (H1)</title>
+<style>
+  html,body{margin:0;width:1600px;height:900px;overflow:hidden;background:#000}
+  body{font-family:Bahnschrift;font-weight:300;font-stretch:75%;color:#e9e3d6;letter-spacing:2px}
+  #bg{position:absolute;inset:0;background:url(assets/bg_desk_blur.jpg) center/cover}
+  #bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 55% 45%,rgba(8,9,10,.55),rgba(0,0,0,.88))}
+  .top{position:absolute;top:22px;font-size:24px}
+  .br{border:1.5px solid #e9e3d6;border-top:none;border-bottom:none;padding:4px 12px}
+  .red{border-color:#c4473a}
+  #crumb{position:absolute;top:70px;left:28px;font-size:18px;display:flex;gap:12px;align-items:center}
+  .esc{border:1px solid #bfb8a8;border-radius:4px;font-size:11px;padding:1px 5px;letter-spacing:1px}
+  #roster{position:absolute;left:28px;top:118px;width:92px;display:flex;flex-direction:column;gap:7px;align-items:center}
+  .chip{display:flex;flex-direction:column;align-items:center;font-size:14px;gap:1px}
+  .chip img{width:48px;height:48px;border-radius:50%;object-fit:cover;border:3px solid}
+  .chip.on{opacity:.35}
+  #map{position:absolute;left:130px;top:100px;width:1450px;height:665px}
+  #bar{position:absolute;left:28px;right:28px;bottom:26px;height:105px;display:flex;align-items:center;gap:22px}
+  #play{width:66px;height:66px;border-radius:50%;border:1.5px solid #e9e3d6;display:grid;place-items:center;flex:none}
+  #clock{font-size:46px;letter-spacing:3px;width:190px;flex:none}
+  #speed{display:flex;gap:6px;font-size:17px;flex:none}
+  #speed span{padding:3px 8px;border:1px solid rgba(233,227,214,.35)}
+  #speed .on{border-color:#e9e3d6;background:rgba(233,227,214,.12)}
+  #tl{flex:1;height:110px}
+  #hint{position:absolute;right:28px;bottom:6px;font-size:13px;color:#a9a294;letter-spacing:1.5px}
+</style></head>
+<body>
+<div id="bg"></div>
+<div class="top" style="left:28px">МЕНЮ</div>
+<div class="top br red" style="left:130px">РЕШИТЬ ДЕЛО</div>
+<div class="top br" style="right:28px">ПОИСК</div>
+<div id="crumb"><span class="esc">ESC</span><span>СТОЛ&nbsp;&nbsp;/&nbsp;&nbsp;ЛИСТ 07&nbsp;&nbsp;/&nbsp;&nbsp;ЭКСПЕРИМЕНТ</span></div>
+<div id="roster"></div>
+<svg id="map"></svg>
+<div id="bar">
+  <div id="play"><svg width="26" height="28"><path d="M5,2 L24,14 L5,26 Z" fill="none" stroke="#e9e3d6" stroke-width="1.8"/></svg></div>
+  <div id="clock"></div>
+  <div id="speed"><span>1×</span><span class="on">3×</span><span>10×</span></div>
+  <svg id="tl"></svg>
+</div>
+<div id="hint">ЛКМ — ТЯНУТЬ ФИШКУ &nbsp;|&nbsp; КОЛЕСО — БЛИЖЕ &nbsp;|&nbsp; ПРОБЕЛ — ПУСК</div>
+<script type="module">
+import { load, drawPlan, drawRoute, where, token, scene, drawTimeline, PEOPLE, ORDER, NOW, hms, el } from "./mapdraw.js";
+const { data, g } = await load();
+const INK = "#e9e3d6";
+const th = {
+  pad: 10, gap: 60, head: 56,
+  walk: "#46443d", stair: "#5b5850", wall: "#cfc8b8", wallW: 2,
+  zone: { work: "#1f4d52", live: "#5e4a26", serv: "#5a372c" },
+  label: { font: "Bahnschrift", size: 25, color: INK, numColor: "#d9cfb6", upper: true, spacing: 2 },
+  levelHead: (lay, x, y, w, lvl) => {
+    const t = el("text", { x: x + 4, y: y - 26, "font-family": "Bahnschrift", "font-size": 34, fill: INK, "letter-spacing": 5,
+      style: "font-weight:300;font-stretch:75%" }, lay);
+    t.textContent = lvl === "up" ? "ВЕРХНИЙ ЯРУС" : "НИЖНИЙ ЯРУС";
+    el("line", { x1: x + 4, x2: x + 260, y1: y - 14, y2: y - 14, stroke: INK, "stroke-width": 1, opacity: .5 }, lay);
+  },
+  stairMark: (root, X, Y, ch) => {
+    el("circle", { cx: X, cy: Y, r: 17, fill: "#14140f", stroke: INK, "stroke-width": 1.6 }, root);
+    const t = el("text", { x: X, y: Y + 7, "text-anchor": "middle", "font-family": "Bahnschrift", "font-size": 21, fill: INK }, root);
+    t.textContent = ch;
+  },
+};
+const svg = document.getElementById("map");
+svg.querySelectorAll("text").forEach((t) => (t.style.fontStretch = "75%"));
+const ctx = drawPlan(svg, data, th);
+svg.querySelectorAll("text").forEach((t) => { t.style.fontStretch = "75%"; t.style.fontWeight = 300; });
+const items = scene(g);
+const gR = el("g", {}, svg), gT = el("g", {}, svg);
+const light = { adam: "#c9c9cc", emma: "#6fb0e0", dan: "#e0a85a" };
+for (const it of items) {
+  drawRoute(ctx, gR, it.poly, { stroke: light[it.who], "stroke-width": 5, "stroke-dasharray": "2 9", opacity: .9 });
+  drawRoute(ctx, gR, it.poly, { stroke: light[it.who], "stroke-width": 6 }, it.s);
+  const w = where(ctx, it.poly, it.s);
+  token(gT, w.X, w.Y, it.who, { r: 25, ring: light[it.who], ringW: 3, shadowColor: "rgba(0,0,0,.6)" });
+}
+const R = document.getElementById("roster");
+for (const k of ORDER) {
+  const on = items.some((i) => i.who === k);
+  const c = on ? light[k] : PEOPLE[k].c;
+  R.insertAdjacentHTML("beforeend", `<div class="chip ${on ? "on" : ""}"><img src="assets/p_${k}.jpg" style="border-color:${c}"><span>${PEOPLE[k].n.toUpperCase()}</span></div>`);
+}
+document.getElementById("clock").textContent = hms(NOW);
+drawTimeline(document.getElementById("tl"), 1100, 110, items, { right: 70,
+  font: "Bahnschrift", ink: INK, faint: "rgba(233,227,214,.35)", head: INK, headW: 1.5, spacing: 1.5, fontSize: 16,
+  bar: (w) => light[w], barH: 6, rowH: 20, rulerH: 34,
+  flag: (s, x, y, w, c) => el("circle", { cx: x, cy: y, r: 7, fill: "#111", stroke: c, "stroke-width": 2 }, s),
+});
+document.getElementById("tl").querySelectorAll("text").forEach((t) => { t.style.fontStretch = "75%"; t.style.fontWeight = 300; });
+window.__ready = true;
+</script>
+</body></html>
