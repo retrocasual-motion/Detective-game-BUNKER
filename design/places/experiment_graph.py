@@ -67,6 +67,10 @@ node("f_tech", F.P(2.9, -4.0), 0, "узел переходов — дверь т
 node("f_cold", F.P(2.9, -3.0), 0, "узел переходов — дверь холодного склада", "corr")
 node("f_low", F.P(2.9, 0.0), 0, "узел переходов — дверь нижнего коридора", "corr")
 node("f_kit", F.P(2.9, 3.5), 0, "узел переходов — дверь кухни", "corr")
+node("f_end", F.P(2.9, 4.6), 0, "узел переходов — торец, дверь аварийного выхода", "corr")
+node("exit_door", F.P(2.85, 5.15), 0, "дверь аварийного выхода", "door", "Аварийный выход")
+node("exit_in", F.P(2.85, 6.4), 0, "аварийный выход — у трапа", "room", "Аварийный выход")
+edge("f_kit", "f_end", "corr"); edge("f_end", "exit_door", "door"); edge("exit_door", "exit_in", "room")
 for a, b in (("f_st", "f_gal"), ("f_gal", "f_tech"), ("f_tech", "f_cold"), ("f_cold", "f_low"), ("f_low", "f_kit")):
     edge(a, b, "corr")
 # техническая
@@ -181,9 +185,8 @@ node("a_lock", mA.P(-13.0, 15.15), 4, "коридор жилого блока �
 edge(prev, "a_lock", "corr", arc=R.P["rA"])
 mL = M["Шлюз"].map
 node("lock_in", mL.P(-13.0, 17.15), 4, "шлюз", "room", "Шлюз")
-node("lock_exit", mL.P(-15.15, 16.45), 4, "дверь аварийного выхода", "door", "Аварийный выход")
 node("lock_tun", mL.P(-13.0, 19.15), 4, "шлюз — дверь тоннеля", "door", "Шлюз")
-edge("a_lock", "lock_in", "room"); edge("lock_in", "lock_exit", "room"); edge("lock_in", "lock_tun", "room")
+edge("a_lock", "lock_in", "room"); edge("lock_in", "lock_tun", "room")
 
 # ================================================================ ФИШКИ: где стоит человек по материалам (якоря места)
 PLACES = {  # id узла → подпись места для фишки
