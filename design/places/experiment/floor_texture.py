@@ -1,6 +1,7 @@
 """Мелкая фактура пола из сгенерированной текстуры (H3, gen/h3l/tex): только её мелкие частоты, умноженные на свет пола.
   python floor_texture.py <плитка.png> <комната> <текстура.png> <выход.png> [сила=0.06] [отступ_м=0.15]
-Маска пола — как в calm_floor.py: внутри комнаты, вдали от решётки, ламп, труб (их не трогаем)."""
+Маска пола — как в calm_floor.py: внутри комнаты, вдали от решётки, ламп, труб и цветных предметов (их не трогаем).
+Серые предметы (бак, насосы) маска не отличает от пола — в комнатах с ними фактуру не класть, хватает calm_floor (как у кухни)."""
 import sys, os, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tiles, local_eval as le
@@ -19,7 +20,10 @@ def floor_weight(a, name, inset=0.15, dil=12):
     strong = np.isin(lab, [i + 1 for i, s in enumerate(sz) if s > 60])
     fine0 = L - ndimage.gaussian_filter(L, 1.2); E = ndimage.gaussian_filter(fine0 ** 2, 5)
     grate = ndimage.binary_opening(E > max(6.0, np.percentile(E[fl], 88)), iterations=2)
-    w = (fl & ~ndimage.binary_dilation(strong | grate, iterations=dil)).astype(np.float32)
+    sat = a.max(2) - a.min(2)                         # цветные предметы (дерево, краска) — не пол: фактуру на них не класть
+    furn = ndimage.binary_opening(sat > np.percentile(sat[fl], 60) + 6, iterations=2)
+    furn = ndimage.binary_dilation(furn, iterations=10)
+    w = (fl & ~ndimage.binary_dilation(strong | grate | furn, iterations=dil)).astype(np.float32)
     return ndimage.gaussian_filter(w, 3)
 
 if __name__ == "__main__":

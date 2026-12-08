@@ -2,6 +2,8 @@
 
   python h3_jobs.py <папка выхода> G <комната> [<комната> …] [mp=6] [seeds=1,2]
       с нуля, как облачный nano banana: опора из Blender (gen/prep) + образец готовой плитки, тот же текст (tile_prompts)
+      [style=a.png] — другой образец вида вместо STYLE (напр. принятая кухня, TILES_LOOK.md);
+      [add=текст] — дописать в конец задания (камера строго сверху, число ламп и т. п.)
   python h3_jobs.py <папка выхода> E <комната>=<картинка.png> "<правка>" [mp=6] [seeds=1,2] [refs=a.png;b.png] [keep=0] [tag=K1]
       правка готовой плитки: <Picture 1> — плитка, текст — что поменять; остальное не трогать
       refs — образцы вида (<Picture 2>, <Picture 3>…); keep=0 — без фразы «остальное не трогать» (переделка вида);
@@ -32,14 +34,14 @@ def tags(t, n_look):
 def main():
     out, mode = pathlib.Path(sys.argv[1]), sys.argv[2]
     opt = dict(a.split("=", 1) for a in sys.argv[3:] if "=" in a and not a.startswith(("E:", "C:", "D:")) and "=" not in a.split("=", 1)[1][:3])
-    args = [a for a in sys.argv[3:] if a.split("=", 1)[0] not in ("mp", "seeds", "refs", "keep", "tag")]
+    args = [a for a in sys.argv[3:] if a.split("=", 1)[0] not in ("mp", "seeds", "refs", "keep", "tag", "style", "add")]
     mp = float(opt.get("mp", 6)); seeds = [int(x) for x in opt.get("seeds", "1,2").split(",")]
     jobs = []
     if mode == "G":
         for r in args:
             look = [ROOMS[r]["look_ref"]] if ROOMS[r].get("look_ref") else []
-            refs = [str(tp.GUIDE / "prep" / f"{r}.png")] + look + [str(tp.STYLE)]
-            pr = tags(tp.prompt(r, "B2"), len(look))
+            refs = [str(tp.GUIDE / "prep" / f"{r}.png")] + look + [opt.get("style", str(tp.STYLE))]
+            pr = tags(tp.prompt(r, "B2"), len(look)) + ((" " + opt["add"]) if opt.get("add") else "")
             for s in seeds:
                 jobs.append({"label": f"H3G_mp{mp:g}_{s}_{r}", "prompt": pr, "refs": refs, "mp": mp, "seed": s,
                              "aspect": [tp.META[r]["w"], tp.META[r]["h"]]})
