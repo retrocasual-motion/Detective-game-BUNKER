@@ -365,7 +365,20 @@ _orig_show = B["show"]
 B["show"] = lambda names: _orig_show(set(names) | ({"details"} if "fixtures" in names else set()))   # детали коридоров — и в пролёте, и в кадрах дела
 B["_floor_at"] = lambda x, y, z: U if z >= U - 0.3 else 0.0
 _orig_props = B["build_case_props"]
-B["build_case_props"] = lambda: run_mapped(_orig_props)
+def _props_detailed():
+    import break_detail_v3 as BD                     # BR-B (08.12): плита двумя ответными половинами, лист, полоса
+    _orig_props(); BD.remove_props_old(); BD.build_props(B, os.path.join(OUT, "dm"))
+
+
+def _props_and_check():
+    import break_detail_v3 as BD
+    run_mapped(_props_detailed)
+    rep = BD.check(); print(chr(10).join(rep))
+    os.makedirs(os.path.join(OUT, "dm"), exist_ok=True)
+    open(os.path.join(OUT, "dm", "check_break.txt"), "w", encoding="utf-8").write(chr(10).join(rep))
+
+
+B["build_case_props"] = _props_and_check
 
 
 # ---------------------------------------------------------------- рендеры плана и аксонометрии
@@ -647,6 +660,9 @@ def main():
         bpy.data.collections.remove(COL.pop(name))
     build_floors_frames()
     run_mapped(build_east_stair_v3)
+    # BR-B (08.12): хомут, анкер полосы, полоса «до 13.10» — подробно
+    import break_detail_v3 as BD
+    BD.remove_stair_old(); run_mapped(BD.build_stair, B)
     build_furniture()
     run_mapped(B["build_fixtures_v21"]); run_mapped(B["build_shaft_details"])
     # DM-A (08.12): подробная шахта — регистр, магистраль, проводка, вентрешётка; замена деталей DT-A
