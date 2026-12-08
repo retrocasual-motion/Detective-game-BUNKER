@@ -78,6 +78,19 @@ REF_OTHER = (" The second attached image is the accepted eye-level look of the c
              "lamps and drain channel and the level of care, with the accent colour named above instead of its teal. "
              "Take nothing else from it: not its camera angle, not its perspective, not its framing, not its doors, "
              "signs or layout — the view stays strictly straight top-down, and the layout comes only from the first image.")
+# R-B (автор 08.12, «давай оба»): образец готовой плитки — как выглядят верх стен, проём (V1, картинка 111) и лампы;
+# планировку, мебель и цвет зоны из него не брать
+STYLE = pathlib.Path("E:/Projects/bunker-media/references/places/STYLE_tile_sample.jpg")
+REF_STYLE = (" The {n} attached image is a sample of two finished tiles of this same map (other rooms): copy only how a "
+             "finished tile looks — the rendering of the cut wall tops, the thin painted wall face, how a doorway looks "
+             "(an empty dark gap through the wall with a thin frame, no door leaf), how wall lamps look and how their "
+             "light falls. Take nothing else from it: not its layout, not its furniture, not its outline, not its zone "
+             "colour, not its floor.")
+# R-A: опора сама показывает проёмы и лампы — задание говорит, как их читать
+GUIDE_MARKS = (" In the first image the dark, almost black gaps through the walls with thin coloured jambs are the doorways, "
+               "exactly where they must be.")
+LAMP_MARKS = (" The small bright round marks right at the walls in the first image are the wall lamps: exactly one wall lamp "
+              "at each mark ({n} in total), none anywhere else.")
 # что в комнате и какой свет — для всех помещений в tile_rooms.py (правила автора 07.12)
 from tile_rooms import ROOMS, EN, SKIP
 
@@ -119,17 +132,23 @@ def prompt(room, look):
     if "part_of" in r:
         raise SystemExit(f"{room}: рисуется в плитке «{r['part_of']}», отдельного задания нет")
     z = r.get("zone", SPACE[room]["zone"])
-    t = (BASE + r["desc"] + layout(room) + doors(room) + " " + ZONE.get(z, "") + " " + r["light"] + " "
+    import shape_words
+    shape = " " + shape_words.describe(room)
+    lamps = shape_words.lamp_points(room, r["light"], META[room])
+    marks = GUIDE_MARKS + (LAMP_MARKS.format(n=len(lamps)) if lamps else "")
+    t = (BASE + r["desc"] + shape + layout(room) + doors(room) + marks + " " + ZONE.get(z, "") + " " + r["light"] + " "
          + LOOK[look] + NO)
+    t = t.replace("The attached image", "The first attached image").replace("the attached image", "the first attached image")
     if r.get("look_ref"):
-        t = t.replace("The attached image", "The first attached image").replace("the attached image", "the first attached image") + (REF_OTHER if r.get("look_ref_other") else REF)
+        t += (REF_OTHER if r.get("look_ref_other") else REF)
+    t += REF_STYLE.format(n="third" if r.get("look_ref") else "second")
     return t
 
 
 def main():
     out, model, look, rooms = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:]
     jobs = [{"label": f"LK-{look}_{model}_{r}", "model": model, "prompt": prompt(r, look),
-             "ref": [str(GUIDE / "prep" / f"{r}.png")] + ([ROOMS[r]["look_ref"]] if ROOMS[r].get("look_ref") else []),
+             "ref": [str(GUIDE / "prep" / f"{r}.png")] + ([ROOMS[r]["look_ref"]] if ROOMS[r].get("look_ref") else []) + [str(STYLE)],
              "aspect": META[r]["aspect"]} for r in rooms]
     p = pathlib.Path(out); p.mkdir(parents=True, exist_ok=True)
     jf = p / f"job_LK-{look}_{model}.json"

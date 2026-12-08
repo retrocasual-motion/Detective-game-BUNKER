@@ -53,8 +53,41 @@ def keep_mask(name, m, g):
     doors = Image.new("L", g.size, 0); dd = ImageDraw.Draw(doors)
     for d in GRAPH["doors"]:
         if name in d["name"].split("|"):
+            if DOOR_MODE == "R":
+                doors = ImageChops.lighter(doors, door_pass(d, m, g.size, name)); continue
             dd.polygon(door_rect_long(d, 0.8, m) if DOOR_MODE == "N" else [f(x, y) for x, y in d["rect"]], fill=255)
     return ImageChops.lighter(ImageChops.lighter(floor, wall), doors).filter(ImageFilter.GaussianBlur(1.2))
+
+
+def paint_guide_R(g, name, m):
+    """R-A (автор 08.12): верный ответ — сразу в опоре, чтобы «повторить один в один» копировал нужное.
+    Проём — как V1 (картинка 111): тёмный разрыв на всю толщину стены, тонкая рамка цвета зоны, без полотна.
+    Лампы — светлые кружки у стен там, где они стоят (у комнат в 3D ламп нет; места — shape_words.lamp_points)."""
+    from tile_rooms import ROOMS
+    import shape_words
+    f, k = to_px(m)
+    col = ZCOL.get(SPACE[name]["zone"], (150, 120, 90))
+    gaps = Image.new("L", g.size, 0)
+    for d in GRAPH["doors"]:
+        if name in d["name"].split("|"):
+            gaps = ImageChops.lighter(gaps, door_pass(d, m, g.size, name))
+    ring = ImageChops.subtract(room_mask(name, m, 0.55), room_mask(name, m, 0))   # толща стены у этой комнаты
+    gaps = ImageChops.multiply(gaps, ImageChops.lighter(ring, room_mask(name, m, 0)))
+    gaps = ImageChops.subtract(gaps, room_mask(name, m, 0))
+    frame = ImageChops.subtract(gaps.filter(ImageFilter.MaxFilter(7)), gaps)
+    frame = ImageChops.multiply(frame, ImageChops.subtract(room_mask(name, m, 0.5), room_mask(name, m, 0.02)))  # только косяки
+    g.paste(col, (0, 0), frame)
+    g.paste((14, 13, 12), (0, 0), gaps)
+    light = ROOMS.get(name, {}).get("light", "")
+    pts = shape_words.lamp_points(name, light, m)
+    if pts:
+        glow = Image.new("L", g.size, 0); gd = ImageDraw.Draw(glow); r = 0.5 * k
+        for x, y in pts: gd.ellipse((x - r, y - r, x + r, y + r), fill=70)
+        glow = glow.filter(ImageFilter.GaussianBlur(0.25 * k))
+        g.paste((255, 236, 200), (0, 0), glow)
+        dd = ImageDraw.Draw(g); r = 0.13 * k
+        for x, y in pts: dd.ellipse((x - r, y - r, x + r, y + r), fill=(255, 250, 235))
+    return len(pts)
 
 
 def doors_of(name, m):
@@ -84,12 +117,15 @@ def prep():
         # проём тянем за стену ещё на 0,8 м: генератор видит сквозной проход дальше, а не тупиковую нишу с задней стенкой
         for d in GRAPH["doors"]:
             if name in d["name"].split("|"):
+                if DOOR_MODE == "R":
+                    continue
                 if DOOR_MODE == "V1":   # как при картинке 111
                     dd.polygon([f(x, y) for x, y in d["rect"]], fill=(150, 149, 146))
                 elif DOOR_MODE == "K":   # тёмный проём только в толще стены — генератор рисует тёмный проход
                     dd.polygon([f(x, y) for x, y in d["rect"]], fill=(24, 23, 21))
                 else:
                     dd.polygon(door_rect_long(d, 0.8, m), fill=floor_col)
+        if DOOR_MODE == "R": paint_guide_R(g, name, m)
         rock = Image.new("RGB", g.size, ROCK)
         Image.composite(g, rock, keep).save(out / f"{name}.png")
         print("prep", name, g.size)
@@ -115,7 +151,7 @@ def check(folder):
 ZCOL = {"live": (176, 138, 58), "work": (31, 92, 99), "serv": (95, 95, 64)}   # арт-библия §5
 
 
-DOOR_MODE = "V1"  # выбор автора 07.12 (итог) — V1: как картинка 111 «один в один»: проём рисует генератор сам (опора —
+DOOR_MODE = "R"   # R-A (автор 08.12): опора уже с верным проёмом V1 и лампами — paint_guide_R. Прежнее: "V1"  # выбор автора 07.12 (итог) — V1: как картинка 111 «один в один»: проём рисует генератор сам (опора —
 # серый прямоугольник в толще стены, задание — открытый проём с тонкой рамкой цвета зоны, тёмный разрыв), код поверх
 # не рисует ничего, плитка = пол + полоса стены 0,4 м. Пробы 07.12, не взятые: K — проём тёмный (тёмный проход, швы соседних плиток не видны). N (проём рисует генератор как продолжение пола). A — разрыв в стене (пол продолжается, косяки цветом зоны); B — то же + закрытое полотно цветом зоны
 # минимальные (автор 07.12: косяки и пятна отвлекают): N — ничего не рисовать; G — чистый разрыв, пол продолжается,
@@ -282,8 +318,61 @@ def score(gen_path, name, m):
     strong = (gm > np.percentile(gm[zone], 90)) & zone if zone.any() else zone
     extra = float((gdist[strong] > 0.35).mean()) if strong.any() else 0.0
     ds = np.array(ds or [9.0])
+    door_ok, gaps = door_checks(L, name, m, f, k)
     return {"edge": round(float((ds < 0.12).mean()), 3), "off_m": round(float(np.percentile(ds, 90)), 2),
-            "extra": round(extra, 3), "rock": round(rock, 3), "dark": round(dark, 3)}
+            "extra": round(extra, 3), "rock": round(rock, 3), "dark": round(dark, 3),
+            "door_ok": door_ok, "false_gaps": gaps,
+            # Z-C: годна к показу без правки (пороги по пробам 08.12: принятые медкабинет и радиопост w2dfit проходят)
+            "pass": bool((ds < 0.12).mean() >= 0.95 and np.percentile(ds, 90) <= 0.1 and (door_ok is None or door_ok >= 0.6)
+                         and gaps == 0)}
+
+
+GAP_AT = []   # где нашлись лишние разрывы (для картинки проверки)
+
+
+def door_checks(L, name, m, f, k):
+    """Z-C (автор 08.12): двери до показа. door_ok — у самой плохой двери доля тёмного (проём V1) в толще стены
+    у этой комнаты; false_gaps — сколько лишних «тёмных разрывов» ≥ 0,5 м в глухих стенах (стена от пола до скалы
+    тёмная насквозь там, где по плану двери нет)."""
+    import numpy as np
+    H, W = L.shape
+    floor = np.asarray(room_mask(name, m, 0)) > 0
+    ring = (np.asarray(room_mask(name, m, 0.45)) > 0) & ~floor
+    vals = []
+    dz = Image.new("L", (W, H), 0); dd = ImageDraw.Draw(dz)
+    for d in GRAPH["doors"]:
+        if name not in d["name"].split("|"): continue
+        dp = (np.asarray(door_pass(d, m, (W, H), name)) > 0) & ring
+        if dp.sum() > 20: vals.append(float((L[dp] < 50).mean()))
+        dd.polygon(door_rect_long(d, 0.45, m), fill=255)
+    dz = np.asarray(dz.filter(ImageFilter.MaxFilter(int(0.3 * k) | 1))) > 0
+    gaps = 0
+    for pl in SPACE[name]["polys"]:
+        pts = [f(x, y) for x, y in pl]
+        run = 0.0; step = 0.05 * k
+        for i in range(len(pts)):
+            (x0, y0), (x1, y1) = pts[i], pts[(i + 1) % len(pts)]
+            Ls = math.dist((x0, y0), (x1, y1)); n = max(1, int(Ls / step))
+            ux, uy = (x1 - x0) / (Ls or 1), (y1 - y0) / (Ls or 1); nx, ny = -uy, ux
+            tx, ty = int((x0 + x1) / 2 + nx * 0.3 * k), int((y0 + y1) / 2 + ny * 0.3 * k)
+            if 0 <= tx < W and 0 <= ty < H and floor[ty, tx]: nx, ny = -nx, -ny     # нормаль — наружу
+            for t in range(n):
+                x = x0 + (x1 - x0) * t / n; y = y0 + (y1 - y0) * t / n
+                xi, yi = int(x), int(y)
+                ok = 0 <= xi < W and 0 <= yi < H and not dz[yi, xi]
+                # разрыв = тёмно сразу за краем пола (у глухой стены там светлая крашеная грань) — относительно пола рядом
+                fx, fy = int(x - nx * 0.3 * k), int(y - ny * 0.3 * k)
+                ref = L[fy, fx] if 0 <= fx < W and 0 <= fy < H else 120.0
+                dark = ok
+                for o in (0.02, 0.07, 0.12):
+                    px, py = int(x + nx * o * k), int(y + ny * o * k)
+                    if not (0 <= px < W and 0 <= py < H) or L[py, px] >= min(45.0, 0.4 * ref): dark = False; break
+                if dark: run += 0.05
+                else:
+                    if run >= 0.5: gaps += 1; GAP_AT.append((round(x), round(y), round(run, 2)))
+                    run = 0.0
+        if run >= 0.5: gaps += 1
+    return (round(min(vals), 2) if vals else None), gaps
 
 
 def cut(folder, dest):
@@ -329,5 +418,5 @@ def cut(folder, dest):
 if __name__ == "__main__":
     if len(sys.argv) > 4: DOOR_MODE = sys.argv[4]
     {"score": lambda: [print(p.name, score(p, p.stem.split("_", 2)[2], json.load(open(GUIDE / "guides.json", encoding="utf-8"))[p.stem.split("_", 2)[2]]))
-                       for p in sorted(pathlib.Path(sys.argv[2]).glob("LK-*_*.png")) if not p.stem.endswith("_check")],
+                       for p in sorted(pathlib.Path(sys.argv[2]).glob("LK-*_*.png")) if p.stem.split("_", 2)[2] in json.load(open(GUIDE / "guides.json", encoding="utf-8"))],
      "prep": lambda: prep(), "check": lambda: check(sys.argv[2]), "cut": lambda: cut(sys.argv[2], sys.argv[3])}[sys.argv[1]]()
