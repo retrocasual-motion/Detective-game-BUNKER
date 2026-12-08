@@ -23,11 +23,15 @@ for i, s in enumerate(nd.find_objects(lab)):
     if mk.sum() < 150 * K * K: continue
     cols = [c for c in range(mk.shape[1]) if mk[:, c].any()]
     tops = [np.argmax(mk[:, c]) for c in cols]
-    inner = cols[2:-2] if len(cols) > 6 else cols
-    slope = np.polyfit(inner, [tops[cols.index(c)] for c in inner], 1)[0] if len(inner) > 3 else 0
-    slope = float(np.clip(slope, -0.07, 0.07))          # наклейки почти анфас: не больше ~4°
+    rows = [y for y in range(mk.shape[0]) if mk[y].any()]
+    rows = rows[int(len(rows) * .1):int(len(rows) * .9)]
+    lefts = [np.argmax(mk[y]) for y in rows]; rights = [mk.shape[1] - np.argmax(mk[y][::-1]) for y in rows]
+    tilt = (np.polyfit(rows, lefts, 1)[0] + np.polyfit(rows, rights, 1)[0]) / 2   # dx/dy оси корешка
+    slope = float(np.clip(tilt, -0.06, 0.06))
     labels.append((s[1].start + x0, s[0].start + y0, s[1].stop + x0, s[0].stop + y0, slope, mk))
 labels.sort(key=lambda t: t[0])
+mt = float(np.mean([l[4] for l in labels]))         # одна перспектива: общий наклон
+labels = [l[:4] + (0.5 * l[4] + 0.5 * mt,) + l[5:] for l in labels]
 assert len(labels) == 5, [l[:4] for l in labels]
 
 # дочистить наклейки (апскейл рисует на них бледные строки): закрытие + размытие внутри маски
@@ -37,6 +41,7 @@ for lx0, ly0, lx1, ly1, slope, mk in labels:
     cl = nd.gaussian_filter(cl, (2.5 * K, 1.2 * K, 0))
     wm = nd.gaussian_filter(nd.binary_erosion(mk, iterations=int(2 * K)).astype(float), K)[..., None]
     a[ly0:ly1, lx0:lx1] = sub * (1 - wm) + cl * wm
+FULL_W = int(np.median([l[2] - l[0] for l in labels]))
 ink = np.zeros(a.shape[:2])
 for (lx0, ly0, lx1, ly1, slope, mk), code in zip(labels, CODES):
     w, h = lx1 - lx0, ly1 - ly0; S = 8
@@ -48,15 +53,18 @@ for (lx0, ly0, lx1, ly1, slope, mk), code in zip(labels, CODES):
     fs = 8
     while True:
         f = ImageFont.truetype(FONT, fs + 2); bb = d.textbbox((0, 0), code, font=f)
-        if bb[2] - bb[0] > iw * S * 0.82: break
+        if bb[2] - bb[0] > FULL_W * S * 0.70: break          # один размер на всех наклейках
         fs += 2
     f = ImageFont.truetype(FONT, fs); bb = d.textbbox((0, 0), code, font=f)
     ty = h * S * 0.07
     cx = (cl0 + cl1) / 2 * S
-    d.text((cx - (bb[2] - bb[0]) / 2 - bb[0], ty - bb[1]), code, font=f, fill=255)
+    tx = cx - (bb[2] - bb[0]) / 2 - bb[0]
+    if iw < FULL_W * 0.75:                               # узкая (закрытая рамой) — код прижат вправо, «A-» уходит за край
+        tx = cl1 * S - (bb[2] - bb[0]) - bb[0] - iw * S * 0.06
+    d.text((tx, ty - bb[1]), code, font=f, fill=255)
     ly = ty + (bb[3] - bb[1]) + h * S * 0.05                     # линия под кодом
     d.line([(cx - iw * S * 0.36, ly), (cx + iw * S * 0.36, ly)], fill=200, width=max(2, int(S * 0.9)))
-    c = c.rotate(-np.degrees(np.arctan(slope)), resample=Image.BICUBIC, center=(w * S / 2, ty + (bb[3] - bb[1]) / 2))
+    c = c.rotate(np.degrees(np.arctan(slope)), resample=Image.BICUBIC, center=(w * S / 2, ty + (bb[3] - bb[1]) / 2))
     t = np.asarray(c.resize((w, h), Image.LANCZOS).filter(ImageFilter.GaussianBlur(0.35 * K))).astype(float) / 255
     t *= nd.binary_erosion(mk, iterations=1)
     ink[ly0:ly1, lx0:lx1] = np.maximum(ink[ly0:ly1, lx0:lx1], t * 0.92)
