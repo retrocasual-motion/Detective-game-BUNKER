@@ -48,6 +48,13 @@ const GLSL_MAIN = `
     reflectedLight.directSpecular += dC * saturate( dot( dN, dL ) * 4.0 ) * dPoint( dL, dV, dg, dt, dZone );
   }
   #endif
+  #if NUM_SPOT_LIGHTS > 0
+  for ( int i = 0; i < NUM_SPOT_LIGHTS; i ++ ) {
+    vec3 dLv = spotLights[ i ].position + vViewPosition; float dD = length( dLv ); vec3 dL = dLv / dD;
+    vec3 dC = spotLights[ i ].color * getSpotAttenuation( spotLights[ i ].coneCos, spotLights[ i ].penumbraCos, dot( dL, spotLights[ i ].direction ) ) * getDistanceAttenuation( dD, spotLights[ i ].distance, spotLights[ i ].decay );
+    reflectedLight.directSpecular += dC * saturate( dot( dN, dL ) * 4.0 ) * dPoint( dL, dV, dg, dt, dZone );
+  }
+  #endif
   #if NUM_DIR_LIGHTS > 0
   for ( int i = 0; i < NUM_DIR_LIGHTS; i ++ ) { vec3 dL = directionalLights[ i ].direction; reflectedLight.directSpecular += directionalLights[ i ].color * saturate( dot( dN, dL ) * 4.0 ) * dPoint( dL, dV, dg, dt, dZone ); }
   #endif
@@ -79,7 +86,7 @@ function trackMat(THREE, o) {
       .replace('#include <color_fragment>', '#include <color_fragment>\n{ float dR0 = length( vDiscO.xy ); diffuseColor.rgb *= mix( uTintRec, uTintRaw, smoothstep( uRec - 0.00015, uRec + 0.00015, dR0 ) ); }')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n' + GLSL_WEAR)
       .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + GLSL_MAIN); };
-  m.customProgramCacheKey = () => 'disc-track-38b';
+  m.customProgramCacheKey = () => 'disc-track-38c';
   return m;
 }
 // сторона с надписью: матовое белое покрытие «под печать»; чернила маркера чуть глаже покрытия; отпечатки — жирный след (глаже и темнее), пыль — серые точки
@@ -105,7 +112,9 @@ export function discBuild(THREE, opt = {}) {
     const m = new THREE.Mesh(gm, mat); m.rotation.x = up ? -Math.PI / 2 : Math.PI / 2; m.position.y = y; mat.shadowSide = THREE.DoubleSide; return m; };
   const lathe = (pts) => new THREE.LatheGeometry(pts.reverse().map((p) => new THREE.Vector2(p[0], p[1])), 256).toNonIndexed();   // плоские грани: кромки остаются резкими
   // 1. прозрачные части из поликарбоната: ступица (зажимная зона с валиком снизу и канавкой сверху) и ободок у кромки
-  const clear = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.05, transmission: 1, thickness: D.th, ior: 1.585, attenuationColor: new THREE.Color(0.90, 0.96, 0.93), attenuationDistance: 0.012, specularIntensity: 1, envMapIntensity: 1 });
+  // clear: 'fast' — для комнаты: прозрачность без преломления (transmission рисует всю сцену второй раз); на столе ступица — три сантиметра, разницы не видно
+  const clearF = new THREE.MeshPhysicalMaterial({ color: 0xc9d4cf, metalness: 0, roughness: 0.06, transparent: true, opacity: 0.2, depthWrite: false, specularIntensity: 1, envMapIntensity: 1 });
+  const clearT = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.05, transmission: 1, thickness: D.th, ior: 1.585, attenuationColor: new THREE.Color(0.90, 0.96, 0.93), attenuationDistance: 0.012, specularIntensity: 1, envMapIntensity: 1 }), clear = opt.clear === 'fast' ? clearF : clearT;
   const c = 0.00012, hub = new THREE.Mesh(lathe([[D.hole, -h + c], [D.hole, h - c], [D.hole + c, h], [0.0104, h], [0.0106, h - 0.0001], [0.0111, h - 0.0001], [0.0113, h], [0.0162, h], [0.01635, h - 0.00008], [0.0166, h - 0.00008], [0.01675, h],
     [D.mirR0 + 0.00002, h], [D.mirR0 + 0.00002, -h], [0.0186, -h], [0.0183, -h - 0.00022], [0.0176, -h - 0.00022], [0.0173, -h], [0.0122, -h], [0.012, -h + 0.0001], [0.0116, -h + 0.0001], [0.0114, -h], [D.hole + c, -h], [D.hole, -h + c]]), clear); hub.name = 'disc_hub';
   const rim = new THREE.Mesh(lathe([[D.layR1 - 0.0001, -h], [D.layR1 - 0.0001, h], [D.R - 0.00015, h], [D.R, h - 0.00015], [D.R, -h + 0.00015], [D.R - 0.00015, -h], [D.layR1 - 0.0001, -h]]), clear); rim.name = 'disc_rim';
@@ -119,5 +128,5 @@ export function discBuild(THREE, opt = {}) {
   // 4. сверху между ступицей и белым покрытием и у самой кромки виден узкий серебряный поясок отражающего слоя (у CD-R он лежит сразу под покрытием)
   const sm = new THREE.MeshPhysicalMaterial({ color: 0xdfe3e2, metalness: 1, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.08 });
   const band = ring(D.mirR0, D.layR1, h + 0.00001, true, sm); band.name = 'disc_band'; g.add(band);
-  return { group: g, hub, rim, data, top, band, trackMat: tm, coatMat: cm, kind };
+  return { group: g, hub, rim, data, top, band, trackMat: tm, coatMat: cm, clearF, clearT, kind };
 }
