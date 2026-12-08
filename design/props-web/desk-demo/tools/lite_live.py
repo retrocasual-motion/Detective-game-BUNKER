@@ -6,6 +6,8 @@
 #   ring_<on|off>.webp — участок с горящей лампой вызова; chain_bg_<on|off>.webp — участок у лампы без цепочки; chain_fg_<on|off>.png — сама цепочка,
 #   вытянутая до щелчка, с прозрачным фоном; lp_<t0|t1|rg>_<on|off>_<i>.webp — те же состояния (лоток выдвинут без диска / с диском, лампа вызова) на опорных
 #   кадрах пути к доске, чтобы открытый лоток в переходе не менялся; live.json — где что лежит в кадре.
+#   Диск (итерация 38): кадры снимаются без него; disc_<on|off>.webp — участок «диск лежит на столе» (с тенью), lp_dk_… — он же на опорных кадрах пути;
+#   в листах лотка d1 лежит настоящий диск; в live.json — disc: участок и числа комнаты (место на столе, место на лотке, высоты переноса).
 import sys, os, io, json, base64, math
 from playwright.sync_api import sync_playwright
 from PIL import Image, ImageFilter
@@ -27,7 +29,7 @@ def uni(a, b): return b if a is None else a if b is None else [min(a[0], b[0]), 
 def pad(r, p, w, h): return [max(0, r[0] - p), max(0, r[1] - p), min(w, r[2] + p), min(h, r[3] + p)]
 man = {'size': [FW, FH], 'n': N}
 for old in os.listdir(out):
-    if old.startswith(('tray_', 'led_', 'ring_', 'chain_', 'lp_')) or old == 'live.json': os.remove(os.path.join(out, old))
+    if old.startswith(('tray_', 'led_', 'ring_', 'chain_', 'lp_', 'disc_')) or old == 'live.json': os.remove(os.path.join(out, old))
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'])
     pg = b.new_page(viewport={'width': W, 'height': H}, device_scale_factor=1); msgs = []
@@ -61,6 +63,13 @@ with sync_playwright() as p:
             save(sheet, 'tray_%s_d%d.webp' % (n, d), 90)
     print('лоток: вне участка наибольшая разница', miss, flush=True)
     man['tray'] = {'rect': rt, 'cols': cols, 'rows': rows, 'led': rl, 'hit': hit}
+    # ---- диск на столе: участок с диском и его тенью
+    geo = pg.evaluate('window.__liteDisc ? window.__liteDisc() : null')
+    if geo:
+        rd = None; DKF = {}
+        for n, l in L2: DKF[n] = shot(l, {'dk': 1}); rd = uni(rd, bbox(DKF[n], B[n], 20))      # порог высокий, как у лотка: слабые отсветы белого диска в стекле и на блоке в участок не идут
+        rd = pad(rd, 24, FW, FH); geo['rect'] = rd; man['disc'] = geo; print('диск: участок', rd, flush=True)
+        for n, l in L2: save(DKF[n].crop(rd), 'disc_%s.webp' % n, 93)
     # ---- лампа вызова
     rr = None; R = {}
     for n, l in L2: R[n] = shot(l, {'lit': True}); rr = uni(rr, bbox(R[n], B[n], 2))
@@ -83,7 +92,7 @@ with sync_playwright() as p:
         for n, l in L2:
             for i in range(1, K + 1):
                 b0 = shot(l, {}, i); e = {}
-                for key, o, thr in (('t0', {'out': 1}, 5), ('t1', {'out': 1, 'disc': True}, 5), ('rg', {'lit': True}, 2)):
+                for key, o, thr in (('t0', {'out': 1}, 5), ('t1', {'out': 1, 'disc': True}, 5), ('rg', {'lit': True}, 2)) + ((('dk', {'dk': 1}, 4),) if geo else ()):
                     f = shot(l, o, i); r = bbox(f, b0, thr)
                     if r and (r[2] - r[0]) * (r[3] - r[1]) > 30: r = pad(r, 14, b0.width, b0.height); e[key] = r; save(f.crop(r), 'lp_%s_%s_%d.webp' % (key, n, i), 88)
                 if e: man['path'][n][str(i)] = e

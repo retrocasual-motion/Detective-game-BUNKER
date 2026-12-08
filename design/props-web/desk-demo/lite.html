@@ -55,6 +55,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildRecorder462 } from './dev462/recorder462.js';
 import { buildWall } from './wall.js';
+import { discBuild, DISC } from './disc.js';
 
 const params = new URLSearchParams(location.hash.slice(1) || location.search.slice(1)), pf = (n, d) => parseFloat(params.get(n) || d), $ = (id) => document.getElementById(id);
 if (params.get('clean') === '1') document.body.classList.add('clean');
@@ -72,13 +73,13 @@ let Q = params.get('q') ? pf('q', '2') : (dpr >= 1.5 ? 1 : 2); const QAUTO = !pa
 const TL = new THREE.TextureLoader(), img = async (n) => { const t = await TL.loadAsync(D + n); t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter; return t; };
 const [FW, FH] = M.size, PB = M.patch, black = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); black.needsUpdate = true;
 const FIN = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, vertexShader: VS, uniforms: { tR0: { value: black }, tR1: { value: black }, tA0: { value: black }, tA1: { value: black }, tG0: { value: black }, tG1: { value: black }, tLive: { value: black }, tCov: { value: black }, tP0: { value: black }, tP1: { value: black }, tWA: { value: black }, tWB: { value: black }, tCards: { value: black }, tMk: { value: black },
-  uMode: { value: 0 }, uF: { value: 0 }, uPri: { value: 0 }, uHide: { value: 0 }, uPl: { value: new THREE.Vector2() }, uIPV: { value: new THREE.Matrix4() }, uEye: { value: new THREE.Vector3() }, uPlZ: { value: 0 }, uPlVP: { value: new THREE.Matrix4() }, tCk: { value: null }, uCkB: { value: new THREE.Vector4() }, uCkS: { value: new THREE.Vector4() }, uCkK: { value: 0 }, uCards: { value: 0 }, uLamp: { value: st.lk }, uA: { value: 1 }, uG: { value: 0 }, uDim: { value: 0 }, uLive: { value: 0 }, uPx: { value: 1 }, uBg: { value: new THREE.Vector3() }, uPZ: { value: new THREE.Vector4(1, 1, 0, 0) },
+  uMode: { value: 0 }, uF: { value: 0 }, uPri: { value: 0 }, uHide: { value: 0 }, uPl: { value: new THREE.Vector2() }, uIPV: { value: new THREE.Matrix4() }, uEye: { value: new THREE.Vector3() }, uPlZ: { value: 0 }, uPlVP: { value: new THREE.Matrix4() }, tCk: { value: null }, uCkB: { value: new THREE.Vector4() }, uCkS: { value: new THREE.Vector4() }, uCkK: { value: 0 }, uCards: { value: 0 }, uLamp: { value: st.lk }, uA: { value: 1 }, uG: { value: 0 }, uDim: { value: 0 }, uLive: { value: 0 }, uLT: { value: 0 }, uPx: { value: 1 }, uBg: { value: new THREE.Vector3() }, uPZ: { value: new THREE.Vector4(1, 1, 0, 0) },
   uPatch: { value: new THREE.Vector4(PB[0] / FW, 1 - PB[3] / FH, PB[2] / FW, 1 - PB[1] / FH) }, uPS: { value: new THREE.Vector2(PB[2] - PB[0], PB[3] - PB[1]) }, uFe: { value: new THREE.Vector4(PB[0] > 0 ? 1 : 0, PB[3] < FH ? 1 : 0, PB[2] < FW ? 1 : 0, PB[1] > 0 ? 1 : 0) } },
   fragmentShader: `uniform sampler2D tR0; uniform sampler2D tR1; uniform sampler2D tA0; uniform sampler2D tA1; uniform sampler2D tG0; uniform sampler2D tG1; uniform sampler2D tLive; uniform sampler2D tCov; uniform sampler2D tP0; uniform sampler2D tP1; uniform sampler2D tWA; uniform sampler2D tWB; uniform sampler2D tCards; uniform sampler2D tMk;
 uniform float uMode; uniform float uF; uniform float uPri; uniform float uHide; uniform vec2 uPl; uniform mat4 uIPV; uniform vec3 uEye; uniform float uPlZ; uniform mat4 uPlVP; uniform sampler2D tCk; uniform vec4 uCkB; uniform vec4 uCkS; uniform float uCkK;
 float rkH( vec2 p ){ return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
 float rkN( vec2 p ){ vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( rkH( i ), rkH( i + vec2( 1.0, 0.0 ) ), f.x ), mix( rkH( i + vec2( 0.0, 1.0 ) ), rkH( i + vec2( 1.0, 1.0 ) ), f.x ), f.y ); }
- uniform float uCards; uniform float uLamp; uniform float uA; uniform float uG; uniform float uDim; uniform float uLive; uniform float uPx; uniform vec3 uBg; uniform vec4 uPZ; uniform vec4 uPatch; uniform vec2 uPS; uniform vec4 uFe; varying vec2 vUv;
+ uniform float uCards; uniform float uLamp; uniform float uA; uniform float uG; uniform float uDim; uniform float uLive; uniform float uLT; uniform float uPx; uniform vec3 uBg; uniform vec4 uPZ; uniform vec4 uPatch; uniform vec2 uPS; uniform vec4 uFe; varying vec2 vUv;
 float h( vec2 p ){ vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
 void main(){ vec2 uv = ( ( vUv * 2.0 - 1.0 - uPZ.zw ) / uPZ.xy ) * 0.5 + 0.5;      // кадр двигают и увеличивают, как фотографию
   vec3 c, ca; float mk = 0.0, tr = 1.0;      // mk — что стоит перед стеной: там листы доски не видны
@@ -97,6 +98,7 @@ void main(){ vec2 uv = ( ( vUv * 2.0 - 1.0 - uPZ.zw ) / uPZ.xy ) * 0.5 + 0.5;   
       vec3 rkd = mix( texture2D( tCk, rk * uCkS.xy ).rgb, texture2D( tCk, rk.yx * uCkS.zw + vec2( 0.37, 0.61 ) ).rgb, rkm ) / vec3( 0.7890, 0.5838, 0.4051 ); pl *= mix( vec3( 1.0 ), rkd, uCkK * rin ); }
     c = mix( c, pl, w ); ca = mix( ca, pl, w ); mk *= 1.0 - w; }      // вещи тают — листы за ними открываются
   if ( uCards > 0.5 ) { vec4 k = texture2D( tCards, vUv ); float v = 1.0 - clamp( mk, 0.0, 1.0 ); c = c * ( 1.0 - k.a * v ) + k.rgb * v; ca = ca * ( 1.0 - k.a * v ) + k.rgb * v; }      // листы и нити доски: лампа и монитор их заслоняют
+  if ( uLT > 0.5 ) c = ca;      // живой диск ложится поверх кадра, где диктофон лежит на месте
   float l0 = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) ); c = mix( c, vec3( l0 ), 0.35 * uDim ) * ( 1.0 - uDim );      // вещь в руках — комната притемнена
   if ( uLive > 0.5 ) { float cv = texture2D( tCov, vUv ).r; c = c * ( 1.0 - cv ) + max( texture2D( tLive, vUv ).rgb - uBg, 0.0 ); }
   c = mix( c, ca, uA );      // ca — кадр с лежащей вещью: в покое виден только он, в первые мгновения подъёма живая вещь проступает сквозь него
@@ -128,9 +130,12 @@ let rq = 0; const later = () => { if (!rq) rq = requestAnimationFrame(() => { rq
   IN.p0 = new THREE.Vector3(...M.dev.p0); IN.q0 = new THREE.Quaternion(...M.dev.q0); car.position.copy(IN.p0); car.quaternion.copy(IN.q0); scene.add(car);
   // столешница под вещью: в кадр не попадает (цвет не пишется), но затенение у стола считается с ней — как в полной странице
   const top = IN.top = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5), new THREE.MeshBasicMaterial({ colorWrite: false })); top.rotation.x = -Math.PI / 2; top.position.set(IN.p0.x, IN.p0.y - 0.0118, IN.p0.z); scene.add(top); }
+// вещь, которую берут в руки: диктофон или диск (итерация 38) — место, поворот, размеры для расстояния до глаз, радиус сдвига, подпись
+IN.dev = { car: IN.car, p0: IN.p0, q0: IN.q0, box: IN.box, sz: [0.110, 0.060], R: 0.066, name: 'Диктофон', qb: null };
+function inUse(th) { IN.th = th; IN.car = th.car; IN.p0 = th.p0; IN.q0 = th.q0; IN.box = th.box; IN.sz = th.sz; IN.R = th.R; IN.name = th.name; IN.qb = th.qb; } inUse(IN.dev);
 
 // ---------- обработка живого слоя — та же цепочка, что в полной странице: затенение в щелях, ореол бликов, цвет теней и светов, перевод в цвет экрана
-const cov = new THREE.WebGLRenderTarget(4, 4, { samples: 4 }), covM = new THREE.MeshBasicMaterial({ color: 0xffffff });      // силуэт вещи со сглаженным краем: по нему она накладывается на кадр комнаты
+const cov = new THREE.WebGLRenderTarget(4, 4, { samples: 4 }), covM = new THREE.MeshBasicMaterial({ color: 0xffffff }), covC = new THREE.MeshBasicMaterial({ color: new THREE.Color().setScalar(pf('dkcv', '0.4')) });      // силуэт вещи со сглаженным краем: по нему она накладывается на кадр комнаты
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 })); composer.renderToScreen = false; composer.addPass(new RenderPass(scene, L));
 const gtao = new GTAOPass(scene, L, 4, 4); gtao.updateGtaoMaterial({ radius: 0.05, distanceExponent: 1.5, thickness: 1.0, scale: 1.0, samples: 16 }); gtao.blendIntensity = 0.55; composer.addPass(gtao);
 const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.2, 0.9, 2.5); composer.addPass(bloom);
@@ -205,13 +210,13 @@ function viewPass() { const u = FIN.uniforms, pw = PATH && PATH.poses.wall, dz =
     u.uPl.value.set(mode === 2 && WXL ? ss(0.03, 0.3, CT.u) : 0, mode === 2 && WXL ? ss(0, 0.08, CT.u) : 0); if (hq > 0 || (mode === 2 && WXL)) { u.uIPV.value.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse); u.uEye.value.copy(camera.position); } }
   u.uMode.value = mode; if (WALL) { if (CARD.dirty) { CARD.dirty = false; renderer.setRenderTarget(CARD.rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(CARD.scene, camera); } u.uCards.value = 1; u.tCards.value = CARD.rt.texture; }
   renderer.setRenderTarget(null); renderer.setClearColor(0x000000, 1); }
-function goView(v, fast) { if (!PATH || IN.act || (v !== 'desk' && v !== 'wall')) return; if (v === st.view && !CT.on) return; if (LV.M) { if (!fast && DR.busy && !DR.reading) { LV.nav = v; return; } lcHome(); } const name = st.lamp ? 'on' : 'off', to = v === 'wall' ? 1 : 0;
+function goView(v, fast) { if (!PATH || IN.act || DK.live || (v !== 'desk' && v !== 'wall')) return; if (v === st.view && !CT.on) return; if (LV.M) { if (!fast && DR.busy && !DR.reading) { LV.nav = v; return; } lcHome(); } const name = st.lamp ? 'on' : 'off', to = v === 'wall' ? 1 : 0;
   if (fast) { CT.on = false; CT.id++; st.view = v; CT.u = to; pzHome(v); pzFit(); navUi(); draw(); return; } if (!PT[name]) return;
   CT.pz0 = CT.on ? CT.pzc.slice() : (st.view === 'wall' ? [1, 0, 0] : [pz.z, pz.x, pz.y]); CT.u0 = CT.on ? CT.u : (st.view === 'wall' ? 1 : 0); CT.u1 = to; CT.u = CT.u0; CT.pzc = CT.pz0.slice(); CT.pz1 = [1, 0, 0]; CT.state = name;      /* в пути кадр не увеличивается: под окно подводит положение камеры */      /* переход начинается с того, что сейчас на экране, — и посреди прошлого перехода тоже */
   st.view = v; pzHome(v); CT.on = true; CT.t0 = clock != null ? clock : performance.now(); const id = ++CT.id; navUi();
   go((now) => { if (id !== CT.id) return true; const t = Math.max(0, Math.min(1, (now - CT.t0) / CT_MS)), e = ctEase(t), m = (a, b) => a + (b - a) * e; CT.u = m(CT.u0, CT.u1); CT.pzc = [m(CT.pz0[0], CT.pz1[0]), m(CT.pz0[1], CT.pz1[1]), m(CT.pz0[2], CT.pz1[2])]; if (t >= 1) { CT.on = false; CT.u = to; pzFit(); } draw(); return t >= 1; }); }
 function navUi() { const ok = !!(PATH && PT[st.lamp ? 'on' : 'off']) && !IN.act; $('navUp').hidden = !(ok && st.view === 'desk'); $('navDown').hidden = !(ok && st.view === 'wall');
-  if (st.ready && !IN.act) $('hint').textContent = st.view === 'wall' ? 'Доска: листы и нити живые. Потяни лист — перенести; потяни от кнопки к другому листу — нить; двойной щелчок по нити — снять. Стрелка вниз — к столу.' : (LV.M ? 'Комната — готовый кадр; живые — диктофон, цепочка лампы, лоток дисковода, лампа вызова и листы на доске. Потяни за цепочку — свет; кнопка на блоке — лоток; щёлкни по диктофону — взять в руки; стрелка вверх — к доске.' : 'Комната — готовый кадр, живые только диктофон и листы на доске. Щёлкни по диктофону — взять в руки; стрелка вверх — к доске; мышь или палец по комнате — двигать и приближать кадр.'); }
+  if (st.ready && !IN.act) $('hint').textContent = st.view === 'wall' ? 'Доска: листы и нити живые. Потяни лист — перенести; потяни от кнопки к другому листу — нить; двойной щелчок по нити — снять. Стрелка вниз — к столу.' : (LV.M ? 'Комната — готовый кадр; живые — диктофон, диск, цепочка лампы, лоток дисковода, лампа вызова и листы на доске. Потяни за цепочку — свет; кнопка на блоке — лоток; щёлкни по диктофону или диску — взять в руки; потяни диск к дисководу — лоток выедет сам; стрелка вверх — к доске.' : 'Комната — готовый кадр, живые только диктофон и листы на доске. Щёлкни по диктофону — взять в руки; стрелка вверх — к доске; мышь или палец по комнате — двигать и приближать кадр.'); }
 window.__view = (v, fast) => { goView(v, fast); return st.view; }; window.__cam = () => ({ view: st.view, on: CT.on, e: +CT.u.toFixed(4), p: camera.position.toArray().map((x) => +x.toFixed(4)), pitch: +(camera.rotation.x * 180 / Math.PI).toFixed(3), fov: +camP.fov.toFixed(3) });
 
 // ---------- живые листы и нити доски (wall.js — тот же, что в полной странице). Свет: сколько света уходит от белого листа в каждой точке пробки —
@@ -266,22 +271,25 @@ function liveSize() { const w = Math.round(W * Q), h = Math.round(H * Q); if (w 
 const IN_FOV = 30, IN_NEAR = 0.005, IN_ZMAX = 5, IN_R = 0.066, IN_UP = 0.5, inTan = Math.tan(IN_FOV * Math.PI / 360);
 const inAX = new THREE.Vector3(1, 0, 0), inAY = new THREE.Vector3(0, 1, 0), inV = new THREE.Vector3(), inV2 = new THREE.Vector3(), inQa = new THREE.Quaternion(), inQb = new THREE.Quaternion(), inQh = new THREE.Quaternion(), inM = new THREE.Matrix4(), ray = new THREE.Raycaster(), rv = new THREE.Vector2();
 const inQ = (yaw, pitch, q) => q.setFromAxisAngle(inAX, Math.max(-1.4, Math.min(1.4, pitch))).multiply(inQb.setFromAxisAngle(inAY, yaw));
-const inD0 = () => Math.max(0.110 / (0.55 * 2 * inTan), 0.060 / (0.8 * 2 * inTan * innerWidth / innerHeight));
+const inD0 = () => Math.max(IN.sz[0] / (0.55 * 2 * inTan), IN.sz[1] / (0.8 * 2 * inTan * innerWidth / innerHeight));
 function inPose() { const e = IN.e, s = e * e * (3 - 2 * e), C = IN.C; IN.s = s; L.position.copy(camera.position); L.quaternion.copy(camera.quaternion);
   const p = L.projectionMatrix.copy(camera.projectionMatrix).elements, a = innerWidth / innerHeight, f = 30, n = IN_NEAR; p[0] += (1 / (inTan * a) - p[0]) * s; p[5] += (1 / inTan - p[5]) * s; p[8] *= 1 - s; p[9] *= 1 - s; p[10] = -(f + n) / (f - n); p[14] = -2 * f * n / (f - n);
   L.projectionMatrixInverse.copy(L.projectionMatrix).invert(); L.near = n; L.far = f; L.updateMatrixWorld(true);
-  inV.copy(IN.p0).applyMatrix4(camera.matrixWorldInverse).lerp(inV2.set(C.x, C.y, -inD0() / C.z), s); inQa.copy(camera.quaternion).invert().multiply(IN.q0).slerp(inQ(C.yaw, C.pitch, inQh), s);
+  inV.copy(IN.p0).applyMatrix4(camera.matrixWorldInverse).lerp(inV2.set(C.x, C.y, -inD0() / C.z), s); inQa.copy(camera.quaternion).invert().multiply(IN.q0).slerp(IN.qb ? inQ(C.yaw, C.pitch, inQh).multiply(IN.qb) : inQ(C.yaw, C.pitch, inQh), s);
   IN.car.position.copy(inV).applyMatrix4(camera.matrixWorld); IN.car.quaternion.copy(camera.quaternion).multiply(inQa); IN.car.updateMatrixWorld(true);
   // свет в руках: тёплый близкий ключ сверху справа (спадает по вещи), слабый контровой, немного заполнения; лампа погашена — ключ холодный и слабее
   const k = st.lk; key.color.setRGB(lerp(0.78, 1.0, k), lerp(0.86, pf('hkg', '0.86'), k), lerp(1.0, pf('hkb', '0.66'), k)); key.intensity = pf('hk', '0.19') * lerp(pf('hkn', '0.4'), 1, k) * s; key.position.set(0.11, 0.17, 0.15).applyQuaternion(camera.quaternion).add(IN.car.position);
   rim.intensity = pf('hr', '0.9') * lerp(0.5, 1, k) * s; rim.position.set(-3, 1, -4).normalize().applyQuaternion(camera.quaternion).add(IN.car.position); rim.target.position.copy(IN.car.position); amb.intensity = pf('ha', '0.35') * lerp(0.5, 1, k) * s;
+  if (DK.d) DK.d.trackMat.userData.U.uShL.value = lerp(pf('dkln', '0.3'), 1, k);      /* блик и перелив диска — по лампе */
   grade.uniforms.uHaze.value.copy(IN.haze).multiplyScalar(1 - s); }
-function renderLive() { liveSize(); inPose(); const bg = scene.background; IN.top.visible = false; scene.overrideMaterial = covM; renderer.setRenderTarget(cov); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, L); scene.overrideMaterial = null; IN.top.visible = IN.s < 0.5; renderer.setRenderTarget(null); scene.background = bg; composer.render(); }
+function renderLive() { liveSize(); inPose(); const dk = !!DK.g && (IN.act ? IN.th === IN.disc : DK.live); IN.dev.car.visible = !dk; if (DK.g) { DK.g.visible = dk; if (dk && !IN.act) dkPose(); }      /* прозрачные ступица и кромка диска (слой 1) входят в силуэт долей: кадр комнаты за ними темнеет, блики ложатся поверх */
+  const bg = scene.background; IN.top.visible = false; scene.overrideMaterial = covM; renderer.setRenderTarget(cov); renderer.setClearColor(0x000000, 1); renderer.clear(); L.layers.set(0); renderer.render(scene, L); if (dk) { const ac = renderer.autoClear; renderer.autoClear = false; L.layers.set(1); scene.overrideMaterial = covC; renderer.render(scene, L); renderer.autoClear = ac; } L.layers.set(0); if (DK.g) L.layers.enable(1); scene.overrideMaterial = null; IN.top.visible = IN.s < 0.5; renderer.setRenderTarget(null); scene.background = bg; gtao.enabled = bloom.enabled = !dk || params.get('dkfx') === '1'; composer.render(); }      /* диск плоский и маленький: затенение в щелях и ореол ему не считаем (автор 08.12: «глоу сильно», «облегчить в разы») */
 function draw() { if (!st.ready) return; const u = FIN.uniforms; lvCompose(); viewPass();
-  if (IN.act) { renderLive(); const s = IN.s, m = Math.min(1, s / 0.5), a = Math.min(1, IN.e / 0.08); u.uLive.value = 1; u.tLive.value = composer.readBuffer.texture; u.tCov.value = cov.texture; u.uA.value = 1 - a * a * (3 - 2 * a); u.uG.value = 1 - m * m * (3 - 2 * m); u.uDim.value = pf('hdim', '0.5') * s; }
-  else { u.uLive.value = 0; u.uA.value = 1; u.uG.value = 0; u.uDim.value = 0; }
+  if (IN.act) { renderLive(); const s = IN.s, m = Math.min(1, s / 0.5), a = Math.min(1, IN.e / 0.08), dk = IN.th === IN.disc; u.uLive.value = 1; u.tLive.value = composer.readBuffer.texture; u.tCov.value = cov.texture; u.uLT.value = dk ? 1 : 0; u.uA.value = dk ? 0 : 1 - a * a * (3 - 2 * a); u.uG.value = dk ? 0 : 1 - m * m * (3 - 2 * m); u.uDim.value = pf('hdim', '0.5') * s; }
+  else if (DK.live) { renderLive(); u.uLive.value = 1; u.tLive.value = composer.readBuffer.texture; u.tCov.value = cov.texture; u.uLT.value = 1; u.uA.value = 0; u.uG.value = 0; u.uDim.value = 0; }      /* диск несут: живой диск поверх кадра комнаты */
+  else { u.uLive.value = 0; u.uLT.value = 0; u.uA.value = 1; u.uG.value = 0; u.uDim.value = 0; }
   renderer.setRenderTarget(null); renderer.render(finScene, finCam); st.frames = (st.frames || 0) + 1; }
-function inClamp() { const T = IN.T, d = inD0() / T.z, mx = Math.max(0, IN_R - 0.5 * inTan * d * innerWidth / innerHeight), my = Math.max(0, IN_R - 0.5 * inTan * d); T.x = Math.max(-mx, Math.min(mx, T.x)); T.y = Math.max(-my, Math.min(my, T.y)); }
+function inClamp() { const T = IN.T, d = inD0() / T.z, mx = Math.max(0, IN.R - 0.5 * inTan * d * innerWidth / innerHeight), my = Math.max(0, IN.R - 0.5 * inTan * d); T.x = Math.max(-mx, Math.min(mx, T.x)); T.y = Math.max(-my, Math.min(my, T.y)); }
 const slow = []; function inTick(dt, real) { const T = IN.T, C = IN.C, k = 1 - Math.exp(-Math.min(dt, 1 / 30) * 12), te = IN.on ? 1 : 0; let rest = true;
   if (IN.e !== te) IN.e = Math.max(0, Math.min(1, IN.e + (te ? dt : -dt) / IN_UP));
   for (const u of ['yaw', 'pitch', 'x', 'y', 'z']) { const d = T[u] - C[u]; if (Math.abs(d) < (u === 'x' || u === 'y' ? 2e-5 : 2e-4)) C[u] = T[u]; else { C[u] += d * k; rest = false; } }
@@ -289,10 +297,10 @@ const slow = []; function inTick(dt, real) { const T = IN.T, C = IN.C, k = 1 - M
   if (QAUTO && real && Q > 1) { slow.push(real); if (slow.length >= 24) { const m = slow.slice().sort((a, b) => a - b)[12]; slow.length = 0; if (m > 26) { Q = Math.max(1, Q - 0.5); st.qdrop = (st.qdrop || 0) + 1; } } }      /* видеокарта не успевает — вещь считается мельче, край и свет те же */
   draw(); return rest && IN.e === te; }
 function inGo() { if (IN.run) return; IN.run = true; slow.length = 0; go((now, dt, real) => { const d = inTick(dt, real); if (d) IN.run = false; return d; }); }
-function inUi(touch) { navUi(); $('held').hidden = !IN.on; if (IN.on && touch != null) $('heldT').textContent = touch ? 'Диктофон в руках. Один палец — поворачивать, два — ближе и сдвиг, двойное касание — как было.' : 'Диктофон в руках. Тянуть — поворачивать, колесо — ближе, зажатое колесо — сдвиг, правая кнопка — как было, Esc — положить.'; }
+function inUi(touch) { navUi(); $('held').hidden = !IN.on; if (IN.on && touch != null) $('heldT').textContent = IN.name + (touch ? ' в руках. Один палец — поворачивать, два — ближе и сдвиг, двойное касание — как было.' : ' в руках. Тянуть — поворачивать, колесо — ближе, зажатое колесо — сдвиг, правая кнопка — как было, Esc — положить.'); }
 function inStart(touch) { if (!st.ready || IN.on) return; if (!IN.act) { Object.assign(IN.T, { yaw: 0, pitch: 0, x: 0, y: 0, z: 1 }); Object.assign(IN.C, IN.T); } IN.act = true; IN.on = true; inUi(!!touch); inGo(); }
 function inDrop() { if (!IN.act || !IN.on) return; IN.on = false; inUi(); inGo(); }
-function inEnd() { IN.act = false; IN.on = false; IN.e = 0; IN.s = 0; IN.car.position.copy(IN.p0); IN.car.quaternion.copy(IN.q0); key.intensity = rim.intensity = amb.intensity = 0; inUi(); draw(); }
+function inEnd() { IN.act = false; IN.on = false; IN.e = 0; IN.s = 0; IN.car.position.copy(IN.p0); IN.car.quaternion.copy(IN.q0); key.intensity = rim.intensity = amb.intensity = 0; { const th = IN.th; if (th !== IN.dev) { inUse(IN.dev); if (th.end) th.end(); } } inUi(); draw(); }
 function inHit(x, y) { if (st.view !== 'desk' || CT.on) return false; const c = IN.act ? L : camera; rv.set(2 * x / innerWidth - 1, 1 - 2 * y / innerHeight); ray.setFromCamera(rv, c); IN.car.updateMatrixWorld(true); return ray.ray.applyMatrix4(inM.copy(IN.car.matrixWorld).invert()).intersectsBox(IN.box); }
 function inRot(dx, dy) { const T = IN.T; T.yaw += dx * 0.009; T.pitch = Math.max(-1.4, Math.min(1.4, T.pitch + dy * 0.009 * 0.75)); inGo(); }
 function inPan(dx, dy) { const T = IN.T, k = 2 * inTan * inD0() / T.z / innerHeight; T.x += dx * k; T.y -= dy * k; inClamp(); inGo(); }
@@ -316,6 +324,7 @@ window.__devPt = () => { const v = IN.car.position.clone().project(IN.act ? L : 
 // Движение — те же числа, что в полной странице: рывок цепочки 110 мс, свет разгорается 110 мс и гаснет 230 мс, лоток — пауза 350 мс и ход 1250 мс.
 const LV = { M: null, t: {}, base: [null, null], rt: [null, null], rk: ['', ''], sc: new THREE.Scene(), cam: new THREE.OrthographicCamera(0, 1, 1, 0, -1, 1), p: [], pk: {}, run: false, n: 0, nav: null, D: 0.3, tau: 0, l0: 0, lt: 0, lid: 0, one: [0, 0, 1, 1] };
 const LC = { pull: 0, th: 0, w: 0, goal: 0, hover: false, held: false, busy: false, clicked: false, kick: false, id: 0 }, DR = { out: 0, disc: false, led: false, busy: false, reading: false, id: 0 }, RG = { ring: false, lit: false, tm: 0 };
+const DK = { g: null, d: null, G: null, where: 'desk', ph: 0, k: 0, auto: false, wait: false, run: false, live: false, insp: false, tilt: 0, tiltT: 0, tilt0: 0, t0: 0, ry: 0, p: new THREE.Vector3(), t: new THREE.Vector3(), from: new THREE.Vector3(), rest: null, seat: null, shT: null };      // диск: 'desk' — лежит, 'hand' — несут, 'drop' — кладут на лоток, 'tray' — на лотке, 'back' — летит на место
 const lvNow = () => (clock != null ? clock : performance.now()), lvDesk = () => !!LV.M && !IN.act && st.view === 'desk' && !CT.on;
 const f2s = (x, y) => { const z = FIN.uniforms.uPZ.value; return [((2 * x / FW - 1) * z.x + z.z + 1) / 2 * innerWidth, (1 - ((1 - 2 * y / FH) * z.y + z.w)) / 2 * innerHeight]; };      // точка кадра комнаты → точка окна
 async function lvLoad() { let m; try { const r = await fetch(D + 'live.json'); if (!r.ok) return; m = await r.json(); } catch (e) { return; }
@@ -324,13 +333,14 @@ async function lvLoad() { let m; try { const r = await fetch(D + 'live.json'); i
   LV.M = m; lvInit(); for (const id of ['bRing', 'bTray', 'bDisc']) $(id).hidden = false; drUi(); navUi();
   { const d = (params.get('drv') || '').split(',').filter(Boolean); if (d.length) window.__drive({ out: parseFloat(d[0]) || 0, disc: d.includes('disc'), led: d.includes('led') }); if ((params.get('tel') || '').split(',').includes('ring')) lvRing(true); } }      // drv=1,disc,led и tel=ring — вид для снимков, как в полной странице
 function lvInit() { const mk = (blend) => new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, transparent: blend, blending: blend ? THREE.NormalBlending : THREE.NoBlending,
-    uniforms: { tA: { value: black }, tB: { value: black }, uA: { value: new THREE.Vector4(0, 0, 1, 1) }, uB: { value: new THREE.Vector4(0, 0, 1, 1) }, uF: { value: 0 }, uK: { value: 1 }, uPS: { value: new THREE.Vector2(1, 1) }, uFe: { value: 0 } },
+    uniforms: { tA: { value: black }, tB: { value: black }, uA: { value: new THREE.Vector4(0, 0, 1, 1) }, uB: { value: new THREE.Vector4(0, 0, 1, 1) }, uF: { value: 0 }, uK: { value: 1 }, uPS: { value: new THREE.Vector2(1, 1) }, uFe: { value: 0 }, uM: { value: 0 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
-    fragmentShader: `uniform sampler2D tA; uniform sampler2D tB; uniform vec4 uA; uniform vec4 uB; uniform float uF; uniform float uK; uniform vec2 uPS; uniform float uFe; varying vec2 vUv;
-void main(){ vec3 c = mix( texture2D( tA, uA.xy + vUv * uA.zw ).rgb, texture2D( tB, uB.xy + vUv * uB.zw ).rgb, uF ); vec2 e = min( vUv, 1.0 - vUv ) * uPS;      // участок к краям сходит на нет — шва с кадром не видно
+    fragmentShader: `uniform sampler2D tA; uniform sampler2D tB; uniform vec4 uA; uniform vec4 uB; uniform float uF; uniform float uK; uniform vec2 uPS; uniform float uFe; uniform float uM; varying vec2 vUv;
+void main(){ if ( uM > 0.5 ) { gl_FragColor = vec4( 0.0, 0.0, 0.0, 1.0 - pow( 1.0 - uK * texture2D( tA, vUv ).r, 0.4545 ) ); return; }      // тень: чёрное по маске; доля пересчитана из линейных значений (как в полной странице) в экранные
+  vec3 c = mix( texture2D( tA, uA.xy + vUv * uA.zw ).rgb, texture2D( tB, uB.xy + vUv * uB.zw ).rgb, uF ); vec2 e = min( vUv, 1.0 - vUv ) * uPS;      // участок к краям сходит на нет — шва с кадром не видно
   gl_FragColor = vec4( c, uK * ( uFe > 0.0 ? smoothstep( 0.0, uFe, min( e.x, e.y ) ) : 1.0 ) ); }` });
   const quad = (m, o) => { const g = new THREE.PlaneGeometry(1, 1); g.translate(0.5, 0.5, 0); const q = new THREE.Mesh(g, m); q.frustumCulled = false; q.renderOrder = o; LV.sc.add(q); return q; };
-  LV.qb = quad(mk(false), 0); for (let i = 0; i < 5; i++) LV.p.push(quad(mk(true), 1 + i));
+  LV.qb = quad(mk(false), 0); for (let i = 0; i < 8; i++) LV.p.push(quad(mk(true), 1 + i));
   // цепочка: снята вытянутой до щелчка (так видна вся, что бывает на виду); строки участка едут вверх на недотянутый ход и отклоняются маятником, выше кромки колпака — не рисуются
   const C = LV.M.chain; LV.ch = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 1, 64), new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, transparent: true,
     uniforms: { tA: { value: black }, uR: { value: new THREE.Vector4(...C.rect) }, uFS: { value: new THREE.Vector2(FW, FH) }, uC: { value: new THREE.Vector4(C.ax, C.kx, C.ay, C.ky) }, uL: { value: new THREE.Vector2(C.len, C.travel) }, uPull: { value: 0 }, uTh: { value: 0 }, uRim: { value: C.rim } },
@@ -342,24 +352,25 @@ void main(){ vUv = uv; float sx = mix( uR.x, uR.z, uv.x ), sy = mix( uR.w, uR.y,
 function lvBlit(rt, baseTex, items, Wd, Hd) { LV.qb.material.uniforms.tA.value = baseTex; let n = 0; LV.ch.visible = false;
   for (const it of items) { if (it.chain) { const u = LV.ch.material.uniforms; u.tA.value = it.a; u.uPull.value = LC.pull; u.uTh.value = LC.th; LV.ch.visible = true; continue; }
     const q = LV.p[n++], u = q.material.uniforms, r = it.r; q.visible = true; q.position.set(r[0] / Wd, 1 - r[3] / Hd, 0); q.scale.set((r[2] - r[0]) / Wd, (r[3] - r[1]) / Hd, 1); u.tA.value = it.a; u.tB.value = it.b || it.a; u.uA.value.fromArray(it.ca || LV.one); u.uB.value.fromArray(it.cb || it.ca || LV.one);
-    u.uF.value = it.f || 0; u.uK.value = it.k == null ? 1 : it.k; u.uFe.value = it.fe; u.uPS.value.set(r[2] - r[0], r[3] - r[1]); }
+    u.uF.value = it.f || 0; u.uK.value = it.k == null ? 1 : it.k; u.uFe.value = it.fe || 0; u.uM.value = it.sh ? 1 : 0; u.uPS.value.set(r[2] - r[0], r[3] - r[1]); }
   for (let i = n; i < LV.p.length; i++) LV.p[i].visible = false; const ct = renderer.getRenderTarget(); renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(LV.sc, LV.cam); renderer.setRenderTarget(ct); }
 const lvRT = (w, h) => new THREE.WebGLRenderTarget(w, h, { depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false });
 function lvItems(s) { const m = LV.M, nm = s ? 'off' : 'on', T = LV.t, it = [];
+  if (DK.g) { if (DK.where === 'desk' && !DK.insp) it.push({ r: m.disc.rect, a: T['disc_' + nm], fe: 16 }); const sh = dkShadow(); if (sh) for (const q of sh) it.push({ r: q.r, a: q.s ? DK.shS : DK.shT, sh: true, k: q.k }); }      /* диск лежит на столе; несут или берут в руки — на столе его тень */
   if (DR.led) it.push({ r: m.tray.led, a: T['led_' + nm], fe: 6 });
   if (DR.out > 1e-4) { const tr = m.tray, N = m.n, x = DR.out * N, a = Math.max(1, Math.min(N, Math.floor(x))), b = Math.min(N, a + 1), cell = (j) => [((j - 1) % tr.cols) / tr.cols, 1 - (Math.floor((j - 1) / tr.cols) + 1) / tr.rows, 1 / tr.cols, 1 / tr.rows];      /* лоток: N кадров хода, между соседними — плавно */
     it.push({ r: tr.rect, a: T['tray_' + nm + '_d' + (DR.disc ? 1 : 0)], ca: cell(a), cb: cell(b), f: x < 1 ? 0 : x - a, k: Math.min(1, x), fe: 14 }); }
   if (RG.lit) it.push({ r: m.ring.rect, a: T['ring_' + nm], fe: 12 });
   if (LC.pull > 1e-4 || Math.abs(LC.th) > 1e-4) { it.push({ r: m.chain.rect, a: T['chain_bg_' + nm], fe: 6 }); it.push({ chain: true, a: T['chain_fg_' + nm] }); } return it; }
 // составной кадр стола: пока всё в покое, его нет — показывается исходный кадр, страница ничего не считает
-function lvCompose() { if (!LV.M || !LV.base[0] || !LV.base[1]) return; const u = FIN.uniforms, act = LC.pull > 1e-4 || Math.abs(LC.th) > 1e-4 || DR.out > 1e-4 || DR.led || RG.lit;
-  const key = act ? [LC.pull.toFixed(4), LC.th.toFixed(4), DR.out.toFixed(4), DR.disc, DR.led, RG.lit].join() : '';
+function lvCompose() { if (!LV.M || !LV.base[0] || !LV.base[1]) return; dkSync(); const u = FIN.uniforms, dk = dkKey(), act = LC.pull > 1e-4 || Math.abs(LC.th) > 1e-4 || DR.out > 1e-4 || DR.led || RG.lit || !!dk;
+  const key = act ? [LC.pull.toFixed(4), LC.th.toFixed(4), DR.out.toFixed(4), DR.disc, DR.led, RG.lit, dk].join() : '';
   for (let s = 0; s < 2; s++) { const k = act && !(s === 0 ? st.lk <= 0 : st.lk >= 1) ? key : '';      // состояние лампы, которого сейчас не видно, не пересчитывается
     if (LV.rk[s] === k) continue; LV.rk[s] = k; if (!k) { u['tR' + s].value = LV.base[s]; continue; } if (!LV.rt[s]) LV.rt[s] = lvRT(FW, FH); lvBlit(LV.rt[s], LV.base[s], lvItems(s), FW, FH); u['tR' + s].value = LV.rt[s].texture; } }
 // опорный кадр пути номер k: с выдвинутым лотком и горящей лампой вызова, если они сейчас такие
-function lvPathTex(k) { const base = PT[CT.state][k], P = LV.M && LV.M.path && LV.M.path[CT.state] && LV.M.path[CT.state][k]; if (!P) return base; const it = [], T = LV.t, tn = 't' + (DR.disc ? 1 : 0), open = DR.out > 0.5 && !!P[tn], lit = RG.lit && !!P.rg;
-  if (open) it.push({ r: P[tn], a: T['lp_' + tn + '_' + CT.state + '_' + k], fe: 8 }); if (lit) it.push({ r: P.rg, a: T['lp_rg_' + CT.state + '_' + k], fe: 8 }); if (!it.length) return base;
-  const key = CT.state + (open ? tn : '') + (lit ? 'r' : ''), [pw, ph] = LV.M.path.size; let e = LV.pk[k]; if (!e) e = LV.pk[k] = { rt: lvRT(pw, ph), key: '' }; if (e.key !== key) { lvBlit(e.rt, base, it, pw, ph); e.key = key; } return e.rt.texture; }
+function lvPathTex(k) { const base = PT[CT.state][k], P = LV.M && LV.M.path && LV.M.path[CT.state] && LV.M.path[CT.state][k]; if (!P) return base; const it = [], T = LV.t, tn = 't' + (DR.disc ? 1 : 0), open = DR.out > 0.5 && !!P[tn], lit = RG.lit && !!P.rg, dsk = !!DK.g && DK.where === 'desk' && !!P.dk;
+  if (dsk) it.push({ r: P.dk, a: T['lp_dk_' + CT.state + '_' + k], fe: 8 }); if (open) it.push({ r: P[tn], a: T['lp_' + tn + '_' + CT.state + '_' + k], fe: 8 }); if (lit) it.push({ r: P.rg, a: T['lp_rg_' + CT.state + '_' + k], fe: 8 }); if (!it.length) return base;
+  const key = CT.state + (open ? tn : '') + (lit ? 'r' : '') + (dsk ? 'd' : ''), [pw, ph] = LV.M.path.size; let e = LV.pk[k]; if (!e) e = LV.pk[k] = { rt: lvRT(pw, ph), key: '' }; if (e.key !== key) { lvBlit(e.rt, base, it, pw, ph); e.key = key; } return e.rt.texture; }
 // один счётчик на все живые части: движения только меняют числа, кадр рисуется раз за шаг; всё встало — счёт останавливается
 function lcStep(dt) { const W2 = 2 * Math.PI / pf('lcp', '0.8'), G = LC.held ? 9 : pf('lcg', '1.5'), a = -W2 * W2 * (LC.th - LC.goal) - 2 * G * LC.w; LC.w += a * dt; LC.th += LC.w * dt;      // маятник: период около 0,8 с, затихает за полторы-две секунды; в руке — сразу
   if (Math.abs(LC.th - LC.goal) > 2e-4 || Math.abs(LC.w) > 2e-3) return false; if (!LC.held) { LC.th = LC.goal; LC.w = 0; } return !LC.busy && !LC.held; }
@@ -399,6 +410,68 @@ window.__drive = (o) => { if (o) { ++DR.id; DR.busy = false; DR.reading = false;
 window.__drivePt = () => f2s(LV.M.tray.btn[0], LV.M.tray.btn[1]);
 window.__ring = (o) => { if (o) { if (o.ring != null) lvRing(!!o.ring); if (o.lit != null) { RG.lit = !!o.lit; draw(); } } return JSON.stringify({ ring: RG.ring, lit: RG.lit }); };
 
+// ---------- диск «Сервер объекта» (итерация 38, автор 08.12: «сразу сделаем на лёгкой версии»). На столе и на лотке диск — участки кадров полной страницы
+// (lite/disc_<on|off>.webp, листы лотка d1); пока его несут и когда он в руках — живой 3D-диск поверх кадра (disc.js, тот же, что в полной странице). Жесты и числа — как в полной странице: щелчок — в руки; протяжка — несут в 10 см над столом, рядом с дисководом лоток выезжает сам,
+// отпустили над лотком — диск ложится (320 мс), пауза 320 мс, лоток уезжает; отпустили в стороне — диск возвращается на место (440 мс), лоток закрывается.
+const dkV = new THREE.Vector3(), dkQ = new THREE.Vector3(), dkA2 = new THREE.Vector3(), dkP2 = new THREE.Vector2(), dkRay = new THREE.Raycaster(), dkSm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+async function dkLoad() { const G = LV.M && LV.M.disc; if (!G || params.get('dk') === '0') return; let top, wear, pa, pb;
+  try { [top, wear, pa, pb] = await Promise.all([TL.loadAsync('tex/disc_top.jpg'), TL.loadAsync('tex/disc_wear.png'), img('disc_on.webp'), img('disc_off.webp')]); } catch (e) { console.warn('карты диска не загрузились', e); return; }
+  top.colorSpace = THREE.SRGBColorSpace; top.anisotropy = 16; wear.colorSpace = THREE.NoColorSpace; wear.anisotropy = 16; LV.t.disc_on = pa; LV.t.disc_off = pb;
+  const d = discBuild(THREE, { top, wear, clear: 'fast', sh: pf('dksh', DISC.sh), shW: pf('dkshw', DISC.shW), shCap: pf('dkcap', DISC.shCap), sil: pf('dksil', DISC.sil), smudge: pf('dksm', DISC.smudge), wearK: (params.get('dkwear') || DISC.wear).split(',').map(Number) }); d.trackMat.envMapIntensity = pf('dkenv', String(G.env || 2.5)); d.group.visible = false; scene.add(d.group);
+  DK.G = G; DK.rest = new THREE.Vector3(...G.rest); DK.seat = new THREE.Vector3(...G.seat); DK.p.copy(DK.rest); DK.ry = G.ry; DK.d = d;
+  { const N = 128, mk = (hole) => { const c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), im = x.createImageData(N, N); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const r = Math.hypot(i - N / 2 + 0.5, j - N / 2 + 0.5) / (N / 2), v = Math.round(255 * (1 - dkSm(0.62, 0.98, r)) * (hole ? dkSm(0.04, 0.16, r) : 1)), k = (j * N + i) * 4; im.data[k] = im.data[k + 1] = im.data[k + 2] = v; im.data[k + 3] = 255; }
+    x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; return t; };
+    DK.shT = mk(true); DK.shS = mk(false); }      /* мягкая тень под диском: у стола — кольцо, как в полной странице; над столом отверстие в тени уже не различить — сплошное пятно */
+  IN.disc = { car: d.group, p0: DK.rest.clone(), q0: new THREE.Quaternion().setFromAxisAngle(inAY, G.ry), box: new THREE.Box3(new THREE.Vector3(-DISC.R, -0.004, -DISC.R), new THREE.Vector3(DISC.R, 0.004, DISC.R)), sz: [0.128, 0.128], R: 0.075, name: 'Диск',
+    qb: new THREE.Quaternion().setFromAxisAngle(inAX, Math.PI / 2), end: () => { DK.insp = false; } };      /* в руках диск повёрнут надписью к глазам */
+  DK.lamp = M.states.on.lights.find((l) => l.name === 'desk_lamp') || null; d.hub.material.color.multiplyScalar(pf('dkcc', '0.1')); d.hub.material.roughness = pf('dkcr', '0.09');      /* чуть шершавее, чем в полной: искра лампы на валике ступицы с ореолом вспыхивала на пару кадров при переносе */      /* прозрачный пластик поверх кадра: свой цвет слабее, кадр за ним темнеет (см. renderLive) */
+  d.hub.layers.set(1); d.rim.layers.set(1); L.layers.enable(1); DK.g = d.group; draw(); setTimeout(dkWarm, 60); }
+// первый показ живого диска собирает его шейдер и грузит карты — делаем это сразу после загрузки, а не на первом щелчке
+function dkWarm() { if (!DK.g || IN.act || DK.live) return; DK.live = true; try { renderLive(); } finally { DK.live = false; DK.g.visible = false; IN.dev.car.visible = true; renderer.setRenderTarget(null); } }
+// диск переставили кнопкой или __drive
+function dkSync() { if (!DK.g) return; if (DR.disc && DK.where !== 'tray') { DK.where = 'tray'; DK.live = false; DK.wait = false; DK.ph = 0; } else if (!DR.disc && DK.where === 'tray') { DK.where = 'desk'; DK.p.copy(DK.rest); DK.tilt = 0; } }
+function dkPose() { DK.d.group.position.copy(DK.p); DK.d.group.rotation.set(DK.tilt, DK.ry, 0); DK.d.group.updateMatrixWorld(true); }
+// точка комнаты → точка кадра комнаты (кадр — то, что видит камера без сдвига и увеличения)
+const w2f = (x, y, z) => { const v = dkQ.set(x, y, z).project(camera), q = FIN.uniforms.uPZ.value; return [((v.x - q.z) / q.x + 1) / 2 * FW, (1 - (v.y - q.w) / q.y) / 2 * FH]; };
+// тень диска на столе: под ним, с высотой шире и слабее; у лотка сходит на нет
+function dkShadow() { if (!DK.g) return null; let c, f = 1;      /* как в полной странице: рассеянная тень под диском (с высотой шире и слабее) и тень от лампы (уходит от неё и растёт) */
+  if (DK.insp) { if (IN.s >= 0.5) return null; c = DK.rest; f = 1 - IN.s / 0.5; } else if (DK.live && (DK.where === 'hand' || DK.where === 'back')) { c = DK.p; f = 1 - DK.k; } else return null;
+  const top = DK.G.top, h = Math.max(0, c.y - top - DISC.th / 2), R0 = DISC.R / 0.8, out = []; if (h > 0.25 || f <= 0.01) return null;
+  const put = (x, z, R, k) => { if (k < 0.01) return; const o = w2f(x, top, z), ex = w2f(x + R, top, z), ez = w2f(x, top, z + R), rx = Math.abs(ex[0] - o[0]), ry = Math.abs(ez[1] - o[1]); out.push({ r: [o[0] - rx, o[1] - ry, o[0] + rx, o[1] + ry], k, s: h > 0.008 }); };
+  const ss = h > 0.008 ? pf('dkss', '0.6') : 1;      /* над столом тень слабее: в полной странице её дополнительно съедает плёнка */
+  put(c.x, c.z, R0 * (1 + h * 5), pf('dksa', String(DK.G.sa || 0.8)) * f * ss / (1 + h * 12));
+  const l = DK.lamp; if (l && st.lk > 0.01 && l.pos[1] > c.y + 0.02) { const g = (c.y - top) / (l.pos[1] - c.y), sx = c.x + (c.x - l.pos[0]) * g, sz = c.z + (c.z - l.pos[2]) * g;
+    dkQ.set(sx - l.pos[0], top - l.pos[1], sz - l.pos[2]).normalize(); const ca = dkQ.dot(dkA2.set(l.target[0] - l.pos[0], l.target[1] - l.pos[1], l.target[2] - l.pos[2]).normalize()), cone = dkSm(Math.cos(l.angle), Math.cos(l.angle * (1 - l.penumbra)), ca);
+    put(sx, sz, R0 * (1 + g) * (1 + h * 1.5), pf('dksl', '0.5') * f * ss * cone * st.lk / (1 + h * 4)); }
+  return out.length ? out : null; }
+const dkKey = () => { if (!DK.g) return ''; const sh = dkShadow(); return DK.where + (DK.insp ? 'i' : '') + (sh ? sh.map((q) => q.r.map((v) => v.toFixed(1)).join('_') + '_' + q.k.toFixed(3) + (q.s ? 's' : '')).join('|') : ''); };
+const dkHit = (x, y, yy, v) => { dkP2.set(2 * x / innerWidth - 1, 1 - 2 * y / innerHeight); dkRay.setFromCamera(dkP2, camera); const r = dkRay.ray, t = (yy - r.origin.y) / r.direction.y; return t > 0 && isFinite(t) ? v.copy(r.direction).multiplyScalar(t).add(r.origin) : null; };
+function dkGo() { if (!DK.run) { DK.run = true; lvGo(dkTick); } }
+function dkTick(now, dt) { const a = 1 - Math.exp(-dt / 0.055), G = DK.G;
+  if (DK.where === 'hand') { DK.p.lerp(DK.t, a); DK.tilt += (DK.tiltT - DK.tilt) * a; return false; }
+  if (DK.where === 'drop') {
+    if (DK.ph === 0) { DK.t.copy(DK.seat); DK.t.y += G.up; DK.p.lerp(DK.t, a); DK.tilt += (0 - DK.tilt) * a; if (DR.out < 0.5 && !DR.busy) drEject();      /* лоток ещё едет — диск ждёт над ним */
+      if (DR.out >= 0.999 && !DR.busy && DK.p.distanceTo(DK.t) < 0.0008 && Math.abs(DK.tilt) < 0.004) { DK.ph = 1; DK.t0 = now; DK.tilt = 0; } return false; }
+    const u = Math.min(1, (now - DK.t0) / 320); DK.p.copy(DK.seat); DK.p.y += G.up * (1 - u * u); if (u >= 1) { DK.ph = 0; DK.where = 'tray'; DK.live = false; DR.disc = true; DK.wait = true; DK.t0 = now; drUi(); } return false; }
+  if (DK.where === 'tray' && DK.wait) { if (now - DK.t0 < 320) return false; DK.wait = false; DK.auto = false; DK.run = false; drEject(); return true; }      // диск лёг — пауза, лоток уезжает
+  if (DK.where === 'back') { const u = Math.min(1, (now - DK.t0) / 440), e = u * u * (3 - 2 * u); DK.p.lerpVectors(DK.from, DK.rest, e); DK.p.y = DK.from.y + (DK.rest.y - DK.from.y) * e * e; DK.tilt = DK.tilt0 * (1 - e); if (u >= 1) { DK.where = 'desk'; DK.p.copy(DK.rest); DK.tilt = 0; DK.live = false; } return false; }
+  if (DK.auto) { if (DR.busy) return false; DK.auto = false; if (DR.out > 0.5) drEject(); }      // лоток выезжал навстречу диску, а диск унесли — закрыть
+  DK.run = false; return true; }
+function discPick(x, y) { if (!DK.g || IN.act || DK.live || st.view !== 'desk' || CT.on) return false; let c; if (DK.where === 'desk') c = DK.rest; else if (DK.where === 'tray' && DR.out > 0.9 && !DR.busy && !DK.wait) c = DK.seat; else return false;
+  return !!dkHit(x, y, c.y, dkV) && Math.hypot(dkV.x - c.x, dkV.z - c.z) <= DISC.R; }
+function discGrab() { if (DK.where === 'tray') { DK.p.copy(DK.seat); DR.disc = false; drUi(); } DK.where = 'hand'; DK.ph = 0; DK.k = 0; DK.auto = false; DK.t.copy(DK.p); DK.tiltT = 0; DK.live = true; dkGo(); }
+function discDrag(x, y) { if (DK.where !== 'hand') return; const G = DK.G, top = G.top, b = G.box, d = dkHit(x, y, DK.seat.y, dkV) ? Math.hypot(dkV.x - DK.seat.x, dkV.z - DK.seat.z) : 9; DK.k = 1 - dkSm(0.05, 0.15, d);      // d — как далеко указатель от места диска на выдвинутом лотке
+  if (dkHit(x, y, top + G.lift, dkV)) DK.t.set(Math.max(b[0], Math.min(b[1], dkV.x)), top + G.lift, Math.max(b[2], Math.min(b[3], dkV.z))); else DK.t.set(DK.p.x, top + G.lift, DK.p.z);
+  dkV.copy(DK.seat); dkV.y += G.up; DK.t.lerp(dkV, DK.k); DK.tiltT = G.tilt * (1 - DK.k); if (d < G.near && DR.out < 0.5 && !DR.busy) { DK.auto = true; drEject(); } dkGo(); }
+function discRelease(ok) { if (DK.where !== 'hand') return; if (ok && DK.k > 0.5) { DK.where = 'drop'; DK.ph = 0; } else { DK.where = 'back'; DK.from.copy(DK.p); DK.tilt0 = DK.tilt; DK.t0 = lvNow(); } DK.k = 0; dkGo(); }
+function discHold(touch) { if (!DK.g || IN.act || DK.live || DK.where !== 'desk' || !st.ready) return; DK.insp = true; inUse(IN.disc); inStart(touch); }      // щелчок по диску на столе — взять в руки
+// для снимков и проверки по кадрам — те же имена, что в полной странице
+window.__disc = (o) => { if (o && DK.g) { if (o.where === 'tray') DR.disc = true; else if (o.where) { DR.disc = false; DK.where = o.where; DK.ph = 0; DK.wait = false; DK.live = o.where !== 'desk'; if (o.where === 'desk') { DK.p.copy(DK.rest); DK.tilt = 0; } } if (o.p) DK.p.fromArray(o.p); if (o.tilt != null) DK.tilt = o.tilt; drUi(); draw(); }
+  return JSON.stringify({ ok: !!DK.g, where: DK.where, ph: DK.ph, k: +DK.k.toFixed(3), auto: DK.auto, wait: DK.wait, run: !!DK.run, live: DK.live, p: DK.p.toArray().map((v) => +v.toFixed(4)), tilt: +DK.tilt.toFixed(3), out: +DR.out.toFixed(3), disc: DR.disc, busy: DR.busy }); };
+const dkPt = (v) => { v.project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; };
+window.__discPt = () => dkPt(dkV.copy(DK.where === 'tray' ? DK.seat : DK.p).add(dkQ.set(0.03, 0, 0.03))); window.__seatPt = () => dkPt(dkV.copy(DK.seat));
+window.__discHold = () => { discHold(false); return IN.act && IN.th === IN.disc; };
+
 // ---------- мышь и пальцы
 { const redraw = () => { pzFit(); later(); }, zoomAt = (k, px, py) => { const cx = 2 * px / innerWidth - 1, cy = 1 - 2 * py / innerHeight, z0 = pz.z; pz.z = Math.max(1, Math.min(4, z0 * k)); const r = pz.z / z0; pz.x = cx - r * (cx - pz.x); pz.y = cy - r * (cy - pz.y); };
   const pts = new Map(); let pd = 0, pc = null, tapT = 0, tapP = null, iTap = 0;
@@ -407,13 +480,16 @@ window.__ring = (o) => { if (o) { if (o.ring != null) lvRing(!!o.ring); if (o.li
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && IN.act) inDrop(); else if (e.key === 'ArrowUp' && st.view === 'desk') { e.preventDefault(); goView('wall'); } else if (e.key === 'ArrowDown' && st.view === 'wall') { e.preventDefault(); goView('desk'); } });      /* стрелки — как в игре: со стола вверх, к доске; от доски вниз, к столу */
   $('navUp').onclick = () => goView('wall'); $('navDown').onclick = () => goView('desk'); $('heldB').onclick = () => inDrop(); $('bLamp').onclick = () => lcTug(); $('bRing').onclick = () => lvRing(!RG.ring); $('bTray').onclick = () => drEject(); $('bDisc').onclick = () => { DR.disc = !DR.disc; drUi(); later(); };
   canvas.addEventListener('wheel', (e) => { e.preventDefault(); if (IN.act) { if (IN.on) inZoom(Math.min(1.2, Math.max(1 / 1.2, Math.pow(1.2, -e.deltaY / 100))), e.clientX, e.clientY); return; } if (st.view !== 'desk' || CT.on) return; zoomAt(Math.exp(-e.deltaY * 0.0012), e.clientX, e.clientY); redraw(); }, { passive: false });
-  canvas.addEventListener('pointerdown', (e) => { if (wallDown(e)) return; if (st.view !== 'desk' || CT.on) return; const ms = e.pointerType === 'mouse'; pts.set(e.pointerId, { x: e.clientX, y: e.clientY, b: ms ? e.button : 0, m: 0, held: IN.act, hit: inHit(e.clientX, e.clientY), ch: (!ms || e.button === 0) && pts.size === 0 && chainPick(e.clientX, e.clientY), x0: e.clientX, y0: e.clientY }); try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* указатель уже отпущен */ }
+  canvas.addEventListener('pointerdown', (e) => { if (wallDown(e)) return; if (st.view !== 'desk' || CT.on) return; const ms = e.pointerType === 'mouse'; pts.set(e.pointerId, { x: e.clientX, y: e.clientY, b: ms ? e.button : 0, m: 0, held: IN.act, hit: inHit(e.clientX, e.clientY), ch: (!ms || e.button === 0) && pts.size === 0 && chainPick(e.clientX, e.clientY), dk: (!ms || e.button === 0) && pts.size === 0 && discPick(e.clientX, e.clientY), x0: e.clientX, y0: e.clientY }); try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* указатель уже отпущен */ }
     if (IN.act && ms && e.button === 2) inReset(); if (pts.size === 2) [pd, pc] = two(); if (IN.act && ms && e.button === 0) canvas.style.cursor = 'grabbing'; });
-  canvas.addEventListener('pointermove', (e) => { if (wallMove(e)) return; const p = pts.get(e.pointerId); if (!p) { if (e.pointerType === 'mouse') { const ih = inHit(e.clientX, e.clientY), lc = !ih && chainPick(e.clientX, e.clientY); lcHover(lc); canvas.style.cursor = ih ? (IN.act ? 'grab' : 'pointer') : lc ? 'grab' : drivePick(e.clientX, e.clientY) ? 'pointer' : ''; } return; } const dx = e.clientX - p.x, dy = e.clientY - p.y; p.m += Math.abs(dx) + Math.abs(dy); p.x = e.clientX; p.y = e.clientY;
+  canvas.addEventListener('pointermove', (e) => { if (wallMove(e)) return; const p = pts.get(e.pointerId); if (!p) { if (e.pointerType === 'mouse') { const ih = inHit(e.clientX, e.clientY), lc = !ih && chainPick(e.clientX, e.clientY); lcHover(lc); canvas.style.cursor = ih ? (IN.act ? 'grab' : 'pointer') : lc || discPick(e.clientX, e.clientY) ? 'grab' : drivePick(e.clientX, e.clientY) ? 'pointer' : ''; } return; } const dx = e.clientX - p.x, dy = e.clientY - p.y; p.m += Math.abs(dx) + Math.abs(dy); p.x = e.clientX; p.y = e.clientY;
     if (p.ch) { lcDrag(e.clientX - p.x0, e.clientY - p.y0); canvas.style.cursor = 'grabbing'; return; }      /* цепочку тянут — кадр не двигается */
+    if (p.dk) { if (!p.drag && p.m >= 4) { p.drag = true; discGrab(); } if (p.drag) { discDrag(e.clientX, e.clientY); canvas.style.cursor = 'grabbing'; } return; }      /* диск несут — кадр не двигается */
     if (p.held) { if (!IN.on) return; if (pts.size === 1) { if (p.b === 1) inPan(dx, dy); else if (p.b === 0) inRot(dx, dy); } else if (pts.size === 2) { const [d, c] = two(); if (pd > 0 && d > 0) { inPan(c[0] - pc[0], c[1] - pc[1]); inZoom(d / pd, c[0], c[1]); } pd = d; pc = c; } return; }
     if (IN.act || CT.on || st.view !== 'desk') return; if (pts.size === 1) { pz.x += 2 * dx / innerWidth; pz.y -= 2 * dy / innerHeight; } else if (pts.size === 2) { const [d, c] = two(); if (pd > 0 && d > 0) { pz.x += 2 * (c[0] - pc[0]) / innerWidth; pz.y -= 2 * (c[1] - pc[1]) / innerHeight; zoomAt(d / pd, c[0], c[1]); } pd = d; pc = c; } redraw(); });
-  const up = (e) => { if (wallUp(e)) return; const p = pts.get(e.pointerId); if (!p) return; pts.delete(e.pointerId); if (pts.size === 2) [pd, pc] = two(); canvas.style.cursor = ''; if (p.ch) { if (e.type === 'pointerup') lcRelease(p.m >= 6); else { LC.held = false; lcTug(true); } return; } if (e.type !== 'pointerup' || pts.size || p.b !== 0 || p.m >= 6) return; const touch = e.pointerType !== 'mouse', now = performance.now();
+  const up = (e) => { if (wallUp(e)) return; const p = pts.get(e.pointerId); if (!p) return; pts.delete(e.pointerId); if (pts.size === 2) [pd, pc] = two(); canvas.style.cursor = ''; if (p.ch) { if (e.type === 'pointerup') lcRelease(p.m >= 6); else { LC.held = false; lcTug(true); } return; }
+    if (p.dk) { if (p.drag) discRelease(e.type === 'pointerup'); else if (e.type === 'pointerup' && !pts.size && p.b === 0) { tapT = 0; if (DK.where === 'desk') discHold(e.pointerType !== 'mouse'); else if (DK.where === 'tray') drEject(); } return; }      /* диск: протяжка — нести, щелчок на столе — в руки, щелчок на лотке — толкнуть лоток */
+    if (e.type !== 'pointerup' || pts.size || p.b !== 0 || p.m >= 6) return; const touch = e.pointerType !== 'mouse', now = performance.now();
     if (p.held) { if (!IN.on) return; if (!p.hit) inDrop(); else if (touch) { if (now - iTap < 320) { iTap = 0; inReset(); } else iTap = now; } return; }      /* щелчок мимо вещи — положить; двойное касание по вещи — как было */
     if (IN.act || CT.on || st.view !== 'desk') return; if (p.hit) { tapT = 0; inStart(touch); return; } if (drivePick(e.clientX, e.clientY)) { tapT = 0; drEject(); return; }      /* щелчок по кнопке привода (или по выдвинутому лотку) */
          /* щелчок по диктофону — взять в руки */
@@ -443,7 +519,7 @@ try { const a = st.lamp ? 'on' : 'off', b = st.lamp ? 'off' : 'on', u = FIN.unif
   navUi(); if (!PATH) $('hint').textContent = 'Комната — готовый кадр, живой только диктофон. Щёлкни по нему — взять в руки; мышь или палец по комнате — двигать и приближать кадр.';
   await set(b); applyLamp(); draw();
   if (PATH) { await pathLoad(a); await pathLoad(b); if (params.get('view') === 'wall') goView('wall', true); }      // view=wall — сразу вид «Доска» (для снимков)
-  await lvLoad(); draw();
+  await lvLoad(); await dkLoad(); draw();
   window.__ready = true;
 } catch (e) { console.error(e); warn('Страница не загрузилась: ' + (e && e.message || e)); }
 </script>
