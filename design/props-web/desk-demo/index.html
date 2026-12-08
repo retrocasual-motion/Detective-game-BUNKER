@@ -1099,7 +1099,7 @@ async function discRig() { if (!DR.g || params.get('dk') === '0') return; const 
   DK.g.traverse((o) => { if (o.isMesh) { o.receiveShadow = true; o.frustumCulled = false; } }); d.hub.castShadow = d.rim.castShadow = false; scene.add(DK.g); DK.p.copy(DK.restP);
   // тень: в запечённый свет стола диск не входит — на столе два мягких кольца: от лампы (уходит от неё и растёт с высотой) и рассеянное под диском
   { const N = 256, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), im = x.createImageData(N, N); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const r = Math.hypot(i - N / 2 + 0.5, j - N / 2 + 0.5) / (N / 2); im.data[(j * N + i) * 4 + 3] = Math.round(255 * (1 - dkSm(0.62, 0.98, r)) * dkSm(0.04, 0.16, r)); } x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c);
-    const mk = () => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x000000, map: t, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, toneMapped: false })); m.castShadow = m.receiveShadow = false; m.renderOrder = 2; m.visible = false; (globalThis.NOAO36 = globalThis.NOAO36 || []).push(m); scene.add(m); return m; };
+    const mk = () => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x000000, map: t, transparent: true, opacity: 0, depthWrite: false, toneMapped: false })); m.castShadow = m.receiveShadow = false; m.renderOrder = 2; m.visible = false;      /* без сдвига глубины: под скользящим углом сдвиг выносил тень поверх лежащего диска — диск серел */ (globalThis.NOAO36 = globalThis.NOAO36 || []).push(m); scene.add(m); return m; };
     DK.sh = [mk(), mk()]; DK.lamp = Object.values(L).find((l) => l.userData.layer === 'lamp') || null; }
   DR.key = ''; DK.key = ''; driveStep(); discStep(); renderLive(); }
 // место диска на лотке, в мире: out — насколько лоток выехал
@@ -1124,7 +1124,6 @@ function discHold(touch) { if (!DK.g || IN.act || DK.where !== 'desk' || !IN.dev
   const th = IN.disc; g.matrix.decompose(th.p0, th.q0, dkV); g.position.copy(th.p0); g.quaternion.copy(th.q0); g.scale.set(1, 1, 1); g.matrixAutoUpdate = true; DK.clear0 = d.hub.material; if (params.get('dkh') !== '0') d.hub.material = d.rim.material = d.clearT;      /* в руках — пластик с преломлением */
   for (const m of DK.sh) m.userData.on = m.visible; inUse(th); inStart(touch); }
 window.__discHold = () => { discHold(false); return IN.act && IN.car === DK.g; };
-window.__dkDbg = () => JSON.stringify({ lamp: DK.lamp ? { p: DK.lamp.position.toArray(), t: DK.lamp.target.position.toArray(), a: DK.lamp.angle, pen: DK.lamp.penumbra, layer: DK.lamp.userData.layer } : null, names: Object.values(L).map((l) => [l.userData.name, l.userData.layer]), sh: DK.sh.map((m) => [m.visible, m.position.toArray().map((v) => +v.toFixed(3)), +m.scale.x.toFixed(3), +m.material.opacity.toFixed(3)]) });
 function dkGo() { if (!DK.run) { DK.run = true; phGo(dkTick); } }
 function dkTick(now, dt) { const a = 1 - Math.exp(-dt / 0.055);
   if (DK.where === 'hand') { DK.p.lerp(DK.t, a); DK.tilt += (DK.tiltT - DK.tilt) * a; return false; }
