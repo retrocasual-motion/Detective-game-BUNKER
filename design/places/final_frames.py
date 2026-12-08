@@ -65,6 +65,16 @@ ROOM_BOARD = (
     "a caged wall lamp, the linear wall lamp, the graphite steel chequer plate floor in warm lamplight. Take from it only "
     "colours, materials, wear, the lamp designs and the warm light; it is not a layout — do not copy its arrangement; it "
     "has no pipes and no objects. ")
+# серия шахты (08.12): доска материалов из принятого 22-02 (CF6M2) — без труб, ленты и вещей дела
+BOARD = "E:/Projects/bunker-media/case_frames/dm/ref_shaft_materials.png"
+ROOM_BOARD_DAN = ROOM_BOARD.replace(
+    "the lamp designs and the warm light", "and the lamp designs; its warm light is NOT the light of this photo (see below)")
+# MK-B: указатели бюро и линейки (номера — вёрсткой)
+MARK = "small yellow evidence marker tents with no numbers or writing"
+RULER = "a plain steel forensic scale ruler with no writing"
+# BR-B (08.12): излом — «просто сломано», без устройства
+BREAK = ("its broken face is mostly rust-brown — an old oxidised crack with dried rust runs — with only a narrow strip of "
+         "light grey granular fresh break along one edge; no scratches, no tool marks, no chips, nothing explained. ")
 BREAK_3D = (
     "The third attached image shows grey 3D close-ups of two things in this photo: left, the remaining inner half of the "
     "broken cast mounting plate — half of its round socket, two grey-painted bolts, the broken edge (rust-brown = old "
@@ -118,17 +128,99 @@ F = {
              "down into the shaft; on the stair post by the flight a clamp, and a steel strap from it to an anchor in "
              "the floor, torn at the clamp; on the landing floor, about 0.6 m from the edge of the opening, the upper "
              "half of a typed sheet of white paper, text side up, its ragged torn edge towards the opening, and a "
-             "small white forensic scale ruler with fine black millimetre ticks and no writing beside it. "
+             "plain steel forensic scale ruler (no writing) beside it, and two small yellow evidence marker tents with no numbers. "
              "Nothing else on the landing floor. Landing and flight: graphite steel chequer plate; railing and posts "
              "olive; caged plafonds on the shaft wall; light grey concrete walls with the olive lower band as in the "
              "accepted photo. "),
+    # ---- серия шахты (план 08.12; цена — в task_plan.md). Все: shaft=True, доска материалов, свет SHAFT_LIGHT ----
+    "22-01": dict(
+        guide=CAMS + "22-01.jpg", room=REF + "probe_gen92_zone_accents/AD-1_1_rabochaya_biryuza.png", aspect="3:2", src=EXPERT,
+        text="28 October 2009, the bureau's inspection of the east service stair, ordinary lighting (no alarm). the east service corridor seen from the bend, looking east, exactly as the first image: on the right the "
+             "closed door of the director's office with a narrow plain paper seal strip across door and frame (blank); "
+             "on the left, exactly opposite, the open door of the questionnaire room — inside a shelf with a stack of "
+             "blank forms and a table; at the far end the open door to the stair landing and, beyond it, yellow-and-black "
+             "barrier tape; on the shaft wall beyond, an old faded painted stencil inscription, too faded to read. Only "
+             "the doors the first image shows. "),
+    "22-03": dict(
+        guide=CAMS + "22-03.jpg", aspect="3:2", src=EXPERT, shaft=True, room=BOARD, room_text=ROOM_BOARD,
+        text="28 October 2009, the bureau's inspection of the east service stair, ordinary lighting (no alarm). macro photo, kneeling on the second step of the flight, at the corner of the landing: the remaining inner "
+             "half of the cast mounting plate with half of its round socket, held by grey-painted bolts with washers; "
+             "" + BREAK + "Below it the steel chequer plate of the landing; at the bottom of the frame the flat steel strap and "
+             "its anchor as in the first image. "),
+    "22-04": dict(
+        guide=CAMS + "22-04.jpg", aspect="3:2", src=EXPERT, shaft=True, room=BOARD, room_text=ROOM_BOARD,
+        text="28 October 2009, the bureau's inspection of the east service stair, ordinary lighting (no alarm). close view, kneeling at the top of the flight: the olive stair post with a steel clamp made of two bolted "
+             "half-rings; in the clamp's ears a short stub of the flat steel strap, sheared off with a straight clean "
+             "edge, the edge bent towards the opening; the stair handrail rising diagonally; behind, the shaft wall in "
+             "shade with a thin conduit, a caged lamp and a ventilation grille as in the first image. "),
+    "22-05": dict(
+        guide=CAMS + "22-05.jpg", aspect="3:2", src=EXPERT, shaft=True, room=BOARD, room_text=ROOM_BOARD,
+        text="28 October 2009, the bureau's inspection of the east service stair, ordinary lighting (no alarm). macro photo, kneeling by the edge of the landing: an anchor in the steel chequer floor — a hex head painted "
+             "grey with a washer, the paint intact, no tool marks — holding the flat steel strap lying on the floor; the "
+             "strap runs off and ends in a bent torn end as in the first image; in the corner a bolt of the mounting "
+             "plate. "),
+    "22-06": dict(
+        guide=CAMS + "22-06.jpg", aspect="3:2", src=EXPERT, shaft=True, room=BOARD, room_text=ROOM_BOARD,
+        text="28 October 2009, the bureau's inspection of the east service stair, ordinary lighting (no alarm). camera pointing straight down at the landing floor: the upper half of a sheet of white typing paper, text "
+             "side up, its lower edge ragged and torn exactly as in the first image; the grey lines in the first image are "
+             "lines of typewriting, too small and soft to read; " + RULER + " lying beside it, parallel as in the first image. "
+             "Ordinary white office paper, slightly creased, lying flat on the graphite steel chequer plate. "),
+    "22-07": dict(
+        guide=CAMS + "22-07.jpg", aspect="3:2", src=EXPERT, stain=True, shaft=True, room=BOARD, room_text=ROOM_BOARD,
+        text="28 October 2009, the bureau's inspection of the east service stair, ordinary lighting (no alarm). camera held over the opening at the edge of the landing, looking down about five metres to the foot of "
+             "the stair: the bare concrete floor of the foot; lying by the shaft wall, the bent olive corner post with a "
+             "piece of handrail and rail; next to it the other half of the broken mounting plate; on the concrete a "
+             "dried dark brown stain about 0.4 by 0.3 metres, matt and old, not glossy; two " + MARK + ", by the post and by "
+             "the stain; the flight descending on the right. "),
+    "22-08": dict(
+        guide=CAMS + "22-08.jpg", aspect="3:2", src=EXPERT, stain=True, shaft=True, room=BOARD, room_text=ROOM_BOARD,
+        text="28 October 2009, the bureau's inspection of the east service stair, ordinary lighting (no alarm). at the foot of the flight, looking west: the bare concrete floor of the foot with the dried dark brown "
+             "stain and the corner post with its piece of handrail lying by the wall, two " + MARK + " by them; the open archway "
+             "into the lower corridor, and about eight metres down it the closed door of the communications room; the "
+             "flight on the left. "),
+    "22-09": dict(
+        guide=CAMS + "22-09.jpg", aspect="3:2", src=EXPERT, shaft=True, room=BOARD, room_text=ROOM_BOARD,
+        text="28 October 2009, the bureau's inspection of the east service stair, ordinary lighting (no alarm). at the foot of the stair: the olive corner post lying on the concrete along the shaft wall, bent, with a "
+             "1.4 m piece of handrail and rail still attached; worn paint, dents where it hit, no blood on it. "),
+    "22-10": dict(
+        guide=CAMS + "22-10.jpg", aspect="3:2", src=EXPERT, shaft=True, room=BOARD, room_text=ROOM_BOARD,
+        text="28 October 2009, the bureau's inspection of the east service stair, ordinary lighting (no alarm). macro photo, kneeling on the concrete at the foot of the stair: the outer half of the broken cast mounting "
+             "plate lying face up, with half of its round socket and grey-painted bolts as in the first image; " + BREAK + "The "
+             "bare concrete floor around, dusty. "),
+    "22-11": dict(
+        guide=CAMS + "22-11.jpg", aspect="3:2", src=EXPERT, stain=True, shaft=True, room=BOARD, room_text=ROOM_BOARD,
+        text="28 October 2009, the bureau's inspection of the east service stair, ordinary lighting (no alarm). camera pointing straight down at the concrete floor of the foot: a dried dark brown stain about 0.4 by 0.3 "
+             "metres, matt, soaked into the concrete, uneven edges, no splashes, no shapes; " + RULER + " beside it, as in the "
+             "first image. Nothing else. "),
+    "22-12": dict(
+        guide=CAMS + "22-12.jpg", aspect="3:2", src=EXPERT, shaft=True, room=BOARD, room_text=ROOM_BOARD,
+        text="28 October 2009, the bureau's inspection of the east service stair, ordinary lighting (no alarm). from the foot of the flight looking up the whole steel flight: graphite steps, olive railing; at the top "
+             "the landing with its broken corner — the gap in the railing, the yellow-and-black barrier tape — the open "
+             "landing door and a red exit sign above it (blank, unlit letters unreadable); the stair post at the corner. "),
+    "24-05": dict(
+        guide=CAMS + "24-05.jpg", aspect="4:3", src=DAN, flash=True, shaft=True, room=BOARD, room_text=ROOM_BOARD_DAN,
+        text="13 October 2009, about an hour after the body was found; the stair is in alarm mode. standing on the flight four steps below the landing, the whole landing: where the corner post stood, the "
+             "broken mounting plate; no railing span; the end of the stair handrail hanging down; the opening; on the "
+             "landing floor, nearer the opening, a sheet of white paper, off to the side and out of focus; the "
+             "yellow-and-black barrier tape the engineer has just stretched; the stair post. No markers, no rulers. "),
+    "24-06": dict(
+        guide=CAMS + "24-06.jpg", aspect="4:3", src=DAN, flash=True, shaft=True, room=BOARD, room_text=ROOM_BOARD_DAN,
+        text="13 October 2009, about an hour after the body was found; the stair is in alarm mode. crouching on the second step, close to the corner of the landing: the remaining half of the cast mounting "
+             "plate; " + BREAK + "the old anchor heads of the plate painted grey, the paint intact; the flat steel strap as in the "
+             "first image. No markers, no rulers. "),
+    "24-07": dict(
+        guide=CAMS + "24-07.jpg", aspect="4:3", src=DAN, flash=True, shaft=True, room=BOARD, room_text=ROOM_BOARD_DAN,
+        text="13 October 2009, about an hour after the body was found; the stair is in alarm mode. standing on the flight below the stair post: the steel clamp on the post, the flat steel strap torn at the "
+             "clamp with a straight edge; behind the post the stretched yellow-and-black barrier tape; the broken corner "
+             "of the landing as in the first image. No markers, no rulers. "),
+
 }
 
 
 def prompt(k):
     f = F[k]
     light = SHAFT_LIGHT["DAN" if f["src"] is DAN else "EXPERT"] if f.get("shaft") else ""
-    return (GEOM_SHAFT if f.get("shaft") else GEOM) + f.get("room_text", ROOM) + f["text"] + LOOK + light + f["src"].replace("{FLASH}", FLASH_ON if f.get("flash") else FLASH_OFF) + TAIL
+    return (GEOM_SHAFT if f.get("shaft") else GEOM) + f.get("room_text", ROOM) + f["text"] + LOOK + light + f["src"].replace("{FLASH}", FLASH_ON if f.get("flash") else FLASH_OFF) + (TAIL.replace("blood, ", "fresh or glossy blood, ") if f.get("stain") else TAIL)
 
 
 def main():
