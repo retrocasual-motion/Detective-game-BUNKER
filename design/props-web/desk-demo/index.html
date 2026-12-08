@@ -1311,7 +1311,10 @@ window.__export = async () => {
     window.__chain({ pull: o.pull || 0, th: [0, 0] }); for (const r of LC.r) r.o.visible = !o.noChain; inboxSet(o.inbox != null ? o.inbox : 3);      /* o.inbox — писем в лотке, 0…6 */
     if (DK.g) { DK.keep = true; DK.hide = !(o.disc || o.dk); DK.key = ''; discStep(); }      /* o.dk — диск лежит на столе; o.disc — на лотке; иначе диска в кадре нет */
     let url; if (i > 0) url = (await window.__litePath(lamp, i, K, 8, 8, false)).color;
-    else { const wg = WALL && WALL.group; if (wg) wg.visible = false; IN.car.visible = false; IN.blob.visible = false; renderer.shadowMap.needsUpdate = true; film.enabled = false; renderA(); film.enabled = true; url = canvas.toDataURL('image/png'); IN.car.visible = true; IN.blob.visible = true; if (wg) wg.visible = true; }
+    else { const wg = WALL && WALL.group; if (wg) wg.visible = false; IN.car.visible = false; IN.blob.visible = false; renderer.shadowMap.needsUpdate = true;
+      if (o.reg && MST) { const [u0, v0, u1, v1] = o.reg, zx = 1 / (u1 - u0), zy = 1 / (v1 - v0), ox = -zx * (u0 + u1 - 1), oy = -zy * (1 - v0 - v1), e = camera.projectionMatrix.elements; proj(); for (let c = 0; c < 16; c += 4) { e[c] = zx * e[c] + ox * e[c + 3]; e[c + 1] = zy * e[c + 1] + oy * e[c + 3]; }      /* o.reg — участок кадра с запасом (доли: слева, сверху, справа, снизу) во весь холст: камера на месте, ракурс тот же — крупный вид телефона для лёгкой страницы */
+        camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); mstRc(1, [0.5 - 0.5 * MST[0] + u0 * MST[0], (1 - v1) * MST[1], MST[0] * (u1 - u0), MST[1] * (v1 - v0)]); }
+      film.enabled = false; renderA(); film.enabled = true; url = canvas.toDataURL('image/png'); if (o.reg && MST) { mstRc(1); proj(); } IN.car.visible = true; IN.blob.visible = true; if (wg) wg.visible = true; }
     for (const r of LC.r) r.o.visible = true; if (DK.g) { DK.keep = false; DK.hide = true; DK.key = ''; discStep(); } return url; };
   // телефон для лёгкой страницы: углы экранчика с цифрами в кадре (x, y — доли кадра, w — для верной перспективы) и контуры кнопок и трубки (для щелчка)
   const lcdQuad = (zt, g) => { const I = built.phone; if (!I || !PH.dg) return null; const w = I.lcd[0] * 0.94 / 2, h = I.lcd[1] * 0.62 / 2, v = new THREE.Vector3(), c = new THREE.Vector4(), q = []; camera.updateMatrixWorld();
