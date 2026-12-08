@@ -403,5 +403,5 @@ export function buildScene(THREE, opts = {}) {
     { name: 'desk_lamp', layer: 'lamp', type: 'spot', pos: lampPos, target: [lampPos[0], T, lampPos[2] + 0.05], intensity: 2.1, decay: 2, bake: 2.1, radius: 0.0225 * LS, color: [1.0, 0.80, 0.52], angle: 1.25, penumbra: 0.45 },
     { name: 'window', layer: 'window', type: 'spot', pos: [3.6, 3.4, 3.1], target: [1.0, 0.9, -0.2], intensity: 110, color: [0.62, 0.70, 0.86], angle: 0.42, penumbra: 0.4, radius: 0.02 },
   ];
-  return { group: g, lights, materials: M, fx: FX, shade: SH, phone: PHI, lamp: { bulb: lampPos, r: 0.0225 * LS, scale: LS, atlas } };
+  return { group: g, lights, materials: M, fx: FX, shade: SH, phone: PHI, pc: { x: S.mon.x, y: T + PCD.foot + PCD.h / 2, z: S.mon.z, ry: S.mon.ry, w: PCD.w, h: PCD.h, d: PCD.d, rec: 0.0025, foot: PCD.foot }, lamp: { bulb: lampPos, r: 0.0225 * LS, scale: LS, atlas } };
 }

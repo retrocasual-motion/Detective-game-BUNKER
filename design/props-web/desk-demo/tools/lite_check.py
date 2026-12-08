@@ -1,5 +1,6 @@
 # lite_check.py — проверка лёгкой страницы (lite.html): лампа по кадрам, окна разной формы, замер.
 # Запуск: python tools/lite_check.py <base_url> <out_dir>
+# Между нажатиями «Лампа» — 16 шагов (640 мс): пока цепочка тянется и возвращается (до 470 мс), новое нажатие не принимается.
 # Серии (шаг часов 40 мс, window.__phTime): lamp_off / lamp_on — кнопка «Лампа» на столе; hand_off / hand_on — то же с вещью
 # в руках. Отдельно: окна 1366x768, 1280x800, 2560x1080, 390x844 (покой и вещь в руках), сдвиг и увеличение кадра мышью,
 # текст кнопки «Скорость», объём скачанного, сообщения консоли.
@@ -15,11 +16,11 @@ with sync_playwright() as p:
     def series(pg, tag, k):
         for i in range(k): pg.evaluate('window.__phTime(40)'); pg.screenshot(path=os.path.join(out, '%s_%02d.png' % (tag, i)))
     pg = open_(1920, 1080); pg.screenshot(path=os.path.join(out, 'a_on.png'))
-    pg.evaluate("document.getElementById('bLamp').click()"); series(pg, 'lamp_off', 10)
-    pg.evaluate("document.getElementById('bLamp').click()"); series(pg, 'lamp_on', 10); pg.screenshot(path=os.path.join(out, 'a_on2.png'))
+    pg.evaluate("document.getElementById('bLamp').click()"); series(pg, 'lamp_off', 16)
+    pg.evaluate("document.getElementById('bLamp').click()"); series(pg, 'lamp_on', 16); pg.screenshot(path=os.path.join(out, 'a_on2.png'))
     x, y = pg.evaluate('window.__devPt()'); pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.up(); series(pg, 'lift', 15)
-    pg.evaluate("document.getElementById('bLamp').click()"); series(pg, 'hand_off', 10)
-    pg.evaluate("document.getElementById('bLamp').click()"); series(pg, 'hand_on', 10)
+    pg.evaluate("document.getElementById('bLamp').click()"); series(pg, 'hand_off', 16)
+    pg.evaluate("document.getElementById('bLamp').click()"); series(pg, 'hand_on', 16)
     pg.keyboard.press('Escape'); series(pg, 'drop', 15)
     # кадр комнаты: колесо — увеличение к указателю, левая кнопка — сдвиг, двойной щелчок — вернуть
     pg.mouse.move(500, 300)
