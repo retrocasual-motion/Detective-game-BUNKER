@@ -35,3 +35,16 @@ N3-14. Keep everything in this photo exactly as it is — camera, framing, furni
 - The left wall around the board keeps its paint, stripes and texture; the board casts a slight soft shadow on the wall.
 Still a real 2009 photograph: no readable text, no logos, no people, nothing else added.
 ```
+
+**N3-14** (`case_frames/nb3/N3-14_39-1.png`): щит на левой стене, по описи верно (6 крючков, третий пуст, ярлыки
+пустые), дверь чистая. Минусы: низко (≈ 1,0–1,3 м), далеко; и щит повёрнут почти анфас, а не лежит на стене в
+перспективе. Автор: ближе к камере и выше, на уровне человека.
+
+```
+N3-15. Keep everything in this photo exactly as it is — camera, framing, furniture, every object, the lights, the wall paint and stripes, the vault, pipes, floor, colours, texture and grain — and move only the wooden key board on the left wall:
+- Move it closer to the camera along the left wall, near the left edge of the frame but fully in frame, and higher, at a comfortable height for a standing adult to take a key: its centre about 1.55 m above the floor. It hangs over the stripes; the stripes run on behind it and continue on both sides.
+- It lies flat against the left wall and is foreshortened exactly like the wall: its top and bottom edges converge toward the far end of the room in the same perspective as the stripes, the near side taller than the far side. Being closer, it looks larger than now.
+- Keep the board itself exactly the same: six hooks in two rows of three, red plastic key tags on five of them, the third hook of the top row empty, blank strips of white medical tape above the hooks with nothing written on them; a slight soft shadow on the wall.
+- Where it hung before, the teal wall continues plain with the same texture.
+Still a real 2009 photograph: no readable text, no logos, no people, nothing else added.
+```
