@@ -30,3 +30,12 @@ change anything» и «same texture», и мазки пола — это пят�
 N3-22. Re-photograph this exact room at full 4K resolution as a fresh, sharp 2009 digital SLR photograph. Keep the layout exactly: the camera position, framing, every object, its shape, place and colour, the light and the shadows. But do not copy the softness, blur or blotchy texture of this low-resolution image — render every surface anew with real fine detail: the floor is plain light-grey vinyl sheet with a fine, even speckle and a soft matt sheen, no smears and no scratches; the walls are painted plaster with fine roller texture and pores, clean; crisp wood grain on the desk, real fabric on the chair, sharp metal and glass edges. Natural lens rendering, faint sensor grain, not over-sharpened, no halos. The key board keeps five keys on red tags, the third hook of the top row empty; the white tape strips and the red tags stay blank.
 Still a real 2009 photograph: no readable text, no logos, no people, nothing else added.
 ```
+
+**UP-A результат (09.12): SeedVR2 7B fp16, 4272 × 2848, ≈ 1 мин на кадр на RTX 5090.** Сравнение в 100 % с исходником и
+UP-B (`.preview/nb3/UP3_*.png`): ✅ верен исходнику, без ореолов и «HDR»; пол — настоящий крап винила и мелкие следы,
+не мазки; стены — штукатурка с порами; щит — 5 ключей, крючок 3 пуст, пластырь и бирки чистые; стол, клавиатура, ткань
+стула — естественно. ⚠️ на упаковках в шкафу появились буквоподобные строки — на общем плане не читаются, но при
+увеличении это «псевдотекст» (как и у UP-B). **Выбор: UP-A для всех кадров эксперта.** Порядок: финальная правка в
+2K → SeedVR2 (`--resolution 2848 --max_resolution 4288`, 7B fp16, color_correction lab) → наложение текста → проверка по
+канону в 100 %. Команда — `inference_cli.py` в `D:/AI/ComfyUI_windows_portable/ComfyUI/custom_nodes/ComfyUI-SeedVR2_VideoUpscaler`.
+N3-22 (перерисовка в 4K) — не нужен, если автор не захочет сравнить.
