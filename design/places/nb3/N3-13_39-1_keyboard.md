@@ -121,3 +121,12 @@ Still a real 2009 photograph: no readable text, no logos, no people, nothing els
 N3-20. Keep everything in this photo exactly as it is — camera, framing, furniture, every object, the key board with its keys, the lights, the wall paint and stripes, the vault, pipes, colours and grain — and change only the floor: the same grey linoleum, but clean and well kept, freshly mopped. Remove the streaks, smears, scuff marks and blotches. Keep the material visible: a fine, even linoleum speckle, a gentle matt sheen with soft reflections of the lamps, slight unevenness of the sheets, a seam or two, and only a little light wear in the walkway from the door to the desk.
 Still a real 2009 photograph: no readable text, no logos, no people, nothing else added.
 ```
+
+**N3-20 — пол не изменился** (автор). Причина: «тот же линолеум, но чистый» NB3 читает как «оставить». Крупно видно, что
+полосы — это сам рисунок (мраморный линолеум с прожилками) плюс царапины; кодом их не убрать — рисунок размажется.
+Правка формулировкой «замени покрытие»: замену материала NB3 делает (стена, щит).
+
+```
+N3-20b. Keep everything in this photo exactly as it is — camera, framing, furniture and their legs, every object, the key board with its keys, the lights, the wall paint and stripes, the vault, pipes, colours and grain — and replace the floor covering: instead of the streaky, scratched marbled linoleum, the floor is newer plain light-grey vinyl sheet flooring with a fine, even speckle and no streaks, no veins, no scratches, no smears. Clean and well kept, with a soft matt sheen and gentle reflections of the lamps, a straight welded seam or two, a slight unevenness of the sheets and the same dark skirting along the walls. Same light and shadows on the floor as now.
+Still a real 2009 photograph: no readable text, no logos, no people, nothing else added.
+```
