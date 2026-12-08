@@ -155,12 +155,16 @@ def prompt(room, style_n, eye_n=None):
          + walls_txt(room) + doors_txt(room) +
          " The blocks of <Picture 1> are, one by one: " + "; ".join(r["furn"]) + ". "
          f"The floor is {r['floor']}, clean, uniform in colour and free for walking between the pieces. "
+         "From each doorway a clear free path at least one metre wide leads straight into the room. "
+         "Every piece stands flush against its wall and parallel to it, exactly as the blocks in <Picture 1>. "
          "The cut top of each wall is rough grey concrete; along it a thin strip of the inner wall face is visible, "
          f"painted {zone} on the lower metre with three thin stripes along its top and warm grey above. "
          "The dark area outside the walls is plain matte dark rock. "
          f"The {n_l} small light discs on the wall line in <Picture 1> are the light sources: {r['lamp']}, "
-         f"{n_l} in total, flat against the wall, each with a small bright bulb behind a wire cage; the rest of every wall is "
-         "plain painted wall."
+         f"{n_l} in total, each mounted on the inner face of its wall just below the wall top and sticking out into the "
+         "room, seen from above as a small caged plafond at the foot of the wall band, with a small bright bulb behind "
+         "the wire cage; the cut top of the wall above stays bare concrete and the rest of every wall is plain painted "
+         "wall."
          + r["extra_light"] +
          " Light: these lamps are the only light. Each throws a soft neutral-warm pool onto the floor and the nearby "
          "wall that fades smoothly with distance, so the room has a clear gentle gradient from the bright pools to "
