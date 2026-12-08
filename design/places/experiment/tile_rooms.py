@@ -165,8 +165,8 @@ ROOMS = {
         light=f"Light sources (exactly these, no others): one {CAGED}; dim."),
     # ---------------------------------------------------------------- нижний ярус
     "Узел переходов": dict(
-        desc="This image shows ONLY an empty junction corridor of the lower level: flat olive-painted lower wall band (no panels), painted "
-             "concrete floor, a framed evacuation plan on the wall (no readable text); two steel fire doors standing "
+        desc="This image shows ONLY an empty junction corridor of the lower level: grey painted "
+             "concrete floor filling the whole width, the olive wall paint only as a thin line along the inner edge of the wall tops, a framed evacuation plan on the wall (no readable text); two steel fire doors standing "
              "open against the walls. Nothing standing on the floor.",
         light=f"Light sources (exactly these, no others): three {CAGED} along the corridor; neutral."),
     "Кухня": dict(
@@ -194,8 +194,8 @@ ROOMS = {
              "painted concrete floor. Empty in the middle.",
         light=f"Light sources (exactly these, no others): one {CAGED}, cold white."),
     "Западная галерея": dict(
-        desc="This image shows ONLY an empty long service gallery: flat olive-painted lower wall band (no panels), painted concrete floor with "
-             "a worn path. Nothing on the floor.",   # проба Z-C 08.12: «открытая пожарная дверь» спорит с V1 (проём без полотна)
+        desc="This image shows ONLY an empty long service gallery: grey painted concrete floor with a worn path, filling the whole width from wall to wall; "
+             "the olive wall paint shows only as a thin olive line along the inner edge of the wall tops, never on the floor. Nothing on the floor.",   # проба Z-C 08.12: «открытая пожарная дверь» спорит с V1 (проём без полотна)
         light=f"Light sources (exactly these, no others): {CAGED}, about every five metres along one wall; neutral, darker "
               "between them."),
     "Машинный зал (агрегаты)": dict(
@@ -203,8 +203,8 @@ ROOMS = {
              "them; painted concrete floor. No water tank.",
         light=f"Light sources (exactly these, no others): three {CAGED}, neutral; machinery casts long soft shadows."),
     "Нижний коридор": dict(
-        desc="This image shows ONLY an empty long corridor of the lower level: flat olive-painted lower wall band (no panels), painted concrete "
-             "floor; at the far end it opens to the "   # без полотна пожарной двери — правило V1 (проба Z-C 08.12)
+        desc="This image shows ONLY an empty long corridor of the lower level: grey painted concrete "
+             "floor filling the whole width from wall to wall, the olive wall paint only as a thin line along the inner edge of the wall tops; at the far end it opens to the "   # без полотна пожарной двери — правило V1 (проба Z-C 08.12)
              "foot of a stair. Nothing standing on the floor.",
         light=f"Light sources (exactly these, no others): {CAGED}, about every five metres along one wall; neutral, darker "
               "between them."),

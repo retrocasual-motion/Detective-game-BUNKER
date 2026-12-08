@@ -1,7 +1,7 @@
 """Задания для локальной генерации (design/tools/comfy/qwen21_control.py): те же тексты, что для облака (tile_prompts),
 плюс карта высоты для контроль-сети.
 
-  python local_jobs.py <папка выхода> <режим T|E> <сила> <комната> [<комната> …]
+  python local_jobs.py <папка выхода> <режим T|E> <сила> <комната> [<комната> …] [end=0.8] [mp=2] [pe=1] [seeds=1,2]
 T — text-to-image под контролем (вид только из текста); E — правка: опора и образец плитки как референсы + контроль.
 """
 import json, sys, pathlib
@@ -32,7 +32,12 @@ def prompt_T(room):
 
 
 def main():
-    out, mode, strength, rooms = sys.argv[1], sys.argv[2], float(sys.argv[3]), sys.argv[4:]
+    out, mode, strength = sys.argv[1], sys.argv[2], float(sys.argv[3])
+    opt = dict(a.split("=", 1) for a in sys.argv[4:] if "=" in a)
+    rooms = [a for a in sys.argv[4:] if "=" not in a]
+    end, mp, pe = float(opt.get("end", 0.8)), float(opt.get("mp", 2.0)), opt.get("pe", "0") == "1"
+    seeds = [int(x) for x in opt.get("seeds", "1,2").split(",")]
+    tag = f"{mode}_s{int(strength * 100)}_e{int(end * 100)}_mp{mp:g}" + ("_pe" if pe else "")
     jobs = []
     for r in rooms:
         refs = []
@@ -41,11 +46,12 @@ def main():
             pr = TOPDOWN + tp.prompt(r, "B2")
         else:
             pr = prompt_T(r)
-        for seed in (1, 2):
-            jobs.append({"label": f"Q21{mode}_s{int(strength * 100)}_{seed}_{r}", "prompt": pr, "negative": NEG,
-                         "control": str(C / f"{r}_depth.png"), "refs": refs, "strength": strength, "seed": seed, "mp": 2.0})
+        for seed in seeds:
+            jobs.append({"label": f"Q21{tag}_{seed}_{r}", "prompt": pr, "negative": NEG, "pe": pe,
+                         "control": str(C / f"{r}_depth.png"), "refs": refs, "strength": strength, "end": end,
+                         "seed": seed, "mp": mp})
     p = pathlib.Path(out); p.mkdir(parents=True, exist_ok=True)
-    jf = p / f"job_Q21{mode}_{int(strength * 100)}.json"
+    jf = p / f"job_Q21{tag}.json"
     jf.write_text(json.dumps({"outDir": str(p), "jobs": jobs}, ensure_ascii=False, indent=1), encoding="utf-8")
     print(jf)
 
