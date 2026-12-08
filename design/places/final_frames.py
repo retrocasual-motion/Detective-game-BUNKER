@@ -44,7 +44,20 @@ GEOM_SHAFT = GEOM.split(" The render simplifies")[0] + (
     " In this stair shaft the ceiling is a flat concrete slab, and the pipes, thin conduits, wall boxes, switches and "
     "lamps are already modelled in the first image: keep exactly those, at their positions and thickness (the heating "
     "register on the south wall, two thin pipes under the ceiling, thin conduits), add no other pipes or cables, and "
-    "leave the wall behind the landing railing free of pipes even where the second image has them. ")
+    "leave the wall behind the landing railing free of pipes even where another image has them. ")
+# RS-B (автор 08.12): старая версия кадра как образец тянет за собой свои трубы и вещи (CF4) — вместо неё лист материалов
+ROOM_BOARD = (
+    "The second attached image is a material board: separate crops from the accepted photo of this very place on a dark "
+    "background — the light painted concrete wall with formwork marks, the olive lower wall band with its light stripes, "
+    "a caged wall lamp, the linear wall lamp, the graphite steel chequer plate floor in warm lamplight. Take from it only "
+    "colours, materials, wear, the lamp designs and the warm light; it is not a layout — do not copy its arrangement; it "
+    "has no pipes and no objects. ")
+BREAK_3D = (
+    "The third attached image shows grey 3D close-ups of two things in this photo: left, the remaining inner half of the "
+    "broken cast mounting plate — half of its round socket, two grey-painted bolts, the broken edge (rust-brown = old "
+    "oxidised crack, the light strip at one end = fresh break); right, the upper half of the torn typed sheet with its "
+    "ragged torn edge (grey lines = lines of typing, unreadable). Make these two things in the photo with exactly these "
+    "shapes, small as they are at this distance. ")
 FLASH_ON = ("The built-in flash fires straight on: near surfaces a bit brighter, small hard highlights on glossy wood, "
             "leather and glass, short hard shadows just behind objects. ")
 FLASH_OFF = "There is enough light in the room, so no flash: available light only. "
@@ -80,7 +93,8 @@ F = {
     "22-02": dict(
         guide=CAMS + "22-02.jpg", aspect="3:2", src=EXPERT, shaft=True,
         # пересъёмка под облегчённую шахту DM-A и поломку BR-B (08.12): свет и вид — с принятого пилота CFX3
-        room="E:/Projects/bunker-media/case_frames/pilot/CFX3_22-02.png",
+        room="E:/Projects/bunker-media/case_frames/dm/ref_22-02_materials.png", room_text=ROOM_BOARD + BREAK_3D,
+        extra=["E:/Projects/bunker-media/case_frames/dm/ref_22-02_break_3d.png"],
         text="28 October 2009, the bureau's inspection of the upper landing of the east service stair, general view "
              "from the north-west corner of the landing, ordinary lighting (no alarm). Exactly what the protocol "
              "says: the landing is cordoned off with yellow-and-black barrier tape stretched across the gap where the "
@@ -91,7 +105,7 @@ F = {
              "down into the shaft; on the stair post by the flight a clamp, and a steel strap from it to an anchor in "
              "the floor, torn at the clamp; on the landing floor, about 0.6 m from the edge of the opening, the upper "
              "half of a typed sheet of white paper, text side up, its ragged torn edge towards the opening, and a "
-             "small plain forensic scale ruler beside it. "
+             "small white forensic scale ruler with fine black millimetre ticks and no writing beside it. "
              "Nothing else on the landing floor. Landing and flight: graphite steel chequer plate; railing and posts "
              "olive; caged plafonds on the shaft wall; light grey concrete walls with the olive lower band as in the "
              "accepted photo. "),
@@ -100,12 +114,12 @@ F = {
 
 def prompt(k):
     f = F[k]
-    return (GEOM_SHAFT if f.get("shaft") else GEOM) + ROOM + f["text"] + LOOK + f["src"].replace("{FLASH}", FLASH_ON if f.get("flash") else FLASH_OFF) + TAIL
+    return (GEOM_SHAFT if f.get("shaft") else GEOM) + f.get("room_text", ROOM) + f["text"] + LOOK + f["src"].replace("{FLASH}", FLASH_ON if f.get("flash") else FLASH_OFF) + TAIL
 
 
 def main():
     out, ks = pathlib.Path(sys.argv[1]), sys.argv[2:]
-    jobs = [{"label": f"CF_{k}", "model": "nbpro", "prompt": prompt(k), "ref": [F[k]["guide"], F[k]["room"]],
+    jobs = [{"label": f"CF_{k}", "model": "nbpro", "prompt": prompt(k), "ref": [F[k]["guide"], F[k]["room"]] + F[k].get("extra", []),
              "aspect": F[k]["aspect"]} for k in ks]
     out.mkdir(parents=True, exist_ok=True)
     jf = out / "job_CF.json"
