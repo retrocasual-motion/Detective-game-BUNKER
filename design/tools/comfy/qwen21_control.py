@@ -9,6 +9,8 @@ job.json: {"outDir": "...", "server": "http://127.0.0.1:8188",
            "jobs": [{"label", "prompt", "negative", "control": "<карта>.png", "refs": ["опора.png", "образец.jpg"],
                      "strength": 0.9, "end": 1.0, "mp": 2.0, "steps": 25, "seed": 1, "ref_res": 1024}]}
 refs пустой — чистый text-to-image под контролем; с refs — режим правки (первый ref задаёт размер кадра).
+"control": null — чистая правка без контроль-сети (схема автора 08.12: красивая плитка из облака → правка местами);
+размер кадра — по первому ref и mp.
 "pe": true — сначала улучшатель промпта Qwen 2.1 (qwen3.5_9b ... pe_i2i, системный промпт из шаблона ComfyUI —
 pe_i2i_system.md) переписывает задание в «родной» для модели вид; картинки ему — те же refs (или "pe_images").
 Переписанный текст сохраняется рядом с картинкой: <label>.pe.txt.
@@ -63,12 +65,14 @@ def graph(j, ctl_name, ref_names, W, H, pe_names=()):
                                                                  "negative_prompt": j.get("negative", ""), "vae": ["vae", 0],
                                                                  "resolution": j.get("ref_res", 1024)}},
         "lat": {"class_type": "EmptyLatentImage", "inputs": {"width": W, "height": H, "batch_size": 1}},
-        "ks": {"class_type": "KSampler", "inputs": {"model": ["cn", 0], "positive": ["enc", 0], "negative": ["enc", 1],
+        "ks": {"class_type": "KSampler", "inputs": {"model": ["cn", 0] if ctl_name else ["unet", 0], "positive": ["enc", 0], "negative": ["enc", 1],
                                                     "latent_image": ["lat", 0], "seed": j.get("seed", 1), "steps": j.get("steps", 25),
                                                     "cfg": j.get("cfg", 1.0), "sampler_name": "euler", "scheduler": "simple", "denoise": 1.0}},
         "dec": {"class_type": "VAEDecode", "inputs": {"samples": ["ks", 0], "vae": ["vae", 0]}},
         "save": {"class_type": "SaveImage", "inputs": {"images": ["dec", 0], "filename_prefix": "bunker/q21"}},
     }
+    if not ctl_name:
+        for k in ("patch", "ctl", "cn"): g.pop(k)
     for i, r in enumerate(ref_names, 1):
         g[f"ref{i}"] = {"class_type": "LoadImage", "inputs": {"image": r}}
         g["enc"]["inputs"][f"images.image_{i}"] = [f"ref{i}", 0]
@@ -93,8 +97,8 @@ def run(job_path):
     server = J.get("server", "http://127.0.0.1:8188")
     out = pathlib.Path(J["outDir"]); out.mkdir(parents=True, exist_ok=True)
     for j in J["jobs"]:
-        W, H = frame_size(j["control"], j.get("mp", 2.0))
-        ctl = stage(j["control"], (W, H))
+        W, H = frame_size(j.get("control") or j["refs"][0], j.get("mp", 2.0))
+        ctl = stage(j["control"], (W, H)) if j.get("control") else None
         refs = [stage(r, (W, H) if i == 0 and j.get("ref1_frame", True) else None) for i, r in enumerate(j.get("refs", []))]
         pe_imgs = [stage(r) for r in j.get("pe_images", [])] if "pe_images" in j else refs
         g = graph(j, ctl, refs, W, H, pe_imgs)
