@@ -45,6 +45,19 @@ GEOM_SHAFT = GEOM.split(" The render simplifies")[0] + (
     "lamps are already modelled in the first image: keep exactly those, at their positions and thickness (the heating "
     "register on the south wall, two thin pipes under the ceiling, thin conduits), add no other pipes or cables, and "
     "leave the wall behind the landing railing free of pipes even where another image has them. ")
+# LT (автор 08.12, 22-02 → CF6M2): в шахте свет делится по носителю; без вспышки шахту не снимают.
+# Генератор всё равно светит ровнее — после генерации свет выравнивается кодом: design/places/grade_mid_22-02.py
+# (бюро: основа 0.15, вспышка 1.0, пятно на ближней площадке; Дэн — то же, но пятно уже и жёстче).
+SHAFT_LIGHT = {
+    "EXPERT": (
+        "Light in the shaft: overall clearly dark — the shaft's own warm lamps give only dim pools on the walls around "
+        "them; the bounced flash lifts just the near landing (the nearest 2–3 metres), with a soft falloff into darkness "
+        "further away; the flight down and the corners stay in deep warm shadow. Not evenly lit. "),
+    "DAN": (
+        "Light in the shaft: dark, alarm-mode white lamps and red exit signs far away; the built-in flash hits only the "
+        "nearest 1–3 metres hard and bright, with short hard shadows right behind things, and falls off fast into "
+        "darkness. Not evenly lit. "),
+}
 # RS-B (автор 08.12): старая версия кадра как образец тянет за собой свои трубы и вещи (CF4) — вместо неё лист материалов
 ROOM_BOARD = (
     "The second attached image is a material board: separate crops from the accepted photo of this very place on a dark "
@@ -114,7 +127,8 @@ F = {
 
 def prompt(k):
     f = F[k]
-    return (GEOM_SHAFT if f.get("shaft") else GEOM) + f.get("room_text", ROOM) + f["text"] + LOOK + f["src"].replace("{FLASH}", FLASH_ON if f.get("flash") else FLASH_OFF) + TAIL
+    light = SHAFT_LIGHT["DAN" if f["src"] is DAN else "EXPERT"] if f.get("shaft") else ""
+    return (GEOM_SHAFT if f.get("shaft") else GEOM) + f.get("room_text", ROOM) + f["text"] + LOOK + light + f["src"].replace("{FLASH}", FLASH_ON if f.get("flash") else FLASH_OFF) + TAIL
 
 
 def main():
