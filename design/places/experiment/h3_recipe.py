@@ -56,6 +56,22 @@ FLOOR_C = "matte grey painted concrete floor with a fine, even, uniform concrete
 LIGHT1 = (" The single lamp lights the floor below it most; the light falls off gradually across the room, so the "
           "side by the doorway and the corners are clearly dimmer.")
 
+
+def _shaft_pocket(im, W, H, k):
+    """Аварийный выход E2-A: карман шахты в левой стене (пол уходит в стену), лестница у задней стенки, решётка."""
+    a = np.asarray(im).copy()
+    fc = tuple(int(v) for v in a[int(.5 * H), int(.30 * W)])      # цвет пола опоры
+    d = ImageDraw.Draw(im)
+    x0, x1, y0, y1 = .07 * W, .20 * W, .40 * H, .60 * H      # глубина ~0,6 м: глубже — карман уходит за край кадра (g5g 21)
+    d.rectangle((x0, y0, x1, y1), fill=fc)
+    d.rectangle((x1 - 2, .40 * H, .24 * W, .62 * H), fill=fc)   # стереть прежний блок «скобы в стене»
+    g0 = x0 + .02 * W                                              # решётка: чуть темнее, частая сетка
+    d.rectangle((g0, y0 + .01 * H, x1, y1 - .01 * H), fill=tuple(max(0, c - 28) for c in fc))
+    st = max(2, int(.05 * k))
+    for x in range(int(g0), int(x1), st): d.line((x, y0 + .01 * H, x, y1 - .01 * H), fill=tuple(max(0, c - 55) for c in fc))
+    for y in range(int(y0 + .01 * H), int(y1 - .01 * H), st): d.line((g0, y, x1, y), fill=tuple(max(0, c - 55) for c in fc))
+    return im
+
 R = {
     "Техническая": dict(
         what="the technical room of the shelter, its machine heart",
@@ -264,11 +280,28 @@ R = {
         floor="smooth, even warm grey linoleum floor"),
     # ---- группа 5 (09.12, только на плане — только локальная H3)
     "Аварийный выход": dict(
+        # 10.12 автор: кольцо посреди комнаты (E1-C, 228) — «ужасно». По референсам (229, фото 5–6) выбран E2-A:
+        # низ шахты — квадратный карман в левой стене, прямая стальная лестница у его задней стенки, пол — решётка.
         what="the small emergency-exit compartment of the shelter, the foot of a vertical escape shaft",
-        furn=["a vertical row of steel ladder rungs set into the left wall, rising to the escape hatch in the ceiling "
-              "above (the ceiling itself is removed and not shown)"],
-        free="The rest of the small room is open bare floor.",
-        lamps=None, lamp="one caged round plafond wall lamp", extra_light=LIGHT1,
+        # g5e: в 4 из 6 стена комнаты прошла поперёк входа в карман; лишний брусок от нарисованных боковин
+        body=("In the middle of the left wall the room opens into a recess about one metre wide and "
+              "sixty centimetres deep, exactly where <Picture 1> shows the floor reaching into the wall: this recess "
+              "is the bottom of a vertical escape shaft. The recess is open to the room along its whole width: the left "
+              "wall of the room stops on both sides of it and turns inwards to form the two side walls of the recess, "
+              "so there is no wall, no sill and no door between the room and the recess, and one steps straight from the "
+              "room onto the recess floor. Its three walls are plain grey concrete, cut at the same height as all the "
+              "other walls. A straight steel ladder of the kind used in escape shafts, painted light grey, with two "
+              "side rails and round rungs, stands exactly vertical against the back wall of the recess, the wall "
+              "farthest from the room and parallel to the left wall of the room, fixed to it with short brackets, and "
+              "rises up the shaft towards the escape hatch above (the ceiling is removed and not shown). Seen from "
+              "above it shows as a narrow ladder lying along the inner face of that back wall, from the grating up to "
+              "the cut top of the wall; it does not lean, it is not on the side walls of the recess and nothing of it "
+              "hooks over or hangs over any wall top. The "
+              "floor of the recess is a steel floor grating, exactly where <Picture 1> shows the fine grid. The rest of "
+              "the room is open bare floor; nothing stands in the room."),
+        paint=lambda im, W, H, k: _shaft_pocket(im, W, H, k),
+        lamps=None, lamp="one caged round plafond wall lamp on the top wall; the bottom wall, the side walls and the recess "
+        "have no lamps", extra_light=LIGHT1,
         floor=FLOOR_C),
     "Общая лестница (низ)": dict(
         what="the lower flight of the main staircase of the shelter, seen from above",
@@ -322,6 +355,8 @@ def guide(room):
         den = ndimage.gaussian_filter(known, 25) + 1e-6
         fill = np.stack([ndimage.gaussian_filter(a[..., c] * known, 25) / den for c in range(3)], -1)
         im = Image.fromarray(np.clip(np.where(hole[..., None], fill, a), 0, 255).astype(np.uint8))
+    if r.get("paint"):   # своя правка опоры рисунком (карман шахты и т.п.): paint(im, W, H, k) -> im
+        im = r["paint"](im, W, H, W / m["w_m"])
     sh = Image.new("L", im.size, 0); ds = ImageDraw.Draw(sh)
     for _, cx, cy, L, D, ang, col in r.get("add", []):
         shape(ds, cx, cy, L, D, ang, W, H, off=6, fill=120)
