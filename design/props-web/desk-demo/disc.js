@@ -61,8 +61,8 @@ const GLSL_MAIN = `
   #if defined( USE_ENVMAP ) && defined( ENVMAP_TYPE_CUBE_UV )
   { /* отлив от окружения: для каждой длины волны ищем, откуда должен прийти свет, чтобы после дорожек попасть в глаз */
     float vg = dot( dV, dg ), vt = dot( dV, dt ); vec3 acc = vec3( 0.0 ), ws = vec3( 0.0 ); float jit = dNoise( gl_FragCoord.xy );
-    for ( int i = 0; i < 8; i ++ ) { float l = 395.0 + 310.0 * ( float( i ) + jit ) / 8.0; vec3 w = dWave( l ); ws += w;
-      for ( int m = 1; m <= 2; m ++ ) { float k = float( m ) * l / uPitch;
+    for ( int i = 0; i < DISC_EN; i ++ ) { float l = 395.0 + 310.0 * ( float( i ) + jit ) / float( DISC_EN ); vec3 w = dWave( l ); ws += w;
+      for ( int m = 1; m <= DISC_EM; m ++ ) { float k = float( m ) * l / uPitch;
         for ( int s = 0; s < 2; s ++ ) { float lg = -vg + ( s == 0 ? k : -k ), n2 = 1.0 - lg * lg - vt * vt;
           if ( n2 > 0.0004 ) { vec3 Lw = inverseTransformDirection( dg * lg - dt * vt + dN * sqrt( n2 ), viewMatrix );
             acc += w * textureCubeUV( envMap, envMapRotation * Lw, 0.22 ).rgb / float( m * m ); } } } }
@@ -79,14 +79,14 @@ function trackMat(THREE, o) {
   const m = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 1, roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1 });
   const U = { uPitch: { value: o.pitch }, uDiffK: { value: +o.diffK }, uSig: { value: +o.sig }, uEnvK: { value: +o.envK }, uRec: { value: o.rec }, uTintRec: { value: new THREE.Color(...o.tintRec) }, uTintRaw: { value: new THREE.Color(...o.tintRaw) },
     uR0: { value: DISC.dataR0 }, uR1: { value: DISC.dataR1 }, uWear: { value: o.wear }, uWearK: { value: new THREE.Vector3(...o.wearK) } };
-  m.userData.U = U;
+  m.userData.U = U; const EN = Math.max(1, Math.round(o.envN || 8)), EM = Math.max(1, Math.round(o.envM || 2));      /* отлив от окружения: длин волн и порядков; лёгкая страница берёт меньше */
   m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, U);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', VERT_PARS).replace('#include <begin_vertex>', VERT_MAIN);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + GLSL_PARS)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n#define DISC_EN ' + EN + '\n#define DISC_EM ' + EM + '\n' + GLSL_PARS)
       .replace('#include <color_fragment>', '#include <color_fragment>\n{ float dR0 = length( vDiscO.xy ); diffuseColor.rgb *= mix( uTintRec, uTintRaw, smoothstep( uRec - 0.00015, uRec + 0.00015, dR0 ) ); }')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n' + GLSL_WEAR)
       .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + GLSL_MAIN); };
-  m.customProgramCacheKey = () => 'disc-track-38c';
+  m.customProgramCacheKey = () => 'disc-track-38d-' + EN + '-' + EM;
   return m;
 }
 // сторона с надписью: матовое белое покрытие «под печать»; чернила маркера чуть глаже покрытия; отпечатки — жирный след (глаже и темнее), пыль — серые точки
@@ -120,7 +120,7 @@ export function discBuild(THREE, opt = {}) {
   const rim = new THREE.Mesh(lathe([[D.layR1 - 0.0001, -h], [D.layR1 - 0.0001, h], [D.R - 0.00015, h], [D.R, h - 0.00015], [D.R, -h + 0.00015], [D.R - 0.00015, -h], [D.layR1 - 0.0001, -h]]), clear); rim.name = 'disc_rim';
   for (const o of [hub, rim]) { o.geometry.computeVertexNormals(); o.castShadow = true; o.visible = opt.clear !== false; g.add(o); }
   // 2. записанная сторона: зеркальный слой с дорожками, виден снизу
-  const tm = trackMat(THREE, { pitch: K.pitch, tintRec: K.tintRec, tintRaw: K.tintRaw, rec: opt.rec ?? 0.047, diffK: opt.diffK ?? D.diffK, sig: opt.sig ?? D.sig, envK: opt.envK ?? D.envK, wear: opt.wear, wearK });
+  const tm = trackMat(THREE, { pitch: K.pitch, tintRec: K.tintRec, tintRaw: K.tintRaw, rec: opt.rec ?? 0.047, diffK: opt.diffK ?? D.diffK, sig: opt.sig ?? D.sig, envK: opt.envK ?? D.envK, envN: opt.envN, envM: opt.envM, wear: opt.wear, wearK });
   const data = ring(D.mirR0, D.layR1, -h, false, tm); data.name = 'disc_data'; data.castShadow = true; g.add(data);
   // 3. сторона с надписью: белое покрытие, лежит поверх всего
   const cm = coatMat(THREE, { top: opt.top, wear: opt.wear, wearK: (opt.wearTop || D.wearTop.split(',').map(Number)) });

@@ -1,15 +1,15 @@
-# disc_drag.py <base> <out_dir> [query] [WxH] — проверка диска в комнате по кадрам: диск на столе, перенос к дисководу (лоток выезжает сам),
+# disc_drag.py <base> <out_dir> [query] [WxH] [страница: index.html | lite.html] — проверка диска в комнате по кадрам: диск на столе, перенос к дисководу (лоток выезжает сам),
 # укладка, заезд лотка, чтение; затем лоток кнопкой, диск забрали и отпустили в стороне. Кадры — настоящей мышью, в настоящем времени.
 import sys, os, json
 from playwright.sync_api import sync_playwright
 base, out = sys.argv[1], sys.argv[2]; q = sys.argv[3] if len(sys.argv) > 3 else ''
-W, H = (int(v) for v in (sys.argv[4] if len(sys.argv) > 4 else '1600x900').split('x'))
+W, H = (int(v) for v in (sys.argv[4] if len(sys.argv) > 4 else '1600x900').split('x')); page = sys.argv[5] if len(sys.argv) > 5 else 'index.html'
 os.makedirs(out, exist_ok=True)
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'])
     pg = b.new_page(viewport={'width': W, 'height': H}, device_scale_factor=1); msgs = []
     pg.on('console', lambda m: msgs.append(m.type + ': ' + m.text[:300]) if m.type in ('error', 'warning') else None); pg.on('pageerror', lambda e: msgs.append('pageerror: ' + str(e)[:300]))
-    pg.goto(base + 'index.html#' + q)
+    pg.goto(base + page + '#' + q)
     pg.wait_for_function('window.__ready === true', timeout=180000); pg.wait_for_timeout(1200)
     n = [0]
     def shot(name):
