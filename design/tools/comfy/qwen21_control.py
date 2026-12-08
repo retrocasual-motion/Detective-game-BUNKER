@@ -15,6 +15,7 @@ refs пустой — чистый text-to-image под контролем; с r
 pe_i2i_system.md) переписывает задание в «родной» для модели вид; картинки ему — те же refs (или "pe_images").
 Переписанный текст сохраняется рядом с картинкой: <label>.pe.txt.
 ComfyUI: D:/AI/ComfyUI_windows_portable (run_nvidia_gpu.bat), модели — в его models/.
+Модели Qwen 2.1 удалены 08.12 (автор выбрал MiniMax H3-Image — h3_image.py); для запуска этого скрипта их надо скачать снова.
 """
 import json, sys, time, uuid, pathlib, urllib.request, urllib.parse, shutil
 from PIL import Image
