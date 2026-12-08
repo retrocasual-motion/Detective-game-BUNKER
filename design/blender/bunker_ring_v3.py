@@ -204,6 +204,10 @@ def map_object(ob, special=None):
     mw = ob.matrix_world.copy()          # после view_layer.update(): у box()/cyl() matrix_world иначе устаревшая
     ob.parent = None
     me.transform(mw); ob.matrix_world = Matrix.Identity(4)
+    if md["p"].get("small"):                       # SZ-B: вещи v2.1 из больших комнат — на новые места (ring_model.V21_SHIFT)
+        for key, (dx, dy) in R.V21_SHIFT.items():
+            if ob.name.startswith(key):
+                me.transform(Matrix.Translation((dx, dy, 0))); break
     vs = [v.co for v in me.vertices]
     if not vs: return
     cx = (min(v.x for v in vs) + max(v.x for v in vs)) / 2
@@ -341,6 +345,9 @@ def case_cams_v3():
             p = R.add(c, R.mul(nrm, 0.65))
             pos, tgt = (p[0], p[1], 1.4), (c[0], c[1], 1.3)
         else:
+            if md["p"].get("small"):                   # SZ-B: крупный план — вслед за переставленной вещью
+                dx, dy = R.cam_shift(cid, B["FURN"])
+                pos = (pos[0] + dx, pos[1] + dy, pos[2]); tgt = (tgt[0] + dx, tgt[1] + dy, tgt[2])
             m1, _ = owner(pos[0], pos[1], pos[2]); m2, _ = owner(tgt[0], tgt[1], tgt[2])
             p = m1.P(pos[0], pos[1]); t = m2.P(tgt[0], tgt[1])
             pos, tgt = (p[0], p[1], pos[2]), (t[0], t[1], tgt[2])
@@ -488,6 +495,34 @@ def render_refcmp():
         bpy.ops.render.render(write_still=True)
 
 
+DOORVIEW = {"Техническая": "dv_tehnicheskaya"}     # комнаты без общего кадра дела «от двери» — опора вида V-B
+
+
+def render_doorviews():
+    """Серый кадр «от двери» (V-B): стоя в проёме, глаз 1,62 м, 12 мм (18 экв.), как 39-1; смотрит на центр пола.
+    Для комнат, у которых в деле нет общего кадра из дверей (39-1, 50-1, 24-08 — уже есть в cams)."""
+    B["setup_render"](1500, 1000)
+    B["_set_state"]("2810")
+    sc = bpy.context.scene
+    c = B["cam"]("cam_dv"); c.data.type = "PERSP"; c.data.lens = 12.0; c.data.sensor_width = 23.6
+    c.data.sensor_fit = "HORIZONTAL"; c.data.clip_start = 0.05
+    sc.camera = c
+    for room, fname in DOORVIEW.items():
+        sp = M[room]; d = [d for d in D if room in d.between][0]
+        u = (math.cos(d.ang), math.sin(d.ang))
+        inside = lambda q: any(R.pip(q, pl) for pl in sp.polys)
+        if not inside(R.add(d.p, R.mul(u, 0.9))): u = (-u[0], -u[1])
+        p = R.add(d.p, R.mul(u, 0.35))
+        pts = [q for pl in sp.polys for q in pl]
+        t = (sum(q[0] for q in pts) / len(pts), sum(q[1] for q in pts) / len(pts))
+        z0 = LVL[sp.lvl]
+        c.location = Vector((p[0], p[1], z0 + 1.62))
+        c.rotation_euler = (Vector((t[0], t[1], z0 + 0.9)) - c.location).to_track_quat("-Z", "Y").to_euler()
+        sc.render.image_settings.file_format = "JPEG"
+        sc.render.filepath = os.path.join(OUT, "cams", fname + ".jpg")
+        bpy.ops.render.render(write_still=True)
+
+
 def render_stair_close():
     """Крупно: на чём держится восточный марш (косоуры, анкеры к стене, уголки под ступенями). Состояние до 13.10."""
     B["setup_render"](1400, 1000)
@@ -587,7 +622,11 @@ def main():
             bpy.data.objects.remove(o, do_unlink=True)
     import corridor_details_v3 as CD
     st = CD.build(md, B, coll, prism, sweep, obox, ZC)
-    rep = check_mass() + [f"{k}: {v}" for k, v in st.items()]
+    FWc = R.furn_world(md, B["FURN"])
+    # наложения, двери и стены (растр через PIL) проверяет ring_model.py вне Blender — в Python Blender'а PIL нет
+    plan = [("мебель", R.furn_check(md, FWc)), ("пути сквозь мебель", R.route_furn_check(md, FWc)),
+            ("мебель у дверей", R.door_furn_check(md, FWc))]
+    rep = [f"{k}: {'нет' if not v else '; '.join(map(str, v))}" for k, v in plan] +         check_mass() + [f"{k}: {v}" for k, v in st.items()]
     open(os.path.join(OUT, "check_v3.txt"), "w", encoding="utf-8").write("\n".join(rep))
     print("\n".join(rep))
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "bunker_ring_v3.blend"))
@@ -596,6 +635,7 @@ def main():
     if "fly" in ARGS: render_fly3()
     if "cams" in ARGS: B["render_case_cams"]()
     if "ref" in ARGS: render_refcmp()
+    if "doorview" in ARGS: render_doorviews()
     if "stair" in ARGS: render_stair_close()
     if "lea" in ARGS: render_lea()
     print("DONE")

@@ -28,6 +28,10 @@ md = R.model()
 M, mp, D = md["M"], md["maps"], md["D"]
 phiT, phiS, gD = md["phiT"], md["phiS"], md["gD"]
 g = M["Общая зона"].geo
+SM = md["p"].get("small")          # SZ-B (автор 08.12): комнаты меньше — точки в комнатах те же, что в ring_model.routes()
+PT = dict(tech=R.SMALL["tech_pt"], kit=R.SMALL["kit_pt"], med=R.SMALL["med_pt"], kdoors=R.SMALL["kdoors"],
+          kwall=M["Кухня"].old[3]) if SM else dict(tech=(-2.0, -4.0), kit=(-6.0, 4.5), med=(-23.0, -3.0),
+                                                   kdoors=(-5.0, 0.0), kwall=7.5)
 H1, phi_w, r_n = g["H1"], g["phi_w"], g["r_n"]
 
 N = {}       # id → dict
@@ -67,16 +71,16 @@ for a, b in (("f_st", "f_gal"), ("f_gal", "f_tech"), ("f_tech", "f_cold"), ("f_c
     edge(a, b, "corr")
 # техническая
 node("tech_door", F.P(1.75, -4.0), 0, "дверь технической", "door", "Техническая")
-node("tech_panel", M["Техническая"].map.P(-2.0, -4.0), 0, "техническая — панель отметки", "room", "Техническая")
+node("tech_panel", M["Техническая"].map.P(*PT["tech"]), 0, "техническая — панель отметки", "room", "Техническая")
 edge("f_tech", "tech_door", "door"); edge("tech_door", "tech_panel", "room")
 # кухня, склад, снаряжение
 mK = mp["K"]
 node("kit_door", F.P(1.75, 3.5), 0, "дверь кухни", "door", "Кухня")
-node("kit_term", mK.P(-6.0, 4.5), 0, "кухня — терминал", "room", "Кухня")
+node("kit_term", mK.P(*PT["kit"]), 0, "кухня — терминал", "room", "Кухня")
 edge("f_kit", "kit_door", "door"); edge("kit_door", "kit_term", "room")
-for i_, nm, xd in (("store", "Склад", -5.0), ("equip", "Снаряжение", 0.0)):
-    node(f"{i_}_door", mK.P(xd, 7.65), 0, f"дверь: {nm.lower()}", "door", nm)
-    node(f"{i_}_in", M[nm].map.P(xd if nm == "Склад" else 1.0, 9.9), 0, nm.lower(), "room", nm)
+for i_, nm, xd in (("store", "Склад", PT["kdoors"][0]), ("equip", "Снаряжение", PT["kdoors"][1])):
+    node(f"{i_}_door", mK.P(xd, PT["kwall"] + 0.15), 0, f"дверь: {nm.lower()}", "door", nm)
+    node(f"{i_}_in", M[nm].map.P(xd if (nm == "Склад" or SM) else 1.0, 8.9 if SM else 9.9), 0, nm.lower(), "room", nm)
     edge("kit_term", f"{i_}_door", "room"); edge(f"{i_}_door", f"{i_}_in", "room")
 # холодный склад
 node("cold_door", F.P(4.05, -3.0), 0, "дверь холодного склада", "door", "Холодный склад")
@@ -88,7 +92,7 @@ node("g_mach", G.P(17.0, -6.0), 0, "галерея — дверь машинно
 node("g_rad", W(gD, 14.2), 0, "галерея — дверь радиопоста", "corr")
 edge("f_gal", "g_mach", "corr", arc=14.2); edge("g_mach", "g_rad", "corr", arc=14.2)
 node("mach_door", G.P(17.0, -4.85), 0, "дверь машинного зала", "door", "Машинный зал (агрегаты)")
-node("mach_in", M["Машинный зал (агрегаты)"].map.P(17.0, -3.0), 0, "машинный зал", "room", "Машинный зал (агрегаты)")
+node("mach_in", M["Машинный зал (агрегаты)"].map.P(17.0, -4.0 if SM else -3.0), 0, "машинный зал", "room", "Машинный зал (агрегаты)")
 edge("g_mach", "mach_door", "door"); edge("mach_door", "mach_in", "room")
 node("rad_door", rp["door_in"], 0, "дверь радиопоста (внутри)", "door", "Радиопост")
 node("rad_desk", rp["desk_pt"], 0, "радиопост — стол оператора", "room", "Радиопост")
@@ -99,10 +103,10 @@ node("e_com", Eo.P(25.0, 0.0), 0, "нижний коридор — дверь у
 node("e_sh", W(phiS, RS), 0, "вход в шахту", "corr")
 edge("f_low", "e_pan", "corr", arc=RS); edge("e_pan", "e_com", "corr", arc=RS); edge("e_com", "e_sh", "corr", arc=RS)
 node("pan_door", Eo.P(13.6, 1.2), 0, "дверь кладовой", "door", "Кладовая")
-node("pan_in", M["Кладовая"].map.P(13.6, 3.5), 0, "кладовая", "room", "Кладовая")
+node("pan_in", M["Кладовая"].map.P(13.6, 3.1 if SM else 3.5), 0, "кладовая", "room", "Кладовая")
 edge("e_pan", "pan_door", "door"); edge("pan_door", "pan_in", "room")
 node("com_door", Eo.P(25.0, 1.4), 0, "дверь узла связи", "door", "Узел связи")
-node("com_in", M["Узел связи"].map.P(22.0, 3.6), 0, "узел связи — стол", "room", "Узел связи")
+node("com_in", M["Узел связи"].map.P(*((26.9, 3.9) if SM else (22.0, 3.6))), 0, "узел связи — стол", "room", "Узел связи")
 edge("e_com", "com_door", "door"); edge("com_door", "com_in", "room")
 node("foot", Sh.P(32.3, -0.3), 0, "подножие восточной лестницы", "stair")
 edge("e_sh", "foot", "corr")
@@ -123,12 +127,12 @@ mMK, mB, mA = mp["MK"], mp["B"], mp["A"]
 node("kn", W(phi_w - 0.4 / r_n, r_n + 0.4), 4, "зал — угол у лестницы", "hall", "Общая зона")
 node("e1", W(H1 - 0.6 / 17.2, 17.2), 4, "начало верхнего коридора", "corr")
 node("med_door", mMK.P(-18.15, -3.2), 4, "дверь медкабинета", "door", "Медкабинет")
-node("med_desk", mMK.P(-23.0, -3.0), 4, "медкабинет — стол и терминал", "room", "Медкабинет")
+node("med_desk", mMK.P(*PT["med"]), 4, "медкабинет — стол и терминал", "room", "Медкабинет")
 mSM = M["Склад мед."].map
 node("smed_door", mSM.P(-18.15, -8.3), 4, "дверь склада медикаментов", "door", "Склад мед.")
-node("smed_in", mSM.P(-21.4, -8.25), 4, "склад медикаментов", "room", "Склад мед.")
+node("smed_in", mSM.P(-20.9 if SM else -21.4, -8.25), 4, "склад медикаментов", "room", "Склад мед.")
 node("a_hall", mA.P(-13.0, 0.0), 4, "зал — вход в коридор жилого блока", "hall", "Общая зона")
-node("hall_c", M["Общая зона"].map.P(-13.0, -5.0), 4, "общая зона — середина", "hall", "Общая зона")
+node("hall_c", M["Общая зона"].map.P(-11.4, -4.4) if SM else M["Общая зона"].map.P(-13.0, -5.0), 4, "общая зона — середина", "hall", "Общая зона")
 edge("st_door", "kn", "hall"); edge("kn", "e1", "hall")
 edge("st_door", "med_door", "hall"); edge("e1", "med_door", "hall")
 edge("med_door", "med_desk", "room"); edge("smed_door", "smed_in", "room")
@@ -150,9 +154,9 @@ edge("c0", "c_k", "corr", arc=RS); edge("c_k", "c_hz", "corr", arc=RS); edge("c_
 edge("c_s", "land", "stair")
 kab, ank, hz = M["Кабинет руководителя"].map, M["Комната анкет"].map, M["Хоз. помещение"].map
 node("off_door", Eo.P(20.5, -1.85), 4, "дверь кабинета руководителя", "door", "Кабинет руководителя")
-node("off_in", kab.P(20.5, -6.5), 4, "кабинет руководителя — у стола", "room", "Кабинет руководителя")
+node("off_in", kab.P(20.5, -5.6 if SM else -6.5), 4, "кабинет руководителя — у стола", "room", "Кабинет руководителя")
 node("ank_door", Eo.P(20.5, 1.85), 4, "дверь комнаты анкет", "door", "Комната анкет")
-node("ank_in", ank.P(20.5, 5.2), 4, "комната анкет — стол", "room", "Комната анкет")
+node("ank_in", ank.P(20.5, 4.0 if SM else 5.2), 4, "комната анкет — стол", "room", "Комната анкет")
 node("hz_door", Eo.P(24.25, 1.15), 4, "дверь хоз. помещения", "door", "Хоз. помещение")
 node("hz_in", hz.P(24.25, 3.6), 4, "хоз. помещение", "room", "Хоз. помещение")
 for c, d_, r_ in (("c_k", "off_door", "off_in"), ("c_k", "ank_door", "ank_in"), ("c_hz", "hz_door", "hz_in")):
