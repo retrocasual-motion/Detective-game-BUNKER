@@ -30,7 +30,7 @@ if (P.get('l2') !== '0') { const L2 = new THREE.PointLight(0xdfe8ff, pf('li2', '
 const kind = P.get('kind') || 'cd';
 const TL = new THREE.TextureLoader(), topT = await TL.loadAsync('tex/disc_top.jpg'), wearT = await TL.loadAsync('tex/disc_wear.png');
 topT.colorSpace = THREE.SRGBColorSpace; topT.anisotropy = 16; wearT.colorSpace = THREE.NoColorSpace; wearT.anisotropy = 16;
-const disc = discBuild(THREE, { kind, top: topT, wear: wearT, rec: pf('rec', '47') / 1000, sh: pf('sh', DISC.sh), shW: pf('shw', DISC.shW), shCap: pf('cap', DISC.shCap), wearK: (P.get('wear') || DISC.wear).split(',').map(Number), wearTop: (P.get('weart') || DISC.wearTop).split(',').map(Number), clear: P.get('body') !== '0' });
+const disc = discBuild(THREE, { kind, top: topT, wear: wearT, rec: pf('rec', '47') / 1000, sh: pf('sh', DISC.sh), shW: pf('shw', DISC.shW), shCap: pf('cap', DISC.shCap), sil: pf('sil', DISC.sil), smudge: pf('sm', DISC.smudge), wearK: (P.get('wear') || DISC.wear).split(',').map(Number), wearTop: (P.get('weart') || DISC.wearTop).split(',').map(Number), clear: P.get('body') !== '0' });
 if (P.get('top') === '0') disc.top.visible = false;
 const hold = new THREE.Group(); hold.add(disc.group); scene.add(hold);
 if ((P.get('side') || 'data') === 'data') disc.group.rotation.x = Math.PI;          /* записанной стороной вверх */
