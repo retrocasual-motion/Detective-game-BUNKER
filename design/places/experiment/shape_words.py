@@ -91,7 +91,32 @@ def _side_name(s, cx, cy, m):
     return f"{base} wall" + (" (slightly slanted)" if 6 < tilt else "")
 
 
-def _door_side(door, S):
+def _seg_dist(door, s):
+    best = 1e18
+    P = s["pts"]
+    for p, q in zip(P, P[1:]):
+        vx, vy = q[0] - p[0], q[1] - p[1]; L2 = vx * vx + vy * vy or 1e-9
+        t = max(0, min(1, ((door[0] - p[0]) * vx + (door[1] - p[1]) * vy) / L2))
+        best = min(best, math.dist(door, (p[0] + t * vx, p[1] + t * vy)))
+    return best
+
+
+def _band(S):
+    """Изогнутый коридор (кольцевой сегмент): две дуги с прогибом > 1 м → (внешняя, внутренняя, концы) или None."""
+    arcs = [i for i, s in enumerate(S) if s["curved"] and s["sag"] > 1.0]
+    if len(arcs) != 2 or len(S) != 4: return None
+    outer, inner = sorted(arcs, key=lambda i: -S[i]["len"])
+    return outer, inner, [i for i in range(4) if i not in arcs]
+
+
+def _door_side(door, S, k=None):
+    b = _band(S)
+    if b and k:   # у изогнутого коридора дверь в углу — на торце, если торец почти так же близко, как дуга
+        d = [_seg_dist(door, s) for s in S]
+        best = min(range(len(S)), key=lambda i: d[i])
+        for e in b[2]:
+            if d[e] <= d[best] + 0.35 * k: return e
+        return best
     best = None
     for i, s in enumerate(S):
         P = s["pts"]
@@ -134,8 +159,11 @@ def describe(name, m=None):
     dpx = [(x * m["w"], y * m["h"]) for x, y in doors]
     by_side = {}
     for d in dpx:
-        i = _door_side(d, S); by_side.setdefault(i, []).append(_end_words(S[i], _along(d, S[i])))
+        i = _door_side(d, S, k); by_side.setdefault(i, []).append(_end_words(S[i], _along(d, S[i])))
     rect = len(S) == 4 and not any(s["curved"] for s in S)
+    band = _band(S)
+    if band:
+        return _describe_band(S, band, by_side, k)
     names = [_side_name(s, cx, cy, m) for s in S]
     for nm in set(names):                     # две «нижние» стены у Г-образной — по месту: левая/правая часть
         same = [i for i, x in enumerate(names) if x == nm]
@@ -173,6 +201,45 @@ def describe(name, m=None):
     return " ".join(parts)
 
 
+def _apex(s):
+    a, b = s["a"], s["b"]; chord = math.dist(a, b) or 1e-9
+    return max(s["pts"], key=lambda p: abs((b[0] - a[0]) * (a[1] - p[1]) - (a[0] - p[0]) * (b[1] - a[1])) / chord)
+
+
+def _describe_band(S, band, by_side, k):
+    """Изогнутый коридор: дуги — «внешняя/внутренняя стена», концы — «левый/правый торец» (не «верх/низ»: у дуги
+    середина хорды лежит вне коридора, и прежние названия путали стены и двери — проба Z-C 08.12, галерея)."""
+    outer, inner, ends = band
+    so = S[outer]; ap = _apex(so); mid = ((so["a"][0] + so["b"][0]) / 2, (so["a"][1] + so["b"][1]) / 2)
+    dx, dy = ap[0] - mid[0], ap[1] - mid[1]
+    bulge = ("upward" if dy < 0 else "downward") if abs(dy) >= abs(dx) else ("to the left" if dx < 0 else "to the right")
+    outer_side = {"upward": "top", "downward": "bottom", "to the left": "left", "to the right": "right"}[bulge]
+    inner_side = {"top": "bottom", "bottom": "top", "left": "right", "right": "left"}[outer_side]
+    names = {outer: f"outer curved wall (the long arc on the {outer_side} side)",
+             inner: f"inner curved wall (the shorter arc on the {inner_side} side)"}
+    horiz = outer_side in ("top", "bottom")
+    e0, e1 = sorted(ends, key=lambda i: ((S[i]["a"][0] + S[i]["b"][0]) if horiz else (S[i]["a"][1] + S[i]["b"][1])))
+    names[e0] = "left end wall" if horiz else "upper end wall"
+    names[e1] = "right end wall" if horiz else "lower end wall"
+    width = sum(min(_seg_dist(p, S[inner]) for p in [_apex(S[outer])]) for _ in [0]) / k
+    parts = [f"The space is a long curved corridor — a segment of a ring, bending like an arch that bulges {bulge}: "
+             f"follow the outline of the floor in the first image exactly. The outer wall is the long arc on the "
+             f"{outer_side} side, the inner wall is the shorter, parallel arc on the {inner_side} side; the corridor keeps "
+             f"the same width (about {width:.1f} m) along its whole length; the floor is the curved band between the two "
+             f"arcs, and both ends are short straight end walls. Do not straighten it, do not widen it, do not turn it "
+             f"into a room."]
+    walls = []
+    for i in [outer, inner, e0, e1]:
+        if i in by_side:
+            n = len(by_side[i])
+            walls.append(f"{names[i]}: {'one doorway' if n == 1 else f'{n} doorways'} " + " and ".join(by_side[i]))
+        else:
+            walls.append(f"{names[i]}: solid, closed")
+    parts.append("Walls, one by one: " + "; ".join(walls) + ". Every wall marked solid is closed along its whole length: "
+                 "no doorway, no opening, no niche, no hatch, no dark gap in it.")
+    return " ".join(parts)
+
+
 if __name__ == "__main__":
     for r in sys.argv[1:] or list(META):
         print(f"== {r}: {describe(r)}\n")
@@ -194,11 +261,11 @@ def lamp_spec(name, light):
     n = NUM[m.group(1)]
     if "above the head of each bed" in t: return n, "beds"
     if "near the door" in t or "by the door" in t or "near the corridor door" in t: return n, "door"
-    if "along one wall" in t or "along the outer" in t or "along the corridor" in t: return n, "one_wall"
+    if "along one wall" in t or "along the outer" in t or "along the corridor" in t or "above the worktops" in t: return n, "one_wall"
     return n, "spread"
 
 
-def _point_on(s, frac, k, inset_m=0.12, cx=0, cy=0):
+def _point_on(s, frac, k, inset_m=-0.04, cx=0, cy=0):   # проба Z-C: при 0,12 м метка ложилась на мебель у стены (бра на холодильнике)
     P = s["pts"]; tot = sum(math.dist(p, q) for p, q in zip(P, P[1:])); acc = 0
     for p, q in zip(P, P[1:]):
         L = math.dist(p, q)

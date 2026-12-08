@@ -195,7 +195,7 @@ ROOMS = {
         light=f"Light sources (exactly these, no others): one {CAGED}, cold white."),
     "Западная галерея": dict(
         desc="This image shows ONLY an empty long service gallery: flat olive-painted lower wall band (no panels), painted concrete floor with "
-             "a worn path; a steel fire door at the start standing open against the wall. Nothing on the floor.",
+             "a worn path. Nothing on the floor.",   # проба Z-C 08.12: «открытая пожарная дверь» спорит с V1 (проём без полотна)
         light=f"Light sources (exactly these, no others): {CAGED}, about every five metres along one wall; neutral, darker "
               "between them."),
     "Машинный зал (агрегаты)": dict(
@@ -204,7 +204,7 @@ ROOMS = {
         light=f"Light sources (exactly these, no others): three {CAGED}, neutral; machinery casts long soft shadows."),
     "Нижний коридор": dict(
         desc="This image shows ONLY an empty long corridor of the lower level: flat olive-painted lower wall band (no panels), painted concrete "
-             "floor; a steel fire door at the start standing open against the wall; at the far end it opens to the "
+             "floor; at the far end it opens to the "   # без полотна пожарной двери — правило V1 (проба Z-C 08.12)
              "foot of a stair. Nothing standing on the floor.",
         light=f"Light sources (exactly these, no others): {CAGED}, about every five metres along one wall; neutral, darker "
               "between them."),

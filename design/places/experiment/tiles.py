@@ -359,7 +359,9 @@ def door_checks(L, name, m, f, k):
             for t in range(n):
                 x = x0 + (x1 - x0) * t / n; y = y0 + (y1 - y0) * t / n
                 xi, yi = int(x), int(y)
-                ok = 0 <= xi < W and 0 <= yi < H and not dz[yi, xi]
+                # у углов контура тонкая стена генерации даёт скалу сразу за полом — не разрыв (проба Z-C, шлюз)
+                near_corner = min(math.dist((x, y), q) for q in pts) < 0.35 * k
+                ok = 0 <= xi < W and 0 <= yi < H and not dz[yi, xi] and not near_corner
                 # разрыв = тёмно сразу за краем пола (у глухой стены там светлая крашеная грань) — относительно пола рядом
                 fx, fy = int(x - nx * 0.3 * k), int(y - ny * 0.3 * k)
                 ref = L[fy, fx] if 0 <= fx < W and 0 <= fy < H else 120.0
