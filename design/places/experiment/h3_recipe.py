@@ -173,9 +173,9 @@ R = {
               "boxes and stacked plain plastic trays"],
         free="The right part of the room by the doorway is open floor.",
         # g2: «flat white plafond» вышел большим белым шаром, светлый линолеум — пол 128–141 (норма до 125)
-        lamps=[(.720, .240)], lamp="one small shallow round white wall plafond, a flat disc no larger than a dinner "
-                                     "plate with a thin metal rim, on the top wall, right of the shelving, above the free "
-                                     "floor near the doorway",
+        # 09.12 автор: «лампа странная, что-то закрывается и круг» (белый шар в полу-решётке) — обычный плафон в решётке
+        lamps=[(.720, .240)], lamp="one caged round plafond wall lamp on the top wall, right of the shelving, above the "
+                                     "free floor near the doorway",
         extra_light=LIGHT1,
         floor="smooth, even mid grey linoleum floor"),
 }
@@ -255,7 +255,13 @@ def doors_txt(room):
             "passage beyond, framed by a thin flat door frame in the zone colour.")
 
 
-def prompt(room, style_n, eye_n=None):
+CAM_TOP = ("The camera is very high above the exact centre of the room and looks exactly straight down with a long "
+           "telephoto lens, like an architectural plan photograph: the walls are seen almost only as their flat cut tops, "
+           "the inner wall faces show at most as an equally thin sliver on all four sides, every wall line stays straight "
+           "and exactly where <Picture 1> draws it, and no wall leans, slants or tilts towards the camera. ")
+
+
+def prompt(room, style_n, eye_n=None, cam=None):
     r = R[room]; m = tp.META[room]
     zone = ZONE_TXT.get(ROOMS[room].get("zone", tp.SPACE[room]["zone"]), ZONE_TXT["serv"])
     W, H = tiles.Image.open(PREP / f"{room}.png").size
@@ -270,6 +276,7 @@ def prompt(room, style_n, eye_n=None):
          f"The floor is {r['floor']}, clean, even in tone and free for walking between the pieces. " + (r.get("free", "") + " " if r.get("free") else "") +
          "From each doorway a clear free path at least one metre wide leads straight into the room. "
          "Every piece stands flush against its wall and parallel to it, exactly as the blocks in <Picture 1>. "
+         + (CAM_TOP if cam == "top" else "") +
          "The cut top of each wall is rough grey concrete; along it a thin strip of the inner wall face is visible, "
          f"painted {zone} on the lower metre with three thin stripes along its top and warm grey above. "
          "The dark area outside the walls is plain matte dark rock. "
@@ -306,7 +313,7 @@ def main():
         refs = [str(g), str(style)]
         eye = ROOMS[room].get("look_ref") if opt.get("eye") == "1" else None
         if eye: refs.append(eye)
-        pr = prompt(room, 2, 3 if eye else None)
+        pr = prompt(room, 2, 3 if eye else None, opt.get("cam"))
         for mp in mps:
             for s in [int(x) for x in opt.get("seeds", "1,2,3,4").split(",")]:
                 jobs.append({"label": f"RC_{mp:g}_{s}_{room}", "prompt": pr, "refs": refs, "mp": mp, "seed": s,
