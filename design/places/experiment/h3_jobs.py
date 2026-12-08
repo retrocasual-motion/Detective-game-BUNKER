@@ -2,8 +2,10 @@
 
   python h3_jobs.py <папка выхода> G <комната> [<комната> …] [mp=6] [seeds=1,2]
       с нуля, как облачный nano banana: опора из Blender (gen/prep) + образец готовой плитки, тот же текст (tile_prompts)
-  python h3_jobs.py <папка выхода> E <комната>=<картинка.png> "<правка>" [mp=6] [seeds=1,2]
+  python h3_jobs.py <папка выхода> E <комната>=<картинка.png> "<правка>" [mp=6] [seeds=1,2] [refs=a.png;b.png] [keep=0] [tag=K1]
       правка готовой плитки: <Picture 1> — плитка, текст — что поменять; остальное не трогать
+      refs — образцы вида (<Picture 2>, <Picture 3>…); keep=0 — без фразы «остальное не трогать» (переделка вида);
+      tag — метка варианта в имени файла
 """
 import json, re, sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -30,7 +32,7 @@ def tags(t, n_look):
 def main():
     out, mode = pathlib.Path(sys.argv[1]), sys.argv[2]
     opt = dict(a.split("=", 1) for a in sys.argv[3:] if "=" in a and not a.startswith(("E:", "C:", "D:")) and "=" not in a.split("=", 1)[1][:3])
-    args = [a for a in sys.argv[3:] if a.split("=", 1)[0] not in ("mp", "seeds")]
+    args = [a for a in sys.argv[3:] if a.split("=", 1)[0] not in ("mp", "seeds", "refs", "keep", "tag")]
     mp = float(opt.get("mp", 6)); seeds = [int(x) for x in opt.get("seeds", "1,2").split(",")]
     jobs = []
     if mode == "G":
@@ -43,9 +45,12 @@ def main():
                              "aspect": [tp.META[r]["w"], tp.META[r]["h"]]})
     else:
         room, img = args[0].split("=", 1)
-        pr = "Edit <Picture 1>, a top-down photo of one room of an underground shelter. " + args[1] + KEEP
+        extra = [r for r in opt.get("refs", "").split(";") if r]
+        pr = "Edit <Picture 1>, a top-down photo of one room of an underground shelter. " + args[1]
+        if opt.get("keep", "1") != "0": pr += KEEP
+        tag = opt.get("tag", "")
         for s in seeds:
-            jobs.append({"label": f"H3E_mp{mp:g}_{s}_{room}", "prompt": pr, "refs": [img], "mp": mp, "seed": s})
+            jobs.append({"label": f"H3E{tag}_mp{mp:g}_{s}_{room}", "prompt": pr, "refs": [img] + extra, "mp": mp, "seed": s})
     out.mkdir(parents=True, exist_ok=True)
     jf = out / f"job_H3{mode}.json"
     jf.write_text(json.dumps({"outDir": str(out), "jobs": jobs}, ensure_ascii=False, indent=1), encoding="utf-8")
