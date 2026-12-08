@@ -30,7 +30,9 @@ const el = (tag, attrs = {}, parent) => {
 const data = await (await fetch("../bunker_graph_v3.json")).json();
 const g = buildGraph(data);
 // плитки комнат (принятые генерации; design/places/experiment/assemble_map.py proto) — если их нет, план серый, как был
-const TILES = await fetch("tiles/tiles.json").then((r) => (r.ok ? r.json() : [])).catch(() => []);
+// формат 09.12: один сшитый слой на ярус {levels:[{lvl,file,x0,y1,w_m,h_m}], redo:{…}}
+const TJ = await fetch("tiles/tiles.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+const TILES = Array.isArray(TJ.levels) ? TJ.levels : [];
 let showTiles = TILES.length > 0;
 
 // ================================================================ лист: два уровня в одном масштабе
@@ -77,9 +79,9 @@ function drawBase() {
     const gT = el("g", { class: "tiles" }, lay);
     if (!showTiles) gT.style.display = "none";
     for (const t of TILES.filter((t) => t.lvl === lvl)) {
-      const [X, Y] = T(li, t.cx, t.cy), W = t.w_m * S, H = t.h_m * S;
-      el("image", { href: `tiles/${t.file}`, x: X - W / 2, y: Y - H / 2, width: W, height: H,
-        transform: `rotate(${-t.rot} ${X} ${Y})`, preserveAspectRatio: "none", "pointer-events": "none" }, gT);
+      const [X, Y] = T(li, t.x0, t.y1);
+      el("image", { href: `tiles/${t.file}`, x: X, y: Y, width: t.w_m * S, height: t.h_m * S,
+        preserveAspectRatio: "none", "pointer-events": "none" }, gT);
     }
     for (const s of sp) {
       let name = LABEL[s.name] ?? s.name;
