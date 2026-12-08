@@ -130,3 +130,14 @@ Still a real 2009 photograph: no readable text, no logos, no people, nothing els
 N3-20b. Keep everything in this photo exactly as it is — camera, framing, furniture and their legs, every object, the key board with its keys, the lights, the wall paint and stripes, the vault, pipes, colours and grain — and replace the floor covering: instead of the streaky, scratched marbled linoleum, the floor is newer plain light-grey vinyl sheet flooring with a fine, even speckle and no streaks, no veins, no scratches, no smears. Clean and well kept, with a soft matt sheen and gentle reflections of the lamps, a straight welded seam or two, a slight unevenness of the sheets and the same dark skirting along the walls. Same light and shadows on the floor as now.
 Still a real 2009 photograph: no readable text, no logos, no people, nothing else added.
 ```
+
+**N3-20b — пол снова без изменений**, и модель дописала текст на бирки ключей (текст накладываем сами). Похоже, длинная
+история чата держит картинку: в одном чате уже 6 правок. Дальше — **новый чат** только с N3-17, правка пола первой
+строкой, «оставить» — коротко после. Если и это не возьмёт — пол делаем сами (маска пола, новое покрытие, свет и тени
+переносим с исходного).
+
+```
+N3-20c. Replace the floor covering in this photo. The current floor is streaky marbled linoleum full of veins and scratches — remove it completely. The new floor is plain light-grey vinyl sheet with a fine, even, small speckle, clean and well kept, with no veins, no streaks, no scratches and no smears; a soft matt sheen with gentle reflections of the lamps, a straight seam or two, the dark skirting along the walls as now, and the same light and furniture shadows on it as now.
+Everything else stays exactly as it is: camera, framing, furniture and their legs, every object, the lights, walls, stripes, vault and pipes. The key board stays as it is, and the red key tags stay blank — no writing on them.
+Still a real 2009 photograph: no readable text, no logos, no people, nothing else added.
+```
