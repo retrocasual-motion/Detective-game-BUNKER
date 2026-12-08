@@ -105,8 +105,13 @@ def doors(room):
     # автор 07.12: косяки цветом зоны и пятна у дверей отвлекают — проём простой, без рамки и полотна
     # выбор автора 07.12 (вариант 1): дверей кодом не рисуем; проём — логичное продолжение комнаты, не чернота
     # итог 07.12: как при картинке 111 (автор: «один в один») — текст задания тех плиток без изменений
-    return (f" Door openings ({len(ds)}, keep each one clearly open, cut through the full thickness of the wall, with a "
-            f"door frame in the zone colour): " + "; ".join(f"at the {where((x, y, x, y))}" for x, y in ds) + ".")
+    # автор 08.12: «обращай внимание на двери» — генератор с видом «от двери» рисовал полотна, ступени, заливал проём:
+    # правило V1 (картинка 111) теперь словами: тёмный разрыв, тонкая рамка цвета зоны, без полотна и порога
+    return (f" Door openings ({len(ds)}, exactly this many, no other doors): " + "; ".join(f"at the {where((x, y, x, y))}" for x, y in ds)
+            + ". Each door opening is an empty doorway cut through the full thickness of the wall: a dark, almost black "
+              "gap (the unlit passage beyond), edged by a thin flat door frame in the zone colour. No door leaf at all — "
+              "no open, ajar or closed door panel, no hinges, no handle, no threshold, no steps, no ramp; the gap is not "
+              "filled with paint or floor.")
 
 
 def prompt(room, look):

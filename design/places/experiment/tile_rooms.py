@@ -21,7 +21,7 @@ EN = {
     "доска объявлений": "notice board on the wall with a few blank pinned sheets", "кулер": "water cooler",
     "стол медика": "doctor's desk with one chair", "стеклянный шкаф": "glass-front medicine cabinet",
     "кушетка": "padded examination couch", "тумба копира": "small cabinet with an office copier on it",
-    "щит ключей": "small key board on the wall", "раковина": "small wall sink", "кровать": "single bed",
+    "щит ключей": "narrow wooden key rack with six small hooks on the wall (seen from above as a thin strip; not a musical instrument)", "раковина": "small wall sink", "кровать": "single bed",
     "тумбочка": "small bedside table", "шкаф": "wardrobe", "столик": "small table with one chair",
     "перегородка": "row of partitioned cubicles", "скамья": "plain wooden bench", "умывальники": "row of washbasins",
     "пульт двери": "small door control panel on the wall (no readable text)", "стеллаж для обуви": "low shoe rack",
@@ -188,7 +188,7 @@ ROOMS = {
         desc="Technical room — the machine heart of the shelter: a generator switchboard cabinet, two water pumps, a "
              "daily fuel tank, a workbench, pipes with valves along the walls; painted concrete floor. Brighter than the "
              "living rooms.",
-        light=f"Light sources (exactly these, no others): three {CAGED}, neutral-white, evenly spaced; the most evenly lit room."),
+        light=f"Light sources (exactly these, no others): three {CAGED}, neutral-white, evenly spaced — exactly three lamps in the whole room, not four or five; the most evenly lit room."),
     "Холодный склад": dict(
         desc="Cold store: a walk-in cold room with steel shelving on three walls, plain closed boxes; pale steel or "
              "painted concrete floor. Empty in the middle.",
@@ -224,8 +224,8 @@ ROOMS = {
              "receiver equipment rack by the wall with a small dimly glowing dial, an intercom box and a small steel "
              "grille window in the wall towards the stair shaft. On the operator's desk: the radio-post computer terminal "
              "(one flat monitor with a keyboard) and the desk lamp. The grille window is a narrow rectangle of dense "
-             "perforated steel in an olive frame, set into the wall next to the rack, seen from above as a strip in the "
-             "wall. Worn linoleum floor with a visible fine texture and light wear, not a flat plain surface.",
+             "perforated steel sheet with many small round holes (no bars) in an olive frame, set into the wall next to the rack, seen from above as a strip in the "
+             "wall. Worn linoleum floor with a visible fine texture and light even wear, not a flat plain surface; no stains or blotches.",
         light="Light sources (exactly these, no others): one desk lamp on the operator's desk (main warm pool) and the faint glow "
               "of the receiver dial; the rest of the room in soft shadow.",
         en={"стол оператора": "operator's desk with one chair, a computer terminal and a desk lamp"}),
