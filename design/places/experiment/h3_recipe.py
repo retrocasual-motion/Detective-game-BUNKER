@@ -221,6 +221,45 @@ R = {
         extra_light=(" The single lamp lights the right part of the room most; the light falls off across the room, so "
                      "the washbasins on the left wall and the corners are clearly dimmer."),
         floor="small warm grey ceramic floor tiles with fine grout lines, clean and dry"),
+    # ---- группа 4 (09.12, только на плане — только локальная H3). Коридоры — без мебели: вместо списка блоков
+    # body; пожарные двери не рисуем (правило V1: проём без полотна); пол без «worn path» (давал облака).
+    "Машинный зал (агрегаты)": dict(
+        what="the plant room of the shelter",
+        furn=["a large dark green diesel generator set on a low grey concrete plinth, seen from above: engine block, "
+              "radiator grille at one end and a short exhaust pipe going into the wall",
+              "a second identical dark green diesel generator set on its own low grey concrete plinth next to the first",
+              "a light grey steel air filtration unit, a tall box with a round fan housing and a square duct rising into "
+              "the wall"],
+        lamps=None, lamp="three caged round plafond wall lamps",
+        extra_light=" The machines cast long soft shadows across the floor.",
+        floor=FLOOR_C),
+    "Узел переходов": dict(
+        what="an empty straight junction corridor of the lower level that links several passages",
+        body="The corridor is empty: nothing stands on the floor, which fills the whole width from wall to wall. "
+             "Along the foot of one long wall runs one thin pipe in the zone colour, held by small steel clamps.",
+        # авто ставило все три на короткий торец — вручную на длинные стены между проёмами
+        lamps=[(.13, .355), (.38, .645), (.86, .355)],
+        # g4b: лишние лампы на обеих стенах — места названы
+        lamp="three caged round plafond wall lamps: two on the upper long wall near its two ends and one on the lower "
+             "long wall left of the middle; no other lamps anywhere", extra_light="",
+        floor=FLOOR_C),
+    "Верхний коридор": dict(
+        what="an empty long curved corridor of the upper level of the shelter, a segment of a ring",
+        body="The corridor is empty: nothing stands on the floor, which fills the whole width from wall to wall "
+             "along the whole curve.",
+        # g4b: лампы на обеих дугах, нижняя стена сбоку в перспективе — названо, где лампы и что стены видны только срезом
+        lamps=None, lamp="caged round plafond wall lamps, all on the lower, shorter curved wall; the upper, longer curved "
+                         "wall has no lamps at all", extra_light=" Both curved walls are seen only as their flat cut tops "
+                         "with a thin strip of the inner face; neither wall is seen from the side.",
+        floor="smooth, even warm grey linoleum floor"),
+    "Поворот": dict(
+        what="the empty corner where the upper corridor of the shelter turns",
+        body="The corner is empty: nothing stands on the floor, which fills the whole space from wall to wall.",
+        lamps=[(.855, .50)], lamp="one caged round plafond wall lamp in the middle of the right end wall",
+        # g4b: спад слишком сильный (глубина 1,1–1,5, левый край тёмный) — мягче
+        extra_light=" The single lamp lights the right part most; the far left end is only somewhat dimmer and stays "
+                    "clearly lit, never dark.",
+        floor="smooth, even warm grey linoleum floor"),
 }
 ZONE_TXT = {
     "serv": "muted greyish olive (#5f5f40)",
@@ -315,10 +354,12 @@ def prompt(room, style_n, eye_n=None, cam=None):
          "concrete walls, the black gaps that become doorways, and every coloured block, each at the same position, "
          "size and orientation and within the same framing. "
          + walls_txt(room) + doors_txt(room) +
-         " The blocks of <Picture 1> are, one by one: " + "; ".join(r["furn"]) + ". "
+         (" " + r["body"] + " " if r.get("body") else
+          " The blocks of <Picture 1> are, one by one: " + "; ".join(r["furn"]) + ". ") +
          f"The floor is {r['floor']}, clean, even in tone and free for walking between the pieces. " + (r.get("free", "") + " " if r.get("free") else "") +
-         "From each doorway a clear free path at least one metre wide leads straight into the room. "
-         "Every piece stands flush against its wall and parallel to it, exactly as the blocks in <Picture 1>. "
+         "From each doorway a clear free path at least one metre wide leads straight into the room. " +
+         ("" if r.get("body") else "Every piece stands flush against its wall and parallel to it, exactly as the "
+                                   "blocks in <Picture 1>. ")
          + (CAM_TOP if cam == "top" else "") +
          "The cut top of each wall is rough grey concrete; along it a thin strip of the inner wall face is visible, "
          f"painted {zone} on the lower metre with three thin stripes along its top and warm grey above. "
