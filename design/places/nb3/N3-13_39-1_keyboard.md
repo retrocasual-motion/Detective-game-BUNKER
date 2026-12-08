@@ -113,3 +113,11 @@ design/CLAUDE.md). N3-18a/b выше отменены. Остаётся мате
 N3-18. Keep everything in this photo exactly as it is — camera, framing, furniture, every object, the lights, the wall paint and stripes, the vault, pipes, floor, colours, texture and grain — and change only the material of the key board on the left wall: the same size and position, the same hooks, keys, red tags and the empty third hook, the same blank strips of white tape, but the board is now old dark-stained plywood with worn, matt varnish and no orange glow, so it sits quietly on the wall.
 Still a real 2009 photograph: no readable text, no logos, no people, nothing else added.
 ```
+
+**Пол (автор 08.12 по N3-17):** «совсем грязный опять… некрасивый» — полосы, разводы, потёртости по всему линолеуму.
+Нужен опрятный, но не гладкий (как со стенами: убрать грязь, оставить материал).
+
+```
+N3-20. Keep everything in this photo exactly as it is — camera, framing, furniture, every object, the key board with its keys, the lights, the wall paint and stripes, the vault, pipes, colours and grain — and change only the floor: the same grey linoleum, but clean and well kept, freshly mopped. Remove the streaks, smears, scuff marks and blotches. Keep the material visible: a fine, even linoleum speckle, a gentle matt sheen with soft reflections of the lamps, slight unevenness of the sheets, a seam or two, and only a little light wear in the walkway from the door to the desk.
+Still a real 2009 photograph: no readable text, no logos, no people, nothing else added.
+```
