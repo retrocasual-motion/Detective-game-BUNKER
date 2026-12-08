@@ -141,3 +141,8 @@ N3-20c. Replace the floor covering in this photo. The current floor is streaky m
 Everything else stays exactly as it is: camera, framing, furniture and their legs, every object, the lights, walls, stripes, vault and pipes. The key board stays as it is, and the red key tags stay blank — no writing on them.
 Still a real 2009 photograph: no readable text, no logos, no people, nothing else added.
 ```
+
+**N3-20c (новый чат) — пол сменился, автор: «в целом норм» (09.12).** Вывод: при залипании в длинном чате — новый чат
+с последним кадром, правка первой строкой. Крупно: 5 ключей ✅, крючок 3 пуст ✅, бирки без текста ✅, ножки и тени ✅.
+Подписи на пластыре — `design/places/tape_labels.py` (Ink Free, синяя ручка, тексты фото 5). Итог —
+`FINAL/39/39-1.png`. К сборке канона: щит — крашеная фанера (текст фото 5), настольная лампа — в опись 39.
