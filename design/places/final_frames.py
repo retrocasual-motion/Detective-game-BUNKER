@@ -78,16 +78,20 @@ F = {
              "in a row, above each hook a short strip of white sticking plaster (no writing visible); keys with "
              "identical bright red plastic tags hang on hooks 1, 2, 4, 5 and 6, and hook 3 is empty. "),
     "22-02": dict(
-        guide=CAMS + "22-02.jpg", room=REF + "probe_gen86/GEN86-1.png", aspect="3:2", src=EXPERT, shaft=True,
+        guide=CAMS + "22-02.jpg", aspect="3:2", src=EXPERT, shaft=True,
+        # пересъёмка под облегчённую шахту DM-A и поломку BR-B (08.12): свет и вид — с принятого пилота CFX3
+        room="E:/Projects/bunker-media/case_frames/pilot/CFX3_22-02.png",
         text="28 October 2009, the bureau's inspection of the upper landing of the east service stair, general view "
              "from the north-west corner of the landing, ordinary lighting (no alarm). Exactly what the protocol "
              "says: the landing is cordoned off with yellow-and-black barrier tape stretched across the gap where the "
              "landing railing is missing — from the surviving landing post to the stair post at the corner; the "
-             "corner post is gone, in its place the cracked mounting plate, one half still bolted to the edge of the "
-             "landing; the top end of the stair handrail has come out of its socket and hangs down; the flight goes "
+             "corner post is gone, in its place the remaining inner half of the cast mounting plate with half of its "
+             "socket, still bolted by two grey-painted bolts; its broken edge is rust-brown (an old oxidised crack) "
+             "with only a narrow light strip of fresh break at one end; the top end of the stair handrail has come out of its socket and hangs down; the flight goes "
              "down into the shaft; on the stair post by the flight a clamp, and a steel strap from it to an anchor in "
              "the floor, torn at the clamp; on the landing floor, about 0.6 m from the edge of the opening, the upper "
-             "half of a sheet of white paper with a torn lower edge, and a small plain forensic scale ruler beside it. "
+             "half of a typed sheet of white paper, text side up, its ragged torn edge towards the opening, and a "
+             "small plain forensic scale ruler beside it. "
              "Nothing else on the landing floor. Landing and flight: graphite steel chequer plate; railing and posts "
              "olive; caged plafonds on the shaft wall; light grey concrete walls with the olive lower band as in the "
              "accepted photo. "),
