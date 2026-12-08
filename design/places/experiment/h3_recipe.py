@@ -35,12 +35,15 @@ NODE_A = -20.3
 LOOK_LIGHT = ("Slightly low-key exposure with clear cinematic film contrast and depth: the lamp pool is the brightest "
               "area, the light falls off into deeper soft shadow towards the far walls and corners, which stay dark "
               "grey-brown with every detail still visible.")
-LOOK_MAT = ("Materials photographed sharply as real, used objects with tactile surface texture: painted and "
-            "powder-coated steel shows a fine orange-peel grain in the paint, faint fine scratches and scuffs, dull "
-            "rubbed patches and paint worn thin on the front edges, shelf lips and handles where hands and boxes touch, a "
-            "few tiny dents; the wear is darker than the paint, with bare grey metal only in a few tiny spots on the very "
-            "edges. Visible bolts, rivets, hinges and seams. Wood with real grain and darker handled edges, cardboard with "
-            "soft creases and taped seams, matte concrete, rubber.")
+# автор 09.12 по g1e: Кладовая — «супер» (эталон износа); Снаряжение — «слишком грязно-пыльно»: убраны «dull rubbed
+# patches» и тёмный износ пятнами — они давали грязные разводы на больших плоскостях шкафчиков.
+LOOK_MAT = ("Materials photographed sharply as real, used but clean and cared-for objects with tactile surface texture: "
+            "painted and powder-coated steel shows a fine orange-peel grain in the paint, a few faint fine scratches and "
+            "small scuffs, paint worn thin only on the front edges, shelf lips and handles where hands touch, a few tiny "
+            "dents, bare grey metal only in a few tiny spots on the very edges. Large flat steel surfaces stay clean and "
+            "even in tone: no dirt, no dust, no grime, no smudges, no stains, no blotchy or cloudy patches. Visible "
+            "bolts, rivets, hinges and seams. Wood with real grain and darker handled edges, cardboard with soft creases "
+            "and taped seams, matte concrete, rubber.")
 
 # круг 2 группы 1: в круге 1 пол плоский и ровный (глубина 0,3–0,6), модель добавляла лампу посередине верхней стены
 # круг 3: «sheen of wear» давал на полу облака-разводы вокруг пятна лампы (Снаряжение g1b) — матовый, мелкая ровная фактура
@@ -96,13 +99,13 @@ R = {
               "rice and plain cardboard boxes",
               "one low wooden pallet with four plain off-white sacks stacked on it, flush against the right wall below "
               "the doorway",
-              "a folded grey steel platform hand trolley standing flat against the right wall above the doorway",
-              "one free-standing double-sided light grey steel shelving unit in the middle of the room, parallel to the "
-              "top and bottom walls, holding plain closed cardboard boxes, with a walking aisle on each side of it"],
+              "a folded grey steel platform hand trolley standing flat against the right wall above the doorway"],
+        # автор 09.12: стеллаж посередине мешал подойти к стеллажу у стены — убран, середина свободна для прохода
+        free="The middle of the room is open floor, so every wall shelving unit can be reached directly.",
         lamps=[(.491, .214)], lamp="one caged round plafond wall lamp in the middle of the top wall", extra_light=LIGHT1,
         floor=FLOOR_C,
         add=[("паллет", .785, .655, .085, .13, 88, (150, 120, 80)), ("тележка", .815, .295, .14, .035, 88, GREY),
-             ("стеллаж", .46, .50, .32, .085, 0, GREY)]),
+             ]),
     "Снаряжение": dict(
         what="the equipment room of the shelter, where the residents' outdoor and emergency gear is kept",
         furn=["a row of six tall light grey steel lockers along the bottom wall, doors closed, with small handles and "
@@ -221,7 +224,7 @@ def prompt(room, style_n, eye_n=None):
          "size and orientation and within the same framing. "
          + walls_txt(room) + doors_txt(room) +
          " The blocks of <Picture 1> are, one by one: " + "; ".join(r["furn"]) + ". "
-         f"The floor is {r['floor']}, clean, even in tone and free for walking between the pieces. "
+         f"The floor is {r['floor']}, clean, even in tone and free for walking between the pieces. " + (r.get("free", "") + " " if r.get("free") else "") +
          "From each doorway a clear free path at least one metre wide leads straight into the room. "
          "Every piece stands flush against its wall and parallel to it, exactly as the blocks in <Picture 1>. "
          "The cut top of each wall is rough grey concrete; along it a thin strip of the inner wall face is visible, "
