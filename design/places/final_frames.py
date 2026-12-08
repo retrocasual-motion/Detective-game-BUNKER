@@ -31,19 +31,22 @@ LOOK = (
     "overexposed, no light rays in haze, no blurred background, no teal-and-orange grading. ")
 DAN = (
     "This is a photo from the shelter engineer's service camera — a 2009 consumer compact (Sony Cyber-shot W210 class) "
-    "at its widest setting, 4:3, taken quickly by hand: the built-in flash fires straight on, so near surfaces are a bit "
-    "brighter, glossy wood, leather and glass catch small hard flash highlights and objects cast short hard shadows just "
-    "behind them; the room's own lamps still shape the light, so the photo stays contrasty with deep corners and is not "
-    "washed out. Moderate compact-camera noise in the shadows, slight JPEG softness, horizon tilted by about 2 degrees. ")
+    "at its widest setting, 4:3, taken quickly by hand. {FLASH}The room's own lamps shape the light, so the photo stays "
+    "contrasty with deep corners and is not washed out. Moderate compact-camera noise in the shadows, slight JPEG softness, horizon tilted by about 2 degrees. ")
 EXPERT = (
     "This is a photo by the forensic photographer of the investigation bureau — a 2009 digital SLR (Nikon D300 class) "
     "with a wide-angle lens, 3:2, held level and straight, sharp from front to back; an external flash bounced to lift "
     "the shadows, while the place's own lamps still give pools and falloff, so the photo keeps contrast and depth and is "
     "not flat or overexposed. Fine clean detail, low noise. ")
+# автор 08.12: вспышка — только где своего света мало
+FLASH_ON = ("The built-in flash fires straight on: near surfaces a bit brighter, small hard highlights on glossy wood, "
+            "leather and glass, short hard shadows just behind objects. ")
+FLASH_OFF = "There is enough light in the room, so no flash: available light only. "
 TAIL = (
     " No readable text anywhere: labels, screens, signs and notes stay blank or unreadable; no date stamp, no overlay. "
     "No people. Do not add papers with writing, notes, personal photos, extra doors or openings, blood, or anything that "
-    "looks like a clue of an incident beyond what is listed. Not CGI, not a 3D render, real photographic micro-texture.")
+    "looks like a clue of an incident beyond what is listed. Nothing passes through anything: pipes, cables, railings "
+    "and furniture never intersect each other or the walls. Not CGI, not a 3D render, real photographic micro-texture.")
 
 F = {
     "24-08": dict(
@@ -87,7 +90,7 @@ F = {
 
 def prompt(k):
     f = F[k]
-    return GEOM + ROOM + f["text"] + LOOK + f["src"] + TAIL
+    return GEOM + ROOM + f["text"] + LOOK + f["src"].replace("{FLASH}", FLASH_ON if f.get("flash") else FLASH_OFF) + TAIL
 
 
 def main():
