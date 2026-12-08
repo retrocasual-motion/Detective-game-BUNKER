@@ -436,9 +436,10 @@ function captureEnv0() { renderer.shadowMap.needsUpdate = true; scene.environmen
 // зеркальный проход для лака столешницы: сцена, отражённая в плоскости стола; размытие — уровнями уменьшенной копии по шероховатости
 const mirror = new Reflector(new THREE.PlaneGeometry(S.deskW, S.deskD), { textureWidth: 1024, textureHeight: 1024, clipBias: 0.0005, multisample: 4 }); mirror.rotation.x = -Math.PI / 2; mirror.position.set(0, S.top, 0); mirror.updateMatrixWorld(true);
 { const t = mirror.getRenderTarget().texture; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; UM.tMir.value = t; }
-const MIR = params.get('mir') !== '0';
+const MIR = params.get('mir') !== '0', MIRZ = params.get('mirz') === '1', mirPM = new THREE.Matrix4(), mirPI = new THREE.Matrix4();      /* mirz=1 — отражение считается без увеличения кадра: при увеличенной проекции косая плоскость отсечения срезает всё, что выше узкого клина над столом, и отражение меняется с приближением */
 function renderMirror() { if (!MIR || !deskTops.length) { UM.mirOn.value = 0; return; } camera.updateMatrixWorld(); for (const o of deskTops) o.visible = false; UM.mirOn.value = 0; const be = bulb ? bulb.material.emissiveIntensity : 0; if (bulb) bulb.material.emissiveIntensity = Math.min(be, 2.2);      // в отражении колба притушена: иначе размытый блик на лаке выгорает белым пятном
-  mirror.onBeforeRender(renderer, scene, camera); if (bulb) bulb.material.emissiveIntensity = be; for (const o of deskTops) o.visible = true;
+  if (MIRZ) { mirPM.copy(camera.projectionMatrix); mirPI.copy(camera.projectionMatrixInverse); camera.updateProjectionMatrix(); const sh = CT.on ? CT.sh : (st.view === 'wall' ? wallView()[3] : (VIEWS[st.view] || [])[3]); if (sh) camera.projectionMatrix.elements[9] = sh; }
+  mirror.onBeforeRender(renderer, scene, camera); if (MIRZ) { camera.projectionMatrix.copy(mirPM); camera.projectionMatrixInverse.copy(mirPI); } if (bulb) bulb.material.emissiveIntensity = be; for (const o of deskTops) o.visible = true;
   UM.mirM.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(mirror.camera.projectionMatrix).multiply(mirror.camera.matrixWorldInverse); UM.mirOn.value = 1; }
 
 // ---------- плёночный слой: тени касания и ореол — в линейном свете; затемнение краёв и зерно — поверх готовой картинки
