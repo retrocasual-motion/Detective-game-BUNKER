@@ -10,7 +10,9 @@
 - Размер — около 2048×2048 по площади (~4,2 Мп): на эту площадь модель настроена (подсказка узла ComfyUI).
 
   python h3_recipe.py <папка> <комната>[,<комната>...] [seeds=1,2] [mp=4.2] [steps=6] [style=<плитка>] [eye=1]
-Задание — <папка>/job_recipe.json для design/tools/comfy/h3_image.py. Опора — gen/prep_recipe/<комната>.png.
+                     [model=nbpro n=2]
+Задание — <папка>/job_recipe.json для design/tools/comfy/h3_image.py; с model=nbpro — <папка>/job_nb.json для
+design/tools/kie/kie_quick.py (Nano Banana Pro 2K, 18 кр. за кадр). Опора — gen/prep_recipe/<комната>.png.
 """
 import json, pathlib, re, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -398,12 +400,19 @@ def main():
         eye = ROOMS[room].get("look_ref") if opt.get("eye") == "1" else None
         if eye: refs.append(eye)
         pr = prompt(room, 2, 3 if eye else None, opt.get("cam"))
+        if opt.get("model") == "nbpro":   # тот же рецепт для Nano Banana Pro (kie_quick.py, 18 кр. за кадр)
+            pr = pr.replace("<Picture 1>", "the first image").replace("<Picture 2>", "the second image").replace(
+                "<Picture 3>", "the third image")
+            for k in range(int(opt.get("n", 2))):
+                jobs.append({"label": f"NB_{k + 1}_{room}", "model": "nbpro", "prompt": pr, "ref": refs,
+                             "aspect": tp.META[room]["aspect"]})
+            continue
         for mp in mps:
             for s in [int(x) for x in opt.get("seeds", "1,2,3,4").split(",")]:
                 jobs.append({"label": f"RC_{mp:g}_{s}_{room}", "prompt": pr, "refs": refs, "mp": mp, "seed": s,
                              "steps": int(opt.get("steps", 6)), "aspect": [tp.META[room]["w"], tp.META[room]["h"]]})
     out.mkdir(parents=True, exist_ok=True)
-    jf = out / "job_recipe.json"
+    jf = out / ("job_nb.json" if opt.get("model") == "nbpro" else "job_recipe.json")
     jf.write_text(json.dumps({"outDir": str(out), "jobs": jobs}, ensure_ascii=False, indent=1), encoding="utf-8")
     print(jf, len(jobs))
 
