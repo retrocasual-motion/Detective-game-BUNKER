@@ -49,7 +49,7 @@ for x in range(0, X1):
 gains = np.full((X1, 3), np.nan)
 for x in range(0, X1):
     bt, bb, fl = lines(x); bb = int(round(bb))
-    if any(couch(x, y) or monitor(x, y) for y in (bb + 2, bb + 18)): continue
+    if x >= 1495 or any(couch(x, y) or monitor(x, y) for y in (bb + 2, bb + 18)): continue   # под полосой справа — копир: не мерим
     gains[x] = im[bb + 3:bb + 18, x].mean(0) / np.maximum(1, out[bb - 14:bb - 2, x].mean(0))
 xs_ok = np.where(~np.isnan(gains[:, 0]))[0]
 for c in range(3):
