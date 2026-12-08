@@ -225,7 +225,11 @@ ROOMS = {
              "grille window in the wall towards the stair shaft. On the operator's desk: the radio-post computer terminal "
              "(one flat monitor with a keyboard) and the desk lamp. The grille window is a narrow rectangle of dense "
              "perforated steel sheet with many small round holes (no bars) in an olive frame, set into the wall next to the rack, seen from above as a strip in the "
-             "wall. Worn linoleum floor with a visible fine texture and light even wear, not a flat plain surface; no stains or blotches.",
+             "wall, directly at the intercom box in the bottom wall (left of the rack), not on a side wall. "
+             "The room is NOT a rectangle — follow the outline of the first image exactly: the floor is L-shaped. The "
+             "bottom wall steps: on the right (under the rack and the intercom) it is the straight wall of the stair shaft; "
+             "on the left the floor continues further down into a small bay below it. The left wall is slanted, not "
+             "parallel to the right wall. Worn linoleum floor with a visible fine texture and light even wear, not a flat plain surface; no stains or blotches.",
         light="Light sources (exactly these, no others): one desk lamp on the operator's desk (main warm pool) and the faint glow "
               "of the receiver dial; the rest of the room in soft shadow.",
         en={"стол оператора": "operator's desk with one chair, a computer terminal and a desk lamp"}),
