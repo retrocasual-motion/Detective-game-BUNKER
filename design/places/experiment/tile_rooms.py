@@ -39,7 +39,8 @@ EN = {
     "заслонка вентиляции": "small steel ventilation hatch in the wall",
     "заслонка кабельного ввода": "small steel cable-entry hatch in the wall",
     "шкаф со стеклом": "dark wooden cabinet with glass doors", "приставной столик": "side table with a printer on it",
-    "раскладушка": "folding camp bed with a plain blanket", "дорожная сумка": "dark travel bag on the floor",
+    "раскладушка": "folding camp bed, folded and standing upright against the wall (not set up)",
+    "спальник": "rolled-up dark sleeping bag on the floor", "дорожная сумка": "dark travel bag on the floor",
     "план эвакуации": "framed evacuation plan on the wall (no readable text)",
 }
 SKIP = {"стул", "спинка", "изголовье", "проигрыватель", "копир", "принтер"}   # входят в соседнюю вещь
@@ -104,7 +105,7 @@ ROOMS = {
               "less lit than the lounge.",
         en={"ковёр": "large terracotta-red rug"}),
     "Медкабинет": dict(
-        look_ref="E:/Projects/bunker-media/references/places/eye/EYE_medkabinet.png",  # R-B (автор 08.12): фото-вид eye_photo3 вариант 2 (одна дверь, без щита ключей и пятен) + L-A (автор 08.12, «2, генератор»): свет переснят генератором — источники с формой и спадом, глубина; промпт — eye_refs.py relight; до света — old_0812_before_light
+        look_ref="E:/Projects/bunker-media/references/places/eye/EYE_medkabinet.png",  # R-B (автор 08.12): фото-вид eye_photo3 вариант 2 (одна дверь, без щита ключей и пятен) + L-A (автор 08.12, «2, генератор»): свет переснят генератором — источники с формой и спадом, глубина; промпт — eye_relight.py; до света — old_0812_before_light
         desc="Small medical room of the shelter — cleaner and lighter than the rest, light grey linoleum floor. Not an "
              "operating room: no surgical lamp, no hospital beds, no white tiles. The doctor's desk has one closed "
              "computer terminal on it and nothing else.",
@@ -142,7 +143,7 @@ ROOMS = {
     "ниша Ю": dict(part_of="Восточный служебный коридор"),
     "Кабинет руководителя": dict(
         # V-B (автор 07.12): вид комнаты — принятый эталон ART-51 вторым кадром; ковёр, пол, панели — как на нём
-        look_ref="E:/Projects/bunker-media/references/places/eye/EYE_kabinet.png",   # R-B (автор 08.12): фото-вид eye_photo2 вариант 2 (раскладушка сложена — K-A), правка генератором вклеена только местами (дверь, ковёр, план, ноутбук) + L-A (автор 08.12, «2, генератор»): свет переснят генератором — источники с формой и спадом, глубина; промпт — eye_refs.py relight; до света — old_0812_before_light
+        look_ref="E:/Projects/bunker-media/references/places/eye/EYE_kabinet.png",   # R-B (автор 08.12): фото-вид eye_photo2 вариант 2 (раскладушка сложена — K-A), правка генератором вклеена только местами (дверь, ковёр, план, ноутбук) + L-A (автор 08.12, «2, генератор»): свет переснят генератором — источники с формой и спадом, глубина; промпт — eye_relight.py; до света — old_0812_before_light
         desc="Director's office, the best-kept room of the shelter: narrow and deep; dark-wood plank floor; light warm "
              "grey walls with the lower metre flat-painted deep teal (no panels) and a teal door frame; dark mahogany furniture. On the desk "
              "exactly: one flat-screen computer monitor with a keyboard (the terminal), one closed laptop beside it and a "
@@ -183,7 +184,7 @@ ROOMS = {
              "painted concrete floor.",
         light=f"Light sources (exactly these, no others): one {CAGED}; neutral."),
     "Техническая": dict(
-        look_ref="E:/Projects/bunker-media/references/places/eye/EYE_tehnicheskaya.png",  # R-B (автор 08.12): фото-вид eye_photo3 вариант 2 (одна дверь, ровно один бак) + L-A (автор 08.12, «2, генератор»): свет переснят генератором — источники с формой и спадом, глубина; промпт — eye_refs.py relight; до света — old_0812_before_light
+        look_ref="E:/Projects/bunker-media/references/places/eye/EYE_tehnicheskaya.png",  # R-B (автор 08.12): фото-вид eye_photo3 вариант 2 (одна дверь, ровно один бак) + L-A (автор 08.12, «2, генератор»): свет переснят генератором — источники с формой и спадом, глубина; промпт — eye_relight.py; до света — old_0812_before_light
         desc="Technical room — the machine heart of the shelter: a generator switchboard cabinet, two water pumps, a "
              "daily fuel tank, a workbench, pipes with valves along the walls; painted concrete floor. Brighter than the "
              "living rooms.",
@@ -218,7 +219,7 @@ ROOMS = {
         light="Light sources (exactly these, no others): two plain flat white wall plafonds; neutral, strict.",
         en={"стол": "desk with a telephone, a computer terminal and one chair"}),
     "Радиопост": dict(
-        look_ref="E:/Projects/bunker-media/references/places/eye/EYE_radiopost.png",  # R-B (автор 08.12): фото-вид eye_photo3 вариант 2 + L-A (автор 08.12, «2, генератор»): свет переснят генератором — источники с формой и спадом, глубина; промпт — eye_refs.py relight; до света — old_0812_before_light; тени чуть подняты кривой (гамма 0.88), без местных правок
+        look_ref="E:/Projects/bunker-media/references/places/eye/EYE_radiopost.png",  # R-B (автор 08.12): фото-вид eye_photo3 вариант 2 + L-A (автор 08.12, «2, генератор»): свет переснят генератором — источники с формой и спадом, глубина; промпт — eye_relight.py; до света — old_0812_before_light; тени чуть подняты кривой (гамма 0.88), без местных правок
         desc="Radio room, muted and calm (not a military control room): an operator's desk with one chair, a radio "
              "receiver equipment rack by the wall with a small dimly glowing dial, an intercom box and a small steel "
              "grille window in the wall towards the stair shaft. Linoleum floor.",
