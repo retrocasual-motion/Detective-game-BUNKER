@@ -74,3 +74,14 @@ Still a real 2009 photograph: no readable text, no logos, no people, nothing els
 N3-16c. Keep everything in this photo exactly as it is — camera, framing, furniture, every object, the lights, the wall paint and stripes, the vault, pipes, floor, colours, texture and grain — and change only the material of the key board on the left wall: same size, position, hooks, red key tags, the empty third hook and the blank white tape labels, but the board itself is a plain plywood panel painted in teal enamel, one shade darker than the teal wall paint and slightly glossier, with a little wear at the edges showing the plywood, screwed flat to the wall. Its outline stays visible against both the teal and the light grey wall, but it reads as part of the room and does not stand out.
 Still a real 2009 photograph: no readable text, no logos, no people, nothing else added.
 ```
+
+**Ключи на щите (автор 08.12: «почему бирки без ключей?»).** Должны быть ключи. Канон: аварийный дубликат ключа
+кабинета хранится у медика (E38, A-98/A-108), на фото Дэна у Адама на поясе ключ с яркой биркой медкабинета (F122,
+A-217); опись 39 — 6 крючков, красные бирки, крючок 3 пуст. Пустой крючок значит «ключа с биркой нет» — а у остальных
+пяти ключ с биркой должен висеть, иначе связь «пустой крючок ↔ красная бирка у Адама» теряется и щит выглядит бутафорией.
+Генератор с пилота рисует одни бирки. Правка — на выбранном N3-16a (серая эмаль).
+
+```
+N3-17. Keep everything in this photo exactly as it is — camera, framing, furniture, every object, the lights, the wall paint and stripes, the vault, pipes, floor, colours, texture and grain — and change only what hangs on the key board on the left wall: on each of the five hooks that now hold a red plastic tag, the tag hangs on a small steel split ring together with one ordinary metal door key — a plain cylinder-lock key, brass or nickel, with no visible numbers or writing. The third hook of the top row stays completely empty: no key, no tag, no ring. The board, its blank white tape labels and its position stay exactly the same.
+Still a real 2009 photograph: no readable text, no logos, no people, nothing else added.
+```
