@@ -1,0 +1,24 @@
+# N3-13 — медкабинет 39-1: щит ключей не на двери
+
+Автор 08.12: контраст — «как было» (без правки кодом). Вопрос: щит ключей висит на двери — правильно ли?
+
+**Нет, неправильно.** Канон/опись: INVENTORY §4.5 — «щит ключей на стене у двери». В 3D (`bunker_blockout.py`
+«щит ключей», камера 39-1) щит — на правой (северной) стене ближе к двери, за стеклянным шкафом; двери в кадре 39-1
+нет — камера стоит в дверном проёме. Генератор ещё в пилоте нарисовал справа створку с ручкой и замком и повесил щит
+на неё. Это и выглядит «на двери». Плюс по LV-15 щит (1,3–1,75 м в 3D) пересекал бы полосы — опускаем на бирюзу.
+
+- **K-A** — створку убрать: справа ближняя часть правой стены, бирюза до 1,5 м с полосами, щит на ней под полосами.
+  Совпадает с 3D и описью; щит в общем виде остаётся (как в CAMERA_POINTS 39-1).
+- **K-B** — створку оставить (дверь открыта внутрь), щит с неё снять; в 39-1 щита нет, он только на своём кадре 39-5.
+
+После выбора — 3D: щит ниже полос (≈ 1,0–1,45 м).
+
+```
+N3-13a. Keep everything in this photo exactly as it is — camera, framing, furniture, every object, the lights, the wall paint and stripes, the vault, pipes, floor, colours, texture and grain — and fix only the right foreground. The light grey panel on the right with the door handle and lock plate is not a door: remove the handle, the lock plate and the door edge. This surface is the near part of the room's right wall, painted exactly like the other walls — deep petrol teal up to about 1.5 m with the three thin light stripes along its top, light grey above — with the same concrete texture, its stripes running on in perspective from the stripes on the right wall behind the glass cabinet. The wooden key board with its red key tags stays on this wall, same size and look, lowered a little so it hangs on the teal paint just below the stripes.
+Still a real 2009 photograph: no readable text, no logos, no people, nothing else added.
+```
+
+```
+N3-13b. Keep everything in this photo exactly as it is — camera, framing, furniture, every object, the lights, the wall paint and stripes, the vault, pipes, floor, colours, texture and grain — and change only one thing: the light grey panel on the right is the room's open door; keep it with its handle and lock plate, but remove the wooden key board and all its keys from it completely, so it is a plain painted door with the same paint texture.
+Still a real 2009 photograph: no readable text, no logos, no people, nothing else added.
+```
