@@ -29,6 +29,19 @@ NODE_A = -20.3
 # Комнаты. furn — что стоит и где (утвердительно, точное число); lamps — None: места по правилу shape_words,
 # иначе [(x, y) в долях кадра опоры]; lamp — какие это лампы; extra_light — свет, не висящий на стене (настольная
 # лампа); erase/add — правка опоры (как в redo_jobs); floor — пол; zone — цвет зоны словами.
+# Вид (автор 09.12 по складам: «светловато, не хватает киношности»; «металл плоский, как краской нарисовали — износ»).
+# Прежнее (до 09.12): "Moderate exposure with slight cinematic contrast…" и "clean intact painted steel with light wear
+# only on edges and handles".
+LOOK_LIGHT = ("Slightly low-key exposure with clear cinematic film contrast and depth: the lamp pool is the brightest "
+              "area, the light falls off into deeper soft shadow towards the far walls and corners, which stay dark "
+              "grey-brown with every detail still visible.")
+LOOK_MAT = ("Materials photographed sharply as real, used objects with tactile surface texture: painted and "
+            "powder-coated steel shows a fine orange-peel grain in the paint, faint fine scratches and scuffs, dull "
+            "rubbed patches and paint worn thin on the front edges, shelf lips and handles where hands and boxes touch, a "
+            "few tiny dents; the wear is darker than the paint, with bare grey metal only in a few tiny spots on the very "
+            "edges. Visible bolts, rivets, hinges and seams. Wood with real grain and darker handled edges, cardboard with "
+            "soft creases and taped seams, matte concrete, rubber.")
+
 # круг 2 группы 1: в круге 1 пол плоский и ровный (глубина 0,3–0,6), модель добавляла лампу посередине верхней стены
 # круг 3: «sheen of wear» давал на полу облака-разводы вокруг пятна лампы (Снаряжение g1b) — матовый, мелкая ровная фактура
 FLOOR_C = "matte grey painted concrete floor with a fine, even, uniform concrete grain"
@@ -223,14 +236,10 @@ def prompt(room, style_n, eye_n=None):
          " Light: these lamps are the only light. Each throws a soft neutral-warm pool onto the floor and the nearby "
          "wall that fades smoothly with distance, so the room has a clear gentle gradient from the bright pools to "
          "dimmer, softer corners and wall ends; every object casts a short soft shadow away from the nearest lamp and "
-         "sits on a crisp dark contact shadow. Moderate exposure with slight cinematic contrast: every piece stays "
-         "readable, the dimmest corners are soft grey-brown, never black. "
-         "Materials photographed sharply as real objects: clean intact painted steel with light wear only on edges and handles, wood "
-         "grain, matte concrete, rubber, small believable details on the equipment such as switches, bolts, hinges, "
-         "indicator lamps and cable ties. Every surface is free of lettering. ")
+         "sits on a crisp dark contact shadow. " + LOOK_LIGHT + " " + LOOK_MAT + " Every surface is free of lettering. ")
     t += (f"<Picture {style_n}> is a finished tile of another room of this same map: match its camera, the way it "
-          "renders wall tops and doorways, its light mood, depth and contrast, its colour grade and its photographic "
-          "sharpness; its furniture, outline and zone colour belong to that other room.")
+          "renders wall tops and doorways, its colour grade and its photographic sharpness, with a slightly darker, "
+          "more contrasty and deeper light than it; its furniture, outline and zone colour belong to that other room.")
     if eye_n:
         t += (f" <Picture {eye_n}> is this same room photographed from its doorway: take from it the look, colours and "
               "materials of the equipment; the camera stays straight overhead and the layout comes from <Picture 1>.")
