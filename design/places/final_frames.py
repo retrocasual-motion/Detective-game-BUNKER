@@ -21,7 +21,8 @@ GEOM = (
     "in the photo it is the shelter's low barrel vault with painted pipes, as in the second image. ")
 ROOM = (
     "The second attached image is the accepted photo of this very place: copy from it the place itself — paint colours, "
-    "the zone-coloured lower wall with three thin stripes along its top (flat paint, no panels), floor, materials, "
+    "the zone-coloured lower wall with three thin stripes along its top (flat paint, no panels; it reaches about 1.5 m, "
+    "shoulder height — LV-15), floor, materials, "
     "furniture design, wear, lamps and their light, and all the ordinary lived-in details (switches, sockets, pipes, "
     "cables, small everyday things) — so that it is unmistakably the same place, real and lived in for two weeks. Its "
     "framing may differ: the framing comes from the first image. ")
@@ -61,7 +62,8 @@ SHAFT_LIGHT = {
 # RS-B (автор 08.12): старая версия кадра как образец тянет за собой свои трубы и вещи (CF4) — вместо неё лист материалов
 ROOM_BOARD = (
     "The second attached image is a material board: separate crops from the accepted photo of this very place on a dark "
-    "background — the light painted concrete wall with formwork marks, the olive lower wall band with its light stripes, "
+    "background — the light painted concrete wall with formwork marks, the olive lower wall band with its light stripes "
+    "(in the shaft the band reaches about 1.55 m, shoulder height, with the three stripes along its top — LV-15), "
     "a caged wall lamp, the linear wall lamp, the graphite steel chequer plate floor in warm lamplight. Take from it only "
     "colours, materials, wear, the lamp designs and the warm light; it is not a layout — do not copy its arrangement; it "
     "has no pipes and no objects. ")

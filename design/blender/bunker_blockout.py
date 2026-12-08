@@ -443,8 +443,8 @@ def build_shaft_details(variant=None):
     GALV, PIPE, BOXC, DARKG = hexc("#9a9c98"), hexc("#b9b4a6"), hexc("#7d7f78"), hexc("#3a3b38")
     OLV, OLVL = hexc("#5f5f40"), hexc("#7a7c55")
     T = 0.012                                                            # толщина краски-панели
-    PH = 0.97 if "lvA" in sys.argv else 0.9                              # верх оливковой панели (LV-A — проба единого уровня)
-    STRIPES = (U + 0.97, U + 1.03, U + 1.09)                             # полоса — сразу над панелью: в 24-05 стена видна до ~1,2 м
+    PH = 1.38                                                            # LV-15 (автор 08.12): раздел стен везде 1,55 м — панель до 1,38
+    STRIPES = (U + 1.40, U + 1.46, U + 1.52)                             # и три линии по её верху (верх линий 1,555)
     # служебный коридор: панель по низу, фирменная полоса из трёх линий, лоток и трубы под сводом
     NICH = [(x0, x1, y0, y1) for n, lv, x0, x1, y0, y1, *_ in SPACES if n.startswith("ниша") and lv == "up" and 15.5 < x0 < SX]
     def door_cuts(yline):
