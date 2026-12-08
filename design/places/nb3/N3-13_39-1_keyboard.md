@@ -22,3 +22,16 @@ Still a real 2009 photograph: no readable text, no logos, no people, nothing els
 N3-13b. Keep everything in this photo exactly as it is — camera, framing, furniture, every object, the lights, the wall paint and stripes, the vault, pipes, floor, colours, texture and grain — and change only one thing: the light grey panel on the right is the room's open door; keep it with its handle and lock plate, but remove the wooden key board and all its keys from it completely, so it is a plain painted door with the same paint texture.
 Still a real 2009 photograph: no readable text, no logos, no people, nothing else added.
 ```
+
+**N3-13a не годится** (`case_frames/nb3/N3-13a_39-1.png`): створку заменил стеной лицом к камере — справа выходит
+случайный угол, такой стены в комнате нет. Автор: дверь справа оставить, щит перенести на левую стену у входа.
+Оценка: работает — «на стене у двери» (опись) сохраняется, щит в общем виде виден. Цена: в 3D щит и камера 39-5
+переезжают на левую стену у двери (после результата).
+
+```
+N3-14. Keep everything in this photo exactly as it is — camera, framing, furniture, every object, the lights, the wall paint and stripes, the vault, pipes, floor, colours, texture and grain — and change only the key board:
+- The light grey panel on the right is the room's open door; keep it with its handle and lock plate, and remove the wooden key board and all its keys from it, so it is a plain painted door with the same paint texture.
+- Hang that same wooden key board on the left wall close to the camera, near the doorway, fully in frame: on the teal paint just below the stripes, at about 1.2–1.45 m, seen at a steep angle along the wall in correct perspective. Six small hooks in two rows of three, red plastic key tags on five of them, the third hook of the top row empty; above each hook a blank strip of white medical tape as a label, with nothing written on it.
+- The left wall around the board keeps its paint, stripes and texture; the board casts a slight soft shadow on the wall.
+Still a real 2009 photograph: no readable text, no logos, no people, nothing else added.
+```
