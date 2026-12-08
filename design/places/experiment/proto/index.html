@@ -45,6 +45,7 @@
   #pop .route { color:#555; }
   #pop .lnk { color:var(--mute); text-decoration:underline; cursor:pointer; margin-left:6px; }
   #zoom { position:absolute; right:12px; top:12px; display:flex; flex-direction:column; gap:4px; }
+  #zoom button.on { background:var(--ink); color:#fff; }
   #zoom button { width:34px; height:34px; font-size:18px; border:1px solid var(--line); background:#fff; border-radius:6px; cursor:pointer; }
 
   /* шкала */
@@ -67,7 +68,7 @@
   <svg id="svg"></svg>
   <div id="hint"></div>
   <div id="pop"></div>
-  <div id="zoom"><button id="zin" title="приблизить">+</button><button id="zout" title="отдалить">−</button><button id="zfit" title="весь план">⤢</button></div>
+  <div id="zoom"><button id="zin" title="приблизить">+</button><button id="zout" title="отдалить">−</button><button id="zfit" title="весь план">⤢</button><button id="ztiles" title="плитки комнат (T); подписи — L">▦</button></div>
 </div>
 <div id="bar">
   <button id="play" title="пуск / пауза (пробел)">▶</button>

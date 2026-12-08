@@ -29,6 +29,9 @@ const el = (tag, attrs = {}, parent) => {
 
 const data = await (await fetch("../bunker_graph_v3.json")).json();
 const g = buildGraph(data);
+// плитки комнат (принятые генерации; design/places/experiment/assemble_map.py proto) — если их нет, план серый, как был
+const TILES = await fetch("tiles/tiles.json").then((r) => (r.ok ? r.json() : [])).catch(() => []);
+let showTiles = TILES.length > 0;
 
 // ================================================================ лист: два уровня в одном масштабе
 const LV = ["up", "low"];
@@ -71,6 +74,13 @@ function drawBase() {
     for (const s of sp.filter(WALK)) for (const pl of s.polys) el("polygon", { points: ptsAttr(li, pl), fill: fillOf(s), stroke: fillOf(s), "stroke-width": 1 }, lay);
     for (const s of sp.filter((s) => !WALK(s))) for (const pl of s.polys) el("polygon", { points: ptsAttr(li, pl), fill: fillOf(s), stroke: "#2b2b2d", "stroke-width": 2.5, "stroke-linejoin": "round" }, lay);
     for (const d of data.doors.filter((d) => d.lvl === lvl)) el("polygon", { points: ptsAttr(li, d.rect), fill: "#ecebe6" }, lay);
+    const gT = el("g", { class: "tiles" }, lay);
+    if (!showTiles) gT.style.display = "none";
+    for (const t of TILES.filter((t) => t.lvl === lvl)) {
+      const [X, Y] = T(li, t.cx, t.cy), W = t.w_m * S, H = t.h_m * S;
+      el("image", { href: `tiles/${t.file}`, x: X - W / 2, y: Y - H / 2, width: W, height: H,
+        transform: `rotate(${-t.rot} ${X} ${Y})`, preserveAspectRatio: "none", "pointer-events": "none" }, gT);
+    }
     for (const s of sp) {
       let name = LABEL[s.name] ?? s.name;
       if (s.name.startsWith("Жилая")) name = s.name.split("|")[0].split(" ").pop();
@@ -78,9 +88,11 @@ function drawBase() {
       const pl = s.polys.reduce((a, b) => (b.length > a.length ? b : a));
       const [X, Y] = T(li, ...centroid(pl));
       const lines = name.split("\n");
+      const gL = el("g", { class: "lblg", "data-x": X, "data-y": Y }, lay);   // при приближении подпись не растёт
       lines.forEach((ln, i) => {
         const tx = el("text", { x: X, y: Y + (i - (lines.length - 1) / 2) * 21 + 7, "text-anchor": "middle", "font-size": 19,
-          fill: s.zone === "stair" ? "#8a8782" : "#5a5852", "font-weight": s.kind === "room" ? "bold" : "normal", "pointer-events": "none" }, lay);
+          stroke: "rgba(241,239,234,.85)", "stroke-width": 4, "paint-order": "stroke", class: "lbl",
+          fill: s.zone === "stair" ? "#8a8782" : "#5a5852", "font-weight": s.kind === "room" ? "bold" : "normal", "pointer-events": "none" }, gL);
         tx.textContent = ln;
       });
     }
@@ -99,10 +111,16 @@ function centroid(pl) {
 // ================================================================ вид: приближение и сдвиг
 const FIT = { x: -20, y: 0, w: VW + 40, h: VH + 10 };
 let vb = { ...FIT };
-const applyVb = () => { svg.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`); redraw(); };
+const applyVb = () => {
+  svg.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+  const k = Math.min(1, vb.w / FIT.w * 1.4);   // подписи держат экранный размер при приближении
+  svg.querySelectorAll("g.lblg").forEach((n) => { const x = +n.dataset.x, y = +n.dataset.y;
+    n.setAttribute("transform", k < 1 ? `translate(${x} ${y}) scale(${k}) translate(${-x} ${-y})` : ""); });
+  redraw();
+};
 const unit = () => { const r = svg.getBoundingClientRect(); return Math.max(vb.w / r.width, vb.h / r.height); }; // единиц на пиксель
 function zoomAt(k, cx, cy) {
-  const nw = Math.max(VW / 6, Math.min(VW * 1.3, vb.w * k));
+  const nw = Math.max(VW / (TILES.length ? 40 : 6), Math.min(VW * 1.3, vb.w * k));
   const f = nw / vb.w;
   vb = { x: cx - (cx - vb.x) * f, y: cy - (cy - vb.y) * f, w: nw, h: vb.h * f };
   applyVb();
@@ -118,6 +136,12 @@ svg.addEventListener("wheel", (e) => { e.preventDefault(); const q = toSvg(e.cli
 $("zin").onclick = () => zoomAt(1 / 1.3, vb.x + vb.w / 2, vb.y + vb.h / 2);
 $("zout").onclick = () => zoomAt(1.3, vb.x + vb.w / 2, vb.y + vb.h / 2);
 $("zfit").onclick = () => { vb = { ...FIT }; applyVb(); };
+// плитки и подписи: кнопка ▦ и клавиша T — плитки, L — подписи
+const toggleTiles = () => { showTiles = !showTiles; svg.querySelectorAll("g.tiles").forEach((n) => (n.style.display = showTiles ? "" : "none")); $("ztiles")?.classList.toggle("on", showTiles); };
+let showLbl = true;
+const toggleLbl = () => { showLbl = !showLbl; svg.querySelectorAll("text.lbl").forEach((n) => (n.style.display = showLbl ? "" : "none")); };
+if ($("ztiles")) { $("ztiles").onclick = toggleTiles; $("ztiles").classList.toggle("on", showTiles); if (!TILES.length) $("ztiles").style.display = "none"; }
+addEventListener("keydown", (e) => { if (e.target.closest?.("input,textarea")) return; if (e.code === "KeyT") toggleTiles(); if (e.code === "KeyL") toggleLbl(); });
 
 // ================================================================ состояние
 const landNode = g.nodes.get("land");

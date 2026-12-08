@@ -1,5 +1,6 @@
 """Сборка карты эксперимента из принятых плиток (gen/final) — для просмотра автором целиком.
   python assemble_map.py [px_на_метр=60] [выход_папка]
+  python assemble_map.py proto      плитки для интерактивного прототипа (proto/tiles, вне git)
 Каждая плитка: кадр из guides.json (cx, cy, rot, w_m) → мир; берётся пол + полоса стены 0,4 м + проёмы дверей
 (как tiles.py cut). Коридоры кладутся снизу, комнаты сверху. Помещения без плитки — серый контур с подписью.
 Выход: map_up.png, map_low.png и уменьшенные .jpg рядом."""
@@ -9,8 +10,8 @@ from PIL import Image, ImageDraw, ImageFont, ImageChops, ImageFilter
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import tiles
 
-PX = float(sys.argv[1]) if len(sys.argv) > 1 else 60
-OUT = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else tiles.MEDIA.parent / "map_assembled")
+PX = float(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1] != "proto" else 60
+OUT = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 and sys.argv[1] != "proto" else tiles.MEDIA.parent / "map_assembled")
 OUT.mkdir(parents=True, exist_ok=True)
 META = json.load(open(tiles.GUIDE / "guides.json", encoding="utf-8"))
 FINAL = tiles.MEDIA / "final"
@@ -90,5 +91,27 @@ def build(lvl):
     print(out, canvas.size, "без плитки:", ", ".join(s["name"] for s in missing))
 
 
-for lvl in ("up", "low"):
-    build(lvl)
+def export_proto(ppm=160):
+    """Плитки для прототипа proto/ (слой картинок под фишками): WebP с прозрачностью + tiles.json. Вне git."""
+    dest = pathlib.Path(__file__).resolve().parent / "proto" / "tiles"
+    dest.mkdir(exist_ok=True)
+    man = []
+    for name, p in TILE.items():
+        m = META[name]
+        im, _ = tile_rgba(name, p)
+        im = im.resize((round(m["w_m"] * ppm), round(m["h_m"] * ppm)), Image.LANCZOS)
+        fn = f"t{list(META).index(name):02d}.webp"
+        im.save(dest / fn, quality=88, method=5)
+        kind = tiles.SPACE[name]["kind"]
+        man.append({"room": name, "file": fn, "src": p.name, "lvl": m["lvl"], "cx": m["cx"], "cy": m["cy"], "rot": m["rot"],
+                    "w_m": m["w_m"], "h_m": m["h_m"], "z": 0 if kind in ("corr", "void", "fill", "hall") else 1})
+    man.sort(key=lambda t: t["z"])
+    json.dump(man, open(dest / "tiles.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print("прототип:", dest, len(man), "плиток")
+
+
+if "proto" in sys.argv:
+    export_proto()
+else:
+    for lvl in ("up", "low"):
+        build(lvl)
