@@ -546,6 +546,11 @@ function render0() { if (IN.act) { IN.ok = false; renderI(); } else renderBase()
 // Плоскость действует всегда (в покое она далеко и ничего не режет) — материалы собраны один раз, первый переход не запинается.
 const WH = { plane: new THREE.Plane(new THREE.Vector3(0, 0, -1), 1e3), z: S.wallZ - WD + pf('whz', '0.07'), u0: pf('wh0', params.get('wx') !== '0' ? '0.87' : '0.45'), u1: pf('wh1', params.get('wx') !== '0' ? '1' : '0.95'), f: 0, tex: null, mat: null, sc: null, oc: null };
 renderer.clippingPlanes = [WH.plane];
+// Шкаф, полка с папками и вешалка — не «вещи стола»: плоскость их не режет (итерация 40: в широком окне у доски справа был виден срез шкафа, а в конце пути его остатки таяли).
+// Режется только то, что над столом и перед ним: |x| меньше половины стола, кроме угла полки (x > 0,83 и y > 1,2). Прежний срез — ?clipx=0
+if (params.get('clipx') !== '0') { const k = 'if ( dot( vClipPosition, plane.xyz ) > plane.w ) discard;', c = THREE.ShaderChunk.clipping_planes_fragment;
+  if (c.includes(k) && c.includes('vec4 plane;')) THREE.ShaderChunk.clipping_planes_fragment = c.replace('vec4 plane;', 'vec4 plane; vec3 rpCw = - vClipPosition - viewMatrix[ 3 ].xyz; float rpCx = dot( viewMatrix[ 0 ].xyz, rpCw ), rpCy = dot( viewMatrix[ 1 ].xyz, rpCw ); bool rpCz = abs( rpCx ) < ' + (S.deskW / 2 + 0.015).toFixed(3) + ' && ! ( rpCx > 0.83 && rpCy > 1.2 );').replace(k, 'if ( dot( vClipPosition, plane.xyz ) > plane.w && rpCz ) discard;');
+  else console.warn('срез вещей у доски: шейдер библиотеки изменился, шкаф и полка режутся по-старому'); }
 // Проход к доске (автор 04.12: «чтобы камера походила вперёд к доске, а не предметы по прозрачности пропадали… мимо них, и они за кадром остаются»; из трёх
 // набросков выбран второй). Стена, доска и оба вида остаются как приняты. В пути всё, что стоит на столе и перед ним (z > WX.zt), уходит навстречу камере на g —
 // для глаза камера проходит между лампой и монитором, и вещи остаются за краями кадра. Сдвигается только место точки в кадре (uWx в шейдере), свет, тени и
@@ -711,7 +716,13 @@ function placeCamera() { if (CT.on) { poseSet(poseMix(CT.a, CT.b, CT.e)); return
 // кадр как фотография: pz — увеличение и сдвиг готового кадра (в долях экрана), камера при этом стоит на месте — ракурс остаётся игровым
 const pz = { z: 1, x: 0, y: 0 };
 function pzFit() { const a = innerWidth / innerHeight, kx = Math.max(PZA / a, 1); pz.z = Math.max(Math.min(1, a / PZA), Math.min(12, pz.z)); const mx = Math.max(0, pz.z * kx - 1), my = Math.max(0, pz.z - 1); pz.x = Math.max(-mx, Math.min(mx, pz.x)); pz.y = Math.max(-my, Math.min(my, pz.y)); }
+// кадр с запасом для лёгкой страницы (?mst=ширина,высота — только для выгрузки, tools/lite_export.py и lite_live.py): окно снимает больше кадра 16 : 9 — в mst[0] раз шире
+// (поровну по бокам) и в mst[1] раз выше (только вверх: низ стола за кадром не дорисован). Кадр 16 : 9 лежит внутри, у нижнего края. Свечение дымки ложится там же, где в кадре 16 : 9.
+const MST = params.get('mst') ? params.get('mst').split(',').map(Number) : null; if (MST) { MST.k = 1; MST.off = false; }
+function mstRc(k, rc) { if (!MST) return; MST.k = k || 1; const u = grade.uniforms.uRc.value; if (rc) u.set(...rc); else u.set(0.5 - 0.5 * MST[0] * MST.k, MST[1] * (1 - MST.k) / 2, MST[0] * MST.k, MST[1] * MST.k); }      /* k — запас обзора промежуточных опорных кадров пути */
+mstRc(1);
 function proj() { camera.updateProjectionMatrix(); const sh = CT.on ? CT.sh : (st.view === 'wall' ? wallView()[3] : (VIEWS[st.view] || [])[3]), e = camera.projectionMatrix.elements; if (sh) e[9] = sh;
+  if (MST && !MST.off) { e[0] = e[5] / (PZA * MST[0]); e[5] /= MST[1]; e[9] = e[9] / MST[1] + (1 - 1 / MST[1]) / MST.k; }
   { const q = CT.on ? CT.pzc : (!wallA() ? [pz.z, pz.x, pz.y] : [1, 0, 0]); if (q[0] !== 1 || q[1] || q[2]) for (let c = 0; c < 16; c += 4) { e[c] = q[0] * e[c] + q[1] * e[c + 3]; e[c + 1] = q[0] * e[c + 1] + q[2] * e[c + 3]; } }
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); }      // сдвиг кадра вверх без наклона камеры
 function resize() { const w = innerWidth, h = innerHeight, pr = renderer.getPixelRatio(); renderer.setSize(w, h, false); composer.setPixelRatio(pr); composer.setSize(w, h); film.uniforms.uPx.value = Math.max(1, pr / dpr); camera.aspect = w / h; pzFit(); if (st.view === 'wall' && !WVA && !CT.on) placeCamera(); else proj(); render(); }      /* у доски расстояние камеры зависит от формы окна */
@@ -1226,7 +1237,8 @@ window.__export = async () => {
   wxDress(); if (WX.on) { WX.rdy = true; wxPts(); wxG(); } window.__wx = () => ({ on: WX.on, g: +wxG().toFixed(4), need: WX.on ? +wxNeed(innerWidth / innerHeight).toFixed(4) : null, pts: WX.pts ? WX.pts.length / 3 : 0, hide: [WH.u0, WH.u1] });
   window.__st = st; window.__ready = true;
   // выгрузка для лёгкой страницы (tools/lite_export.py): кадры комнаты до плёнки (с вещью, с её тенью без неё, без вещи), снимок окружения, источники света и настройки обработки — на одно состояние лампы
-  window.__lite = async (lamp) => { if (IN.act) inEnd(); st.view = 'desk'; pz.z = 1; pz.x = pz.y = 0; st.lamp = !!lamp; apply(); if (!IN.pipe) inInit(); await new Promise((r) => setTimeout(r, 400)); apply(); const wg0 = WALL && WALL.group; if (wg0) wg0.visible = false;
+  window.__lite = async (lamp) => { if (IN.act) inEnd(); if (DK.g && !DK.hide && !DK.keep) { DK.hide = true; DK.key = ''; discStep(); }      /* кадр комнаты — без диска: в лёгкой странице он лежит отдельным участком */
+    st.view = 'desk'; pz.z = 1; pz.x = pz.y = 0; st.lamp = !!lamp; apply(); if (!IN.pipe) inInit(); await new Promise((r) => setTimeout(r, 400)); apply(); const wg0 = WALL && WALL.group; if (wg0) wg0.visible = false;
     const shot = () => { renderer.shadowMap.needsUpdate = true; film.enabled = false; renderA(); film.enabled = true; return canvas.toDataURL('image/png'); }, v3 = (v) => [v.x, v.y, v.z], out = { lamp: !!lamp, size: [canvas.width, canvas.height] };
     out.full = shot(); IN.ghost = true; out.ghost = shot(); IN.ghost = false; IN.car.visible = false; IN.blob.visible = false; out.none = shot(); IN.car.visible = true; IN.blob.visible = true;
     { const N = cubeRT.width, M = 256, k = N / M, buf = new Uint16Array(N * N * 4), H = THREE.DataUtils, b64 = (u8) => { let t = ''; for (let i = 0; i < u8.length; i += 32768) t += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(t); }; out.env = { size: M, faces: [] };      /* грани куба уменьшаются усреднением, половинная точность, RGB */
@@ -1243,8 +1255,8 @@ window.__export = async () => {
     fragmentShader: 'uniform float uWz; uniform float uMode; varying float vz; varying float vwz; void main(){ gl_FragColor = uMode > 0.5 ? vec4( vec3( step( uWz, vwz ) ), 1.0 ) : vec4( vz, vwz, 0.0, 1.0 ); }' });
   window.__litePath = async (lamp, i, K, GX, GY, geo) => { await liteState(lamp); const wg = WALL && WALL.group, v3 = (v) => [v.x, v.y, v.z]; wv.x = 0; wv.y = S.board.y; wv.d = 1.5; WV_A = PZA * WVS; const A = poseOf(deskView()), B = poseOf(wallView());      /* опорный кадр у доски — для окна 16 : 9 */
     const os = (q) => i > 0 && i < K ? Object.assign({}, q, { fov: 2 * Math.atan(1.2 * Math.tan(q.fov * Math.PI / 360)) * 180 / Math.PI }) : q;      /* промежуточные опорные кадры — с запасом обзора 20 %: в окне уже 16 : 9 камера идёт чуть иным путём (дальше и без наклона), и ей нужна стена выше и ниже кадра */
-    if (wg) wg.visible = false; CT.on = true; CT.a = os(A); CT.b = os(B); CT.e = i / K; placeCamera(); camera.updateMatrixWorld(); const G = wxG(WV_A), g = G * i / K; wxDress(); U.uWx.value.set(WX.zt, g);
-    const out = { e: i / K, g, wx: { g: G, zt: WX.zt, uo: WX.uo, zd: A.p[2], zb: B.p[2] }, size: [canvas.width, canvas.height], near: camera.near, far: camera.far, poses: { desk: A, wall: B }, cam: { pos: v3(camera.position), quat: camera.quaternion.toArray(), proj: Array.from(camera.projectionMatrix.elements) } };
+    mstRc(i > 0 && i < K ? 1.2 : 1); if (wg) wg.visible = false; CT.on = true; CT.a = os(A); CT.b = os(B); CT.e = i / K; placeCamera(); camera.updateMatrixWorld(); const G = wxG(WV_A), g = G * i / K; wxDress(); U.uWx.value.set(WX.zt, g);
+    const out = { e: i / K, g, wx: { g: G, zt: WX.zt, uo: WX.uo, zd: A.p[2], zb: B.p[2], ga: WX.on && WX.rdy && !WX.gx ? [PZA, 1.9, 2.0, 2.1, 2.2, 2.3, 2.4].map((a) => [a, Math.max(0, (A.p[2] - wxNeed(a)) / WX.uo - (A.p[2] - B.p[2]))]) : null },      /* ga — длина прохода для окон шире 16 : 9: там по бокам видно больше, и вещам надо уйти дальше */ size: [canvas.width, canvas.height], near: camera.near, far: camera.far, poses: { desk: A, wall: B }, cam: { pos: v3(camera.position), quat: camera.quaternion.toArray(), proj: Array.from(camera.projectionMatrix.elements) } };
     renderer.shadowMap.needsUpdate = true; film.enabled = false; renderA(); film.enabled = true; out.color = canvas.toDataURL('image/png');
     if (geo) { const hid = [], bg = scene.background, cc = new THREE.Color(), ca = renderer.getClearAlpha(); renderer.getClearColor(cc);
       scene.traverse((o) => { if (!o.visible || !(o.isMesh || o.isSprite || o.isLine || o.isPoints)) return; const ms = Array.isArray(o.material) ? o.material : [o.material]; if (!o.isMesh || ms.some((m) => !m || m.colorWrite === false || m.visible === false || (m.transparent && (m.blending !== THREE.NormalBlending || m.opacity < 0.3)))) { o.visible = false; hid.push(o); } });      /* стекло, блики и прочее прозрачное в глубину не пишется */
@@ -1256,7 +1268,7 @@ window.__export = async () => {
         renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.readRenderTargetPixels(rt, 0, 0, w, h, buf);
         for (let y = 0; y < mh; y++) for (let x = 0; x < mw; x++) { const a = (2 * y * w + 2 * x) * 4; m[y * mw + x] = (buf[a] + buf[a + 4] + buf[a + w * 4] + buf[a + w * 4 + 4] + 2) >> 2; } out.mask = { w: mw, h: mh, data: liteB64(m) }; rt.dispose(); }
       scene.overrideMaterial = null; scene.background = bg; renderer.setClearColor(cc, ca); for (const o of hid) o.visible = true; }
-    CT.on = false; WV_A = 0; if (wg) wg.visible = true; placeCamera(); render(); return out; };
+    CT.on = false; WV_A = 0; mstRc(1); if (wg) wg.visible = true; placeCamera(); render(); return out; };
   // выгрузка живых частей для лёгкой страницы (tools/lite_live.py): кадр до плёнки в заданном виде цепочки, лотка и лампы вызова — у стола (i не задан) или опорный кадр пути номер i из K
   window.__liteLive = async (lamp, o, i, K) => { o = o || {}; await liteState(lamp); if (!IN.pipe) inInit();
     window.__drive({ out: o.out || 0, disc: !!o.disc, led: !!o.led, press: 0 }); window.__phone({ lit: !!o.lit }); window.__chain({ pull: o.pull || 0, th: [0, 0] }); for (const r of LC.r) r.o.visible = !o.noChain;
@@ -1277,10 +1289,11 @@ window.__export = async () => {
     scene.overrideMaterial = null; scene.background = bg; renderer.setClearColor(cc, ca); for (const o of hid.concat(oth)) o.visible = true; if (wg) wg.visible = true; window.__chain({ pull: 0, th: [0, 0] }); render();
     return { mask, pts: [0, 0.05, 0.1, 0.15, 0.2].map((s) => [s].concat(P(s))), len: LC.len, vis: LC.vis, travel: LC.TRAVEL, btn: window.__drivePt().map((v, k) => v / (k ? innerHeight : innerWidth)) }; };
   window.__litePlate = async (lamp, fovK) => { await liteState(lamp); const wg = WALL && WALL.group, v3 = (v) => [v.x, v.y, v.z]; wv.x = 0; wv.y = S.board.y; wv.d = 1.5; WV_A = PZA; const B = poseOf(wallView()); WV_A = 0;
-    B.fov = 2 * Math.atan((fovK || 1.5) * Math.tan(B.fov * Math.PI / 360)) * 180 / Math.PI; if (wg) wg.visible = false; CT.on = true; CT.a = B; CT.b = B; CT.e = 1; placeCamera(); camera.updateMatrixWorld();
+    B.fov = 2 * Math.atan((fovK || 1.5) * Math.tan(B.fov * Math.PI / 360)) * 180 / Math.PI; if (MST) { const fk = fovK || 1.5, ax = innerWidth / innerHeight / PZA; MST.off = true; mstRc(1, [0.5 - 0.5 * fk * ax, 0.5 - 0.5 * fk, fk * ax, fk]); }      /* плита и так шире кадра — снимается без запаса; дымка — как в кадре 16 : 9 у доски */
+    if (wg) wg.visible = false; CT.on = true; CT.a = B; CT.b = B; CT.e = 1; placeCamera(); camera.updateMatrixWorld();
     WH.plane.constant = WH.z; renderer.shadowMap.needsUpdate = true; film.enabled = false; CKK.value = 0; renderA(); CKK.value = 1; film.enabled = true; WH.plane.constant = 1e3;
     const out = { size: [canvas.width, canvas.height], ck: WALL ? { k: LIB.cork.userData.detail, w: CKW, bb: WALL.bb.slice(0, 4) } : null, hide: [WH.u0, WH.u1], z: WALL ? WALL.z : S.wallZ - WD, cam: { pos: v3(camera.position), quat: camera.quaternion.toArray(), proj: Array.from(camera.projectionMatrix.elements) }, color: canvas.toDataURL('image/png') };
-    CT.on = false; if (wg) wg.visible = true; placeCamera(); render(); return out; };
+    CT.on = false; if (MST) { MST.off = false; mstRc(1); } if (wg) wg.visible = true; placeCamera(); render(); return out; };
   // свет доски для живых листов лёгкой страницы: сколько света уходит от белого листа в каждой точке пробки (до обработки кадра) — снимок прямо, без перспективы
   window.__liteLight = async (lamp) => { await liteState(lamp); if (!WALL) return null; const [x0, x1, y0, y1] = WALL.bb, W = 512, H = Math.round(W * (y1 - y0) / (x1 - x0)), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, v3 = (v) => [v.x, v.y, v.z];
     const wt = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); wt.colorSpace = THREE.SRGBColorSpace; wt.needsUpdate = true; const sheet = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, y1 - y0), WALL.mat('card', wt)); sheet.position.set(cx, cy, WALL.z); scene.add(sheet); sheet.updateMatrixWorld(true); WALL.onMesh(sheet);
