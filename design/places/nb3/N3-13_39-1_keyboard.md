@@ -85,3 +85,22 @@ A-217); опись 39 — 6 крючков, красные бирки, крюч�
 N3-17. Keep everything in this photo exactly as it is — camera, framing, furniture, every object, the lights, the wall paint and stripes, the vault, pipes, floor, colours, texture and grain — and change only what hangs on the key board on the left wall: on each of the five hooks that now hold a red plastic tag, the tag hangs on a small steel split ring together with one ordinary metal door key — a plain cylinder-lock key, brass or nickel, with no visible numbers or writing. The third hook of the top row stays completely empty: no key, no tag, no ring. The board, its blank white tape labels and its position stay exactly the same.
 Still a real 2009 photograph: no readable text, no logos, no people, nothing else added.
 ```
+
+**Сверка с файлом игрока 39 (08.12, правило «список по канону»).** Фото 5: «Деревянная доска с шестью крючками, над
+каждым — подпись от руки на полоске пластыря… На крючках 1, 2, 4, 5, 6 — ключи с одинаковыми ярко-красными бирками.
+Крючок 3 пуст». Моя ошибка выше: «материал в описи не задан» — задан, дерево; и полоски не пустые, а подписаны от руки.
+Значит серая эмаль (N3-16a) расходится с текстом; по канону — дерево, а против P-1 — тёмное и тусклое (KS-B).
+
+```
+N3-18a. Keep everything in this photo exactly as it is — camera, framing, furniture, every object, the lights, the wall paint and stripes, the vault, pipes, floor, colours, texture and grain — and change only the wooden key board on the left wall, keeping its size and position:
+- The wood is darker and dull — old dark-stained plywood with worn, matt varnish, no orange glow — so it sits quietly on the wall.
+- On each of the five hooks that now hold a red plastic tag, the tag hangs on a small steel split ring together with one ordinary metal door key — a plain cylinder-lock key, brass or nickel, no visible numbers.
+- The third hook of the top row stays completely empty: no key, no tag, no ring.
+- Each strip of white medical tape above a hook carries a short handwritten note in blue ballpoint, too small to read from here — just a few scribbled marks.
+Still a real 2009 photograph: no readable text, no logos, no people, nothing else added.
+```
+
+```
+N3-18b. (только если автор оставит серый щит и решит править текст фото 5) Keep everything in this photo exactly as it is — camera, framing, furniture, every object, the lights, the wall paint and stripes, the vault, pipes, floor, colours, texture and grain — and change only what is on the key board on the left wall: each strip of white medical tape above a hook carries a short handwritten note in blue ballpoint, too small to read from here — just a few scribbled marks; and if a red tag hangs without a key, add one ordinary metal door key on the same steel ring. The third hook of the top row stays completely empty. The board itself stays exactly as it is.
+Still a real 2009 photograph: no readable text, no logos, no people, nothing else added.
+```
