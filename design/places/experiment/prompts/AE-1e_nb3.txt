@@ -1,0 +1,11 @@
+# AE-1e — правка принятого вида AE-1 (рецепт N3: «оставь всё, поменяй одно»; design/places/nb3/ в ветке bunker-places)
+# Где: тот же чат AI Studio, где получен AE-1. Прикрепить одну картинку: 235_AE-2_kartinka1_maket.png (макет — только образец трапа).
+# Настройки (как в LV15_EDITS.md): System instructions — пусто; Images only; Aspect ratio Auto; Resolution 2K (4K — потом для принятого);
+# Background Opaque; Thinking level High; Grounding with Google Search — выкл.; Image search — выкл.; stop sequence — пусто.
+
+AE-1e. Keep everything in the image you made exactly as it is — the top-down framing, the walls and their concrete cut tops, the doorway with its olive frame, the floor and its ochre rectangle, the lamp and its light, the duct, the ventilation unit, the tool chest, the grating, colours, texture and sharpness — and change only these things:
+- The low bench-like steel frame inside the square shaft enclosure in the lower left corner must be a ladder: replace it with one steep steel ship ladder, placed as in the grey render attached to this message (it is only a guide for the ladder; copy nothing else from it). Its foot stands on the grating just inside the enclosure's opening and it rises toward the far wall of the enclosure, so from above you see its two flat side rails and eight or nine round rungs, light grey painted steel, with a soft shadow on the grating.
+- Inside the shaft enclosure every wall face is bare grey concrete like the cut tops: no paint, no orange or brown panel, no stripes.
+- On the other inner wall faces of the room the lower panel is dark warm grey-brown paint, not orange and not wood-like; the three thin lines along its top are muted olive like the door frame. The light concrete above stays as it is.
+- The round duct along the bottom wall hangs high under the ceiling: it casts a soft shadow on the floor a little away from it, so it does not look as if it lies on the floor.
+Add nothing else and remove nothing else.

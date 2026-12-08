@@ -1,4 +1,4 @@
-# Настройки AI Studio: модель Nano Banana 3 (как в прошлый раз); Aspect ratio 1:1; Resolution 4K (сбой — 2K); Temperature 1 (по умолчанию); Grounding with Google Search — выкл.; картинки: 1 макет, 2 Кладовая, 3 Западная галерея
+# Настройки AI Studio (исправлено 09.12 по LV15_EDITS.md): System пусто; Images only; Aspect ratio 1:1; 2K; Opaque; Thinking High; Google Search и Image search — выкл.; новый чат; картинки: 1 макет, 2 Кладовая, 3 Западная галерея
 
 AE-1 (label for the list only, do not draw it). Turn the first image — a plain grey 3D render of a small emergency-exit room of an underground civil-defence shelter, seen from straight above with the ceiling removed — into a realistic, slightly cinematic architectural photograph with the look, materials and light of the second and third images.
 
