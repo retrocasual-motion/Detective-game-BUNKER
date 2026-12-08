@@ -178,6 +178,49 @@ R = {
                                      "free floor near the doorway",
         extra_light=LIGHT1,
         floor="smooth, even mid grey linoleum floor"),
+    # ---- группа 3 (09.12, только на плане — только локальная H3)
+    "Кабинет координатора": dict(
+        what="the coordinator's office of the shelter, a tidy small work office",
+        furn=["a plain wooden office desk flush against the top wall, on it one beige 1980s computer terminal with its "
+              "keyboard and one brass desk lamp, no papers",
+              "one grey office swivel chair at the desk",
+              "a tall light grey steel shelving unit flush against the right wall, holding rows of plain grey box files "
+              "with blank spines",
+              "one plain wooden visitor chair against the left wall, facing the desk",
+              "a low grey steel cabinet with a small beige office printer on it, flush against the left wall above the "
+              "visitor chair",
+              "one green potted plant in a plain pot in the bottom left corner"],
+        # g3: модель во всех 6 кадрах добавляла плафон посередине верхней стены (вторую лампу) — ставим его туда
+        lamps=[(.480, .185)], lamp="one dim caged round plafond wall lamp in the middle of the top wall, above the desk",
+        extra_light=(" The brass desk lamp is lit and is the main light: a warm pool on the desk and the floor around "
+                     "it; the rest of the room falls off into soft shadow."),
+        floor="smooth, even blue-grey linoleum floor",
+        add=[("принтер", .225, .33, .11, .06, 90, GREY), ("цветок", .26, .76, .055, .055, 0, (70, 110, 60))]),
+    "Душевая": dict(
+        what="the shower room of the living block",
+        # g3: шторка сверху читалась как полки с полотенцами или батарея — убрана
+        furn=["three open shower stalls side by side along the left wall, separated by two low partition walls tiled "
+              "in warm grey, each stall with one chrome shower head and mixer on the left wall and a small round floor "
+              "drain, open at the front with no curtain and no door",
+              "one plain wooden bench flush against the right wall above the doorway, with a row of empty chrome "
+              "wall hooks above it"],
+        lamps=[(.560, .215), (.560, .770)], lamp="two oval frosted-glass bulkhead wall lamps with a thin grille, one "
+                                                 "in the middle of the top wall and one in the middle of the bottom wall",
+        extra_light="",
+        floor="small warm grey ceramic floor tiles with fine grout lines, clean and dry"),
+    "Санузлы": dict(
+        what="the toilets of the living block",
+        furn=["a row of three toilet cubicles along the bottom wall, right part, separated by pale grey laminate "
+              "partition walls, each with its door closed",
+              "a long warm grey tiled counter with three white washbasins and chrome taps flush against the left wall, "
+              "with a long plain mirror on the wall above it",
+              "one small chrome waste bin and a white paper towel dispenser on the wall by the washbasins"],
+        # g3/g3b: с двумя лампами у верхней стены плоско (глубина 0,46–0,61 из 12 кадров) — одна лампа на глухой правой стене
+        lamps=[(.855, .500)], lamp="one oval frosted-glass bulkhead wall lamp with a thin grille in the middle of the "
+                                   "right wall",
+        extra_light=(" The single lamp lights the right part of the room most; the light falls off across the room, so "
+                     "the washbasins on the left wall and the corners are clearly dimmer."),
+        floor="small warm grey ceramic floor tiles with fine grout lines, clean and dry"),
 }
 ZONE_TXT = {
     "serv": "muted greyish olive (#5f5f40)",
