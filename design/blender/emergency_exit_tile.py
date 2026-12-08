@@ -31,30 +31,29 @@ def P(fx, fy):                 # доли кадра опоры → метры (
     return ((fx - 0.5) * W, (0.5 - fy) * W)
 
 
-# контур пола по маске плана (обход по часовой в кадре), проход за дверью; карман шахты — в левой части нижней
-# стены (в левой стене не помещается: задняя стенка уходила за край кадра плитки, g5bl test 1)
+# контур пола по маске плана (обход по часовой в кадре) и проход за дверью
 TL, TR, BR, BL = P(.1895, .2842), P(.7974, .2289), P(.7974, .7684), P(.1895, .7132)
-_ux, _uy = BL[0] - BR[0], BL[1] - BR[1]; _L = math.hypot(_ux, _uy)
-U = (_ux / _L, _uy / _L)                       # вдоль нижней стены, справа налево
-N = (-U[1], U[0]) if (-U[1] * 0 + U[0] * -1) > 0 else (U[1], -U[0])   # наружу (вниз по кадру)
-if N[1] > 0: N = (-N[0], -N[1])
-DEPTH, POCKET_FX = 0.75, (.46, .26)
+ROOM = [TL, TR, P(.8079, .3526), P(.8079, .40), P(.95, .40), P(.95, .60), P(.8079, .60), BR, BL]
+# 10.12 автор, G-A: карман за контуром плана срезается маской карты — шахта встроена в нижний левый угол комнаты.
+# Местные оси угла: X — вдоль нижней стены вправо, Y — внутрь комнаты (перпендикуляр).
+_ux, _uy = BR[0] - BL[0], BR[1] - BL[1]; _L = math.hypot(_ux, _uy)
+UX = (_ux / _L, _uy / _L); UY = (-UX[1], UX[0])
+S, TP = 1.0, 0.15                 # сторона шахты, толщина перегородок
+OPEN = (0.14, 0.86)               # проход в верхней перегородке (по X)
+ANG = math.atan2(UX[1], UX[0])
 
 
-def Q(fx, d=0.0):                              # точка нижней стены по доле кадра x, сдвиг d наружу
-    t = (fx - .1895) / (.7974 - .1895)
-    x, y = BL[0] + (BR[0] - BL[0]) * t, BL[1] + (BR[1] - BL[1]) * t
-    return (x + N[0] * d, y + N[1] * d)
+def C(x, y):                      # местные координаты угла → метры
+    return (BL[0] + UX[0] * x + UY[0] * y, BL[1] + UX[1] * x + UY[1] * y)
 
 
-M1, M2 = Q(POCKET_FX[0]), Q(POCKET_FX[1])
-ROOM = [TL, TR, P(.8079, .3526), P(.8079, .40), P(.95, .40), P(.95, .60), P(.8079, .60), BR,
-        M1, Q(POCKET_FX[0], DEPTH), Q(POCKET_FX[1], DEPTH), M2, BL]
-ANG = math.atan2(U[1], U[0])
+def local(x, y):
+    dx, dy = x - BL[0], y - BL[1]
+    return (dx * UX[0] + dy * UX[1], dx * UY[0] + dy * UY[1])
 
 
-def in_pocket(x, y):                           # за линией нижней стены
-    return (x - BL[0]) * N[0] + (y - BL[1]) * N[1] > 0.02
+def in_shaft(x, y):
+    lx, ly = local(x, y); return -0.5 < lx < S + 0.01 and -0.5 < ly < S + 0.01
 
 def offset(poly, d):
     """Смещение простого многоугольника наружу на d (митра). Обход — по часовой в кадре = против часовой в метрах?
@@ -201,53 +200,64 @@ def build():
         if abs(p.normal.z) > 0.5: p.material_index = 0; continue
         inside = point_in(ROOM, (c.x + p.normal.x * 0.03, c.y + p.normal.y * 0.03))
         if not inside: p.material_index = 0; continue
-        p.material_index = 2 if in_pocket(c.x, c.y) else 1
+        p.material_index = 2 if in_shaft(c.x, c.y) else 1
     # порода вокруг: тёмный массив чуть ниже среза; внутренность и стены вырезаны
     rock = prism("rock", [(-W, -W), (W, -W), (W, W), (-W, W)], 0.0, H_CUT - 0.002, ROCK)
     boolean(rock, inner)
-    # пол комнаты и прохода, приямок кармана и решётка
-    room_only = [p for p in ROOM]
-    fl = prism("floor", room_only, -0.02, 0.0, FLOOR)
-    e = 0.01
-    pk = prism("pk", [Q(POCKET_FX[0] + .003, -e), Q(POCKET_FX[0] + .003, DEPTH + e), Q(POCKET_FX[1] - .003, DEPTH + e),
-                      Q(POCKET_FX[1] - .003, -e)], -0.5, 0.01, None)
+    OCHRE = mat_plain("ochre", (0.16, 0.10, 0.035), 0.85)
+    CHEST = mat_plain("chest", (0.13, 0.135, 0.10), 0.55, metal=0.4)
+    DUCT = mat_plain("duct", (0.38, 0.38, 0.36), 0.5, metal=0.6)
+    # пол комнаты; в шахте — приямок с решёткой
+    fl = prism("floor", ROOM, -0.02, 0.0, FLOOR)
+    pk = prism("pk", [C(-.05, -.05), C(S + .005, -.05), C(S + .005, S + .005), C(-.05, S + .005)], -0.5, 0.01, None)
     boolean(fl, pk)
-    wid = math.hypot(M1[0] - M2[0], M1[1] - M2[1])
-    mid = ((M1[0] + M2[0]) / 2, (M1[1] + M2[1]) / 2)
-    at = lambda along, out: (mid[0] + U[0] * along + N[0] * out, mid[1] + U[1] * along + N[1] * out)
-    box("pit", (*at(0, DEPTH / 2), -0.12), (wid, DEPTH, 0.02), PIT, rot_z=ANG)
-    bpy.ops.mesh.primitive_grid_add(x_subdivisions=int(wid / 0.035), y_subdivisions=int(DEPTH / 0.035), size=1,
-                                    location=(*at(0, DEPTH / 2), -0.01), rotation=(0, 0, ANG))
-    g = bpy.context.object; g.name = "grate"; g.scale = (wid, DEPTH, 1)
+    at = lambda x, y, z: (*C(x, y), z)
+    box("pit", at(S / 2, S / 2, -0.12), (S + 0.1, S + 0.1, 0.02), PIT, rot_z=ANG)
+    bpy.ops.mesh.primitive_grid_add(x_subdivisions=int(S / 0.035), y_subdivisions=int(S / 0.035), size=1,
+                                    location=at(S / 2, S / 2, -0.01), rotation=(0, 0, ANG))
+    g = bpy.context.object; g.name = "grate"; g.scale = (S, S, 1)
     bpy.ops.object.transform_apply(scale=True)
     wf = g.modifiers.new("wf", "WIREFRAME"); wf.thickness = 0.006; wf.use_even_offset = False
     g.data.materials.append(GRATE)
-    # лестница у задней стенки кармана (обращена к камере): боковины, ступени, кронштейны — до среза, без загибов
-    so = DEPTH - 0.16
+    # перегородки шахты: правая — целиком, верхняя — с проходом; голый бетон внутри, окраска зоны снаружи
+    hp = H_CUT
+    box("part_r", at(S + TP / 2, (S + TP) / 2, hp / 2), (TP, S + TP, hp), CONC, rot_z=ANG)
+    box("part_t1", at(OPEN[0] / 2, S + TP / 2, hp / 2), (OPEN[0], TP, hp), CONC, rot_z=ANG)
+    box("part_t2", at((OPEN[1] + S + TP) / 2, S + TP / 2, hp / 2), (S + TP - OPEN[1], TP, hp), CONC, rot_z=ANG)
+    for o in [o for o in bpy.data.objects if o.name.startswith("part_")]:
+        o.data.materials.clear(); o.data.materials.append(CONC); o.data.materials.append(PAINT)
+        o.data.materials.append(SHAFT)
+        bpy.context.view_layer.objects.active = o; bpy.ops.object.transform_apply(scale=True)
+        for pl in o.data.polygons:
+            c = o.matrix_world @ pl.center
+            if abs(pl.normal.z) > 0.5: pl.material_index = 0; continue
+            n = o.matrix_world.to_3x3() @ pl.normal
+            lx, ly = local(c.x + n.x * 0.03, c.y + n.y * 0.03)
+            pl.material_index = 2 if (lx < S and ly < S) else 1
+    # рама прохода цвета зоны
+    for x in OPEN:
+        box("jamb_s", at(x, S + TP / 2, hp / 2), (0.05, TP + 0.03, hp), FRAME, rot_z=ANG)
+    # лестница у нижней стены внутри шахты (дальняя стенка, лицом к камере): боковины, ступени, кронштейны
+    lc, so = S / 2, 0.17
     for al in (-0.22, 0.22):
-        box("rail", (*at(al, so), H_CUT / 2 - 0.01), (0.012, 0.05, H_CUT - 0.02), STEEL, rot_z=ANG)
+        box("rail", at(lc + al, so, H_CUT / 2 - 0.01), (0.012, 0.055, H_CUT - 0.02), STEEL, rot_z=ANG)
         for z in (0.5, 1.4, 2.2):
-            box("bracket", (*at(al, DEPTH - 0.08), z), (0.012, 0.16, 0.05), STEEL, rot_z=ANG)
+            box("bracket", at(lc + al, so / 2, z), (0.012, so, 0.05), STEEL, rot_z=ANG)
     z = 0.25
     while z < H_CUT - 0.05:
-        cyl("rung", (*at(0, so), z), 0.013, 0.44, STEEL, rot=(0, math.pi / 2, ANG)); z += 0.28
-    # защитная клеть (BL 1–3: без неё лестница сверху читалась как лавка): полукольца от 1,0 м до среза и
-    # пять продольных прутьев — сверху дают узнаваемые дуги, как на фото 7 листа 229
-    rc = 0.36
-    for z in (1.0, 1.45, 1.9, 2.33):
-        bpy.ops.mesh.primitive_torus_add(major_radius=rc, minor_radius=0.012, major_segments=40, minor_segments=8,
-                                         location=(*at(0, so), z))
-        t = bpy.context.object; t.data.materials.append(STEEL)
-        # оставить только половину кольца со стороны комнаты (наружу от стены — к камере)
-        bm = bmesh.new(); bm.from_mesh(t.data)
-        cx, cy = at(0, so)
-        kill = [v for v in bm.verts if (v.co.x * U[1] * 0 + 0) or ((t.matrix_world @ v.co).x - cx) * N[0]
-                + ((t.matrix_world @ v.co).y - cy) * N[1] > 0.0]
-        bmesh.ops.delete(bm, geom=kill, context="VERTS"); bm.to_mesh(t.data); bm.free()
-    for k in range(5):
-        a = math.pi * (k + 1) / 6
-        al, out = rc * math.cos(a), -rc * math.sin(a)
-        box("cage_bar", (*at(al, so + out), (1.0 + H_CUT) / 2), (0.014, 0.014, H_CUT - 1.0), STEEL, rot_z=ANG)
+        cyl("rung", at(lc, so, z), 0.014, 0.44, STEEL, rot=(0, math.pi / 2, ANG)); z += 0.28
+    # разметка «держать свободным» перед проходом: рамка приглушённой охрой, без надписей
+    mx0, mx1, my0, my1, bw = OPEN[0] - 0.06, OPEN[1] + 0.06, S + TP + 0.05, S + TP + 0.75, 0.035
+    for (x0, y0, x1, y1) in ((mx0, my0, mx1, my0 + bw), (mx0, my1 - bw, mx1, my1),
+                             (mx0, my0, mx0 + bw, my1), (mx1 - bw, my0, mx1, my1)):
+        box("mark", at((x0 + x1) / 2, (y0 + y1) / 2, 0.002), (x1 - x0, y1 - y0, 0.004), OCHRE, rot_z=ANG)
+    # воздуховод: шахта — она же воздухозабор; из правой перегородки под потолком вдоль нижней стены в правую стену
+    xr = local(*BR)[0]
+    cyl("duct", at((S + TP + xr) / 2, 0.16, 2.2), 0.075, xr - (S + TP) + 0.2, DUCT, rot=(0, math.pi / 2, ANG), verts=32)
+    for x in [S + TP + 0.5 + k * 0.9 for k in range(int((xr - S - TP - 0.5) / 0.9) + 1)]:
+        bpy.ops.mesh.primitive_torus_add(major_radius=0.082, minor_radius=0.01, location=at(x, 0.16, 2.2),
+                                         rotation=(0, math.pi / 2, ANG))
+        bpy.context.object.data.materials.append(STEEL)
     # дверь: рама цвета зоны по проёму правой стены
     xd = P(.8079, 0)[0]; yt, yb = P(0, .40)[1], P(0, .60)[1]
     for yy in (yt, yb):
