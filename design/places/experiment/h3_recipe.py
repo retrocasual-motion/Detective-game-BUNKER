@@ -262,6 +262,23 @@ R = {
         extra_light=" The single lamp lights the right part most; the far left end is only somewhat dimmer and stays "
                     "clearly lit, never dark.",
         floor="smooth, even warm grey linoleum floor"),
+    # ---- группа 5 (09.12, только на плане — только локальная H3)
+    "Аварийный выход": dict(
+        what="the small emergency-exit compartment of the shelter, the foot of a vertical escape shaft",
+        furn=["a vertical row of steel ladder rungs set into the left wall, rising to the escape hatch in the ceiling "
+              "above (the ceiling itself is removed and not shown)"],
+        free="The rest of the small room is open bare floor.",
+        lamps=None, lamp="one caged round plafond wall lamp", extra_light=LIGHT1,
+        floor=FLOOR_C),
+    "Общая лестница (низ)": dict(
+        what="the lower flight of the main staircase of the shelter, seen from above",
+        body=("A straight run of plain grey concrete steps fills the whole floor area of <Picture 1>, each step a long "
+              "narrow band across the width of the flight, following the gentle curve of the upper wall; the steps "
+              "descend from the right end to the left end, where the flight ends on the floor of the junction corridor. "
+              "A plain light grey steel handrail is fixed along the upper wall. Nothing stands on the steps."),
+        lamps=[(.22, .33)], lamp="one caged round plafond wall lamp at the foot of the stair", extra_light=(
+            " The lamp lights the lower steps most; the upper steps at the right end are clearly darker."),
+        floor="bare grey painted concrete"),
 }
 ZONE_TXT = {
     "serv": "muted greyish olive (#5f5f40)",
@@ -333,6 +350,8 @@ def walls_txt(room):
 def doors_txt(room):
     ds = tiles.doors_of(room, tp.META[room])
     n = len(ds)
+    if n == 0:        # лестница: концы марша открыты, дверей нет
+        return ""
     where = "; ".join(f"at the {tp.where((x, y, x, y))}" for x, y in ds)
     return (f" The room has exactly {NUMW[n]} doorway{'s' if n != 1 else ''} ({where}), exactly where <Picture 1> shows "
             "the black gap in the wall: an empty opening through the full thickness of the wall, showing the dark unlit "
