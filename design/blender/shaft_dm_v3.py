@@ -101,6 +101,8 @@ def build(B, full=False):
     CONDC, BOXC, LID, DARKG = hexc("#b9b4a6"), hexc("#7d7f78"), hexc("#8a8c85"), hexc("#3a3b38")
     OLV, OLVL, WHITE = hexc("#5f5f40"), hexc("#a9a985"), hexc("#dcd8cc")
     T, BAND, LINES, LH = 0.012, 0.9, (0.97, 1.05), 0.035
+    if "lvA" in __import__("sys").argv:                 # LV-A (проба): раздел ≈ 1 м и три линии, как в комнатах и коридорах
+        BAND, LINES = 0.97, (1.00, 1.06, 1.12)
     # ---- размеры варианта ----
     if full:
         MOFF, MR, RR, RDZ, CR = (0.08, 0.20, 0.32), 0.030, 0.038, 0.17, 0.010

@@ -15,13 +15,17 @@
 - маленькие красные коробки тревоги на 1,9 м — только в A, B, G, F и тоннеле: не у улик (P-1).
 Панели и полосы прерываются на дверях и открытых стыках; труба, лоток и дренаж идут мимо дверей.
 """
-import math, bmesh
+import math, bmesh, sys
 import ring_model as R
 
 # цвета — по отношению яркостей эталона AD-1 к стене (панель ≈ 0,43 стены), бетон стены — CONCRETE блокаута
 DARK_PANEL, PIPE_DARK = (0.27, 0.25, 0.225, 1), (0.10, 0.10, 0.10, 1)
 TRAY_DARK, DRAIN, CREAM = (0.16, 0.16, 0.16, 1), (0.12, 0.12, 0.12, 1), (0.93, 0.86, 0.62, 1)
-PANEL_TOP, LINES_Z = 1.55, (1.00, 1.06, 1.12)
+# LV-A (проба 08.12): единый уровень раздела стен ≈ 1 м, как в комнатах; коробки остаются на прежней высоте
+PANEL_TOP = 0.97 if "lvA" in sys.argv else 1.55
+LINES_Z, BOX_Z = (1.00, 1.06, 1.12), 1.55
+# LV-A: панель — краска (4 мм), линии над ней — на стене, не на выступе
+PT, L0, L1 = (0.004, 0.004, 0.007) if "lvA" in sys.argv else (0.025, 0.025, 0.038)
 TRAY, CONDUIT, JBOX = (0.55, 0.57, 0.57, 1), (0.42, 0.43, 0.44, 1), (0.48, 0.5, 0.52, 1)
 OCHRE, ARROW, RED = (0.68, 0.47, 0.19, 1), (0.13, 0.12, 0.11, 1), (0.62, 0.08, 0.06, 1)
 ZONE_OF = {"Верхний коридор": "work", "Поворот": "work", "Восточный служебный коридор": "work",
@@ -155,9 +159,9 @@ def build(md, B, coll, prism, sweep, obox, ZC):
             for side, off in (("л", -hw), ("п", hw)):
                 sg = -1 if off < 0 else 1
                 for a, b in runs(ax, off, s, s.lvl):
-                    band(f"панель {nm}{side}", ax, a, b, off, off - sg * 0.025, z0 + 0.0, z0 + PANEL_TOP, DARK_PANEL)
+                    band(f"панель {nm}{side}", ax, a, b, off, off - sg * PT, z0 + 0.0, z0 + PANEL_TOP, DARK_PANEL)
                     for j, zz in enumerate(LINES_Z):
-                        band(f"полоса {nm}{side}{j}", ax, a, b, off - sg * 0.025, off - sg * 0.038, z0 + zz, z0 + zz + 0.018, acc)
+                        band(f"полоса {nm}{side}{j}", ax, a, b, off - sg * L0, off - sg * L1, z0 + zz, z0 + zz + 0.018, acc)
                     cnt["panel"] += 1
             # труба цвета зоны Ø 0,16 м на 2,45 м — внутренняя (левая) стена, хомуты-кольца с кронштейном через 1,8 м
             zp, rp = 2.45, 0.08
@@ -195,8 +199,8 @@ def build(md, B, coll, prism, sweep, obox, ZC):
                     if at_door(ax.pos(t, hw), s.lvl, 0.35): continue
                     tg = ax.tan(t); an = math.atan2(tg[1], tg[0])
                     obox(f"коробка {nm}", ax.pos(t, hw - 0.06), an, 0.22, 0.11, z0 + 2.22, z0 + 2.48, JBOX, col)
-                    obox(f"трубка вниз {nm}", ax.pos(t, hw - 0.035), an, 0.03, 0.03, z0 + PANEL_TOP + 0.22, z0 + 2.22, CONDUIT, col)
-                    obox(f"коробка низ {nm}", ax.pos(t, hw - 0.05), an, 0.15, 0.09, z0 + PANEL_TOP + 0.02, z0 + PANEL_TOP + 0.22, JBOX, col)
+                    obox(f"трубка вниз {nm}", ax.pos(t, hw - 0.035), an, 0.03, 0.03, z0 + BOX_Z + 0.22, z0 + 2.22, CONDUIT, col)
+                    obox(f"коробка низ {nm}", ax.pos(t, hw - 0.05), an, 0.15, 0.09, z0 + BOX_Z + 0.02, z0 + BOX_Z + 0.22, JBOX, col)
                 cnt["tray"] += 1
             # дренажный лоток вдоль внешней стены у пола (решётка на эталоне AD-1); у дверей не рвётся
             for a, b in (runs(ax, hw, s, s.lvl, keep_doors=True) if s.name in DRAIN_IN else []):
@@ -223,9 +227,9 @@ def build(md, B, coll, prism, sweep, obox, ZC):
                 if cur: seg.append(cur)
                 for a, b in seg:
                     if b - a < 0.2: continue
-                    band(f"панель ниши {nm}", ax, a, b, off_b, off_b - sg * 0.025, z0, z0 + PANEL_TOP, DARK_PANEL)
+                    band(f"панель ниши {nm}", ax, a, b, off_b, off_b - sg * PT, z0, z0 + PANEL_TOP, DARK_PANEL)
                     for j, zz in enumerate(LINES_Z):
-                        band(f"полоса ниши {nm}{j}", ax, a, b, off_b - sg * 0.025, off_b - sg * 0.038, z0 + zz, z0 + zz + 0.018, acc)
+                        band(f"полоса ниши {nm}{j}", ax, a, b, off_b - sg * L0, off_b - sg * L1, z0 + zz, z0 + zz + 0.018, acc)
                 for t_e, inw in ((ta, 1), (tb, -1)):            # боковины: от стены коридора до задней стены ниши
                     o0, o1 = sg * hw, off_b
                     c_ = ax.pos(t_e + inw * 0.0125, (o0 + o1) / 2); nr = ax.lat(t_e); an = math.atan2(nr[1], nr[0])
