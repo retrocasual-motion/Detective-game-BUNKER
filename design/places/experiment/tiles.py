@@ -38,10 +38,35 @@ def room_mask(name, m, grow_m=0.0, size=None):
     for pl in SPACE[name]["polys"]:
         pts = [(f(x, y)[0] * sx, f(x, y)[1] * sy) for x, y in pl]
         d.polygon(pts, fill=255)
-        if r > 0:   # расширение контура: толстая обводка + круги в вершинах (быстрее MaxFilter)
-            d.line(pts + [pts[0]], fill=255, width=int(2 * r))
-            for x, y in pts: d.ellipse((x - r, y - r, x + r, y + r), fill=255)
+        if r > 0:   # расширение контура с острыми углами (автор 08.12: скруглённые углы читались как «овальная маска»)
+            d.polygon(mitre_offset(pts, r), fill=255)
+            d.line(pts + [pts[0]], fill=255, width=int(2 * r))   # подстраховка на вогнутых участках
     return im
+
+
+def mitre_offset(pts, r, limit=3.0):
+    """Контур, сдвинутый наружу на r, углы — острые (митра), слишком острые — срезаны на limit·r."""
+    import numpy as np
+    P = np.array(pts, float)
+    P = P[np.r_[True, np.linalg.norm(np.diff(P, axis=0), axis=1) > 1e-6]]
+    n = len(P)
+    area = 0.5 * np.sum(P[:, 0] * np.roll(P[:, 1], -1) - np.roll(P[:, 0], -1) * P[:, 1])
+    sgn = 1 if area > 0 else -1          # в координатах картинки (y вниз): нормаль наружу по знаку площади
+    out = []
+    for i in range(n):
+        a, b, c = P[i - 1], P[i], P[(i + 1) % n]
+        e1, e2 = (b - a) / np.linalg.norm(b - a), (c - b) / np.linalg.norm(c - b)
+        n1, n2 = sgn * np.array([e1[1], -e1[0]]), sgn * np.array([e2[1], -e2[0]])
+        m = n1 + n2; mn = np.linalg.norm(m)
+        if mn < 1e-6:
+            out.append(tuple(b + n1 * r)); continue
+        m /= mn; cos = float(np.dot(m, n1))
+        L = r / max(cos, 1e-6)
+        if L > limit * r:                 # срез вместо длинного шипа
+            out += [tuple(b + n1 * r), tuple(b + n2 * r)]
+        else:
+            out.append(tuple(b + m * L))
+    return out
 
 
 def keep_mask(name, m, g):

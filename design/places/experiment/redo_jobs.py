@@ -34,33 +34,38 @@ R = {
         furn=None,
         erase=[(.150, .575, .272, .835, (.32, .70)), (.555, .135, .648, .205, (.60, .25))],
         add=[("бак", .212, .705, .112, .112, None, GREY), ("панель", .60, .172, .035, .022, 0, (200, 200, 196))]),
-    "Шлюз": dict(
-        desc=("Airlock entrance room of the shelter, behind a heavy military blast door: the one place where the bunker "
-              "feels like a real bunker. The doorway in the right wall is the blast door to the tunnel: there it is a "
-              "massive closed steel door leaf, painted dark olive-grey, set flush in a very thick steel frame with heavy "
-              "hinge blocks and two big lever bolts (no wheel); it closes the whole opening. Painted grey concrete floor, "
-              "smooth and even."),
+    "Шлюз": dict(   # автор 08.12: «слишком армейский» — жильцы обычные люди, вещи гражданские; цвет зоны — приглушённая олива
+        desc=("Airlock entrance room of a private shelter where ordinary civilians live — it looks like the entrance hall "
+              "of a home, nothing military: no army crates, no uniforms, no parkas, no combat boots, no camouflage, no "
+              "military olive drab. The doorway in the right wall is the heavy blast door to the tunnel: a massive closed "
+              "steel door leaf painted the same warm light grey as the walls, set flush in a thick steel frame with heavy "
+              "hinge blocks and two lever bolts (no wheel); it closes the whole opening. Painted grey concrete floor, smooth "
+              "and even. The zone colour is a muted, greyish khaki olive (#5f5f40) — dull and soft, never a saturated or "
+              "bright green."),
         furn=["plain wooden bench at the top right, along the top wall",
-              "low wooden shoe rack with a few identical pairs of dark rubber boots at the bottom left, along the bottom wall",
+              "low wooden shoe rack at the bottom left, along the bottom wall, with ordinary everyday shoes of different "
+              "kinds: a pair of white sneakers, a pair of dark running shoes, brown leather boots, a pair of short black "
+              "rubber rain boots",
               "small door control panel on the wall (no readable text) at the lower right",
-              "wall rail of coat hooks with three identical olive shelter-issue parkas hanging at the top left, along the top wall",
-              "stack of four closed olive-green steel supply crates (no markings) at the lower centre-right, near the bottom wall",
-              "large dark ribbed rubber entrance mat on the floor in front of the blast door at the right"],
-        add=[("пальто", .275, .19, .13, .035, 0, GREY), ("ящики", .62, .74, .17, .1, 0, (96, 104, 80)),
+              "wooden wall rail of coat hooks at the top left, along the top wall, with three ordinary everyday jackets of "
+              "different muted colours: a navy windbreaker, a beige raincoat, a grey zip hoodie",
+              "a few stacked plain brown cardboard boxes and one clear plastic storage bin with water bottles (no labels, "
+              "no text) at the lower centre-right, near the bottom wall",
+              "ordinary dark grey doormat on the floor in front of the blast door at the right"],
+        add=[("пальто", .275, .19, .13, .035, 0, GREY), ("коробки", .62, .74, .17, .1, 0, (150, 120, 85)),
              ("коврик", .71, .48, .1, .27, 0, DARK)]),
     "Узел связи": dict(
         desc=("Communications room — the only link to the outside: a long narrow equipment room of a 1960s telephone "
-              "line node, full of equipment along the walls. Grey-green linoleum floor, smooth and even."),
+              "line node, equipment along the walls, the middle of the room free. Grey-green linoleum floor, smooth and even. In the bottom wall there are only two small square steel hatch covers (about 40 cm, set flush, low in the wall): small plates, not doors, not cabinets, not openings. The only doorway is at the bottom left."),
         furn=["desk with a telephone, a computer terminal and one chair at the top right",
               "row of three tall grey steel telephone line equipment racks with small indicator lamps, side by side along the top wall at the centre-left",
               "main distribution frame: a long low steel frame with rows of small terminal blocks and neat bundled wires, along the left end wall",
               "low steel battery rack with two rows of large lead-acid batteries (standby power of the line) along the bottom wall between the two hatches",
               "tall grey two-door steel spare-parts cabinet at the right end, against the right wall below the lamp",
-              "long black rubber floor mat in front of the equipment racks, parallel to them; two small steel hatches low in the bottom wall stay visible",
-              "free-standing double-sided row of four tall grey steel equipment racks in the middle of the room, parallel to the top wall, with a walking aisle on both sides"],
+              "long black rubber floor mat in front of the equipment racks, parallel to them"],
         add=[("стойки", .312, .42, .14, .07, NODE_A, GREY), ("кросс", .214, .66, .2, .045, 60.7, GREY),
              ("батареи", .596, .642, .1, .055, -20.8, DARK), ("шкаф", .849, .498, .07, .06, 78.5, GREY),
-             ("коврик", .413, .456, .30, .035, NODE_A, (40, 40, 40)), ("стойки2", .45, .593, .26, .07, NODE_A, GREY)]),
+             ("коврик", .413, .456, .30, .035, NODE_A, (40, 40, 40))]),
 }
 ADD = (" CAMERA: strictly orthographic, straight down from the ceiling: wall tops are thin bands, no inner wall face is "
        "seen as a tall surface, no perspective. Exactly the doorways and wall lamps described, no others. IMAGE QUALITY: a "
