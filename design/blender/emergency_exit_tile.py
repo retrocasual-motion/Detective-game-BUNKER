@@ -135,34 +135,34 @@ def mat_plain(name, rgb, rough=0.85, metal=0.0, noise=0.0, scale=18.0):
 
 
 def mat_wall_paint():
-    """Внутренняя грань стен комнаты: олива до 1,0 м, три тонкие полосы 1,02–1,12 м, тёплый серый выше."""
+    """Внутренняя грань стен — стена AD-1, принятая для всех комнат (автор 10.12: «везде теперь 1,5 метра»):
+    тёмная тёплая панель до 1,5 м, три линии цвета зоны на 1,00 / 1,06 / 1,12 м, выше светлый тёплый бетон."""
     m = bpy.data.materials.new("paint"); m.use_nodes = True
     nt = m.node_tree; b = nt.nodes["Principled BSDF"]; b.inputs["Roughness"].default_value = 0.8
     geo = nt.nodes.new("ShaderNodeNewGeometry"); sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(geo.outputs["Position"], sep.inputs[0])
-    OLIVE, GREY, STRIPE = (0.115, 0.115, 0.05), (0.36, 0.33, 0.29), (0.20, 0.19, 0.11)
+    PANEL, UPPER, LINE = (0.085, 0.07, 0.055), (0.42, 0.40, 0.36), (0.16, 0.17, 0.07)
     col = nt.nodes.new("ShaderNodeMix"); col.data_type = "RGBA"
-    lt = nt.nodes.new("ShaderNodeMath"); lt.operation = "LESS_THAN"; lt.inputs[1].default_value = 1.0
+    lt = nt.nodes.new("ShaderNodeMath"); lt.operation = "LESS_THAN"; lt.inputs[1].default_value = 1.5
     nt.links.new(sep.outputs["Z"], lt.inputs[0]); nt.links.new(lt.outputs[0], col.inputs["Factor"])
-    col.inputs[6].default_value = (*GREY, 1); col.inputs[7].default_value = (*OLIVE, 1)
+    col.inputs[6].default_value = (*UPPER, 1); col.inputs[7].default_value = (*PANEL, 1)
     last = col
-    for z in (1.03, 1.07, 1.11):          # полосы по 2 см
+    for z in (1.00, 1.06, 1.12):          # линии по 2,5 см
         a = nt.nodes.new("ShaderNodeMath"); a.operation = "SUBTRACT"; a.inputs[1].default_value = z
         nt.links.new(sep.outputs["Z"], a.inputs[0])
         ab = nt.nodes.new("ShaderNodeMath"); ab.operation = "ABSOLUTE"; nt.links.new(a.outputs[0], ab.inputs[0])
-        st = nt.nodes.new("ShaderNodeMath"); st.operation = "LESS_THAN"; st.inputs[1].default_value = 0.01
+        st = nt.nodes.new("ShaderNodeMath"); st.operation = "LESS_THAN"; st.inputs[1].default_value = 0.0125
         nt.links.new(ab.outputs[0], st.inputs[0])
         mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"
         nt.links.new(st.outputs[0], mx.inputs["Factor"]); nt.links.new(last.outputs[2], mx.inputs[6])
-        mx.inputs[7].default_value = (*STRIPE, 1); last = mx
+        mx.inputs[7].default_value = (*LINE, 1); last = mx
     nt.links.new(last.outputs[2], b.inputs["Base Color"])
     return m
-
 
 def build():
     for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)
     sc = bpy.context.scene
-    FLOOR = mat_plain("floor", (0.20, 0.20, 0.19), 0.9, noise=0.06, scale=40)
+    FLOOR = mat_plain("floor", (0.30, 0.30, 0.285), 0.9, noise=0.06, scale=40)
     CONC = mat_plain("concrete", (0.46, 0.45, 0.42), 0.95, noise=0.18, scale=9)
     SHAFT = mat_plain("shaft", (0.27, 0.265, 0.25), 0.95, noise=0.14, scale=12)
     ROCK = mat_plain("rock", (0.018, 0.018, 0.018), 1.0)
@@ -251,13 +251,37 @@ def build():
     for (x0, y0, x1, y1) in ((mx0, my0, mx1, my0 + bw), (mx0, my1 - bw, mx1, my1),
                              (mx0, my0, mx0 + bw, my1), (mx1 - bw, my0, mx1, my1)):
         box("mark", at((x0 + x1) / 2, (y0 + y1) / 2, 0.002), (x1 - x0, y1 - y0, 0.004), OCHRE, rot_z=ANG)
-    # воздуховод: шахта — она же воздухозабор; из правой перегородки под потолком вдоль нижней стены в правую стену
+    # воздуховод: шахта — она же воздухозабор (швейцарские Fluchtröhre); под потолком вдоль нижней стены к ручному
+    # вентагрегату в правом нижнем углу, колено вниз в агрегат; от агрегата — короткий выход в правую стену
     xr = local(*BR)[0]
-    cyl("duct", at((S + TP + xr) / 2, 0.16, 2.2), 0.075, xr - (S + TP) + 0.2, DUCT, rot=(0, math.pi / 2, ANG), verts=32)
-    for x in [S + TP + 0.5 + k * 0.9 for k in range(int((xr - S - TP - 0.5) / 0.9) + 1)]:
-        bpy.ops.mesh.primitive_torus_add(major_radius=0.082, minor_radius=0.01, location=at(x, 0.16, 2.2),
+    UX0, UX1, UY0, UY1, UH = xr - 0.78, xr - 0.06, 0.06, 0.56, 0.86     # корпус агрегата
+    ux = (UX0 + UX1) / 2
+    dx0, dx1 = S + TP, ux
+    cyl("duct", at((dx0 + dx1) / 2, 0.22, 2.2), 0.075, dx1 - dx0, DUCT, rot=(0, math.pi / 2, ANG), verts=32)
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.075, location=at(dx1, 0.22, 2.2)); bpy.context.object.data.materials.append(DUCT)
+    cyl("duct_down", at(dx1, 0.22, (2.2 + UH + 0.28) / 2), 0.075, 2.2 - UH - 0.28, DUCT, verts=32)
+    for x in [dx0 + 0.45 + k * 0.8 for k in range(int((dx1 - dx0 - 0.45) / 0.8) + 1)]:
+        bpy.ops.mesh.primitive_torus_add(major_radius=0.082, minor_radius=0.01, location=at(x, 0.22, 2.2),
                                          rotation=(0, math.pi / 2, ANG))
         bpy.context.object.data.materials.append(STEEL)
+    UNIT = mat_plain("unit", (0.20, 0.22, 0.18), 0.55, metal=0.3)
+    box("unit_body", at(ux, (UY0 + UY1) / 2, UH / 2), (UX1 - UX0, UY1 - UY0, UH), UNIT, rot_z=ANG)
+    cyl("unit_fan", at(ux, 0.24, UH + 0.13), 0.20, 0.30, UNIT, rot=(0, math.pi / 2, ANG), verts=40)
+    cyl("unit_inlet", at(ux, 0.22, UH + 0.3), 0.09, 0.16, DUCT, verts=32)
+    # рукоятка ручного привода — на грани к комнате
+    cyl("crank_axle", at(ux + 0.12, UY1 + 0.05, 0.62), 0.02, 0.10, STEEL, rot=(math.pi / 2, 0, ANG))
+    box("crank_arm", at(ux + 0.12, UY1 + 0.10, 0.52), (0.03, 0.025, 0.24), STEEL, rot_z=ANG)
+    cyl("crank_grip", at(ux + 0.12, UY1 + 0.16, 0.41), 0.022, 0.12, CHEST, rot=(math.pi / 2, 0, ANG))
+    cyl("unit_out", at(UX1 + 0.05, 0.31, UH - 0.25), 0.06, 0.14, DUCT, rot=(0, math.pi / 2, ANG), verts=24)
+    # ящик с инструментом для люка — у верхней стены справа от лампы, вне пути от двери
+    (ax, ay), (bx, by) = local(*TL), local(*TR)
+    cx_ = xr - 0.75
+    tl = ay + (by - ay) * (cx_ - ax) / (bx - ax)        # верхняя стена в этом месте (она наклонна)
+    cy_ = tl - 0.20
+    box("chest", at(cx_, cy_, 0.21), (0.70, 0.38, 0.42), CHEST, rot_z=ANG)
+    box("chest_lid", at(cx_, cy_, 0.43), (0.72, 0.40, 0.025), CHEST, rot_z=ANG)
+    for d in (-0.22, 0.22):
+        box("chest_h", at(cx_ + d, cy_ - 0.20, 0.34), (0.11, 0.02, 0.02), STEEL, rot_z=ANG)
     # дверь: рама цвета зоны по проёму правой стены
     xd = P(.8079, 0)[0]; yt, yb = P(0, .40)[1], P(0, .60)[1]
     for yy in (yt, yb):
