@@ -30,7 +30,7 @@ BASE = (
 NO = (
     " Strictly no people, no text, no letters, no numbers, no signs, no papers, no documents, no books lying around, "
     "no clutter, no small loose objects on the floor, tables or beds, no extra furniture beyond the listed pieces, "
-    "no second copy of any piece, no plants, no TV, no screens except where stated, no windows, no rust, no dirt, "
+    "no second copy of any piece, no plants, no musical instruments, no TV, no screens except where stated, no windows to the outside (an inner grille window only where stated), no rust, no dirt, "
     "no grime, no stains, no blood, no red marks, no red decorative accents, no warning tape, no debris, "
     "no traces of any incident. "
     "Clean realistic materials with light, believable wear only."
