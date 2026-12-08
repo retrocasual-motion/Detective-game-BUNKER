@@ -19,3 +19,14 @@ Still a real 2009 photograph: no readable text, no logos, no people, nothing els
 ✅ стол, клавиатура, кружка, лоток — чётче; ⚠️ общий «HDR»: перешарп, ореолы по кромкам дерева, свод контрастнее;
 ❌ пол в 100 % «акварельный» — пятна-мазки и царапины, фактура рисованная. Ткань стула стала клетчатой — допустимо.
 Ждём UP-A (SeedVR2 7B качается ≈ 1 ч, 15,3 ГБ) — сравнение на тех же участках.
+
+**Вопрос автора (09.12): не держит ли «ничего не меняй» мягкость 2K?** В документации Google об этом нет: там только
+размеры вывода (1K по умолчанию, 2K, 4K) и что у части моделей 2K/4K иногда сбрасывается в 1K. Как модель решает,
+сколько деталей перенести из присланной картинки, не описано. Гипотеза автора правдоподобна: в N3-21 стояло «do not
+change anything» и «same texture», и мазки пола — это пятна исходника, перерисованные крупно. Проба N3-22: те же вещи,
+место и свет, но поверхности прямо велено рисовать заново, а мягкость и пятна исходника не копировать.
+
+```
+N3-22. Re-photograph this exact room at full 4K resolution as a fresh, sharp 2009 digital SLR photograph. Keep the layout exactly: the camera position, framing, every object, its shape, place and colour, the light and the shadows. But do not copy the softness, blur or blotchy texture of this low-resolution image — render every surface anew with real fine detail: the floor is plain light-grey vinyl sheet with a fine, even speckle and a soft matt sheen, no smears and no scratches; the walls are painted plaster with fine roller texture and pores, clean; crisp wood grain on the desk, real fabric on the chair, sharp metal and glass edges. Natural lens rendering, faint sensor grain, not over-sharpened, no halos. The key board keeps five keys on red tags, the third hook of the top row empty; the white tape strips and the red tags stay blank.
+Still a real 2009 photograph: no readable text, no logos, no people, nothing else added.
+```
