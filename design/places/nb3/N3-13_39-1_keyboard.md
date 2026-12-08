@@ -48,3 +48,21 @@ N3-15. Keep everything in this photo exactly as it is — camera, framing, furni
 - Where it hung before, the teal wall continues plain with the same texture.
 Still a real 2009 photograph: no readable text, no logos, no people, nothing else added.
 ```
+
+**N3-15** (`case_frames/nb3/N3-15_39-1.png`): щит выше (центр ≈ 1,55 м, поверх полос) и ближе — автор доволен
+положением, сомневается в стиле. Оценка: да, выделяется — тёплая рыжая доска самое яркое и насыщенное пятно в левой
+половине кадра. А щит — улика (крючок 3 пуст), P-1: улика не должна быть подсвечена и красивее фона. Материал в описи
+не задан (только 6 крючков, полоски пластыря, красные бирки). Перспектива щита всё ещё почти анфас — мелочь.
+
+- **KS-A** — фанера, крашенная светло-серой эмалью, как шкаф и дверь: сливается с комнатой, бирки читаются.
+- **KS-B** — дерево оставить, но тёмное, тусклое, с потёртым лаком: меньше рыжего.
+
+```
+N3-16a. Keep everything in this photo exactly as it is — camera, framing, furniture, every object, the lights, the wall paint and stripes, the vault, pipes, floor, colours, texture and grain — and change only the material of the key board on the left wall: same size, position, hooks, red key tags, the empty third hook and the blank white tape labels, but the board itself is a plain plywood panel painted in light grey enamel, the same paint as the glass cabinet's frame and the door, slightly worn at the edges, screwed flat to the wall. It should read as part of the room, not stand out.
+Still a real 2009 photograph: no readable text, no logos, no people, nothing else added.
+```
+
+```
+N3-16b. Keep everything in this photo exactly as it is — camera, framing, furniture, every object, the lights, the wall paint and stripes, the vault, pipes, floor, colours, texture and grain — and change only the look of the key board on the left wall: same size, position, hooks, red key tags, the empty third hook and the blank white tape labels, but the wood is darker and dull — old dark-stained plywood with worn, matt varnish, no orange glow — so it sits quietly on the wall and does not stand out.
+Still a real 2009 photograph: no readable text, no logos, no people, nothing else added.
+```
