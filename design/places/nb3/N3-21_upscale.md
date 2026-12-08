@@ -13,3 +13,9 @@
 N3-21. Upscale this photograph to 4K resolution. Do not change anything: the same camera, framing, composition, every object, its shape, position and colour, the light, the shadows and the reflections. Only add the fine real detail a sharp 12-megapixel 2009 digital SLR would capture — the texture of the painted plaster and concrete, the speckle of the vinyl floor, the metal and glass edges, the fabric of the chair, the paper on the desk — with natural, slightly soft lens rendering and faint sensor grain, not over-sharpened and not smoothed. The blank white tape strips and the red key tags stay blank.
 Still a real 2009 photograph: no readable text, no logos, no people, nothing else added.
 ```
+
+**UP-B результат (09.12):** файл из Загрузок 4992 × 3328 → `bunker-media/case_frames/upscale/UPB_39-1_nb4k.png`.
+В 100 %: ✅ состав кадра не сдвинут; щит — 5 ключей, крючок 3 пуст, пластырь и бирки чистые, резко и правдоподобно;
+✅ стол, клавиатура, кружка, лоток — чётче; ⚠️ общий «HDR»: перешарп, ореолы по кромкам дерева, свод контрастнее;
+❌ пол в 100 % «акварельный» — пятна-мазки и царапины, фактура рисованная. Ткань стула стала клетчатой — допустимо.
+Ждём UP-A (SeedVR2 7B качается ≈ 1 ч, 15,3 ГБ) — сравнение на тех же участках.
