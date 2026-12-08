@@ -13,7 +13,7 @@ with sync_playwright() as p:
             pg.goto(base + page + '?clean=1&lamp=%d' % lamp); pg.wait_for_function('window.__ready === true', timeout=180000); pg.wait_for_timeout(2500); pg.wait_for_function('!!window.__phonePt(1)', timeout=120000)
             if lamp:
                 st = []; pg.evaluate('window.__phTime(0)')
-                for c in list(range(1, 17)) + [17, 3, 13, 17, 15, 14, 16]:
+                for c in list(range(1, 16)) + [17, 3, 13, 17, 15, 14, 15]:
                     q = pg.evaluate('window.__phonePt(%d)' % c); pg.mouse.click(q[0], q[1]); pg.evaluate('window.__phTime(%d)' % (1200 if c == 17 else 260)); s = json.loads(pg.evaluate('window.__phoneState()')); st.append((c, s.get('digits'), s.get('last'), s.get('hs')))
                 seq[page] = st; pg.mouse.move(5, 5)
                 cur = []

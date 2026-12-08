@@ -1,10 +1,10 @@
-# lite_phone.py — выгрузка живого телефона для лёгкой страницы (lite.html): трубка, 16 кнопок, экранчик.
+# lite_phone.py — выгрузка живого телефона для лёгкой страницы (lite.html): трубка, кнопки (12 цифровых и 3 служебные), экранчик.
 # Запуск (после lite_export.py и lite_live.py, тот же размер окна): python tools/lite_phone.py <base_url> <папка lite> [WxH окна, 1920x1080] [N — шагов подъёма трубки, 16]
 # Полная страница (index.html) отдаёт кадр до плёнки в заданном виде телефона (window.__liteLive: hs, key, lit, lcdFill) и места его частей (window.__litePhone).
 # В папку ложится (всё — на оба состояния лампы, on/off):
 #   hs_<on|off>.webp — лист кадров подъёма трубки: N шагов от рычага до места «снята» (шнур — в покое для каждого шага); с прозрачностью: непрозрачно только то,
 #     что отличается от исходного кадра (участок трубки заходит на участок лотка дисковода — без маски снятая трубка срезала бы край выдвинутого лотка);
-#   key_<on|off>_<h0|rg|h1>.webp — лист 4×4: каждая из 16 кнопок утоплена (h0 — трубка лежит, rg — горит лампа вызова, h1 — трубка снята);
+#   key_<on|off>_<h0|rg|h1>.webp — лист 4×4: каждая кнопка утоплена (клеток 16, кнопок 15) (h0 — трубка лежит, rg — горит лампа вызова, h1 — трубка снята);
 #   lp_hs_<on|off>_<i>.webp — снятая трубка на опорных кадрах пути к доске;
 #   в live.json добавляется phone: участки, контуры кнопок и трубки (для щелчка), углы экранчика (у стола и на опорных кадрах пути), цвет цифр.
 # Цифры экранчика лёгкая страница рисует сама (те же сегменты, что в полной) и кладёт в кадр по углам экранчика.
@@ -64,11 +64,11 @@ with sync_playwright() as p:
     print('трубка: вне участка наибольшая разница', miss, flush=True)
     # ---- кнопки: утоплена каждая, в трёх видах телефона; клетка у всех кнопок одного размера
     xs = [q[0] * FW for k in geo['keys'] for q in k]; ys = [q[1] * FH for k in geo['keys'] for q in k]; pr = pad([int(min(xs)), int(min(ys)), int(max(xs)) + 1, int(max(ys)) + 1], 60, FW, FH)      # кнопки ищем только у клавиатуры
-    ST = (('h0', {}), ('rg', {'lit': True}), ('h1', {'hs': 1})); RG = {n: shot(l, {'lit': True}) for n, l in L2}; KF = {}; rk = [None] * 16
+    ST = (('h0', {}), ('rg', {'lit': True}), ('h1', {'hs': 1})); RG = {n: shot(l, {'lit': True}) for n, l in L2}; KF = {}; NK = len(geo['keys']); rk = [None] * NK
     for n, l in L2:
         for sn, so in ST:
             b0 = (B[n] if sn == 'h0' else RG[n] if sn == 'rg' else UP[n]).crop(pr)
-            for c in range(1, 17):
+            for c in range(1, NK + 1):
                 f = shot(l, dict(so, key=c)).crop(pr); KF[(n, sn, c)] = f; r = bbox(f, b0, 4); assert r, ('кнопка не меняет кадр', n, sn, c); rk[c - 1] = uni(rk[c - 1], r)
         print('кнопки сняты:', n, flush=True)
     kw = max(r[2] - r[0] for r in rk) + 12; kh = max(r[3] - r[1] for r in rk) + 12; rects = []
@@ -76,7 +76,7 @@ with sync_playwright() as p:
     for n, l in L2:
         for sn, so in ST:
             sheet = Image.new('RGB', (4 * kw, 4 * kh))
-            for c in range(1, 17): sheet.paste(KF[(n, sn, c)].crop(rects[c - 1]), (((c - 1) % 4) * kw, ((c - 1) // 4) * kh))
+            for c in range(1, NK + 1): sheet.paste(KF[(n, sn, c)].crop(rects[c - 1]), (((c - 1) % 4) * kw, ((c - 1) // 4) * kh))
             save(sheet, 'key_%s_%s.webp' % (n, sn), 93)
     print('кнопки: клетка', kw, '×', kh, flush=True)
     # ---- экранчик: цвет цифр — по кадру с залитым экранчиком, внутри его углов

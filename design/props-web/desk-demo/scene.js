@@ -255,6 +255,7 @@ export function buildScene(THREE, opts = {}) {
     for (let i = 0; i < 5; i++) add(sheetGeo(0.216, 0.279, 0.0004, i < 4 ? 0.0003 : 0.001), M.paper, 'sheet', 0.22 + rr(-0.02, 0.03), T + y2 + Math.min(i, 3) * 0.0006 + (i < 4 ? 0 : 0.0018), 0.21 + rr(-0.012, 0.012), { rot: [0, 0.2 + rr(-0.2, 0.16), 0] }); }
 
   // ---------- вещи, которых не хватало (пока простые формы — места и размеры по игре; каждая будет прорабатываться отдельно)
+  const IBX = [];
   // лоток «Входящие» TR-C (автор 03.12): чёрная стальная сетка на прутке — задняя стенка и бока высокие, к переднему краю бока скошены вниз, ножки-шарики.
   // Пруток — геометрия (крашеная сталь), сетка — плоскости с вырезом ромбами (в запекание не идут: сквозь них виден стол)
   { const tr = new THREE.Group(); tr.name = 'tray'; tr.position.set(S.tray.x, T, S.tray.z); tr.rotation.y = S.tray.ry; g.add(tr); const P = { parent: tr }, w = 0.34, d = 0.26, hb = 0.072, hf = 0.028, zm = d / 2 - 0.09, y0 = 0.009, V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -269,10 +270,12 @@ export function buildScene(THREE, opts = {}) {
       ge.setAttribute('position', new THREE.Float32BufferAttribute(pts.flatMap((v) => [v.x, v.y, v.z]), 3)); ge.setAttribute('uv', new THREE.Float32BufferAttribute(pts.flatMap((v) => { const q = v.clone().sub(p0); return [q.dot(ex), q.dot(ey)]; }), 2));
       for (let i = 1; i < pts.length - 1; i++) ix.push(0, i, i + 1); ge.setIndex(ix); ge.computeVertexNormals(); add(ge, M.tray_mesh, 'tray_mesh_' + nm, 0, 0, 0, { parent: tr, noBake: true, cast: false }); };
     poly([dd, c, bb, a], 'floor'); poly([a, bb, B, A], 'back'); poly([dd, a, A, MA, Dd], 'left'); poly([bb, c, C, MB, B], 'right'); poly([c, dd, Dd, C], 'front');
-    // письма: стопка лежит неровно, одна папка-вкладыш бежевая
-    [[0, 0, 0.01], [0.006, -0.004, 0.05], [-0.012, 0.006, -0.09], [0.009, 0.004, 0.11], [-0.004, -0.005, -0.035]].forEach((q, i) => add(sheetGeo(0.297, 0.21, 0.0006, 0.0012), i === 2 ? M.card : M.tray_paper, 'tray_letter', q[0], y0 + 0.002 + i * 0.0018, q[1], { parent: tr, rot: [0, q[2], 0] })); }
+    // письма лотка — состояния 0…6 (в игре INBOX_SHOWN = 6): лист r — по порядку прихода, 0 — самый старый, лежит ниже и дальше; каждый следующий — выше и на 8 мм ближе к игроку,
+    // у прежних видна полоска у задней стенки (в игре шаг 16 мм — лоток демо мельче: 26 см против 31). Листы живые (в запекание не идут): страница показывает первые n. Один лист — бежевый вкладыш.
+    [[0.004, 0.012], [-0.006, -0.03], [0.007, 0.045], [-0.003, -0.02], [0.005, 0.035]].forEach((q, r) => IBX.push(add(sheetGeo(0.297, 0.21, 0.0006, 0.0012), M.tray_paper, 'tray_letter', q[0], y0 + 0.002 + r * 0.0017, -0.02 + r * 0.008, { parent: tr, rot: [0, q[1], 0], noBake: true })));
+    IBX.push(add(IBX[1].geometry.clone().rotateY(Math.PI), M.tray_paper, 'tray_letter', -0.002, y0 + 0.002 + 5 * 0.0017, 0.02, { parent: tr, rot: [0, 0.008, 0], noBake: true })); }      /* шестой — та же форма, развёрнутая: ряд случайных чисел сцены не сдвигается */
   // ---------- телефон бюро (автор 03.12, вид PH7-B без наклейки; формы — референс автора R21-01): клиновидный корпус 19 × 23,2 см,
-  // слева гнёзда трубки и решётка, справа панель — экранчик, красная лампа входящего, 4 синие служебные кнопки, 12 цифровых.
+  // слева гнёзда трубки и решётка, справа панель — экранчик, красная лампа входящего, 3 служебные кнопки (стереть знак, сброс, повтор), 12 цифровых.
   // Верх корпуса — фото строго сверху (GEN74 PT1) одной картинкой, детали стоят по его разметке (доли кадра u, vt — сверху);
   // у каждой кнопки своя деталь (в игре нажимается каждая), гнёзда и решётка — настоящие вырезы. Трубка — угловатая, со снятыми фасками.
   let PHI = null;      // места частей телефона в осях его верхней панели — для нажатий, трубки и экранчика на странице
@@ -306,8 +309,8 @@ export function buildScene(THREE, opts = {}) {
       add(low(proj(new THREE.ExtrudeGeometry(fr, { depth: 0.011, bevelEnabled: true, bevelThickness: 0.001, bevelSize: 0.001, bevelSegments: 1, curveSegments: 6 }).translate(cx, cy, -0.009))), M.ph_top, 'phone_display_bar', 0, 0, 0, DP);
       { const [lw, lh, lx, ly] = box(LCD[0] - 0.01, LCD[1] - 0.008, LCD[2] + 0.01, LCD[3] + 0.008); add(low(proj(new THREE.PlaneGeometry(lw, lh).translate(lx, ly, 0.0012))), M.ph_lcd, 'phone_lcd', 0, 0, 0, DP); }
       add(low(slab([0.845, 0.099, 0.944, 0.158], 0.002, 0.0048, 0.0022)), M.ph_lamp, 'phone_lamp', 0, 0, 0, DP); }      // красная лампа входящего: не кнопка
-    // клавиши: ряд служебных (стереть цифру, стереть всё, повтор, громкая связь) и 12 цифровых
-    const FU = [[0.427, 0.535], [0.561, 0.666], [0.694, 0.8], [0.825, 0.933]], KU = [[0.459, 0.584], [0.616, 0.741], [0.773, 0.898]], KV = [[0.355, 0.446], [0.471, 0.561], [0.586, 0.677], [0.701, 0.790]];
+    // клавиши: три служебные (стереть знак, сброс, повтор — каждая над своим столбцом цифр; автор 08.12: все, кроме громкой связи) и 12 цифровых
+    const FU = [[0.4675, 0.5755], [0.626, 0.731], [0.7825, 0.8885]], KU = [[0.459, 0.584], [0.616, 0.741], [0.773, 0.898]], KV = [[0.355, 0.446], [0.471, 0.561], [0.586, 0.677], [0.701, 0.790]];
     FU.forEach((u, i) => add(slab([u[0], 0.248, u[1], 0.300], -0.0006, 0.0018, 0.0022), M.ph_top, 'phone_fkey' + i, 0, 0, 0, TP));
     KV.forEach((v, r) => KU.forEach((u, c) => add(slab([u[0], v[0], u[1], v[1]], -0.0006, 0.0026, 0.003, 0.0008), M.ph_top, 'phone_key' + (r * 3 + c), 0, 0, 0, TP)));
     PHI = { pos: [S.phone.x, T, S.phone.z], ry: S.phone.ry, topY: (Hb + Hf) / 2, rx: -(Math.PI / 2 - a), keys: KV.flatMap((v) => KU.map((u) => box(u[0], v[0], u[1], v[1]))), fkeys: FU.map((u) => box(u[0], 0.248, u[1], 0.300)), hook: box(0.177, 0.097, 0.245, 0.219), lcd: box(...LCD),
@@ -403,5 +406,5 @@ export function buildScene(THREE, opts = {}) {
     { name: 'desk_lamp', layer: 'lamp', type: 'spot', pos: lampPos, target: [lampPos[0], T, lampPos[2] + 0.05], intensity: 2.1, decay: 2, bake: 2.1, radius: 0.0225 * LS, color: [1.0, 0.80, 0.52], angle: 1.25, penumbra: 0.45 },
     { name: 'window', layer: 'window', type: 'spot', pos: [3.6, 3.4, 3.1], target: [1.0, 0.9, -0.2], intensity: 110, color: [0.62, 0.70, 0.86], angle: 0.42, penumbra: 0.4, radius: 0.02 },
   ];
-  return { group: g, lights, materials: M, fx: FX, shade: SH, phone: PHI, pc: { x: S.mon.x, y: T + PCD.foot + PCD.h / 2, z: S.mon.z, ry: S.mon.ry, w: PCD.w, h: PCD.h, d: PCD.d, rec: 0.0025, foot: PCD.foot }, lamp: { bulb: lampPos, r: 0.0225 * LS, scale: LS, atlas } };
+  return { group: g, lights, materials: M, fx: FX, shade: SH, phone: PHI, inbox: IBX, pc: { x: S.mon.x, y: T + PCD.foot + PCD.h / 2, z: S.mon.z, ry: S.mon.ry, w: PCD.w, h: PCD.h, d: PCD.d, rec: 0.0025, foot: PCD.foot }, lamp: { bulb: lampPos, r: 0.0225 * LS, scale: LS, atlas } };
 }
