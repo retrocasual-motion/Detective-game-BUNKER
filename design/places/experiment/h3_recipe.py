@@ -37,11 +37,14 @@ LOOK_LIGHT = ("Slightly low-key exposure with clear cinematic film contrast and 
               "grey-brown with every detail still visible.")
 # автор 09.12 по g1e: Кладовая — «супер» (эталон износа); Снаряжение — «слишком грязно-пыльно»: убраны «dull rubbed
 # patches» и тёмный износ пятнами — они давали грязные разводы на больших плоскостях шкафчиков.
+# группа 2 (09.12): «a few tiny dents» давало россыпь вмятин (Холодный склад), а на шкафу — белую задиру (Хоз.) —
+# вмятины убраны, царапины только волосяные.
 LOOK_MAT = ("Materials photographed sharply as real, used but clean and cared-for objects with tactile surface texture: "
-            "painted and powder-coated steel shows a fine orange-peel grain in the paint, a few faint fine scratches and "
-            "small scuffs, paint worn thin only on the front edges, shelf lips and handles where hands touch, a few tiny "
-            "dents, bare grey metal only in a few tiny spots on the very edges. Large flat steel surfaces stay clean and "
-            "even in tone: no dirt, no dust, no grime, no smudges, no stains, no blotchy or cloudy patches. Visible "
+            "painted and powder-coated steel shows a fine orange-peel grain in the paint, only a few faint hairline "
+            "scratches, paint worn thin only on the front edges, shelf lips and handles where hands touch, bare grey "
+            "metal only in a few tiny spots on the very edges. Large flat steel surfaces stay clean, flat and even in "
+            "tone: no dents, no gouges, no torn or peeled paint, no dirt, no dust, no white powder, no grime, no smudges, "
+            "no stains, no blotchy or cloudy patches. Visible "
             "bolts, rivets, hinges and seams. Wood with real grain and darker handled edges, cardboard with soft creases "
             "and taped seams, matte concrete, rubber.")
 
@@ -135,6 +138,46 @@ R = {
         lamps=[(.500, .200)], lamp="one caged round plafond wall lamp in the middle of the top wall", extra_light=LIGHT1,
         floor=FLOOR_C,
         add=[("ведро", .705, .765, .065, .06, 0, (110, 110, 110)), ("тележка", .30, .755, .13, .08, 0, (150, 120, 80))]),
+    # ---- группа 2 (09.12, только на плане — только локальная). Износ — как Кладовая (чистый металл, LOOK_MAT).
+    "Холодный склад": dict(
+        what="the walk-in cold store of the shelter, a refrigerated room for food",
+        furn=["a long light grey steel shelving unit along the top wall, right part, holding plain closed white plastic "
+              "food crates and plain cardboard boxes",
+              "a light grey steel shelving unit along the right wall holding plain closed white plastic food crates",
+              "a long light grey steel shelving unit along the bottom wall, right part, holding plain closed cardboard boxes "
+              "and stacked plain tins",
+              "a neat stack of three empty grey plastic crates flush against the left wall above the doorway"],
+        free="The left half of the room by the doorway is open floor.",
+        lamps=[(.300, .215)], lamp="one caged round plafond wall lamp on the top wall, left of the shelving, above the "
+                                     "free floor near the doorway",
+        extra_light=LIGHT1 + " The light is cold white, as in a refrigerated room.",
+        floor=FLOOR_C,   # g2b: «pale grey» — пол 127–146 при норме до 125
+        add=[("ящики", .215, .33, .07, .07, 0, GREY)]),
+    "Хоз. помещение": dict(
+        what="the small utility room of the shelter, where the caretaker keeps the cleaning equipment",
+        furn=["a long run of plain light grey steel shelves along the bottom wall holding plastic buckets, folded cloths, "
+              "plain white and pale blue plastic bottles of cleaning liquid and closed cardboard boxes",
+              "a grey janitor's cleaning cart with a yellow mop bucket, a mop and a broom, parked flush in the corner "
+              "against the top wall at the right",
+              "a deep grey utility sink with one tap, fixed flush against the top wall left of the middle",
+              "a tall narrow light grey steel cleaning cupboard with two closed doors, flush against the right wall"],
+        lamps=[(.520, .215)], lamp="one caged round plafond wall lamp in the middle of the top wall", extra_light=LIGHT1,
+        floor=FLOOR_C,
+        add=[("раковина", .36, .245, .11, .07, 0, (170, 170, 166)), ("шкаф", .815, .58, .16, .06, 90, GREY)]),
+    "Склад мед.": dict(
+        what="the small medical storeroom of the shelter, next to the doctor's room",
+        furn=["a light grey steel shelving unit along the whole left wall holding plain closed white cardboard boxes",
+              "a light grey steel shelving unit along the top wall, left part, holding plain closed white cardboard boxes "
+              "and clear plastic storage boxes of bandages",
+              "a light grey steel shelving unit along the bottom wall, left part, holding plain closed white cardboard "
+              "boxes and stacked plain plastic trays"],
+        free="The right part of the room by the doorway is open floor.",
+        # g2: «flat white plafond» вышел большим белым шаром, светлый линолеум — пол 128–141 (норма до 125)
+        lamps=[(.720, .240)], lamp="one small shallow round white wall plafond, a flat disc no larger than a dinner "
+                                     "plate with a thin metal rim, on the top wall, right of the shelving, above the free "
+                                     "floor near the doorway",
+        extra_light=LIGHT1,
+        floor="smooth, even mid grey linoleum floor"),
 }
 ZONE_TXT = {
     "serv": "muted greyish olive (#5f5f40)",
