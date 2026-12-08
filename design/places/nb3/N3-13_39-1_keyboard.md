@@ -104,3 +104,12 @@ Still a real 2009 photograph: no readable text, no logos, no people, nothing els
 N3-18b. (только если автор оставит серый щит и решит править текст фото 5) Keep everything in this photo exactly as it is — camera, framing, furniture, every object, the lights, the wall paint and stripes, the vault, pipes, floor, colours, texture and grain — and change only what is on the key board on the left wall: each strip of white medical tape above a hook carries a short handwritten note in blue ballpoint, too small to read from here — just a few scribbled marks; and if a red tag hangs without a key, add one ordinary metal door key on the same steel ring. The third hook of the top row stays completely empty. The board itself stays exactly as it is.
 Still a real 2009 photograph: no readable text, no logos, no people, nothing else added.
 ```
+
+**N3-17** (`nb3/N3-17_39-1.png`, серый щит): ✅ ключ на кольце с каждой из пяти бирок, ✅ крючок 3 пуст. Полоски пустые —
+так и надо: подписи от руки накладываем сами после генерации (автор: «текст ты сам хотел вписать, чтобы не поплыл»;
+design/CLAUDE.md). N3-18a/b выше отменены. Остаётся материал: дерево по тексту фото 5 или серый с правкой текста.
+
+```
+N3-18. Keep everything in this photo exactly as it is — camera, framing, furniture, every object, the lights, the wall paint and stripes, the vault, pipes, floor, colours, texture and grain — and change only the material of the key board on the left wall: the same size and position, the same hooks, keys, red tags and the empty third hook, the same blank strips of white tape, but the board is now old dark-stained plywood with worn, matt varnish and no orange glow, so it sits quietly on the wall.
+Still a real 2009 photograph: no readable text, no logos, no people, nothing else added.
+```
