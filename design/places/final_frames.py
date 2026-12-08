@@ -39,6 +39,12 @@ EXPERT = (
     "the shadows, while the place's own lamps still give pools and falloff, so the photo keeps contrast and depth and is "
     "not flat or overexposed. Fine clean detail, low noise. ")
 # автор 08.12: вспышка — только где своего света мало
+# DM-A (08.12): в шахте лестницы трубы, проводка, щитки и лампы уже стоят в 3D — копировать их, не добавлять своих
+GEOM_SHAFT = GEOM.split(" The render simplifies")[0] + (
+    " In this stair shaft the ceiling is a flat concrete slab, and the pipes, thin conduits, wall boxes, switches and "
+    "lamps are already modelled in the first image: keep exactly those, at their positions and thickness (the heating "
+    "register on the south wall, two thin pipes under the ceiling, thin conduits), add no other pipes or cables, and "
+    "leave the wall behind the landing railing free of pipes even where the second image has them. ")
 FLASH_ON = ("The built-in flash fires straight on: near surfaces a bit brighter, small hard highlights on glossy wood, "
             "leather and glass, short hard shadows just behind objects. ")
 FLASH_OFF = "There is enough light in the room, so no flash: available light only. "
@@ -72,7 +78,7 @@ F = {
              "in a row, above each hook a short strip of white sticking plaster (no writing visible); keys with "
              "identical bright red plastic tags hang on hooks 1, 2, 4, 5 and 6, and hook 3 is empty. "),
     "22-02": dict(
-        guide=CAMS + "22-02.jpg", room=REF + "probe_gen86/GEN86-1.png", aspect="3:2", src=EXPERT,
+        guide=CAMS + "22-02.jpg", room=REF + "probe_gen86/GEN86-1.png", aspect="3:2", src=EXPERT, shaft=True,
         text="28 October 2009, the bureau's inspection of the upper landing of the east service stair, general view "
              "from the north-west corner of the landing, ordinary lighting (no alarm). Exactly what the protocol "
              "says: the landing is cordoned off with yellow-and-black barrier tape stretched across the gap where the "
@@ -90,7 +96,7 @@ F = {
 
 def prompt(k):
     f = F[k]
-    return GEOM + ROOM + f["text"] + LOOK + f["src"].replace("{FLASH}", FLASH_ON if f.get("flash") else FLASH_OFF) + TAIL
+    return (GEOM_SHAFT if f.get("shaft") else GEOM) + ROOM + f["text"] + LOOK + f["src"].replace("{FLASH}", FLASH_ON if f.get("flash") else FLASH_OFF) + TAIL
 
 
 def main():
