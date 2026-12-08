@@ -20,6 +20,7 @@ import bpy, bmesh, sys, math
 from mathutils import Vector
 
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+LADDER = ARGS[2] if len(ARGS) > 2 else "vertical"
 OUT = ARGS[0] if ARGS else "E:/Projects/bunker-media/places/experiment/gen/g5bl/render.png"
 SAMPLES = int(ARGS[1]) if len(ARGS) > 1 else 96
 W = 4.746461069761509          # ширина кадра плитки, м (tile_prompts.META)
@@ -237,15 +238,30 @@ def build():
     # рама прохода цвета зоны
     for x in OPEN:
         box("jamb_s", at(x, S + TP / 2, hp / 2), (0.05, TP + 0.03, hp), FRAME, rot_z=ANG)
-    # лестница у нижней стены внутри шахты (дальняя стенка, лицом к камере): боковины, ступени, кронштейны
-    lc, so = S / 2, 0.17
-    for al in (-0.22, 0.22):
-        box("rail", at(lc + al, so, H_CUT / 2 - 0.01), (0.012, 0.055, H_CUT - 0.02), STEEL, rot_z=ANG)
-        for z in (0.5, 1.4, 2.2):
-            box("bracket", at(lc + al, so / 2, z), (0.012, so, 0.05), STEEL, rot_z=ANG)
-    z = 0.25
-    while z < H_CUT - 0.05:
-        cyl("rung", at(lc, so, z), 0.014, 0.44, STEEL, rot=(0, math.pi / 2, ANG)); z += 0.28
+    lc = S / 2
+    if LADDER == "incline":
+        # L-B (проба 09.12): наклонный трап ~70° — сверху читается лестницей; низ у прохода, верх к люку у дальней стены
+        y0, y1, ztop = 0.90, 0.06, H_CUT - 0.02
+        run, L = y0 - y1, math.hypot(y0 - y1, ztop); th = math.atan2(y0 - y1, ztop)
+        for al in (-0.24, 0.24):
+            r = box("rail", at(lc + al, (y0 + y1) / 2, ztop / 2), (0.014, 0.07, L), STEEL, rot_z=ANG)
+            r.rotation_euler = (th, 0, ANG)
+        k = 0.22
+        while k < L - 0.05:
+            cyl("rung", at(lc, y0 - k * math.sin(th), k * math.cos(th)), 0.016, 0.48, STEEL, rot=(0, math.pi / 2, ANG))
+            k += 0.26
+        for al in (-0.24, 0.24):   # опорные пятки и поручни сверху
+            box("foot", at(lc + al, y0 + 0.02, 0.01), (0.06, 0.10, 0.02), STEEL, rot_z=ANG)
+    else:
+        # вертикальная лестница у нижней стены (сверху читается «скамейкой» — отзыв по AE-1)
+        so = 0.17
+        for al in (-0.22, 0.22):
+            box("rail", at(lc + al, so, H_CUT / 2 - 0.01), (0.012, 0.055, H_CUT - 0.02), STEEL, rot_z=ANG)
+            for z in (0.5, 1.4, 2.2):
+                box("bracket", at(lc + al, so / 2, z), (0.012, so, 0.05), STEEL, rot_z=ANG)
+        z = 0.25
+        while z < H_CUT - 0.05:
+            cyl("rung", at(lc, so, z), 0.014, 0.44, STEEL, rot=(0, math.pi / 2, ANG)); z += 0.28
     # разметка «держать свободным» перед проходом: рамка приглушённой охрой, без надписей
     mx0, mx1, my0, my1, bw = OPEN[0] - 0.06, OPEN[1] + 0.06, S + TP + 0.05, S + TP + 0.75, 0.035
     for (x0, y0, x1, y1) in ((mx0, my0, mx1, my0 + bw), (mx0, my1 - bw, mx1, my1),
