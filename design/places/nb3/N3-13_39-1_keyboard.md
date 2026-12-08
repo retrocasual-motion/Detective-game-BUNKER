@@ -66,3 +66,11 @@ Still a real 2009 photograph: no readable text, no logos, no people, nothing els
 N3-16b. Keep everything in this photo exactly as it is — camera, framing, furniture, every object, the lights, the wall paint and stripes, the vault, pipes, floor, colours, texture and grain — and change only the look of the key board on the left wall: same size, position, hooks, red key tags, the empty third hook and the blank white tape labels, but the wood is darker and dull — old dark-stained plywood with worn, matt varnish, no orange glow — so it sits quietly on the wall and does not stand out.
 Still a real 2009 photograph: no readable text, no logos, no people, nothing else added.
 ```
+
+**KS-C (автор): фанера, бирюзовая эмаль.** Оговорка: щит висит поверх полос — нижняя половина на бирюзе (почти
+сольётся), верхняя на светлом. Поэтому эмаль на тон темнее стены и чуть глянцевее — контур виден, но тихо.
+
+```
+N3-16c. Keep everything in this photo exactly as it is — camera, framing, furniture, every object, the lights, the wall paint and stripes, the vault, pipes, floor, colours, texture and grain — and change only the material of the key board on the left wall: same size, position, hooks, red key tags, the empty third hook and the blank white tape labels, but the board itself is a plain plywood panel painted in teal enamel, one shade darker than the teal wall paint and slightly glossier, with a little wear at the edges showing the plywood, screwed flat to the wall. Its outline stays visible against both the teal and the light grey wall, but it reads as part of the room and does not stand out.
+Still a real 2009 photograph: no readable text, no logos, no people, nothing else added.
+```
