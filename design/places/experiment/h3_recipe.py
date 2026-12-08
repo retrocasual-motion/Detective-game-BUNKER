@@ -29,6 +29,12 @@ NODE_A = -20.3
 # Комнаты. furn — что стоит и где (утвердительно, точное число); lamps — None: места по правилу shape_words,
 # иначе [(x, y) в долях кадра опоры]; lamp — какие это лампы; extra_light — свет, не висящий на стене (настольная
 # лампа); erase/add — правка опоры (как в redo_jobs); floor — пол; zone — цвет зоны словами.
+# круг 2 группы 1: в круге 1 пол плоский и ровный (глубина 0,3–0,6), модель добавляла лампу посередине верхней стены
+# круг 3: «sheen of wear» давал на полу облака-разводы вокруг пятна лампы (Снаряжение g1b) — матовый, мелкая ровная фактура
+FLOOR_C = "matte grey painted concrete floor with a fine, even, uniform concrete grain"
+LIGHT1 = (" The single lamp lights the floor below it most; the light falls off gradually across the room, so the "
+          "side by the doorway and the corners are clearly dimmer.")
+
 R = {
     "Техническая": dict(
         what="the technical room of the shelter, its machine heart",
@@ -65,6 +71,54 @@ R = {
         add=[("стойки", .312, .42, .14, .07, NODE_A, GREY), ("кросс", .214, .66, .2, .045, 60.7, GREY),
              ("батареи", .596, .640, .07, .045, -20.8, DARK), ("шкаф", .849, .498, .07, .06, 78.5, GREY),
              ("коврик", .413, .456, .30, .035, NODE_A, (40, 40, 40))]),
+    # ---- группа 1 (09.12, только на плане — только локальная): склады нижнего яруса. Лампа — у двери, на стене без
+    # стеллажа (у стены со стеллажом плафон сверху ложится на полки); у двери свободная полоса ≥ 1 м.
+    "Склад": dict(
+        what="the food storeroom of the shelter",
+        furn=["a long light grey steel shelving unit along the top wall, its shelves holding rows of plain closed brown "
+              "cardboard boxes and stacked plain tins",
+              "a light grey steel shelving unit along the left wall holding shrink-wrapped packs of clear plastic water "
+              "bottles",
+              "a long light grey steel shelving unit along the bottom wall holding plain off-white cloth sacks of flour and "
+              "rice and plain cardboard boxes",
+              "one low wooden pallet with four plain off-white sacks stacked on it, flush against the right wall below "
+              "the doorway",
+              "a folded grey steel platform hand trolley standing flat against the right wall above the doorway",
+              "one free-standing double-sided light grey steel shelving unit in the middle of the room, parallel to the "
+              "top and bottom walls, holding plain closed cardboard boxes, with a walking aisle on each side of it"],
+        lamps=[(.491, .214)], lamp="one caged round plafond wall lamp in the middle of the top wall", extra_light=LIGHT1,
+        floor=FLOOR_C,
+        add=[("паллет", .785, .655, .085, .13, 88, (150, 120, 80)), ("тележка", .815, .295, .14, .035, 88, GREY),
+             ("стеллаж", .46, .50, .32, .085, 0, GREY)]),
+    "Снаряжение": dict(
+        what="the equipment room of the shelter, where the residents' outdoor and emergency gear is kept",
+        furn=["a row of six tall light grey steel lockers along the bottom wall, doors closed, with small handles and "
+              "vent slots",
+              "a light grey steel shelving unit along the left wall holding neatly rolled sleeping bags in dark blue and "
+              "grey and stacked plain grey storage boxes",
+              "a light grey steel shelving unit along the top wall holding a row of plain white hard hats, black hand "
+              "torches and plain grey first-aid cases",
+              "a low wooden shoe rack with pairs of rubber boots and trainers, flush against the right wall above the "
+              "doorway",
+              "one plain wooden bench flush against the right wall below the doorway"],
+        lamps=[(.780, .250)], lamp="one caged round plafond wall lamp on the top wall, right of the shelving, above the free floor near the doorway", extra_light=LIGHT1,
+        floor=FLOOR_C,
+        add=[("обувь", .815, .335, .13, .05, 92, (120, 95, 65)), ("скамья", .805, .705, .14, .055, 92, (150, 120, 80))]),
+    "Кладовая": dict(
+        what="a small storeroom for cleaning supplies and household stock",
+        furn=["plain light grey steel shelves along the left wall holding closed cardboard boxes and plastic-wrapped packs "
+              "of toilet rolls",
+              "plain light grey steel shelves along the top wall holding plain white and pale blue plastic bottles of "
+              "cleaning liquid and stacked plastic buckets",
+              "plain light grey steel shelves along the right wall holding closed cardboard boxes and rolls of paper "
+              "towels",
+              "a grey plastic mop bucket on castors with a mop, standing in the corner against the bottom wall right of "
+              "the doorway",
+              "a small grey steel platform trolley with two stacked closed cardboard boxes, standing flush against the "
+              "bottom wall left of the doorway"],
+        lamps=[(.500, .200)], lamp="one caged round plafond wall lamp in the middle of the top wall", extra_light=LIGHT1,
+        floor=FLOOR_C,
+        add=[("ведро", .705, .765, .065, .06, 0, (110, 110, 110)), ("тележка", .30, .755, .13, .08, 0, (150, 120, 80))]),
 }
 ZONE_TXT = {
     "serv": "muted greyish olive (#5f5f40)",
@@ -154,7 +208,7 @@ def prompt(room, style_n, eye_n=None):
          "size and orientation and within the same framing. "
          + walls_txt(room) + doors_txt(room) +
          " The blocks of <Picture 1> are, one by one: " + "; ".join(r["furn"]) + ". "
-         f"The floor is {r['floor']}, clean, uniform in colour and free for walking between the pieces. "
+         f"The floor is {r['floor']}, clean, even in tone and free for walking between the pieces. "
          "From each doorway a clear free path at least one metre wide leads straight into the room. "
          "Every piece stands flush against its wall and parallel to it, exactly as the blocks in <Picture 1>. "
          "The cut top of each wall is rough grey concrete; along it a thin strip of the inner wall face is visible, "
