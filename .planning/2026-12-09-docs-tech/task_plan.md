@@ -5,10 +5,10 @@
 предложение принципов TECH, порядок работы и вопросы DT-… — без готовых текстов улик и без правки канона.
 
 ## Next Step
-Ждать «мержим» по PR #177; затем шаг 0 — форма бланка психолога для 51 (поиск образцов).
+Шаг 0, бланк психолога: образцы найдены (`design/documents/psych_form/REFS.md`); ждать ответы DV-A, DV-B, DV-C, PF-D → вёрстка формы.
 
 ## Current Phase
-Phase 5
+Phase 6
 
 ## Phases
 
@@ -32,7 +32,13 @@ Phase 5
 ### Phase 5: PR и сдача автору
 - [x] PR #177 в main
 - [x] ответы автора 09.12 (ART-148) внесены в DOCUMENT_TEXT_PRINCIPLES, PAPER_PASSPORT §0, DOC_GROUPS, ART_BIBLE §8, DECISIONS
-- [ ] «мержим» — только после ответа автора
+- [x] PR #177 слит 09.12
+- **Status:** complete
+
+### Phase 6: Шаг 0 — бланк психолога (51, 42, L565)
+- [x] реальные образцы R1–R4
+- [ ] ответы автора DV-A, DV-B, DV-C, PF-D
+- [ ] вёрстка формы (HTML по DOC-A), показ автору
 - **Status:** in_progress
 
 ## Decisions Made
