@@ -129,7 +129,7 @@ def build_mass():
 
 def build_floors_doors():
     for s in M.values():
-        if s.kind == "void": continue
+        if s.kind == "void" and s.lvl != "low": continue     # низ лестниц и шахты — с полом (подножие), верх — проём
         for k, pl in enumerate(s.polys):
             prism(f"f_{s.name}_{k}", pl, LVL[s.lvl], LVL[s.lvl] + 0.02, (0.6, 0.6, 0.6, 1), "floors")
     for k, d in enumerate(D):
@@ -344,7 +344,7 @@ def setup_render():
 def add_lights():
     warm = (1.0, 0.86, 0.68)
     for s in M.values():
-        if s.kind == "void": continue
+        if s.kind == "void" and s.lvl != "low": continue
         z0 = LVL[s.lvl]
         for pl in s.polys:
             a = cx = cy = 0.0
