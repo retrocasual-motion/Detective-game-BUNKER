@@ -17,7 +17,7 @@ import sys, numpy as np, cv2
 from PIL import Image
 from scipy import ndimage as nd
 RATIO=float(sys.argv[1]) if len(sys.argv)>1 else 1.8
-SRC='E:/Projects/bunker-media/case_frames/PENDING/22/22-02_4K_nosheet.png'
+SRC=sys.argv[3] if len(sys.argv)>3 else 'E:/Projects/bunker-media/case_frames/PENDING/22/22-02_4K_nosheet.png'
 DOC='E:/Projects/bunker-media/probes/doc_aging/51/t2f_51.png'
 OUT=sys.argv[2] if len(sys.argv)>2 else 'E:/Projects/bunker-media/case_frames/PENDING/22/22-02_4K_sheet51.png'
 img=np.asarray(Image.open(SRC).convert('RGB')).astype(np.float32); H,Wd=img.shape[:2]
