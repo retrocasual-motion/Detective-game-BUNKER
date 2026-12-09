@@ -38,7 +38,87 @@
    "indent": 0.1
   }
  },
- "traces": [],
+ "traces": [
+  {
+   "kind": "crumple",
+   "prefer": [
+    "TL-122"
+   ],
+   "place": "cover",
+   "strength": [
+    0.45,
+    0.5
+   ],
+   "relief": true,
+   "relief_gain": 0.9,
+   "why": "месяц в папке инженера, доставали и перекладывали — мягкие заломы",
+   "crop": [
+    0.8,
+    1.0
+   ]
+  },
+  {
+   "kind": "stain",
+   "prefer": [
+    "TL-312"
+   ],
+   "place": "cover",
+   "strength": [
+    0.22,
+    0.25
+   ],
+   "why": "общая неровность тона от обращения"
+  },
+  {
+   "kind": "stain",
+   "prefer": [
+    "HF-W1a"
+   ],
+   "place": "edge",
+   "sides": [
+    "right"
+   ],
+   "depth": [
+    0.05,
+    0.08
+   ],
+   "strength": [
+    0.5,
+    0.55
+   ],
+   "why": "край, за который брали"
+  },
+  {
+   "kind": "stain",
+   "prefer": [
+    "HF-W1b"
+   ],
+   "place": "edge",
+   "sides": [
+    "bottom"
+   ],
+   "depth": [
+    0.04,
+    0.06
+   ],
+   "strength": [
+    0.35,
+    0.4
+   ],
+   "why": "низ листа о дно папки"
+  }
+ ],
  "profile": "scan_bureau",
- "relief_strength": 6
+ "relief_strength": 6,
+ "nb3": {
+  "why": "автор 09.12: вариант 6 — уголки и износ листа от NB3 (DOC-W2), заломы библиотеки на 40 % слабее, нажим резолюции слабее (ART-150)",
+  "image": "E:/Projects/bunker-media/probes/doc_aging/11/nb3_DOC-W2_act11.jpg",
+  "wear": 0.6,
+  "wave": 3.0,
+  "groove": {
+   "cole": 0.08,
+   "miller": 0.05
+  },
+  "relief": 6.0
+ }
 }
