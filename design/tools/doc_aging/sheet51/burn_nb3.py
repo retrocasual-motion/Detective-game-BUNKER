@@ -199,7 +199,10 @@ def merge(od, nb3, src, lay, pre):
     # выравнивание по буквам там, где лист цел (край и читаемые окна)
     zf = cv2.warpAffine(z, m, (cw, cw), flags=cv2.INTER_NEAREST, borderValue=0)
     ink = lambda g: cv2.GaussianBlur(np.clip((0.6 - g) / 0.4, 0, 1), (0, 0), 1.5)
+    FREE = os.environ.get('BURN_FREE') == '1'                       # BURN-5: NB3 без нашей карты тёмного
     mask = cv2.dilate(((zf == 4) | (zf == 5)).astype(np.uint8), np.ones((41, 41), np.uint8))
+    if FREE:
+        mask = cv2.dilate((zf == 5).astype(np.uint8), np.ones((41, 41), np.uint8)) | ((zf > 1) & (cv2.cvtColor(n, cv2.COLOR_BGR2GRAY) > 0.45)).astype(np.uint8)
     warp = np.eye(2, 3, dtype=np.float32)
     try:
         _, warp = cv2.findTransformECC(ink(cv2.cvtColor(fr, cv2.COLOR_BGR2GRAY)), ink(cv2.cvtColor(n, cv2.COLOR_BGR2GRAY)), warp,
@@ -241,11 +244,11 @@ def merge(od, nb3, src, lay, pre):
     req = req_components(lab4, nl4)
     dec = cv2.GaussianBlur((~req[lab4]).astype(np.float32), (0, 0), 0.6 * K)
     win = win * (1 - 0.82 * dec)
-    vis = np.where(z == 2, vis * (0.04 + 0.96 * win), vis)
+    vis = np.where((z == 2) & (not FREE), vis * (0.04 + 0.96 * win), vis)
     # крупные обманки (> 60 мм²) открывают целые слова — там буквы только призраком
     ar4 = np.bincount(lab4.ravel(), minlength=nl4)
     bigd = cv2.GaussianBlur(((~req[lab4]) & (ar4[lab4] > 60 * K * K)).astype(np.float32), (0, 0), 1.2 * K)
-    vis = vis * (1 - 0.95 * np.clip(bigd * 2, 0, 1))
+    if not FREE: vis = vis * (1 - 0.95 * np.clip(bigd * 2, 0, 1))
     out = paper_n * (1 - (1 - inkr) * vis[..., None])
     out = out * (1 - fw) + ours[..., :3] * fw                       # у рваного края — наш лист как есть
     rgba = np.dstack([np.clip(out, 0, 1), A])
@@ -325,9 +328,24 @@ def mock(od):
     cv2.imwrite(f'{od}/burn_mock.jpg', (np.clip(out, 0, 1) * 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 92])
 
 
+def outline(od):
+    """BURN-5B: чистая половина, вырезано только сгоревшее (синим) — тон и нагар NB3 решает сам по образцам"""
+    fr = cv2.imread(f'{od}/burn_frame.jpg').astype(np.float32) / 255; cw = fr.shape[0]
+    z = cv2.imread(f'{od}/burn_zones_sheet.png', cv2.IMREAD_GRAYSCALE)
+    m = np.float32([[1, 0, -X0 * K], [0, 1, -Y0 * K]])
+    zf = cv2.warpAffine(z, m, (cw, cw), flags=cv2.INTER_NEAREST, borderValue=0)
+    gone = (zf == 1)
+    sh = cv2.GaussianBlur(((zf > 0) & ~gone).astype(np.float32), (0, 0), 5)[..., None]
+    bg = np.broadcast_to(BLUE, fr.shape) * (1 - 0.35 * np.roll(np.roll(sh, 5, 0), 3, 1))
+    out = np.where((gone | (zf == 0))[..., None], bg, fr)
+    cv2.imwrite(f'{od}/burn_outline.jpg', (np.clip(out, 0, 1) * 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 92])
+
+
 if __name__ == '__main__':
     if sys.argv[1] == 'frame':
         frame(*sys.argv[2:5])
+    elif sys.argv[1] == 'outline':
+        outline(sys.argv[2])
     elif sys.argv[1] == 'mock':
         mock(sys.argv[2])
     elif sys.argv[1] == 'merge':
