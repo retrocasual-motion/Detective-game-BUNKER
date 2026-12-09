@@ -121,9 +121,13 @@ def merge(od, nb3, src, lay, pre):
     a_n = 1 - np.clip((blu(back) - 0.06) / (bb * 0.85 - 0.06), 0, 1)
     al = ours[..., 3]
     A = np.minimum(al, a_n)
-    A = np.where(z == 5, al, A)                                     # рваный край к 51 — наш
+    A = np.where((z == 5) | (z == 0), al, A)                        # рваный край к 51 — наш (и всё у его кромки)
     C = np.clip((back - bgc * (1 - A[..., None])) / np.maximum(A[..., None], 0.05), 0, 1)
     C = np.where((z == 5)[..., None], np.minimum(C, ours[..., :3] * 1.02), C)
+    # волокно рваного края (полупрозрачное) — наш цвет: смесь с синим фоном NB3 даёт жёлто-синюю кайму
+    fib = cv2.dilate(((((al < 0.98) & (al > 0)) | ((a_n < 0.95) & (al > 0.02))) & ((z == 5) | (z == 0))).astype(np.uint8), np.ones((9, 9), np.uint8)) > 0
+    fw = cv2.GaussianBlur(fib.astype(np.float32), (0, 0), 1.5)[..., None]
+    C = C * (1 - fw) + ours[..., :3] * fw
     # синий ореол у кромки убрать: синий канал не выше красно-зелёного
     C[..., 0] = np.minimum(C[..., 0], np.maximum(C[..., 1], C[..., 2]) + 0.03)
     # буквы: наши. Бумагу NB3 чистим от его букв только там, где буквы видны (светлая бумага);
@@ -141,6 +145,7 @@ def merge(od, nb3, src, lay, pre):
     win = cv2.GaussianBlur(cv2.dilate(((z == 4) | (z == 5)).astype(np.uint8), np.ones((5, 5), np.uint8)).astype(np.float32), (0, 0), 0.4 * K)
     vis = np.where(z == 2, vis * (0.04 + 0.96 * win), vis)
     out = paper_n * (1 - (1 - inkr) * vis[..., None])
+    out = out * (1 - fw) + ours[..., :3] * fw                       # у рваного края — наш лист как есть
     rgba = np.dstack([np.clip(out, 0, 1), A])
     cv2.imwrite(pre + '.png', (rgba * 255 + .5).astype(np.uint8))
     tbl = np.full((H, W, 3), 0.10, np.float32)
