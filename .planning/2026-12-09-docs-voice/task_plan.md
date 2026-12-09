@@ -6,7 +6,7 @@
 канона.
 
 ## Current Phase
-Phase 5 — сдано автору, ждём ответов DV-A…DV-I и «мержим?»
+Phase 7 — голоса сданы автору, ждём ответов LV-A…LV-G и «мержим?»
 
 ## Phases
 ### Phase 1: чтение пакета и правил — complete
@@ -15,11 +15,17 @@ TXT-01…12, арт-библия §8, PAPER_PASSPORT, WEAR, HANDS_BRIEF, documen
 ### Phase 2: список VOICE — complete → `design/documents/VOICE_LIST.md`
 ### Phase 3: сверка и принципы — complete → `design/documents/VOICE_PRINCIPLES.md`
 ### Phase 4: план по 51 — complete → `design/documents/sheet51/PLAN_51.md`, схемы `.preview/docs-voice-51/`
-### Phase 5: PR, сдача автору — in_progress
+### Phase 5: PR #178, сдача автору — complete
+### Phase 6: поправка автора 09.12 «сначала голоса» — complete
+Исследование (humanizer, stop-slop, Wikipedia Signs of AI writing, русские маркеры ИИ-текста, jwynia dialogue,
+wordflowlab, haowjy character-sim, советы сценаристов, ложь, речь о травме, Земская, Нора Галь, перевод сленга) →
+`design/documents/voice/RESEARCH.md`; принципы → `LIVE_SPEECH.md`; карточки → `CHARACTERS.md`; отношения →
+`RELATIONS.md`; вопросы LV-A…LV-G → `VOICE_PLAN.md`. Лист 51 отложен до финального этапа.
+### Phase 7: сдача автору — in_progress
 
 ## Next Step
-Ответы автора DV-A…DV-I. После DV-A/B/C — сетка листа 51 в мм, линия разрыва, карта сгорания 42 (дешёвые схемы
-кодом), передача месту и 3D. Свериться с DOC_GROUPS.md сессии TECH, когда он появится.
+Ответы автора LV-A…LV-G → правка карточек → слепая проба голосов (LV-F) → интервью Ника по «да» автора.
+Вид листа 51 и 42 (DV-A, B, C, I) — в самом конце. Свериться с DOC_GROUPS.md сессии TECH, когда он появится.
 
 ## Decisions Made
 | Decision | Rationale |
@@ -27,6 +33,8 @@ TXT-01…12, арт-библия §8, PAPER_PASSPORT, WEAR, HANDS_BRIEF, documen
 | Работаю в ветке сессии `claude/docs-voice-73115f` | правило CLAUDE.md: рабочая ветка сессии → PR |
 | Схемы 51 — из канонического текста L565, без новых слов | V-10, CLAUDE.md: тексты улик — только по «да» |
 | Общие файлы правил не правлю | их владелец — TECH |
+| Сначала голоса, потом тексты, вид листа — в конце | поправка автора 09.12 |
+| Пробы голосов в карточках — иллюстрация, не улика | автор хочет проверить узнаваемость; V-10 |
 
 ## Errors Encountered
 | Error | Resolution |
