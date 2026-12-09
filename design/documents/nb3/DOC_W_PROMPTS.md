@@ -1,0 +1,38 @@
+# NB3: проба износа бумаги (DOC-W, 09.12.2026)
+
+Зачем: автор 09.12 — документы слишком чистые, нужен лёгкий базовый износ; проверить, даст ли Nano Banana 3 лучше
+текстуры, чем библиотека следов. Правило ART §8 не меняется: текст документа не генерируется. W1 — основной путь
+(чистый лист без текста → слой бумаги и износа для сборки DOC-A, рельеф из него же). W2 — проверка: выдержит ли NB3
+правку целого документа без «плывущих» букв (сверка в 100 %).
+
+Настройки AI Studio: System instructions пусто, Images only, Aspect Auto, 2K, Thinking High, поиск выкл.
+
+## DOC-W1 — чистый лист с лёгким износом (картинка 1 — бумага TL-154, бумага акта 11)
+
+```
+DOC-W1. Image 1 is a flat scan of blank dense cream office form paper — use it only for the paper itself: its colour and fibre texture. Make a new image: one full blank sheet of this paper in A4 portrait, filling the whole frame edge to edge, scanned flat on a flatbed scanner under even light, seen exactly from above. The sheet is about one month old and was handled normally: it lay in a cardboard office folder and was taken out and put back many times. Show only light, quiet everyday wear: very soft waviness of the paper and a few faint soft creases, slightly greyer edges from hands (a little more along the right edge, where it was held), one corner very slightly softened and bent, faintly uneven tone. Keep the fibre texture of image 1. Absolutely no text, letters, numbers, lines, boxes, stamps, logos, stains, coffee rings, sharp fold lines, tears, holes, burns, white chips or dots. Realistic and neutral, not aged, not yellowed, not vintage. No background around the sheet.
+```
+
+## DOC-W2 — правка целого документа (картинка 1 — акт 11, чистая сборка)
+
+```
+DOC-W2. Image 1 is a scanned form document. Keep every letter, number, line, box, signature and handwritten word exactly as it is — do not redraw, retype, move or sharpen any text. Change only the paper: it is about one month old and was handled normally — it lay in a cardboard office folder and was taken out and put back many times. Add light but clearly visible everyday wear: gentle waviness that catches the scanner light as soft broad shading, a few faint soft creases (not sharp fold lines), slightly greyer edges from hands (a little more along the right edge), the bottom right corner softly bent, faintly uneven tone. The sheet edges stay straight, cleanly cut office paper edges. No new marks, no stains, no coffee rings, no tears, no extra text. Same framing: the full sheet, flat scan, seen exactly from above.
+```
+
+## Итоги пробы (09.12, сессия TECH; запуск сам через Claude in Chrome)
+
+Сравнение — `.preview/docs-tech-psych/act11_wear_1_2_3_4*.jpg`: 1 — акт 11 как сейчас (рецепт 11.json), 2 — лёгкий износ
+из библиотеки (TL-122 заломы, TL-312 тон, HF-W1 края), 3 — NB3 правит весь лист (W2), 4 — гибрид: бумага и износ из
+NB3, текст и рука — наши, побуквенно.
+
+- **W1 (чистый лист):** бумага настоящая, но износ еле виден даже после правки «сделай заметнее» (W1b); сила
+  следа всё равно задаётся кодом — годится как сырьё библиотеки, не как готовый вид.
+- **W2 (весь лист):** NB3 сохранил текст — сверка по пикселям после выравнивания: сдвиг 0,02 px, ни одного
+  лишнего штриха; пропуски — только посветлевшие тонкие линии рамок (тон, не форма). Износ правдоподобный: мягкий
+  загнутый угол, сероватый правый край, волна. Минусы: тонкие линии бледнеют, буквы чуть мягче; в первой пробе
+  края стали «рваными, как акварельная бумага» — во второй запрещено («cleanly cut edges»), прошло.
+- **Гибрид (4):** текст гарантированно наш (берётся из вёрстки, умножением), из NB3 — только бумага с износом
+  (текст из неё вынут и закрашен по соседям). Рельеф — из яркости NB3: волокно ×0,55, волна ×3 (σ 6–150 px);
+  вдавленная ручка из нашей сборки сюда пока не добавлена.
+- Попутно: пробы `act11_B/D` в медиа собраны со старой вёрстки (до аудита и A-280: «ДОКУМЕНТАЦИЯ ОБЪЕКТА»,
+  «Colton Supply»); текущая — `11_defect_act.html` (Mesa Supply). Для показа пересобрано с текущей.
