@@ -76,3 +76,12 @@ SIG-P. A flat scan of a plain white office sheet with six different real handwri
 ```
 
 Проверка: смотреть каждую крупно — генератор всё равно рисует буквы (5 — «…ott», 6 — «С»).
+
+## SIG-N — подпись Ника «НХарт» с читаемым «…арт» (лист 51, L990)
+
+Запуск 09.12, те же настройки, что SIG-P. Выбрана 2 (верх справа, с подчерком). Хорошо читаемое «т» (как «m» с чертой) —
+в 1 и 4; в остальных «т» короткая и похожа на «б».
+
+```
+SIG-N. A flat scan of a plain white office sheet with six different versions of one man's real handwritten signature in blue ballpoint pen, arranged in two columns, three rows, lots of empty space between them. The man is a 39-year-old ex-army engineer, practical and unshowy; he signs in Russian Cyrillic handwriting: the initial "Н" joined to the surname "Харт" (like "НХарт"). It must look like a quick real signature signed many times, not like calligraphy or a font: the initial can be a fast loop or a simplified stroke, letters slightly uneven, connected, a slight forward slant, some with a short underline or a tail from the last letter. But the surname ending "арт" must stay clearly readable as Cyrillic letters а, р, т in every version, so a reader can make out "...арт". Natural ballpoint ink: pressure changes, thin tapered starts and ends, slightly heavier downstrokes, tiny ink blobs where the pen paused. Each about 4 to 5 cm wide. Nothing else on the paper: no lines, no printed text, no numbers, no labels, no other words.
+```

@@ -12,7 +12,7 @@
   1 мм = 3,7795 px (A4 794×1123 px при scale 1).
 -->
 <html lang="ru"><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Caveat&family=Marck+Script&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat&display=block" rel="stylesheet">
 <style>
   html,body{margin:0;background:#fff}
   .page{position:relative;width:794px;height:1123px;box-sizing:border-box;color:#111;
@@ -31,9 +31,9 @@
   .sig .line{border-top:.8px solid #111;width:170px;margin-bottom:2px}
   .sig .cap{font-size:12px}
   .hand{position:absolute;white-space:nowrap}
-  .nick{font-family:"Marck Script",cursive;color:#1b2a6e;font-size:30px;-webkit-text-stroke:.3px #1b2a6e}
-  .nick .nm{display:inline-block;transform:rotate(-4deg) skewX(-8deg)}
-  .nick svg{position:absolute;left:0;top:0;overflow:visible} /* подпись Ника — вариант 1 (автор 09.12): слитно, наклон, подчерк с загибом; «…арт» читается (L990) */
+  /* подпись Ника — вариант 2 из NB3 SIG-N (автор 09.12): «НХарт» прописью с подчерком; «…арт» должно читаться (L990).
+     Чернила вынуты и перекрашены в пасту Ника (media: bunker-media/probes/doc_aging/51/sign/nick_sig2.png) */
+  .nick img{display:block;width:128px;transform:rotate(-2deg)}
   /* подпись психолога — вариант 1 (автор 09.12): NB3 SIG-P, чернила вынуты и перекрашены в пасту листа (media:
      bunker-media/probes/doc_aging/51/sign/psych_sig1.png); букв нет — психолог в деле без имени (A-165) */
   .psych img{display:block}
@@ -92,7 +92,7 @@
   <div class="sig" id="sigR" style="left:340px"><div class="line"></div><div class="cap">подпись психолога</div></div>
  </div>
  <div class="hand psych L-psych" id="hPsychTop"><img class="ps-top" src="file:///E:/Projects/bunker-media/probes/doc_aging/51/sign/psych_sig1.png" alt=""></div>
- <div class="hand nick L-nick" id="hNick"><span class="nm">НХарт</span><svg width="140" height="60" viewBox="0 0 140 60"><path d="M14 49 C 46 48, 86 45, 104 40 C 112 37, 113 32, 107 33" fill="none" stroke="#1b2a6e" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+ <div class="hand nick L-nick" id="hNick"><img class="nk" src="file:///E:/Projects/bunker-media/probes/doc_aging/51/sign/nick_sig2.png" alt=""></div>
  <div class="hand psych L-psych" id="hPsych"><img class="ps-bot" src="file:///E:/Projects/bunker-media/probes/doc_aging/51/sign/psych_sig1.png" alt=""></div>
 </div>
 <script>
@@ -104,7 +104,7 @@
  const sigTop = bottom + 46;
  for (const id of ['sigL','sigR']) document.getElementById(id).style.setProperty('--sigtop', sigTop + 'px');
  const place = (id, left, top) => { const e = document.getElementById(id); e.style.left = left + 'px'; e.style.top = top + 'px'; };
- place("hNick", 110, sigTop - 38);
+ place("hNick", 104, sigTop - 50);
  place('hPsych', 372, sigTop - 54);
  const c = document.getElementById('conducted');
  place('hPsychTop', col.offsetLeft + c.offsetLeft + c.offsetWidth + 14, col.offsetTop + c.offsetTop - 22);
