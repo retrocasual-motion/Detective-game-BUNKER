@@ -1,7 +1,8 @@
 """Лист 51 (верхняя половина, принят сессией документов 09.12: probes/doc_aging/51/t2f_51.png) — в кадр 22-02 кодом.
 Место — из 3D (break_detail_v3.build_sheet: верх к западу, рваный край к проёму, 0,6 м от края, поворот 6°), проекция
 камерой 22-02 + сдвиг (−73, +16) px 4K — невязка перевода координат, сверено по серому рендеру. Тон бумаги — от пола
-вокруг (×RATIO), зерно кадра, подъём рваного края и тень.  python sheet51_into_22_02.py [RATIO] [OUT]"""
+вокруг (×RATIO), зерно кадра, подъём рваного края и тень.  python sheet51_into_22_02.py [RATIO] [OUT] [SRC] [CAM] [OFFX OFFY]
+24-05 (Дэн, 13.10): CAM 24-05, сдвиг (+102, −6) px 4000×3000 — по листу серого рендера cams/24-05"""
 import sys, math, numpy as np
 sys.path.insert(0, __import__('os').path.dirname(__file__))
 from outline_pose_3d import project, L2W
@@ -21,8 +22,9 @@ SRC=sys.argv[3] if len(sys.argv)>3 else 'E:/Projects/bunker-media/case_frames/PE
 DOC='E:/Projects/bunker-media/probes/doc_aging/51/t2f_51.png'
 OUT=sys.argv[2] if len(sys.argv)>2 else 'E:/Projects/bunker-media/case_frames/PENDING/22/22-02_4K_sheet51.png'
 img=np.asarray(Image.open(SRC).convert('RGB')).astype(np.float32); H,Wd=img.shape[:2]
-OFF=np.array([-73,16],np.float32)
-dst=np.array(project('22-02',[W(s,t) for s,t in [(0,0),(0.21,0),(0.21,0.297),(0,0.297)]],Wd,H),np.float32)+OFF
+CAM=sys.argv[4] if len(sys.argv)>4 else '22-02'
+OFF=np.array([float(sys.argv[5]),float(sys.argv[6])] if len(sys.argv)>6 else [-73,16],np.float32)
+dst=np.array(project(CAM,[W(s,t) for s,t in [(0,0),(0.21,0),(0.21,0.297),(0,0.297)]],Wd,H),np.float32)+OFF
 doc=Image.open(DOC).convert('RGBA'); sw=int(np.linalg.norm(dst[0]-dst[1])*2.5)
 doc=doc.resize((sw,int(sw*doc.height/doc.width)),Image.LANCZOS); d=np.asarray(doc).astype(np.float32)
 h,w=d.shape[:2]; src=np.array([[0,0],[w,0],[w,h],[0,h]],np.float32)
