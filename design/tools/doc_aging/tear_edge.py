@@ -95,6 +95,10 @@ def main():
     lip = cv2.resize(lipm, (W, H), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
     Lb = cv2.GaussianBlur(lip, (0, 0), 0.25 * K)
     nearL = np.clip(6 * Lb * (1 - Lb) + (Lb > 0.5), 0, 1)
+    # губа не заходит на буквы: краска лежит на верхнем слое, а у буквы у края слой держится (иначе стёрла бы текст)
+    inkm = (cv2.cvtColor((img * 255).astype(np.uint8), cv2.COLOR_BGR2GRAY) < 150).astype(np.uint8)
+    inkm = cv2.dilate(inkm, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(0.5 * K) | 1,) * 2)).astype(np.float32)
+    Lb = Lb * (1 - cv2.GaussianBlur(inkm, (0, 0), 0.15 * K))
     lip = np.clip((Lb - 0.5 + 0.35 * nearL * (0.5 * n2(0.12) + 0.5 * n2(0.5))) / 0.15 + 0.5, 0, 1) * alpha
     # вид губы: волокно светлее и шероховатее, краски нет
     paper = cv2.medianBlur((img * 255).astype(np.uint8), 7).astype(np.float32) / 255

@@ -54,3 +54,15 @@ scratch, в `assemble.py` не перенесено): слой износа = (�
 Маска «чернил NB3» — только у нашего текста (±12 px), чтобы не съесть тень края листа и линию загиба угла.
 Скрипт пробы — `mix_probe.py` (пути относительные, к папке пробы); файлы — `bunker-media/probes/doc_aging/11/act11_mix6*`
 (цвет, лампа, height 16 bit, normal). В `assemble.py` не перенесено.
+
+## TEAR-2 — рваный край листа 51/42 по образцу (ART-151)
+
+Прикрепить: кадр `tear_nb3.py pair` (две половины на тёмном столе) и вырезку края TL-367 (серая бумага на чёрном).
+Настройки как у DOC-W (Images only, без поиска, Opaque, Thinking High). Ссылаться на картинки по виду, не по номеру:
+порядок вложений в AI Studio не гарантирован.
+
+```
+TEAR-2. The image with text shows two halves of one office sheet torn apart by hand, lying on a dark table, scanned from above. The other image (grey paper on black) is a real photo of a hand-torn edge of the same kind of office paper - the reference. Edit only the image with text: change ONLY the two torn edges so they look exactly like the torn edge in the reference: a narrow band of exposed paper fibre along the tear, slightly lighter and rough, fluffy uneven outline with tiny loose fibres, a faint step where the top layer of paper separated; on some stretches the fibre band is on the upper half, on others on the lower half. Keep the overall path and shape of the tear exactly as it is. Keep every letter, word, line, logo and signature exactly as they are - do not redraw, move or retype any text; letters touching the tear stay cut exactly where they are; the fibre band never covers letters. Do not change the rest of the paper, the table, the shadows, the framing or the position of the halves. Output the same framing as the image with text.
+```
+Итог 09.12 (51/42): текст не тронут (0 лишних/пропавших px); путь местами уводит — поэтому merge держит наш путь ±0,6 мм.
+
