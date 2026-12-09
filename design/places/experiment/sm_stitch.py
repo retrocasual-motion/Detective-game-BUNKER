@@ -5,6 +5,8 @@
 2. Владение: каждый пиксель яруса — ближайшему помещению (середина стены между соседями); проём двери (толщина стены
    + откосы наклонной грани) целиком — комнате, не коридору; дальше WALL_M от помещений — ровная порода.
 3. Цвет: верх стен каждой генерации приводится к общему тону (средний по всем) — шов по бетону не читается.
+4. Режимы: 2a — свой бетон генераций; 2b — верх стен по маске макета заменён одной фактурой; key (SM3) — генерация
+   получает верх стен пурпурным (sm/crop_key), фактура ложится ровно на её пурпур (+ соседний пурпур у общей стены).
 Вход: sm/crops.json, sm/crop_nb/<помещение>.png, gen/nb3_sm/<метка>.jpg. Выход: sm/stitch_<ярус>.png (+ _seams).
 Запуск: python design/places/experiment/sm_stitch.py low "Кухня=SM1-K" "Узел переходов=SM1-U" …
 """
@@ -25,6 +27,17 @@ WALL_M, BAT = 0.34, 0.40
 ROCK = np.array([30, 30, 29], np.float32)
 MODE = "2a"
 TEX, TEX_M = MEDIA / "gen/nb3_sm/SM1-C.jpg", 1.2      # фактура верха стен (2b): один квадрат = 1,2 м
+TOP_TONE = np.array([120.8, 116.3, 108.7], np.float32)  # тон верха стен (средний верх генераций SM2) — для режима key
+NEAR_OWN = 0.20                  # key: пурпур генерации берём до 20 см за границей владения, если сосед без ключа
+NEAR_KEY = 0.06                  # …и до 6 см, если у соседа свой ключ (стены генераций расходятся на 2–5 см; дальше
+                                 # чужой пурпур рваным краем наезжает на грань соседа — «поехал»)
+
+
+def magenta(img, loose=False):
+    r, g, b = img[..., 0], img[..., 1], img[..., 2]
+    if loose:                   # кайма: пурпур, смешанный с гранью или тёмной породой
+        return (r - g > 12) & (b - g > 12) & (r - b < 40)
+    return (r - g > 55) & (b - g > 55) & (r > 70) & (b > 70)
 
 
 def crop_xf(f, W, H):
@@ -103,13 +116,14 @@ def main(lvl, pairs):
     jj, ii = np.mgrid[0:Hc, 0:Wc].astype(np.float32)
     wx, wy = x0 + (ii + 0.5) / PXM, y1 - (jj + 0.5) / PXM
     out = np.zeros((Hc, Wc, 3), np.float32); have = np.zeros((Hc, Wc), bool)
-    layers, topm = {}, {}
+    layers, topm, haskey = {}, {}, {}
     for n in names:
         f = meta[n]
-        crop = np.array(Image.open(SM / "crop_nb" / f"{n}.png").convert("RGB"))
         gen = np.array(Image.open(GEN / f"{labels[n]}.jpg").convert("RGB"))
+        haskey[n] = MODE == "key" and magenta(gen.astype(np.float32)).sum() > 5000   # генерация с ключом (SM3+)
+        crop = np.array(Image.open(SM / ("crop_key" if haskey[n] else "crop_nb") / f"{n}.png").convert("RGB"))
         al, warp = register(crop, gen)
-        print(n, "подгонка", np.round(warp, 3).tolist())
+        print(n, "ключ" if haskey[n] else "макет", "подгонка", np.round(warp, 3).tolist())
         H, W = crop.shape[:2]; s, u, v = crop_xf(f, W, H)
         dx, dy = wx - f["cx"], wy - f["cy"]
         mx = (W / 2 + (dx * u[0] + dy * u[1]) / s).astype(np.float32)
@@ -124,8 +138,14 @@ def main(lvl, pairs):
         tm = (np.abs(ci - top).max(-1) <= 4).astype(np.uint8)
         tmc = cv2.remap(tm, mx, my, cv2.INTER_NEAREST, borderMode=cv2.BORDER_CONSTANT, borderValue=0) > 0
         tmc &= inside
+        if haskey[n]:           # верх стен — пурпурный ключ самой генерации (а не макет): маска ровно по её стенам
+            km = magenta(img) & inside
+            km = cv2.dilate(km.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+            ring = cv2.dilate(km.astype(np.uint8), np.ones((13, 13), np.uint8)) > 0
+            km |= ring & magenta(img, loose=True) & inside                 # розовая кайма сглаживания
+            tmc = cv2.morphologyEx(km.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)) > 0
         # остатки своего бетона генерации у края маски (стены нарисованы на 2–5 см шире макета): тот же серый — тоже верх
-        if tmc.sum() > 500:
+        if not haskey[n] and tmc.sum() > 500:
             mu = img[tmc].mean(0); dcol = np.abs(img - mu[None, None, :]).max(-1)
             ring = cv2.dilate(tmc.astype(np.uint8), np.ones((17, 17), np.uint8)) > 0
             tmc |= ring & (dcol < 22) & inside & (dimg == 0)          # в проёмах не растим: там пол
@@ -133,26 +153,45 @@ def main(lvl, pairs):
         layers[n] = (img, inside); topm[n] = tmc
     # общий тон верха стен: верх = не помещение, в пределах стены
     wallband = np.zeros((Hc, Wc), bool)
-    for n in names: wallband |= topm[n] & (own == idx[n])
+    for n in names:
+        if haskey[n]:
+            mine = (own == idx[n]).astype(np.uint8)
+            for near, others in ((NEAR_KEY, True), (NEAR_OWN, False)):
+                k = int(near * PXM) * 2 + 1
+                zone = cv2.dilate(mine, np.ones((k, k), np.uint8)) > 0
+                if not others:          # широкая зона — только на землю соседей без ключа
+                    nk = np.zeros_like(zone)
+                    for m in names:
+                        if not haskey[m]: nk |= own == idx[m]
+                    zone &= nk | (mine > 0)
+                wallband |= topm[n] & zone
+        else:
+            wallband |= topm[n] & (own == idx[n])
     wallband &= ~rock
+    for n, (img, inside) in layers.items():
+        if haskey[n]:
+            wallband |= magenta(img, loose=True) & inside & (own == idx[n]) & ~rock
     tones = {}
     for n, (img, inside) in layers.items():
         m = wallband & inside & (own == idx[n])
         if m.sum() > 500: tones[n] = img[m].mean(0)
     target = np.mean(list(tones.values()), axis=0) if tones else None
+    if MODE == "key": target = None
+    print("тон верха", None if target is None else np.round(target, 1).tolist())
     for n, (img, inside) in layers.items():
         k = (own == idx[n]) & inside & ~rock
         if target is not None and n in tones:
             img = img * (target / np.maximum(tones[n], 1))[None, None, :]
         out[k] = img[k]; have |= k
-    if MODE == "2b" and TEX.exists():
+    if MODE in ("2b", "key") and TEX.exists():
         tex = np.array(Image.open(TEX).convert("RGB")).astype(np.float32)
         th, tw = tex.shape[:2]; k = tw / TEX_M
         tx = np.mod(wx * k, tw).astype(np.float32); ty = np.mod(-wy * k, th).astype(np.float32)
         tt = cv2.remap(tex, tx, ty, cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP)
-        if target is not None: tt = tt * (target / tt.reshape(-1, 3).mean(0))[None, None, :]
+        tgt = TOP_TONE if MODE == "key" else target
+        if tgt is not None: tt = tt * (tgt / tt.reshape(-1, 3).mean(0))[None, None, :]
         wb = wallband.astype(np.float32)
-        wb = cv2.GaussianBlur(wb, (0, 0), 1.0)[..., None]
+        wb = np.maximum(wb, cv2.GaussianBlur(wb, (0, 0), 1.0))[..., None]   # внутри маски — только фактура
         sel = (wallband | (wb[..., 0] > 0.01)) & ~rock
         out[sel] = (out * (1 - wb) + tt * wb)[sel]; have |= wallband
     out[rock] = ROCK
@@ -183,5 +222,5 @@ def main(lvl, pairs):
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    if a[0] in ("2a", "2b"): MODE = a.pop(0)
+    if a[0] in ("2a", "2b", "key"): MODE = a.pop(0)
     main(a[0], a[1:])

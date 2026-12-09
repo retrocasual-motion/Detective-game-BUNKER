@@ -3,6 +3,7 @@
 В Blender массив сверху — один ровный серый (свечение). Здесь по плану v3 (bunker_graph_v3.json) строится маска
 «помещения + стена WALL_M», серое вне её становится породой. Вход и выход:
   E:/Projects/bunker-media/places/experiment/sm/crop/<имя>.png + crops.json → sm/crop_nb/<имя>.png
+  и sm/crop_key/<имя>.png — тот же кадр, верх стен пурпурный (ключ для сшивки, SM3)
 Запуск: python design/places/experiment/sm_crops.py [имя …]   (без имён — все вырезки из crops.json)
 """
 import json, math, sys
@@ -15,6 +16,7 @@ HERE = Path(__file__).resolve().parent
 G = json.load(open(HERE / "bunker_graph_v3.json", encoding="utf-8"))
 WALL_M = 0.34
 ROCK = (30, 30, 29)
+KEY = (255, 0, 255)
 
 
 def world_to_px(f, W, H):
@@ -46,6 +48,10 @@ def process(name, f):
     out = a.copy(); out[flat & ~near] = ROCK
     (SM / "crop_nb").mkdir(exist_ok=True)
     Image.fromarray(out.astype(np.uint8)).save(SM / "crop_nb" / f"{name}.png")
+    # ключ (SM3): верх стен — сплошной пурпурный, генератор сохраняет его, сшивка заменяет ровно его на бетон
+    key = out.copy(); key[flat & near] = KEY
+    (SM / "crop_key").mkdir(exist_ok=True)
+    Image.fromarray(key.astype(np.uint8)).save(SM / "crop_key" / f"{name}.png")
     print(name, "верх", tuple(int(x) for x in top), "стена", r, "пикс.")
 
 
