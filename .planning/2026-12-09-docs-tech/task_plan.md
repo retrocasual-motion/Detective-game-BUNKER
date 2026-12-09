@@ -5,7 +5,7 @@
 предложение принципов TECH, порядок работы и вопросы DT-… — без готовых текстов улик и без правки канона.
 
 ## Next Step
-Ждать ответов автора на DT-A…DT-H; после «собирай» — внести принятое в DOCUMENT_TEXT_PRINCIPLES.md и PAPER_PASSPORT.md одним пакетом.
+Ждать «мержим» по PR #177; затем шаг 0 — форма бланка психолога для 51 (поиск образцов).
 
 ## Current Phase
 Phase 5
@@ -30,7 +30,9 @@ Phase 5
 - **Status:** complete
 
 ### Phase 5: PR и сдача автору
-- [ ] PR в main, «мержим?» — только после ответа автора
+- [x] PR #177 в main
+- [x] ответы автора 09.12 (ART-148) внесены в DOCUMENT_TEXT_PRINCIPLES, PAPER_PASSPORT §0, DOC_GROUPS, ART_BIBLE §8, DECISIONS
+- [ ] «мержим» — только после ответа автора
 - **Status:** in_progress
 
 ## Decisions Made
