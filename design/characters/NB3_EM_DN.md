@@ -40,3 +40,17 @@ DN3-1 (label for the list only, do not draw it). Real unretouched photograph, sh
 
 Доводка — `finish_nb3_em_dn.py` (crop → SeedVR2 7B до 5504 × 3072 → mix 60/40). Файлы: `emma/interview_nb3/EM_IS_M_v3`,
 `dan/interview_nb3/DN_IS_M_v4` (+ `_1080`).
+
+## EM3-2 — руки Эммы (автор 10.12)
+
+Автор: «оба нравятся… кроме Эммы позы рук… неестественное положение; позу рук сохранить» — руки как в прежнем кадре.
+Красная рамка (`design/tools/nb_region_edit.py`) по EM3-1, картинка 2 — прежний `EM_IS_M_v2` только как образец позы:
+
+```
+EM3-2 (label for the list only, do not draw it). Edit Image 1, a real unretouched photograph. Inside the red rectangle only: change the woman's arm pose to the pose from Image 2: her arms are crossed in front of her waist, the way people really cross their arms while waiting, each hand resting on the opposite forearm near the elbow, relaxed, not gripping, shoulders relaxed. Keep the small watch with the round light dial and thin brown leather strap on her left wrist, dial facing outwards and visible. Keep exactly the same navy wool blazer (buttoned once, natural creases where the arms bend and cross), the same white shirt and trousers, the same chair, the same soft light from the front left and the same photographic grain and sharpness as the rest of Image 1. Real hands with natural anatomy, five fingers each, short clean nails, no polish, no rings. Then remove the red rectangle completely. Do not change anything outside the red rectangle: the face, hair, wall, chair and framing stay exactly as in Image 1. Image 2 is only a reference for the arm pose; do not copy its face, colours or framing.
+```
+
+NB3 опустил плечи и сдвинул голову на 4 px; вклейка только рамки дала двойной контур плеч. Решение: ответ NB3 выровнен по лицу
+(сдвиг +4,1 / −1,3 px) и вклеен от подбородка вниз (860,505 → 1860,1530, мягкий край 10). Лицо — пиксель в пиксель EM3-1.
+Итог — `EM_IS_M_v3` (ладони на плечах, часы на левом запястье циферблатом наружу, пять пальцев, шов у шеи проверен в 100 %).
+Дэн `DN_IS_M_v4` принят как есть.

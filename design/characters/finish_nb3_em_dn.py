@@ -4,8 +4,9 @@
 import sys, os, cv2, numpy as np
 C = "E:/Projects/bunker-media/references/"
 JOBS = {  # зрачки замерены в 100 % на кадре 2720 x 1530; EYE_Y — SCALE.md (987 - 784 * рост / 183)
-    "emma": dict(id="EM3-1", out="EM_IS_M_v3", eyes=((1306, 352), (1407, 352)), eye_y=246),
-    "dan":  dict(id="DN3-1", out="DN_IS_M_v4", eyes=((1313, 304), (1407, 304)), eye_y=194),
+    "emma": dict(id="EM3-2", src="EM3-2.png",  # EM3-1 + руки скрещены (красная рамка, автор 10.12)
+                  out="EM_IS_M_v3", eyes=((1306, 352), (1407, 352)), eye_y=246),
+    "dan":  dict(id="DN3-1", src="DN3-1.jpg", out="DN_IS_M_v4", eyes=((1313, 304), (1407, 304)), eye_y=194),
 }
 PUPILS = 75
 PATCHES = [(0.03, 0.05, 0.13, 0.25), (0.87, 0.05, 0.97, 0.25), (0.03, 0.35, 0.13, 0.55), (0.87, 0.35, 0.97, 0.55)]
@@ -16,7 +17,7 @@ def wall(a):
 
 def crop(who, j):
     D = C + f"characters/{who}/interview_nb3/"
-    im = cv2.imread(D + j["id"] + ".jpg").astype(np.float32); H, W = im.shape[:2]
+    im = cv2.imread(D + j["src"]).astype(np.float32); H, W = im.shape[:2]
     (ex0, ey), (ex1, _) = j["eyes"]
     s = PUPILS / ((ex1 - ex0) * 1920 / W); wc, hc = W / s, H / s
     x0, y0 = (ex0 + ex1) / 2 - wc / 2, ey - j["eye_y"] / 1080 * hc
@@ -39,4 +40,5 @@ def mix(who, j):
     cv2.imwrite(D + j["out"] + "_1080.png", cv2.resize(up, (1920, 1080), interpolation=cv2.INTER_AREA))
 
 for who, j in JOBS.items():
+    if len(sys.argv) > 2 and who != sys.argv[2]: continue
     (crop if sys.argv[1] == "crop" else mix)(who, j)
