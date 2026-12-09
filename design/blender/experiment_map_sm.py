@@ -430,6 +430,32 @@ def frame_of(s):
     return {"cx": cx, "cy": cy, "rot": ang, "rot_deg": math.degrees(ang), "w_m": w, "h_m": h, "aspect": name, "lvl": s.lvl}
 
 
+def build_shaft_var():
+    """Пробы детализации низа шахты (автор 09.12: «опять много пустого места»), координаты блокаута (SX — западная стена,
+    юг y −1,5 — стена поста с окном W1, север y 1,5 — стена узла связи). SHAFT_VAR = A | B | C:
+      A — только то, что есть в каноне и 3D: окно поста W1 (уже в макете), две заслонки узла связи в северной стене (BP10);
+      B — A + стояк из трёх труб в северо-восточном углу (пол — потолок, хомуты) и решётка приямка вдоль северной стены;
+      C — B + две трубы вдоль северной стены на 1,0–1,2 м с двумя задвижками.
+    Подножие марша (восточный конец, у южной стены) не трогаем (P-1)."""
+    v = os.environ.get("SHAFT_VAR", "A"); SXb = B["SX"]; box, cyl, hexc = B["box"], B["cyl"], B["hexc"]
+    STEEL, GALV, PIPE, DARK = hexc("#7d7f78"), hexc("#9a9c98"), hexc("#b9b4a6"), hexc("#2a2a28")
+    col = "shaft_var"
+    # заслонки узла связи — сквозь стену, со стороны шахты: кабельный ввод низко, вентиляционная выше (x — по узлу связи)
+    for name, x0, x1, z0, z1 in (("кабельный ввод", SXb + 0.4, SXb + 1.2, 0.5, 1.2), ("вентиляция", SXb + 2.4, SXb + 3.4, 1.6, 2.3)):
+        box(f"заслонка шахты: {name}", x0, x1, 1.5 - 0.06, 1.5, z0, z1, color=STEEL, col=col)
+    if v in ("B", "C"):
+        for k, (dx, dy, r) in enumerate(((7.25, 1.25, 0.07), (7.25, 0.95, 0.055), (6.98, 1.28, 0.055))):
+            cyl(f"стояк {k}", (SXb + dx, dy, 0.0), (SXb + dx, dy, 2.6), r, PIPE, col)
+            for z in (0.4, 1.4, 2.4):
+                cyl(f"хомут стояка {k} {z}", (SXb + dx, dy, z - 0.02), (SXb + dx, dy, z + 0.02), r + 0.012, GALV, col)
+        box("решётка приямка", SXb + 1.8, SXb + 6.7, 1.5 - 0.4, 1.5 - 0.15, 0.0, 0.026, color=DARK, col=col)
+    if v == "C":
+        for k, z in enumerate((1.0, 1.2)):
+            cyl(f"труба северной стены низ {k}", (SXb + 0.3, 1.42, z), (SXb + 6.9, 1.42, z), 0.045, PIPE, col)
+        for x in (SXb + 2.2, SXb + 4.9):
+            box(f"задвижка {x:.1f}", x - 0.09, x + 0.09, 1.30, 1.50, 0.9, 1.3, color=STEEL, col=col)
+
+
 def main():
     for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)
     for c in list(bpy.data.collections): bpy.data.collections.remove(c)
@@ -446,6 +472,7 @@ def main():
     build_furniture_sm()
     build_corridor_details()
     V3["run_mapped"](B["build_shaft_details"])
+    if os.environ.get("SHAFT_VAR"): V3["run_mapped"](build_shaft_var)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "map_sm.blend"))
     setup_render(); add_lights(); add_corridor_lights()
     meta_p = os.path.join(OUT, "crops.json")
