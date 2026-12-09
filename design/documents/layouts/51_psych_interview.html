@@ -34,7 +34,11 @@
   .nick{font-family:"Marck Script",cursive;color:#1b2a6e;font-size:30px;-webkit-text-stroke:.3px #1b2a6e}
   .nick .nm{display:inline-block;transform:rotate(-4deg) skewX(-8deg)}
   .nick svg{position:absolute;left:0;top:0;overflow:visible} /* подпись Ника — вариант 1 (автор 09.12): слитно, наклон, подчерк с загибом; «…арт» читается (L990) */
-  .psych svg{display:block} /* росчерк без букв: психолог в деле без имени (A-165) */
+  /* подпись психолога — вариант 1 (автор 09.12): NB3 SIG-P, чернила вынуты и перекрашены в пасту листа (media:
+     bunker-media/probes/doc_aging/51/sign/psych_sig1.png); букв нет — психолог в деле без имени (A-165) */
+  .psych img{display:block}
+  .ps-bot{width:150px;transform:rotate(-3deg)}
+  .ps-top{width:112px;transform:rotate(-1.5deg)}
   body[data-layer="print"] .L-nick, body[data-layer="print"] .L-psych,
   body[data-layer="nick"] .L-print, body[data-layer="nick"] .L-psych,
   body[data-layer="psych"] .L-print, body[data-layer="psych"] .L-nick{visibility:hidden}
@@ -87,9 +91,9 @@
   <div class="sig" id="sigL" style="left:94.5px"><div class="line"></div><div class="cap">подпись участника</div></div>
   <div class="sig" id="sigR" style="left:340px"><div class="line"></div><div class="cap">подпись психолога</div></div>
  </div>
- <div class="hand psych L-psych" id="hPsychTop"><svg width="120" height="40" viewBox="0 0 120 40"><path d="M4 28 C 14 6, 22 6, 20 26 C 18 38, 30 10, 40 14 C 48 18, 38 32, 50 24 C 60 16, 62 28, 72 20 C 80 14, 84 26, 96 18 L 116 12" fill="none" stroke="#14204f" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+ <div class="hand psych L-psych" id="hPsychTop"><img class="ps-top" src="file:///E:/Projects/bunker-media/probes/doc_aging/51/sign/psych_sig1.png" alt=""></div>
  <div class="hand nick L-nick" id="hNick"><span class="nm">НХарт</span><svg width="140" height="60" viewBox="0 0 140 60"><path d="M14 49 C 46 48, 86 45, 104 40 C 112 37, 113 32, 107 33" fill="none" stroke="#1b2a6e" stroke-width="1.3" stroke-linecap="round"/></svg></div>
- <div class="hand psych L-psych" id="hPsych"><svg width="120" height="40" viewBox="0 0 120 40"><path d="M4 28 C 14 6, 22 6, 20 26 C 18 38, 30 10, 40 14 C 48 18, 38 32, 50 24 C 60 16, 62 28, 72 20 C 80 14, 84 26, 96 18 L 116 12" fill="none" stroke="#14204f" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+ <div class="hand psych L-psych" id="hPsych"><img class="ps-bot" src="file:///E:/Projects/bunker-media/probes/doc_aging/51/sign/psych_sig1.png" alt=""></div>
 </div>
 <script>
  // раскладка по факту: подписи — под колонкой; рукописные слои — к своим графам
@@ -101,10 +105,10 @@
  for (const id of ['sigL','sigR']) document.getElementById(id).style.setProperty('--sigtop', sigTop + 'px');
  const place = (id, left, top) => { const e = document.getElementById(id); e.style.left = left + 'px'; e.style.top = top + 'px'; };
  place("hNick", 110, sigTop - 38);
- place('hPsych', 362, sigTop - 36);
+ place('hPsych', 372, sigTop - 54);
  const c = document.getElementById('conducted');
- place('hPsychTop', col.offsetLeft + c.offsetLeft + c.offsetWidth + 14, col.offsetTop + c.offsetTop - 6);
+ place('hPsychTop', col.offsetLeft + c.offsetLeft + c.offsetWidth + 14, col.offsetTop + c.offsetTop - 22);
  window.__overflow = sigTop + 22 > 1123 - 50;
- document.fonts.ready.then(()=>document.body.dataset.ready='1');
+ Promise.all([document.fonts.ready, ...[...document.images].map(i => i.complete ? 1 : new Promise(r => { i.onload = i.onerror = r; }))]).then(()=>document.body.dataset.ready='1');
 </script>
 </body></html>

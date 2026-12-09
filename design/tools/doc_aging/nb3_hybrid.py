@@ -99,6 +99,12 @@ def main():
         pass
     # 1. бумага NB3 без его текста, наш текст умножением
     near = cv2.dilate((g1 < 0.85).astype(np.uint8), np.ones((25, 25), np.uint8)) > 0
+    # у рукописи — шире: подпись в вёрстке могла смениться после кадра NB3, его старые штрихи не должны остаться
+    for hand in R.get('hands', {}):
+        lp = f'{a.prefix}_{hand}.png'
+        if os.path.exists(lp):
+            hz = (cv2.cvtColor(rd(lp, cv2.IMREAD_COLOR), cv2.COLOR_BGR2GRAY) < 200).astype(np.uint8)
+            near |= cv2.dilate(hz, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (61, 61))) > 0
     m = cv2.dilate(((g1 < 0.85) | ((gn < 0.75) & near)).astype(np.uint8), np.ones((7, 7), np.uint8))
     paper_ours = fill(c1, m); paper_nb = fill(nb, m)
     ink = np.clip(c1 / np.maximum(paper_ours, 1e-3), 0, 1)

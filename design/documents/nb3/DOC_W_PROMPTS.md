@@ -66,3 +66,13 @@ TEAR-2. The image with text shows two halves of one office sheet torn apart by h
 ```
 Итог 09.12 (51/42): текст не тронут (0 лишних/пропавших px); путь местами уводит — поэтому merge держит наш путь ±0,6 мм.
 
+## SIG-P — неразборчивые подписи шариковой ручкой (лист 51, психолог; A-165)
+
+Запуск 09.12 (второй аккаунт AI Studio, Images only, 2K, Opaque, Thinking High, без поиска). Ответ — 6 подписей
+на белом листе; выбрана 1 (верх слева). Чернила вынимаются по синему каналу и перекрашиваются в пасту листа.
+
+```
+SIG-P. A flat scan of a plain white office sheet with six different real handwritten signatures in blue ballpoint pen, arranged in two columns, three rows, lots of empty space between them. Each is the quick everyday signature of a different adult professional (like doctors sign medical forms): fast, confident, signed thousands of times. Make them look completely real: natural ballpoint ink with pressure changes, thin tapered starts and ends, slightly heavier on downstrokes, tiny ink blobs where the pen paused, loops that overlap and cross, uneven letter heights, a slight slant, some with an underline or a return stroke, one with a separate short dot or tick. They must be illegible: no readable letters, no readable names or initials, no words, in no alphabet - just the flow of handwriting. Each about 4 to 6 cm wide, about the size of a real signature. Nothing else on the paper: no lines, no printed text, no numbers, no labels.
+```
+
+Проверка: смотреть каждую крупно — генератор всё равно рисует буквы (5 — «…ott», 6 — «С»).
