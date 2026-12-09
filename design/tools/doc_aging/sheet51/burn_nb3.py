@@ -49,7 +49,7 @@ def zones(img, L):
     ys = np.arange(H) / K
     rng = np.random.default_rng(5); kn = np.interp(ys, np.linspace(0, 297, 14), rng.uniform(-4, 4, 14))
     for y in range(int((ls[0]['top'] - 2) * K), int((ls[-1]['bottom'] + 2) * K)):
-        dark[y, int((22 + kn[y]) * K):int(145 * K)] = 1
+        dark[y, int((13 + kn[y]) * K):int(145 * K)] = 1
     dark = dark > 0
     keep = np.zeros((H, W), np.uint8)
     for _, base, x0, x1 in GOOD:
