@@ -123,7 +123,14 @@ def main(lvl, pairs):
         top = vals[0] if vals else np.array([132, 132, 130])
         tm = (np.abs(ci - top).max(-1) <= 4).astype(np.uint8)
         tmc = cv2.remap(tm, mx, my, cv2.INTER_NEAREST, borderMode=cv2.BORDER_CONSTANT, borderValue=0) > 0
-        layers[n] = (img, inside); topm[n] = tmc & inside
+        tmc &= inside
+        # остатки своего бетона генерации у края маски (стены нарисованы на 2–5 см шире макета): тот же серый — тоже верх
+        if tmc.sum() > 500:
+            mu = img[tmc].mean(0); dcol = np.abs(img - mu[None, None, :]).max(-1)
+            ring = cv2.dilate(tmc.astype(np.uint8), np.ones((17, 17), np.uint8)) > 0
+            tmc |= ring & (dcol < 22) & inside & (dimg == 0)          # в проёмах не растим: там пол
+            tmc = cv2.dilate(tmc.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+        layers[n] = (img, inside); topm[n] = tmc
     # общий тон верха стен: верх = не помещение, в пределах стены
     wallband = np.zeros((Hc, Wc), bool)
     for n in names: wallband |= topm[n] & (own == idx[n])

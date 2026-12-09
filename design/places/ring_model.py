@@ -175,6 +175,118 @@ class Door:
                 add(add(c, mul(u, d)), mul(v, hw)), add(add(c, mul(u, -d)), mul(v, hw))]
 
 
+# ---------------------------------------------------------------- стены впритык (автор 09.12, карта SM-B)
+# Комнаты-секторы у прямых узлов и у дуг другого радиуса стояли с клином или полосой породы до соседа (на карте —
+# чёрный зазор). Каждая перечисленная комната растёт в своих направлениях (p± — по дуге, r± — по радиусу) до стены
+# WALL_T до ближайшего помещения; где соседа нет в пределах FLUSH_MAX — контур прежний. Исходный контур — s.polys0,
+# сдвиги точек стены — s.flush (для мебели у этой стены).
+WALL_T, FLUSH_MAX = 0.30, 1.5
+FLUSH_MAX_ROOM = {"Техническая": 2.6}           # серп до марша общей лестницы — до 2,2 м
+FLUSH = {
+    "Техническая": ("p+", "r-"), "Кухня": ("p+",), "Холодный склад": ("p-",), "Склад": ("p+",),
+    "Снаряжение": ("p+",), "Узел связи": ("r-",), "Кладовая": ("r-",),
+    "Хоз. помещение": ("p-",), "Комната анкет": ("r-",), "Кабинет руководителя": ("r+", "p-"),
+    "Общая зона": ("r-",), "Медкабинет": ("p+", "p-"), "Склад мед.": ("p+", "p-"),
+}
+
+
+def _densify(poly, step=0.1):
+    out = []
+    for i in range(len(poly)):
+        a, b = poly[i], poly[(i + 1) % len(poly)]
+        n = max(1, int(math.hypot(b[0] - a[0], b[1] - a[1]) / step))
+        out += [(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n) for k in range(n)]
+    return out
+
+
+def _rdp(pts, tol=0.01):
+    """Упрощение ломаной (Рамер — Дуглас — Пекер), концы сохраняются."""
+    if len(pts) < 3: return list(pts)
+    (ax, ay), (bx, by) = pts[0], pts[-1]
+    dx, dy = bx - ax, by - ay; L = math.hypot(dx, dy) or 1e-12
+    dm, im = -1, 0
+    for i in range(1, len(pts) - 1):
+        d = abs((pts[i][0] - ax) * dy - (pts[i][1] - ay) * dx) / L
+        if d > dm: dm, im = d, i
+    if dm <= tol: return [pts[0], pts[-1]]
+    return _rdp(pts[:im + 1], tol)[:-1] + _rdp(pts[im:], tol)
+
+
+def _simplify_ring(pl, tol=0.01):
+    k = max(range(len(pl)), key=lambda i: math.hypot(pl[i][0] - pl[0][0], pl[i][1] - pl[0][1]))
+    a = _rdp(pl[:k + 1] if k else pl, tol); b = _rdp(pl[k:] + [pl[0]], tol)
+    return a[:-1] + b[:-1]
+
+
+def _seg_d(px, py, E):
+    """Расстояние от точки до набора отрезков E (N×4)."""
+    import numpy as np
+    ax, ay, bx, by = E[:, 0], E[:, 1], E[:, 2], E[:, 3]
+    dx, dy = bx - ax, by - ay; L = dx * dx + dy * dy
+    t = np.clip(((px - ax) * dx + (py - ay) * dy) / np.maximum(L, 1e-12), 0, 1)
+    return float(np.min(np.hypot(px - ax - t * dx, py - ay - t * dy))) if len(E) else 1e9
+
+
+def _sweep(pt, d, s):
+    phi, r = polar(pt)
+    if d[0] == "p": return W(phi + (1 if d[1] == "+" else -1) * s / r, r)
+    return W(phi, r + (1 if d[1] == "+" else -1) * s)
+
+
+def flush_walls(md, names=None):
+    import numpy as np
+    M = md["M"]
+    for name in (names or FLUSH):
+        sp_ = M.get(name)
+        if sp_ is None: continue
+        others = [o for o in M.values() if o.lvl == sp_.lvl and o.name != name]
+        E = np.array([(*pl[i], *pl[(i + 1) % len(pl)]) for o in others for pl in o.polys for i in range(len(pl))])
+        sp_.polys0 = [list(pl) for pl in sp_.polys]; sp_.flush = []
+        new_polys = []
+        for pl in sp_.polys:
+            cur = pl
+            for d in FLUSH[name]:                                  # направления по очереди, каждое — от текущего контура
+                q = _densify(cur); moved = list(q)
+                for i, v in enumerate(q):
+                    a, b = _sweep(v, d, 0.04), _sweep(v, d, -0.04)
+                    if pip(a, q) or not pip(b, q): continue          # не на стороне, смотрящей в направлении d
+                    if _seg_d(*v, E) <= WALL_T + 0.005: continue
+                    s, hit = 0.0, None
+                    while s < FLUSH_MAX_ROOM.get(name, FLUSH_MAX):
+                        s += 0.01; w = _sweep(v, d, s)
+                        if _seg_d(*w, E) <= WALL_T: hit = _sweep(v, d, s - 0.01); break
+                    if hit: moved[i] = hit
+                sp_.flush.append((q, moved))
+                cur = moved
+            new_polys.append(_simplify_ring(cur) if cur is not pl else pl)
+        sp_.polys = new_polys
+    return md
+
+
+def flush_furn(md, room, fp, near=0.25):
+    """Мебель у сдвинутой стены едет со стеной: если ближайшая к вещи стена комнаты сдвинулась, каждая точка следа
+    смещается как ближайшая сдвинутая точка этой стены (у клина вещь встаёт вдоль новой стены)."""
+    s = md["M"][room]
+    for q, moved in getattr(s, "flush", None) or []:
+        cx = sum(x for x, _ in fp) / len(fp); cy = sum(y for _, y in fp) / len(fp)
+        dv = [math.hypot(b[0] - a[0], b[1] - a[1]) > 0.02 for a, b in zip(q, moved)]
+        if not any(dv): continue
+        i = min(range(len(q)), key=lambda k: math.hypot(cx - q[k][0], cy - q[k][1]))
+        if not dv[i]: continue                                   # ближе всего — несдвинутая стена
+        mv = [k for k in range(len(q)) if dv[k]]
+        if min(math.hypot(x - q[k][0], y - q[k][1]) for x, y in fp for k in mv) > near: continue
+        # все точки следа у стены должны прилегать к сдвинутой её части (у края клина вещь не трогаем)
+        touch = [min(range(len(q)), key=lambda k: math.hypot(x - q[k][0], y - q[k][1])) for x, y in fp]
+        touch = [k for (x, y), k in zip(fp, touch) if math.hypot(x - q[k][0], y - q[k][1]) <= near]
+        if not all(dv[k] for k in touch): continue
+        out = []
+        for x, y in fp:
+            k = min(mv, key=lambda k: math.hypot(x - q[k][0], y - q[k][1]))
+            out.append((x + moved[k][0] - q[k][0], y + moved[k][1] - q[k][1]))
+        fp = out
+    return fp
+
+
 # ---------------------------------------------------------------- маршруты v2.1 (ломаные из Blender, как в эскизе дуг)
 OLD = {
  "R1": ("кабинет → площадка", [[20.5,0,4],[26.7,0,4]], None),
@@ -981,6 +1093,7 @@ def furn_world(md, FURN):
             fp = bent_poly(m, x0, x1, y0, y1)
         else:
             fp = obb(m.P(cx, cy), m.ang(cx, cy), x1 - x0, y1 - y0)
+        fp = flush_furn(md, room, fp)
         out.append((room, name, fp, z0, z1, col))
     for name, c, a, L, d, z0, z1 in rp_furniture(md):
         out.append(("Радиопост", name, obb(c, a, L, d), z0, z1, (0.3, 0.3, 0.3, 1)))
@@ -1121,7 +1234,7 @@ def model():
             t = {r[0]: r for r in route_table(build(dict(phi_H1=h1, phi_m=pm, g_short=mid, small=False)))}
             if t["R3"][4] > 0: lo = mid
             else: hi = mid
-        _CACHE["m"] = build(dict(phi_H1=h1, phi_m=pm, g_short=(lo + hi) / 2))
+        _CACHE["m"] = flush_walls(build(dict(phi_H1=h1, phi_m=pm, g_short=(lo + hi) / 2)))
     return _CACHE["m"]
 
 

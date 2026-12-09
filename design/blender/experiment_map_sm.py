@@ -137,7 +137,8 @@ def build_floors_doors():
         u = (math.cos(d.ang), math.sin(d.ang)); v = (-u[1], u[0])
         for sgn in (-1, 1):
             obox(f"fr_{k}_{sgn}", R.add(d.p, R.mul(v, sgn * (d.w / 2 + 0.04))), d.ang, 0.5, 0.08, z0, z0 + DOOR_H, c, "frames")
-        obox(f"fd_{k}", d.p, d.ang, max(d.depth, 0.3 + 2 * BAT + 0.2), d.w, z0, z0 + 0.02, (0.6, 0.6, 0.6, 1), "floors")
+        # пол проёма: стена 0,3 + откосы с двух сторон; на мм ниже пола комнат (без мерцания там, где перекрываются)
+        obox(f"fd_{k}", d.p, d.ang, 0.3 + 2 * BAT + 0.06, d.w, z0, z0 + 0.019, (0.6, 0.6, 0.6, 1), "floors")
         obox(f"th_{k}", d.p, d.ang, 0.36, d.w, z0, z0 + 0.025, (0.32, 0.33, 0.34, 1), "frames")
 
 
@@ -178,6 +179,65 @@ def build_furniture_sm():
         if picked: shifts.append((room, name, round(math.hypot(sx, sy), 2)))
         prism(f"m_{room}_{name}", fp2, zl + 0.02 + z0, zl + 0.02 + z1, color=tuple(col), col="furn")
     open(os.path.join(OUT, "furn_shift.txt"), "w", encoding="utf-8").write(chr(10).join(map(str, shifts)))
+
+
+# ---------------------------------------------------------------- оборудование аварийного выхода (из макета AE-3)
+AE_COL = {"floor": (0.30, 0.30, 0.285), "shaft": (0.27, 0.265, 0.25), "steel": (0.55, 0.55, 0.53),
+          "grate": (0.40, 0.40, 0.38), "pit": (0.11, 0.11, 0.105), "frame": (0.115, 0.115, 0.05),
+          "ochre": (0.16, 0.10, 0.035), "chest": (0.13, 0.135, 0.10), "duct": (0.38, 0.38, 0.36),
+          "unit": (0.20, 0.22, 0.18), "glass": (0.9, 0.88, 0.85), "concrete": (0.46, 0.45, 0.42)}
+
+
+def build_emergency_exit_sm():
+    """Вещи принятого макета AE-3 (emergency_exit_c2_tile.py, кадр отсека: центр 0,0, дверь в узел по +x) — в мир.
+    Стены, порода, пол без приямка, двери, свет и камера макета не берутся (их строит карта). Вещи у наклонных стен
+    отодвинуты, как мебель (build_furniture_sm); шахта с перегородками — в полную высоту, без сдвига."""
+    src = open(os.path.join(HERE, "emergency_exit_c2_tile.py"), encoding="utf-8").read()
+    src = src[:src.rindex(chr(10) + "build()")].replace("bpy.ops.render.render(write_still=True)", "pass")
+    T = {"__name__": "ae_tile", "__file__": os.path.join(HERE, "emergency_exit_c2_tile.py")}
+    argv = sys.argv; sys.argv = [argv[0], "--", os.path.join(OUT, "_ae_unused.png"), "1"]
+    exec(compile(src, T["__file__"], "exec"), T); T["build"](); sys.argv = argv
+    drop = ("walls", "inner", "nothing", "rock", "jamb", "beyond", "pk")
+    for o in list(bpy.data.objects):
+        if o.type != "MESH" or o.name.split(".")[0] in drop: bpy.data.objects.remove(o, do_unlink=True)
+    sp = M["Аварийный выход"]; mF = V3["md"]["maps"]["F"]; zl = LVL[sp.lvl] + 0.02
+    c = mF.P(2.85, 6.8); ey = mF.axis(2.85, 6.8, "y"); ux = (-ey[0], -ey[1]); uy = (-ux[1], ux[0])
+    RW, RH = T["RW"], T["RH"]
+    groups = {}
+    for o in bpy.data.objects:
+        if o.type != "MESH": continue
+        m = o.data.materials[0].name.split(".")[0] if o.data.materials else "concrete"
+        o.color = (*AE_COL.get(m, (0.4, 0.4, 0.4)), 1)
+        x, y, z = o.matrix_world.translation; nm = o.name.split(".")[0]
+        if nm == "floor": g = "floor"
+        elif nm.startswith(("unit", "crank", "duct")) or (z > 1.9 and math.hypot(x - 0.35, y - (RH - 0.1)) > 0.4): g = "unit"
+        elif nm == "chest" or nm.startswith("chest_"): g = "chest"
+        elif z > 1.9: g = "lamp"
+        else: g = "shaft"
+        groups.setdefault(g, []).append(o)
+        if nm.startswith("part_"): o.name = "mass_ae_" + nm           # срез перегородок — как верх стен
+    # кадр отсека → мир: поворот + перенос, z от пола яруса
+    rot = math.atan2(ux[1], ux[0])
+    from mathutils import Matrix
+    Mw = Matrix.Translation((c[0], c[1], zl)) @ Matrix.Rotation(rot, 4, "Z")
+    for o in bpy.data.objects:
+        if o.type == "MESH": o.matrix_world = Mw @ o.matrix_world
+    for o in groups.get("floor", []): o.name = "ae_floor"           # пол отсека с приямком — заменит пол карты
+    WE = wall_edges(sp)
+    for g, obs in groups.items():
+        if g in ("floor", "shaft"): continue
+        pts = [o.matrix_world @ Vector(cn) for o in obs for cn in o.bound_box]
+        key = [o for o in obs if o.name.startswith(("unit_body", "chest", "plafond"))] or obs
+        z1 = max((o.matrix_world @ Vector(cn)).z for o in key for cn in o.bound_box) - zl
+        need = max(0.0, BAT * (1 - (z1 + 0.02) / HC)) + 0.02
+        fp = [(p.x, p.y) for p in pts]; picked = []
+        for a, b, nrm in WE:
+            if min(seg_dist(q, a, b) for q in fp) > 0.15: continue
+            if any(abs(nrm[0] * m_[0] + nrm[1] * m_[1]) > 0.85 for m_ in picked): continue
+            picked.append(nrm)
+        sx = sum(m_[0] for m_ in picked) * need; sy = sum(m_[1] for m_ in picked) * need
+        for o in obs: o.location.x += sx; o.location.y += sy
+        print("AE", g, "сдвиг", round(math.hypot(sx, sy), 2), "верх", round(z1, 2))
 
 
 def cyl(name, a, b, z, r, color, col):
@@ -373,9 +433,14 @@ def main():
     for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)
     for c in list(bpy.data.collections): bpy.data.collections.remove(c)
     COL.clear()
+    build_emergency_exit_sm()            # первым: макет AE-3 при сборке очищает сцену
     B["furniture_v21"]()
     build_mass()
     build_floors_doors()
+    for o in list(bpy.data.objects):     # пол отсека — из макета AE-3 (с приямком шахты)
+        if o.name.startswith("f_Аварийный выход"): bpy.data.objects.remove(o, do_unlink=True)
+    for o in bpy.data.objects:
+        if o.name.startswith("ae_floor"): o.name = "f_ae"
     V3["run_mapped"](V3["build_east_stair_v3"])
     build_furniture_sm()
     build_corridor_details()
