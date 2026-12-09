@@ -276,13 +276,25 @@ def flush_furn(md, room, fp, near=0.25):
         mv = [k for k in range(len(q)) if dv[k]]
         if min(math.hypot(x - q[k][0], y - q[k][1]) for x, y in fp for k in mv) > near: continue
         # все точки следа у стены должны прилегать к сдвинутой её части (у края клина вещь не трогаем)
-        touch = [min(range(len(q)), key=lambda k: math.hypot(x - q[k][0], y - q[k][1])) for x, y in fp]
-        touch = [k for (x, y), k in zip(fp, touch) if math.hypot(x - q[k][0], y - q[k][1]) <= near]
-        if not all(dv[k] for k in touch): continue
+        near_k = [min(range(len(q)), key=lambda k: math.hypot(x - q[k][0], y - q[k][1])) for x, y in fp]
+        touch = [(x, y, k) for (x, y), k in zip(fp, near_k) if math.hypot(x - q[k][0], y - q[k][1]) <= near]
+        # точка у угла (рядом с несдвинутой стеной, но в пределах near от сдвинутой части) не мешает: стеллаж
+        # вдоль сдвинутой стены упирается торцом в соседнюю (Склад, 09.12 — стоял в 0,85 м от стены)
+        far = [k for x, y, k in touch if not dv[k] and
+               min(math.hypot(x - q[m][0], y - q[m][1]) for m in mv) > near]
+        if far and len(far) * 2 >= len(touch): continue
         out = []
         for x, y in fp:
             k = min(mv, key=lambda k: math.hypot(x - q[k][0], y - q[k][1]))
-            out.append((x + moved[k][0] - q[k][0], y + moved[k][1] - q[k][1]))
+            nx, ny = x + moved[k][0] - q[k][0], y + moved[k][1] - q[k][1]
+            if far or not pip((nx, ny), moved):              # у угла не заходить в соседнюю стену: назад до контура
+                lo, hi = 0.0, 1.0
+                for _ in range(20):
+                    t = (lo + hi) / 2
+                    if pip((x + (nx - x) * t, y + (ny - y) * t), moved): lo = t
+                    else: hi = t
+                if not pip((nx, ny), moved): nx, ny = x + (nx - x) * lo, y + (ny - y) * lo
+            out.append((nx, ny))
         fp = out
     return fp
 
