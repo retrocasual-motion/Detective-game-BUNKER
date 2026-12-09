@@ -171,6 +171,19 @@ def main(lvl, pairs):
     for n, (img, inside) in layers.items():
         if haskey[n]:
             wallband |= magenta(img, loose=True) & inside & (own == idx[n]) & ~rock
+    # у помещений без генерации верх стены — по геометрии плана: край ровный, по контуру помещения
+    # (иначе край повторяет пурпур соседней генерации и выходит рваным; автор 09.12)
+    oimg = Image.new("1", (Wc, Hc), 0); od = ImageDraw.Draw(oimg)
+    for d in D:
+        if d.lvl != lvl: continue
+        u = (math.cos(d.ang), math.sin(d.ang)); v = (-u[1], u[0])
+        od.polygon([P((d.p[0] + su * u[0] + sv * d.w / 2 * v[0], d.p[1] + su * u[1] + sv * d.w / 2 * v[1]))
+                    for su, sv in ((-0.4, -1), (0.4, -1), (0.4, 1), (-0.4, 1))], fill=1)
+    opening = np.array(oimg)
+    gen_ids = np.array([idx[n] for n in names])
+    ng = (own > 0) & ~np.isin(own, gen_ids)
+    geo_top = (lab == 0) & ~rock & ~opening
+    wallband = (wallband & ~(ng & ((lab > 0) | opening))) | (geo_top & ng)
     tones = {}
     for n, (img, inside) in layers.items():
         m = wallband & inside & (own == idx[n])
