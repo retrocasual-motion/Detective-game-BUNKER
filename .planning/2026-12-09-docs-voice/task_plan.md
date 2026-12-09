@@ -6,7 +6,7 @@
 канона.
 
 ## Current Phase
-Phase 7 — голоса сданы автору, ждём ответов LV-A…LV-G и «мержим?»
+Phase 8 — skill live-speech сделан; дальше слепая проба голосов (LV-F), затем интервью Ника по «да»
 
 ## Phases
 ### Phase 1: чтение пакета и правил — complete
@@ -21,10 +21,15 @@ TXT-01…12, арт-библия §8, PAPER_PASSPORT, WEAR, HANDS_BRIEF, documen
 wordflowlab, haowjy character-sim, советы сценаристов, ложь, речь о травме, Земская, Нора Галь, перевод сленга) →
 `design/documents/voice/RESEARCH.md`; принципы → `LIVE_SPEECH.md`; карточки → `CHARACTERS.md`; отношения →
 `RELATIONS.md`; вопросы LV-A…LV-G → `VOICE_PLAN.md`. Лист 51 отложен до финального этапа.
-### Phase 7: сдача автору — in_progress
+### Phase 7: решения автора LV-A…LV-G — complete (A2, B2, C2, D1 с уточнением, E3, G1)
+### Phase 8: skill live-speech — complete
+`.claude/skills/live-speech/`: SKILL.md, references (ai-markers-ru, genre-texts, blind-test), scripts (speech_check.py,
+rules.json). Проверка: на всём пакете v3.5 в режиме «жанр» одна находка (канонное «звучит как» Мики — снимается
+`--speaker mika`); текст-приманка ловится по всем группам; сверка чисел работает.
+### Phase 9: слепая проба — pending
 
 ## Next Step
-Ответы автора LV-A…LV-G → правка карточек → слепая проба голосов (LV-F) → интервью Ника по «да» автора.
+Слепая проба голосов (LV-F, сценки без имён, сначала помощником) → интервью Ника по «да» автора.
 Вид листа 51 и 42 (DV-A, B, C, I) — в самом конце. Свериться с DOC_GROUPS.md сессии TECH, когда он появится.
 
 ## Decisions Made
