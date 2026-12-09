@@ -337,6 +337,8 @@ P = dict(
                                  # служебные малые, жилые небольшие, зал на 9 человек; двери на месте (см. SMALL ниже)
     stair_arc=True,              # ST-B (автор 06.12): общая лестница по дуге R 11,45 м; False — хордой, как в v2.1
     shaft_arc=True,              # ST-C (автор 06.12, «сначала сломанную по дуге»): шахта и восточная лестница по дуге R 20,2
+    rp_cut=False,                # RP (автор 09.12, «бессмысленный пустой угол»): без выступа поста за торцом шахты
+    us_fill=False,               # US (автор 09.12, «много пустого места»): кросс, вторая стойка и шкаф в узле связи
 )
 
 
@@ -360,10 +362,15 @@ SMALL = dict(
     us_w=2.0, us_e=30.5,        # узел связи: сектор у двери 2 м, у шахты — до x 30,5
     kl=(3.4, 3.4),              # кладовая
     rp_len=4.6,                 # радиопост вдоль внутренней стены (было 6,8)
+    us_d=0.0,                   # узел связи: на сколько мельче (дальняя стена ближе к шахте), м
     kit_pt=(-4.6, 5.6),         # где Габриэль на кухне (дальний угол)
     tech_pt=(-0.9, -2.0),       # Дэн у панели отметки
     med_pt=(-21.6, -2.45),      # Кейт у терминала медкабинета (стул у стола)
 )
+# пробы вариантов без правки файла: RING_VARIANT='{"P": {...}, "SMALL": {...}}' (макет и проверки читают те же значения)
+import os as _os, json as _json
+_RV = _json.loads(_os.environ.get("RING_VARIANT", "{}"))
+P.update(_RV.get("P", {})); SMALL.update(_RV.get("SMALL", {}))
 
 
 def build(p=None):
@@ -426,8 +433,11 @@ def build(p=None):
         wall = lambda ph: 18.4 / math.cos(ph - phiS)             # прямая стена шахты
         ph_c = phiS + math.acos(18.4 / rp_cap)
     poly = [W(rp_a + (gEnd - rp_a) * i / 30, rp_in) for i in range(31)]
-    poly += [W(gEnd, rp_cap)] + [W(gEnd - (gEnd - ph_c) * i / 6, rp_cap) for i in range(1, 7)]
-    poly += [W(ph_c - (ph_c - rp_a) * i / 40, wall(ph_c - (ph_c - rp_a) * i / 40)) for i in range(0 if p["shaft_arc"] else 1, 41)]
+    if p.get("rp_cut"):                                          # без выступа: внешняя стена — по линии стены шахты до торца G
+        poly += [W(gEnd - (gEnd - rp_a) * i / 40, wall(gEnd - (gEnd - rp_a) * i / 40)) for i in range(41)]
+    else:
+        poly += [W(gEnd, rp_cap)] + [W(gEnd - (gEnd - ph_c) * i / 6, rp_cap) for i in range(1, 7)]
+        poly += [W(ph_c - (ph_c - rp_a) * i / 40, wall(ph_c - (ph_c - rp_a) * i / 40)) for i in range(0 if p["shaft_arc"] else 1, 41)]
     sp("Радиопост", "low", "work", "room", [poly], None, (26.3, 33.5, -7.5, -1.8))
     M["Радиопост"].geo = dict(a=rp_a, b=gEnd, r_in=rp_in, cap=rp_cap, ph_c=ph_c, phiS=phiS)
     # машинный зал и холодный склад — между G и E
@@ -447,10 +457,11 @@ def build(p=None):
     u0 = phiS - uw / 23.8; ul = ue - SX_OLD
     poly = [W(u0 + (phiS - u0) * i / 30, 22.0) for i in range(31)]
     poly += [mSh.P(SX_OLD + ul * i / 10, 1.8) for i in range(1, 11)]
-    poly += [mSh.P(ue, 5.4)] + [mSh.P(ue - ul * i / 10, 5.4) for i in range(1, 11)]
-    poly += [W(phiS - (phiS - u0) * i / 30, 25.6) for i in range(1, 31)]
+    ud = SMALL["us_d"] if p["small"] else 0.0; uy, ur = 5.4 - ud, 25.6 - ud
+    poly += [mSh.P(ue, uy)] + [mSh.P(ue - ul * i / 10, uy) for i in range(1, 11)]
+    poly += [W(phiS - (phiS - u0) * i / 30, ur) for i in range(1, 31)]
     sp("Узел связи", "low", "work", "room", [poly],
-       Split(SX_OLD, Room((SX_OLD - uw, 26.0, 1.8, 5.4), (u0, phiS), (22.0, 25.6)), mSh), (SX_OLD - uw, ue, 1.8, 5.4))
+       Split(SX_OLD, Room((SX_OLD - uw, 26.0, 1.8, uy), (u0, phiS), (22.0, ur)), mSh), (SX_OLD - uw, ue, 1.8, uy))
     kd = (13.6 - XF) / RS
     if p["small"]:
         hw, kr1, kold = SMALL["kl"][0] / 2, 21.6 + SMALL["kl"][1], (13.6 - SMALL["kl"][0] / 2, 13.6 + SMALL["kl"][0] / 2, 1.4, 1.4 + SMALL["kl"][1])
@@ -1004,8 +1015,13 @@ def _small_furn():
     f(Mz, "генератор", 12.5, 16.0, -3.6, -2.0, 0.0, 1.6)
     f(Mz, "фильтровентиляция", 16.4, 17.8, -2.4, -1.3, 0.0, 2.2)
     U = "Узел связи"                      # 24,0…30,5 × 1,8…5,4; дверь — юг, x 25,0; стена шахты — y 1,8 при x > 26
-    f(U, "стойка аппаратуры", 26.6, 28.0, 4.8, 5.4, 0.0, 2.0)
-    f(U, "стол", 28.4, 30.0, 4.7, 5.4, 0.0, 0.75); ch(U, 29.2, 4.3, "N")
+    d = SMALL["us_d"]                     # мельче — вещи у дальней стены едут вместе с ней
+    f(U, "стойка аппаратуры", 26.6, 28.0, 4.8 - d, 5.4 - d, 0.0, 2.0)
+    f(U, "стол", 28.4, 30.0, 4.7 - d, 5.4 - d, 0.0, 0.75); ch(U, 29.2, 4.3 - d, "N")
+    if P.get("us_fill"):                  # US-B: кросс у западного торца, вторая стойка в ряд, шкаф у восточного торца
+        f(U, "кросс", 24.0, 24.45, 2.7, 5.2 - d, 0.0, 2.0)
+        f(U, "стойка аппаратуры", 25.0, 26.4, 4.8 - d, 5.4 - d, 0.0, 2.0)
+        f(U, "шкаф", 29.9, 30.5, 2.2, 3.3, 0.0, 2.0)
     f(U, "заслонка кабельного ввода", 26.4, 27.2, 1.8, 1.9, 0.5, 1.2)
     f(U, "заслонка вентиляции", 28.4, 29.4, 1.8, 1.9, 1.6, 2.3)
     return F
