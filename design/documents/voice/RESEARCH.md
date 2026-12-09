@@ -150,7 +150,19 @@ SFWA «Translating speculative fiction into a language with many dialects».
 5. Готовые skills (humanizer, stop-slop) написаны для английских статей. Для нас нужна своя русская версия под
    диалог и документы (вопрос LV-E).
 
+## 4. Дополнение: русские humanizer-ы (09.12, вторая половина дня)
+
+- **ilyautov/humanizer-ru** (v3.32, MIT): 67 признаков по группам, 21 жёсткий запрет, сканер, вычитка «свежим»
+  субагентом, жанр «художественный». Жёстко запрещает длинное тире и выравнивает ритм — для диалога вредно без
+  настройки.
+- **Vladimir-Human/humanizer-ru** (v4.4, MIT): 19 признаков с мягкими весами, скрипты без зависимостей (сверка
+  фактов, проверка стиля по `rules.json`); художественный текст почти не трогает.
+Разбор вариантов — `TOOLS.md`.
+
 ## Ссылки
+
+- ilyautov/humanizer-ru — https://github.com/ilyautov/humanizer-ru
+- Vladimir-Human/humanizer-ru — https://github.com/Vladimir-Human/humanizer-ru
 
 - humanizer — https://github.com/blader/humanizer
 - stop-slop — https://github.com/hardikpandya/stop-slop
