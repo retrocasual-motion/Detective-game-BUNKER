@@ -114,3 +114,37 @@ BURN-2. Two images. The first is a rough digital mock-up of a partly burnt lower
 с неровным пёстрым краем, в них заходят бурые подтёки». Светлые места стали неровными. r5 — самый чистый
 (читается только лишняя одиночная «И» перед «официальная»); у r6 едва проступают «семья», «сидел», «В.:».
 Сборка: у рваного края к 51 — наш лист как есть (NB3 сдвигал кромку, получалась синяя кайма).
+
+### BURN-4 (10.12) — хаотичный рисунок нагара
+
+Автор: «кусочки видны прям овальные… словом мы как будто выделили. Давай более хаотичный рисунок горения… другие
+части текста тоже видно, они просто нечитабельные, по букве, по две». Читаются полностью: «погиб.», «в 1998-м»,
+«за рулём», «версия», подпись «…арт».
+
+Макет (`burn_nb3.py zones`, `BURN_SEED`): светлые места — шум трёх масштабов по всему тёмному (~14 %), плюс 5–7
+крупных обманок 8–15 мм; нужные слова раскрываются подъёмом того же поля (овал с шумом, без прямых краёв);
+запретные слова пятна обходят; прочие слова пятно открывает не больше чем на 1–2 буквы. В макете текста в
+обманках нет (иначе NB3 рисует свои буквы и они двоятся с нашими) — буквы кладёт merge; в крупных обманках —
+только призраком.
+
+Промпт BURN-4 (к макету + W9):
+> BURN-4. Two images. The first is a rough digital mock-up of a partly burnt lower half of a typed office sheet on a
+> flat blue background: the burned-away part is already cut out (blue shows there), the scorched area is painted
+> flat black-brown, and inside it there are many lighter patches of random shapes and sizes scattered all over. The
+> second is a real photo of burnt paper - the reference for the look. Turn the mock-up into a photorealistic scan
+> of real burnt paper. Keep exactly: the outline of the remaining paper (only make its burnt edge natural and
+> irregular, with a crumbling black charred rim 1-3 mm, cracks and small curled flakes like in the reference); the
+> torn top edge; the overall pattern of dark and light - every lighter patch stays where it is, about the same size
+> and shape, so the scorch looks chaotic and uneven, mottled like real heat damage. The patches range from light tan
+> to mid brown, each a different tone, with soft ragged edges fading into the scorch; none is a clean rectangle or a
+> clean oval. Most patches show plain paper with no text - keep them without text, do not add any letters there.
+> Only the words "погиб.", "в 1998-м", "за рулём", "версия", a few words around them and the handwritten signature
+> are printed - keep them exactly, clearly readable, and their patches must look like any other patch, not
+> highlighted. Do not add, redraw, move or retype any text or signature. Replace the flat paint with real heat
+> damage: uneven toning, a faint gloss of charred paper, slight cockling, fine cracks. Keep the framing and the
+> position of the sheet. No flames, no smoke, no ash on the blue background. Output the same framing as the first
+> image.
+
+Итог: s2 (`burn4_2/b4`) — хаотично, обрывки по 1–2 буквы, запретное не читается; s1 — квадратное пятно с
+призрачным текстом (брак NB3). Промежуточные BURN-3 (текст в обманках оставлен в макете): буквы двоились,
+целые слова в крупных пятнах читались.
