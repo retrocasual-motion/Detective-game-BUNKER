@@ -74,7 +74,12 @@ def register(crop, gen):
     return out, warp
 
 
-JOIN = {"стык лестницы и F": "Общая лестница (низ)"}   # 09.12: без этого на стыке марша и F — чёрный клин макета
+JOIN = {"стык лестницы и F": "Общая лестница (низ)",   # 09.12: без этого на стыке марша и F — чёрный клин макета
+        "ниша С": "Восточный служебный коридор", "ниша Ю": "Восточный служебный коридор"}   # 10.12: ниши у дверей — часть коридора
+
+
+FEATHER = {("Восточный служебный коридор", "Поворот"): 0.6}   # 10.12: два коридора одной трубой — мягкий переход
+                                 # на 0,6 м по их общей границе (иначе виден шаг тона пола); принятый нижний ярус не трогаем
 
 
 def main(lvl, pairs):
@@ -202,6 +207,15 @@ def main(lvl, pairs):
         if target is not None and n in tones:
             img = img * (target / np.maximum(tones[n], 1))[None, None, :]
         out[k] = img[k]; have |= k
+    for (a_, b_), fm in FEATHER.items():
+        if a_ not in layers or b_ not in layers: continue
+        F = fm * PXM
+        da = ndimage.distance_transform_edt(own != idx[a_]); db = ndimage.distance_transform_edt(own != idx[b_])
+        (ia, ina), (ib, inb) = layers[a_], layers[b_]
+        band = np.isin(own, [idx[a_], idx[b_]]) & (np.minimum(da, db) < F) & ina & inb & ~rock
+        wa = np.clip(0.5 + 0.5 * (db - da) / F, 0, 1)[..., None]
+        mix = ia * wa + ib * (1 - wa)
+        out[band] = mix[band]
     if MODE in ("2b", "key") and TEX.exists():
         tex = np.array(Image.open(TEX).convert("RGB")).astype(np.float32)
         th, tw = tex.shape[:2]; k = tw / TEX_M
