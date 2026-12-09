@@ -258,9 +258,16 @@ def build_corridor_details():
         if s.kind != "corr": continue
         z0 = LVL[s.lvl]; wet = s.lvl == "low" or s.name.startswith("Тоннель")
         zc = V3["ZC"].get(s.zone, V3["ZC"]["serv"])
+        arc_pipe = V3["md"]["p"].get("map_clean") and s.name == "Восточный служебный коридор"
+        if arc_pipe:                # MC (10.12): труба — ровной дугой у наружной стены, над нишей не ныряет в неё
+            c0, c1 = (15.5 - R.XF) / R.RS, (25.7 - R.XF) / R.RS
+            pts = [R.W(c0 + (c1 - c0) * i / 60, 21.2 - 0.10) for i in range(61)]   # у наружной стены: так в принятом повороте
+            for a, b in zip(pts, pts[1:]):
+                cyl("pipe", a, b, z0 + HC - 0.12, 0.08, zc, "corr_det")
         for a, b, n in wall_edges(s):
             mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
             inner = mx * n[0] + my * n[1] > 0          # грань смотрит от центра кольца — внутренняя стена
+            if inner and arc_pipe: continue
             if inner:
                 off = 0.10
                 cyl("pipe", (a[0] + n[0] * off, a[1] + n[1] * off), (b[0] + n[0] * off, b[1] + n[1] * off),
@@ -414,6 +421,8 @@ def frame_of(s):
     sxx = sum((p[0] - mx) ** 2 for p in pts); syy = sum((p[1] - my) ** 2 for p in pts)
     sxy = sum((p[0] - mx) * (p[1] - my) for p in pts)
     ang = 0.5 * math.atan2(2 * sxy, sxx - syy)
+    if V3["md"]["p"].get("map_clean") and s.name in R.MC_RECT:      # MC: квадратная комната — по своим стенам
+        ang = math.atan2(s.map.u[1], s.map.u[0])
     ang = math.radians(round(math.degrees(ang) / 5) * 5)
     u = (math.cos(ang), math.sin(ang)); v = (-u[1], u[0])
     us = [(p[0] * u[0] + p[1] * u[1]) for p in pts]; vs = [(p[0] * v[0] + p[1] * v[1]) for p in pts]

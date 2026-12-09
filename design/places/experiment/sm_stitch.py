@@ -29,6 +29,7 @@ MODE = "2a"
 TEX, TEX_M = MEDIA / "gen/nb3_sm/SM1-C.jpg", 1.2      # фактура верха стен (2b): один квадрат = 1,2 м
 TOP_TONE = np.array([120.8, 116.3, 108.7], np.float32)  # тон верха стен (средний верх генераций SM2) — для режима key
 NEAR_OWN = 0.20                  # key: пурпур генерации берём до 20 см за границей владения, если сосед без ключа
+SLIVER_M = 0.45                  # верхний ярус: порода уже 0,9 м между стенами — верх стены (MC)
 NEAR_KEY = 0.06                  # …и до 6 см, если у соседа свой ключ (стены генераций расходятся на 2–5 см; дальше
                                  # чужой пурпур рваным краем наезжает на грань соседа — «поехал»)
 
@@ -123,6 +124,16 @@ def main(lvl, pairs):
     for f_, to in JOIN.items():
         if f_ in idx and to in names and f_ not in names: own[own == idx[f_]] = idx[to]
     rock = dist > WALL_M * PXM
+    sliver = np.zeros_like(rock)
+    if lvl == "up":             # MC (10.12): толстые стены (у ниш до 1 м) — без щели породы посередине: узкая порода → верх стены
+        k = int(SLIVER_M * PXM) * 2 + 1
+        op = cv2.morphologyEx(rock.astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))) > 0
+        sliver = rock & ~op; rock = op
+        # замкнутые «окна» породы среди стен (между поворотом и кабинетом) — тоже верх стены: порода только снаружи
+        nl, lb = cv2.connectedComponents(rock.astype(np.uint8))
+        edge_l = set(np.unique(np.concatenate([lb[0], lb[-1], lb[:, 0], lb[:, -1]])))
+        hole = (lb > 0) & ~np.isin(lb, list(edge_l))
+        sliver |= hole; rock &= ~hole
     # пиксели холста → мир
     jj, ii = np.mgrid[0:Hc, 0:Wc].astype(np.float32)
     wx, wy = x0 + (ii + 0.5) / PXM, y1 - (jj + 0.5) / PXM
@@ -195,6 +206,10 @@ def main(lvl, pairs):
     ng = (own > 0) & ~np.isin(own, gen_ids)
     geo_top = (lab == 0) & ~rock & ~opening
     wallband = (wallband & ~(ng & ((lab > 0) | opening))) | (geo_top & ng)
+    wallband |= sliver
+    if lvl == "up":             # глубоко внутри стены по плану — всегда верх стены (остатки краёв пурпура генерации давали чёрточки)
+        e_ = int(0.15 * PXM) * 2 + 1
+        wallband |= cv2.erode(geo_top.astype(np.uint8), np.ones((e_, e_), np.uint8)) > 0
     tones = {}
     for n, (img, inside) in layers.items():
         m = wallband & inside & (own == idx[n])
@@ -246,6 +261,19 @@ def main(lvl, pairs):
         g = cv2.remap(oi, mx, my, cv2.INTER_LINEAR).astype(np.float32).mean(-1, keepdims=True)
         out[fill] = np.repeat(g * 0.8 + 12, 3, -1)[fill]
     res = np.clip(out, 0, 255).astype(np.uint8)
+    # правки NB3 по красной рамке поверх готовой сшивки (стык двух генераций): sm/post_<lvl>.json
+    pj = SM / f"post_{lvl}.json"
+    if pj.exists():
+        for pe in json.load(open(pj, encoding="utf-8")):
+            pim = np.array(Image.open(SM / pe["file"]).convert("RGB").resize((pe["w"], pe["h"]), Image.LANCZOS))
+            bx0, by0, bx1, by1 = pe["box"]                      # рамка в координатах вырезки
+            m = np.zeros((pe["h"], pe["w"]), np.float32); m[by0 + 8:by1 - 8, bx0 + 8:bx1 - 8] = 1
+            m = cv2.GaussianBlur(m, (0, 0), 6)
+            x, y = pe["x"], pe["y"]
+            keep = cv2.GaussianBlur((~(wallband | rock)).astype(np.float32), (0, 0), 1.0)[y:y + pe["h"], x:x + pe["w"]]
+            m = (m * keep)[..., None]                       # верх стены и порода — свои, не из правки
+            reg = res[y:y + pe["h"], x:x + pe["w"]].astype(np.float32)
+            res[y:y + pe["h"], x:x + pe["w"]] = np.clip(reg * (1 - m) + pim * m, 0, 255).astype(np.uint8)
     Image.fromarray(res).save(SM / f"stitch_{lvl}_{MODE}.png")
     sv = res.copy(); sv[edge & have] = (255, 0, 255)
     Image.fromarray(sv).save(SM / f"stitch_{lvl}_{MODE}_seams.png")

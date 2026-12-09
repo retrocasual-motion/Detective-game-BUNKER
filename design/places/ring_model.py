@@ -190,6 +190,9 @@ FLUSH = {
 }
 
 
+MC_RECT = ("Кабинет руководителя", "Комната анкет", "Хоз. помещение")
+
+
 def _densify(poly, step=0.1):
     out = []
     for i in range(len(poly)):
@@ -239,6 +242,7 @@ def flush_walls(md, names=None):
     for name in (names or FLUSH):
         sp_ = M.get(name)
         if sp_ is None: continue
+        if md["p"].get("map_clean") and name in MC_RECT: continue    # MC: прямоугольник как есть (рост к нише давал «червя»)
         others = [o for o in M.values() if o.lvl == sp_.lvl and o.name != name]
         E = np.array([(*pl[i], *pl[(i + 1) % len(pl)]) for o in others for pl in o.polys for i in range(len(pl))])
         sp_.polys0 = [list(pl) for pl in sp_.polys]; sp_.flush = []
@@ -338,6 +342,8 @@ P = dict(
     stair_arc=True,              # ST-B (автор 06.12): общая лестница по дуге R 11,45 м; False — хордой, как в v2.1
     shaft_arc=True,              # ST-C (автор 06.12, «сначала сломанную по дуге»): шахта и восточная лестница по дуге R 20,2
     rp_cut=True,                 # RP-B (автор 09.12, «бессмысленный пустой угол»): без выступа поста за торцом шахты
+    map_clean=False,             # MC (10.12, только карта эксперимента): кабинет, анкеты, хоз. — прямоугольники (у сектора стены
+                                 # сходятся клином — «рандомные углы»), стена служебного коридора огибает ниши одним контуром
     us_fill=True,                # US-D (автор 09.12, «много пустого места»): кросс, вторая стойка и шкаф в узле связи
 )
 
@@ -503,27 +509,48 @@ def build(p=None):
     # ================= ВЕРХНИЙ
     sp("Площадка", "up", "stair", "void", [rect(mSh, SX_OLD, 33.5, -1.5, 1.5)], mSh, (26.0, 33.5, -1.5, 1.5))
     c0, c1 = (15.5 - XF) / RS, (25.7 - XF) / RS
-    sp("Восточный служебный коридор", "up", "work", "corr", [sector(c0, c1, 19.2, 21.2)], mE, (15.5, 25.7, -1.0, 1.0),
-       vaults=[("arc", RS, c0, c1, 2.0)])
-    sp("ниша С", "up", "work", "room", [sector((19 - XF) / RS, (22 - XF) / RS, 21.1, 21.9)], mE, (19.0, 22.0, 1.0, 1.7))
-    sp("ниша Ю", "up", "work", "room", [sector((19 - XF) / RS, (22 - XF) / RS, 18.5, 19.3)], mE, (19.0, 22.0, -1.7, -1.0))
+    if p["map_clean"]:          # MC: один контур — стена коридора заходит в ниши (19…22, глубина до r 18,5 и 21,9)
+        n0, n1 = (19 - XF) / RS, (22 - XF) / RS
+        def arc(a, b, r): k = max(2, int(abs(b - a) * r / 0.25) + 1); return [W(a + (b - a) * i / k, r) for i in range(k + 1)]
+        outer = arc(c0, n0, 21.2) + arc(n0, n1, 21.9) + arc(n1, c1, 21.2)
+        inner = arc(c1, n1, 19.2) + arc(n1, n0, 18.5) + arc(n0, c0, 19.2)
+        sp("Восточный служебный коридор", "up", "work", "corr", [outer + inner], mE, (15.5, 25.7, -1.0, 1.0),
+           vaults=[("arc", RS, c0, c1, 2.0)])
+    else:
+        sp("Восточный служебный коридор", "up", "work", "corr", [sector(c0, c1, 19.2, 21.2)], mE, (15.5, 25.7, -1.0, 1.0),
+           vaults=[("arc", RS, c0, c1, 2.0)])
+    if not p["map_clean"]:      # MC: ниши — часть контура коридора, своих помещений нет
+        sp("ниша С", "up", "work", "room", [sector((19 - XF) / RS, (22 - XF) / RS, 21.1, 21.9)], mE, (19.0, 22.0, 1.0, 1.7))
+        sp("ниша Ю", "up", "work", "room", [sector((19 - XF) / RS, (22 - XF) / RS, 18.5, 19.3)], mE, (19.0, 22.0, -1.7, -1.0))
     sp("Поворот", "up", "work", "corr", [rect(mT, 14.0, 16.0, -4.0, 1.0)], mT, (14.0, 16.0, -4.0, 1.0),
        vaults=[("line", mT.P(15.0, -4.0), mT.P(15.0, 1.0), 2.0)])
     pk = (20.5 - XF) / RS
     cw, cd = SMALL["boss"] if p["small"] else (4.6, 7.2)
     kab = (pk - cw / 2 / (18.2 - cd / 2), pk + cw / 2 / (18.2 - cd / 2))
     cold = (20.5 - cw / 2, 20.5 + cw / 2, -2.0 - cd, -2.0)
-    sp("Кабинет руководителя", "up", "work", "room", [sector(*kab, 18.2 - cd, 18.2)],
-       Room(cold, kab, (18.2 - cd, 18.2)), cold)
+    if p["map_clean"]:
+        mK = rigid_at(20.5, -2.0, pk, 18.2)
+        sp("Кабинет руководителя", "up", "work", "room", [rect(mK, *cold)], mK, cold)
+    else:
+        sp("Кабинет руководителя", "up", "work", "room", [sector(*kab, 18.2 - cd, 18.2)],
+           Room(cold, kab, (18.2 - cd, 18.2)), cold)
     aw, ad = SMALL["ank"] if p["small"] else (4.0, 4.0)
     ank = (pk - aw / 2 / (22.2 + ad / 2), pk + aw / 2 / (22.2 + ad / 2))
     aold = (20.5 - aw / 2, 20.5 + aw / 2, 2.0, 2.0 + ad)
-    sp("Комната анкет", "up", "work", "room", [sector(*ank, 22.2, 22.2 + ad)],
-       Room(aold, ank, (22.2, 22.2 + ad)), aold)
+    if p["map_clean"]:
+        mA = rigid_at(20.5, 2.0, pk, 22.2)
+        sp("Комната анкет", "up", "work", "room", [rect(mA, *aold)], mA, aold)
+    else:
+        sp("Комната анкет", "up", "work", "room", [sector(*ank, 22.2, 22.2 + ad)],
+           Room(aold, ank, (22.2, 22.2 + ad)), aold)
     ph_hz = (24.25 - XF) / RS                                   # дверь хоз. — посередине его стены, как в v2.1
     hz = (ph_hz - 1.45 / 23.85, ph_hz + 1.45 / 23.85)
-    sp("Хоз. помещение", "up", "serv", "room", [sector(*hz, 21.5, 26.2)],
-       Room((22.8, 25.7, 1.3, 6.0), hz, (21.5, 26.2)), (22.8, 25.7, 1.3, 6.0))
+    if p["map_clean"]:
+        mH = rigid_at(24.25, 1.3, ph_hz, 21.5)
+        sp("Хоз. помещение", "up", "serv", "room", [rect(mH, 22.8, 25.7, 1.3, 6.0)], mH, (22.8, 25.7, 1.3, 6.0))
+    else:
+        sp("Хоз. помещение", "up", "serv", "room", [sector(*hz, 21.5, 26.2)],
+           Room((22.8, 25.7, 1.3, 6.0), hz, (21.5, 26.2)), (22.8, 25.7, 1.3, 6.0))
     # общая лестница наверху: площадка и проём марша (жёстко)
     sp("Общая лестница (верх)", "up", "stair", "room", [rect(mSt, -7.7, -5.9, -9.6, -7.4)], mSt, (-7.7, -5.9, -9.6, -7.4))
     sp("Проём общей лестницы", "up", "stair", "void", [rect(mSt, -6.0, 1.9, -9.6, -7.9)], mSt, (-6.0, 1.9, -9.6, -7.9))
@@ -648,8 +675,9 @@ def build(p=None):
     door("up", "Шлюз", -13.0, 15.15, "x", 1.2, "serv", ("Шлюз", "Коридор жилого блока"))
     door("up", "Шлюз", -13.0, 19.15, "x", 1.6, "serv", ("Шлюз", "Тоннель к порталу (BP1)"))
     door("up", None, -8.3, -8.5, "y", 1.4, "stair", ("Общая лестница (верх)", "Общая зона"), mp=mSt, depth=2.4)
-    door("up", None, 20.5, -1.85, "x", 1.0, "work", ("Кабинет руководителя", "ниша Ю"), mp=mE)
-    door("up", None, 20.5, 1.85, "x", 1.0, "work", ("Комната анкет", "ниша С"), mp=mE)
+    nS, nJ = ("Восточный служебный коридор",) * 2 if p["map_clean"] else ("ниша С", "ниша Ю")
+    door("up", None, 20.5, -1.85, "x", 1.0, "work", ("Кабинет руководителя", nJ), mp=mE)
+    door("up", None, 20.5, 1.85, "x", 1.0, "work", ("Комната анкет", nS), mp=mE)
     door("up", None, 25.85, 0.0, "y", 1.0, "stair", ("Восточный служебный коридор", "Площадка"), mp=mE)
     door("up", "Медкабинет", -18.15, -3.2, "y", 1.0, "work", ("Медкабинет", "Общая зона"))
     door("up", "Склад мед.", -18.15, -8.3, "y", 1.0, "work", ("Склад мед.", "Общая зона"))
