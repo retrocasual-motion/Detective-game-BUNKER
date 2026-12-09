@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>Диск — проба отлива (белый свет)</title>
+<style>html,body{margin:0;height:100%;background:#1b1b1d;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+</head><body><canvas id="view"></canvas>
+<script type="module">
+/* Проба диска при нейтральном свете. Параметры адреса: side=data|label, kind=cd|dvd, el, az (градусы, камера), tilt, spin (градусы, диск),
+   lx, ly, lz (метры, главный источник), l2=0 (без второго источника), env (сила окружения), dk (сила отлива), sig (ширина лучей), rec (радиус записанной части, мм) */
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { DISC, discBuild } from './disc.js';
+const P = new URLSearchParams(location.search), pf = (k, d) => parseFloat(P.get(k) ?? d);
+const canvas = document.getElementById('view');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(innerWidth, innerHeight, false);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = pf('exp', '1'); renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x1b1b1d);
+const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.03).texture; scene.environmentIntensity = pf('env', '0.1');
+const cam = new THREE.PerspectiveCamera(pf('fov', '28'), innerWidth / innerHeight, 0.01, 10);
+const el = THREE.MathUtils.degToRad(pf('el', '52')), az = THREE.MathUtils.degToRad(pf('az', '20')), R = pf('dist', '0.42');
+const TX = pf('tx', '0'), TZ = pf('tz', '0'); cam.position.set(TX + R * Math.cos(el) * Math.sin(az), R * Math.sin(el), TZ + R * Math.cos(el) * Math.cos(az)); cam.lookAt(TX, 0.004, TZ);
+/* подложка: нейтральная матовая, с мелкой клеткой, чтобы было видно преломление в прозрачных зонах */
+{ const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); g.fillStyle = P.get('pl') === 'light' ? '#8d8a84' : '#4b4037'; g.fillRect(0, 0, 512, 512);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if ((x + y) % 2) { g.fillStyle = P.get('pl') === 'light' ? '#7b7873' : '#40362e'; g.fillRect(x * 32, y * 32, 32, 32); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(10, 10); t.anisotropy = 8;
+  const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6), new THREE.MeshStandardMaterial({ map: t, roughness: 0.85, metalness: 0 })); pl.rotation.x = -Math.PI / 2; pl.receiveShadow = true; scene.add(pl); }
+const L1 = new THREE.PointLight(0xfff4e2, pf('li', '0.6'), 0, 2); L1.position.set(pf('lx', '0.22'), pf('ly', '0.36'), pf('lz', '-0.12')); L1.castShadow = true; L1.shadow.mapSize.set(2048, 2048); L1.shadow.camera.near = 0.02; L1.shadow.camera.updateProjectionMatrix(); L1.shadow.radius = 3; L1.shadow.bias = -0.0003; scene.add(L1);
+if (P.get('l2') !== '0') { const L2 = new THREE.PointLight(0xdfe8ff, pf('li2', '0.35'), 0, 2); L2.position.set(-0.3, 0.28, 0.22); scene.add(L2); }
+const kind = P.get('kind') || 'cd';
+const TL = new THREE.TextureLoader(), topT = await TL.loadAsync('tex/disc_top.jpg'), wearT = await TL.loadAsync('tex/disc_wear.png');
+topT.colorSpace = THREE.SRGBColorSpace; topT.anisotropy = 16; wearT.colorSpace = THREE.NoColorSpace; wearT.anisotropy = 16;
+const disc = discBuild(THREE, { kind, top: topT, wear: wearT, rec: pf('rec', '47') / 1000, sh: pf('sh', DISC.sh), shW: pf('shw', DISC.shW), shCap: pf('cap', DISC.shCap), sil: pf('sil', DISC.sil), smudge: pf('sm', DISC.smudge), wearK: (P.get('wear') || DISC.wear).split(',').map(Number), wearTop: (P.get('weart') || DISC.wearTop).split(',').map(Number), clear: P.get('body') !== '0' });
+if (P.get('top') === '0') disc.top.visible = false;
+const hold = new THREE.Group(); hold.add(disc.group); scene.add(hold);
+if ((P.get('side') || 'data') === 'data') disc.group.rotation.x = Math.PI;          /* записанной стороной вверх */
+hold.rotation.set(THREE.MathUtils.degToRad(pf('tilt', '0')), THREE.MathUtils.degToRad(pf('spin', '0')), THREE.MathUtils.degToRad(pf('roll', '0')));
+hold.position.y = pf('lift', '0.0009');
+window.__set = (o) => { if ('tilt' in o) hold.rotation.x = THREE.MathUtils.degToRad(o.tilt); if ('spin' in o) hold.rotation.y = THREE.MathUtils.degToRad(o.spin); if ('roll' in o) hold.rotation.z = THREE.MathUtils.degToRad(o.roll);
+  if ('lift' in o) hold.position.y = o.lift; if ('lx' in o) L1.position.x = o.lx; if ('lz' in o) L1.position.z = o.lz; if ('ly' in o) L1.position.y = o.ly; renderer.render(scene, cam); };
+renderer.render(scene, cam); renderer.render(scene, cam); window.__ready = true;
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); renderer.render(scene, cam); });
+</script></body></html>

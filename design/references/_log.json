@@ -1016,5 +1016,515 @@
   "prompt": "design/references/CHAT_PASTE_GEN15_sticker_zone_map.txt, Z2-2",
   "refs": "S2-2, P-A_zone_map, R7-08, R7-09",
   "verdict": "P-A: карта не соблюдена, видны лишние клетки — брак"
+ },
+ {
+  "file": "references/places/probe_gen76/GEN76-S1.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN76_places_probe.json, GEN76-S1",
+  "refs": "24-05 серый",
+  "verdict": "проба (наложение): геометрия совпала; добавлен плафон под площадкой"
+ },
+ {
+  "file": "references/places/probe_gen76/GEN76-S2.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN76_places_probe.json, GEN76-S2",
+  "refs": "24-05 серый",
+  "verdict": "проба (наложение): кадр перестроен — не для дела"
+ },
+ {
+  "file": "references/places/probe_gen76/GEN76-S3.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN76_places_probe.json, GEN76-S3",
+  "refs": "24-05 свет AL-C",
+  "verdict": "проба (наложение): геометрия совпала; хомут пропал"
+ },
+ {
+  "file": "references/places/probe_gen76/GEN76-S4.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN76_places_probe.json, GEN76-S4",
+  "refs": "24-05 свет AL-C",
+  "verdict": "проба (наложение): кадр перестроен, стойка стоит — против канона"
+ },
+ {
+  "file": "references/places/probe_gen76/GEN76-O1.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN76_places_probe.json, GEN76-O1",
+  "refs": "общая зона серый",
+  "verdict": "проба (наложение): камера сменилась — не совпадает"
+ },
+ {
+  "file": "references/places/probe_gen76/GEN76-O2.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN76_places_probe.json, GEN76-O2",
+  "refs": "общая зона серый",
+  "verdict": "проба (наложение): мебель сдвинута"
+ },
+ {
+  "file": "references/places/probe_gen76/GEN76-O3.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN76_places_probe.json, GEN76-O3",
+  "refs": "общая зона свет",
+  "verdict": "проба (наложение): раскладка совпала"
+ },
+ {
+  "file": "references/places/probe_gen76/GEN76-O4.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN76_places_probe.json, GEN76-O4",
+  "refs": "общая зона свет",
+  "verdict": "проба (наложение): раскладка совпала, без цветов зон"
+ },
+ {
+  "file": "references/places/probe_gen77/GEN77-A.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN77_stair_refurbished.json, GEN77-A",
+  "refs": "24-05 свет AL-C",
+  "verdict": "проба (наложение): SR-A: геометрия совпала; потёки ржавчины с кромки у анкеров — лишние"
+ },
+ {
+  "file": "references/places/probe_gen77/GEN77-B.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN77_stair_refurbished.json, GEN77-B",
+  "refs": "24-05 свет AL-C",
+  "verdict": "проба (наложение): SR-B: перила другие, дальние стойки площадки пропали, лишний обрезок трубы — не для кадра дела"
+ },
+ {
+  "file": "references/places/probe_gen78/GEN78-1.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN78_stair_colours.json, GEN78-1",
+  "refs": "design/blender/probe_stair_colors.py (цветной рендер 24-05)",
+  "verdict": "проба (наложение): олива, документально: геометрия совпала"
+ },
+ {
+  "file": "references/places/probe_gen78/GEN78-2.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN78_stair_colours.json, GEN78-2",
+  "refs": "design/blender/probe_stair_colors.py (цветной рендер 24-05)",
+  "verdict": "проба (наложение): графит: камера и ограждение сменились — брак"
+ },
+ {
+  "file": "references/places/probe_gen78/GEN78-3.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN78_stair_colours.json, GEN78-3",
+  "refs": "design/blender/probe_stair_colors.py (цветной рендер 24-05)",
+  "verdict": "проба (наложение): бронза: камера сменилась, стойка стоит — брак"
+ },
+ {
+  "file": "references/places/probe_gen78/GEN78-4.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN78_stair_colours.json, GEN78-4",
+  "refs": "design/blender/probe_stair_colors.py (цветной рендер 24-05)",
+  "verdict": "проба (наложение): графит, «киношная» вспышка: геометрия совпала; хомута нет, ржавчина на тройнике — лишняя"
+ },
+ {
+  "file": "references/places/probe_gen79/GEN79-1.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN79_stair_details.json, GEN79-1",
+  "refs": "design/blender/probe_stair_colors.py (графит, рендер 24-05 с деталями стен)",
+  "verdict": "проба (наложение): детали из 3D: камера и марш сменились, рыжая ржавчина на плите — брак"
+ },
+ {
+  "file": "references/places/probe_gen79/GEN79-2.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN79_stair_details.json, GEN79-2",
+  "refs": "design/blender/probe_stair_colors.py (графит, рендер 24-05 с деталями стен)",
+  "verdict": "проба (наложение): детали + мелкие нейтральные: кадр совпал, хомут и порванная полоса видны, стены разбиты; лишнее — ржавая кромка основания и рыжий остаток полосы"
+ },
+ {
+  "file": "references/places/probe_gen80/GEN80-1.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN80_stair_walls.json, GEN80-1",
+  "refs": "design/blender/probe_stair_colors.py (stair_color_2_graphite.jpg)",
+  "verdict": "проба (наложение): DT-A, кадр совпал; стены спокойные, маленький щиток; труб нет; полоса у хомута похожа на ткань, ржавая кромка основания"
+ },
+ {
+  "file": "references/places/probe_gen80/GEN80-2.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN80_stair_walls.json, GEN80-2",
+  "refs": "design/blender/probe_stair_colors.py (stair_color_2_graphite_detB.jpg)",
+  "verdict": "проба (наложение): DT-B, кадр совпал, полоса VAULTLINE по шахте читается; вид остался 3D-рендером, порванной полосы нет"
+ },
+ {
+  "file": "references/places/probe_gen81/GEN81-1.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN81_stair_walls_final.json, GEN81-1",
+  "refs": "design/blender/probe_stair_colors.py (stair_color_2_graphite.jpg, DT-A с коробкой)",
+  "verdict": "проба (наложение): кадр совпал; трубы, щиток, выключатель, коробка внизу на месте; полоса в хомуте стальная; лишнее — рыжий бок плиты, вспышка мягче GEN78-4"
+ },
+ {
+  "file": "references/places/probe_gen82/GEN82-1.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN82_stair_realism.json, GEN82-1",
+  "refs": "references/places/probe_gen79/GEN79-2.png",
+  "verdict": "проба (правка GEN79-2 по пометкам автора): качество сохранено, кадр совпал; лишнее убрано, ржавчина только в анкерах; щиток не уменьшился; излом плиты почти не виден"
+ },
+ {
+  "file": "references/places/probe_gen82/GEN82-2.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN82_stair_realism.json, GEN82-2",
+  "refs": "stair_color_2_graphite.jpg + GEN79-2.png",
+  "verdict": "проба (3D + GEN79-2 как образец): образец перенесён целиком с решёткой, лестницами и лотками — брак"
+ },
+ {
+  "file": "references/places/probe_gen83/GEN83-1.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN83_stair_walls_edit.json, GEN83-1",
+  "refs": "references/places/probe_gen82/GEN82-1.png",
+  "verdict": "проба (правка GEN82-1): белый верх убран, ржавый излом виден; щиток не уменьшился, под плитой лишняя серая подкладка, лёгкий «пластик»"
+ },
+ {
+  "file": "references/places/probe_gen84/GEN84-1.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN84_stair_cabinet_edit.json, GEN84-1",
+  "refs": "references/places/probe_gen83/GEN83-1.png",
+  "verdict": "проба (правка цепочкой, 3-я): щиток маленький, но пропали вырванные анкеры (канон), картинка замылена — брак"
+ },
+ {
+  "file": "references/places/probe_gen85/GEN85-1.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN85_stair_one_edit.json, GEN85-1",
+  "refs": "references/places/probe_gen79/GEN79-2.png",
+  "verdict": "проба (одна правка от GEN79-2): стены едины, лишнее убрано, щиток маленький, ржавый излом и анкеры на месте, кадр совпал; осталась лестница в шахте, остаток полосы ржавый"
+ },
+ {
+  "file": "references/places/probe_gen86/GEN86-1.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN86_stair_box_corner.json, GEN86-1",
+  "refs": "references/places/probe_gen86_src.png (монтаж из GEN85-1: коробка перенесена в угол)",
+  "verdict": "проба (правка монтажа): коробка в углу, лестница в шахте убрана, полоса оцинкованная, излом и анкеры на месте; трубки коробки идут вниз"
+ },
+ {
+  "file": "references/places/probe_gen87/GEN87-1.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN87_corridors.json, GEN87-1",
+  "refs": "design/blender/probe_corridors.py (corr_22-01_day.jpg)",
+  "verdict": "проба CR-A (22-01): кадр совпал; бетон с опалубкой, панель и полосы, трубки по пяте свода; лента чёрно-белая"
+ },
+ {
+  "file": "references/places/probe_gen87/GEN87-2.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN87_corridors.json, GEN87-2",
+  "refs": "design/blender/probe_corridors.py (corr_22-01_day.jpg)",
+  "verdict": "проба CR-B (22-01): кадр совпал; жёлтая труба, разделители, стрелки без текста; у двери на лестницу жёлтого нет"
+ },
+ {
+  "file": "references/places/probe_gen87/GEN87-3.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN87_corridors.json, GEN87-3",
+  "refs": "design/blender/probe_corridors.py (corr_upper_day.jpg)",
+  "verdict": "проба CR-D (верхний коридор): дуга, бетон, полосы, без жёлтого; план не менялся — только вид"
+ },
+ {
+  "file": "references/places/probe_gen87/GEN87-4.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN87_corridors.json, GEN87-4",
+  "refs": "design/blender/probe_corridors.py (corr_upper_day.jpg)",
+  "verdict": "проба CR-D + жёлтые акценты: дуга, рёбра свода, жёлтая труба и разделители, стрелки"
+ },
+ {
+  "file": "references/places/probe_gen88/GEN88-1.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN88_corridor_accents.json, GEN88-1",
+  "refs": "design/blender/probe_corridors.py (corr_upper_dark.jpg, свод 48 сегм., без рёбер)",
+  "verdict": "AC-A: графитовые стены + сигнальный жёлтый (ближе всего к R2), чёрный слой, лоток с решётками; дверей кроме ближней нет"
+ },
+ {
+  "file": "references/places/probe_gen88/GEN88-2.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN88_corridor_accents.json, GEN88-2",
+  "refs": "design/blender/probe_corridors.py (corr_upper_dark.jpg, свод 48 сегм., без рёбер)",
+  "verdict": "AC-B: тёмные сине-зелёные стены + латунь/охра, таблички без стрелок, вертикальные отводы труб похожи на колонны"
+ },
+ {
+  "file": "references/places/probe_gen88/GEN88-3.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN88_corridor_accents.json, GEN88-3",
+  "refs": "design/blender/probe_corridors.py (corr_upper_dark.jpg, свод 48 сегм., без рёбер)",
+  "verdict": "AC-C: тёмные оливковые стены + сигнальный оранжевый; кабели аркой по своду читаются как рёбра; громко"
+ },
+ {
+  "file": "references/places/probe_gen88/GEN88-4.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN88_corridor_accents.json, GEN88-4",
+  "refs": "design/blender/probe_corridors.py (corr_upper_dark.jpg, свод 48 сегм., без рёбер)",
+  "verdict": "AC-D: угольный низ, бетон с опалубкой выше + бирюзовый акцент; самый спокойный; двери с выступающими рамками"
+ },
+ {
+  "file": "references/places/probe_gen89/GEN89-1.png",
+  "date": "2026-12-06",
+  "model_asked": "nano_banana_pro",
+  "model_recorded": "nano-banana-pro",
+  "resolution": "2k",
+  "prompt": "design/references/kie_GEN89_corridor_olive_orange.json, GEN89-1",
+  "refs": "references/places/probe_gen88/GEN88-4.png (одна правка)",
+  "verdict": "AC-D по формам в цветах AC-C: олива по бетону с опалубкой (фактура видна), приглушённый оранжевый у трубы, полос и табличек, тёмные стрелки, бирюзовые двери выделяются; олива серее, чем в GEN88-3"
+ },
+ {
+  "file": "references/places/probe_gen89_recolor/AD-1_tablichki_ohra.png",
+  "date": "2026-12-06",
+  "model_asked": "нет (перекраска)",
+  "model_recorded": "design/blender/recolor_corridor_accents.py",
+  "resolution": "2400x1792",
+  "prompt": "—",
+  "refs": "references/places/probe_gen88/GEN88-4.png",
+  "verdict": "только таблички охрой; двери бирюзовые; стрелки светлые (перекраска, не генерация); АВТОР 06.12: нравится, сохранить (вариант коридора на сейчас)"
+ },
+ {
+  "file": "references/places/probe_gen89_recolor/AD-2_ohra.png",
+  "date": "2026-12-06",
+  "model_asked": "нет (перекраска)",
+  "model_recorded": "design/blender/recolor_corridor_accents.py",
+  "resolution": "2400x1792",
+  "prompt": "—",
+  "refs": "references/places/probe_gen88/GEN88-4.png",
+  "verdict": "охра/латунь: труба, полосы, таблички; двери бирюзовые; стрелки светлые (перекраска, не генерация)"
+ },
+ {
+  "file": "references/places/probe_gen89_recolor/AD-3_oranzh.png",
+  "date": "2026-12-06",
+  "model_asked": "нет (перекраска)",
+  "model_recorded": "design/blender/recolor_corridor_accents.py",
+  "resolution": "2400x1792",
+  "prompt": "—",
+  "refs": "references/places/probe_gen88/GEN88-4.png",
+  "verdict": "оранжевый: труба, полосы, таблички; двери бирюзовые; стрелки светлые (перекраска, не генерация)"
+ },
+ {
+  "file": "references/places/probe_gen89_recolor/AD-4_zholtyj.png",
+  "date": "2026-12-06",
+  "model_asked": "нет (перекраска)",
+  "model_recorded": "design/blender/recolor_corridor_accents.py",
+  "resolution": "2400x1792",
+  "prompt": "—",
+  "refs": "references/places/probe_gen88/GEN88-4.png",
+  "verdict": "жёлтый: труба, полосы, таблички; двери бирюзовые; стрелки светлые (перекраска, не генерация)"
+ },
+ {
+  "file": "references/places/probe_gen89/GEN89-1_odnotonnye_steny.png",
+  "date": "2026-12-06",
+  "model_asked": "нет (перекраска)",
+  "model_recorded": "design/blender/unify_corridor_walls.py",
+  "resolution": "2400x1792",
+  "prompt": "—",
+  "refs": "references/places/probe_gen89/GEN89-1.png",
+  "verdict": "AC-C2: стены и свод одной оливой без деления по цвету (низ поднят по яркости и тону до верха), фактура опалубки сохранена; ждёт выбора автора против AD-1"
+ },
+ {
+  "file": "references/places/probe_gen90_doors/AC-C2_dveri_1_grafit.png",
+  "date": "2026-12-06",
+  "model_asked": "нет (перекраска)",
+  "model_recorded": "design/blender/recolor_corridor_doors.py",
+  "resolution": "2400x1792",
+  "prompt": "—",
+  "refs": "references/places/probe_gen89/GEN89-1_odnotonnye_steny.png",
+  "verdict": "AC-C2, двери графит (автор: бирюзовые слишком выделяются)"
+ },
+ {
+  "file": "references/places/probe_gen90_doors/AC-C2_dveri_2_svetlo_seryj.png",
+  "date": "2026-12-06",
+  "model_asked": "нет (перекраска)",
+  "model_recorded": "design/blender/recolor_corridor_doors.py",
+  "resolution": "2400x1792",
+  "prompt": "—",
+  "refs": "references/places/probe_gen89/GEN89-1_odnotonnye_steny.png",
+  "verdict": "AC-C2, двери светло-серый (автор: бирюзовые слишком выделяются)"
+ },
+ {
+  "file": "references/places/probe_gen90_doors/AC-C2_dveri_3_temnaya_oliva.png",
+  "date": "2026-12-06",
+  "model_asked": "нет (перекраска)",
+  "model_recorded": "design/blender/recolor_corridor_doors.py",
+  "resolution": "2400x1792",
+  "prompt": "—",
+  "refs": "references/places/probe_gen89/GEN89-1_odnotonnye_steny.png",
+  "verdict": "AC-C2, двери тёмная олива (автор: бирюзовые слишком выделяются)"
+ },
+ {
+  "file": "references/places/probe_gen90_doors/AC-C2_dveri_4_priglush_biryuza.png",
+  "date": "2026-12-06",
+  "model_asked": "нет (перекраска)",
+  "model_recorded": "design/blender/recolor_corridor_doors.py",
+  "resolution": "2400x1792",
+  "prompt": "—",
+  "refs": "references/places/probe_gen89/GEN89-1_odnotonnye_steny.png",
+  "verdict": "AC-C2, двери приглушённая бирюза (автор: бирюзовые слишком выделяются)"
+ },
+ {
+  "file": "references/places/probe_gen91_zones/GEN91-A_zhiloj.png",
+  "date": "2026-12-06",
+  "model_asked": "nano-banana-2 (дешёвая проба)",
+  "model_recorded": "nano-banana-2",
+  "resolution": "1k",
+  "prompt": "design/references/kie_GEN91_zones_*.json, GEN91-A_zhiloj",
+  "refs": "design/blender/probe_corridor_zones.py / corr_22-01_dark.jpg + AD-1 или AC-C2 как образец материала",
+  "verdict": "зона A, жилой коридор: бежевый бетон, тёмно-коричневый низ, охра на дверях, полосах и табличках; охры слишком много (всё одним цветом)"
+ },
+ {
+  "file": "references/places/probe_gen91_zones/GEN91-E_nizhnij.png",
+  "date": "2026-12-06",
+  "model_asked": "nano-banana-2 (дешёвая проба)",
+  "model_recorded": "nano-banana-2",
+  "resolution": "1k",
+  "prompt": "design/references/kie_GEN91_zones_*.json, GEN91-E_nizhnij",
+  "refs": "design/blender/probe_corridor_zones.py / corr_22-01_dark.jpg + AD-1 или AC-C2 как образец материала",
+  "verdict": "зона E, нижний служебный: однотонная олива (зеленее AC-C2), оранжевая труба и полосы, графитовые двери, лоток и кабели; работает"
+ },
+ {
+  "file": "references/places/probe_gen91_zones/GEN91-C_22-01.png",
+  "date": "2026-12-06",
+  "model_asked": "nano-banana-2 (дешёвая проба)",
+  "model_recorded": "nano-banana-2",
+  "resolution": "1k",
+  "prompt": "design/references/kie_GEN91_zones_*.json, GEN91-C_22-01",
+  "refs": "design/blender/probe_corridor_zones.py / corr_22-01_dark.jpg + AD-1 или AC-C2 как образец материала",
+  "verdict": "зона C, кадр 22-01 в виде AD-1: обе двери в нишах и открытая дверь на площадку с лентой держатся; лента жёлто-чёрная (цвет не в каноне), генератор добавил решётку слива посередине пола"
+ },
+ {
+  "file": "references/places/probe_gen92_zone_accents/AD-1_1_rabochaya_biryuza.png",
+  "date": "2026-12-06",
+  "model_asked": "нет (перекраска)",
+  "model_recorded": "design/blender/recolor_zone_accents.py",
+  "resolution": "2400x1792",
+  "prompt": "—",
+  "refs": "probe_gen88/GEN88-4.png + AD-1",
+  "verdict": "AD-1, акцент (труба, полосы, двери) рабочая зона, бирюза (как есть); яркость акцента как у бирюзы, таблички охрой неизменны"
+ },
+ {
+  "file": "references/places/probe_gen92_zone_accents/AD-1_2_zhilaya_terrakota.png",
+  "date": "2026-12-06",
+  "model_asked": "нет (перекраска)",
+  "model_recorded": "design/blender/recolor_zone_accents.py",
+  "resolution": "2400x1792",
+  "prompt": "—",
+  "refs": "probe_gen88/GEN88-4.png + AD-1",
+  "verdict": "AD-1, акцент (труба, полосы, двери) жилая, терракота; близко к красному — у улик нельзя (P-1); яркость акцента как у бирюзы, таблички охрой неизменны"
+ },
+ {
+  "file": "references/places/probe_gen92_zone_accents/AD-1_3_zhilaya_ohra.png",
+  "date": "2026-12-06",
+  "model_asked": "нет (перекраска)",
+  "model_recorded": "design/blender/recolor_zone_accents.py",
+  "resolution": "2400x1792",
+  "prompt": "—",
+  "refs": "probe_gen88/GEN88-4.png + AD-1",
+  "verdict": "AD-1, акцент (труба, полосы, двери) жилая, охра; сливается с табличками охрой; яркость акцента как у бирюзы, таблички охрой неизменны"
+ },
+ {
+  "file": "references/places/probe_gen92_zone_accents/AD-1_4_sluzhebnaya_oliva.png",
+  "date": "2026-12-06",
+  "model_asked": "нет (перекраска)",
+  "model_recorded": "design/blender/recolor_zone_accents.py",
+  "resolution": "2400x1792",
+  "prompt": "—",
+  "refs": "probe_gen88/GEN88-4.png + AD-1",
+  "verdict": "AD-1, акцент (труба, полосы, двери) служебная, олива; яркость акцента как у бирюзы, таблички охрой неизменны"
+ },
+ {
+  "file": "references/places/probe_gen92_zone_accents/AD-1_5_sluzhebnaya_oranzh.png",
+  "date": "2026-12-06",
+  "model_asked": "нет (перекраска)",
+  "model_recorded": "design/blender/recolor_zone_accents.py",
+  "resolution": "2400x1792",
+  "prompt": "—",
+  "refs": "probe_gen88/GEN88-4.png + AD-1",
+  "verdict": "AD-1, акцент (труба, полосы, двери) служебная, оранжевый; яркость акцента как у бирюзы, таблички охрой неизменны"
  }
 ]

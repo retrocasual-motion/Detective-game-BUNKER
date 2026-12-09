@@ -1,0 +1,24 @@
+{
+ "outDir": "E:/Projects/bunker-media/references/places/probe_gen91_zones",
+ "aspect": "4:3",
+ "jobs": [
+  {
+   "label": "GEN91-A_zhiloj",
+   "model": "nb2",
+   "prompt": "Image 1 is the exact layout: keep its camera position, lens, framing, the straight corridor, the smooth vault and every door opening at its place and size. Image 2 is only the standard for materials, finish and photographic quality of this refurbished 2006-2008 underground shelter: board-formed concrete with visible plank texture, flush steel doors, caged ceiling lamps, a neat black technical layer, a cinematic low-key photograph with warm pools of light, deep soft shadows and a darker far end. Do not copy image 2's layout, curve or object positions. This is the corridor of the living block, calmer and warmer than the technical corridors. Walls and vault: board-formed concrete painted a warm light beige grey; below about 1 m a darker warm brown band; three thin ochre (#b08a3a) lines along both walls at about 1 m; a small blank ochre plate beside each door for the room number. Doors: flush steel doors painted warm ochre, one per room on both sides, as in image 1. Little technical equipment: only one slim black conduit along the vault, no cable tray, no big pipe. Floor: warm grey sealed concrete. At the far end a heavier steel door to the airlock. A real photograph, not a render. No people, no readable text, no letters or numbers, plates are blank, no logos, no watermark.",
+   "ref": [
+    "E:/Projects/bunker-media/blender/places_v2_1/light_test/corr_A_live_dark.jpg",
+    "E:/Projects/bunker-media/references/places/probe_gen89_recolor/AD-1_tablichki_ohra.png"
+   ]
+  },
+  {
+   "label": "GEN91-E_nizhnij",
+   "model": "nb2",
+   "prompt": "Image 1 is the exact layout: keep its camera position, lens, framing, the straight corridor, the smooth vault and every door opening at its place and size. Image 2 is only the standard for materials, finish and photographic quality of this refurbished 2006-2008 underground shelter: board-formed concrete with visible plank texture, flush steel doors, caged ceiling lamps, a neat black technical layer, a cinematic low-key photograph with warm pools of light, deep soft shadows and a darker far end. Do not copy image 2's layout, curve or object positions. This is a service corridor on the lower level, the technical heart of the shelter. Walls and vault painted one uniform dark olive green over the board-formed concrete, the same olive everywhere, no two-tone split, the concrete texture visible through the paint. Accent muted signal orange: one long orange pipe along the top of the left wall on black clamps, three thin orange lines along both walls at about 1 m, small orange wayfinding plates with a dark arrow. Doors: flush steel doors painted dark graphite grey. More technical than other corridors: a black cable ladder tray along the vault, black conduits and junction boxes, a drainage channel with steel gratings along one wall, sealed concrete floor. A real photograph, not a render. No people, no readable text, no letters or numbers, plates are blank, no logos, no watermark.",
+   "ref": [
+    "E:/Projects/bunker-media/blender/places_v2_1/light_test/corr_E_lower_dark.jpg",
+    "E:/Projects/bunker-media/references/places/probe_gen89/GEN89-1_odnotonnye_steny.png"
+   ]
+  }
+ ]
+}

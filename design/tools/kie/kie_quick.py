@@ -1,5 +1,5 @@
 # Quick cheap try-outs on kie.ai (text only): z-image 0.8 cr, seedream 4.5 - 6.5 cr, nano-banana-2 1K - 8 cr. For choosing a look; final pictures - kie_batch.ps1.
-# Usage: python kie_quick.py job.json   job: {"outDir", "aspect", "jobs": [{"label", "model": "z-image"|"seedream"|"nb2"|"seedream-edit" (4K, 6.5 cr), "prompt", "ref": "optional local image or list, nb2 and seedream-edit only"}]}
+# Usage: python kie_quick.py job.json   job: {"outDir", "aspect", "jobs": [{"label", "model": "z-image"|"seedream"|"nb2"|"nbpro" (2K, 18 cr)|"seedream-edit" (4K, 6.5 cr), "prompt", "ref": "optional local image or list, nb2, nbpro and seedream-edit only", "aspect": "optional, overrides spec aspect"}]}
 # The key is read from KIE_API_KEY (process or Windows user variable) and is never printed.
 import json, os, pathlib, sys, time, urllib.request, winreg
 from concurrent.futures import ThreadPoolExecutor
@@ -7,6 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 API = "https://api.kie.ai/api/v1"
 M = {"z-image": ("z-image", {}, .8), "seedream": ("seedream/4.5-text-to-image", {"quality": "basic", "nsfw_checker": False}, 6.5),
      "nb2": ("nano-banana-2", {"resolution": "1K", "output_format": "png"}, 8),
+     "nbpro": ("nano-banana-pro", {"resolution": "2K", "output_format": "png"}, 18),
      "seedream-edit": ("seedream/4.5-edit", {"quality": "high", "nsfw_checker": False}, 6.5)}
 key = os.environ.get("KIE_API_KEY")
 if not key:
@@ -43,15 +44,15 @@ def upload(path):
 def run(j):
     try:
         return go(j)
-    except OSError as e:
-        return f"{j['label']}: network {e}"
+    except Exception as e:   # не только OSError: обрыв при скачивании (IncompleteRead) ронял всю пачку после оплаты
+        return f"{j['label']}: network {type(e).__name__} {e}"
 
 
 def go(j):
     model, extra, _ = M[j["model"]]
     if j.get("ref"):
         extra = {**extra, "image_urls" if "seedream" in model else "image_input": [urls[p] for p in refs(j)]}
-    r = call("/jobs/createTask", {"model": model, "input": {"prompt": j["prompt"], "aspect_ratio": spec.get("aspect", "3:4"), **extra}})
+    r = call("/jobs/createTask", {"model": model, "input": {"prompt": j["prompt"], "aspect_ratio": j.get("aspect", spec.get("aspect", "3:4")), **extra}})
     if r.get("code") != 200:
         return f"{j['label']}: {r.get('code')} {r.get('msg')}"
     t = r["data"]["taskId"]
@@ -63,7 +64,16 @@ def go(j):
         if s["state"] == "success":
             url = json.loads(s["resultJson"])["resultUrls"][0]
             q = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-            (out / (j["label"] + ".png")).write_bytes(urllib.request.urlopen(q, timeout=120).read())
+            # задание уже оплачено: скачивание повторяем, а при неудаче пишем taskId и адрес, чтобы забрать вручную
+            for k in range(5):
+                try:
+                    (out / (j["label"] + ".png")).write_bytes(urllib.request.urlopen(q, timeout=120).read()); break
+                except Exception:
+                    if k == 4:
+                        with open(out / "_kie_log.jsonl", "a", encoding="utf-8") as f:
+                            f.write(json.dumps({**j, "taskId": t, "url": url, "download": "failed"}, ensure_ascii=False) + "\n")
+                        raise
+                    time.sleep(5)
             with open(out / "_kie_log.jsonl", "a", encoding="utf-8") as f:
                 f.write(json.dumps({**j, "taskId": t, "credits": s.get("creditsConsumed")}, ensure_ascii=False) + "\n")
             return f"{j['label']}: ok {s.get('creditsConsumed')}"

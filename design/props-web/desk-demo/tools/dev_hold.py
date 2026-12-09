@@ -1,18 +1,18 @@
 # dev_hold.py — проверка осмотра диктофона настоящей мышью, по кадрам (правило «движение — проверять по кадрам»).
-# Запуск: python tools/dev_hold.py <base_url> <out_dir> [view=desk] [WxH] [доп. параметры адреса]
+# Запуск: python tools/dev_hold.py <base_url> <out_dir> [view=desk] [WxH] [доп. параметры адреса] [страница, по умолчанию index.html; лёгкая — lite.html]
 # Часы страницы идут шагами (window.__phTime): между кадрами ровно 40 мс.
 # Серии: b_lift — щелчок по вещи (подъём); c_rot — левая кнопка, поворот; d_zoom — колесо у окна кассеты;
 #        e_pan — зажатое колесо, сдвиг; f_reset — правая кнопка (как было); g_drop — Esc (положить);
 #        h_lift + i_miss — взять снова и щёлкнуть мимо (положить). В конце — сравнение кадра «до» и «после».
 import sys, os, json
 from playwright.sync_api import sync_playwright
-base, out = sys.argv[1], sys.argv[2]; view = sys.argv[3] if len(sys.argv) > 3 else 'desk'; W, H = (int(v) for v in (sys.argv[4] if len(sys.argv) > 4 else '1920x1080').split('x')); extra = sys.argv[5] if len(sys.argv) > 5 else ''
+base, out = sys.argv[1], sys.argv[2]; view = sys.argv[3] if len(sys.argv) > 3 else 'desk'; W, H = (int(v) for v in (sys.argv[4] if len(sys.argv) > 4 else '1920x1080').split('x')); extra = sys.argv[5] if len(sys.argv) > 5 else ''; page = sys.argv[6] if len(sys.argv) > 6 else 'index.html'
 os.makedirs(out, exist_ok=True)
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'])
     pg = b.new_page(viewport={'width': W, 'height': H}, device_scale_factor=1); msgs = []
     pg.on('console', lambda m: msgs.append(m.type + ': ' + m.text) if m.type in ('error', 'warning') else None); pg.on('pageerror', lambda e: msgs.append('pageerror: ' + str(e)))
-    pg.goto(base + 'index.html?clean=1&view=' + view + extra); pg.wait_for_function('window.__ready === true', timeout=60000); pg.wait_for_timeout(2500)
+    pg.goto(base + page + '?clean=1&view=' + view + extra); pg.wait_for_function('window.__ready === true', timeout=60000); pg.wait_for_timeout(2500)
     n = [0]; log = []
     def step(tag, ms=40):
         pg.evaluate('window.__phTime(%d)' % ms); s = pg.evaluate('window.__dev()'); pg.screenshot(path=os.path.join(out, '%s_%02d.png' % (tag, n[0]))); log.append((tag, n[0], s)); n[0] += 1; return s

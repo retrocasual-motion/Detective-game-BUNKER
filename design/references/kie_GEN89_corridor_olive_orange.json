@@ -1,0 +1,17 @@
+{
+ "outDir": "E:/Projects/bunker-media/references/places/probe_gen89",
+ "resolution": "2K",
+ "refs": {
+  "G4": "E:/Projects/bunker-media/references/places/probe_gen88/GEN88-4.png"
+ },
+ "jobs": [
+  {
+   "label": "GEN89-1",
+   "refs": [
+    "G4"
+   ],
+   "aspect": "4:3",
+   "prompt": "Edit this photograph. Keep absolutely everything exactly as it is: the camera, the curved corridor, the smooth vault, every door at its place and size, the teal doors, the black cable ladder tray, the black conduits and junction boxes, the caged lamps, the pipe and its clamps, the floor with its drainage channel and gratings, the wayfinding plates with their size, shape and position, the three thin lines, the light, the shadows and the depth. Change only the colours. 1) Walls and vault: paint the concrete a dark olive green, as if the board-formed concrete was painted with a matte olive paint: keep all the board-formwork texture, the plank lines, joints, tie holes, the subtle unevenness and the material detail fully visible through the paint; the lower part of the walls below the horizontal line stays a darker olive, the upper part and the vault a slightly lighter olive grey. 2) Accent colour signal orange, deep and slightly muted, not neon: the long pipe along the top of the left wall is painted orange; the three thin horizontal lines on both walls are orange; the wayfinding plates are orange with a dark charcoal arrow and keep their current size. 3) Doors stay teal, exactly as they are, so they stand out against the olive walls. Nothing else changes: no new objects, no text, no letters or numbers, no logos, no watermark."
+  }
+ ]
+}

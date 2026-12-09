@@ -1,0 +1,42 @@
+{
+ "outDir": "E:/Projects/bunker-media/references/places/probe_gen87",
+ "resolution": "2K",
+ "refs": {
+  "C2201": "E:/Projects/bunker-media/blender/places_v2_1/light_test/corr_22-01_day.jpg",
+  "CUP": "E:/Projects/bunker-media/blender/places_v2_1/light_test/corr_upper_day.jpg"
+ },
+ "jobs": [
+  {
+   "label": "GEN87-1",
+   "refs": [
+    "C2201"
+   ],
+   "aspect": "3:2",
+   "prompt": "Use the reference image as the exact layout: keep the camera position, lens, framing, perspective, the vaulted ceiling, the niches, every door and opening at its place and size. Turn this 3D blockout into a real photograph of a corridor in an underground shelter that a company carefully refurbished in 2006-2008 so that people could live and work here: designed, tidy, well kept, believable, not a sci-fi set. A real photograph, not a 3D render: real materials, real paint, real light falloff from the ceiling lamps, slightly dim with soft pools of light and darker stretches between lamps, gentle contrast, fine grain. Walls: board-formed exposed concrete in warm grey with clear regular formwork panel joints and small round tie holes, smooth and clean, like a well-made modern concrete building; the lower part of the walls has an olive painted panel up to about 0.9 m with a clean edge, and just above it the company's design stripe: three thin parallel horizontal light lines; the vaulted ceiling is painted a calm light warm grey; caged ceiling lamps as in the reference; along both sides of the vault, where the wall meets the vault, a neat run of service conduits and one pipe on small clamps; floor: smooth sealed concrete, light grey, clean. Doors as in the reference, teal painted steel doors with olive frames. At the far end, the open steel door to the stair landing with a striped barrier tape across the landing beyond it, exactly as in the reference. No yellow accents. Nothing red except a small fire alarm call point, no people, no readable text, no letters or numbers anywhere, no signs with text, no logos, no watermark."
+  },
+  {
+   "label": "GEN87-2",
+   "refs": [
+    "C2201"
+   ],
+   "aspect": "3:2",
+   "prompt": "Use the reference image as the exact layout: keep the camera position, lens, framing, perspective, the vaulted ceiling, the niches, every door and opening at its place and size. Turn this 3D blockout into a real photograph of a corridor in an underground shelter that a company carefully refurbished in 2006-2008 so that people could live and work here: designed, tidy, well kept, believable, not a sci-fi set. A real photograph, not a 3D render: real materials, real paint, real light falloff from the ceiling lamps, slightly dim with soft pools of light and darker stretches between lamps, gentle contrast, fine grain. Walls: board-formed exposed concrete in warm grey with clear regular formwork panel joints and small round tie holes, smooth and clean, like a well-made modern concrete building; the lower part of the walls has an olive painted panel up to about 0.9 m with a clean edge, and just above it the company's design stripe: three thin parallel horizontal light lines; the vaulted ceiling is painted a calm light warm grey; caged ceiling lamps as in the reference; along both sides of the vault, where the wall meets the vault, a neat run of service conduits and one pipe on small clamps; floor: smooth sealed concrete, light grey, clean. Doors as in the reference, teal painted steel doors with olive frames. Accents in safety yellow, used sparingly and deliberately like in a well-designed technical tunnel: one pipe along the top of one wall is painted safety yellow; narrow vertical painted yellow bands, about 15 cm wide, from floor to the vault on the wall joints between bays, as dividers; small yellow wayfinding plates on the wall with a simple arrow, no letters. No yellow at the far end of the corridor and none around the steel door at the end. At the far end, the open steel door to the stair landing with a striped barrier tape across the landing beyond it, exactly as in the reference. Nothing red except a small fire alarm call point, no people, no readable text, no letters or numbers anywhere, no signs with text, no logos, no watermark."
+  },
+  {
+   "label": "GEN87-3",
+   "refs": [
+    "CUP"
+   ],
+   "aspect": "4:3",
+   "prompt": "Use the reference image as the exact layout: keep the camera height, lens and the vaulted section of the corridor. Turn this 3D blockout into a real photograph of a corridor in an underground shelter that a company carefully refurbished in 2006-2008 so that people could live and work here: designed, tidy, well kept, believable, not a sci-fi set. A real photograph, not a 3D render: real materials, real paint, real light falloff from the ceiling lamps, slightly dim with soft pools of light and darker stretches between lamps, gentle contrast, fine grain. This corridor is NOT straight: it curves gently and continuously to the right along its whole length in one long smooth arc, like a ring corridor, so the far end disappears around the bend; walls, ceiling, floor joints and lamps all follow the curve. Keep the camera position, height and the door on the left near the camera. Walls: board-formed exposed concrete in warm grey with clear regular formwork panel joints and small round tie holes, smooth and clean, like a well-made modern concrete building; the lower part of the walls has an olive painted panel up to about 0.9 m with a clean edge, and just above it the company's design stripe: three thin parallel horizontal light lines; the vaulted ceiling is painted a calm light warm grey; caged ceiling lamps as in the reference; along both sides of the vault, where the wall meets the vault, a neat run of service conduits and one pipe on small clamps; floor: smooth sealed concrete, light grey, clean. Doors as in the reference, teal painted steel doors with olive frames. No yellow accents. Nothing red except a small fire alarm call point, no people, no readable text, no letters or numbers anywhere, no signs with text, no logos, no watermark."
+  },
+  {
+   "label": "GEN87-4",
+   "refs": [
+    "CUP"
+   ],
+   "aspect": "4:3",
+   "prompt": "Use the reference image as the exact layout: keep the camera height, lens and the vaulted section of the corridor. Turn this 3D blockout into a real photograph of a corridor in an underground shelter that a company carefully refurbished in 2006-2008 so that people could live and work here: designed, tidy, well kept, believable, not a sci-fi set. A real photograph, not a 3D render: real materials, real paint, real light falloff from the ceiling lamps, slightly dim with soft pools of light and darker stretches between lamps, gentle contrast, fine grain. This corridor is NOT straight: it curves gently and continuously to the right along its whole length in one long smooth arc, like a ring corridor, so the far end disappears around the bend; walls, ceiling, floor joints and lamps all follow the curve. Keep the camera position, height and the door on the left near the camera. Walls: board-formed exposed concrete in warm grey with clear regular formwork panel joints and small round tie holes, smooth and clean, like a well-made modern concrete building; the lower part of the walls has an olive painted panel up to about 0.9 m with a clean edge, and just above it the company's design stripe: three thin parallel horizontal light lines; the vaulted ceiling is painted a calm light warm grey; caged ceiling lamps as in the reference; along both sides of the vault, where the wall meets the vault, a neat run of service conduits and one pipe on small clamps; floor: smooth sealed concrete, light grey, clean. Doors as in the reference, teal painted steel doors with olive frames. Accents in safety yellow, used sparingly and deliberately like in a well-designed technical tunnel: one pipe along the top of one wall is painted safety yellow; narrow vertical painted yellow bands, about 15 cm wide, from floor to the vault on the wall joints between bays, as dividers; small yellow wayfinding plates on the wall with a simple arrow, no letters. Nothing red except a small fire alarm call point, no people, no readable text, no letters or numbers anywhere, no signs with text, no logos, no watermark."
+  }
+ ]
+}

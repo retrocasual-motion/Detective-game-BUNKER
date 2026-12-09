@@ -1,0 +1,17 @@
+{
+ "outDir": "E:/Projects/bunker-media/references/places/probe_gen85",
+ "resolution": "2K",
+ "refs": {
+  "G792": "E:/Projects/bunker-media/references/places/probe_gen79/GEN79-2.png"
+ },
+ "jobs": [
+  {
+   "label": "GEN85-1",
+   "refs": [
+    "G792"
+   ],
+   "aspect": "4:3",
+   "prompt": "Edit this photograph. Keep everything exactly as it is: camera, framing, perspective, light, colours, materials and photographic quality; the landing, the two torn-out anchor holes at the edge of the landing, the galvanised clamp with the torn strap hanging from it, the sheet of paper, the door, the guardrail, the two horizontal pipes on their clamps, the light switch, the small grey junction box with its conduit lower right. Change only this: 1) Remove the dark louvred ventilation grille on the wall to the left of the doorway; the wall there continues like the rest of that wall. 2) Remove the vertical galvanised cable ladder on the right wall, the galvanised cable tray along the top of the right wall, and the vertical steel ladder inside the shaft below the landing; the walls behind continue plain; the pipes stay and run into the wall. 3) All walls of the stair shaft have one consistent finish: olive lower panel, and above it warm beige-grey painted concrete with formwork joints up to the top of the picture; no white band at the top of any shaft wall. 4) Remove the large grey electrical cabinet above, right of the doorway; the wall there is plain. Instead, high in the inner corner where the two walls meet, right next to the corner, one small grey sheet-steel junction box, about 20 by 25 centimetres, with a thin conduit going straight up. 5) In the corridor beyond the door remove the cable trays and pipes under the ceiling; keep the olive lower panel and the three light stripes. 6) The remaining half of the cast base plate is painted olive; its broken edge facing the anchor holes and the camera shows the old break surface: mostly dark old rust-orange, rough and oxidised, with a very narrow strip of fresh grey metal along one edge. The loose strap remainder lying on the floor is plain grey galvanised steel, not rusty. Rust also stays inside the two torn-out anchor holes. Do not add anything else. No people, no readable text, no letters or numbers, no signs, no logos, no watermark."
+  }
+ ]
+}
