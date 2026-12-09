@@ -74,6 +74,9 @@ def register(crop, gen):
     return out, warp
 
 
+JOIN = {"стык лестницы и F": "Общая лестница (низ)"}   # 09.12: без этого на стыке марша и F — чёрный клин макета
+
+
 def main(lvl, pairs):
     md = R.model(); M, D = md["M"], md["D"]
     meta = json.load(open(SM / "crops.json", encoding="utf-8"))
@@ -111,6 +114,9 @@ def main(lvl, pairs):
                for su, sv in ((a0, -1), (a1, -1), (a1, 1), (a0, 1))]
         dd.polygon([P(q) for q in pts], fill=idx[room])
     dimg = np.array(dimg); own = np.where(dimg > 0, dimg, own)
+    # вставки без своей генерации (fill) — соседней генерации, в кадре которой они целиком (иначе там серый макет)
+    for f_, to in JOIN.items():
+        if f_ in idx and to in names and f_ not in names: own[own == idx[f_]] = idx[to]
     rock = dist > WALL_M * PXM
     # пиксели холста → мир
     jj, ii = np.mgrid[0:Hc, 0:Wc].astype(np.float32)
