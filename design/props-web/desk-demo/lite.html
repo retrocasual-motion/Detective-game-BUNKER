@@ -392,7 +392,7 @@ function lvCompose() { if (!LV.M || !LV.base[0] || !LV.base[1]) return; dkSync()
   const key = act ? [LC.pull.toFixed(4), LC.th.toFixed(4), DR.out.toFixed(4), DR.disc, DR.led, RG.lit, dk, pk, IBL.n].join() : '';
   for (let s = 0; s < 2; s++) { const k = act && !(s === 0 ? st.lk <= 0 : st.lk >= 1) ? key : '';      // состояние лампы, которого сейчас не видно, не пересчитывается
     if (LV.rk[s] === k) continue; LV.rk[s] = k; if (!k) { u['tR' + s].value = LV.base[s]; continue; } if (!LV.rt[s]) LV.rt[s] = lvRT(FW, FH); lvBlit(LV.rt[s], LV.base[s], lvItems(s), FW, FH); u['tR' + s].value = LV.rt[s].texture; } }
-// ---------- подлёт к телефону (итерация 45) — как в игре (game-web/src/room/camera.ts, phonePose и lerpPose; только чтение): камера сама идёт к телефону 600 мс,
+// ---------- подлёт к телефону (итерация 45) — как в игре (game-web/src/room/camera.ts, phonePose и lerpPose; только чтение): камера сама идёт к телефону (в игре 600 мс; здесь 800 мс — решение автора 10.12),
 // глаз по прямой, наклон плавно доходит до 58°, угол зрения прежний; телефон встаёт в кадре прямо и крупно. Прежний вид «у телефона» (приближение кадра стола, итерация 43)
 // автор отверг: «в игре переход лучше». Кадры — готовые (tools/lite_fly.py): K + 1 опорных кадров пути с глубиной, между ними кадр сдвигается как объёмный — тем же способом,
 // что по пути к доске, только вещи стоят на местах. Последний кадр снят подробнее: в нём живут трубка (лист кадров подъёма), кнопки, лампа вызова и цифры экранчика.
@@ -411,12 +411,13 @@ function flyRest() { if (st.lk >= 1) return flyEnd(0); if (st.lk <= 0) return fl
 // опорный кадр подлёта номер k с частями, какие они сейчас
 function flyTex(k) { if (k === FLY.K) return flyEnd(CT.state === 'on' ? 0 : 1); const base = FT[CT.state][k], it = flyL() ? flyItems(CT.state, k) : []; if (!it.length) return base;
   const key = CT.state + '|' + flyKey(), [pw, ph] = FLY.size; let e = LV.fk[k]; if (!e) e = LV.fk[k] = { rt: lvRT(pw, ph), key: '' }; if (e.key !== key) { lvBlit(e.rt, base, it, pw, ph); e.key = key; } return e.rt.texture; }
+const PH_MS = 800;      /* ход к телефону и обратно — 0,8 с (автор 10.12: при 0,6 с укачивает; путь тот же, только медленнее) */
 function goPhone(on, fast) { on = !!on; if (!FE.ok || st.view !== 'desk' || IN.act || DK.live || (CT.on && CT.route !== 'fly')) return false; if (!!st.ph === on && !CT.on) return true; if (!fast && DR.busy && !DR.reading) return false; lcHome();
   const name = st.lamp ? 'on' : 'off', to = on ? 1 : 0; if (!FT[name]) return false; CT.route = 'fly';
   if (fast) { CT.on = false; CT.id++; st.ph = on; CT.u = to; pzHome('desk'); pzFit(); navUi(); draw(); return true; }
   CT.pz0 = CT.on ? CT.pzc.slice() : [pz.z, pz.x, pz.y]; CT.u0 = CT.on ? CT.u : (st.ph ? 1 : 0); CT.u1 = to; CT.u = CT.u0; CT.pzc = CT.pz0.slice(); CT.pz1 = [1, 0, pzHomeY('desk')]; CT.state = name;      /* переход начинается с того, что сейчас на экране, — и посреди прошлого перехода тоже */
   st.ph = on; pzHome('desk'); CT.on = true; CT.t0 = clock != null ? clock : performance.now(); const id = ++CT.id; navUi();
-  go((now) => { if (id !== CT.id) return true; const t = Math.max(0, Math.min(1, (now - CT.t0) / CT_MS)), e = ctEase(t), m = (a, b) => a + (b - a) * e; CT.u = m(CT.u0, CT.u1); CT.pzc = [m(CT.pz0[0], CT.pz1[0]), m(CT.pz0[1], CT.pz1[1]), m(CT.pz0[2], CT.pz1[2])]; if (t >= 1) { CT.on = false; CT.u = to; pzFit(); navUi(); } draw(); return t >= 1; }); return true; }
+  go((now) => { if (id !== CT.id) return true; const t = Math.max(0, Math.min(1, (now - CT.t0) / PH_MS)), e = ctEase(t), m = (a, b) => a + (b - a) * e; CT.u = m(CT.u0, CT.u1); CT.pzc = [m(CT.pz0[0], CT.pz1[0]), m(CT.pz0[1], CT.pz1[1]), m(CT.pz0[2], CT.pz1[2])]; if (t >= 1) { CT.on = false; CT.u = to; pzFit(); navUi(); } draw(); return t >= 1; }); return true; }
 window.__phoneView = (on, fast) => { goPhone(on !== false, !!fast); return !!st.ph; }; window.__pz = () => [pz.z, pz.x, pz.y];
 // опорный кадр пути номер k: с выдвинутым лотком и горящей лампой вызова, если они сейчас такие
 function lvPathTex(k) { const base = PT[CT.state][k], P = (LV.M && LV.M.path && LV.M.path[CT.state] && LV.M.path[CT.state][k]) || {}, it = [], T = LV.t, tn = 't' + (DR.disc ? 1 : 0), open = DR.out > 0.5 && !!P[tn], lit = RG.lit && !!P.rg, dsk = !!DK.g && DK.where === 'desk' && !!P.dk, hup = !!PHL.M && PHL.hs > 0.5 && !!P.hs, dq = PHL.M && PHL.digits ? PHL.M.path[k] : null, ibp = ibOn() && !!P.ib;

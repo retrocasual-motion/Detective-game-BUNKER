@@ -837,13 +837,14 @@ function goView(v, fast) { const from = st.view; if (v === from && !CT.on) retur
   st.view = v; pzHome(v); if (v === 'wall') { wv.x = 0; wv.y = S.board.y; wv.d = 1.5; }
   wxDress(); CT.route = 'wall'; CT.a = a; CT.b = poseOf(v === 'wall' ? wallView() : deskView()); if (v !== 'wall' || !WVA) CT.b.pz = [pz.z, pz.x, pz.y]; CT.on = true; CT.e = 0; CT.t0 = phNow(); apply(); const id = ++CT.id;
   phGo((now) => { if (id !== CT.id) return true; const t = Math.min(1, (now - CT.t0) / CT_MS); CT.e = ctEase(t); if (t >= 1) CT.on = false; placeCamera(); render(); return t >= 1; }); }
-// подлёт к телефону и обратно: тот же ход, что к доске (600 мс, синус); начинается с того, что сейчас на экране
+// подлёт к телефону и обратно: тот же ход, что к доске (синус), но 800 мс вместо 600 — автор 10.12: при 0,6 с укачивает (наклон на 47° и поворот на 22° за ход); начинается с того, что сейчас на экране
+const PH_MS = pf('phms', '800');
 function goPhone(on, fast) { on = !!on; if (st.view !== 'desk' || IN.act || (CT.on && CT.route !== 'phone')) return false; if (!!st.ph === on && !CT.on) return true;
   const a = { p: camera.position.toArray(), pitch: camera.rotation.x * 180 / Math.PI, yaw: camera.rotation.y * 180 / Math.PI, fov: camera.fov, sh: 0, pz: CT.on ? CT.pzc.slice() : [pz.z, pz.x, pz.y] };
   st.ph = on; pzHome('desk'); const b = on ? phPose() : poseOf(deskView()); b.pz = [pz.z, pz.x, pz.y]; phUi(); navUi(); const id = ++CT.id;
   if (fast) { CT.on = false; placeCamera(); render(); return true; }
   CT.route = 'phone'; CT.a = a; CT.b = b; CT.on = true; CT.e = 0; CT.t0 = phNow(); placeCamera();
-  phGo((now) => { if (id !== CT.id) return true; const t = Math.min(1, (now - CT.t0) / CT_MS); CT.e = ctEase(t); if (t >= 1) CT.on = false; placeCamera(); render(); return t >= 1; }); return true; }
+  phGo((now) => { if (id !== CT.id) return true; const t = Math.min(1, (now - CT.t0) / PH_MS); CT.e = ctEase(t); if (t >= 1) CT.on = false; placeCamera(); render(); return t >= 1; }); return true; }
 function phUi() { const b = document.getElementById('bPhone'); if (b) b.textContent = st.ph ? 'От телефона' : 'К телефону'; }
 window.__phoneView = (on, fast) => { goPhone(on !== false, !!fast); return st.ph; }; window.__phonePose = () => phPose();
 // замер: какие вещи попадают в кадр вида «Доска» при форме окна a (по умолчанию — нынешнее окно) и насколько (inX, inY — метры на глубине вещи)

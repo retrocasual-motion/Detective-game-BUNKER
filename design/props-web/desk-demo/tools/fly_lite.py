@@ -6,7 +6,7 @@ import sys, os, json
 from playwright.sync_api import sync_playwright
 from PIL import Image, ImageDraw, ImageFont, ImageChops, ImageStat
 base, out = sys.argv[1], sys.argv[2]; W, H = (int(v) for v in (sys.argv[3] if len(sys.argv) > 3 else '1920x1080').split('x')); STEP = int(sys.argv[4]) if len(sys.argv) > 4 else 50
-os.makedirs(out, exist_ok=True); font = ImageFont.truetype('arialbd.ttf', 26); fr = {}; cams = {}; seq = {}; N = 600 // STEP
+os.makedirs(out, exist_ok=True); font = ImageFont.truetype('arialbd.ttf', 26); fr = {}; cams = {}; seq = {}; N = 800 // STEP      # ход к телефону — 800 мс (автор 10.12)
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'])
     for page in ('index.html', 'lite.html'):
