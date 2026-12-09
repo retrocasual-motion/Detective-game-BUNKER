@@ -9,9 +9,10 @@ base, src, out = sys.argv[1], sys.argv[2], sys.argv[3]
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'])
     pg = b.new_page(viewport={'width': 1920, 'height': 1080}, device_scale_factor=1)
+    pg.add_init_script('performance.setResourceTimingBufferSize(4000)')      # по умолчанию браузер помнит 250 загрузок — файлов у страницы больше
     pg.goto(base + 'lite.html?clean=1'); pg.wait_for_function('window.__ready === true', timeout=60000); pg.wait_for_timeout(3000)
-    if pg.evaluate('!!window.__phoneView && !!window.__phonePt && !!window.__phonePt(1)'):      # крупный вид телефона грузится, когда впервые понадобился, — открыть его, чтобы файлы попали в сборку
-        pg.evaluate('window.__phoneView(true, true)'); pg.wait_for_function('window.__phoneHi().st >= 2', timeout=120000); pg.wait_for_timeout(500)
+    if pg.evaluate('!!window.__phoneView'):      # кадры подлёта к телефону грузятся после остальных живых частей — дождаться (кнопка «К телефону» появляется, когда всё загружено)
+        pg.wait_for_function("!document.getElementById('bPhone').hidden", timeout=180000); pg.wait_for_timeout(500)
     names = pg.evaluate("performance.getEntriesByType('resource').map((r) => r.name)"); b.close()
 host = urlparse(base).netloc; rel = sorted({unquote(urlparse(n).path).lstrip('/') for n in names if urlparse(n).netloc == host})
 if os.path.isdir(out): shutil.rmtree(out)
