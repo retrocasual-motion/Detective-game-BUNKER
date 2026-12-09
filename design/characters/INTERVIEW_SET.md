@@ -61,4 +61,4 @@
 SeedVR2 1:1, сила 60 % (`SKIN.md`, `upscale_mix.py`); файлы — `bunker-media/references/characters/upscale_v1/<имя>_up60.png` (+`_1080`).
 - **Приняты средние планы:** `DN_IS_M_v3`, `EM_IS_M_v2`, `KT_IS_M_v3`, `LE_IS_M_v5`, `MK_IS_M_v3`, `NK_IS_M_v7` (UBIQUE с исходника), `GB_IS_M_solo2`.
 - **Общие планы — без апскейла** (лицо около 300 точек, выигрыша нет, риск увести лицо): прежние `LE_IS_W_v3`, `MK_IS_W_v2`, `NK_IS_W_v7`, `GB_IS_W_solo2`.
-- **Адам — переснять** («нейрослопно»: вмятина на лбу, кожа мазками, поза манекена): Nano Banana 3, `adam/AD_nb3_AM.md`.
+- **Адам — переснят в Nano Banana 3 и принят автором 09.12** («гораздо лучше»): `adam/interview_nb3/AD_IS_M_v2.png` (+`_1080`), кадр AM-2 + `adam/finish_nb3.py` (кадр ближе на 7 %, стена по плите, SeedVR2 на 60 %). Прежний `AD_IS_M_1_c` — в запас (вмятина на лбу, кожа мазками, поза манекена). Промпты и разбор — `adam/AD_nb3_AM.md`.
