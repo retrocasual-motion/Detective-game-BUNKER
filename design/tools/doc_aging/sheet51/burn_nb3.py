@@ -38,7 +38,134 @@ def poly(pts, H, W):
     return m
 
 
+FA_RIGHT = [(99, 100), (98, 118), (99, 126), (103, 140), (101, 160), (104, 176), (98.5, 184), (98, 192), (90, 197),
+            (74, 201.5), (79, 205.5), (80, 211), (87, 216), (86, 226), (88, 234), (85, 248), (81, 258), (74, 266),
+            (68, 274), (66, 282), (58, 286)]
+FA_CORNER = [(0, 236), (8, 246), (20, 256), (32, 262), (40.5, 265.5), (42, 271), (43, 280), (47, 286)]
+# светлые «пальцы» (x, y, полуширина по x, по y, тон середины): огонь не дошёл до них
+FA_RIDGE = [[(84, 126, 8, 5, 0.3), (85, 140, 6, 7, 0.55), (84, 155, 6, 7, 0.58), (85, 172, 6, 7, 0.52), (84, 189, 10, 4.3, 0.1)],
+            [(66, 208.3, 9, 3.3, 0.1), (66, 222, 6, 7, 0.66), (65, 240, 6, 7, 0.64), (60, 258, 6, 7, 0.52), (52.5, 273.5, 9, 5.5, 0.12)]]
+
+
+def zones_fa(img, L):
+    """F-A (автор 10.12): сгорели правая часть, левый край и нижний левый угол; слева бумага обуглена, но цела;
+    читаемое — на двух «пальцах» бумаги, до которых огонь не дошёл, тон — плавный, как на образцах R1/R2.
+    Пишет и непрерывную карту обугливания FA_T (0 — бумага, 1 — уголь)"""
+    global FA_T
+    H, W = img.shape[:2]
+    a = img[..., 3] > 127
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32) / K
+    nz = (noise(H, W, int(4 * K), SEED + 20) - 0.5) * 3.0 + (noise(H, W, int(1.2 * K), SEED + 21) - 0.5) * 1.2
+    xr = np.interp(yy, [p[1] for p in FA_RIGHT], [p[0] for p in FA_RIGHT], left=FA_RIGHT[0][0], right=0)
+    gone = (xx > xr + nz) | (yy > 284 + nz) | poly(FA_CORNER + [(0, 297)], H, W).astype(bool)
+    xl = 4 + 3 * (noise(H, W, int(6 * K), SEED + 24) - 0.5) * 2 + nz * 0.5
+    gone |= (xx < xl) & (yy > 138)
+    gone &= a
+    n_, lab = cv2.connectedComponents((a & ~gone).astype(np.uint8))
+    cnt = np.bincount(lab.ravel()); cnt[0] = 0; alive = lab == cnt.argmax()
+    tyq = np.array([np.argmax(a[:, x]) / K if a[:, x].any() else 0 for x in range(W)], np.float32)
+    gone |= a & ~alive & (yy > tyq[None, :] + 6)                # оторванные крошки в зоне огня; волокно у разрыва — нет
+    alive = a & ~gone
+    # тон от горелой кромки: чёрная полоса ~2 мм, бурое до ~9 мм
+    d = cv2.distanceTransform((~gone).astype(np.uint8), cv2.DIST_L2, 5) / K + nz * 0.25
+    te = np.clip(1 - (d - 1.5) / 5.0, 0, 1)
+    # фон обугливания слева и в середине; пальцы и полоса у разрыва — светлее
+    top_y = np.full(W, 1e9, np.float32)
+    for x in range(W):
+        ys = np.where(a[:, x])[0]
+        if len(ys): top_y[x] = ys[0] / K
+    dt = yy - top_y[None, :]
+    tr = np.clip(0.08 + (dt - 4.5) / 11.0, 0.08, 0.8)
+    sm = lambda u: u * u * (3 - 2 * u)
+    for chain in FA_RIDGE:
+        for (x1, y1, w1, h1, c1), (x2, y2, w2, h2, c2) in zip(chain, chain[1:] + [None] if False else chain[1:]):
+            for f in np.linspace(0, 1, 8):
+                x, y, w, h, c = [u + (v - u) * f for u, v in zip((x1, y1, w1, h1, c1), (x2, y2, w2, h2, c2))]
+                r = np.hypot((xx - x) / w, (yy - y) / h)
+                tr = np.minimum(tr, c + (0.8 - c) * sm(np.clip((r - 0.4) / 1.3, 0, 1)))
+    tr = np.clip(tr + (noise(H, W, int(9 * K), SEED + 25) - 0.5) * 0.14 + (noise(H, W, int(3 * K), SEED + 26) - 0.5) * 0.05, 0, 1)
+    # к левому краю — гуще
+    tr = tr + 0.2 * np.clip((24 - xx) / 18, 0, 1) * np.clip((dt - 8) / 8, 0, 1) * np.clip((tr - 0.6) / 0.2, 0, 1)
+    yn = 201.3 + 1.5 * np.sin(xx / 11.0 + SEED) + (noise(H, W, int(5 * K), SEED + 27) - 0.5) * 2
+    tr = np.minimum(tr + 0.28 * np.exp(-((yy - yn) / 3.0) ** 2) * np.clip((xx - 30) / 15, 0, 1), 0.92)   # перемычка между «за рулём» и «версия»
+    t = np.maximum(tr, te)
+    t = cv2.GaussianBlur(t.astype(np.float32), (0, 0), 0.6 * K)
+    t[gone] = 1
+    FA_T = t
+    z = np.zeros((H, W), np.uint8)
+    z[a] = 3; z[a & (t > 0.72)] = 2; z[a & (t < 0.35)] = 4
+    top = np.zeros((H, W), np.uint8)
+    for x in range(W):
+        ys = np.where(a[:, x])[0]
+        if len(ys): top[ys[0], x] = 1
+    tb = cv2.dilate(top, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(5 * K),) * 2)) > 0
+    tb &= alive & ~(cv2.dilate(gone.astype(np.uint8), np.ones((int(3 * K),) * 2, np.uint8)) > 0)
+    z[tb] = 5; z[gone] = 1
+    return z
+
+
+FA_T = None
+
+
+# F-A, вид как на образцах R1/R2 (BURN-7): оставшаяся бумага в основном светлая, тёмное — узкая полоса у горелой
+# кромки и мягкое бурое пятно жара; текст пропадает потому, что бумага там сгорела
+FB_LEFT = [(0, 143), (9, 145.5), (21, 144.5), (35, 142.5), (49, 142.5), (59, 143.5), (66, 147), (69, 150), (67, 162), (70, 175),
+           (69, 186), (68.5, 194), (70, 201), (60, 204.5), (55, 208), (54, 216), (56, 224), (59, 234), (60, 246),
+           (55, 252), (49, 257), (43, 263), (42, 272), (43, 280), (46, 286)]
+FB_HEAT = [(81, 160, 24, 26, 0.6), (63, 233, 18, 27, 0.6), (86, 210, 8, 6, 0.5), (28, 139, 24, 5, 0.5)]
+
+
+def zones_fb(img, L):
+    global FA_T
+    H, W = img.shape[:2]
+    a = img[..., 3] > 127
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32) / K
+    nz = (noise(H, W, int(4 * K), SEED + 20) - 0.5) * 2.6 + (noise(H, W, int(1.2 * K), SEED + 21) - 0.5) * 1.2
+    xr = np.interp(yy, [p[1] for p in FA_RIGHT], [p[0] for p in FA_RIGHT], left=FA_RIGHT[0][0], right=0)
+    ys_ = [p[1] for p in FB_LEFT]; xs_ = [p[0] for p in FB_LEFT]
+    xl = np.interp(yy, ys_, xs_, left=-50, right=200)
+    gone = (xx > xr + nz) | (xx < xl + nz) | (yy > 284 + nz)
+    gone &= a
+    n_, lab = cv2.connectedComponents((a & ~gone).astype(np.uint8))
+    cnt = np.bincount(lab.ravel()); cnt[0] = 0; alive = lab == cnt.argmax()
+    tyq = np.array([np.argmax(a[:, x]) / K if a[:, x].any() else 0 for x in range(W)], np.float32)
+    gone |= a & ~alive & (yy > tyq[None, :] + 6)
+    alive = a & ~gone
+    d = cv2.distanceTransform((~gone).astype(np.uint8), cv2.DIST_L2, 5) / K + nz * 0.2
+    te = np.clip(1 - (d - 1.3) / 4.5, 0, 1) ** 1.2
+    sm = lambda u: u * u * (3 - 2 * u)
+    th = np.zeros((H, W), np.float32)
+    for x, y, w, h, c in FB_HEAT:
+        r = np.hypot((xx - x) / w, (yy - y) / h) + (noise(H, W, int(6 * K), SEED + 28) - 0.5) * 0.5
+        th = np.maximum(th, c * (1 - sm(np.clip((r - 0.45) / 0.65, 0, 1))))
+    th = th + (noise(H, W, int(14 * K), SEED + 29)) * 0.08
+    # у нужных слов жар слабее (место просто не прогрелось)
+    for _, top, x0, x1 in READ + [('арт', SIG[1] - 1, SIG[0], SIG[2])]:
+        r = np.hypot((xx - (x0 + x1) / 2) / ((x1 - x0) / 2 + 5), (yy - top - 2.4) / 5.5)
+        th = th * np.clip(r, 0.25, 1)
+    t = np.maximum(th, te)
+    t = cv2.GaussianBlur(t.astype(np.float32), (0, 0), 0.4 * K)
+    t[gone] = 1
+    FA_T = t
+    z = np.zeros((H, W), np.uint8)
+    z[a] = 3; z[a & (t > 0.72)] = 2; z[a & (t < 0.35)] = 4
+    top = np.zeros((H, W), np.uint8)
+    for x in range(W):
+        ys = np.where(a[:, x])[0]
+        if len(ys): top[ys[0], x] = 1
+    tb = cv2.dilate(top, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(5 * K),) * 2)) > 0
+    tb &= alive & ~(cv2.dilate(gone.astype(np.uint8), np.ones((int(3 * K),) * 2, np.uint8)) > 0)
+    z[tb] = 5; z[gone] = 1
+    return z
+
+
+
+
 def zones(img, L):
+    if os.environ.get('BURN_MAP') == 'FA':
+        return zones_fa(img, L)
+    if os.environ.get('BURN_MAP') == 'FB':
+        return zones_fb(img, L)
     """карта зон в координатах листа: 0 вне листа, 1 сгорело, 2 тёмное, 3 потемнело, 4 читается, 5 край к 51"""
     H, W = img.shape[:2]
     a = img[..., 3] > 127
@@ -181,6 +308,8 @@ def frame(src, lay, od):
     col[txt] = (col * (0.55 + 0.45 * g))[txt]
     cv2.imwrite(f'{od}/burn_map.png', (col * 255).astype(np.uint8))
     cv2.imwrite(f'{od}/burn_zones_sheet.png', z)
+    if FA_T is not None:
+        cv2.imwrite(f'{od}/burn_t_sheet.png', (np.clip(FA_T, 0, 1) * 65535).astype(np.uint16))
     json.dump({'x0_mm': X0, 'y0_mm': Y0, 'size_mm': S, 'px_per_mm': K, 'blue_bgr': BLUE.tolist(), 'sheet': [W, H]},
               open(f'{od}/burn_frame.json', 'w'))
 
@@ -249,6 +378,9 @@ def merge(od, nb3, src, lay, pre):
     ar4 = np.bincount(lab4.ravel(), minlength=nl4)
     bigd = cv2.GaussianBlur(((~req[lab4]) & (ar4[lab4] > 60 * K * K)).astype(np.float32), (0, 0), 1.2 * K)
     if not FREE: vis = vis * (1 - 0.95 * np.clip(bigd * 2, 0, 1))
+    if os.path.exists(f'{od}/burn_t_sheet.png') and os.environ.get('BURN_TCAP', '1') == '1':   # F-A: буквы видны только по нашей карте обугливания
+        tt = cv2.imread(f'{od}/burn_t_sheet.png', cv2.IMREAD_UNCHANGED).astype(np.float32) / 65535
+        vis = np.minimum(vis, np.clip((0.66 - tt) / 0.4, 0, 1) ** 1.2)
     out = paper_n * (1 - (1 - inkr) * vis[..., None])
     out = out * (1 - fw) + ours[..., :3] * fw                       # у рваного края — наш лист как есть
     rgba = np.dstack([np.clip(out, 0, 1), A])
@@ -341,11 +473,37 @@ def outline(od):
     cv2.imwrite(f'{od}/burn_outline.jpg', (np.clip(out, 0, 1) * 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 92])
 
 
+def mock_fa(od):
+    """макет F-A: сгоревшее — синим; тон — по карте обугливания FA_T (бумага → светло-коричневое → бурое → уголь)"""
+    from nb3_hybrid import fill
+    fr = cv2.imread(f'{od}/burn_frame.jpg').astype(np.float32) / 255; cw = fr.shape[0]
+    z = cv2.imread(f'{od}/burn_zones_sheet.png', cv2.IMREAD_GRAYSCALE)
+    ts = cv2.imread(f'{od}/burn_t_sheet.png', cv2.IMREAD_UNCHANGED).astype(np.float32) / 65535
+    m = np.float32([[1, 0, -X0 * K], [0, 1, -Y0 * K]])
+    zf = cv2.warpAffine(z, m, (cw, cw), flags=cv2.INTER_NEAREST, borderValue=0)
+    t = cv2.warpAffine(ts, m, (cw, cw), flags=cv2.INTER_LINEAR, borderValue=1)[..., None]
+    gone = zf == 1; paper = zf > 1
+    tan = np.array([0.45, 0.63, 0.82], np.float32); deep = np.array([0.03, 0.04, 0.055], np.float32)
+    tone = np.where(t < 0.5, 1 + (tan - 1) * (t / 0.5), tan + (deep - tan) * ((t - 0.5) / 0.5))
+    g = cv2.cvtColor(fr, cv2.COLOR_BGR2GRAY)
+    ink = cv2.dilate((g < 0.8).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+    hide = ink & paper & (t[..., 0] > 0.7)
+    fr = np.where(hide[..., None], fill(fr, hide.astype(np.uint8)), fr)
+    vis = np.clip((0.7 - t) / 0.45, 0, 1) ** 1.5
+    out = np.where(paper[..., None], tone * (1 - (1 - fr) * vis), fr)
+    sh = cv2.GaussianBlur(paper.astype(np.float32), (0, 0), 5)[..., None]
+    bg = np.broadcast_to(BLUE, fr.shape) * (1 - 0.35 * np.roll(np.roll(sh, 5, 0), 3, 1))
+    out = np.where((gone | (zf == 0))[..., None], bg, out)
+    cv2.imwrite(f'{od}/burn_mock.jpg', (np.clip(out, 0, 1) * 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 92])
+
+
 if __name__ == '__main__':
     if sys.argv[1] == 'frame':
         frame(*sys.argv[2:5])
     elif sys.argv[1] == 'outline':
         outline(sys.argv[2])
+    elif sys.argv[1] == 'mockfa':
+        mock_fa(sys.argv[2])
     elif sys.argv[1] == 'mock':
         mock(sys.argv[2])
     elif sys.argv[1] == 'merge':
