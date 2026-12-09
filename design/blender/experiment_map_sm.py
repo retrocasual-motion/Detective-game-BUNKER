@@ -285,7 +285,8 @@ def mat_color(name, rough=0.8):
 
 
 def mat_wall():
-    """Массив: верх среза — серый бетон; наклонная грань — панель AD-1 до 1,5 м, три линии, светлый бетон выше."""
+    """Массив: верх среза — серый бетон; наклонная грань — панель AD-1 до 1,5 м, три линии, выше бетон средне-серый
+    (автор 09.12: светлая полоса у коридора читалась лишней — было 0.76, стало 0.50)."""
     m = bpy.data.materials.new("wall_sm"); m.use_nodes = True; nt = m.node_tree; N, L = nt.nodes, nt.links
     bs = N["Principled BSDF"]; bs.inputs["Roughness"].default_value = 0.85
     geo = N.new("ShaderNodeNewGeometry")
@@ -298,7 +299,7 @@ def mat_wall():
     # фактор ColorRamp — 0…1, высота 0…4 → /4
     mul = N.new("ShaderNodeMath"); mul.operation = "MULTIPLY"; mul.inputs[1].default_value = 0.25
     L.new(zl.outputs[0], mul.inputs[0]); L.new(mul.outputs[0], ramp.inputs[0])
-    dark, line, light = (*lin((0.30, 0.28, 0.25)), 1), (*lin((0.55, 0.56, 0.42)), 1), (*lin((0.76, 0.74, 0.69)), 1)
+    dark, line, light = (*lin((0.30, 0.28, 0.25)), 1), (*lin((0.55, 0.56, 0.42)), 1), (*lin((0.50, 0.48, 0.44)), 1)
     stops = [(0.0, dark)]
     for z in (1.00, 1.06, 1.12):
         stops += [((z - 0.018) / 4, line), ((z + 0.018) / 4, dark)]
