@@ -564,9 +564,10 @@ window.__discHold = () => { discHold(false); return IN.act && IN.th === IN.disc;
 // Тень под вещью — подделка: мягкое пятно касания и полоса от лампы (длина — по высоте вещи и расстоянию до лампы, сила — по доле света лампы в этом месте).
 // Вещи здесь: листы дела, диктофон, изъятые устройства лёжа (итерация 55, deskDevs) и папка-болванка; вид папок, коробов и конвертов — отдельная работа (этап B).
 const DSK = { on: false, key: '', ver: 0, ord: 0, items: [], rt: new THREE.WebGLRenderTarget(4, 4, { samples: 4 }), grp: new THREE.Group(), cpu: null, J: null, one: { uDK: { value: 1 } }, hkU: { uHK: { value: new THREE.Vector3(1, 1, 1) } }, devU: { uDK: { value: 0 } },
-  U: { tD0: { value: black }, tD1: { value: black }, tDz: { value: black }, uDzS: { value: new THREE.Vector2(1, 1) }, uDVP: { value: new THREE.Matrix4() }, uDB: { value: new THREE.Vector4(-1, 1, -1, 1) }, uDT: { value: new THREE.Vector2(0, 0) }, uDY: { value: 0.77 }, uInl: { value: 0 }, uDzK: { value: 0 }, uWxG: { value: 0 }, uDS: { value: new THREE.Vector2(...(params.get('dsoft') || '0.8,0.5').split(',').map(Number)) }, uDLp: { value: new THREE.Vector3(0, 1, 0) }, uDRel: { value: pf('prel', '1') } } };      /* uDLp — место лампы, uDRel — сила рельефа бумаги под лампой (prel=0 — как до итерации 51) */      /* uDS — сжатие яркого света вещей стола: с какого света оно начинается и насколько круто (dsoft=0,0 — без сжатия) */
+  U: { tD0: { value: black }, tD1: { value: black }, tDz: { value: black }, uDzS: { value: new THREE.Vector2(1, 1) }, uDVP: { value: new THREE.Matrix4() }, uDB: { value: new THREE.Vector4(-1, 1, -1, 1) }, uDT: { value: new THREE.Vector2(0, 0) }, uDY: { value: 0.77 }, uInl: { value: 0 }, uDzK: { value: 0 }, uWxG: { value: 0 }, uDS: { value: new THREE.Vector2(...(params.get('dsoft') || '0.8,0.5').split(',').map(Number)) }, uHC: { value: new THREE.Vector2(...(params.get('hcap') || '0.5,1.3').split(',').map(Number)) }, uDLp: { value: new THREE.Vector3(0, 1, 0) }, uDRel: { value: pf('prel', '1') } } };      /* uDLp — место лампы, uDRel — сила рельефа бумаги под лампой (prel=0 — как до итерации 51) */      /* uDS — сжатие яркого света вещей стола: с какого света оно начинается и насколько круто (dsoft=0,0 — без сжатия) */
 DSK.grp.visible = false; scene.add(DSK.grp);
 const DSK_DECL = `
+uniform vec2 uHC;
 uniform sampler2D tD0; uniform sampler2D tD1; uniform sampler2D tDz; uniform vec2 uDzS; uniform mat4 uDVP; uniform vec4 uDB; uniform vec2 uDT; uniform float uDY; uniform float uInl; uniform float uDzK; uniform float uDK; uniform vec2 uDS; uniform vec3 uDLp; uniform float uDRel;
 vec3 dskE( vec2 q, vec2 t ){ vec2 uv = ( t + clamp( q, uDT, 1.0 - uDT ) ) / vec2( 3.0, 2.0 ); return mix( texture2D( tD1, uv ).rgb, texture2D( tD0, uv ).rgb, uLampK ); }
 bool dskHid( vec3 wp ){ vec4 c = uDVP * vec4( wp, 1.0 ); if ( c.w <= 0.0 ) return false; vec2 uv = c.xy / c.w * 0.5 + 0.5; if ( uv.x <= 0.0 || uv.x >= 1.0 || uv.y <= 0.0 || uv.y >= 1.0 ) return false;
@@ -582,7 +583,18 @@ const DSK_LIGHT = `{ vec3 dN = inverseTransformDirection( normal, viewMatrix ), 
     dE += uDRel * smoothstep( 0.96, 0.995, dN0.y ) * dLm * ( clamp( dot( dN, dLl ) / max( dot( dN0, dLl ), 0.12 ), 0.0, 3.0 ) - 1.0 ); dE = max( dE, 0.0 ); }
 #endif
   if ( uDS.y > 0.0 ) { float dL = max( dE.r, max( dE.g, dE.b ) ); if ( dL > uDS.x ) dE *= ( uDS.x + uDS.y * log( 1.0 + ( dL - uDS.x ) / uDS.y ) ) / dL; }      // у самой лампы света в 10–15 раз больше, чем посреди стола: белый лист там выбивало почти в чистый белый. Яркий свет сжимается по логарифму — лист остаётся самым светлым у лампы (переход по столу сохраняется), но с тоном бумаги
-  reflectedLight.directDiffuse *= 1.0 - uDK; reflectedLight.indirectDiffuse = mix( reflectedLight.indirectDiffuse, dE * material.diffuseColor, uDK ); reflectedLight.directSpecular *= mix( 1.0, dV, uDK ); }`;
+  reflectedLight.directDiffuse *= 1.0 - uDK; reflectedLight.indirectDiffuse = mix( reflectedLight.indirectDiffuse, dE * material.diffuseColor, uDK ); reflectedLight.directSpecular *= mix( 1.0, dV, uDK );
+  // вещь в руках: ключ — точечный источник в 25 см, на светлом металле и стекле он выбивал грань в белое, а ореол бликов добавлял «солнечную» вспышку (автор 11.12: «светлая, но без пересвета»).
+  // Прямой свет рук мягко ограничен сверху, как у большого мягкого источника: до uHC.x — как было, выше — плавно к uHC.y (ниже порога ореола). На столе (uDK = 1) не действует
+  if ( uDK < 1.0 && uHC.y > 0.0 ) { vec3 hD = reflectedLight.directDiffuse + reflectedLight.directSpecular;
+#ifdef USE_CLEARCOAT
+    hD += clearcoatSpecularDirect;
+#endif
+    float hL = max( hD.r, max( hD.g, hD.b ) ); if ( hL > uHC.x ) { float hC = uHC.y - uHC.x, hK = mix( 1.0, ( uHC.x + hC * ( 1.0 - exp( -( hL - uHC.x ) / hC ) ) ) / hL, 1.0 - uDK ); reflectedLight.directDiffuse *= hK; reflectedLight.directSpecular *= hK;
+#ifdef USE_CLEARCOAT
+      clearcoatSpecularDirect *= hK;
+#endif
+    } } }`;
 function deskPatch(m, I) { const prev = m.onBeforeCompile, pk = m.customProgramCacheKey ? m.customProgramCacheKey.bind(m) : null;
   m.onBeforeCompile = (sh, r) => { if (prev) prev(sh, r); Object.assign(sh.uniforms, CARD.U, DSK.U, I || DSK.one);
     if (!sh.fragmentShader.includes('#include <lights_fragment_end>') || !sh.fragmentShader.includes('#include <opaque_fragment>') || !sh.fragmentShader.includes('#include <clipping_planes_fragment>') || !sh.vertexShader.includes('#include <project_vertex>')) console.warn('вещи стола: шейдер библиотеки изменился, свет стола не подключён');
