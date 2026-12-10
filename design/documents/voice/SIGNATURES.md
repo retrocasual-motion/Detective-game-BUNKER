@@ -85,3 +85,29 @@ SIG-L. A flat scan of a plain white office sheet with six different versions of 
 ```
 SIG-M. A flat scan of a plain white office sheet with six different versions of one person's real handwritten signature in blue ballpoint pen, arranged in two columns, three rows, lots of empty space between them. The person is a 29-year-old American woman, a journalist: quick, small, modern, slightly careless hand. She signs in Russian Cyrillic: the initial "М." and the surname "Сато". The surname "Сато" must stay clearly readable in every version. It must look like a quick real signature signed many times, not like calligraphy or a font: letters slightly uneven, connected where natural, some versions with a short underline or a tail from the last letter. Natural ballpoint ink: pressure changes, thin tapered starts and ends, slightly heavier downstrokes, tiny ink blobs where the pen paused. Each about 4 to 5 cm wide. Nothing else on the paper: no lines, no printed text, no numbers, no labels, no other words.
 ```
+
+
+## Рука на листах VOICE (ART-153, 10.12) — порядок и почерки TECH: `design/documents/HANDS.md`, `nb3/HAND_PROMPTS.md`
+
+### HW-A4 — Адам, заявка 26: «Отложено.» и дата (картинка 1 — `hand/adam_res_A2-1_1.png` на белом)
+
+Итог: текст буква в букву во всех трёх рядах; взят ряд 1 → `hand/adam_otl_A4-1.png`, `hand/adam_date26_A4-1.png`
+(`sig_extract.py --box 100,400,860,700` и `--box 1180,430,1700,680`, паста #1f2f7c).
+
+```
+HW-A4. Image 1 is a real handwritten note by one man (blue ballpoint). Make a flat scan of a plain white office sheet with more of his handwriting in the same blue ballpoint pen, written by the same hand as in Image 1: the same slant, letter shapes, size, speed and pressure - a fast confident adult hand, not school copybook cursive, not a font. Three rows, lots of empty space between them, each row a little different like notes written on different days. In each row, on the LEFT he writes one word with a dot, Russian, letter for letter: "Отложено." and on the RIGHT, far from it, a short date: "08.10.09" (zero, eight, dot, one, zero, dot, zero, nine). Every letter, digit and dot exactly as given, fully readable; no extra or missing letters, no corrections, no underline. The word about 4.5 cm wide, the date about 2 cm wide. Natural ballpoint ink: pressure changes, thin tapered starts and ends, heavier downstrokes, tiny ink blobs where the pen paused. Nothing else on the paper: no ruled lines, no printed text, no signature, no labels, no other words.
+```
+
+### HW-G1 — Габриэль, проба почерка: все строки заявки 26 (картинка 1 — кадр SIG-G3)
+
+Не прогнан: дневной лимит NB3 на /u/1/ кончился 10.12 в 21:41 (сброс через ~13 ч). Пока строки Габриэля — шрифтом.
+
+```
+HW-G1. Image 1 shows six versions of the real signature of one man (blue ballpoint). Make a flat scan of a plain white office sheet where the same man fills in a form by hand in the same blue ballpoint pen, written by the same hand as the signatures in Image 1: the same heavy pressure, clumsy uneven strokes, the same shapes of letters. He is a 34-year-old Mexican furniture maker with big rough working hands who rarely writes; he writes slowly in large uneven BLOCK CAPITAL letters, pressing hard, letters a little different in size and leaning slightly, some strokes gone over twice - not neat, not a font, not calligraphy. Three separate versions of the same five lines, one block under another, lots of empty space between the blocks, each block a little different like the same form filled in on different days. Each block is exactly these five lines, Russian, letter for letter:
+line 1: ГАБРИЭЛЬ СИЛВА
+line 2: $ 6 000
+line 3: СЕСТРА — БОЛЬНИЦА.
+line 4: ДЕНЬГИ НАДО СЕЙЧАС. POR FAV ПОЖАЛУЙСТА.
+line 5: 08.10.2009 and, a little apart, 8
+In line 4 he started to write in Spanish, stopped and crossed out "POR FAV" with two rough strokes of the same pen, then wrote "ПОЖАЛУЙСТА." after it; the crossed-out letters still show under the strokes. Every other letter, digit and punctuation mark exactly as given, fully readable: the long dash in line 3, the dollar sign and the space in 6 000; no extra or missing letters, no other corrections. Letters about 7 mm tall. Natural ballpoint ink: pressure changes, heavy dents, tiny ink blobs where the pen paused. Nothing else on the paper: no ruled lines, no boxes, no printed text, no signature, no labels, no other words.
+```
