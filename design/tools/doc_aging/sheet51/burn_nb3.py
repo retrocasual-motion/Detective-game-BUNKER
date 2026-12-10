@@ -369,6 +369,12 @@ def merge(od, nb3, src, lay, pre):
     al = ours[..., 3]
     A = np.minimum(al, a_n)
     A = np.where((z == 5) | (z == 0), al, A)                        # рваный край к 51 — наш (и всё у его кромки)
+    # волокно рваного края там, где бумага под ним сгорела, — убрать (тонкая линия по сгоревшему, автор 10.12):
+    # оставляем только то, что не дальше 1,2 мм от уцелевшего листа (самый большой кусок)
+    nlab, lab, st, _ = cv2.connectedComponentsWithStats((A > 0.5).astype(np.uint8))
+    if nlab > 1:
+        core = (lab == 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA]))).astype(np.uint8)
+        A = np.where(cv2.dilate(core, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(2.4 * K),) * 2)) > 0, A, 0)
     C = np.clip((back - bgc * (1 - A[..., None])) / np.maximum(A[..., None], 0.05), 0, 1)
     C = np.where((z == 5)[..., None], np.minimum(C, ours[..., :3] * 1.02), C)
     # волокно рваного края (полупрозрачное) — наш цвет: смесь с синим фоном NB3 даёт жёлто-синюю кайму
