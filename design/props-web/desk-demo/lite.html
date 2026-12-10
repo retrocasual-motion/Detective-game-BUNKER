@@ -563,10 +563,10 @@ window.__discHold = () => { discHold(false); return IN.act && IN.th === IN.disc;
 // Тень под вещью — подделка: мягкое пятно касания и полоса от лампы (длина — по высоте вещи и расстоянию до лампы, сила — по доле света лампы в этом месте).
 // Вещи здесь — пробные (два листа дела, папка, коробка-болванка, диктофон): вид коробок и изъятых вещей лёжа — отдельная работа.
 const DSK = { on: false, key: '', ver: 0, ord: 0, items: [], rt: new THREE.WebGLRenderTarget(4, 4, { samples: 4 }), grp: new THREE.Group(), cpu: null, J: null, one: { uDK: { value: 1 } }, devU: { uDK: { value: 0 } },
-  U: { tD0: { value: black }, tD1: { value: black }, tDz: { value: black }, uDzS: { value: new THREE.Vector2(1, 1) }, uDVP: { value: new THREE.Matrix4() }, uDB: { value: new THREE.Vector4(-1, 1, -1, 1) }, uDT: { value: new THREE.Vector2(0, 0) }, uDY: { value: 0.77 }, uInl: { value: 0 }, uDzK: { value: 0 }, uWxG: { value: 0 } } };
+  U: { tD0: { value: black }, tD1: { value: black }, tDz: { value: black }, uDzS: { value: new THREE.Vector2(1, 1) }, uDVP: { value: new THREE.Matrix4() }, uDB: { value: new THREE.Vector4(-1, 1, -1, 1) }, uDT: { value: new THREE.Vector2(0, 0) }, uDY: { value: 0.77 }, uInl: { value: 0 }, uDzK: { value: 0 }, uWxG: { value: 0 }, uDS: { value: new THREE.Vector2(...(params.get('dsoft') || '0.8,0.5').split(',').map(Number)) } } };      /* uDS — сжатие яркого света вещей стола: с какого света оно начинается и насколько круто (dsoft=0,0 — без сжатия) */
 DSK.grp.visible = false; scene.add(DSK.grp);
 const DSK_DECL = `
-uniform sampler2D tD0; uniform sampler2D tD1; uniform sampler2D tDz; uniform vec2 uDzS; uniform mat4 uDVP; uniform vec4 uDB; uniform vec2 uDT; uniform float uDY; uniform float uInl; uniform float uDzK; uniform float uDK;
+uniform sampler2D tD0; uniform sampler2D tD1; uniform sampler2D tDz; uniform vec2 uDzS; uniform mat4 uDVP; uniform vec4 uDB; uniform vec2 uDT; uniform float uDY; uniform float uInl; uniform float uDzK; uniform float uDK; uniform vec2 uDS;
 vec3 dskE( vec2 q, vec2 t ){ vec2 uv = ( t + clamp( q, uDT, 1.0 - uDT ) ) / vec2( 3.0, 2.0 ); return mix( texture2D( tD1, uv ).rgb, texture2D( tD0, uv ).rgb, uLampK ); }
 bool dskHid( vec3 wp ){ vec4 c = uDVP * vec4( wp, 1.0 ); if ( c.w <= 0.0 ) return false; vec2 uv = c.xy / c.w * 0.5 + 0.5; if ( uv.x <= 0.0 || uv.x >= 1.0 || uv.y <= 0.0 || uv.y >= 1.0 ) return false;
   vec2 p = uv * uDzS - 0.5, f = fract( p ), i = ( floor( p ) + 0.5 ) / uDzS, e = 1.0 / uDzS; float a = texture2D( tDz, i ).r, b = texture2D( tDz, i + vec2( e.x, 0.0 ) ).r, g = texture2D( tDz, i + vec2( 0.0, e.y ) ).r, d = texture2D( tDz, i + e ).r;
@@ -576,6 +576,7 @@ const DSK_LIGHT = `{ vec3 dN = inverseTransformDirection( normal, viewMatrix ), 
   vec3 dT = dskE( dq, vec2( 0.0, 0.0 ) ), dXp = dskE( dq, vec2( 1.0, 0.0 ) ), dXn = dskE( dq, vec2( 2.0, 0.0 ) ), dZ = dN.z > 0.0 ? dskE( dq, vec2( 0.0, 1.0 ) ) : 0.5 * ( dXp + dXn );
   float dUp = dW.y * step( 0.0, dN.y ), dAo = mix( 0.5 + 0.5 * smoothstep( 0.0, 0.035, vWp.y - uDY ), 1.0, dUp );
   vec3 dE = ( dW.x * ( dN.x > 0.0 ? dXp : dXn ) + dUp * dT + ( dW.y - dUp ) * 0.2 * dT + dW.z * dZ ) * dAo; float dV = dskE( dq, vec2( 1.0, 1.0 ) ).g;
+  if ( uDS.y > 0.0 ) { float dL = max( dE.r, max( dE.g, dE.b ) ); if ( dL > uDS.x ) dE *= ( uDS.x + uDS.y * log( 1.0 + ( dL - uDS.x ) / uDS.y ) ) / dL; }      // у самой лампы света в 10–15 раз больше, чем посреди стола: белый лист там выбивало почти в чистый белый. Яркий свет сжимается по логарифму — лист остаётся самым светлым у лампы (переход по столу сохраняется), но с тоном бумаги
   reflectedLight.directDiffuse *= 1.0 - uDK; reflectedLight.indirectDiffuse = mix( reflectedLight.indirectDiffuse, dE * material.diffuseColor, uDK ); reflectedLight.directSpecular *= mix( 1.0, dV, uDK ); }`;
 function deskPatch(m, I) { const prev = m.onBeforeCompile, pk = m.customProgramCacheKey ? m.customProgramCacheKey.bind(m) : null;
   m.onBeforeCompile = (sh, r) => { if (prev) prev(sh, r); Object.assign(sh.uniforms, CARD.U, DSK.U, I || DSK.one);
