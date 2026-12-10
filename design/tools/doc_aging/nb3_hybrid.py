@@ -13,7 +13,8 @@
   "nb3": {"wear": 0.6,          # сила следов библиотеки (рецепт "traces"): 1 — как в assemble, 0.6 — на 40 % слабее
           "wave": 3.0,          # волна листа из NB3 в рельеф (полоса σ 12–150 px)
           "groove": {"cole": 0.08, "miller": 0.05},   # бороздка ручки внутри линии; вместо "indent" у руки
-          "relief": 6.0}        # сила нормалей (как relief_strength у assemble)
+          "relief": 6.0,        # сила нормалей (как relief_strength у assemble)
+          "grain": 1.0}         # зерно бумаги (NB3 + следы, σ < 6 px, до ±6 %): 0.6 — на 40 % слабее (акт 11, 10.12)
 Почему так (пробы 09.12, DOC_W_PROMPTS.md):
   - из NB3 берётся только бумага: его текст вынимается (наш и его — маской у нашего текста) и закрашивается по
     соседям; у края листа маска не работает, чтобы не съесть тень края и линию загиба угла;
@@ -71,6 +72,7 @@ def main():
     a = ap.parse_args()
     R = json.load(open(a.recipe, encoding='utf-8'))
     P = {**DEF, **R.get('nb3', {})}; P['groove'] = {**DEF['groove'], **R.get('nb3', {}).get('groove', {})}
+    a.src = a.src or P.get('src')   # рецепт может сам назвать прежний рендер
     base = a.out.rsplit('.', 1)[0]
     tmp = base + '_tmp'; os.makedirs(tmp, exist_ok=True)
     log = a.log or os.path.join(tmp, 'usage.json')   # пробные сборки не пишут в общий журнал библиотеки
@@ -128,6 +130,13 @@ def main():
                     np.ones((9, 9), np.uint8))
     wear = fill(np.clip(Wl / np.maximum(Nl, 1e-3), 0.3, 1.3), tm)
     img = np.clip(img * wear ** P['wear'], 0, 1)
+    if P.get('grain', 1.0) != 1.0:
+        # зерно бумаги слабее (автор 10.12: «как плотная бумага для рисования»): по бумаге без текста (кадр NB3 и
+        # следы библиотеки вместе), полоса σ < 6 px, перепады до ±6 % — крупные (загиб уголка, край листа) как были
+        paper = np.clip(paper_nb * wear ** P['wear'], 1e-3, 1)
+        lo = cv2.GaussianBlur(paper, (0, 0), 6); rel = paper / np.maximum(lo, 1e-3) - 1
+        small = np.clip(rel, -0.06, 0.06)
+        img = np.clip(lo * (1 + small * P['grain'] + (rel - small)) * ink, 0, 1)
     # 3. рельеф: волокно и заломы — из сборок, волна — из NB3, бороздка ручки — своя
     hgt = lambda p: rd(p).astype(np.float32) / 65535 * 2 - 1
     Hn, Hw = hgt(pn_.replace('.png', '_height.png')), hgt(pw_.replace('.png', '_height.png'))
