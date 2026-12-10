@@ -44,6 +44,7 @@
   /* рукопись */
   .hand{position:absolute;left:8px;white-space:nowrap;line-height:28px}
   .sig{position:absolute;display:block}
+  body:not(.font) .hand.font{display:none} body.font .hw{display:none}
   .cole{font-family:"Marck Script",cursive;color:#1f2f7c;font-size:27px;-webkit-text-stroke:.45px #1f2f7c}
   .miller{font-family:"Neucha",cursive;color:#2a3050;font-size:21px;-webkit-text-stroke:.3px #2a3050}
   .miller2{font-family:"Neucha",cursive;color:#141414;font-size:21.5px;-webkit-text-stroke:.6px #141414}  /* другая ручка: чёрная гелевая, жирнее */
@@ -76,8 +77,11 @@
   <div class="box" id="res"><span class="lbl L-print">Решение руководителя</span>
     <div class="lines L-print" style="--h:84px"></div>
     <!-- резолюция рукой А. Коула (нажим) — канон A-192, слово в слово -->
-    <div class="hand cole L-cole" data-keep="resolution" style="top:19px;transform:rotate(-1.4deg);transform-origin:0 50%">Отклонено. Маршрут эвакуации не менять.</div>
-    <div class="hand cole L-cole" data-keep="resolution2" style="top:48px;left:14px;transform:rotate(-1deg)">Укрепить.</div>
+    <!-- проба HW-A2 (NB3, рука Адама по его подписи; design/documents/nb3/HAND_PROMPTS.md); ?font=1 — прежний шрифт -->
+    <img class="sig L-cole hw" data-keep="resolution" src="file:///E:/Projects/bunker-media/probes/doc_aging/hand/adam_res_A2-1_1.png" style="top:19px;left:4px;width:415px;transform:rotate(-1.2deg);transform-origin:0 50%">
+    <img class="sig L-cole hw" data-keep="resolution2" src="file:///E:/Projects/bunker-media/probes/doc_aging/hand/adam_res_A2-1_2.png" style="top:51px;left:12px;width:93px;transform:rotate(-1deg)">
+    <div class="hand cole L-cole font" data-fkeep="resolution" style="top:19px;transform:rotate(-1.4deg);transform-origin:0 50%">Отклонено. Маршрут эвакуации не менять.</div>
+    <div class="hand cole L-cole font" data-fkeep="resolution2" style="top:48px;left:14px;transform:rotate(-1deg)">Укрепить.</div>
     <div class="row L-print" style="margin:10px 0 0"><div class="f"><span class="lbl">Подпись</span></div>
       <div class="f" style="flex:.7"><span class="lbl">Дата</span></div></div>
     <!-- подпись А. Коула — SIG-A2, ряд 3 (выбор автора 10.12, VOICE: signatures/adam_full_A2-3.png, паста #1f2f7c) -->
@@ -96,6 +100,7 @@
 <script>
   const P=Object.fromEntries(location.hash.slice(1).split('&').filter(Boolean).map(s=>s.split('=')));
   document.body.dataset.layer=P.layer||'all';
+  if(P.font==='1'){document.body.classList.add('font');document.querySelectorAll('.hw').forEach(e=>e.removeAttribute('data-keep'));document.querySelectorAll('[data-fkeep]').forEach(e=>e.dataset.keep=e.dataset.fkeep)}
   if(P.mesa==='1'){const m=document.getElementById('mesa');m.classList.replace('miller2','miller');m.classList.replace('L-miller2','L-miller');
     m.style.transform='rotate(.8deg)';}
   let s=(+P.seed||1)*2654435761%4294967296;
