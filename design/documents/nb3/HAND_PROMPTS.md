@@ -60,3 +60,13 @@ HW-D1. Image 1 shows six versions of the real signature of one man. Make a flat 
 ```
 HW-D2. Image 1 is a real note in one man's handwriting (ballpoint). Make a flat scan of a plain white office sheet where the same man, the same hand as in Image 1 (same letter shapes, size, slant and speed), writes one more line with a different pen: a black gel pen, so the line is solid black, a little thicker and smoother than the ballpoint, with small ink pools at the starts of strokes. Three versions one under another, lots of empty space between them, each a little different. Each version is exactly one line, letter for letter, Russian with the brand name in Latin letters: "Деталь заказана — Mesa Supply, 04.10. Д. М." Every letter, digit and punctuation mark exactly as given: a long dash after the second word, the date 04.10, the initials Д. М. with dots at the end; all fully readable; no corrections. About 14 cm wide. Nothing else on the paper: no ruled lines, no printed text, no signature, no labels.
 ```
+
+### HW-K1 — Коннор, номера кассет протоколов 30–36 (11.12, /u/0/, без образца руки)
+
+Автор 11.12: «Кассета № — вписать ручкой номер, у всех разные, порядок придумай». Порядок — по времени записи
+(28.10: Харт 1, Силва 2, Пирс 3, Уолш 4, Миллер 5; 29.10: Сато 6, Моро 7), `make_transcripts.py` TAPES.
+Пишет Коннор, когда сдаёт кассету в опись. Почерк Коннора — предложение TECH, ждёт автора.
+
+```
+HW-K1. Make a flat scan of a plain white office sheet where one man writes evidence tape numbers by hand with a black ballpoint pen. He is a county police investigator in his forties who labels evidence every day: a quick, tidy, practical hand, small and firm, slightly slanted to the right, digits clear and businesslike, not school copybook, not calligraphy, not a font. Two columns, each column written on a different day so the two versions of each number differ a little. In each column seven numbers one under another, lots of empty space between them, each exactly as given, letter for letter: 1128-А1, 1128-А2, 1128-А3, 1128-А4, 1128-А5, 1128-А6, 1128-А7. The letter А is a capital A. Every digit, the hyphen and the letter exactly as given, all fully readable, no corrections. Each number about 2.5 cm wide. Natural ballpoint ink: pressure changes, thin tapered starts and ends, a tiny ink blob where the pen paused. Nothing else on the paper: no ruled lines, no printed text, no boxes, no labels, no other words.
+```
