@@ -43,7 +43,7 @@ rules.json). Проверка: на всём пакете v3.5 в режиме �
 0418 в нижнем ящике стола Адама (`claude/proposals/2026-12-09_office-sticks.md`).
 
 ### Phase 12: П-03 сводки координатора — черновик (10.12, ветка claude/dreamy-goldberg-m4kx23) — in_progress
-Черновик SV-A / DR-A — `voice/drafts/P03_coordinator_summaries.md`; ждёт автора (SV-A/B/C, SN, DR-B/C — architect).
+Черновик SV-A / DR-A — `voice/drafts/P03_coordinator_summaries.md`; по правилу автора 10.12 «зачем в деле» пересмотрен: своих фактов нет → рекомендовано SV-C (текстом не писать). Перед П-04 — сначала «зачем в деле».
 Дальше по VOICE_LIST: П-04 л. 6–14 журнал работ Дэна.
 
 ## Next Step
