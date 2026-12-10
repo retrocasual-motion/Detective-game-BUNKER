@@ -27,7 +27,7 @@
    ],
    "indent": 0.08,
    "why_sig": "подпись — NB3 SIG-G5, ячейка 1 (уверенная, без обводки; до выбора автора), signatures/gabriel_sig_G5-1.png",
-   "why_hand": "рука NB3 (ART-153, GW-A 11.12): HW-G4/G5 на /u/0/, строки hand_extract.py → hand/gabA_V{1,2,3}_*.png, утоньшены ink_even.py под подпись (≈3,3 px рендера, как у Адама) → *_even.png, места — hand_place.py по recipes/26-1_hand_A*.json; в вёрстке A2 (HW-G5 блок 1) до выбора автора. Отклонено: HW-G1…G3 — неуклюже, с обводкой"
+   "why_hand": "рука NB3 (ART-153, GW-A 11.12): HW-G4/G5 на /u/0/, строки hand_extract.py → hand/gabA_V{1,2,3}_*.png, утоньшены ink_even.py под подпись (≈3,3 px рендера, как у Адама) → *_even.png, места — hand_place.py по recipes/26-1_hand_A*.json; A2 (HW-G5 блок 1) — выбор автора 11.12. Отклонено: HW-G1…G3 — неуклюже, с обводкой"
   },
   "cole": {
    "why": "резолюция быстро, с нажимом (ART-150: бороздка как волокно)",
