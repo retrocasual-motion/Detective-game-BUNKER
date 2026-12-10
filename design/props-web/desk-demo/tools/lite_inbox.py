@@ -7,7 +7,7 @@
 #   в live.json добавляется inbox: участок, контур лотка (для щелчка), сколько писем в исходном кадре (base).
 import sys, os, io, json, base64
 from playwright.sync_api import sync_playwright
-from PIL import Image
+from PIL import Image, ImageFilter
 import numpy as np
 base, out = sys.argv[1], sys.argv[2]; W, H = (int(v) for v in (sys.argv[3] if len(sys.argv) > 3 else '1920x1080').split('x')); NS = 7
 man0 = json.load(open(os.path.join(out, 'lite.json'), encoding='utf-8')); K = man0['path']['K'] if 'path' in man0 else 0; FW, FH = man0['size']
@@ -19,7 +19,8 @@ def save(im, name, q=90):
     global total
     f = os.path.join(out, name); im.save(f, 'WEBP', quality=q, method=6, exact=True); total += os.path.getsize(f); print('  %s  %d×%d  %d КБ' % (name, im.width, im.height, os.path.getsize(f) // 1024), flush=True)
 def bbox(a, b, thr):
-    d = np.abs(np.asarray(a, np.int16) - np.asarray(b, np.int16)).max(axis=2) > thr; xs = np.where(d.sum(axis=0) >= 3)[0]; ys = np.where(d.sum(axis=1) >= 3)[0]      # одиночные точки шума участок не растягивают: в счёт идут столбцы и строки, где изменилось хотя бы три точки
+    d = np.abs(np.asarray(a, np.int16) - np.asarray(b, np.int16)).max(axis=2) > thr; d &= np.asarray(Image.fromarray(d.astype(np.uint8) * 255).filter(ImageFilter.BoxBlur(2))) >= 60      # точка в счёт, только если рядом (5×5) изменилось ещё хотя бы пять: редкие точки шума по всему столу (до 7 уровней) участок больше не растягивают
+    xs = np.where(d.sum(axis=0) >= 3)[0]; ys = np.where(d.sum(axis=1) >= 3)[0]      # одиночные точки шума участок не растягивают: в счёт идут столбцы и строки, где изменилось хотя бы три точки
     return None if not len(xs) or not len(ys) else [int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1]
 def uni(a, b): return b if a is None else a if b is None else [min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3])]
 def pad(r, p, w, h): return [max(0, r[0] - p), max(0, r[1] - p), min(w, r[2] + p), min(h, r[3] + p)]
