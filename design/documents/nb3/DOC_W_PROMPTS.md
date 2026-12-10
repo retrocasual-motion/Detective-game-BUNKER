@@ -237,3 +237,15 @@ crackle… no readable text in them».
   на долю штриха (порядок случайных чисел). Прежний итог — `11/final/_prev_font/`.
 - 10.12, после проверки в 3D: «вернуть везде текстуру бумаги как было» — акт 11 пересобран с `nb3.grain` 1,0 и
   `fibre_relief` 0,55 (мелкое зерно 0,0065 → 0,0105). Правило ART-152 об ослаблении отменено (запись в DECISIONS).
+
+## DOC-W12 — отчёт о работах 12 (картинка 1 — чистый лист `12/act12_clean.png`; аккаунт /u/0/, 10.12)
+
+```
+DOC-W12. Image 1 is a scanned form document. Keep every letter, number, line, box, signature and handwritten word exactly as it is — do not redraw, retype, move or sharpen any text. Change only the paper: it is a few days old — it lay in a cardboard office folder and was taken out once or twice. Add light everyday wear, weaker than on a long-used sheet: gentle waviness that catches the scanner light as soft broad shading, one or two very faint soft creases (not sharp fold lines), slightly greyer right edge from hands, faintly uneven tone. A printed photo was attached to this sheet with a metal paperclip at the top edge near the left corner and later removed: leave only a faint pressed dent of the paperclip loop in the paper there, no clip, no rust, no stain. The sheet edges stay straight, cleanly cut office paper edges; corners flat or barely lifted. No new marks, no stains, no tears, no extra text. Same framing: the full sheet, flat scan, seen exactly from above.
+```
+- Итог DOC-W12 (10.12, /u/0/ — лимит /u/1/ кончился): текст сохранён (extra_ink 19), след скрепки у верхнего края слева
+  вышел вдавленной петлёй — читается под лампой. Заломы TL-122 и тон TL-312 из рецепта убраны: давали прямую линию
+  сгиба посреди листа (x≈670 px), а у 12 сгибов нет. Итог — `12/final/act12.png`.
+- 11.12: автор — вмятина без скрепки непонятна. Фото к документу кладёт игра на скрепке (ART-154), поэтому лист —
+  без следа: прогон DOC-W12b (тот же промпт без фразы о скрепке, «No creases, no fold lines, no dents, no paperclip
+  marks»; /u/0/), extra_ink 20. Итог — `12/final/act12.png`.
