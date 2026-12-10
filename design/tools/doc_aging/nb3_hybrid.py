@@ -42,6 +42,19 @@ def rd(p, flag=cv2.IMREAD_UNCHANGED):
     return im
 
 
+def fill_tex(x, m, step=24):
+    """как fill, но с зерном: гладкая заливка + мелкая фактура бумаги из соседнего участка (сдвиг по вертикали за
+    пределы дыры). Без этого место вынутой линии NB3 — гладкая полоса, при контрасте ×5 видна линией (Z-014, 10.12)"""
+    base = fill(x, m); hole = m > 0
+    hp = x - cv2.GaussianBlur(base, (0, 0), 3)
+    out = base.copy(); done = ~hole
+    for sh in (step, -step, 2 * step, -2 * step, 3 * step, -3 * step):
+        src_ok = np.roll(~hole, sh, axis=0); src_hp = np.roll(hp, sh, axis=0)
+        new = src_ok & ~done
+        out[new] = base[new] + src_hp[new]; done |= new
+    return out
+
+
 def fill(x, m):
     """закрасить дыры (m>0) по соседям, сначала мелким окном, потом крупнее — без зерна 8 бит"""
     hole = m > 0; k = (~hole).astype(np.float32); out = x.copy(); done = ~hole
@@ -121,7 +134,11 @@ def main():
                 hz = (cv2.resize(cv2.cvtColor(rd(fp, cv2.IMREAD_COLOR), cv2.COLOR_BGR2GRAY), (W, H)) < 200).astype(np.uint8)
                 near |= cv2.dilate(hz, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (61, 61))) > 0
     m = cv2.dilate(((g1 < 0.85) | (gs < 0.85) | ((gn < 0.75) & near)).astype(np.uint8), np.ones((7, 7), np.uint8))
-    paper_ours = fill(c1, m); paper_nb = fill(nb, m)
+    if a.src:   # строки прежней вёрстки, которых нет в новой: шире (сглаженный край линии у NB3 шире нашего)
+        m |= cv2.dilate(((gs < 0.85) & (g1 > 0.95)).astype(np.uint8), np.ones((13, 13), np.uint8))
+    # наши чернила — по маске только нашего текста: в дыре без текста отношение «лист / гладкая заливка» с обрезкой
+    # сверху даёт затемнение на пол-зерна — полоса на месте вынутой линии NB3 (Z-014, 10.12)
+    paper_ours = fill(c1, cv2.dilate((g1 < 0.85).astype(np.uint8), np.ones((7, 7), np.uint8))); paper_nb = fill_tex(nb, m)
     ink = np.clip(c1 / np.maximum(paper_ours, 1e-3), 0, 1)
     img = np.clip(paper_nb * ink, 0, 1)
     # 2. износ библиотеки, ослабленный
