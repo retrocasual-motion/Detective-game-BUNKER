@@ -1,6 +1,9 @@
 # 26 п. 1 — заявка Г. Силвы на досрочную выплату (GR-B, черновик 10.12.2026)
 
-**Статус: черновик, ждёт автора.** Решение GR-B (автор 10.12): заявку показать листом. Процесс PV-C: текст → черновой
+**Статус: текст принят автором 10.12** — язык по правилу дубляжа (по-русски), «пишет сам» — зачёркнутое «POR FAV»
+(LS-B), сумма $ 6 000, причина «СЕСТРА — БОЛЬНИЦА. ДЕНЬГИ НАДО СЕЙЧАС. ~~POR FAV~~ ПОЖАЛУЙСТА.», без срока (GA-A).
+Вёрстка `layouts/26-1_gabriel_request.html` (варианты LG/LS удалены, есть в истории git). Чистовой лист — шаг NB3
+(Z014-1, ниже), рука Силвы — черновой шрифт до живых рук TECH (HW-A). В канон и пакет — по «собирать». Решение GR-B (автор 10.12): заявку показать листом. Процесс PV-C: текст → черновой
 вид (вёрстка без следов) → «принято» → чистовой лист по процессу TECH (DOC-A, гибрид ART-150).
 
 **Зачем в деле:** 8-го Габриэль просит деньги срочно («сестра — больница»); Адам пишет «Отложено», а строка
@@ -114,3 +117,20 @@ Studio), живая рука Силвы (сейчас черновой шриф�
   испаноговорящий и что второй язык ему по силам. Вид: `req_draft4_lsb.png`.
 - **LS-C — снять с заявки эту функцию.** Заявка держит только F15 (просьба, «Отложено», пустое «Передано в офис»);
   R41 остаётся на телефоне (голосовое с пересказом подслушанного) и сличении почерка. Минимальная правка.
+
+## Чистовой лист — шаг NB3 (гибрид ART-150, как акт 11)
+
+Чистая сборка: `bunker-media/probes/doc_aging/26-1/req_final_clean.png` (`nb3_hybrid.py … --clean`). Автор прикрепляет
+её в AI Studio (настройки DOC-W: System instructions пусто, Images only, Aspect Auto, 2K, Thinking High, поиск выкл),
+кадр кладёт в ту же папку как `nb3_Z014-1.jpg`; дальше `nb3_hybrid.py … --nb3 nb3_Z014-1.jpg`.
+
+```
+Z014-1. Image 1 is a scanned form document. Keep every letter, number, line, box, signature and handwritten word exactly as it is — do not redraw, retype, move or sharpen any text. Change only the paper: it is about one month old and was handled normally — it was filed in a blue office binder folder and the folder was opened and leafed through many times. Add light but clearly visible everyday wear: gentle waviness that catches the scanner light as soft broad shading, a few faint soft creases (not sharp fold lines), slightly greyer edges from hands (a little more along the right edge), the bottom right corner softly bent, faintly uneven tone. The sheet edges stay straight, cleanly cut office paper edges. No new marks, no stains, no coffee rings, no tears, no holes, no extra text. Same framing: the full sheet, flat scan, seen exactly from above.
+```
+
+## Следствие правила дубляжа — строки анкет Габриэля (предложение, A-310 меняется только с «да» автора)
+
+Его свободные строки П-01 и дословно те же в копии экспорта L390: «Work good. Sleep ok.» → «Работа — хорошо. Сон —
+ок.»; «Sleep bad.» → «Сон — плохо.»; «Tired.» → «Устал.» Сведение кодов с именами не меняется (строки по-прежнему
+дословно совпадают). Плюс: строка описи 26 без «по-английски»; тест `bundles.test.ts` — в задание VS Code. На потом:
+английский интерфейс его телефона (E22, «тихая странность») и «Adam… no».
