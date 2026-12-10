@@ -22,6 +22,15 @@
 
 Вынуть выбранную: `python -P -E -X utf8 design/tools/doc_aging/sig_extract.py <кадр> <ячейка> <выход.png> --ink <паста листа>`.
 
+## SIG-A2 — Адам: полная «А. Коул» (акт 11 и др.) и инициалы «А. К.» (резолюции) одной рукой — по замечанию TECH 10.12
+
+Ряд = вариант: слева полная, справа инициалы того же ряда. Выбор автора — номер ряда; подпись ставится на все листы Адама
+(акт 11 — TECH, заявка 26 — VOICE). Прежний SIG-A (только инициалы) заменён.
+
+```
+SIG-A2. A flat scan of a plain white office sheet with the real handwritten signatures of one man in blue ballpoint pen, arranged in three rows and two columns, lots of empty space between them. In each row, the LEFT one is his full signature "А. Коул" and the RIGHT one is his quick initials "А. К." written by the same hand in the same way - the initials must look exactly like the beginning of his full signature in that row. The three rows are three different ways this man might sign. He is a 47-year-old American director of a research program: controlled, precise, signs dozens of forms a day; fast, compact, practiced, a slight forward slant. Russian Cyrillic handwriting: the capitals А and К must be clearly readable as Cyrillic letters (the К must not look like a Latin h or k), and in the full signature the surname "Коул" must stay readable. It must look like a real signature signed many times, not calligraphy or a font. Natural ballpoint ink: pressure changes, thin tapered starts and ends, slightly heavier downstrokes, tiny ink blobs where the pen paused. Full signature about 4 to 5 cm wide, initials about 2.5 cm. Nothing else on the paper: no lines, no printed text, no numbers, no labels, no other words.
+```
+
 ## SIG-G3 — Габриэль, кириллица, неуклюже (замена G1)
 
 ```
