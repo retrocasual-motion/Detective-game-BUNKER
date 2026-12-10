@@ -30,3 +30,9 @@ The long curved space in the centre is the entrance tunnel that leads from the a
 # SM35-S3f = SM35-S3, низ комнаты сжат по столбцам к линии стены макета (строки 700…край пурпура → 700…начало породы в макете, ~11 %), чтобы стена в сшивке легла ровно.
 # SM35-T — с первой пробы (AI Studio первым ответом вернул вход 2400×1350 — брать картинку другого размера).
 # Сшивка группы 6: "Душевая=SM35-D" "Санузлы=SM35-S3f" "Шлюз=SM35-L" "Тоннель к порталу (BP1)=SM35-T"; холст 6536×7503, пурпур 0.
+
+## SM36-D (11.12) — автор: «в душевой негде оставить одежду: шкафчики или крючки». Красная рамка по SM35-D (898,1262–1581,1570, у нижней стены):
+# SM36-D fix: «...add a simple changing place: one long low wooden shelf unit of the same warm wood as the bench, with a row of open square cubbyholes
+# for folded clothes, two of them holding a neatly folded plain white towel...; a row of simple chrome clothes hooks, one with a hanging plain white towel...
+# The round white wall lamp stays... Everything outside the red rectangle stays exactly unchanged...» (полный текст — localStorage sm36D).
+# В SM36-D вклеена только зона рамки (растушёвка 5 px, пурпур не трогается). Сшито: "Душевая=SM36-D", пурпур 0.
