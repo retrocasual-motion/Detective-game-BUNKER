@@ -6,6 +6,7 @@
 
 python -P -E -X utf8 sig_extract.py <кадр NB3> <ячейка 1–6> <выход.png> [--ink #1b2a6e] [--grid 2x3]
 Ячейки: 1 2 / 3 4 / 5 6 (слева направо, сверху вниз).
+--box x0,y0,x1,y1 (px кадра) — вместо ячейки, когда подпись шире ячейки (полная «А. Коул» в SIG-A2).
 """
 import argparse, json, os
 import cv2
@@ -18,12 +19,17 @@ def main():
     ap.add_argument('src'); ap.add_argument('cell', type=int); ap.add_argument('out')
     ap.add_argument('--ink', default='#1b2a6e'); ap.add_argument('--grid', default='2x3')
     ap.add_argument('--pad', type=int, default=12)
+    ap.add_argument('--box', default='')
     a = ap.parse_args()
     cols, rows = map(int, a.grid.split('x'))
     im = np.asarray(Image.open(a.src).convert('RGB')).astype(np.float32) / 255
     H, W, _ = im.shape
     r, c = divmod(a.cell - 1, cols)
-    cell = im[r * H // rows:(r + 1) * H // rows, c * W // cols:(c + 1) * W // cols]
+    if a.box:
+        bx0, by0, bx1, by1 = map(int, a.box.split(','))
+        cell = im[by0:by1, bx0:bx1]
+    else:
+        cell = im[r * H // rows:(r + 1) * H // rows, c * W // cols:(c + 1) * W // cols]
     paper = np.median(cell.reshape(-1, 3), axis=0)
     dark = np.clip((paper[:2].mean() - cell[..., :2].mean(-1)) / max(paper[:2].mean() - 0.15, 1e-3), 0, 1)
     alpha = np.clip((dark - 0.06) / 0.7, 0, 1) ** 0.9
@@ -45,7 +51,7 @@ def main():
     out[..., :3] = ink
     out[..., 3] = (alpha * 255 + .5).astype(np.uint8)
     Image.fromarray(out, 'RGBA').save(a.out)
-    json.dump({'src': f'{os.path.basename(a.src)}, ячейка {a.cell}', 'size_px': [int(x1 - x0), int(y1 - y0)], 'ink': a.ink},
+    json.dump({'src': f'{os.path.basename(a.src)}, ' + (f'рамка {a.box}' if a.box else f'ячейка {a.cell}'), 'size_px': [int(x1 - x0), int(y1 - y0)], 'ink': a.ink},
               open(os.path.splitext(a.out)[0] + '.json', 'w', encoding='utf-8'), ensure_ascii=False)
     print(a.out, out.shape[1], out.shape[0])
 
