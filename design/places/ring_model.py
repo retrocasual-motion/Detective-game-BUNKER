@@ -345,6 +345,8 @@ P = dict(
     rp_cut=True,                 # RP-B (автор 09.12, «бессмысленный пустой угол»): без выступа поста за торцом шахты
     map_clean=False,             # MC (10.12, только карта эксперимента): кабинет, анкеты, хоз. — прямоугольники (у сектора стены
                                  # сходятся клином — «рандомные углы»), стена служебного коридора огибает ниши одним контуром
+    wing_n=4,                    # WN (автор 10.12, проба): пар жилых в блоке; 5 — восемь жилых (сотрудники 1–4, добровольцы 5–8),
+                                 # душевая и санузлы — последней парой, шлюз дальше по дуге, конец тоннеля на месте
     us_fill=True,                # US-D (автор 09.12, «много пустого места»): кросс, вторая стойка и шкаф в узле связи
 )
 
@@ -608,15 +610,17 @@ def build(p=None):
     rim = ri0                                                    # ширина жилой задаётся у дальней (узкой) стены
     pitch = (rw + p["gap_in"]) / rim
     start = H0 - 0.5 / rim
-    names_in = ["Жилая 1", "Жилая 3", "Жилая 5", "Душевая"]        # старые западные → внутрь
-    names_out = ["Жилая 2", "Жилая 4", "Жилая 6", "Санузлы"]       # старые восточные → наружу
+    NW = p.get("wing_n", 4)
+    names_in = [f"Жилая {2 * k + 1}" for k in range(NW - 1)] + ["Душевая"]   # старые западные → внутрь
+    names_out = [f"Жилая {2 * k + 2}" for k in range(NW - 1)] + ["Санузлы"]  # старые восточные → наружу
     OLDR = {"Жилая 1": (-18.2, -14.3, 0.3, 3.7), "Жилая 3": (-18.2, -14.3, 4.0, 7.4), "Жилая 5": (-18.2, -14.3, 7.7, 11.1),
             "Душевая": (-18.2, -14.3, 11.4, 14.8), "Жилая 2": (-11.7, -7.8, 0.3, 3.7), "Жилая 4": (-11.7, -7.8, 4.0, 7.4),
-            "Жилая 6": (-11.7, -7.8, 7.7, 11.1), "Санузлы": (-11.7, -7.8, 11.4, 14.8)}
+            "Жилая 6": (-11.7, -7.8, 7.7, 11.1), "Санузлы": (-11.7, -7.8, 11.4, 14.8),
+            "Жилая 7": (-18.2, -14.3, 11.4, 14.8), "Жилая 8": (-11.7, -7.8, 11.4, 14.8)}   # WN: свои карты комнат
     centers = []
     wing = p.get("wing", "gaps")
     if wing == "gaps":
-        for i in range(4):
+        for i in range(NW):
             pcen = start - rw / 2 / rim - i * pitch
             centers.append(pcen)
             for nm, (r0_, r1_) in ((names_in[i], (ri0, ri1)), (names_out[i], (ro0, ro1))):
@@ -637,7 +641,7 @@ def build(p=None):
         st0 = H0 - 0.5 / ri1
         off = pa / 2 if wing == "stagger" else 0.0
         WROOMS[:] = []
-        for i in range(4):
+        for i in range(NW):
             for nm, (r0_, r1_), o in ((names_in[i], (ri0, ri1), 0.0), (names_out[i], (ro0, ro1), off)):
                 b1 = st0 - i * pa - o; b0 = b1 - pa + WT / r0_
                 sp(nm, "up", "live", "room", [sector(b0, b1, r0_, r1_)],
@@ -645,11 +649,12 @@ def build(p=None):
                 WROOMS.append((nm, b0, b1, r0_, r1_))
             centers.append(st0 - (i + 0.5) * pa)
         endA = min(w[1] for w in WROOMS) - 0.3 / rA
+    endA4 = endA + (NW - 4) * (pa if wing != "gaps" else pitch)     # WN: где был шлюз при 4 парах — конец тоннеля держим там
     # шлюз, аварийный выход, тоннель — дальше по дуге
     sl1 = endA; sl0 = sl1 - 3.7 / rA
     aw0, aw1 = rA - 2.0 - 0.3 - 2.9, rA - 2.0 - 0.3
     av1 = sl1; av0 = av1 - 2.3 / ((aw0 + aw1) / 2)
-    tn1 = sl0 - 0.3 / rA; tn0 = tn1 - 11.7 / rA
+    tn1 = sl0 - 0.3 / rA; tn0 = (endA4 - 3.7 / rA) - 0.3 / rA - 11.7 / rA
     sp("Шлюз", "up", "serv", "room", [sector(sl0, sl1, rA - 2.0, rA + 2.0)],
        Room((-15.0, -11.0, 15.3, 19.0), (sl0, sl1), (rA - 2.0, rA + 2.0), ax_phi="y", sg_phi=-1), (-15.0, -11.0, 15.3, 19.0))
     # аварийный выход (BP2-B у шлюза) перенесён в торец узла переходов, нижний уровень (AX-C2, автор 09.12)
@@ -669,7 +674,7 @@ def build(p=None):
         u = m.axis(x, y, "y" if ax == "x" else "x")            # направление прохода
         D.append(Door(lvl, pt, math.atan2(u[1], u[0]), w, zone, between, depth=depth, name=f"{between[0]}|{between[1]}"))
 
-    for i in range(4):
+    for i in range(NW):
         for nm, xd in ((names_in[i], -14.15), (names_out[i], -11.85)):
             yd = (OLDR[nm][2] + OLDR[nm][3]) / 2
             door("up", nm, xd, yd, "y", 0.9, "live", (nm, "Коридор жилого блока"))
@@ -1109,7 +1114,7 @@ def _wing_furn():
         f(room, "стул", x - 0.22, x + 0.22, y - 0.22, y + 0.22, 0.0, 0.46)
         bx = {"E": (x - 0.22, x - 0.16, y - 0.22, y + 0.22), "W": (x + 0.16, x + 0.22, y - 0.22, y + 0.22)}[face]
         f(room, "спинка", *bx, 0.46, 0.92)
-    Y = {1: 0.3, 3: 4.0, 5: 7.7, 2: 0.3, 4: 4.0, 6: 7.7}
+    Y = {1: 0.3, 3: 4.0, 5: 7.7, 2: 0.3, 4: 4.0, 6: 7.7, 7: 11.4, 8: 11.4}   # 7, 8 — WN (при wing_n=5)
     for n, y0 in Y.items():
         nm = f"Жилая {n}"; y1 = y0 + 3.4; yc = (y0 + y1) / 2
         if n % 2:                                   # внутренняя
@@ -1117,7 +1122,7 @@ def _wing_furn():
         else:                                       # внешняя
             far, s = -7.8, -1; near = -11.7
         bx = lambda a, b: (min(far + s * a, far + s * b), max(far + s * a, far + s * b))
-        if n != 1:                                  # автор 10.12: одна односпальная кровать (~0,9 м), как простой номер отеля
+        if True:                                    # автор 10.12 (и жилая 1 — 11.12, у каждого своя комната): одна односпальная кровать (~0,9 м), как простой номер отеля
             if n % 2:                               # внутренняя (клин): кровать по центру изголовьем к дальней
                 f(nm, "кровать", *bx(0.0, 2.0), yc - 0.45, yc + 0.45, 0.0, 0.45)
                 f(nm, "изголовье", *bx(0.0, 0.06), yc - 0.45, yc + 0.45, 0.45, 1.0)
@@ -1167,7 +1172,7 @@ def furn_world(md, FURN):
         for it in FURN: cols.setdefault((it[0], it[1]), it[8]); cols.setdefault(it[1], it[8])
         FURN = [it for it in FURN if it[0] not in WING_ROOMS] +                [(r, n, *c, cols.get((r, n), cols.get(n, (0.5, 0.5, 0.5, 1)))) for r, n, *c in WING_FURN]
     for room, name, x0, x1, y0, y1, z0, z1, col in FURN:
-        if room == "Радиопост": continue
+        if room == "Радиопост" or room not in M: continue   # жилые 7, 8 — только при wing_n=5
         key = (room, name, round(x0, 2))
         if key in FURN_FIX:
             if FURN_FIX[key] is None: continue
