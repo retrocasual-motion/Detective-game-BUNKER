@@ -261,8 +261,11 @@ vec4 pen49Coarse( sampler2D t, vec2 uv, float w ) {
     mLamp = phys({ color: new THREE.Color(0.055, 0.004, 0.004), roughness: 0.12, metalness: 0, clearcoat: 1, transparent: true, opacity: 0.85, emissive: new THREE.Color(1.0, 0.07, 0.03), emissiveIntensity: 0 });
     const rc = 0.0009, br = 0.00062, th = Math.asin(br / rc), dome = new THREE.SphereGeometry(rc, 18, 6, 0, Math.PI * 2, 0, th); dome.rotateX(Math.PI / 2); dome.translate(0, D.lamp, R - rc * Math.cos(th) + 0.00003);
     mesh(dome, mLamp, 'lamp', false).raycast = () => {};
-    const hc = mkCanvas(64, 64), hx = hc.getContext('2d'), hg = hx.createRadialGradient(32, 32, 0, 32, 32, 32);
-    hg.addColorStop(0, 'rgba(255,70,40,1)'); hg.addColorStop(0.25, 'rgba(255,40,20,0.5)'); hg.addColorStop(1, 'rgba(255,20,10,0)'); hx.fillStyle = hg; hx.fillRect(0, 0, 64, 64);
+    // ореол — свет лампочки на поверхности вокруг неё: спад как у точечного источника над плоскостью, 1 / (1 + (r/h)²)^1.5, к краю ровно ноль;
+    // яркость записана в цвет (карта sRGB, шаги не видны), а не в прозрачность. Прежний линейный спад в тёмной комнате читался плоским кружком с краем (автор 11.12)
+    const hc = mkCanvas(64, 64), hx = hc.getContext('2d'), hi = hx.createImageData(64, 64), hH = 0.2 * 0.2, hE = 1 / Math.pow(1 + 1 / hH, 1.5), hS = (v) => Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055));
+    for (let j = 0; j < 64; j++) for (let i = 0; i < 64; i++) { const r2 = ((i - 31.5) * (i - 31.5) + (j - 31.5) * (j - 31.5)) / 1024, f = r2 < 1 ? Math.max(0, (1 / Math.pow(1 + r2 / hH, 1.5) - hE) / (1 - hE)) : 0, q = (j * 64 + i) * 4; hi.data[q] = hS(f); hi.data[q + 1] = hS(f * 0.055); hi.data[q + 2] = hS(f * 0.018); hi.data[q + 3] = 255; }
+    hx.putImageData(hi, 0, 0);
     mHalo = new THREE.MeshBasicMaterial({ map: canvasTex(hc, true), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, opacity: 0 }); disposables.push(mHalo);
     const halo = mesh(new THREE.PlaneGeometry(0.0052, 0.0052), mHalo, 'lamp_glow', false); halo.position.set(0, D.lamp, R + 0.0004); halo.raycast = () => {}; halo.receiveShadow = false; halo.renderOrder = 5;
   }
