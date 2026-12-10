@@ -5,13 +5,13 @@
 lint 0 ошибок, walk 0 несовпадений; PACK.md с перечнем правок; показать автору состав (approved — только автор).
 
 ## Current Phase
-Phase 4 — ждём отчёты аудиторов, затем сверка и PR
+Phase 5 — PR открыт, ждём автора («мержим?», approved v3.6)
 
 ## Phases
 ### Phase 1: копия v3.5 → v3.6, карта «текст → файл пакета» — complete
 ### Phase 2: замены текстов (30–36, 41/L941, 44/L944, 38, 37, 11, 12, 27, L991, 26 п.5, П-01/L390, П-06, L565) — complete
 ### Phase 3: описи 25 и 39 (A-308), телефоны (A-309) в player/locked/gm — complete
-### Phase 4: lint, walk, сверка с отчётом аудитора continuity — pending
+### Phase 4: lint, walk, сверка с отчётом аудитора continuity — complete (AUD-2 накладная 3 коробки; почта AUD-6 по двум порциям)
 ### Phase 5: PACK.md, 04 п. 24–25 → «в пакете v3.6», WHERE_WE_STOPPED, PR, «мержим?» — pending
 
 ## Параллельно
