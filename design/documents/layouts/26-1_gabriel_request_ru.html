@@ -1,0 +1,84 @@
+<!doctype html>
+<!--
+  26 п. 1 «Заявка на досрочную выплату» (бланк VL-31/Z-014) — вёрстка для сборки DOC-A (design/tools/doc_aging/).
+  Вариант LG-A (дубляж: английский мира — по-русски). Текст — черновик VOICE: design/documents/voice/drafts/26-1_gabriel_request.md (ждёт автора).
+  Шапка, сетка и цвет бланка — как акт 11 (бланк объекта, ART-150). Носитель: оригинал, бланк + рукопись.
+  Рука Силвы — черновой шрифт (Underdog, печатные, наклон вправо; hands_sheet.html), финал — живая рука (HW-A).
+  Резолюция — рукой А. Коула (тот же черновой шрифт, что в акте 11).
+  Слои: #layer=print | silva | cole | all ; #seed=N. data-keep — строки вывода.
+-->
+<html lang="ru"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Underdog&display=block" rel="stylesheet">
+<style>
+  html,body{margin:0;background:#fff}
+  .page{position:relative;width:794px;height:1123px;box-sizing:border-box;padding:64px 70px 60px 78px;
+        font-family:Arial,"Liberation Sans",sans-serif;color:#3a3a3a}
+  .hdr{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #3a3a3a;padding-bottom:6px}
+  .brand{font-weight:700;letter-spacing:5px;font-size:15px}
+  .formno{font-size:10px;letter-spacing:1px}
+  h1{font-size:20px;letter-spacing:3px;text-align:center;margin:26px 0 20px;font-weight:700}
+  .row{display:flex;gap:18px;margin-bottom:8px}
+  .f{position:relative;border-bottom:1px solid #6a6a6a;height:40px;flex:1}
+  .lbl{position:absolute;left:0;top:0;font-size:9px;text-transform:uppercase;letter-spacing:.8px;color:#555}
+  .note{font-size:11px;line-height:16px;margin:14px 0 18px;color:#444}
+  .box{position:relative;border:1px solid #6a6a6a;margin-top:14px;padding:18px 10px 8px}
+  .box .lbl{left:8px;top:5px}
+  .lines{position:relative;height:var(--h);background:repeating-linear-gradient(#fff 0 27px,#9a9a9a 27px 28px)}
+  .v{font-family:"Times New Roman","Liberation Serif",serif;color:#111;font-size:15.5px;position:absolute;left:4px;bottom:3px;
+     transform:translate(3px,-2px) rotate(.12deg);transform-origin:0 0}
+  .hand{position:absolute;left:8px;white-space:nowrap;line-height:28px}
+  .silva{font-family:"Underdog",cursive;text-transform:uppercase;color:#1d3a8a;font-size:21px;-webkit-text-stroke:.35px #1d3a8a}
+  .silva span{transform-origin:50% 80%}
+  .cole{font-family:"Marck Script",cursive;color:#1f2f7c;font-size:27px;-webkit-text-stroke:.45px #1f2f7c}
+  .hand span{display:inline-block}
+  body[data-layer="silva"] .box, body[data-layer="cole"] .box,
+  body[data-layer="silva"] .f, body[data-layer="cole"] .f{border-color:transparent}
+  body[data-layer="print"] .L-silva, body[data-layer="print"] .L-cole,
+  body[data-layer="silva"] .L-print, body[data-layer="silva"] .L-cole,
+  body[data-layer="cole"] .L-print, body[data-layer="cole"] .L-silva{visibility:hidden}
+</style></head>
+<body>
+<div class="page" id="page">
+  <div class="L-print">
+    <div class="hdr"><div class="brand">VAULTLINE</div><div class="formno">Форма VL-31/Z-014</div></div>
+    <h1>ЗАЯВКА НА ДОСРОЧНУЮ ВЫПЛАТУ</h1>
+    <div class="row"><div class="f" style="flex:1.1"><span class="lbl">Программа</span><span class="v">VL-31</span></div>
+      <div class="f"><span class="lbl">Дата</span></div>
+      <div class="f" style="flex:.6"><span class="lbl">День</span></div></div>
+    <div class="note">Вознаграждение участника выплачивается по завершении программы.<br>
+      Досрочная выплата — по уважительной причине. Заявку рассматривает руководитель программы и передаёт в офис.</div>
+  </div>
+  <!-- дата и день — рукой участника -->
+  <div class="hand silva L-silva" style="top:166px;left:352px;font-size:19px">08.10.2009</div>
+  <div class="hand silva L-silva" style="top:166px;left:600px;font-size:19px">8</div>
+
+  <div class="box"><span class="lbl L-print">Участник (печатными буквами)</span><div class="lines L-print" style="--h:28px"></div>
+    <div class="hand silva L-silva" data-keep="name" style="top:17px;transform:skewX(-10deg)">Габриэль Силва</div></div>
+  <div class="box"><span class="lbl L-print">Сумма</span><div class="lines L-print" style="--h:28px"></div>
+    <div class="hand silva L-silva" data-keep="amount" style="top:17px;transform:skewX(-10deg);text-transform:none">$ 6 000</div></div>
+  <div class="box"><span class="lbl L-print">Причина</span><div class="lines L-print" style="--h:112px"></div>
+    <div class="hand silva L-silva" data-keep="reason1" style="top:17px;transform:skewX(-10deg) rotate(-.6deg)">Сестра — больница.</div>
+    <div class="hand silva L-silva" data-keep="reason2" style="top:45px;left:12px;transform:skewX(-10deg) rotate(-.9deg)">Деньги надо сейчас. Пожалуйста.</div></div>
+  <div class="row L-print" style="margin-top:14px"><div class="f"><span class="lbl">Подпись участника</span></div><div class="f" style="flex:.7"><span class="lbl">Если заполнено с переводчиком — подпись переводчика</span></div></div>
+  <div class="hand silva L-silva" data-keep="sign" style="top:571px;left:130px;font-size:24px;text-transform:none;transform:skewX(-14deg) rotate(-2deg)">Г. Силва</div>
+
+  <div class="box" style="margin-top:30px"><span class="lbl L-print">Решение руководителя</span>
+    <div class="lines L-print" style="--h:56px"></div>
+    <div class="hand cole L-cole" data-keep="resolution" style="top:19px;transform:rotate(-1.6deg);transform-origin:0 50%">Отложено. А. К.</div>
+    <div class="row L-print" style="margin:10px 0 0"><div class="f"><span class="lbl">Подпись</span></div>
+      <div class="f" style="flex:.7"><span class="lbl">Дата</span></div></div>
+  </div>
+  <div class="row L-print" style="margin-top:22px"><div class="f"><span class="lbl">Передано в офис (дата, подпись)</span></div></div>
+</div>
+<script>
+  const P=Object.fromEntries(location.hash.slice(1).split('&').filter(Boolean).map(s=>s.split('=')));
+  document.body.dataset.layer=P.layer||'all';
+  let s=(+P.seed||1)*2654435761%4294967296;
+  const rnd=()=>((s=(s*1664525+1013904223)%4294967296)/4294967296);
+  document.querySelectorAll('.hand').forEach(el=>{
+    const words=el.textContent.split(' ');
+    el.innerHTML=words.map(w=>`<span style="transform:translateY(${(rnd()-.5)*2.2}px) rotate(${(rnd()-.5)*1.6}deg) scale(${.96+rnd()*.08})">${w}</span>`).join(' ');
+  });
+  document.fonts.ready.then(()=>document.body.dataset.ready='1');
+</script>
+</body></html>
