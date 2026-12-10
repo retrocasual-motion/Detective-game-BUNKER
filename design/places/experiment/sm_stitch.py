@@ -211,6 +211,20 @@ def main(lvl, pairs):
     if lvl == "up":             # глубоко внутри стены по плану — всегда верх стены (остатки краёв пурпура генерации давали чёрточки)
         e_ = int(0.15 * PXM) * 2 + 1
         wallband |= cv2.erode(geo_top.astype(np.uint8), np.ones((e_, e_), np.uint8)) > 0
+        # внешняя половина стены у породы — по плану (SM27: у угла медкабинета пурпур макета с клином породы)
+        wallband |= geo_top & (dist > 0.5 * WALL_M * PXM)
+        # оставшиеся «дыры» в стене (порода генерации, не касается ни одного помещения) — тоже верх стены
+        hole_c = (geo_top & ~wallband).astype(np.uint8)
+        nh, lh = cv2.connectedComponents(hole_c)
+        touch = np.unique(lh[cv2.dilate((lab > 0).astype(np.uint8) | opening.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0])
+        wallband |= (lh > 0) & ~np.isin(lh, touch)
+        # тёмная «порода» генерации внутри толщи стены по плану (стена в генерации тоньше) — тоже верх стены
+        dk = np.zeros_like(wallband)
+        for n, (img, inside) in layers.items():
+            mx_, mn_ = img.max(-1), img.min(-1)
+            dk |= inside & (own == idx[n]) & (mx_ < 50) & (mx_ - mn_ < 14)
+        near_op = cv2.dilate(opening.astype(np.uint8), np.ones((int(0.6 * PXM), int(0.6 * PXM)), np.uint8)) > 0   # у проёмов тени откосов — свои
+        wallband |= geo_top & dk & ~near_op
     tones = {}
     for n, (img, inside) in layers.items():
         m = wallband & inside & (own == idx[n])
