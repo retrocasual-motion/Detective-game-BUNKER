@@ -29,7 +29,14 @@ E:\Projects\
 
 Задачи вне игры (подкаст, After Effects, Cinema 4D) открываются в `E:\Projects` — их память Claude привязана к этой
 папке и в репозиторий игры не попадает.
-| Память Claude (локальная) | `C:\Users\USER\.claude\projects\E--Projects-Detective-game-BUNKER\memory\`; копия правил — `claude/RULES_FROM_MEMORY.md` |
+
+| Что ещё | Где |
+|---|---|
+| Память Claude (локальная) | `C:\Users\USER\.claude\projects\E--Projects-Detective-game-BUNKER\memory\`; полная копия — `claude/memory/` (снята 09.12, процедура `claude/SAVE_ALL.md`); правила словами — `claude/RULES_FROM_MEMORY.md` |
+| Память проектов Studio (подкаст, AE, C4D) | `C:\Users\USER\.claude\projects\E--Projects\memory\`; копия — `E:\Projects\claude-sessions\<дата>\memory-E-Projects-Studio\` |
+| Полные переписки сессий | `E:\Projects\claude-sessions\<дата>\raw-projects\` — копия папок `C:\Users\USER\.claude\projects\…` (jsonl), вне git |
+| Локальные модели картинок | ComfyUI portable `D:\AI\ComfyUI_windows_portable\` (H3-Image, Qwen-Image, SeedVR2 7B), сервер `http://127.0.0.1:8188`, запускать с `PYTHONUTF8=1`; скрипты — `design/tools/comfy/` |
+| Nano Banana 3 (NB3) | Google AI Studio в **Chrome Beta** (`C:\Program Files\Google\Chrome Beta\Application\chrome.exe`) с расширением Claude in Chrome; второй аккаунт автора — адрес `https://aistudio.google.com/u/1/…` (с 09.12); входит в аккаунт только автор |
 
 Без `bunker-media` Claude видит только тексты: в облаке или на другом компьютере картинок, моделей и карт не будет.
 
@@ -98,6 +105,9 @@ $env:KIE_API_KEY = [Environment]::GetEnvironmentVariable('KIE_API_KEY','User')
 
 Добавить заново — командой `claude mcp add` в терминале или через настройки приложения. Ключ вводит автор.
 
+Кроме них в сессиях видны `DaVinci Resolve Studio` и `aftereffects` — они подключены не через `.claude.json`, а как
+расширения самого приложения (Settings → Extensions/Connectors); после переустановки включить там же.
+
 ### Подключения claude.ai (connectors)
 
 - **Higgsfield** — генерации картинок и видео (через чат claude.ai и в Code).
@@ -129,9 +139,11 @@ $env:KIE_API_KEY = [Environment]::GetEnvironmentVariable('KIE_API_KEY','User')
 2. Вставить `settings.json` пользователя (выше), поставить `KIE_API_KEY`, вписать `.git/info/exclude`.
 3. Подключить MCP и connectors из списков выше, если нужны.
 4. Положить или синхронизировать `E:\Projects\bunker-media\`.
-5. Первое сообщение Claude: «Прочитай `README.md`, раздел „Для Claude: начни здесь“, и продолжаем дизайн с того
-   места, где остановились». Он прочитает `CLAUDE.md`, `claude/WHERE_WE_STOPPED.md` и
-   `claude/RULES_FROM_MEMORY.md`.
+5. Вернуть память: скопировать `claude/memory/*` в папку памяти нового Claude
+   (`C:\Users\USER\.claude\projects\E--Projects-Detective-game-BUNKER\memory\`).
+6. Первое сообщение Claude: **«продолжаем по WHERE_WE_STOPPED»** (полная процедура — `claude/SAVE_ALL.md`, раздел
+   «Как восстановить»). Он прочитает `README.md`, `CLAUDE.md`, `claude/WHERE_WE_STOPPED.md` (раздел «Сессии») и
+   `claude/RULES_FROM_MEMORY.md` и перезапустит сессии с их заданиями.
 
 ## ComfyUI: апскейл SeedVR2 (09.12)
 
