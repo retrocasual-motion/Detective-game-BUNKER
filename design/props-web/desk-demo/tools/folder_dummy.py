@@ -45,4 +45,14 @@ lx, ly, lw, lh = 6.2 * CM, 4 * CM, 14 * CM, 8 * CM; d.rounded_rectangle((lx + 4,
 mw = mark(im, lx + 1.9 * CM, int(ly + 0.7 * CM), int(2.6 * CM)); d.text((lx + 3.6 * CM, ly + 1.5 * CM), 'МАТЕРИАЛЫ ДЕЛА', font=bahn(42), fill=BLUE, anchor='lm'); d.text((lx + 3.6 * CM, ly + 2.6 * CM), 'Окружное бюро расследований округа Блэквуд', font=bahn(24, 'Condensed'), fill=BLUE, anchor='lm'); d.line((lx + 0.6 * CM, ly + 3.7 * CM, lx + lw - 0.6 * CM, ly + 3.7 * CM), fill=BLUE, width=3)
 d.text((lx + 0.8 * CM, ly + 4.7 * CM), 'Дело № 09-1128', font=bahn(34, 'Condensed'), fill=INK, anchor='lm'); d.text((lx + 0.8 * CM, ly + 5.8 * CM), SEC, font=bahn(46), fill=INK, anchor='lm'); d.text((lx + 0.8 * CM, ly + 7.0 * CM), 'Передано специалисту 16.11.2009', font=bahn(28, 'Condensed'), fill=INK, anchor='lm')
 tabtext(im, 3 * CM, 8 * CM, SEC, bahn(26), fill=INK, bg=(244, 242, 234, 255)); edge(im, 70).save(out + '/folder_v3.png')
+# ---- 4, 5: выбор автора 11.12 — «по форме 3 вариант, а по цветам 2»: плотная папка с корешком и наклейкой, картон — крафт;
+#      4 — корешок цвета бюро, 5 — корешок тёмно-коричневый, в тон
+def kraft_spine(n, spine, edge_col):
+    im = shape(board((178, 142, 92), 7, 2), 3 * CM, 8 * CM); d = ImageDraw.Draw(im)
+    sp = board(spine, 7, 4).crop((0, 0, int(3.2 * CM), H)); im.paste(sp, (0, 0)); d.line((int(3.2 * CM), 0, int(3.2 * CM), H), fill=edge_col, width=3)
+    lx, ly, lw, lh = 6.2 * CM, 4 * CM, 14 * CM, 8 * CM; d.rounded_rectangle((lx + 4, ly + 5, lx + lw + 4, ly + lh + 5), 10, fill=(0, 0, 0, 60)); d.rounded_rectangle((lx, ly, lx + lw, ly + lh), 10, fill=(244, 242, 234))
+    mark(im, lx + 1.9 * CM, int(ly + 0.7 * CM), int(2.6 * CM)); d.text((lx + 3.6 * CM, ly + 1.5 * CM), 'МАТЕРИАЛЫ ДЕЛА', font=bahn(42), fill=BLUE, anchor='lm'); d.text((lx + 3.6 * CM, ly + 2.6 * CM), 'Окружное бюро расследований округа Блэквуд', font=bahn(24, 'Condensed'), fill=BLUE, anchor='lm'); d.line((lx + 0.6 * CM, ly + 3.7 * CM, lx + lw - 0.6 * CM, ly + 3.7 * CM), fill=BLUE, width=3)
+    d.text((lx + 0.8 * CM, ly + 4.7 * CM), 'Дело № 09-1128', font=bahn(34, 'Condensed'), fill=INK, anchor='lm'); d.text((lx + 0.8 * CM, ly + 5.8 * CM), SEC, font=bahn(46), fill=INK, anchor='lm'); d.text((lx + 0.8 * CM, ly + 7.0 * CM), 'Передано специалисту 16.11.2009', font=bahn(28, 'Condensed'), fill=INK, anchor='lm')
+    tabtext(im, 3 * CM, 8 * CM, SEC, bahn(26), fill=INK, bg=(244, 242, 234, 255)); edge(im, 60).save(out + '/folder_v%d.png' % n)
+kraft_spine(4, (30, 50, 100), (16, 28, 60)); kraft_spine(5, (74, 52, 36), (40, 28, 20))
 print('ok', (W + TAB, H))
