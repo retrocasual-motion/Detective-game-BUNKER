@@ -26,7 +26,8 @@
     1.0
    ],
    "indent": 0.08,
-   "why_sig": "подпись — NB3 SIG-G3, ячейка 1 (черновой выбор VOICE до решения автора), signatures/gabriel_sig_G3-1.png"
+   "why_sig": "подпись — NB3 SIG-G3, ячейка 1 (черновой выбор VOICE до решения автора), signatures/gabriel_sig_G3-1.png",
+   "why_hand": "рука NB3 (ART-153), 10.12: пробы HW-G1/G2/G3 (hand/nb3_HW-G*_1.jpg, /u/0/), строки — hand_extract.py → hand/gab_V{1,2,3}_*.png, места — hand_place.py по recipes/26-1_hand_V*.json; в вёрстке V2 (HW-G2 блок 1) до выбора автора"
   },
   "cole": {
    "why": "резолюция быстро, с нажимом (ART-150: бороздка как волокно)",
