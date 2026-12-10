@@ -144,3 +144,42 @@ HW-G3. Image 1 shows six signatures of one man, a 34-year-old Mexican furniture 
 Варианты листа автору: 1 — HW-G1 блок 1 (ровный), 2 — HW-G2 блок 1 (неровный, крест-накрест), 3 — HW-G3 блок 3
 (тяжёлый, крупный). Итоги — `26-1/req_final8_v{1,2,3}.png`; в вёрстке до выбора — 2. Проверка ×5: следов прежних строк
 шрифтом нет; `extra_ink_px` 410 — тот же остаток кадра NB3, что был.
+
+## GW-A — автор 11.12: Габриэль знает английский, рука уверенная (HW-G1…G3 и подписи G3/G4 — отклонены)
+
+Автор: «как будто он это писал 3 раза, прям обводил — нереалистично»; «он же умеет писать на английском… он обманывает,
+что не понимает». Канон (CHARACTERS.md): английский понимает почти полностью, маска ради выплаты; шесть лет в мастерских
+США. Решение GW-A: рука — уверенная, быстрые печатные, каждый штрих один раз; маска — в ломаных словах, не в руке.
+Прогон на /u/0/ (лимит /u/1/ не сброшен, «resets in 10 hours»), один чат: SIG-G5 → HW-G4 → HW-G5.
+
+### SIG-G5 — уверенная подпись
+
+```
+SIG-G5. A flat scan of a plain white office sheet with six versions of one man's real everyday signature in blue ballpoint pen, two columns, three rows, lots of empty space between them, each a little different like signed on different days. He is a 34-year-old Mexican who has owned a furniture workshop for years and signs invoices, orders and delivery papers every day, so his signature is practised, quick and confident: written in one fast movement, each stroke made only once - no tracing, no going over strokes, no doubled or repeated lines, no shaky lines. Slant to the right, firm natural pressure, a working man's plain signature, not calligraphy, not a font. He signs in Russian Cyrillic: the initial "Г." and the surname "Силва", written in quick capital-like letters partly joined; "Силва" readable in every version; some versions end with a short quick underline. Every letter exactly as given, no Latin letters, nothing extra. Natural ballpoint ink: thin tapered starts and ends from speed, slightly heavier downstrokes, a tiny ink blob where the pen touched down. Each signature about 4 to 5 cm wide. Nothing else on the paper: no lines, no printed text, no numbers, no labels, no other words.
+```
+
+Итог: все шесть — одним движением, без обводки, текст верный. На листе — ячейка 1 (`signatures/gabriel_sig_G5-1.png`).
+
+### HW-G4 — строки заявки той же рукой (тот же чат)
+
+```
+HW-G4. Good, keep this man and this pen. Now he fills in a form by hand. Make a new flat scan of a plain white office sheet with his handwriting in the same blue ballpoint pen, by the same hand as the signatures in your last image: the same quick confident movement, slant to the right, firm natural pressure. The form asks for PRINTED letters, so he writes in plain BLOCK CAPITAL letters, quickly and fluently, the way a man who writes invoices and orders every day prints: each stroke made only once - no tracing, no going over strokes, no doubled lines, no shaky lines; letters a little uneven in size and spacing like real quick handwriting, the baseline roughly straight; not a font, not neat lettering, not comic lettering. Three separate versions of the same five lines, one block under another, lots of empty space between the blocks, each block a little different like the same form filled in on different days. Each block is exactly these five lines, Russian, letter for letter: line 1: ГАБРИЭЛЬ СИЛВА line 2: $ 6 000 line 3: СЕСТРА — БОЛЬНИЦА. line 4: ДЕНЬГИ НАДО СЕЙЧАС. POR FAV ПОЖАЛУЙСТА. line 5: 08.10.2009 and, a little apart, 8 (no dot after 8, no dot after 2009). In line 4 he started to write in Spanish, stopped and crossed out "POR FAV" with one or two quick strokes of the same pen, the crossed-out letters still show under the strokes, then wrote "ПОЖАЛУЙСТА." after it. Every other letter, digit and punctuation mark exactly as given and readable: the long dash in line 3, the dollar sign and the space in 6 000; nothing added or missing, no other corrections. Letters about 6 mm tall. Natural ballpoint ink: thin tapered starts and ends from speed, slightly heavier downstrokes. Nothing else on the paper: no ruled lines, no boxes, no printed text, no signature, no labels.
+```
+
+Итог: штрих одинарный, текст верный; ровно, ближе к шрифту, блоки — копии. `hand/nb3_HW-G4_1.jpg`.
+
+### HW-G5 — живее (тот же чат)
+
+```
+HW-G5. Good: the text is exactly right and every stroke is single - keep both. But the letters are too even and font-like, and the three blocks are copies. Make a new flat scan of a plain white office sheet with the same five lines written three more times by the same man, the same quick confident hand as his signatures: real fast everyday printing, the way a busy craftsman fills in a form standing at a counter. Letters clearly vary - the same letter looks a bit different each time, some letters lean more, some are a little bigger or squeezed at the end of a line, a few neighbouring capitals touch or join with a quick connecting stroke, words drift slightly up or down, gaps between words uneven; quick tapered stroke ends, firm pressure. Still each stroke made only once: no tracing, no going over strokes, no doubled lines, no shaky lines. The three blocks must clearly differ from each other, like forms filled in on different days. Every letter readable, nothing added or missing, no dot after 8 and none after 2009: line 1: ГАБРИЭЛЬ СИЛВА line 2: $ 6 000 line 3: СЕСТРА — БОЛЬНИЦА. line 4: ДЕНЬГИ НАДО СЕЙЧАС. POR FAV ПОЖАЛУЙСТА. (POR FAV crossed out with one or two quick strokes) line 5: 08.10.2009 and, a little apart, 8. Same blue ballpoint, same size. Nothing else on the paper: no ruled lines, no printed text, no signature, no labels.
+```
+
+Итог: чуть живее, блок 2 мельче и торопливее; предел NB3 для печатных без обводки. `hand/nb3_HW-G5_1.jpg`.
+
+### Сборка (11.12)
+
+Варианты листа: A1 — HW-G4 блок 1, A2 — HW-G5 блок 1, A3 — HW-G5 блок 3 (`recipes/26-1_hand_A{1,2,3}.json`).
+Штрих строк NB3 вышел ≈5 px рендера (≈0,66 мм — толще шариковой); `ink_even.py` утоньшил строки под подпись G5
+(≈3,3 px, как у Адама) — одна ручка на всё, что пишет Габриэль. Подпись опущена на линию (bottom −4 px). Итоги —
+`26-1/req_final10_a{1,2,3}.png`; ×5 — следов прежних строк нет; `extra_ink_px` ≈ 282.
+

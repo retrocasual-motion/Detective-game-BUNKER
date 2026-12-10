@@ -19,15 +19,15 @@
  },
  "hands": {
   "silva": {
-   "why": "синяя шариковая, печатные; ровный нажим",
+   "why": "синяя шариковая, печатные, уверенно и быстро (GW-A, автор 11.12): английский знает, маска — в словах, не в руке",
    "tremor": 0.7,
    "pressure": [
     0.8,
     1.0
    ],
    "indent": 0.08,
-   "why_sig": "подпись — NB3 SIG-G3, ячейка 1 (черновой выбор VOICE до решения автора), signatures/gabriel_sig_G3-1.png",
-   "why_hand": "рука NB3 (ART-153), 10.12: пробы HW-G1/G2/G3 (hand/nb3_HW-G*_1.jpg, /u/0/), строки — hand_extract.py → hand/gab_V{1,2,3}_*.png, места — hand_place.py по recipes/26-1_hand_V*.json; в вёрстке V2 (HW-G2 блок 1) до выбора автора"
+   "why_sig": "подпись — NB3 SIG-G5, ячейка 1 (уверенная, без обводки; до выбора автора), signatures/gabriel_sig_G5-1.png",
+   "why_hand": "рука NB3 (ART-153, GW-A 11.12): HW-G4/G5 на /u/0/, строки hand_extract.py → hand/gabA_V{1,2,3}_*.png, утоньшены ink_even.py под подпись (≈3,3 px рендера, как у Адама) → *_even.png, места — hand_place.py по recipes/26-1_hand_A*.json; в вёрстке A2 (HW-G5 блок 1) до выбора автора. Отклонено: HW-G1…G3 — неуклюже, с обводкой"
   },
   "cole": {
    "why": "резолюция быстро, с нажимом (ART-150: бороздка как волокно)",
