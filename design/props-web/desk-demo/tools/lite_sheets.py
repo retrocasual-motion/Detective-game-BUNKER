@@ -22,9 +22,16 @@ def put(im, name, kind):      # kind: 'c' — лист (цвет под проз
     else: im.save(q, 'WEBP', lossless=True, method=6)
     return 'sheets/' + f
 for s in cfg['sheets']:
+    if s.get('like'):      # тот же лист ещё раз (для стопки): картинки общие, место своё
+        b = next(r for r in rows if r['id'] == s['like']); row = {k: v for k, v in b.items() if k not in ('desk', 'stack')}; row['id'] = s['id']; row['name'] = s.get('name', b['name'])
+        for k in ('desk', 'stack'):
+            if k in s: row[k] = s[k]
+        rows.append(row); continue
     im = Image.open(s['src']).convert('RGBA'); pad = 6; bb = im.getchannel('A').getbbox()
     bb = (max(0, bb[0] - pad), max(0, bb[1] - pad), min(im.width, bb[2] + pad), min(im.height, bb[3] + pad)); im = im.crop(bb); w, h = im.size; i = s['id']
-    row = {'id': i, 'name': s['name'], 'file': put(im, i, 'c'), 'px': [w, h], 'wk': round(w / A4W, 5), 'desk': s['desk']}
+    row = {'id': i, 'name': s['name'], 'file': put(im, i, 'c'), 'px': [w, h], 'wk': round(w / A4W, 5)}
+    for k in ('desk', 'stack'):      # desk — место на столе (и лист на доске), stack — место в стопке (кнопка «Листы» лёгкой страницы)
+        if k in s: row[k] = s[k]
     if s.get('normal'):
         row['normal'] = put(Image.open(s['normal']).convert('RGB').crop(bb), i + '_n', 'n')
     a = im.getchannel('A')
