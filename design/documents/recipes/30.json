@@ -33,14 +33,14 @@
    "why": "скоба (WEAR: у всех протоколов)"
   },
   {
-   "kind": "proc:punch",
-   "why": "два отверстия дырокола (подшито в дело)"
-  },
-  {
    "kind": "proc:corner",
    "why": "чуть загнутый угол"
   }
  ],
  "profile": "scan_bureau",
- "relief_strength": 6
+ "relief_strength": 6,
+ "punch": {
+  "tool": "design/tools/doc_aging/punch_holes.py",
+  "why": "два отверстия дырокола (подшито в дело) — по скану TL-161 поверх готового листа (ART-155; proc:punch снят)"
+ }
 }
