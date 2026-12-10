@@ -144,3 +144,11 @@ $env:KIE_API_KEY = [Environment]::GetEnvironmentVariable('KIE_API_KEY','User')
 6. Первое сообщение Claude: **«продолжаем по WHERE_WE_STOPPED»** (полная процедура — `claude/SAVE_ALL.md`, раздел
    «Как восстановить»). Он прочитает `README.md`, `CLAUDE.md`, `claude/WHERE_WE_STOPPED.md` (раздел «Сессии») и
    `claude/RULES_FROM_MEMORY.md` и перезапустит сессии с их заданиями.
+
+## ComfyUI: апскейл SeedVR2 (09.12)
+
+- Узел `ComfyUI-SeedVR2_VideoUpscaler` в `D:/AI/ComfyUI_windows_portable/ComfyUI/custom_nodes/`, модель
+  `models/SEEDVR2/seedvr2_ema_7b_fp16.safetensors` (16,5 ГБ) + `ema_vae_fp16.safetensors`.
+- ComfyUI запускать с `PYTHONUTF8=1 PYTHONIOENCODING=utf-8`, иначе падает на эмодзи в журнале узла (cp1251).
+- Апскейл без ComfyUI: `inference_cli.py` узла (см. `design/places/nb3/N3-21_upscale.md`); перед этим остановить
+  ComfyUI — 7B не помещается рядом с загруженной моделью.
