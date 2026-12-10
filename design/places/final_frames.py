@@ -137,12 +137,19 @@ F = {
     # ---- серия шахты (план 08.12; цена — в task_plan.md). Все: shaft=True, доска материалов, свет SHAFT_LIGHT ----
     "22-01": dict(
         guide=CAMS + "22-01.jpg", room=REF + "probe_gen92_zone_accents/AD-1_1_rabochaya_biryuza.png", aspect="3:2", src=EXPERT,
-        text="28 October 2009, the bureau's inspection of the east service stair, ordinary lighting (no alarm). the east service corridor seen from the bend, looking east, exactly as the first image: on the right the "
-             "closed door of the director's office with a narrow plain paper seal strip across door and frame (blank); "
-             "on the left, exactly opposite, the open door of the questionnaire room — inside a shelf with a stack of "
-             "blank forms and a table; at the far end the open door to the stair landing and, beyond it, yellow-and-black "
-             "barrier tape; on the shaft wall beyond, an old faded painted stencil inscription, too faded to read. Only "
-             "the doors the first image shows. "),
+        extra=["E:/Projects/bunker-media/case_frames/FINAL/22/22-02.png"],
+        # P-B, T-A (автор 11.12): пломба видна, подпись не читается; листка «РЕЖИМ ТРЕВОГИ» нет
+        text="28 October 2009, the bureau's inspection, ordinary lighting (no alarm): the warm ceiling lamps are on, the red "
+             "emergency lamps are off. The east service corridor seen from the bend, looking east, exactly as the first image: "
+             "on the right the closed door of the director's office; across the gap between door leaf and frame, at "
+             "handle height, a narrow strip of plain white paper — an official paper seal with a small illegible pen "
+             "scribble — and a short piece of yellow-and-black barrier tape across the door; nothing else on that door, "
+             "no notices. On the left, exactly opposite, the open door of the questionnaire room — inside, a shelf with "
+             "stacks of blank forms and a table. Further on the left, the closed terracotta door of the utility room. "
+             "At the far end the steel door to the stair landing stands open and, beyond it, the yellow-and-black "
+             "barrier tape across the landing; the landing, its olive railing and the shaft wall look exactly as in "
+             "the third image. Only the doors the first image shows. Direction signs: ochre plates with an arrow only, "
+             "no words. "),
     "22-03": dict(
         guide=CAMS + "22-03.jpg", aspect="3:2", src=EXPERT, shaft=True, room=BOARD, room_text=ROOM_BOARD,
         text="28 October 2009, the bureau's inspection of the east service stair, ordinary lighting (no alarm). macro photo, kneeling on the second step of the flight, at the corner of the landing: the remaining inner "
