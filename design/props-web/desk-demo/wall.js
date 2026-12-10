@@ -66,16 +66,16 @@ export function buildWall(THREE, o) {
   const FADE = o.fade != null ? o.fade : 0.5, fade = (it) => { const p = it.card.geometry.attributes.position, c = it.card.geometry.attributes.color, s = it.g.scale.x, r = it.g.rotation.z, cs = Math.cos(r) * s, sn = Math.sin(r) * s;
     for (let i = 0; i < p.count; i++) { const lx = p.getX(i), ly = p.getY(i), x = it.x + lx * cs - ly * sn, y = it.y + lx * sn + ly * cs, k = 1 - FADE * sm(0, 0.2, Math.hypot(Math.max(B.x0 - x, 0, x - B.x1), Math.max(B.y0 - y, 0, y - B.y1))); c.setXYZ(i, k, k, k); } c.needsUpdate = true; };
   const fwd = (...ms) => { for (const m of ms) { m.onBeforeRender = before; m.onAfterRender = after; } };
-  function add(d, x, y) { const hu = CW * d.px[1] / d.px[0], it = { id: d.id, kind: 'doc', w: CW, h: hu, x, y, rot: hangTilt(d.id), order: items.length + 1 }, w = CW * K, h = hu * K, mg = 0.024, g = new THREE.Group();
+  function add(d, x, y) { const cw = CW * (d.wk || 1), hu = cw * d.px[1] / d.px[0], it = { id: d.id, kind: 'doc', w: cw, h: hu, x, y, rot: hangTilt(d.id), order: items.length + 1 }, w = cw * K, h = hu * K, mg = 0.024, g = new THREE.Group();
     const cg = new THREE.PlaneGeometry(w, h, 8, 12).translate(0, PIN_Y * K - h / 2, 0); cg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(cg.attributes.position.count * 3).fill(1), 3));      /* клетки листа — для затухания света за краем пробки (fade) */
     const card = new THREE.Mesh(cg, lit('card', load(d.file), 1, d.holes ? 0.5 : 0.01)); card.material.vertexColors = true; card.position.z = 0.0001;
-    const sh = new THREE.Mesh(new THREE.PlaneGeometry(w + 2 * mg, h + 2 * mg).translate(0, PIN_Y * K - h / 2, 0), dark(ctex(sheetShadowCv(w, h, mg)), SHK));
+    const sh = new THREE.Mesh(new THREE.PlaneGeometry(w + 2 * mg, h + 2 * mg).translate(0, PIN_Y * K - h / 2, 0), dark(d.shadow ? load(d.shadow) : ctex(sheetShadowCv(w, h, mg)), SHK));
     const k = kind(d.pin), pin = new THREE.Mesh(k.g, k.m), pinSh = new THREE.Mesh(k.sg, k.s), kn = new THREE.Mesh(k.g, k.km), knSh = new THREE.Mesh(k.sg, k.ks);
     fwd(sh, card, pin, pinSh, kn, knSh); g.add(sh, card); group.add(g); pg.add(pinSh, knSh, pin, kn); Object.assign(it, { g, card, sh, pin, pinSh, kn, knSh, k }); items.push(it); return it; }
   group.add(tg, pg);
   const cx = (B.x0 + B.x1) / 2, top = B.y1 - 0.132;
-  add(DOCS[0], cx - 0.2, top); add(DOCS[1], cx + 0.2, top - 0.07);
-  threads.push({ a: 'act11', b: 'p32' });
+  const docs = o.docs || DOCS; docs.forEach((d, i) => add(d, cx + (i - (docs.length - 1) / 2) * 0.4, top - (i % 2) * 0.07));      // o.docs — свой набор листов (лёгкая страница: листы дела из sheets.js); wk — ширина в долях целого листа, shadow — тень по форме рваного листа
+  if (docs.length > 1) threads.push({ a: docs[0].id, b: docs[1].id });
   const byId = (id) => items.find((i) => i.id === id), topOrder = () => Math.max(0, ...items.map((i) => i.order)), knot = (it) => [it.x + it.k.kOff[0], it.y + it.k.kOff[1]];
   let drag = null, pull = null;
   // лента вдоль линии a → b с провисом sag, м: rows — места рядов поперёк (0…1), vmap — куда ряд ложится на картинке, shade — светлее сверху, темнее снизу

@@ -1,0 +1,7 @@
+{
+ "px_per_mm": 7.5619,
+ "sheets": [
+  {"id": "s51", "name": "Лист 51", "src": "E:/Projects/bunker-media/probes/doc_aging/51/final/51_half_51.png", "normal": "E:/Projects/bunker-media/probes/doc_aging/51/final/51_half_51_normal.png", "desk": [-0.27, -0.03, 0.05]},
+  {"id": "s42", "name": "Лист 42", "src": "E:/Projects/bunker-media/probes/doc_aging/51/final/51_half_42_burnt.png", "normal": "E:/Projects/bunker-media/probes/doc_aging/51/final/51_half_42_burnt_normal.png", "desk": [0.0, 0.1, -0.1]}
+ ]
+}
