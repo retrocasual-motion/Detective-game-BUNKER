@@ -1,15 +1,18 @@
 """SM-B: вклеить готовую сшивку яруса (stitch_up_key) в вырезку макета внутри полигонов уже сделанных помещений —
-генератор продолжает трубу и пол без шва (как SM11-P3). Запуск: RING_VARIANT=… python sm_paste_done.py "<помещение>" <выход.png> "<готовое>" …"""
+генератор продолжает трубу и пол без шва (как SM11-P3). Запуск: RING_VARIANT=… python sm_paste_done.py [--low] "<помещение>" <выход.png> "<готовое>" …
+--low: брать сшивку нижнего яруса (вид сверху в проём лестницы — тот же марш, что принят внизу, SM23)."""
 import sys, json, math
 sys.path.insert(0, 'design/places')
 import numpy as np, cv2
 from PIL import Image, ImageDraw
 import ring_model as R
 SM = 'E:/Projects/bunker-media/places/experiment/sm/'
-name, out, done = sys.argv[1], sys.argv[2], sys.argv[3:]
+args = sys.argv[1:]; LV = 'low' if args[:1] == ['--low'] else 'up'; args = args[1:] if LV == 'low' else args
+name, out, done = args[0], args[1], args[2:]
 meta = json.load(open(SM + 'crops.json', encoding='utf-8')); f = meta[name]
-st = json.load(open(SM + 'stitch_up.json')); mp = np.array(Image.open(SM + 'stitch_up_key.png').convert('RGB'))
-key = Image.open(SM + 'crop_key/' + name + '.png').convert('RGB'); W, H = key.size; s = f['w_m'] / W
+st = json.load(open(SM + f'stitch_{LV}.json')); mp = np.array(Image.open(SM + f'stitch_{LV}_key.png').convert('RGB'))
+import os   # SM_BASE — вход вместо crop_key (две вклейки подряд)
+key = Image.open(os.environ.get('SM_BASE') or SM + 'crop_key/' + name + '.png').convert('RGB'); W, H = key.size; s = f['w_m'] / W
 u = np.array([math.cos(f['rot']), math.sin(f['rot'])]); v = np.array([-u[1], u[0]])
 yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
 du, dv = (xx - W / 2) * s, (H / 2 - yy) * s
