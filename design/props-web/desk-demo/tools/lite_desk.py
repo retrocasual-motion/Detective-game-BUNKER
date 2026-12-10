@@ -1,7 +1,7 @@
 # lite_desk.py — свет стола для вещей, которые кладёт игра (итерация 47): карта света, глубина кадра, занятые места.
 # Запуск: python tools/lite_desk.py <base_url> <папка lite> <папка для просмотра> [WxH окна, 1920x1080] [запас кадра, 1.35x1.2] [ширина карты, 384]
 # Полная страница отдаёт (window.__liteDesk, window.__liteDeskDepth):
-#   top — сколько света уходит от белого матового листа на столе (шейдер самого стола, запечённый свет);
+#   top — сколько света уходит от белого матового листа на столе (шейдер самого стола, запечённый свет; зерно запекания сглаживается здесь, 2,5 см);
 #   dirs — то же для граней вверх / вправо / влево / к сидящему на высоте 4 см (свет подвижных вещей: живые источники с тенями и снимок комнаты);
 #   visA, visB — свет одной лампы с тенями и без; high — высота стоящего на столе в нижних 3 см; глубину кадра стола без подвижных вещей.
 # В папку lite ложится:
@@ -27,6 +27,8 @@ def blur(a, r):      # размытие по Гауссу, края продол
     for ax in (0, 1):
         pad = [(0, 0)] * o.ndim; pad[ax] = (n, n); q = np.pad(o, pad, mode='edge'); o = sum(k[i] * np.take(q, range(i, i + o.shape[ax]), axis=ax) for i in range(2 * n + 1))
     return o
+def calm(a, free, r):      # зерно запекания: среднее по свободным местам вокруг (занятые в него не входят). У края занятого места свет продолжается внутрь —
+    f = free[..., None]; fw = blur(f, r); return np.where(fw > 0.02, blur(a * f, r) / np.maximum(fw, 1e-6), a).astype(np.float32)      # иначе лист у самой вещи брал бы с соседней точки карты темноту под ней
 lum = lambda a: a[..., 0] * 0.2126 + a[..., 1] * 0.7152 + a[..., 2] * 0.0722
 def show(a, k, name):      # просмотр: яркость × k, кривая 2,2; дальний край стола — сверху
     Image.fromarray((np.clip(a * k, 0, 1) ** (1 / 2.2) * 255).astype(np.uint8)[::-1]).save(os.path.join(view, name))
@@ -52,7 +54,10 @@ with sync_playwright() as p:
         free = out_.astype(np.float32)
         # масштаб живого света к свету листа на столе: сглаженное отношение, только по свободным местам (под вещами оба света — не свет листа)
         fw = blur(free[..., None], 5)[..., 0]; num = blur(top * free[..., None], 5); den = blur(dirs['py'] * free[..., None], 5); C = np.clip(num / np.maximum(den, 1e-6), 0.2, 5.0); C[fw < 0.05] = 1.0
-        side = {k: np.maximum(dirs[k] * C, 0) for k in ('px', 'nx', 'pz')}
+        side = {k: calm(np.maximum(dirs[k] * C, 0), free, 3) for k in ('px', 'nx', 'pz')}
+        # свет листа снят с запечённой карты стола, в ней зерно трассировки (±12 %): на дереве его не видно, на ровной коробке оно читалось как узор, стоящий на месте.
+        # Свет меняется плавно — сглаживание на 2,5 см (5 точек карты) зерно убирает, тени от лампы и лотка остаются
+        raw = top; top = calm(top, free, 5)
         vis = np.where(vb > 1e-3 * float(vb.max()), np.clip(va / np.maximum(vb, 1e-6), 0, 1), 1.0).astype(np.float32) if lamp else np.ones((h, w), np.float32); g3 = lambda a: np.repeat(a[..., None], 3, axis=2)      # за краем конуса лампы её света нет — доля там не нужна
         atlas = np.concatenate([np.concatenate([top, side['px'], side['nx']], axis=1), np.concatenate([side['pz'], g3(vis), g3(free)], axis=1)], axis=0)
         f = os.path.join(out, 'desk_%s.png' % name); exp_png(atlas).save(f, optimize=True); total += os.path.getsize(f)
@@ -60,6 +65,8 @@ with sync_playwright() as p:
         for nm, a in (('top', top), ('py_live', dirs['py']), ('px', side['px']), ('nx', side['nx']), ('pz', side['pz']), ('nz_live', dirs['nz'])): show(a, k, 'desk_%s_%s.png' % (name, nm))
         show(g3(vis), 1, 'desk_%s_vis.png' % name); show(g3(free), 1, 'desk_%s_free.png' % name); show(np.clip(C / 2, 0, 1), 1, 'desk_%s_scale.png' % name)
         m = free > 0.5; q = lambda a: float(lum(a)[m].mean())
+        deep = blur(free, 6) > 0.999; g0 = lambda a: lum(calm(a, free, 16)); hp = lambda a: 100 * float(np.sqrt((((lum(a) - g0(a)) / np.maximum(g0(a), 1e-6))[deep] ** 2).mean()))
+        print('  зерно света листа (отличие от сглаженного на 8 см): снято %.1f %%, в карте %.1f %%' % (hp(raw), hp(top)))
         print('%s: карта %d×%d, стол x %.3f…%.3f, z %.3f…%.3f, отклонение места на карте света %.5f' % (name, w, h, *d['bb'], d['err']))
         print('  свободно %.1f %% стола; свет листа: средний %.4f, наибольший %.3f; живой свет вверх: средний %.4f (отношение %.2f); вправо %.4f, влево %.4f, к сидящему %.4f, к стене %.4f; файл %d КБ' % (100 * m.mean(), q(top), float(lum(top)[m].max()), q(dirs['py']), q(top) / max(q(dirs['py']), 1e-9), q(side['px']), q(side['nx']), q(side['pz']), q(dirs['nz'] * C), os.path.getsize(f) // 1024))
         info = {'bb': d['bb'], 'y': d['y'], 'hh': d['hh'], 'tile': [w, h], 'grid': [3, 2]}
