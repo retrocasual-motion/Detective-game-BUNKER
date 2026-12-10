@@ -1,0 +1,98 @@
+<!doctype html>
+<!--
+  Материал 30 «Расшифровка аудиозаписи опроса» — Дэн Миллер. Текст — канон A-306 (утверждён автором 09.12.2026),
+  дословно из design/documents/voice/texts/30-36_protocols.md; собрано make_transcripts.py — правки текста там, не здесь.
+  Бланк — Окружное бюро (паспорт учреждений §0). Вид: #v=A | B | C (см. make_transcripts.py). Слои: print | hand | all.
+-->
+<html lang="ru"><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#fff}
+  .page{position:relative;width:794px;min-height:1123px;box-sizing:border-box;padding:52px 64px 60px 84px;
+        font-family:"Times New Roman","Liberation Serif",serif;color:#151515}
+  .hdr{display:flex;align-items:center;gap:12px;border-bottom:1.6px solid #1C346E;padding-bottom:8px}
+  .hdr img{width:58px;height:58px}
+  .org{font-family:"Bahnschrift Condensed","Bahnschrift","Arial Narrow",sans-serif;color:#1C346E;line-height:1.15}
+  .org b{display:block;font-size:17px;letter-spacing:.4px;font-weight:600}
+  .org span{font-size:11.5px;letter-spacing:.3px}
+  .case{margin-left:auto;border:1.2px solid #1C346E;color:#1C346E;padding:4px 10px;font-size:13px;
+         font-family:"Bahnschrift Condensed","Bahnschrift","Arial Narrow",sans-serif;letter-spacing:.3px}
+  h1{font-size:15.5px;letter-spacing:2.5px;margin:22px 0 12px;font-weight:700}
+  .meta{font-size:13.5px;line-height:1.5;margin-bottom:14px}
+  .qa{display:flex;font-size:13.8px;line-height:20px;margin:0 0 5px}
+  .sp{flex:0 0 34px;font-weight:700}
+  .tx{flex:1;text-align:left}
+  body.vC .page{font-family:"Courier New",Courier,monospace}
+  body.vC .qa{display:block;font-size:13px;line-height:19px;margin-bottom:6px}
+  body.vC .sp{font-weight:400} body.vC .sp::after{content:": "}
+  body.vC .meta, body.vC h1{font-family:"Courier New",monospace}
+  .nums{display:none;position:absolute;left:44px;font-family:Arial,sans-serif;font-size:8.5px;color:#666;
+         line-height:20px;text-align:right;width:22px}
+  body.vB .nums{display:block}
+  body.vB .qa{margin:0}
+  .close{font-size:13.8px;margin-top:22px;position:relative;height:60px}
+  .sline{display:inline-block;width:220px;border-bottom:1px solid #333;margin:0 8px;height:30px;vertical-align:bottom}
+  .foot{position:absolute;left:84px;right:64px;bottom:30px;font-family:Arial,sans-serif;font-size:7.5px;color:#666;
+         display:flex;justify-content:space-between;letter-spacing:.3px}
+  body:not([data-layer="all"]) .L-print, body:not([data-layer="all"]) .L-hand{visibility:hidden}
+  body[data-layer="print"] .L-print, body[data-layer="hand"] .L-hand{visibility:visible}
+</style></head>
+<body>
+<div class="page" id="page">
+  <div class="L-print">
+    <div class="hdr"><img src="file:///E:/Projects/bunker-media/assets/13_brands/bureau/bureau_blackwood_mark.png" alt=""><div class="org"><b>Окружное бюро расследований</b><span>округа Блэквуд</span></div>
+      <div class="case" data-keep="case">Дело № 09-1128</div></div>
+    <h1>РАСШИФРОВКА АУДИОЗАПИСИ ОПРОСА</h1>
+    <div class="meta" data-keep="meta">
+      <div>Опрашиваемый: Дэн Миллер, инженер объекта VAULTLINE (в штате с первого заезда)</div>
+      <div>Дата: 28.10.2009 · начало записи 19:40 · окончание 19:58</div>
+      <div>Опрашивал: следователь Б. Коннор, Окружное бюро расследований</div>
+      <div>Кассета № ____</div>
+      <div>Обозначения: К. — Коннор; М. — Миллер; *** — неразборчиво</div>
+    </div>
+    <div class="nums" id="nums"></div>
+    <div id="qa">
+      <div class="qa"><span class="sp">К.</span><span class="tx">Двадцать восьмое октября, девятнадцать сорок. Следователь Коннор, дело ноль девять — одиннадцать двадцать восемь. Со мной Дэн Миллер. Разговор записывается. Вы не против?</span></div>
+      <div class="qa"><span class="sp">М.</span><span class="tx">Нет.</span></div>
+      <div class="qa"><span class="sp">К.</span><span class="tx">Начнём с ночи на тринадцатое. Когда объявили тревогу?</span></div>
+      <div class="qa"><span class="sp">М.</span><span class="tx">Двенадцатого, около 21:40. Мой пост — техническая.</span></div>
+      <div class="qa"><span class="sp">К.</span><span class="tx">Ночью вы выходили?</span></div>
+      <div class="qa"><span class="sp">М.</span><span class="tx">Обходы по росписи. В десять, в час, в 4:45. Около полпятого был у медика — давление. Она дала таблетку. Потом обход, с 4:45 до 5:40.</span></div>
+      <div class="qa"><span class="sp">К.</span><span class="tx">Что-нибудь нашли?</span></div>
+      <div class="qa"><span class="sp">М.</span><span class="tx">В 5:30. У двери узла связи, на полу — ручка… с диктофоном. Отнёс руководителю, в 5:45. Доложил: ночью у узла кто-то был.</span></div>
+      <div class="qa"><span class="sp">К.</span><span class="tx">Утро тринадцатого.</span></div>
+      <div class="qa"><span class="sp">М.</span><span class="tx">В семь — обход верхнего уровня. В 8:02 — выдача. С 8:10 — техническая: насосная, щит генератора. По регламенту. В 8:47 был у терминала, подтвердил сводку координатора.</span></div>
+      <div class="qa"><span class="sp">К.</span><span class="tx">Удар вы слышали?</span></div>
+      <div class="qa"><span class="sp">М.</span><span class="tx">Нет. В насосной и у щита шумно.</span></div>
+      <div class="qa"><span class="sp">К.</span><span class="tx">Когда вы узнали?</span></div>
+      <div class="qa"><span class="sp">М.</span><span class="tx">Около 8:55 подошёл к восточной лестнице. Руководитель внизу, на полу. Не шевелился. (пауза) Рядом уже были — Харт, Силва, Уолш, Моро. Потом Пирс, Сато.</span></div>
+      <div class="qa"><span class="sp">К.</span><span class="tx">Что вы сделали?</span></div>
+      <div class="qa"><span class="sp">М.</span><span class="tx">Снял. Так положено, при… при происшествии. В 8:56 — тело, два кадра. С 8:58 до 9:06 — крепление угловой стойки, три кадра. Огородил площадку лентой.</span></div>
+      <div class="qa"><span class="sp">К.</span><span class="tx">Кабинет руководителя?</span></div>
+      <div class="qa"><span class="sp">М.</span><span class="tx">С 9:35 до 9:40 — четыре кадра. В 9:45 опечатал. Ключи от кабинета, два, принял от Пирс. Держал у себя.</span></div>
+      <div class="qa"><span class="sp">К.</span><span class="tx">Ограждение было исправно?</span></div>
+      <div class="qa"><span class="sp">М.</span><span class="tx">Дефект крепления угловой стойки нашли на учебной тревоге, день третий. Акт составлен. Укрепили хомутом и полосой. Десятого плиту заменили, отчёт, руководитель принял. (пауза) Дефект устранён.</span></div>
+      <div class="qa"><span class="sp">К.</span><span class="tx">Вы уверены?</span></div>
+      <div class="qa"><span class="sp">М.</span><span class="tx">Отчёт есть. (пауза) Подписан.</span></div>
+      <div class="qa"><span class="sp">К.</span><span class="tx">Харт к вам обращался?</span></div>
+      <div class="qa"><span class="sp">М.</span><span class="tx">Дня… девятого, примерно, спросил, приезжал ли кто обслуживать связь в этом году. Я сказал — никто, с монтажа не трогали. Одиннадцатого и двенадцатого просил ключ от кабинета руководителя. Якобы антенный ввод. Я отказал. Доложил руководителю.</span></div>
+      <div class="qa"><span class="sp">К.</span><span class="tx">И что руководитель?</span></div>
+      <div class="qa"><span class="sp">М.</span><span class="tx">С одиннадцатого с папкой не расставался.</span></div>
+      <div class="qa"><span class="sp">К.</span><span class="tx">Две недели после — чем вы были заняты?</span></div>
+      <div class="qa"><span class="sp">М.</span><span class="tx">Держал системы. Вентиляция, вода, свет. Дверь объекта закрыта в защищённом режиме — не открывали.</span></div>
+      <div class="qa"><span class="sp">К.</span><span class="tx">Девятнадцать пятьдесят восемь. Запись окончена.</span></div>
+    </div>
+    <div class="close" data-keep="close">С расшифровкой ознакомлен, записано верно. Подпись:<span class="sline"></span><span class="who">Д. Миллер</span></div>
+    <div class="foot"><span>Форма ОБР-12</span><span id="pg">стр. 1</span></div>
+  </div>
+</div>
+<script>
+  const P=Object.fromEntries(location.hash.slice(1).split('&').filter(Boolean).map(s=>s.split('=')));
+  document.body.dataset.layer=P.layer||'all';
+  document.body.classList.add('v'+(P.v||'A'));
+  document.fonts.ready.then(()=>{
+    if((P.v||'A')==='B'){const q=document.getElementById('qa'),n=document.getElementById('nums');
+      n.style.top=q.offsetTop+'px';const k=Math.round(q.offsetHeight/20);
+      n.innerHTML=Array.from({length:k},(_,i)=>i+1).join('<br>');}
+    document.body.dataset.ready='1';});
+</script>
+</body></html>
