@@ -1,0 +1,194 @@
+# NB3: проба износа бумаги (DOC-W, 09.12.2026)
+
+Зачем: автор 09.12 — документы слишком чистые, нужен лёгкий базовый износ; проверить, даст ли Nano Banana 3 лучше
+текстуры, чем библиотека следов. Правило ART §8 не меняется: текст документа не генерируется. W1 — основной путь
+(чистый лист без текста → слой бумаги и износа для сборки DOC-A, рельеф из него же). W2 — проверка: выдержит ли NB3
+правку целого документа без «плывущих» букв (сверка в 100 %).
+
+Настройки AI Studio: System instructions пусто, Images only, Aspect Auto, 2K, Thinking High, поиск выкл.
+
+## DOC-W1 — чистый лист с лёгким износом (картинка 1 — бумага TL-154, бумага акта 11)
+
+```
+DOC-W1. Image 1 is a flat scan of blank dense cream office form paper — use it only for the paper itself: its colour and fibre texture. Make a new image: one full blank sheet of this paper in A4 portrait, filling the whole frame edge to edge, scanned flat on a flatbed scanner under even light, seen exactly from above. The sheet is about one month old and was handled normally: it lay in a cardboard office folder and was taken out and put back many times. Show only light, quiet everyday wear: very soft waviness of the paper and a few faint soft creases, slightly greyer edges from hands (a little more along the right edge, where it was held), one corner very slightly softened and bent, faintly uneven tone. Keep the fibre texture of image 1. Absolutely no text, letters, numbers, lines, boxes, stamps, logos, stains, coffee rings, sharp fold lines, tears, holes, burns, white chips or dots. Realistic and neutral, not aged, not yellowed, not vintage. No background around the sheet.
+```
+
+## DOC-W2 — правка целого документа (картинка 1 — акт 11, чистая сборка)
+
+```
+DOC-W2. Image 1 is a scanned form document. Keep every letter, number, line, box, signature and handwritten word exactly as it is — do not redraw, retype, move or sharpen any text. Change only the paper: it is about one month old and was handled normally — it lay in a cardboard office folder and was taken out and put back many times. Add light but clearly visible everyday wear: gentle waviness that catches the scanner light as soft broad shading, a few faint soft creases (not sharp fold lines), slightly greyer edges from hands (a little more along the right edge), the bottom right corner softly bent, faintly uneven tone. The sheet edges stay straight, cleanly cut office paper edges. No new marks, no stains, no coffee rings, no tears, no extra text. Same framing: the full sheet, flat scan, seen exactly from above.
+```
+
+## Итоги пробы (09.12, сессия TECH; запуск сам через Claude in Chrome)
+
+Сравнение — `.preview/docs-tech-psych/act11_wear_1_2_3_4*.jpg`: 1 — акт 11 как сейчас (рецепт 11.json), 2 — лёгкий износ
+из библиотеки (TL-122 заломы, TL-312 тон, HF-W1 края), 3 — NB3 правит весь лист (W2), 4 — гибрид: бумага и износ из
+NB3, текст и рука — наши, побуквенно.
+
+- **W1 (чистый лист):** бумага настоящая, но износ еле виден даже после правки «сделай заметнее» (W1b); сила
+  следа всё равно задаётся кодом — годится как сырьё библиотеки, не как готовый вид.
+- **W2 (весь лист):** NB3 сохранил текст — сверка по пикселям после выравнивания: сдвиг 0,02 px, ни одного
+  лишнего штриха; пропуски — только посветлевшие тонкие линии рамок (тон, не форма). Износ правдоподобный: мягкий
+  загнутый угол, сероватый правый край, волна. Минусы: тонкие линии бледнеют, буквы чуть мягче; в первой пробе
+  края стали «рваными, как акварельная бумага» — во второй запрещено («cleanly cut edges»), прошло.
+- **Гибрид (4):** текст гарантированно наш (берётся из вёрстки, умножением), из NB3 — только бумага с износом
+  (текст из неё вынут и закрашен по соседям). Рельеф — из яркости NB3: волокно ×0,55, волна ×3 (σ 6–150 px);
+  вдавленная ручка из нашей сборки сюда пока не добавлена.
+- Попутно: пробы `act11_B/D` в медиа собраны со старой вёрстки (до аудита и A-280: «ДОКУМЕНТАЦИЯ ОБЪЕКТА»,
+  «Colton Supply»); текущая — `11_defect_act.html` (Mesa Supply). Для показа пересобрано с текущей.
+
+### Сочетание «4 + 2» (автор 09.12: уголки от 4, общий износ от 2, ослабить на 40–50 %)
+
+Проба `act11_mix_5_6.jpg`: 5 — износ библиотеки ×0,5, 6 — ×0,6, поверх гибрида 4. Как собрано (пока скриптом в
+scratch, в `assemble.py` не перенесено): слой износа = (сборка с рецептом w4) / (та же сборка без следов), под
+текстом заполнен по соседям, чтобы не тянуть сдвинутые буквы; накладывается в степени k (0,5 / 0,6) умножением на
+гибрид. Рельеф = волокно NB3 ×0,55 + волна NB3 ×3 + рельеф заломов библиотеки ×k (сглажен σ 2 px) + вдавленная
+ручка из нашей сборки. Текст сверен: лишних штрихов нет (68 px — шум края рамок).
+
+### Выбор автора (09.12): 6 и нажим слабее
+
+Взят вариант 6 (износ библиотеки ×0,6 поверх гибрида 4). Нажим резолюции ослаблен: бороздка ручки теперь своя —
+внутри линии чернил (эрозия 1 px, размытие 0,9 px), глубина 0,08 вместо `indent` 0,7 у Коула и 0,05 у Миллера.
+Прежняя бороздка была шире линии и глубже волокна в ~10 раз — под лампой давала белый ободок у букв.
+Волокно рельефа — из нашей сборки (оно есть и под текстом), из NB3 — только крупная волна (σ 12–150 px).
+Маска «чернил NB3» — только у нашего текста (±12 px), чтобы не съесть тень края листа и линию загиба угла.
+Скрипт пробы — `mix_probe.py` (пути относительные, к папке пробы); файлы — `bunker-media/probes/doc_aging/11/act11_mix6*`
+(цвет, лампа, height 16 bit, normal). В `assemble.py` не перенесено.
+
+## TEAR-2 — рваный край листа 51/42 по образцу (ART-151)
+
+Прикрепить: кадр `tear_nb3.py pair` (две половины на тёмном столе) и вырезку края TL-367 (серая бумага на чёрном).
+Настройки как у DOC-W (Images only, без поиска, Opaque, Thinking High). Ссылаться на картинки по виду, не по номеру:
+порядок вложений в AI Studio не гарантирован.
+
+```
+TEAR-2. The image with text shows two halves of one office sheet torn apart by hand, lying on a dark table, scanned from above. The other image (grey paper on black) is a real photo of a hand-torn edge of the same kind of office paper - the reference. Edit only the image with text: change ONLY the two torn edges so they look exactly like the torn edge in the reference: a narrow band of exposed paper fibre along the tear, slightly lighter and rough, fluffy uneven outline with tiny loose fibres, a faint step where the top layer of paper separated; on some stretches the fibre band is on the upper half, on others on the lower half. Keep the overall path and shape of the tear exactly as it is. Keep every letter, word, line, logo and signature exactly as they are - do not redraw, move or retype any text; letters touching the tear stay cut exactly where they are; the fibre band never covers letters. Do not change the rest of the paper, the table, the shadows, the framing or the position of the halves. Output the same framing as the image with text.
+```
+Итог 09.12 (51/42): текст не тронут (0 лишних/пропавших px); путь местами уводит — поэтому merge держит наш путь ±0,6 мм.
+
+## SIG-P — неразборчивые подписи шариковой ручкой (лист 51, психолог; A-165)
+
+Запуск 09.12 (второй аккаунт AI Studio, Images only, 2K, Opaque, Thinking High, без поиска). Ответ — 6 подписей
+на белом листе; выбрана 1 (верх слева). Чернила вынимаются по синему каналу и перекрашиваются в пасту листа.
+
+```
+SIG-P. A flat scan of a plain white office sheet with six different real handwritten signatures in blue ballpoint pen, arranged in two columns, three rows, lots of empty space between them. Each is the quick everyday signature of a different adult professional (like doctors sign medical forms): fast, confident, signed thousands of times. Make them look completely real: natural ballpoint ink with pressure changes, thin tapered starts and ends, slightly heavier on downstrokes, tiny ink blobs where the pen paused, loops that overlap and cross, uneven letter heights, a slight slant, some with an underline or a return stroke, one with a separate short dot or tick. They must be illegible: no readable letters, no readable names or initials, no words, in no alphabet - just the flow of handwriting. Each about 4 to 6 cm wide, about the size of a real signature. Nothing else on the paper: no lines, no printed text, no numbers, no labels.
+```
+
+Проверка: смотреть каждую крупно — генератор всё равно рисует буквы (5 — «…ott», 6 — «С»).
+
+## SIG-N — подпись Ника «НХарт» с читаемым «…арт» (лист 51, L990)
+
+Запуск 09.12, те же настройки, что SIG-P. Выбрана 2 (верх справа, с подчерком). Хорошо читаемое «т» (как «m» с чертой) —
+в 1 и 4; в остальных «т» короткая и похожа на «б».
+
+```
+SIG-N. A flat scan of a plain white office sheet with six different versions of one man's real handwritten signature in blue ballpoint pen, arranged in two columns, three rows, lots of empty space between them. The man is a 39-year-old ex-army engineer, practical and unshowy; he signs in Russian Cyrillic handwriting: the initial "Н" joined to the surname "Харт" (like "НХарт"). It must look like a quick real signature signed many times, not like calligraphy or a font: the initial can be a fast loop or a simplified stroke, letters slightly uneven, connected, a slight forward slant, some with a short underline or a tail from the last letter. But the surname ending "арт" must stay clearly readable as Cyrillic letters а, р, т in every version, so a reader can make out "...арт". Natural ballpoint ink: pressure changes, thin tapered starts and ends, slightly heavier downstrokes, tiny ink blobs where the pen paused. Each about 4 to 5 cm wide. Nothing else on the paper: no lines, no printed text, no numbers, no labels, no other words.
+```
+
+## BURN-1 — обгорание половины 42 по карте зон (ART-151, вариант B-A, автор 10.12)
+
+Прикрепить: `burn_frame.jpg` (половина 42 на синем), `burn_map.png` (зоны в той же рамке) — оба из
+`sheet51/burn_nb3.py frame`, и образец `references/traces/generated/W9_burnt_edge_v1.png`. Настройки как у DOC-W.
+
+```
+BURN-1. You get three images. (1) The image with typed text on a flat blue background is a scan of the lower half of a torn office sheet - edit ONLY this image. (2) The image with flat colour zones (black, dark red, orange, green, white) is a zone map in exactly the same framing as image (1). (3) The photo of a white sheet with a burnt edge is a real reference for how burnt paper looks. Make the sheet in image (1) look as if someone set it on fire and put it out, strictly following the zone map: BLACK zones - the paper is completely burned away, the flat blue background shows there; along the border of the black zone draw a real burnt edge like in the reference: a crumbling black charred rim 1-3 mm wide, cracks, small flakes, a natural irregular outline that follows the overall shape of the black zone but not its smooth lines. DARK RED zones - heavily scorched paper, dark brown to almost black; the typed text there is lost in the darkness and must NOT be readable. ORANGE zones - paper browned by heat, uneven warm brown toning, darker towards the burned edges. GREEN zones - lightly scorched light-tan paper; the text there must stay clearly readable, exactly as it is now. WHITE zone - the torn top edge, keep exactly as it is. The transitions between zones must be smooth and natural like real heat damage: no visible zone borders, no rectangles, no light "spotlights" around words - the lighter places simply look like where the heat reached less. Do not redraw, move, retype or add any text, letters or signatures. Keep the framing, the position of the sheet, the torn top edge, the folds and the existing wear. No flames, no smoke, no ash on the blue background. Output the same framing as image (1).
+```
+Итог BURN-1 (r1, 10.12): вид обгорания настоящий, но карту NB3 не послушал — сгорела прямая полоса справа,
+«Колдер», «семья», «Германии» читаются. Отдельная карта зон не работает → BURN-2.
+
+## BURN-2 — тот же ожог по грубому макету (ART-151, B-A)
+
+Прикрепить: `burn_mock.jpg` (`sheet51/burn_nb3.py mock`: сгоревшее вырезано, зоны грубо закрашены по карте) и W9.
+```
+BURN-2. Two images. The first is a rough digital mock-up of a partly burnt lower half of a typed office sheet on a flat blue background: the burned-away part is already cut out (blue shows there) and the scorched areas are painted as flat smooth brown and black. The second is a real photo of burnt paper - the reference for the look. Turn the mock-up into a photorealistic scan of real burnt paper. Keep exactly: the overall outline of the remaining paper (only make its burnt edge natural and irregular, with a crumbling black charred rim 1-3 mm, cracks and small curled flakes like in the reference); the torn top edge; where it is dark and where it is light. The very dark area stays almost black-brown charred paper with NO readable text. The light places with the words "в 1998-м", "за рулём", "версия" and the handwritten signature stay light tan, and those words stay clearly readable. The left margin stays moderately browned. Replace the flat paint with real heat damage: uneven toning, mottled scorch, a faint gloss of charred paper, slight cockling, natural transitions; the light places look like spots the heat reached less, not like spotlights. Do not add, redraw, move or retype any text or signature, and do not make any other words readable. Keep the framing and the position of the sheet. No flames, no smoke, no ash on the blue background. Output the same framing as the first image.
+```
+Итог BURN-2 (10.12): макет NB3 слушает — форма и тёмное держатся, вид настоящий. Проба r1 (макет с текстом): NB3
+оставил светлым «что вёл» и «для отбора»; красная рамка BURN-2R «затемнить» не сработала (NB3 почти не тронул).
+Проба r2: макет без текста в тёмной зоне (`mock` стирает его) — светлые места неровные, без «прожекторов»; но слева
+бумага светлее макета, и там без наших букв видна пустая бумага. Сборка — `burn_nb3.py merge`.
+Прогоны r3–r4 (10.12): NB3 расширяет светлую полосу слева примерно вдвое против макета. Поэтому в `zones` тёмное
+начинается с 13 мм (было 22), макет — `burn3/`. r4: все строки в тёмном, лишних читаемых слов нет. В промпт
+добавлено: «тёмное такое же большое, как в макете; светлые места не больше, чем в макете».
+Прогоны r5–r6 (10.12, макет `burn3/`): в промпт добавлено «светлые места не круглые и не овальные: рваные пятна
+с неровным пёстрым краем, в них заходят бурые подтёки». Светлые места стали неровными. r5 — самый чистый
+(читается только лишняя одиночная «И» перед «официальная»); у r6 едва проступают «семья», «сидел», «В.:».
+Сборка: у рваного края к 51 — наш лист как есть (NB3 сдвигал кромку, получалась синяя кайма).
+
+### BURN-4 (10.12) — хаотичный рисунок нагара
+
+Автор: «кусочки видны прям овальные… словом мы как будто выделили. Давай более хаотичный рисунок горения… другие
+части текста тоже видно, они просто нечитабельные, по букве, по две». Читаются полностью: «погиб.», «в 1998-м»,
+«за рулём», «версия», подпись «…арт».
+
+Макет (`burn_nb3.py zones`, `BURN_SEED`): светлые места — шум трёх масштабов по всему тёмному (~14 %), плюс 5–7
+крупных обманок 8–15 мм; нужные слова раскрываются подъёмом того же поля (овал с шумом, без прямых краёв);
+запретные слова пятна обходят; прочие слова пятно открывает не больше чем на 1–2 буквы. В макете текста в
+обманках нет (иначе NB3 рисует свои буквы и они двоятся с нашими) — буквы кладёт merge; в крупных обманках —
+только призраком.
+
+Промпт BURN-4 (к макету + W9):
+> BURN-4. Two images. The first is a rough digital mock-up of a partly burnt lower half of a typed office sheet on a
+> flat blue background: the burned-away part is already cut out (blue shows there), the scorched area is painted
+> flat black-brown, and inside it there are many lighter patches of random shapes and sizes scattered all over. The
+> second is a real photo of burnt paper - the reference for the look. Turn the mock-up into a photorealistic scan
+> of real burnt paper. Keep exactly: the outline of the remaining paper (only make its burnt edge natural and
+> irregular, with a crumbling black charred rim 1-3 mm, cracks and small curled flakes like in the reference); the
+> torn top edge; the overall pattern of dark and light - every lighter patch stays where it is, about the same size
+> and shape, so the scorch looks chaotic and uneven, mottled like real heat damage. The patches range from light tan
+> to mid brown, each a different tone, with soft ragged edges fading into the scorch; none is a clean rectangle or a
+> clean oval. Most patches show plain paper with no text - keep them without text, do not add any letters there.
+> Only the words "погиб.", "в 1998-м", "за рулём", "версия", a few words around them and the handwritten signature
+> are printed - keep them exactly, clearly readable, and their patches must look like any other patch, not
+> highlighted. Do not add, redraw, move or retype any text or signature. Replace the flat paint with real heat
+> damage: uneven toning, a faint gloss of charred paper, slight cockling, fine cracks. Keep the framing and the
+> position of the sheet. No flames, no smoke, no ash on the blue background. Output the same framing as the first
+> image.
+
+Итог: s2 (`burn4_2/b4`) — хаотично, обрывки по 1–2 буквы, запретное не читается; s1 — квадратное пятно с
+призрачным текстом (брак NB3). Промежуточные BURN-3 (текст в обманках оставлен в макете): буквы двоились,
+целые слова в крупных пятнах читались.
+
+### BURN-5 (10.12) — без маски, с настоящими образцами
+
+Автор про BURN-4: «выглядит ужасно… очень artificial». Образцы реальной обгоревшей бумаги (Unsplash, свободная
+лицензия) — `bunker-media/references/traces/library/burn/`: `refb_typed.jpg` (машинопись у горелого края),
+`refb_ground.jpg` (обгоревший лист с текстом сквозь подпалину), `refb_stack.jpg` (не годится — пыльная пачка).
+Что видно на образцах: тёмное идёт **от кромки огня плавным переходом** (чёрный край → почти чёрная обугленная,
+но целая бумага → бурое → светло-коричневое → бумага), а не пятнами; текст виден сквозь лёгкую подпалину.
+
+- **5A** — чистая половина 42 + R2 + R1, без маски, цель словами (что сгорело, что читается, что не читается).
+- **5B** — то же, но вырезано только сгоревшее (`burn_nb3.py outline`).
+
+Итог: вид естественный, но NB3 оставил читаемым **весь** текст (в т. ч. «Даррен Колдер», «сказал, что вёл он»,
+«семья», «Мать»), сам сделал светлые «прожекторы» у «за рулём» и «версия»; 5A сузил лист и дописал подпись
+до «НХарт»; 5B вылез за контур и исказил строки. Без карты тёмного NB3 текст не прячет.
+Корень неестественности: по нашей карте читаемые слова стоят **у самой кромки огня**, а дальние строки слева
+должны быть тёмными — у настоящего огня наоборот.
+
+### BURN-6 и BURN-7 (10.12) — F-A: огонь слева и снизу (выбор автора)
+
+Автор: «огонь идёт слева и снизу, вариант А»; BURN-5 — «весь текст читается спокойно… нереалистично».
+Карта кодом (`BURN_MAP=FA` / `FB`, `burn_nb3.py frame` → `mockfa`), NB3 — макет + R2 + R1.
+
+- **BURN-6** (`FA`): правая часть, левый край и угол сгорели; слева бумага обуглена, но цела; два светлых «пальца»
+  к нужным словам. Итог: запретные не читаются, но обугливание — пятнистый «камуфляж», не как на образцах.
+- **BURN-7** (`FB`): как на образцах — оставшаяся бумага светлая, у кромки узкая чёрная полоса и бурый переход,
+  отдельные бурые пятна жара; текст пропадает потому, что бумага сгорела. Сгорело всё слева от линии
+  `FB_LEFT` (Колдер, «сказал, что вёл он», семья, Мать, Германии, Вывод), справа — по `FA_RIGHT`; между
+  «за рулём» и «версия» — обугленная перемычка. Сборка `BURN_TCAP=0` (буквы по тону бумаги NB3, без нашей карты:
+  с ней на месте спрятанных букв оставались мазки). Отчёт: нужные 0,79/0,79/0,80/«…арт» 0,70; запретные — 0.
+  Читаются и нейтральные обрывки («не рассказыва…», «останется межд…», «Эпизод 1998», «…что он сам»).
+
+### BURN-8 (10.12) — проба 7, нейтрального текста чуть меньше
+
+Автор про 7: «нравится… осталось два кусочка бумаги с нашими нужными словами… выглядит более реалистично; главное,
+чтобы порванная часть вверху сохранилась; чтобы было видно меньше текста другого, буквально чуть меньше».
+Форма 7 та же (`FB`, seed 2); правая кромка на строках 172–190 и 219–250 на 4–5 мм ближе к середине
+(`FB_RSHIFT`: сгорели «межд…», «ляжет», «был» после «за рулём»), низ языка у'же (`FB_LEFT` 252–266: сгорели
+«Эпизод 1998», «пауз.»), бурые пятна жара (тон 0,68) на 172–184 и 218–262. Пятна тоном 0,9 в макете выходили
+чёрными кляксами — отвергнуто до генерации. Промпт — как BURN-7 (метка BURN-8), NB3 — макет + R2 + R1.
+Итог (`burn8/a1`, `BURN_TCAP=0`): нужные 0,79/0,79/0,79/«…арт» 0,71; запретные — 0. Сгорели «б…» после «за рулём»,
+«межд…», «ляжет»; «что он сам» → «что он с…»; «переносить», «ловлю», «волнах. Та» — обрывки. NB3 высветлил пятна
+жара, поэтому «…пизод 1998» и «…уз. К изол…» остались видны. Сборка с нашей картой (`BURN_TCAP=1`, `a2`) прячет их,
+но оставляет мутные прямоугольники на месте букв — отвергнуто.
