@@ -12,10 +12,10 @@
    0.957,
    0.94
   ],
-  "contrast": 0.5,
+  "contrast": 0.43,
   "why": "бланк объекта, как акт 11 (P11-B): плотная кремовая с зерном",
-  "fibre_relief": 0.33,
-  "why_fibre": "как акт 11 (TECH, автор 10.12): фактура на 40 % слабее (0,55 → 0,33), вместе с nb3.grain 0,6"
+  "fibre_relief": 0.28,
+  "why_fibre": "как акт 11 (TECH 10.12: 0,55 → 0,33, nb3.grain 0,6), и ещё на 15 % слабее по просьбе автора 10.12 (заявка Габриэля: «всё ещё сильно, снизить на 10–15 %»): fibre 0,28, grain 0,52, contrast 0,5 → 0,43"
  },
  "hands": {
   "silva": {
@@ -25,7 +25,8 @@
     0.8,
     1.0
    ],
-   "indent": 0.08
+   "indent": 0.08,
+   "why_sig": "подпись — NB3 SIG-G3, ячейка 1 (черновой выбор VOICE до решения автора), signatures/gabriel_sig_G3-1.png"
   },
   "cole": {
    "why": "резолюция быстро, с нажимом (ART-150: бороздка как волокно)",
@@ -36,7 +37,8 @@
    ],
    "smear": true,
    "smear_strength": 0.3,
-   "indent": 0.08
+   "indent": 0.08,
+   "why_sig": "подпись «А. К.» — NB3 SIG-A, ячейка 2 (черновой выбор VOICE до решения автора), signatures/adam_sig_A2.png"
   }
  },
  "traces": [
@@ -57,6 +59,7 @@
   },
   "relief": 6.0,
   "image": "E:/Projects/bunker-media/probes/doc_aging/26-1/nb3_Z014-2.jpg",
-  "grain": 0.6
+  "grain": 0.52,
+  "src": "E:/Projects/bunker-media/probes/doc_aging/26-1/req6"
  }
 }
