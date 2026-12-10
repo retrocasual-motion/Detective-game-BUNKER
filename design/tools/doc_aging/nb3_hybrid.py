@@ -13,13 +13,16 @@
   "nb3": {"wear": 0.6,          # сила следов библиотеки (рецепт "traces"): 1 — как в assemble, 0.6 — на 40 % слабее
           "wave": 3.0,          # волна листа из NB3 в рельеф (полоса σ 12–150 px)
           "groove": {"cole": 0.08, "miller": 0.05},   # бороздка ручки внутри линии; вместо "indent" у руки
-          "relief": 6.0}        # сила нормалей (как relief_strength у assemble)
+          "relief": 6.0,        # сила нормалей (как relief_strength у assemble)
+          "grain": 1.0}         # зерно бумаги (NB3 + следы, σ < 6 px, до ±6 %): 0.6 — на 40 % слабее (акт 11, 10.12)
 Почему так (пробы 09.12, DOC_W_PROMPTS.md):
   - из NB3 берётся только бумага: его текст вынимается (наш и его — маской у нашего текста) и закрашивается по
     соседям; у края листа маска не работает, чтобы не съесть тень края и линию загиба угла;
   - износ библиотеки = (сборка со следами) / (та же без следов), под текстом заполнен по соседям, в степени "wear";
   - волокно рельефа — из нашей сборки (оно есть и под текстом); бороздка ручки — внутри линии чернил и по
     глубине как волокно: широкая и глубокая (прежний "indent") под лампой даёт белый ободок у букв.
+Если текст вёрстки сменился после кадра NB3 (акт 11, новый текст A-307), --src <префикс прежнего рендера>:
+  кадр выравнивается по прежней вёрстке, а маска текста NB3 берёт и прежние строки — старые буквы не остаются.
 Документ не генерируется (ART §8): NB3 правит только бумагу, текст всегда наш — проверка в конце считает лишние
 штрихи (больше 100 px — ошибка).
 """
@@ -63,12 +66,13 @@ def run_assemble(recipe, prefix, lib, out, seed, log):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('recipe'); ap.add_argument('prefix'); ap.add_argument('library'); ap.add_argument('out')
-    ap.add_argument('--seed', type=int, default=7); ap.add_argument('--log', default=None)
+    ap.add_argument('--seed', type=int, default=7); ap.add_argument('--src', default=None); ap.add_argument('--log', default=None)
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument('--clean', action='store_true'); g.add_argument('--nb3')
     a = ap.parse_args()
     R = json.load(open(a.recipe, encoding='utf-8'))
     P = {**DEF, **R.get('nb3', {})}; P['groove'] = {**DEF['groove'], **R.get('nb3', {}).get('groove', {})}
+    a.src = a.src or P.get('src')   # рецепт может сам назвать прежний рендер
     base = a.out.rsplit('.', 1)[0]
     tmp = base + '_tmp'; os.makedirs(tmp, exist_ok=True)
     log = a.log or os.path.join(tmp, 'usage.json')   # пробные сборки не пишут в общий журнал библиотеки
@@ -88,24 +92,35 @@ def main():
     nb = cv2.resize(rd(a.nb3, cv2.IMREAD_COLOR), (W, H), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
     # NB3 сдвигает лист на доли пикселя — выравниваем по нашему
     g1 = cv2.cvtColor(c1, cv2.COLOR_BGR2GRAY); gn = cv2.cvtColor(nb, cv2.COLOR_BGR2GRAY)
+    # прежняя вёрстка (кадр NB3 сделан по ней): по ней выравнивание и её строки — в маску
+    gs = g1
+    if a.src:
+        gs = cv2.resize(cv2.cvtColor(rd(a.src + '_all.png', cv2.IMREAD_COLOR), cv2.COLOR_BGR2GRAY), (W, H),
+                        interpolation=cv2.INTER_AREA).astype(np.float32) / 255
     warp = np.eye(2, 3, dtype=np.float32)
     try:
         ink_map = lambda g: cv2.GaussianBlur(np.clip((0.8 - g) / 0.5, 0, 1), (0, 0), 1.5)   # по чернилам, не по фактуре
-        _, warp = cv2.findTransformECC(ink_map(g1), ink_map(gn), warp, cv2.MOTION_AFFINE,
+        _, warp = cv2.findTransformECC(ink_map(gs), ink_map(gn), warp, cv2.MOTION_AFFINE,
                                        (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 200, 1e-6), None, 5)
         nb = cv2.warpAffine(nb, warp, (W, H), flags=cv2.INTER_LINEAR + cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE)
         gn = cv2.cvtColor(nb, cv2.COLOR_BGR2GRAY)
     except cv2.error:
         pass
     # 1. бумага NB3 без его текста, наш текст умножением
-    near = cv2.dilate((g1 < 0.85).astype(np.uint8), np.ones((25, 25), np.uint8)) > 0
+    near = cv2.dilate(((g1 < 0.85) | (gs < 0.85)).astype(np.uint8), np.ones((25, 25), np.uint8)) > 0
     # у рукописи — шире: подпись в вёрстке могла смениться после кадра NB3, его старые штрихи не должны остаться
     for hand in R.get('hands', {}):
         lp = f'{a.prefix}_{hand}.png'
         if os.path.exists(lp):
             hz = (cv2.cvtColor(rd(lp, cv2.IMREAD_COLOR), cv2.COLOR_BGR2GRAY) < 200).astype(np.uint8)
             near |= cv2.dilate(hz, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (61, 61))) > 0
-    m = cv2.dilate(((g1 < 0.85) | ((gn < 0.75) & near)).astype(np.uint8), np.ones((7, 7), np.uint8))
+    if a.src:   # прежняя рукопись — тоже шире (подписи и строки сместились)
+        for f in os.listdir(os.path.dirname(a.src)):
+            fp = os.path.join(os.path.dirname(a.src), f)
+            if f.startswith(os.path.basename(a.src) + '_') and f.endswith('.png') and not f.endswith(('_all.png', '_print.png')):
+                hz = (cv2.resize(cv2.cvtColor(rd(fp, cv2.IMREAD_COLOR), cv2.COLOR_BGR2GRAY), (W, H)) < 200).astype(np.uint8)
+                near |= cv2.dilate(hz, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (61, 61))) > 0
+    m = cv2.dilate(((g1 < 0.85) | (gs < 0.85) | ((gn < 0.75) & near)).astype(np.uint8), np.ones((7, 7), np.uint8))
     paper_ours = fill(c1, m); paper_nb = fill(nb, m)
     ink = np.clip(c1 / np.maximum(paper_ours, 1e-3), 0, 1)
     img = np.clip(paper_nb * ink, 0, 1)
@@ -115,6 +130,13 @@ def main():
                     np.ones((9, 9), np.uint8))
     wear = fill(np.clip(Wl / np.maximum(Nl, 1e-3), 0.3, 1.3), tm)
     img = np.clip(img * wear ** P['wear'], 0, 1)
+    if P.get('grain', 1.0) != 1.0:
+        # зерно бумаги слабее (автор 10.12: «как плотная бумага для рисования»): по бумаге без текста (кадр NB3 и
+        # следы библиотеки вместе), полоса σ < 6 px, перепады до ±6 % — крупные (загиб уголка, край листа) как были
+        paper = np.clip(paper_nb * wear ** P['wear'], 1e-3, 1)
+        lo = cv2.GaussianBlur(paper, (0, 0), 6); rel = paper / np.maximum(lo, 1e-3) - 1
+        small = np.clip(rel, -0.06, 0.06)
+        img = np.clip(lo * (1 + small * P['grain'] + (rel - small)) * ink, 0, 1)
     # 3. рельеф: волокно и заломы — из сборок, волна — из NB3, бороздка ручки — своя
     hgt = lambda p: rd(p).astype(np.float32) / 65535 * 2 - 1
     Hn, Hw = hgt(pn_.replace('.png', '_height.png')), hgt(pw_.replace('.png', '_height.png'))
@@ -139,7 +161,7 @@ def main():
     # 4. проверка: текст наш, лишних штрихов нет
     t1 = g1 < 120 / 255; t2 = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY) < 120 / 255
     extra = int((t2 & ~(cv2.dilate(t1.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0)).sum())
-    meta = {'nb3': os.path.basename(a.nb3), 'params': P, 'seed': a.seed, 'warp': warp.round(4).tolist(),
+    meta = {'nb3': os.path.basename(a.nb3), 'src': a.src, 'params': P, 'seed': a.seed, 'warp': warp.round(4).tolist(),
             'groove_max': round(float(groove.max()), 4), 'extra_ink_px': extra, 'text_ok': extra <= 100}
     json.dump(meta, open(base + '.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     for f in os.listdir(tmp): os.remove(os.path.join(tmp, f))
