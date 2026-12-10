@@ -33,3 +33,30 @@ HW-A2. Good, the text is exactly right - keep it letter for letter. Now make a n
 - Что помогает держать текст (документация Google к Nano Banana / Gemini image): точный текст в кавычках, язык назван,
   короткие строки, «letter for letter»; русский в списке поддерживаемых языков у модели Pro. Наше дополнение: правка
   в том же чате («the text is exactly right — keep it») держит текст и меняет только почерк.
+
+## Автор 10.12: «да, хорошо выглядит… давай сделаем для всех; вариант 2; чтобы попадал по линии» → ART-153
+
+- Акт 11: Адам — HW-A2 ряд 1 (`hand/adam_res_A2-1_{1,2}.png`), дата — HW-A3 ячейка 1 (`adam_date_A3-1_1.png`).
+  **По линиям**: поворот строк убран (он поднимал правый конец на 8 px), верх картинки считается по базовой линии
+  почерка (низ плотной полосы букв) — базовая линия на 4–6 px выше линейки бланка. Замер в рендере слоя руки.
+- Дэн — свой почерк (HW-D1/D2), образец — его подписи SIG-D; строки «Что сделано» паста #2a3050, строка о заказе —
+  чёрная гелевая (#141414). Список почерков — `design/documents/HANDS.md`.
+- Сбой: HW-D2 в том же чате висел «Thinking» 3 мин → новый чат с образцом руки (вырезка HW-D1 ряд 1) — вышло.
+
+### HW-A3 — дата Адама (тот же чат, после HW-A2)
+
+```
+HW-A3. Keep the hand of version 1 in your last image exactly: same pen, same speed, same pressure, same size of letters. Now make a new flat scan of a plain white office sheet where the same man writes only a short date, the way he dates his resolutions: "03.10" (zero, three, dot, one, zero). Six versions in two columns and three rows, lots of empty space between them, each slightly different like real dates written on different days. Digits exactly 0 3 . 1 0, all readable, no other characters. Each date about 1.5 cm wide. Nothing else on the paper: no ruled lines, no printed text, no signature, no labels.
+```
+
+### HW-D1 — Дэн, «Что сделано» (картинка 1 — его подписи SIG-D)
+
+```
+HW-D1. Image 1 shows six versions of the real signature of one man. Make a flat scan of a plain white office sheet with his everyday handwriting in the same blue ballpoint pen, written by the same hand as the signatures in Image 1: the same angular letter shapes, sharp turns, speed and pressure. He is a 41-year-old American facility engineer: practical, always in a hurry, writes short work notes on forms; an angular quick hand, partly print and partly joined, upright or slightly slanted, letters a little uneven in size, nothing like school copybook cursive, not calligraphy, not a font. Write three separate versions of the same note, one under another, lots of empty space between them, each version a little different like notes written on different days. Each version is exactly two lines, written in Russian, letter for letter: line 1: Укрепил временной стяжкой. line 2: Держит, но только до замены. Every letter and punctuation mark must be exactly as given, all words fully readable; no extra or missing letters, no corrections. Natural ballpoint ink: pressure changes, thin tapered starts and ends, tiny ink blobs where the pen paused. Line 2 about 11 cm wide. Nothing else on the paper: no ruled lines, no printed text, no signature, no numbers, no labels, no other words.
+```
+
+### HW-D2 — Дэн, строка о заказе, гелевая (новый чат; картинка 1 — вырезка HW-D1 ряд 1)
+
+```
+HW-D2. Image 1 is a real note in one man's handwriting (ballpoint). Make a flat scan of a plain white office sheet where the same man, the same hand as in Image 1 (same letter shapes, size, slant and speed), writes one more line with a different pen: a black gel pen, so the line is solid black, a little thicker and smoother than the ballpoint, with small ink pools at the starts of strokes. Three versions one under another, lots of empty space between them, each a little different. Each version is exactly one line, letter for letter, Russian with the brand name in Latin letters: "Деталь заказана — Mesa Supply, 04.10. Д. М." Every letter, digit and punctuation mark exactly as given: a long dash after the second word, the date 04.10, the initials Д. М. with dots at the end; all fully readable; no corrections. About 14 cm wide. Nothing else on the paper: no ruled lines, no printed text, no signature, no labels.
+```
