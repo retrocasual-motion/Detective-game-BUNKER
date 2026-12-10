@@ -116,6 +116,12 @@ FB_LEFT = [(0, 143), (9, 145.5), (21, 144.5), (35, 142.5), (49, 142.5), (59, 143
 # 172–184 и 218–262, отдельное — на «был» после «за рулём»; низ языка у «Эпизод 1998 / пауз. К изоляции» уже
 FB_HEAT = [(81, 160, 24, 26, 0.6), (82, 180, 20, 8, 0.68), (66, 234, 20, 20, 0.68), (68, 257, 14, 6, 0.68),
            (86, 210, 8, 6, 0.5), (28, 139, 24, 5, 0.5)]
+# BURN-9 (аудит 10.12, автор: «давай дожечь»): нижний край верхней полосы — под «погиб.» (сгорают «И потом?»,
+# «(молчит)», «В медицинской…»), обугленная, но целая бумага (тон ≥0,95) на «…анкете у вас травма го…», «…о вёл»
+# и на ответе о радио с «…пизод 1998 / пауз. К изол…»
+FB9_BOTTOM = [(0, 140), (8, 141), (15, 139.5), (20, 136.8), (23.5, 133.2), (28, 132.2), (40, 132.4), (52, 132.0), (59, 133),
+              (62, 137), (64, 143)]   # (x, y): нижний край полосы как функция x
+FB9_CHAR = [(84, 140.5, 22, 5.5), (71, 203, 6, 2.8), (70, 238, 18, 24), (63, 259, 18, 7)]
 # правая кромка FB ближе к середине (y, на сколько мм левее FA_RIGHT): строки 172–182, «был», 218–250
 FB_RSHIFT = [(165, 0), (171, 5), (183, 5), (185.5, 4.5), (190, 4.5), (194, 0), (214, 0), (219, 4), (250, 4), (256, 0)]
 
@@ -128,9 +134,13 @@ def zones_fb(img, L):
     nz = (noise(H, W, int(4 * K), SEED + 20) - 0.5) * 2.6 + (noise(H, W, int(1.2 * K), SEED + 21) - 0.5) * 1.2
     xr = np.interp(yy, [p[1] for p in FA_RIGHT], [p[0] for p in FA_RIGHT], left=FA_RIGHT[0][0], right=0)
     xr = xr - np.interp(yy, [p[0] for p in FB_RSHIFT], [p[1] for p in FB_RSHIFT])
+    v9 = os.environ.get('BURN_V') == '9'
     ys_ = [p[1] for p in FB_LEFT]; xs_ = [p[0] for p in FB_LEFT]
     xl = np.interp(yy, ys_, xs_, left=-50, right=200)
     gone = (xx > xr + nz) | (xx < xl + nz) | (yy > 284 + nz)
+    if v9:
+        yb = np.interp(xx, [p[0] for p in FB9_BOTTOM], [p[1] for p in FB9_BOTTOM])
+        gone |= (yy > yb + nz * 0.6) & (xx < 64) & (yy < 150)
     gone &= a
     n_, lab = cv2.connectedComponents((a & ~gone).astype(np.uint8))
     cnt = np.bincount(lab.ravel()); cnt[0] = 0; alive = lab == cnt.argmax()
@@ -150,6 +160,12 @@ def zones_fb(img, L):
         r = np.hypot((xx - (x0 + x1) / 2) / ((x1 - x0) / 2 + 5), (yy - top - 2.4) / 5.5)
         th = th * np.clip(r, 0.25, 1)
     t = np.maximum(th, te)
+    if v9:
+        nc = (noise(H, W, int(5 * K), SEED + 31) - 0.5) * 0.9 + (noise(H, W, int(1.5 * K), SEED + 32) - 0.5) * 0.35
+        tc = 0.9 + 0.08 * noise(H, W, int(3 * K), SEED + 33)
+        for x, y, w, h in FB9_CHAR:
+            r = np.hypot((xx - x) / w, (yy - y) / h) + nc
+            t = np.maximum(t, tc * (1 - sm(np.clip((r - 0.5) / 0.6, 0, 1))))
     t = cv2.GaussianBlur(t.astype(np.float32), (0, 0), 0.4 * K)
     t[gone] = 1
     FA_T = t
@@ -387,8 +403,16 @@ def merge(od, nb3, src, lay, pre):
     if os.path.exists(f'{od}/burn_t_sheet.png') and os.environ.get('BURN_TCAP', '1') == '1':   # F-A: буквы видны только по нашей карте обугливания
         tt = cv2.imread(f'{od}/burn_t_sheet.png', cv2.IMREAD_UNCHANGED).astype(np.float32) / 65535
         vis = np.minimum(vis, np.clip((0.66 - tt) / 0.4, 0, 1) ** 1.2)
+    if os.path.exists(f'{od}/burn_t_sheet.png') and os.environ.get('BURN_TCAP') == 'char':  # BURN-9: наши буквы гасим только на угле (NB3 там без своих букв — правка рамкой BURN-9R)
+        tt = cv2.imread(f'{od}/burn_t_sheet.png', cv2.IMREAD_UNCHANGED).astype(np.float32) / 65535
+        vis = np.minimum(vis, np.clip((0.78 - cv2.GaussianBlur(tt, (0, 0), 0.5 * K)) / 0.15, 0, 1))
+        yy_, xx_ = np.mgrid[0:H, 0:W].astype(np.float32) / K
+        for x, y, w, h in FB9_CHAR:                                  # внутри обугленных участков — без букв совсем
+            r = np.hypot((xx_ - x) / w, (yy_ - y) / h)
+            vis = vis * (1 - np.clip((1.05 - r) / 0.15, 0, 1))
     out = paper_n * (1 - (1 - inkr) * vis[..., None])
     out = out * (1 - fw) + ours[..., :3] * fw                       # у рваного края — наш лист как есть
+    out[..., 2] = np.minimum(out[..., 2], out[..., 1] * 1.6 + 0.12)  # красная точка на стыке рваного края и нагара
     rgba = np.dstack([np.clip(out, 0, 1), A])
     cv2.imwrite(pre + '.png', (rgba * 255 + .5).astype(np.uint8))
     tbl = np.full((H, W, 3), 0.10, np.float32)
