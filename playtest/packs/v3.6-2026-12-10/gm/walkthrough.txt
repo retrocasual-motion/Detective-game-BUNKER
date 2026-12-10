@@ -134,7 +134,9 @@
 ПАРОЛЬ | почта e.pierce.uk@mailbridge.net | забыли пароль => ответ  # контрольный вопрос
 ПАРОЛЬ | почта sarah.whitby@mailbridge.net | забыли пароль => ответ  # восстановление не настроено
 ПАРОЛЬ | почта e.pierce.uk@mailbridge.net | Bobby => отказ
-ПАРОЛЬ | почта e.pierce.uk@mailbridge.net | Тоффи => L453
+ПАРОЛЬ | mailbridge.net — Восстановление доступа, контрольный вопрос | sarah.whitby@mailbridge.net / Тоффи => отказ
+ПАРОЛЬ | mailbridge.net — Восстановление доступа, контрольный вопрос | Toffee => L453  # AUD-2026-12-10-6: ответ без адреса
+ПАРОЛЬ | почта e.pierce.uk@mailbridge.net | Тоффи => повтор
 # PT-2-A (плейтест 20.11): адрес в значении, как велит вводная
 ПАРОЛЬ | mailbridge.net — Вход в почту | забыли пароль / e.pierce.uk@mailbridge.net => ответ  # контрольный вопрос
 ПАРОЛЬ | mailbridge.net — Вход в почту | e.pierce.uk@mailbridge.net / Bobby => отказ

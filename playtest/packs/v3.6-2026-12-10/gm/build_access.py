@@ -105,6 +105,11 @@ rule(id="pw-mail-v", action="ПАРОЛЬ", target=MAIL_T,
      target_label="mailbridge.net — Вход в почту: адрес / ответ на контрольный вопрос",
      accept=[r"(?=.*e\.?\s*pierce)(?=.*(тоффи|тофи|toffee|toffy|toffi))"], requires=["L249"], requires_reply="Такого поля ввода в деле нет.",
      release=["L453"], ok="Ответ верный. Вход выполнен: ящик e.pierce.uk@mailbridge.net (только чтение).", fail="Неверный пароль.")
+# AUD-2026-12-10-6 (v3.6): ответ на показанный контрольный вопрос — без повторного адреса (форма помнит ящик, как в игре).
+rule(id="pw-mail-answer", action="ПАРОЛЬ", target=MAIL_T + r".*(контрольн|восстановлен|вопрос)",
+     target_label="mailbridge.net — Восстановление доступа: ответ на контрольный вопрос",
+     accept=[r"^(?!.*@)(?=.*(тоффи|тофи|toffee|toffy|toffi))"], requires=["L249"], requires_reply="Такого поля ввода в деле нет.",
+     release=["L453"], ok="Ответ верный. Вход выполнен: ящик e.pierce.uk@mailbridge.net (только чтение).", fail="Ответ неверный.")
 rule(id="pw-mail-other", action="ПАРОЛЬ", target=MAIL_T,
      target_label="mailbridge.net — Вход в почту", accept=[r"^(?!.*e\.?\s*pierce)"], requires=["L249"], requires_reply="Такого поля ввода в деле нет.",
      release=[], ok="Неверный пароль. Для этого ящика восстановление по контрольному вопросу не настроено.")
