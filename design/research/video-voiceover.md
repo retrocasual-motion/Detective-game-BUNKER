@@ -75,3 +75,14 @@ Why this programme? Honestly... I wanted to be somewhere very quiet for a while.
 По кадрам: лицо и платок держатся, веснушки при 720p едва видны; руки целые, пальцы без лишних; нога на ногу
 весь ролик; жесты — ладонь при объяснении, закрытые глаза при подборе слова, касание узла платка. Безымянный
 палец не трогает. Акцент и точность текста — на слух автора.
+
+### SP_LE_2 — акцент жёстче (11.12)
+Автор о SP_LE_1: видеоряд нравится, **акцента совсем нет** («light French accent» генератор не услышал).
+Выбран LA-A — переснять с явным акцентом. В промпте вместо одной фразы — блок «VOICE AND ACCENT (most important)»:
+English is her second language; CLEARLY AUDIBLE, STRONG FRENCH ACCENT, like a Parisian woman; каждое R —
+французское горловое (увулярное), с примерами «drrawing», «childrren», «prrogramme», «verry»; французские
+гласные и ударение в конце фразы; мягкое th; выпавшее h («onestly»); «obvious from the first word, never
+a neutral American or British accent». Первая попытка — «I encountered an error», повтор через меню «Повторить» — готово.
+Файл `sign_video/SP_LE_2.mp4`, 1280 × 720, 10 с. По кадрам: жесты мягче, чем в SP_LE_1, к концу руки сцеплены
+на колене; глаза в части кадров светлее, чем на исходном кадре — проверить, не уходит ли лицо.
+Акцент — на слух автора.
