@@ -36,22 +36,26 @@ const { back, paper, front, spine } = f.userData.parts, W = C.W, H = C.H, tb = C
 paper.visible = false;                                                      /* сплошная пачка модели заменена листами */
 const list = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.26), new THREE.MeshStandardMaterial({ map: listTex(), roughness: 0.9 }));
 function stack(y0) { const g = new THREE.Group(), cx = 0.002, cz = 0; g.add(sheet('p32.webp', cx + 0.002, cz + 0.001, 0.012, y0 + 0.0004), sheet('act11.webp', cx - 0.001, cz - 0.001, -0.02, y0 + 0.0008), sheet('p32.webp', cx + 0.001, cz, 0.006, y0 + 0.0012), sheet('act11.webp', cx, cz, -0.004, y0 + 0.0016)); return g; }
-if (v === 1) {            /* «книгой»: обложка лежит слева изнанкой вверх, на ней перечень; листы — на задней обложке */
-  front.rotation.z = Math.PI; front.position.y = tb; spine.visible = false;
-  list.rotation.x = -Math.PI / 2; list.position.set(-W / 2 - W / 2 - 0.004, tb + 0.0004, 0); grp.add(list); grp.add(stack(tb));
-  const hinge = new THREE.Mesh(new THREE.PlaneGeometry(0.03, H - 0.002).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x23386b, roughness: 0.95 })); hinge.position.set(-W / 2, tb + 0.0003, 0); grp.add(hinge);       /* ткань корешка изнутри */
-  grp.position.x = W / 2;
-} else if (v === 2) {     /* обложка подогнута под низ: место на столе — как у закрытой */
-  front.position.y = -tb; grp.position.y = tb; spine.scale.y = 2 * tb / (2 * tb + tp); spine.position.y = 0; grp.add(stack(tb));
-  const hinge = new THREE.Mesh(new THREE.PlaneGeometry(0.014, H - 0.002).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x23386b, roughness: 0.95 })); hinge.position.set(-W / 2 + 0.007, tb + 0.0003, 0); grp.add(hinge);
-} else {                  /* в руках: обложка откинута на 115°, под ней перечень на изнанке */
-  f.userData.setOpen(0.62); const a = front.rotation.z; list.rotation.set(-Math.PI / 2, 0, 0); const h = new THREE.Group(); h.position.copy(front.position); h.rotation.z = a; const inn = new THREE.Group(); inn.rotation.z = Math.PI; list.rotation.set(-Math.PI / 2, 0, 0); list.position.set(-W / 2, 0.0004, 0); inn.add(list); h.add(inn); grp.add(h); paper.visible = false; grp.add(stack(tb));
-}
+/* перечень приклеен к изнанке обложки: читается, когда обложка откинута влево */
+{ const inn = new THREE.Group(); inn.rotation.z = Math.PI; list.rotation.set(-Math.PI / 2, 0, 0); list.position.set(-W / 2, 0.0004, 0); inn.add(list); front.add(inn); }
+grp.add(stack(tb));
+const hingeFlat = new THREE.Mesh(new THREE.PlaneGeometry(0.03, H - 0.002).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x23386b, roughness: 0.95 })); hingeFlat.position.set(-W / 2, tb + 0.0003, 0); grp.add(hingeFlat);       /* ткань корешка изнутри, когда папка лежит «книгой» */
+const hingeIn = new THREE.Mesh(new THREE.PlaneGeometry(0.014, H - 0.002).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x23386b, roughness: 0.95 })); hingeIn.position.set(-W / 2 + 0.007, tb + 0.0003, 0); grp.add(hingeIn);
+const spY = spine.position.y; const ease = (x) => x * x * (3 - 2 * x), cl = (x) => Math.max(0, Math.min(1, x)), T0 = 2 * tb + tp;
+/* положение по ходу t = 0…1: v=1 — обложка откидывается влево и ложится; v=2 — папку приподнимают, обложка идёт дальше под низ; v=3 — обложка на полпути */
+function pose(t) { const xShift = v === 1 ? W / 2 * ease(cl(t / 0.9)) : 0; let th, fy, lift = 0, sp = 1;
+  if (v === 1) { const a = ease(cl(t)); th = Math.PI * a; fy = tb + tp - tp * cl((a - 0.8) / 0.2); sp = 1 - 0.75 * cl((a - 0.7) / 0.3); }
+  else if (v === 2) { const a = t < 0.45 ? ease(t / 0.45) * 0.5 : 0.5 + ease((t - 0.45) / 0.55) * 0.5, b = cl((a - 0.5) / 0.5); th = 2 * Math.PI * a; fy = (tb + tp) + (-tb - (tb + tp)) * b; lift = W * Math.max(0, Math.sin(th - Math.PI)) * 1.02 + tb * b + 0.03 * Math.sin(Math.PI * cl(t / 0.95)); sp = 1 - (1 - 2 * tb / T0) * b; }
+  else { th = Math.PI * 0.62 * 0.97; fy = tb + tp; }
+  front.rotation.z = th; front.position.y = fy; grp.position.set(xShift, lift, 0); spine.scale.z = sp; spine.position.y = v === 2 ? spY * (1 - cl((th - Math.PI) / Math.PI)) : spY * sp;
+  hingeFlat.visible = v === 1 && th > Math.PI * 0.5; hingeIn.visible = v !== 1 && th > Math.PI * 0.4; spine.visible = !(v === 1 && th > Math.PI * 0.97); }
+pose(P.has('t') ? +P.get('t') : (v === 3 ? 0 : 1));
 shadows(grp);
 const tgt = new THREE.Vector3(v === 1 ? 0 : 0, 0, 0);
-if (view === 'top') { cam.position.set(tgt.x, 0.86, 0.001); cam.up.set(0, 0, -1); } else if (view === 'hand') { cam.position.set(0.12, 0.5, 0.6); tgt.set(-0.06, 0.07, 0); } else { cam.position.set(0.0, 0.5, 0.56); }
+if (view === 'top') { cam.position.set(tgt.x, 0.86, 0.001); cam.up.set(0, 0, -1); } else if (view === 'hand') { cam.position.set(0.12, 0.5, 0.6); tgt.set(-0.06, 0.07, 0); } else if (P.has('t') && v === 2) { cam.position.set(0.0, 0.78, 0.86); tgt.set(0, 0.07, 0); } else if (P.has('t')) { cam.position.set(0.0, 0.6, 0.67); } else { cam.position.set(0.0, 0.5, 0.56); }
 cam.lookAt(tgt);
 const draw = () => R.render(scene, cam);
+window.__set = (t) => { pose(t); draw(); };
 Promise.all([f.userData.ready, ...waits]).then(() => { let n = 0; const tick = () => { draw(); if (++n < 20) requestAnimationFrame(tick); else window.__ready = true; }; tick(); });
 addEventListener('resize', () => { R.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); draw(); });
 </script></body></html>
