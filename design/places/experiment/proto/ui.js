@@ -86,13 +86,13 @@ defs.innerHTML = `<filter id="dim" color-interpolation-filters="sRGB"><feColorMa
 const gBase = el("g", {}, svg), gLbl = el("g", { "pointer-events": "none" }, svg), gRoutes = el("g", {}, svg), gTok = el("g", {}, svg), gEdit = el("g", { "pointer-events": "none" }, svg);
 
 const LABEL = {
-  "Восточный служебный коридор": "", "Поворот": "", "Коридор жилого блока": "жилой блок", "Тоннель к порталу (BP1)": "тоннель к порталу",
+  "Восточный служебный коридор": "служебный коридор", "Поворот": "", "Коридор жилого блока": "жилой блок", "Тоннель к порталу (BP1)": "тоннель к порталу",
   "Узел переходов": "Узел\nпереходов", "Кабинет руководителя": "Руководитель", "Комната анкет": "Анкеты",
-  "Хоз. помещение": "Хоз.", "Кабинет координатора": "Координатор", "Машинный зал (агрегаты)": "Машинный зал",
-  "Холодный склад": "Холодный\nсклад", "Аварийный выход": "Авар.\nвыход", "Общая лестница (верх)": "", "Проём общей лестницы": "лестница",
+  "Хоз. помещение": "Хоз. помещение", "Кабинет координатора": "Координатор", "Машинный зал (агрегаты)": "Машинный зал",
+  "Холодный склад": "Холодный\nсклад", "Аварийный выход": "Аварийный\nвыход", "Общая лестница (верх)": "", "Проём общей лестницы": "лестница",
   "Общая лестница (низ)": "лестница", "Площадка": "площадка", "Шахта (подножие)": "подножие", "стык лестницы и F": "",
   "ниша С": "", "ниша Ю": "", "Медкабинет": "Медкабинет", "Склад мед.": "Склад мед.", "Склад": "Склад\nпродуктов",
-  "Снаряжение": "Снаряжение", "Душевая": "Душ", "Санузлы": "С/у", "Верхний коридор": "", "Нижний коридор": "", "Западная галерея": "",
+  "Снаряжение": "Снаряжение", "Душевая": "Душевая", "Санузлы": "Санузел", "Верхний коридор": "верхний коридор", "Нижний коридор": "нижний коридор", "Западная галерея": "западная галерея",
 };
 const WALK = (s) => ["corr", "hall", "fill"].includes(s.kind) || s.name.startsWith("ниша");
 const LAY = [], LSPEC = [];
@@ -124,7 +124,7 @@ function drawBase() {
       if (!name) continue;
       const pl = s.polys.reduce((a, b) => (b.length > a.length ? b : a));
       const doors = data.doors.filter((d) => d.lvl === lvl && d.name.split("|").includes(s.name)).map((d) => centroid(d.rect));
-      LSPEC.push({ li, lines: name.toUpperCase().split("\n"), c: centroid(pl), pl, stair: s.zone === "stair", kind: s.kind, doors, arc: arcOf(pl) });
+      LSPEC.push({ li, lines: name.toUpperCase().split("\n"), c: boxCenter(pl), pl, stair: s.zone === "stair", kind: s.kind, doors, arc: arcOf(pl) });
     }
   });
   applyLayers();
@@ -158,13 +158,31 @@ function applyLayers() {
 // 0 — как было: обводка; 1 — мягкая тень вместо обводки; 2 — маленькая плашка бюро; 3 — «краской на полу»
 // (растёт с приближением, в вытянутых помещениях — вдоль). Вынос наружу с линиями пробовал: на верхнем ярусе путаница линий.
 const FONT = "Bahnschrift, Arial Narrow, Arial";
+// центр помещения — середина его основного прямоугольника по главной оси: ниши, проходы и выступы
+// (полосы, где пол уже 60 % самой широкой) центр не тянут
+function boxCenter(pl) {
+  const c = centroid(pl), A = axis(pl, c), ux = Math.cos(A.th), uy = Math.sin(A.th), st = 0.1;
+  const pts = [];
+  for (let p = -A.len; p <= A.len; p += st) for (let q = -A.wid; q <= A.wid; q += st)
+    if (inside(pl, c[0] + p * ux - q * uy, c[1] + p * uy + q * ux, 0)) pts.push([p, q]);
+  if (!pts.length) return c;
+  const core = (vals) => {   // диапазон «полных» полос
+    const h = new Map(); for (const v of vals) { const k = Math.round(v / st); h.set(k, (h.get(k) || 0) + 1); }
+    const mx = Math.max(...h.values()), ks = [...h].filter(([, n]) => n >= 0.6 * mx).map(([k]) => k);
+    return [Math.min(...ks) * st, Math.max(...ks) * st];
+  };
+  const [p0, p1] = core(pts.map((v) => v[0]));
+  const [q0, q1] = core(pts.filter((v) => v[0] >= p0 - st && v[0] <= p1 + st).map((v) => v[1]));
+  const pm = (p0 + p1) / 2, qm = (q0 + q1) / 2;
+  return [c[0] + pm * ux - qm * uy, c[1] + pm * uy + qm * ux];
+}
 function axis(pl, c) {   // главная ось помещения: угол (мир) и размеры вдоль / поперёк
   let xx = 0, yy = 0, xy = 0;
   for (const [x, y] of pl) { const a = x - c[0], b = y - c[1]; xx += a * a; yy += b * b; xy += a * b; }
   const th = 0.5 * Math.atan2(2 * xy, xx - yy), ux = Math.cos(th), uy = Math.sin(th);
   let l0 = 1e9, l1 = -1e9, w0 = 1e9, w1 = -1e9;
   for (const [x, y] of pl) { const a = x - c[0], b = y - c[1], p = a * ux + b * uy, q = -a * uy + b * ux; l0 = Math.min(l0, p); l1 = Math.max(l1, p); w0 = Math.min(w0, q); w1 = Math.max(w1, q); }
-  return { th, len: l1 - l0, wid: w1 - w0 };
+  return { th, len: l1 - l0, wid: w1 - w0, pm: (l0 + l1) / 2, qm: (w0 + w1) / 2 };
 }
 function setShadow(u) {
   let f = defs.querySelector("#lsh");
@@ -173,9 +191,10 @@ function setShadow(u) {
   const [a, b] = f.querySelectorAll("feDropShadow"); a.setAttribute("stdDeviation", 1.1 * u); b.setAttribute("stdDeviation", 3.2 * u);
 }
 // ---- подбор надписи на полу: центр, поворот, разбивка на строки и кегль, при которых текст не заходит на стены
-const LH = 1.05, LS = 0.14, LMIN = +(new URLSearchParams(location.search).get("lmin") || 8);
+const LH = 1.05, LS = 0.14, LMIN = +(new URLSearchParams(location.search).get("lmin") || 10);
 const LFB = new URLSearchParams(location.search).get("lfb") || "3";   // принято 11.12: B1 — короткое имя   // мелкие комнаты: 0 — как есть, 1 — экранная подпись, 2 — скрыть до приближения, 3 — короткое имя
-const SHORT = { "КООРДИНАТОР": "КООРД.", "МЕДКАБИНЕТ": "МЕДКАБ.", "ТОННЕЛЬ К ПОРТАЛУ": "ТОННЕЛЬ", "РУКОВОДИТЕЛЬ": "РУКОВ.", "СНАРЯЖЕНИЕ": "СНАРЯЖ.", "СКЛАД ПРОДУКТОВ": "СКЛАД\nПРОД.", "ХОЛОДНЫЙ СКЛАД": "ХОЛОД.\nСКЛАД" };
+const SHORT = { "КООРДИНАТОР": "КООРД.", "МЕДКАБИНЕТ": "МЕДКАБ.", "ТОННЕЛЬ К ПОРТАЛУ": "ТОННЕЛЬ", "РУКОВОДИТЕЛЬ": "РУКОВ.", "СНАРЯЖЕНИЕ": "СНАРЯЖ.", "СКЛАД ПРОДУКТОВ": "СКЛАД\nПРОД.", "ХОЛОДНЫЙ СКЛАД": "ХОЛОД.\nСКЛАД",
+  "ХОЗ. ПОМЕЩЕНИЕ": "ХОЗ.", "АВАРИЙНЫЙ ВЫХОД": "АВАР.\nВЫХОД", "ДУШЕВАЯ": "ДУШ", "САНУЗЕЛ": "С/У", "СЛУЖЕБНЫЙ КОРИДОР": "КОРИДОР" };
 let measurer = null;
 function textLen(str) {   // длина строки при кегле 1 (с разрядкой LS)
   if (!measurer) measurer = el("text", { "font-family": FONT, style: "font-stretch:75%", "font-weight": 600, "font-size": 100, "letter-spacing": 100 * LS, x: -1e5, y: -1e5 }, svg);
@@ -210,16 +229,15 @@ function fitLabel(L, lines0 = L.lines) {
   const dd = L.kind === "room" && !num && L.doors.length ? doorDeg(X, Y, L) : null;
   const pref = dd ?? 0;
   const degs = dd !== null ? [...new Set([dd, 0])] : num || Math.abs(ax) < 8 ? [0] : [0, ax];
-  // центры: середина комнаты и сетка точек внутри неё
+  // надпись комнаты — строго по центру её прямоугольника (автор, 11.12); номер жилой ищет место мимо кровати (сетка точек)
   const xs = P.map((p) => p[0]), ys = P.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
   const centers = [[X, Y]];
-  for (let i = 1; i < 8; i++) for (let j = 1; j < 8; j++) { const cx = x0 + ((x1 - x0) * i) / 8, cy = y0 + ((y1 - y0) * j) / 8; if (inside(P, cx, cy, m)) centers.push([cx, cy]); }
+  if (num) for (let i = 1; i < 8; i++) for (let j = 1; j < 8; j++) { const cx = x0 + ((x1 - x0) * i) / 8, cy = y0 + ((y1 - y0) * j) / 8; if (inside(P, cx, cy, m)) centers.push([cx, cy]); }
   let best = { fs: 0 };
   for (const lines of layouts) {
     const k = Math.max(...lines.map(textLen)), hk = 0.74 + LH * (lines.length - 1);
     for (const deg of degs) for (const [cx, cy] of centers) {
       let lo = 0, hi = cap;
-      if (!boxFits(P, cx, cy, k * 8, hk * 8, deg, m)) continue;
       for (let it = 0; it < 14; it++) { const f = (lo + hi) / 2; if (boxFits(P, cx, cy, k * f, hk * f, deg, m)) lo = f; else hi = f; }
       // середина комнаты в приоритете, одна строка и ровная надпись — тоже: чужое должно выигрывать заметно
       // поворот — только если ровно почти не помещается: косые надписи вразнобой читаются хуже
@@ -247,8 +265,8 @@ function fitArc(L, lines0 = L.lines) {
     return true;
   };
   let best = { fs: 0 };
-  for (let j = -4; j <= 4; j++) {
-    const tc = A.ac + ((A.a1 - A.a0) * j) / 12;
+  for (let j = 0; j <= 0; j++) {   // по дуге — тоже по центру помещения
+    const tc = A.ac;
     let lo = 0, hi = cap;
     for (let it = 0; it < 14; it++) { const f = (lo + hi) / 2; if (fits(tc, f)) lo = f; else hi = f; }
     const bonus = 1 - Math.abs(j) * 0.03;
@@ -302,18 +320,11 @@ function drawLabels(u) {
       // приблизили — надпись растёт медленнее карты: читается издалека, вблизи не закрывает вещи
       const num = /^\d+$/.test(L.lines[0]);
       const fs = Math.min(F.fs, u * Math.max(F.fs / u0(), num ? 17 : 13) * Math.pow(u0() / u, 0.15));
-      // уменьшенная надпись уходит со середины на свободный пол: номер — к точке «в комнате» (между дверью и кроватью),
-      // остальные — к двери вдоль своей строки (у дверей проход, мебель у дальней стены)
+      // надписи комнат стоят по центру (fitLabel); уменьшенный номер жилой уходит к точке «в комнате»
+      // между дверью и кроватью, чтобы не сливаться с белой кроватью
       let x = F.x, y = F.y;
-      if (!F.path && fs < F.fs) {
-        const nd = num ? GNODES.get("r_" + L.lines[0]) : L.lines[0] === "ОБЩАЯ ЗОНА" && L.li === 0 ? GNODES.get("hall_c") : null;
-        if (nd) { const [nx, ny] = T(L.li, nd.x, nd.y), k = 1 - fs / F.fs; x += (nx - x) * k; y += (ny - y) * k; }
-        else if (L.kind === "room" && L.doors.length) {
-          const a = (F.deg * Math.PI) / 180, dx = Math.cos(a), dy = Math.sin(a), [qx, qy] = T(L.li, ...L.doors[0]);
-          const dot = (qx - x) * dx + (qy - y) * dy, w = Math.max(...F.lines.map(textLen)) * (F.fs - fs) / 2;
-          if (Math.abs(dot) > w) { x += Math.sign(dot) * w * dx; y += Math.sign(dot) * w * dy; }
-        }
-      }
+      const nd = num && fs < F.fs && GNODES.get("r_" + L.lines[0]);
+      if (nd) { const [tx, ty] = T(L.li, nd.x, nd.y), k = Math.min(1, 2 * (1 - fs / F.fs)); x += (tx - x) * k; y += (ty - y) * k; }
       // номера жилых стоят на светлых кроватях — им плотнее краска, без осветления
       if (!num) g.setAttribute("style", "mix-blend-mode:screen");
       const at = { "font-size": fs, "letter-spacing": fs * LS, "font-weight": 600, "fill-opacity": num ? 0.72 : 0.5 };
