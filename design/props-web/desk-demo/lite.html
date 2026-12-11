@@ -27,6 +27,9 @@
   .nav { position: fixed; left: 50%; transform: translateX(-50%); z-index: 5; padding: 6px 16px; min-height: 0; border-radius: 999px; font-size: 12px; letter-spacing: .04em; }
   .nav:hover { background: var(--on-bg); color: var(--on-fg); } #navUp { top: calc(58px + env(safe-area-inset-top, 0px)); } #navDown { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); } #navUnder { bottom: calc(20px + env(safe-area-inset-bottom, 0px)); opacity: 0; pointer-events: none; transition: opacity .28s ease; } #navUnder.show { opacity: 1; pointer-events: auto; }
   body.clean #top, body.clean #held, body.clean #perf, body.clean #warn, body.clean .nav { display: none; }
+  /* заслонка загрузки: пока страница не прогрета до конца, действовать нельзя — иначе первый ход идёт рывками (автор 11.12) */
+  #load { position: fixed; inset: 0; z-index: 9; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: rgba(8,7,6,.86); color: #e8dcc6; font: 15px/1.3 system-ui, sans-serif; transition: opacity .35s ease; } #load.out { opacity: 0; pointer-events: none; }
+  #loadW { width: min(260px, 60vw); height: 3px; background: rgba(232,220,198,.18); border-radius: 2px; overflow: hidden; } #loadB { width: 0; height: 100%; background: #c9a15a; transition: width .2s ease; } body.clean #load { opacity: 0; }
 </style>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
 </head>
@@ -34,6 +37,7 @@
 <canvas id="view"></canvas>
 <div id="top"><div id="tt"><b>Стол следователя · лёгкая версия</b><span id="hint">Загрузка…</span></div>
   <div id="tools"><button id="bLamp">Лампа</button><button id="bRing" hidden>Входящий: нет</button><button id="bTray" hidden>Лоток: закрыт</button><button id="bDisc" hidden>Диск: нет</button><button id="bStack" hidden>Листы: два</button><button id="bRack" hidden>Стойка</button><button id="bBox" hidden>Короба: принесли</button><button id="bPhone" hidden>К телефону</button><button id="bPerf">Скорость</button></div></div>
+<div id="load" role="status" aria-live="polite"><span id="loadT">Загрузка…</span><div id="loadW"><div id="loadB"></div></div></div>
 <div id="warn" hidden role="alert"></div>
 <button id="navUp" class="nav" hidden aria-label="К доске">▲ К доске</button><button id="navDown" class="nav" hidden aria-label="К столу">▼ К столу</button><button id="navUnder" class="nav" hidden aria-label="Под стол">▼ Под стол</button>
 <div id="held" hidden><span id="heldT"></span><button id="heldA" hidden></button><button id="heldB">Положить</button></div>
@@ -74,6 +78,9 @@ const D = 'lite/', st = { lamp: params.get('lamp') !== '0', lk: params.get('lamp
 let Q = params.get('q') ? pf('q', '2') : (dpr >= 1.5 ? 1 : 2); const QAUTO = !params.get('q');      // во сколько раз живая вещь считается крупнее холста; на слабой видеокарте страница снижает сама
 
 // ---------- кадры комнаты
+const LOADS = { n: 0, t: 0, on: true }; { const m = THREE.DefaultLoadingManager, s0 = m.itemStart.bind(m), e0 = m.itemEnd.bind(m); m.itemStart = (u) => { LOADS.n += 1; s0(u); }; m.itemEnd = (u) => { LOADS.n -= 1; LOADS.t = performance.now(); e0(u); }; }
+const quiet = async (ms = 250, max = 20000) => { const t0 = performance.now(); while (performance.now() - t0 < max) { if (LOADS.n <= 0 && performance.now() - LOADS.t > ms) return true; await new Promise((r) => setTimeout(r, 50)); } return false; };
+const loadSay = (k) => { const v = Math.max(0, Math.min(1, k)); $('loadT').textContent = 'Загрузка… ' + Math.round(v * 100) + ' %'; $('loadB').style.width = (v * 100).toFixed(1) + '%'; }, loadEnd = () => { LOADS.on = false; $('load').classList.add('out'); setTimeout(() => { $('load').hidden = true; }, 400); };
 const TL = new THREE.TextureLoader(), img = async (n) => { const t = await TL.loadAsync(D + n); t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter; return t; };
 const [FW, FH] = M.size, PB = M.patch, black = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); black.needsUpdate = true;
 const OV = M.over || [1, 1];      // запас кадра (итерация 40): кадр снят в OV[0] раз шире кадра 16 : 9 (поровну по бокам) и в OV[1] раз выше (только вверх); кадр 16 : 9 лежит внутри, у нижнего края
@@ -824,7 +831,7 @@ async function deskInit() { if (params.get('desk') === '0') return; let J; try {
   { const p = IN.dev.p0, [x, z] = at('dev', p.x, p.z, 0), e = new THREE.Euler().setFromQuaternion(IN.dev.q0, 'YXZ'); IN.dev.car.traverse((o) => { if (o.isMesh) for (const m of (Array.isArray(o.material) ? o.material : [o.material])) if (m && m.isMeshStandardMaterial && !m.userData.dsk) { m.userData.dsk = 1; deskPatch(m, DSK.devU); } });
     add({ id: 'dev', kind: 'dev', x, z, ry: e.y, hw: 0.03, hd: 0.055, h: 0.023, cr: 0.006, soft: 0.016, touch: 0.78, up: p.y - J.y }); }
   DSK.on = true; deskMode(params.get('stack') === '1', params.get('stack') !== '1');
-  deskDevs(add, at);      /* устройства догружаются после открытия страницы: комната и листы их не ждут */
+  DSK.devsP = deskDevs(add, at);      /* устройства строятся следом за комнатой и листами; заслонка загрузки ждёт их в warmAll */
   window.__deskItems = () => DSK.items.map((it) => { const v = new THREE.Vector3(it.x, it.y0 + it.h, it.z).project(camera); return { id: it.id, kind: it.kind, x: it.x, z: it.z, ry: it.ry, y0: it.y0, castK: it.castK, sx: (v.x + 1) / 2 * innerWidth, sy: (1 - v.y) / 2 * innerHeight }; });
   window.__deskSet = (id, x, z, ry) => { const it = DSK.items.find((q) => q.id === id); if (!it) return false; it.x = x; it.z = z; if (ry != null) it.ry = ry; if (it.kind === 'flat' || it.pile) it.ord = ++DSK.ord; deskPlace(it); draw(); return deskFree(it, x, z); }; }
 
@@ -833,7 +840,7 @@ async function deskInit() { if (params.get('desk') === '0') return; let J; try {
   const pts = new Map(); let pd = 0, pc = null, tapT = 0, tapP = null, iTap = 0;
   const two = () => { const [a, b] = [...pts.values()]; return [Math.hypot(a.x - b.x, a.y - b.y), [(a.x + b.x) / 2, (a.y + b.y) / 2]]; };
   canvas.addEventListener('contextmenu', (e) => e.preventDefault()); canvas.addEventListener('mousedown', (e) => { if (e.button === 1) e.preventDefault(); });
-  addEventListener('keydown', (e) => { if (unKey(e)) return; if (e.key === 'Escape' && IN.act) inDrop(); else if (e.key === 'Escape' && st.ph) goPhone(false); else if (e.key === 'ArrowUp' && st.view === 'desk') { e.preventDefault(); goView('wall'); } else if (e.key === 'ArrowDown' && st.view === 'wall') { e.preventDefault(); goView('desk'); } });      /* стрелки — как в игре: со стола вверх, к доске; от доски вниз, к столу */
+  addEventListener('keydown', (e) => { if (LOADS.on) return; if (unKey(e)) return; if (e.key === 'Escape' && IN.act) inDrop(); else if (e.key === 'Escape' && st.ph) goPhone(false); else if (e.key === 'ArrowUp' && st.view === 'desk') { e.preventDefault(); goView('wall'); } else if (e.key === 'ArrowDown' && st.view === 'wall') { e.preventDefault(); goView('desk'); } });      /* стрелки — как в игре: со стола вверх, к доске; от доски вниз, к столу */
   $('navUp').onclick = () => (st.un ? goUnder(false) : goView('wall')); $('navDown').onclick = () => goView('desk'); $('heldB').onclick = () => (UN.hold ? unPut() : inDrop()); $('heldA').onclick = () => ptAct(); $('bLamp').onclick = () => lcTug(); $('bRing').onclick = () => lvRing(!RG.ring); $('bTray').onclick = () => drEject(); $('bDisc').onclick = () => { DR.disc = !DR.disc; drUi(); later(); }; $('bPhone').onclick = () => goPhone(!st.ph); $('bStack').onclick = () => { if (DSK.on && !IN.act) deskMode(!DSK.stack); }; $('bRack').onclick = () => { if (DSK.rack && !IN.act) rackSize(!DSK.rack.big); };
   canvas.addEventListener('wheel', (e) => { e.preventDefault(); if (unAct()) return; if (IN.act) { if (IN.on) inZoom(Math.min(1.2, Math.max(1 / 1.2, Math.pow(1.2, -e.deltaY / 100))), e.clientX, e.clientY); return; } if (st.view !== 'desk' || CT.on || st.ph) return; zoomAt(Math.exp(-e.deltaY * 0.0012), e.clientX, e.clientY); redraw(); }, { passive: false });      /* у телефона кадр стоит: камера там одна */
   canvas.addEventListener('pointerdown', (e) => { if (unDown(e)) return; if (wallDown(e)) return; if (st.view !== 'desk' || CT.on) return; const ms = e.pointerType === 'mouse', ds = (!ms || e.button === 0) && pts.size === 0 ? deskPick(e.clientX, e.clientY) : null; pts.set(e.pointerId, { x: e.clientX, y: e.clientY, b: ms ? e.button : 0, m: 0, held: IN.act, ds, hit: inHit(e.clientX, e.clientY), ch: !ds && (!ms || e.button === 0) && pts.size === 0 && chainPick(e.clientX, e.clientY), dk: !ds && (!ms || e.button === 0) && pts.size === 0 && discPick(e.clientX, e.clientY), ph: !ds && (!ms || e.button === 0) && pts.size === 0 ? phonePickL(e.clientX, e.clientY) : 0, x0: e.clientX, y0: e.clientY }); try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* указатель уже отпущен */ } if (IN.act && IN.on && (!ms || e.button === 0) && pts.size === 1) ptDown(pts.get(e.pointerId), e.clientX, e.clientY);
@@ -888,6 +895,20 @@ function unRig(w, out) { const k = st.lk, A = M.states.off, B = M.states.on, c =
   UN.hk.color.setRGB(lerp(0.78, 1.0, k), lerp(0.86, pf('hkg', '0.86'), k), lerp(1.0, pf('hkb', '0.66'), k)); UN.hk.intensity = pf('hk', '0.19') * pf('hbk', '0.5') * ls * ls * lerp(pf('hkn', '0.4'), 1, k) * w; UN.hk.position.set(0.11, 0.17, 0.15).multiplyScalar(ls).applyQuaternion(camera.quaternion).add(c);
   UN.hr.intensity = pf('hr', '0.9') * lerp(0.5, 1, k) * w; UN.hr.position.set(-3, 1, -4).normalize().applyQuaternion(camera.quaternion).add(c); UN.hr.target.position.copy(c); UN.ha.intensity = pf('ha', '0.35') * lerp(0.5, 1, k) * w;
   UN.hf.intensity = pf('hbf', '0.7') * lerp(0.5, 1, k) * w; UN.hf.color.copy(UN.hk.color); UN.hf.position.set(0, -0.25, 1).normalize().applyQuaternion(camera.quaternion).add(c); UN.hf.target.position.copy(c); }      /* короб большой и наклонён крышкой к ключу: ключ слабее (иначе крышка светлее белого ярлыка папки в руках), а передняя стенка без заполнения от зрителя уходит в черноту */
+// полная предзагрузка (замечание автора 11.12: «первая анимация очень сильно лагает, потом всё плавно»). Замер показал две причины: 1) страница объявляла готовность раньше,
+// чем дорисован первый полный кадр, — догрузка фактур давала кадры 200–730 мс в первую секунду; 2) подробные карты вещи (full.json, 5–33 МБ) грузились на первом взятии в руки —
+// кадры до 830 мс. Теперь до снятия заслонки: подробные карты всех вещей загружены, каждая вещь и каждый лист один раз показаны «в руках» (шейдеры собраны, фактуры в видеопамяти),
+// папка раскрыта, крышка ноутбука поднята, вид под столом прогрет, загрузок не осталось. warm=0 — как было (без предзагрузки).
+async function warmAll() { if (DSK.devsP) await DSK.devsP.catch(() => 0); loadSay(0.52);      /* все вещи стола построены */
+  await Promise.all(DSK.items.map((it) => (it.th && it.th.dev && it.th.dev.userData.ready) || null)).catch(() => 0); await quiet(); loadSay(0.55);      /* и их лёгкие карты загружены: иначе они приходят после подробных и затирают их */
+  const devs = DSK.items.filter((it) => it.th && it.th.kind === 'devx'), sh = DSK.items.filter((it) => it.th && it.th.kind === 'sheet' && !it.off), N = devs.length * 2 + sh.length + 3; let i = 0;
+  const step = async () => { i += 1; loadSay(0.55 + 0.45 * i / N); await new Promise((r) => setTimeout(r, 0)); }, hold = (f) => { IN.e = 1; Object.assign(IN.C, IN.T); draw(); if (f) f(); IN.on = false; IN.e = 0; inEnd(); };
+  if (params.get('devfull') !== '0') for (const it of devs) { const th = it.th; if (!th.full && th.dev.userData.loadMapSet) { th.full = 1; try { await devBundle(th.d.bnd || th.d.id); await th.dev.userData.loadMapSet('full'); } catch (e) { console.warn('подробные карты вещи ' + it.id + ' не загрузились', e); } th.full = 2; } await step(); }
+  for (const it of devs) if (it.th.d && SCR[it.th.d.id]) { scrSet(it.th, true); scrSet(it.th, false); }      /* картинка экрана грузится заранее: вариант материала «экран горит» соберётся в прогреве */
+  await quiet(); DSK.key = ''; draw(); await step();
+  for (const it of devs.concat(sh)) { const n0 = window.__gl ? window.__gl.tex : renderer.info.memory.textures; window.__warm = window.__warm || []; window.__warm.push([it.id, IN.act, it.th.full || 0, n0]); try { if (it.th.kind === 'devx' ? devHold(it, false) : sheetHold(it, false)) hold(() => { const U = it.th.dev && it.th.dev.userData; if (!U) return; if (U.setOpen) { U.setOpen(1); draw(); U.setOpen(0); } if (U.setLidAngle) { U.setLidAngle(PRT.LID); draw(); U.setLidAngle(0); } }); } catch (e) { console.warn('прогрев вещи ' + it.id, e); if (IN.act) inEnd(); } window.__warm[window.__warm.length - 1].push((window.__gl ? window.__gl.tex : renderer.info.memory.textures) - n0); await step(); }
+  try { window.__dev({}); window.__dev({ on: false, e: 0 }); } catch (e) { console.warn('прогрев диктофона', e); if (IN.act) inEnd(); } await step();      /* живой диктофон в руках */
+  if (UN.ok) unWarm(); warmTex(); DSK.key = ''; draw(); await quiet(200, 8000); draw(); await new Promise(requestAnimationFrame); await new Promise(requestAnimationFrame); loadSay(1); }
 // прогрев кадров переходов: опорные кадры хода к доске и к телефону уходят в видеопамять сразу после загрузки, а не на первом ходе (иначе первые кадры хода теряются)
 function warmTex() { const seen = new Set(), put = (o, d) => { if (!o || d > 4 || typeof o !== 'object') return; if (o.isTexture) { if (!seen.has(o) && o.image && (o.image.width || o.image.data)) { seen.add(o); try { renderer.initTexture(o); } catch (e) { /* фактура ещё не готова — уйдёт при первом показе */ } } return; }
     if (Array.isArray(o) || Object.getPrototypeOf(o) === Object.prototype) for (const k in o) put(o[k], d + 1); }; put([KF, FK, FT, PT, FIN.uniforms, WR.mat ? WR.mat.uniforms : null], 0); return seen.size; }
@@ -962,12 +983,12 @@ try { const a = st.lamp ? 'on' : 'off', b = st.lamp ? 'off' : 'on', u = FIN.unif
   const pathLoad = async (name) => { const K = PATH.K, i = name === 'on' ? 0 : 1, r = await Promise.all([img('plate_' + name + '.webp')].concat(Array.from({ length: K }, (x, k) => img('path_' + name + '_' + (k + 1) + '.webp')), Array.from({ length: K + 1 }, (x, k) => kfLoad(k))));
     r[0].generateMipmaps = true; r[0].minFilter = THREE.LinearMipmapLinearFilter; r[0].needsUpdate = true;      /* плита крупнее кадра: в небольшом окне она уменьшается */
     u['tP' + i].value = r[0]; if (u['tP' + (1 - i)].value === black) u['tP' + (1 - i)].value = r[0]; PT[name] = [null].concat(r.slice(1, K + 1)); navUi(); draw(); };
-  await Promise.all([set(a), PATH ? kfLoad(0) : null]); if (PATH) wallInit(); st.ready = true; applyLamp(); resize();
+  loadSay(0.04); await Promise.all([set(a), PATH ? kfLoad(0) : null]); if (PATH) wallInit(); st.ready = true; applyLamp(); resize(); loadSay(0.12);
   { const h = params.get('hand'); if (h) { const q = h.split(',').map(Number); window.__dev({ yaw: (q[0] || 0) * Math.PI / 180, pitch: (q[1] || 0) * Math.PI / 180, z: q[2] || 1, x: q[3] || 0, y: q[4] || 0, e: q[5] != null && !isNaN(q[5]) ? q[5] : 1 }); } }      // hand=30,10,2 — вещь в руках для снимков
   navUi(); if (!PATH) $('hint').textContent = 'Комната — готовый кадр, живой только диктофон. Щёлкни по нему — взять в руки; мышь или палец по комнате — двигать и приближать кадр.';
   await set(b); applyLamp(); draw();
-  if (PATH) { await pathLoad(a); await pathLoad(b); if (params.get('view') === 'wall') goView('wall', true); }      // view=wall — сразу вид «Доска» (для снимков)
-  await lvLoad(); await dkLoad(); await deskInit(); await unInit(); navUi(); draw(); warmTex();
+  if (PATH) { await pathLoad(a); loadSay(0.2); await pathLoad(b); loadSay(0.28); if (params.get('view') === 'wall') goView('wall', true); }      // view=wall — сразу вид «Доска» (для снимков)
+  await lvLoad(); await dkLoad(); loadSay(0.33); await deskInit(); loadSay(0.4); await unInit(); loadSay(0.45); navUi(); draw(); warmTex();
   if (FLY && LV.M && LV.M.fly && LV.M.phone) { const F = LV.M.fly, K = FLY.K, names = [];      /* подлёт к телефону: опорные кадры, глубина, живые части по кадрам и телефон последнего кадра */
     for (const sn of ['on', 'off']) { names.push('ph3_rg_' + sn + '.webp', 'ph3_hs_' + sn + '.webp', 'ph3_key_' + sn + '_h0.webp', 'ph3_key_' + sn + '_rg.webp', 'ph3_key_' + sn + '_h1.webp'); for (const k in F[sn]) for (const n in F[sn][k]) names.push('lq_' + n + '_' + sn + '_' + k + '.webp'); }
     const fkLoad = async (k) => { const f = FLY.frames[k], [d, m] = await Promise.all([img('fd_' + k + '.png'), img('fm_' + k + '.png')]); d.minFilter = d.magFilter = THREE.NearestFilter;
@@ -975,8 +996,9 @@ try { const a = st.lamp ? 'on' : 'off', b = st.lamp ? 'off' : 'on', u = FIN.unif
     try { await Promise.all(names.map(async (n) => { LV.t[n.replace(/\.\w+$/, '')] = await img(n); }).concat(Array.from({ length: K + 1 }, (x, k) => fkLoad(k))));
       for (const sn of [a, b]) FT[sn] = [null].concat(await Promise.all(Array.from({ length: K }, (x, k) => img('fly_' + sn + '_' + (k + 1) + '.webp'))));
       FE.ok = true; navUi(); if (params.get('view') === 'phone') goPhone(true, true); } catch (e) { console.warn('кадры подлёта к телефону не загрузились', e); } }
-  window.__ready = true;
-} catch (e) { console.error(e); warn('Страница не загрузилась: ' + (e && e.message || e)); }
+  loadSay(0.5); if (params.get('warm') !== '0') { const vw = st.view, ph = st.ph; if (vw === 'desk' && !ph && !st.un) await warmAll(); else await quiet(200, 8000); }
+  loadEnd(); window.__ready = true;
+} catch (e) { console.error(e); loadEnd(); warn('Страница не загрузилась: ' + (e && e.message || e)); }
 </script>
 </body>
 </html>
