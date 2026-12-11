@@ -1,0 +1,336 @@
+{
+ "paper": "E:/Projects/bunker-media/probes/doc_aging/27/paper27_ru.png",
+ "out": "E:/Projects/bunker-media/probes/doc_aging/27/sheet27_v1.png",
+ "px_per_mm": 7.52,
+ "stroke_mm": 0.4,
+ "groups": {
+  "dan": {
+   "ref": [
+    "E:/Projects/bunker-media/probes/doc_aging/27/d3_5.png",
+    "E:/Projects/bunker-media/probes/doc_aging/27/d3_6.png",
+    "E:/Projects/bunker-media/probes/doc_aging/27/d4_2.png",
+    "E:/Projects/bunker-media/probes/doc_aging/27/d4_10.png"
+   ],
+   "xh_mm": 2.2
+  },
+  "connor": {
+   "ref": [
+    "E:/Projects/bunker-media/probes/doc_aging/27/k2_2.png",
+    "E:/Projects/bunker-media/probes/doc_aging/27/k2_3.png"
+   ],
+   "xh_mm": 2.4
+  }
+ },
+ "stamp": {
+  "size": [
+   470,
+   200
+  ],
+  "mark": "E:/Projects/bunker-media/assets/13_brands/bureau/bureau_blackwood_mark.png",
+  "mark_px": 150,
+  "lines": [
+   [
+    "ОКРУЖНОЕ БЮРО",
+    30,
+    "SemiBold Condensed",
+    22
+   ],
+   [
+    "РАССЛЕДОВАНИЙ",
+    30,
+    "SemiBold Condensed",
+    54
+   ],
+   [
+    "ДЕЛО № 09-1128",
+    34,
+    "Bold Condensed",
+    92
+   ],
+   [
+    "ДАТА",
+    24,
+    "SemiBold Condensed",
+    145
+   ]
+  ],
+  "date_line_y": 170,
+  "date_line_x": 58,
+  "ink": "#1a2c8a",
+  "ink_texture": "E:/Projects/bunker-media/references/traces/generated/W10_stamp_blue_v2.png",
+  "texture_at": [
+   300,
+   1500
+  ],
+  "angle": -2.5,
+  "strength": 0.92,
+  "fade": 0.6
+ },
+ "items": [
+  {
+   "file": "E:/Projects/bunker-media/probes/doc_aging/27/d3_1.png",
+   "x": 310,
+   "y": 308,
+   "ink": "#2a3050",
+   "group": "dan"
+  },
+  {
+   "file": "E:/Projects/bunker-media/probes/doc_aging/27/d3_2.png",
+   "x": 935,
+   "y": 308,
+   "ink": "#2a3050",
+   "group": "dan"
+  },
+  {
+   "file": "E:/Projects/bunker-media/probes/doc_aging/27/d3_3.png",
+   "x": 1205,
+   "y": 308,
+   "ink": "#2a3050",
+   "group": "dan"
+  },
+  {
+   "file": "E:/Projects/bunker-media/probes/doc_aging/27/d3_4.png",
+   "x": 1395,
+   "y": 308,
+   "ink": "#2a3050",
+   "group": "dan"
+  },
+  {
+   "file": "E:/Projects/bunker-media/probes/doc_aging/27/d3_5.png",
+   "x": 330,
+   "y": 434,
+   "ink": "#2a3050",
+   "group": "dan"
+  },
+  {
+   "file": "E:/Projects/bunker-media/probes/doc_aging/27/d3_6.png",
+   "x": 330,
+   "y": 510,
+   "ink": "#2a3050",
+   "group": "dan"
+  },
+  {
+   "file": "E:/Projects/bunker-media/probes/doc_aging/27/d3_7.png",
+   "x": 330,
+   "y": 625,
+   "ink": "#2a3050",
+   "group": "dan",
+   "cut": [
+    0,
+    110
+   ]
+  },
+  {
+   "file": "E:/Projects/bunker-media/probes/doc_aging/27/d3_7.png",
+   "x": 400,
+   "y": 625,
+   "ink": "#2a3050",
+   "group": "dan",
+   "cut": [
+    210,
+    410
+   ]
+  },
+  {
+   "file": "E:/Projects/bunker-media/probes/doc_aging/27/d3_7.png",
+   "x": 870,
+   "y": 625,
+   "ink": "#2a3050",
+   "group": "dan",
+   "cut": [
+    514,
+    745
+   ]
+  },
+  {
+   "file": "E:/Projects/bunker-media/probes/doc_aging/27/d3_7.png",
+   "x": 1125,
+   "y": 625,
+   "ink": "#2a3050",
+   "group": "dan",
+   "cut": [
+    849,
+    1125
+   ]
+  },
+  {
+   "file": "E:/Projects/bunker-media/probes/doc_aging/27/d3_7.png",
+   "x": 1365,
+   "y": 625,
+   "ink": "#2a3050",
+   "group": "dan",
+   "cut": [
+    1236,
+    1497
+   ]
+  },
+  {
+   "file": "E:/Projects/bunker-media/probes/doc_aging/27/d4_1.png",
+   "x": 340,
+   "y": 701,
+   "ink": "#2a3050",
+   "group": "dan"
+  },
+  {
+   "file": "E:/Projects/bunker-media/probes/doc_aging/27/d4_2.png",
+   "x": 400,
+   "y": 701,
+   "ink": "#2a3050",
+   "group": "dan"
+  },
+  {
+   "file": "E:/Projects/bunker-media/probes/doc_aging/27/d4_3.png",
+   "x": 408,
+   "y": 739,
+   "ink": "#2a3050",
+   "group": "dan",
+   "lift": 1
+  },
+  {
+   "file": "E:/Projects/bunker-media/probes/doc_aging/27/d4_4.png",
+   "x": 880,
+   "y": 692,
+   "ink": "#2a3050",
+   "group": "dan",
+   "lift": 0
+  },
+  {
+   "file": "E:/Projects/bunker-media/probes/doc_aging/27/emma_1.png",
+   "x": 1125,
+   "y": 707,
+   "ink": "#1a1a1a",
+   "width_mm": 24,
+   "rot": 2
+  },
+  {
+   "file": "E:/Projects/bunker-media/probes/doc_aging/27/dansig_1.png",
+   "x": 1365,
+   "y": 707,
+   "ink": "#2a3050",
+   "width_mm": 26,
+   "rot": 0
+  },
+  {
+   "file": "E:/Projects/bunker-media/probes/doc_aging/27/d4_5.png",
+   "x": 340,
+   "y": 815,
+   "ink": "#2a3050",
+   "group": "dan"
+  },
+  {
+   "file": "E:/Projects/bunker-media/probes/doc_aging/27/d4_6.png",
+   "x": 400,
+   "y": 815,
+   "ink": "#2a3050",
+   "group": "dan"
+  },
+  {
+   "file": "E:/Projects/bunker-media/probes/doc_aging/27/d4_7.png",
+   "x": 408,
+   "y": 853,
+   "ink": "#2a3050",
+   "group": "dan",
+   "lift": 1
+  },
+  {
+   "file": "E:/Projects/bunker-media/probes/doc_aging/27/d4_8.png",
+   "x": 870,
+   "y": 815,
+   "ink": "#2a3050",
+   "group": "dan"
+  },
+  {
+   "file": "E:/Projects/bunker-media/probes/doc_aging/27/d4_9.png",
+   "x": 870,
+   "y": 853,
+   "ink": "#2a3050",
+   "group": "dan"
+  },
+  {
+   "file": "E:/Projects/bunker-media/probes/doc_aging/27/emma_2.png",
+   "x": 1125,
+   "y": 821,
+   "ink": "#1a1a1a",
+   "width_mm": 24,
+   "rot": -1
+  },
+  {
+   "file": "E:/Projects/bunker-media/probes/doc_aging/27/dansig_2.png",
+   "x": 1365,
+   "y": 821,
+   "ink": "#2a3050",
+   "width_mm": 26,
+   "rot": 1
+  },
+  {
+   "file": "E:/Projects/bunker-media/probes/doc_aging/27/d4_10.png",
+   "x": 330,
+   "y": 968,
+   "ink": "#2a3050",
+   "group": "dan"
+  },
+  {
+   "file": "E:/Projects/bunker-media/probes/doc_aging/27/d4_11.png",
+   "x": 330,
+   "y": 1082,
+   "ink": "#2a3050",
+   "group": "dan"
+  },
+  {
+   "file": "E:/Projects/bunker-media/probes/doc_aging/27/emma_3.png",
+   "x": 460,
+   "y": 1090,
+   "ink": "#1a1a1a",
+   "width_mm": 30,
+   "rot": 1
+  },
+  {
+   "file": "E:/Projects/bunker-media/probes/doc_aging/27/d4_12.png",
+   "x": 880,
+   "y": 1082,
+   "ink": "#2a3050",
+   "group": "dan"
+  },
+  {
+   "file": "E:/Projects/bunker-media/probes/doc_aging/27/dansig_3.png",
+   "x": 1030,
+   "y": 1090,
+   "ink": "#2a3050",
+   "width_mm": 30,
+   "rot": 0
+  },
+  {
+   "stamp": true,
+   "x": 900,
+   "y": 1300
+  },
+  {
+   "file": "E:/Projects/bunker-media/probes/doc_aging/27/k2_1.png",
+   "x": 1160,
+   "y": 1472,
+   "ink": "#1b1b22",
+   "group": "connor"
+  },
+  {
+   "file": "E:/Projects/bunker-media/probes/doc_aging/27/k2_2.png",
+   "x": 700,
+   "y": 1577,
+   "ink": "#1b1b22",
+   "group": "connor"
+  },
+  {
+   "file": "E:/Projects/bunker-media/probes/doc_aging/27/k2_3.png",
+   "x": 700,
+   "y": 1653,
+   "ink": "#1b1b22",
+   "group": "connor"
+  },
+  {
+   "file": "E:/Projects/bunker-media/probes/doc_aging/27/k2_4.png",
+   "x": 1080,
+   "y": 1730,
+   "ink": "#1b1b22",
+   "group": "connor"
+  }
+ ]
+}
