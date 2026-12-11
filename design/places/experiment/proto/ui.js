@@ -854,18 +854,10 @@ svg.addEventListener("contextmenu", (e) => {
   if (playing) return;
   const scr = (lvl, x, y) => (lvl === LV[cur] ? toScreen(...T(cur, x, y)) : null);
   const dist = (s) => (s ? Math.hypot(s.x - e.clientX, s.y - e.clientY) : 1e9);
-  // 1) точка пути выбранного — убрать её (начало пути — нет: это место, откуда вышел)
+  // 1) 12.12: правая в любом месте — убрать последнюю поставленную точку выбранного
   const tok = state.toks[state.sel];
-  if (tok) {
-    let bi = -1, bd = 14;
-    tok.pts.forEach((w, i) => { const d = dist(scr(w.lvl, w.x, w.y)); if (i && d < bd) { bd = d; bi = i; } });
-    if (bi > 0) {
-      tok.pts.splice(bi, 1);
-      const L = tok.pts[tok.pts.length - 1]; if (tok.pts.length > 1) delete L.stop;
-      hoverK = -1; refresh(); return;
-    }
-  }
-  // 2) фишка — убрать человека с карты
+  if (tok && tok.pts.length > 1) { hoverK = -1; undoPoint(); return; }
+  // 2) точек нет — правая по фишке убирает человека с карты
   let bw = null, bd = (SMALL ? 16 : 22);
   for (const who of Object.keys(state.toks)) {
     const p = plans.get(who); if (!p) continue;
@@ -1094,7 +1086,7 @@ function hint() {
   let h = "";
   if (!playing) {
     if (!w && Object.keys(state.toks).length < 2) h = "перетащите лицо слева на план";
-    else if (tok) h = "щелчок — точка пути · правая кнопка: по точке — убрать, по лицу — убрать человека · Backspace — шаг назад · Esc — готово";
+    else if (tok) h = "щелчок — точка пути · правая кнопка — убрать последнюю точку · Delete — стереть путь · Esc — готово";
     else h = "протяжка — двигать карту · колесо — приближение · щелчок по лицу — вести путь";
   }
   $("hint").textContent = h;
