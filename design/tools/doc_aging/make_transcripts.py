@@ -36,7 +36,15 @@ def esc(t):
 
 TAPES = {'36': 1, '34': 2, '32': 3, '35': 4, '30': 5, '33': 6, '31': 7}   # порядок записи 28–29.10
 HAND = 'file:///E:/Projects/bunker-media/probes/doc_aging/hand/connor_tape_{n}.png'
-SIGS = {'30': 'file:///E:/Projects/bunker-media/probes/doc_aging/hand/dan_sig_D-1.png'}   # подпись опрашиваемого, его паста (HANDS.md)
+SIGS = {   # подпись опрашиваемого, его паста (HANDS.md); выбор автора 11.12
+    '30': 'file:///E:/Projects/bunker-media/probes/doc_aging/signatures/dan_sig_D2-2.png',
+    '31': 'file:///E:/Projects/bunker-media/probes/doc_aging/signatures/leah_sig_L2-6.png',      # карандаш
+    '32': 'file:///E:/Projects/bunker-media/probes/doc_aging/signatures/emma_sig_E1-6.png',
+    '33': 'file:///E:/Projects/bunker-media/probes/doc_aging/signatures/mika_sig_M2-4.png',
+    '34': 'file:///E:/Projects/bunker-media/probes/doc_aging/signatures/gabriel_sig_G6-4.png',   # латиницей (канон)
+    '35': 'file:///E:/Projects/bunker-media/probes/doc_aging/signatures/kate_sig_K2-2.png',
+    '36': 'file:///E:/Projects/bunker-media/probes/doc_aging/51/sign/nick_sig2.png',
+}
 
 
 def parse(lines):
@@ -82,7 +90,8 @@ def build(num, name, lines):
     rows = '\n'.join(f'      <p class="qa {c}"><b>{esc(sp)}:</b> {esc(tx)}</p>' for sp, tx, c in qa)
     note = f'<div class="note">{esc(f["note"])}</div>' if f['note'] else ''
     sign_txt, who = close.rsplit('Подпись:', 1) if close else ('', '')
-    sig = f'<img class="L-subject sig" src="{SIGS[num]}" alt="">' if num in SIGS else ''
+    sh = {'32': 32, '33': 36}.get(num)   # низкие вырезки без выносных петель — мельче, чтобы буквы были одного роста с остальными
+    sig = (f'<img class="L-subject sig" src="{SIGS[num]}" alt=""' + (f' style="height:{sh}px;bottom:-4px"' if sh else '') + '>') if num in SIGS else ''
     # три вида шапки (#h=1|2|3); тело — машинопись, метки говорящих жирным
     h1 = f'''<table class="grid">
       <tr><td colspan="4"><i>{esc(who_k)}</i>{esc(f[who_k])}</td></tr>

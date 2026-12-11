@@ -97,3 +97,9 @@ no other words.» Полные тексты — в истории чата се�
 - **SIG-G6 Габриэль латиницей** — для протокола 34 (подписывает латиницей). Образец — принятая G5-1 («Г. Силва»), вложена как
   Image 1: «six versions of the same man's signature written in Latin letters instead: "G. Silva" — by exactly the same hand
   as in Image 1: the same confident fast strokes, slant, letter width, rhythm, pressure and the same long sweeping underline».
+
+**Выбор автора 11.12:** Дэн 2, Кейт 2, Лея 6, Мика 4, Коннор 4, Том 5, G. Silva 4 (Хейл — переспросить: «е»).
+Вырезки (`sig_extract.py --box` по ячейке, паста из «Пасты» HANDS.md) — `bunker-media/probes/doc_aging/signatures/`:
+`dan_sig_D2-2` #2a3050 · `kate_sig_K2-2` #33338c · `leah_sig_L2-6` #4a4a4a (карандаш) · `mika_sig_M2-4` #24508f ·
+`connor_sig_C1-4` #1b1b22 · `tom_sig_T1-5` #22388a · `gabriel_sig_G6-4` #2a52b5; Эмма — `emma_sig_E1-6` #1a1a1a (выбор
+автора через VOICE). Подпись Дэна D2-2 заменяет временную D-1 (протокол 30, акты 11 и 12 — пересобрать).
