@@ -96,7 +96,7 @@ const LABEL = {
 const WALK = (s) => ["corr", "hall", "fill"].includes(s.kind) || s.name.startsWith("ниша");
 const LAY = [], LSPEC = [];
 window.__LSPEC = LSPEC;
-const LMODE = new URLSearchParams(location.search).get("lbl") || "0";
+const LMODE = new URLSearchParams(location.search).get("lbl") || "3";   // принято 11.12: A3 «краской на полу»
 
 function drawBase() {
   LV.forEach((lvl, li) => {
@@ -165,7 +165,7 @@ function setShadow(u) {
 }
 // ---- подбор надписи на полу: центр, поворот, разбивка на строки и кегль, при которых текст не заходит на стены
 const LH = 1.05, LS = 0.14, LMIN = +(new URLSearchParams(location.search).get("lmin") || 8);
-const LFB = new URLSearchParams(location.search).get("lfb") || "0";   // мелкие комнаты: 0 — как есть, 1 — экранная подпись, 2 — скрыть до приближения, 3 — короткое имя
+const LFB = new URLSearchParams(location.search).get("lfb") || "3";   // принято 11.12: B1 — короткое имя   // мелкие комнаты: 0 — как есть, 1 — экранная подпись, 2 — скрыть до приближения, 3 — короткое имя
 const SHORT = { "КООРДИНАТОР": "КООРД.", "МЕДКАБИНЕТ": "МЕДКАБ.", "ТОННЕЛЬ К ПОРТАЛУ": "ТОННЕЛЬ", "РУКОВОДИТЕЛЬ": "РУКОВ.", "СНАРЯЖЕНИЕ": "СНАРЯЖ.", "СКЛАД ПРОДУКТОВ": "СКЛАД\nПРОД.", "ХОЛОДНЫЙ СКЛАД": "ХОЛОД.\nСКЛАД" };
 let measurer = null;
 function textLen(str) {   // длина строки при кегле 1 (с разрядкой LS)

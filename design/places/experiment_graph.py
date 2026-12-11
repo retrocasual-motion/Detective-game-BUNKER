@@ -81,11 +81,16 @@ edge("f_tech", "tech_door", "door"); edge("tech_door", "tech_panel", "room")
 mK = mp["K"]
 node("kit_door", F.P(1.75, 3.5), 0, "дверь кухни", "door", "Кухня")
 node("kit_term", mK.P(*PT["kit"]), 0, "кухня — терминал", "room", "Кухня")
-edge("f_kit", "kit_door", "door"); edge("kit_door", "kit_term", "room")
+# 11.12: между зелёным шкафом (x −24,1…−22,5, y 11,1…13,4) и столом (левый угол −21,7; 10,4) — проход по x ≈ −22
+KMID = (-22.0, 10.9, 0) if SM else None
+edge("f_kit", "kit_door", "door"); edge("kit_door", "kit_term", "room", via=(KMID,) if SM else ())
 for i_, nm, xd in (("store", "Склад", PT["kdoors"][0]), ("equip", "Снаряжение", PT["kdoors"][1])):
     node(f"{i_}_door", mK.P(xd, PT["kwall"] + 0.15), 0, f"дверь: {nm.lower()}", "door", nm)
     node(f"{i_}_in", M[nm].map.P(xd if (nm == "Склад" or SM) else 1.0, 8.9 if SM else 9.9), 0, nm.lower(), "room", nm)
-    edge("kit_term", f"{i_}_door", "room"); edge(f"{i_}_door", f"{i_}_in", "room")
+    via_ = ((KMID, (-22.0, 13.8, 0)) if i_ == "equip" else ()) if SM else ()   # снаряжение: вдоль шкафа, не сквозь него
+    edge("kit_term", f"{i_}_door", "room", via=via_); edge(f"{i_}_door", f"{i_}_in", "room")
+if SM:   # 11.12: из снаряжения в коридор — прямо по верху кухни, а не вниз к терминалу и обратно
+    edge("equip_door", "kit_door", "room", via=((-22.0, 13.8, 0),))
 # холодный склад
 node("cold_door", F.P(4.05, -3.0), 0, "дверь холодного склада", "door", "Холодный склад")
 node("cold_in", M["Холодный склад"].map.P(6.1, -3.0), 0, "холодный склад", "room", "Холодный склад")
@@ -113,7 +118,7 @@ node("com_door", Eo.P(25.0, 1.4), 0, "дверь узла связи", "door", "
 node("com_in", M["Узел связи"].map.P(*((26.9, 3.9) if SM else (22.0, 3.6))), 0, "узел связи — стол", "room", "Узел связи")
 edge("e_com", "com_door", "door"); edge("com_door", "com_in", "room")
 node("foot", Sh.P(32.3, -0.3), 0, "подножие восточной лестницы", "stair")
-edge("e_sh", "foot", "corr")
+edge("e_sh", "foot", "corr", via=((8.6, 18.0, 0),) if SM else ())   # 11.12: по проходу над маршем, не по ступеням
 # восточный марш: низ марша → верх → площадка
 node("march_bot", Sh.P(32.3, -1.05), 0, "низ восточного марша", "stair")
 node("march_top", Sh.P(27.5, -1.05), 4, "верх восточного марша", "stair")
@@ -136,12 +141,17 @@ mSM = M["Склад мед."].map
 node("smed_door", mSM.P(-18.15, -8.3), 4, "дверь склада медикаментов", "door", "Склад мед.")
 node("smed_in", mSM.P(-20.9 if SM else -21.4, -8.25), 4, "склад медикаментов", "room", "Склад мед.")
 node("a_hall", mA.P(-13.0, 0.0), 4, "зал — вход в коридор жилого блока", "hall", "Общая зона")
-node("hall_c", M["Общая зона"].map.P(-11.4, -4.4) if SM else M["Общая зона"].map.P(-13.0, -5.0), 4, "общая зона — середина", "hall", "Общая зона")
+# 11.12 (автор: пути не сквозь мебель): середина зала — свободный пол между шахматным и обеденным столом;
+# рёбра обходят мебель по проходам (сверено с кадром карты, мировые метры): шахматный стол x −15,8…−13,9, y −6,7…−4,8;
+# обеденный x −14,2…−11,6, y −11,3…−9,1; шкаф у левой стены x −17,6…−16,6, y −7,9…−5,4; диваны справа от x −11,5.
+node("hall_c", (-14.4, -7.85) if SM else M["Общая зона"].map.P(-13.0, -5.0), 4, "общая зона — середина", "hall", "Общая зона")
+node("h_w", (-16.2, -7.0), 4, "зал — проход у левой стены", "hall", "Общая зона")
+node("h_s", (-14.7, -11.7), 4, "зал — проход под обеденным столом", "hall", "Общая зона")
 edge("st_door", "kn", "hall"); edge("kn", "e1", "hall")
-edge("st_door", "med_door", "hall"); edge("e1", "med_door", "hall")
 edge("med_door", "med_desk", "room"); edge("smed_door", "smed_in", "room")
-for a, b in (("smed_door", "st_door"), ("a_hall", "med_door"), ("a_hall", "hall_c"),
-             ("hall_c", "med_door"), ("hall_c", "st_door"), ("hall_c", "e1"), ("hall_c", "smed_door")):
+for a, b in (("e1", "h_w"), ("h_w", "med_door"), ("h_w", "hall_c"), ("h_w", "smed_door"),
+             ("hall_c", "st_door"), ("hall_c", "med_door"), ("hall_c", "smed_door"), ("hall_c", "h_s"),
+             ("h_s", "a_hall"), ("h_s", "med_door")):
     edge(a, b, "hall")
 # верхний коридор, кабинет координатора, поворот
 node("b_co", mB.P(-5.0, -3.0), 4, "верхний коридор — дверь координатора", "corr")
@@ -180,7 +190,7 @@ for k, pr in enumerate(PAIRS):
     for nm in pr:
         y_, side = OLDR[nm]
         xd = -14.15 if side == "in" else -11.85
-        xc = -16.25 if side == "in" else -9.75
+        xc = -15.2 if side == "in" else -10.8   # 11.12: середина свободного пола между дверью и кроватью (было −16,25/−9,75 — на кровати)
         rid = "r_" + nm.split()[-1] if nm.startswith("Жилая") else ("shower" if nm == "Душевая" else "wc")
         dp = M[nm].map.P(xd, y_)
         doors_.append((nm, rid, dp, M[nm].map.P(xc, y_)))

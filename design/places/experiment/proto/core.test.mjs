@@ -20,7 +20,7 @@ test("до подножия и прочие отрезки канона", () => 
   assert.equal(shortestPath(g, "kit_term", "foot").len, 41.1);
   assert.equal(shortestPath(g, "tech_panel", "foot").len, 38.3);
   assert.equal(shortestPath(g, "land", "med_desk").len, 52.7);
-  assert.equal(shortestPath(g, "med_desk", "kit_term").len, 45.9);
+  assert.equal(shortestPath(g, "med_desk", "kit_term").len, 46.1);   // 11.12: зал в обход обеденного стола (канон R13 — 45,9, вопрос автору)
   assert.equal(shortestPath(g, "com_door", "foot").len, 8.6);
 });
 
@@ -29,7 +29,7 @@ test("щелчок по точке перестраивает путь чере�
   const via = routeVia(g, "kit_term", ["st_top"], "land");
   assert.ok(via.nodes.includes("st_top"));
   assert.ok(via.len > direct.len);
-  assert.equal(via.len, 76.5);
+  assert.equal(via.len, 76.6);   // 11.12: кухня — проход между шкафом и столом
 });
 
 test("время прихода и положение фишки", () => {
