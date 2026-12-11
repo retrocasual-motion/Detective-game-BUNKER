@@ -54,3 +54,16 @@ Why this programme? Honestly... I wanted to be somewhere very quiet for a while.
 Запас: Higgsfield Seedance 2.5 (omni_reference, первый кадр, звук), 10 с, 720p — 70 кредитов
 (`quote:hwX_0GPCk44U35cMy6AAqQ`). Там же есть готовый **дубляж ElevenLabs на русский** (модель `dubbing`,
 `target_language: rus`) — пригодится для проверки закадрового перевода.
+
+## kie.ai — что подходит (обзор 11.12, ничего не запускалось)
+
+Источник — страницы kie.ai/pricing и kie.ai/market на 11.12; цены там «от», точные — на странице модели
+(1 кр. ≈ $0,005; неудачные задачи не списываются). Повтор ролика Леи в Gemini /u/1/ в тот же день — снова ошибка.
+
+| Путь | Модели kie.ai | Что даёт нам | Цена «от» |
+|---|---|---|---|
+| Кадр → видео с речью (как Gemini) | Kling 4.0 (до 30 с, звук, 1080p/4K), Seedance 2.5 / 2.5 Flash (4–30 с, звук), Veo 3.1 (8 с, звук), Gemini Omni, HappyWan Prime (до 45 с, звук) | длинный дубль без склеек; голос — словами в промпте | Kling 4.0 $0,0425/с; Seedance 2.5 $0,085/с; Veo 3.1 Fast ≈ $0,30 / 8 с; HappyWan Prime 720p $0,14/с |
+| Кадр + готовая английская речь → видео | OmniHuman 1.5 / 2.0, Kling AI Avatar 2.0, InfiniteTalk, LongCat Avatar 1.6 (до 180 с), LTX 2.5 Fast (audio-to-video), Wan 2.2 Speech-to-Video | голос и текст — полностью наши (ElevenLabs), одинаковые во всех роликах; губы — под эту речь | OmniHuman 2.0 $0,07/с; LongCat 720p $0,06/с; InfiniteTalk $0,015/с |
+| Голоса | ElevenLabs v4 / v3 (TTS, диалог) | ElevenLabs без своей подписки; конструктор и клон голоса через kie — не проверены | v3 $0,07 за 1000 знаков |
+| Перевод | Seed Audio 1.5 — дубляж видео, 30 языков | быстрый черновой закадр для пробы | $0,009/с |
+| Апскейл | Topaz Video Upscaler, KIE Video Upscale | 720p → 1080p/2K | Topaz $0,04/с |
