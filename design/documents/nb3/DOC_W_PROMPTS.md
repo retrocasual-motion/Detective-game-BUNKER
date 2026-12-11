@@ -327,3 +327,4 @@ DOC-W10. Image 1 is a scanned form document. Keep every letter, number, line, ta
 справа внизу чуть серее; без пятен, сгибов, отверстий, скоб. Кадр `18/nb3_DOC-W18_1.jpg` → гибрид
 `nb3_hybrid.py recipes/18.json r18_c … f18_w1.png` (лишних штрихов 2 px) → **`18/final/f18.png`**. Отверстий нет: лист
 блока не подшивали.
+- Автор 12.12: «принимается» — лист 18 принят в виде `18/final/f18.png`.
