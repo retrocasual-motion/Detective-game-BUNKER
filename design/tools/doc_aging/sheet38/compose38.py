@@ -181,64 +181,161 @@ def pen_lines(H, W, segs):
     return la * slow * np.clip((grain - 0.30) / 0.25, 0.62, 1)
 
 
+DROP = {2, 4, 14, 17, 18}   # NZ-B (автор 11.12): без 04.10 Моро, 07.10 Пирс, 13.10 11:30 Пирс, 17.10 Миллер, 19.10 Сато
+FILL = 0.44                  # TS-B (автор 11.12): почерк крупнее v1 примерно на четверть (v1 — 0,34 шага)
+V = 'v2'
+KW = 0.88                    # графы описания (жалоба, осмотр, сделано) — мельче: где писать много, рука сжимается
+
+
+def words(p, b, gap=10, k=0.45):
+    """Слова строки: пробелы ищутся по выпрямленной копии (наклон влево сводит пробелы в проекции)."""
+    m = p > 60; H, W = m.shape; pad = int(k * H) + 2
+    st = np.zeros((H, W + 2 * pad), bool)
+    for y in range(H):
+        d = int(round(k * (b - y))); st[y, pad + d:pad + d + W] = m[y]
+    xs = np.where(st.any(0))[0] - pad
+    segs = []; a = q = xs[0]
+    for x in xs[1:]:
+        if x - q > gap: segs.append((a, q + 1)); a = x
+        q = x
+    segs.append((a, q + 1))
+    # обратно в координаты куска: граница слова — по середине пробела
+    return [(max(a2, 0), min(b2, W)) for a2, b2 in segs]
+
+
+def wrap(p, b, maxw):
+    """Перенос ячейки по словам той же рукописью: слово не режется. Возвращает [(кусок, базовая)]."""
+    if p.shape[1] <= maxw:
+        return [(p, b)]
+    segs = words(p, b); out = []; cur = [segs[0]]
+    for sg in segs[1:]:
+        if sg[1] - cur[0][0] + 12 > maxw: out.append(cur); cur = [sg]
+        else: cur.append(sg)
+    out.append(cur)
+    cuts = [0] + [(out[i][-1][1] + out[i + 1][0][0]) // 2 for i in range(len(out) - 1)] + [p.shape[1]]
+    H, W = p.shape; k = 0.45
+    yy = np.arange(H)[:, None]; xx = np.arange(W)[None, :]
+    xd = xx + np.round(k * (b - yy))               # разрез идёт по наклону письма, не по вертикали
+    res = []
+    for i in range(len(out)):
+        lo = -1e9 if i == 0 else cuts[i]; hi = 1e9 if i == len(out) - 1 else cuts[i + 1]
+        q = np.where((xd >= lo) & (xd < hi), p, 0).astype(p.dtype)
+        xs = np.where((q > 60).any(0))[0]
+        res.append((q[:, max(xs[0] - 6, 0):xs[-1] + 7], b))
+    return res
+
+
+def join(a, b, gap=6):
+    """Две строки ячейки — в одну (продолжение влезло): по базовой линии, пробел как между словами."""
+    (pa, ba), (pb, bb) = a, b
+    top = max(ba, bb); bot = max(pa.shape[0] - ba, pb.shape[0] - bb)
+    out = np.zeros((top + bot, pa.shape[1] + gap + pb.shape[1]), np.float32)
+    out[top - ba:top - ba + pa.shape[0], :pa.shape[1]] = pa
+    out[top - bb:top - bb + pb.shape[0], pa.shape[1] + gap:] = np.maximum(out[top - bb:top - bb + pb.shape[0], pa.shape[1] + gap:], pb)
+    return out, top
+
+
+def flow(lst, maxw):
+    """Строки ячейки под ширину: длинные — перенос по словам, короткие соседние — склеиваются."""
+    lines = [w for p, b in lst for w in wrap(p, b, maxw)]
+    out = [lines[0]]
+    for ln in lines[1:]:
+        if out[-1][0].shape[1] + 6 + ln[0].shape[1] <= maxw: out[-1] = join(out[-1], ln)
+        else: out.append(ln)
+    return out
+
+
 def main():
     pieces = load_pieces()
-    rep = {}
-    # масштаб и графы — по странице 1, одинаковые на обеих страницах (одна рука, одна линейка)
+    ent_of = [-1]
+    for e, ent in enumerate(ENTRIES):
+        ent_of += [e] * len(ent)
+    head = [(c, p, b) for li, c, p, b in pieces if li == 0]
+    ents = {}
+    for li, c, p, b in pieces:
+        e = ent_of[li]
+        if e < 0 or e in DROP: continue
+        ents.setdefault(e, {}).setdefault(c, []).append((p, b))
+    rep = {'drop': sorted(DROP), 'fill': FILL}
     P1 = SPREADS[0]['page']
     p1 = load_paper(SPREADS[0]['paper'])
     P1['lines'], P1['fit'] = ruled_lines(p1, P1['xr'], (P1['x0'], P1['x1']))
     step = float(np.median(np.diff(P1['lines'])))
-    hs = []
-    for _, c, p, b in pieces:
-        if c in (0, 1):
-            cnt = (p > 80).sum(1); r = np.where(cnt >= cnt.max() * 0.35)[0]; hs.append(r[-1] - r[0])
-    s = 0.40 * step / float(np.median(hs))
-    wmax = [max(p.shape[1] for _, c, p, _ in pieces if c == j) for j in range(7)]
-    pad = 16
-    avail = P1['x1'] - 8 - (P1['margin'] + 8)
-    need = sum(w * s for w in wmax[1:]) + pad * 6
-    if need > avail:
-        s *= (avail - pad * 6) / (need - pad * 6)
-    rep['scale'] = round(s, 4); rep['step'] = step
+    hs = [dense_h(p) for li, c, p, b in pieces if c in (0, 1)]
+    wmax = [max([p.shape[1] for li, c, p, _ in pieces if c == j and li > 0] + [0]) for j in range(7)]
+    wmax[6] = max(wmax[6], 0.9 * max(p.shape[1] for li, c, p, _ in pieces if c == 6 and li == 0))   # «Подп.» в шапке помещается
+    pad = 12
+    s = FILL * step / float(np.median(hs))
+    while True:                                     # графы 3–5 переносятся по словам; ширины — под наименьшее число строк
+        avail = P1['x1'] - 8 - (P1['margin'] + 8) - pad * 5
+        R = (avail - sum(wmax[j] * s for j in (1, 2, 6))) / KW
+        best = None
+        for l5 in range(int(wmax[5]) + 4, 380, -8):  # «Осмотр» — по самой длинной строке, «Сделано» — сколько нужно, остальное «Жалобе»
+            for _ in (0,):
+                lim = {4: wmax[4] + 4, 5: l5}
+                lim[3] = R / s - lim[4] - lim[5]
+                try:
+                    rws = [[(c, p, b) for c, p, b in head]]
+                    for e in sorted(ents):
+                        cols = {c: (flow(lst, lim[c]) if c in (3, 5) else lst) for c, lst in ents[e].items()}
+                        if any(q.shape[1] > lim.get(c, 1e9) + 1 for c, v in cols.items() for q, _ in v):
+                            raise ValueError
+                        n = max(len(v) for v in cols.values())
+                        for r in range(n):
+                            rws.append([(c, v[r][0], v[r][1]) for c, v in cols.items() if r < len(v)])
+                except ValueError:
+                    continue
+                cost = len(rws) * 1000 - lim[3]   # меньше строк; при равенстве — шире «Жалоба»
+                if best is None or cost < best[2]:
+                    best = (rws, lim, cost)
+        rows, lim, _ = best
+
+        if len(rows) <= ROWS_P1 or s < 0.37 * step / float(np.median(hs)):
+            break
+        s *= 0.97
+    widths = [wmax[j] * s for j in range(7)]
+    for c in lim: widths[c] = lim[c] * s * KW
+    rep.update(scale=round(s, 4), step=step, rows=len(rows), fill_real=round(s * float(np.median(hs)) / step, 3))
     global LP
     LP = line_pieces(*LABEL)
-    hs_t = float(np.median(hs)); s_eq = s * hs_t / float(np.median([dense_h(p) for p, _ in LP]))
-    rep['s_eq'] = round(s_eq, 4)
+    s_eq = s * float(np.median(hs)) / float(np.median([dense_h(p) for p, _ in LP]))
 
     for k, S in enumerate(SPREADS):
+        r0 = 0 if k == 0 else ROWS_P1
+        part = rows[r0:r0 + ROWS_P1]
+        if not part:
+            continue
         P = S['page']
         paper = p1 if k == 0 else load_paper(S['paper'])
         if 'lines' not in P:
             P['lines'], P['fit'] = ruled_lines(paper, P['xr'], (P['x0'], P['x1']))
-        assert len(P['lines']) >= ROWS_P1, (S['out'], len(P['lines']))
         H, W, _ = paper.shape
         ink = np.zeros((H, W), np.float32)
         put = putter(ink)
         cx = [P['margin'] + 8]
         for j in range(1, 6):
-            cx.append(cx[-1] + wmax[j] * s + pad)
+            cx.append(cx[-1] + widths[j] + pad)
         top, bot = P['lines'][0] - step * 0.95, P['lines'][ROWS_P1 - 1] + 3
         segs = []
         for x in cx[1:]:                            # её линейки между графами: лёгкий перекос, концы неровные
             x0 = x - pad * 0.55 + rng.normal(0, 0.8)
             segs.append((x0, top + rng.normal(0, 2), x0 + rng.normal(0, 1.6), bot + rng.normal(0, 3)))
         ink[:] = np.maximum(ink, pen_lines(H, W, segs))
-        r0, r1 = S['rows']
-        for li, c, p, b in pieces:
-            if not r0 <= li < r1:
-                continue
-            row = li - r0
-            sc = s * (1 + rng.normal(0, 0.03)) * (0.92 if li == 0 else 1)
-            x = P['x0'] + 18 + rng.normal(0, 2) if c == 0 else cx[c - 1] + rng.normal(0, 2.0)
-            y = float(P['fit'][row](x + p.shape[1] * sc / 2)) - 5 + rng.normal(0, 0.8)
-            put(p, x, y, b, sc)
+        for row, cells_ in enumerate(part):
+            for c, p, b in cells_:
+                sc = s * (1 + rng.normal(0, 0.03)) * (0.9 if (k == 0 and row == 0) else (KW if c in (3, 4, 5) else 1))
+                x = P['x0'] + 16 + rng.normal(0, 2) if c == 0 else cx[c - 1] + rng.normal(0, 2.0)
+                if c == 6 and row == 0 and k == 0:          # шапка «Подп.» — между линейкой и краем листа
+                    sc = min(sc, (P['x1'] - 8 - x) / p.shape[1])
+                y = float(P['fit'][row](x + p.shape[1] * sc / 2)) - 4 + rng.normal(0, 0.8)
+                put(p, x, y, b, sc)
         if k == 0:                                  # внутренняя сторона обложки: логин её рукой
             lp, lb = LP[3]
-            put_rot(ink, lp, 300, 330, lb, s_eq * 1.1, 1.2)
-        finish(paper, ink, S['out'])
-        rep[S['out'].rsplit('/', 1)[1]] = {'colx': [round(v) for v in cx]}
-        print(S['out'])
+            put_rot(ink, lp, 300, 330, lb, s_eq * 1.15, 1.2)
+        out = S['out'].replace('sheet38_', 'sheet38_' + V + '_')
+        finish(paper, ink, out)
+        rep[out.rsplit('/', 1)[1]] = {'colx': [round(v) for v in cx]}
+        print(out)
     # обложка: наклейка, три строки её рукой, поворот как у наклейки
     paper = load_paper(COVER['paper']); H, W, _ = paper.shape
     ink = np.zeros((H, W), np.float32)
@@ -250,8 +347,9 @@ def main():
         p, b = LP[i]
         x = x0 + dx * lw + rng.normal(0, 3); y = y0 + yy * lh - t * (x - x0) + rng.normal(0, 2)
         put_rot(ink, p, x, y, b, sl * (1 + rng.normal(0, 0.02)), ang + rng.normal(0, 0.6))
-    finish(paper, ink, COVER['out']); rep['cover_scale'] = round(sl, 4); print(COVER['out'])
-    json.dump(rep, open(M + '38/sheet38.json', 'w'), indent=1)
+    out = COVER['out'].replace('sheet38_', 'sheet38_' + V + '_')
+    finish(paper, ink, out); rep['cover_scale'] = round(sl, 4); print(out)
+    json.dump(rep, open(M + '38/sheet38_' + V + '.json', 'w'), indent=1)
     print(rep)
 
 
