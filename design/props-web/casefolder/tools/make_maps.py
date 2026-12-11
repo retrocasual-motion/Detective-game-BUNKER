@@ -1,4 +1,4 @@
-# make_maps.py — карты папки дела из фотографий NB3 (FD-2 лицо, FD-3 оборот, FD-4 торец).
+# make_maps.py — карты папки дела из фотографий NB3 (FD-2 лицо, FD-3 оборот, FD-4 торец, FD-7 изнанка передней обложки).
 #
 # Порядок (как у ноутбука 47, laptop47/tools/make_maps.py): фото строго в лоб на сером фоне →
 #   1) найти обложку по насыщенности (картон и ткань цветные, фон и закладка — нет), выровнять по её краю
@@ -119,6 +119,43 @@ def label_layer(box, sec, size):
     return L
 
 
+# перечень листов раздела на изнанке обложки (канон A-285). Названия — из описи дела в пакете игрока (player/04__опись_дела.md)
+# и заголовков протоколов (player/30…36); строка «Внутри (по описи):» — как в игре (game-web/src/hold/shapes.tsx, paintList).
+LISTS = [
+    [('30', 'Протокол опроса · Д. Миллер'), ('31', 'Протокол опроса · Л. Моро'), ('32', 'Протокол опроса · Э. Пирс'), ('33', 'Протокол опроса · М. Сато'),
+     ('34', 'Протокол опроса · Г. Силва'), ('35', 'Протокол опроса · К. Уолш'), ('36', 'Протокол опроса · Н. Харт')],
+    [('22', 'Протокол осмотра места происшествия с фототаблицей'), ('23', 'Заключение эксперта бюро по креплению ограждения'), ('25', 'Опись кабинета руководителя при вскрытии'),
+     ('26', 'Опись папки руководителя; скан бланка из клапана папки'), ('27', 'Опись ключей кабинета руководителя'), ('51', 'Половина листа с верхней площадки'),
+     ('18', 'Бумаги офиса VAULTLINE за 13.10.2009: обработка вызова'), ('19', 'Бумаги офиса VAULTLINE за 13.10.2009: заказ транспорта'),
+     ('20', 'Справка следствия по служебному узлу связи'), ('21', 'Записи голосовой почты прямой линии Р. Хейла (получены у оператора)')],
+    [('08', 'Регламент объекта'), ('09', 'Распорядок режима, роспись обязанностей, роспись обходов'), ('10', 'Акт приёмки объекта (день 0)'), ('11', 'Акт о дефекте (день 3)'),
+     ('12', 'Отчёт инженера (день 10)'), ('13', 'Вводный фильм программы VAULTLINE (видео)'), ('14', 'Ролики-знакомства участников, день 1 (видео, 8 файлов)'),
+     ('28', 'Протокол изъятия документации объекта'), ('29', 'Бумаги из помещений: коробка с пачками (опись)'), ('37', 'Медкабинет: таблица выдачи комплекса'),
+     ('38', 'Медкабинет: журнал обращений'), ('39', 'Медкабинет: фототаблица и опись')],
+]
+
+
+def list_layer(box, i, size):
+    """перечень раздела i (1…3) на листе box = (x, y, w, h) в точках карты; вёрстка, шрифт бюро."""
+    x, y, w, h = box; cm = lambda v: v * PX; L = Image.new('RGBA', size, (0, 0, 0, 0)); d = ImageDraw.Draw(L); x0, x1 = x + cm(1.5), x + w - cm(1.3); yy = y + cm(1.9)
+    d.text((x0, yy), 'Дело № 09-1128', font=bahn(cm(0.62), 'Condensed'), fill=BLUE + (255,), anchor='ls'); yy += cm(1.15)
+    d.text((x0, yy), SECTIONS[i - 1], font=bahn(cm(0.86)), fill=INK + (255,), anchor='ls'); yy += cm(0.55)
+    d.line((x0, yy, x1, yy), fill=BLUE + (255,), width=max(2, int(cm(0.06)))); yy += cm(1.15)
+    d.text((x0, yy), 'Внутри (по описи):', font=bahn(cm(0.56), 'Condensed'), fill=INK + (255,), anchor='ls'); yy += cm(0.45)
+    fn, ft, tx = bahn(cm(0.62)), bahn(cm(0.6), 'SemiBold Condensed'), x0 + cm(1.55)
+    for num, title in LISTS[i - 1]:
+        words, lines, cur = title.split(' '), [], ''
+        for wd in words:
+            t = (cur + ' ' + wd).strip()
+            if d.textlength(t, font=ft) > x1 - tx and cur: lines.append(cur); cur = wd
+            else: cur = t
+        lines.append(cur); yy += cm(0.98); d.text((x0, yy), num, font=fn, fill=BLUE + (255,), anchor='ls')
+        for k, ln in enumerate(lines): d.text((tx, yy + k * cm(0.78)), ln, font=ft, fill=INK + (255,), anchor='ls')
+        yy += (len(lines) - 1) * cm(0.78) + cm(0.36); d.line((x0, yy, x1, yy), fill=(120, 128, 150, 150), width=max(1, int(cm(0.02))))
+    assert yy < y + h - cm(0.8), 'перечень не помещается на лист'
+    return L
+
+
 def tab_layer(img, tm, sec, size):
     """название раздела вдоль закладки (читается сверху вниз); img — фото до дотягивания цвета, tm — контур вещи."""
     f = img[:, W:].astype(np.float32); mx, mn = f.max(2), f.min(2); s = (mx - mn) / np.maximum(mx, 1); m = ((f.mean(2) > 178) & (tm[:, W:] > 0)).astype(np.uint8)            # бумага закладки кремовая: по яркости, не по цвету
@@ -147,11 +184,11 @@ def normal_of(h, k=3.0, cloth=None, weave=1.0):
     n = np.dstack([-gx * k, gy * k, np.ones_like(h)]); n /= np.linalg.norm(n, axis=2, keepdims=True); return ((n * 0.5 + 0.5) * 255).round().astype(np.uint8)
 
 
-def rough_of(img, cloth, label):
+def rough_of(img, cloth, label, lab_r=0.6):
     g = cv2.cvtColor(img, cv2.COLOR_RGB2GRAY).astype(np.float32) / 255.0; lo, base = cv2.GaussianBlur(g, (0, 0), 18), cv2.GaussianBlur(g, (0, 0), 160)
     pol = np.clip((base - lo) * 7, 0, 1) * (1 - cloth) * (1 - label)                                        # залоснённое потемнее соседей
     fib = np.clip((g - cv2.GaussianBlur(g, (0, 0), 2)) * 5, -0.05, 0.08)
-    r = 0.86 - 0.2 * pol + fib; r = r * (1 - cloth) + 0.93 * cloth; r = r * (1 - label) + (0.6 + fib * 0.3) * label; return (np.clip(r, 0.3, 1) * 255).round().astype(np.uint8)
+    r = 0.86 - 0.2 * pol + fib; r = r * (1 - cloth) + 0.93 * cloth; r = r * (1 - label) + (lab_r + fib * 0.3) * label; return (np.clip(r, 0.3, 1) * 255).round().astype(np.uint8)
 
 
 def cloth_mask(img):
@@ -191,6 +228,28 @@ if os.path.exists(os.path.join(gen, 'FD3_back.jpg')):
     meta['spine_strip_cm'] = (cx1 - cx0) / PX; meta['back_size'] = [W + TW, H]
     # изнанка обложки и торец картона — чистый участок картона с оборота
     k0 = bkp[int(0.25 * H):int(0.75 * H), int(TW + 0.25 * W):int(TW + 0.7 * W)]; save(k0, 'kraft_a.webp', q=90)
+# ---------------- изнанка передней обложки (FD-7): папка раскрыта «книгой», обложка лежит изнанкой вверх — свободный край слева,
+# лента у корешка справа, на картон наклеен чистый лист перечня. Записи перечня на фото нет: их рисует модуль (userData.setList) по данным игры.
+if os.path.exists(os.path.join(gen, 'FD7_inside.jpg')):
+    print('изнанка'); rgb = read(os.path.join(gen, 'FD7_inside.jpg')); m0 = sat_mask(rgb); x0, y0, x1, y1 = cover_box(m0)
+    ys = np.arange(int(y0 + 0.15 * (y1 - y0)), int(y0 + 0.85 * (y1 - y0))); ex = np.array([np.where(m0[y] > 0)[0][-1] for y in ys], np.float32); ang = np.degrees(np.arctan(np.polyfit(ys, ex, 1)[0]))      # наклон — по прямому краю у корешка
+    if abs(ang) > 0.03:
+        M = cv2.getRotationMatrix2D(((x0 + x1) / 2, (y0 + y1) / 2), -ang, 1.0); rgb = cv2.warpAffine(rgb, M, (rgb.shape[1], rgb.shape[0]), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE); m0 = sat_mask(rgb); x0, y0, x1, y1 = cover_box(m0)
+    A = cv2.getAffineTransform(np.float32([[x0, y0], [x1, y0], [x0, y1]]), np.float32([[0, 0], [W, 0], [0, H]])); ins = cv2.warpAffine(rgb, A, (W, H), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REPLICATE)
+    print('  box', (x0, y0, x1, y1), 'наклон %.3f°' % ang, 'масштаб %.3f × %.3f' % (W / (x1 - x0), H / (y1 - y0)))
+    m = solid(ins); m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)); m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)); n, lab, st, _ = cv2.connectedComponentsWithStats(m); m = (lab == 1 + np.argmax(st[1:, cv2.CC_STAT_AREA])).astype(np.uint8)
+    if m[0, 0] == 0: ff = m.copy(); cv2.floodFill(ff, None, (0, 0), 2); m = ((ff != 2) | (m > 0)).astype(np.uint8)
+    box, lm = label_box(ins); cloth = cloth_mask(ins) * m; sheet = cv2.GaussianBlur(lm.astype(np.float32), (0, 0), 1.0); insp = pad_colour(ins, m)
+    xs = np.where(cloth[H // 4:3 * H // 4].mean(0) > 0.5)[0]; tape = (W - xs[0]) / PX
+    print('  лист', [int(v) for v in box], '→ %.1f × %.1f см; лента %.2f см' % (box[2] / PX, box[3] / PX, tape))
+    hh = height_of(insp, cloth, sheet)
+    for i in (1, 2, 3):                                                                               # у второй папки изнанка перевёрнута по вертикали (модуль кладёт карту так же): тот же лист выглядит иначе
+        if i == 2: L = list_layer((box[0], H - box[1] - box[3], box[2], box[3]), i, (W, H)).transpose(Image.FLIP_TOP_BOTTOM)
+        else: L = list_layer(box, i, (W, H))
+        save(ink(insp, L), 'inside%d_a.webp' % i, q=90)
+    save(normal_of(hh, cloth=cloth), 'inside_n.webp', q=92, low=normal_of(cv2.GaussianBlur(hh, (0, 0), 1.0), cloth=cloth, weave=0.35)); save(rough_of(insp, cloth, sheet, 0.84), 'inside_r.webp', q=88)
+    meta['inside_size'] = [W, H]; meta['inside_sheet_px'] = [int(v) for v in box]; meta['inside_tape_cm'] = float(tape)
+    meta['inside_sheet_uv'] = [round(box[0] / W, 4), round(box[1] / H, 4), round((box[0] + box[2]) / W, 4), round((box[1] + box[3]) / H, 4)]      # доли обложки: слева, сверху, справа, снизу
 # ---------------- торец
 if os.path.exists(os.path.join(gen, 'FD4_edge.jpg')):
     print('торец'); e = read(os.path.join(gen, 'FD4_edge.jpg')); f = e.astype(np.float32); mx, mn = f.max(2), f.min(2); s = ((mx - mn) / np.maximum(mx, 1)).mean(1); lum = f.mean(2).mean(1)
