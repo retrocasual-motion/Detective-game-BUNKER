@@ -36,6 +36,7 @@ const dur = (s) => `${s.toFixed(1).replace(".", ",")} с`;
 
 const data = await (await fetch("../bunker_graph_v3.json")).json();
 const g = buildGraph(data);
+const GNODES = g.nodes;
 // плитки комнат (sm_proto.py → proto/tiles/, вне git): общий вид яруса сразу, куски полной чёткости — при приближении
 const TJ = await fetch("tiles/tiles.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
 const TILES = Array.isArray(TJ.levels) ? TJ.levels : [];
@@ -85,7 +86,7 @@ defs.innerHTML = `<filter id="dim" color-interpolation-filters="sRGB"><feColorMa
 const gBase = el("g", {}, svg), gLbl = el("g", { "pointer-events": "none" }, svg), gRoutes = el("g", {}, svg), gTok = el("g", {}, svg), gEdit = el("g", { "pointer-events": "none" }, svg);
 
 const LABEL = {
-  "Восточный служебный коридор": "", "Поворот": "", "Коридор жилого блока": "", "Тоннель к порталу (BP1)": "тоннель к порталу",
+  "Восточный служебный коридор": "", "Поворот": "", "Коридор жилого блока": "жилой блок", "Тоннель к порталу (BP1)": "тоннель к порталу",
   "Узел переходов": "Узел\nпереходов", "Кабинет руководителя": "Руководитель", "Комната анкет": "Анкеты",
   "Хоз. помещение": "Хоз.", "Кабинет координатора": "Координатор", "Машинный зал (агрегаты)": "Машинный зал",
   "Холодный склад": "Холодный\nсклад", "Аварийный выход": "Авар.\nвыход", "Общая лестница (верх)": "", "Проём общей лестницы": "лестница",
@@ -122,7 +123,8 @@ function drawBase() {
       if (s.name.startsWith("Жилая")) name = s.name.split("|")[0].split(" ").pop();
       if (!name) continue;
       const pl = s.polys.reduce((a, b) => (b.length > a.length ? b : a));
-      LSPEC.push({ li, lines: name.toUpperCase().split("\n"), c: centroid(pl), pl, stair: s.zone === "stair" });
+      const doors = data.doors.filter((d) => d.lvl === lvl && d.name.split("|").includes(s.name)).map((d) => centroid(d.rect));
+      LSPEC.push({ li, lines: name.toUpperCase().split("\n"), c: centroid(pl), pl, stair: s.zone === "stair", kind: s.kind, doors, arc: arcOf(pl) });
     }
   });
   applyLayers();
@@ -135,6 +137,14 @@ function centroid(pl) {
     a += c; cx += (x0 + x1) * c; cy += (y0 + y1) * c;
   }
   return Math.abs(a) < 1e-9 ? pl[0] : [cx / (3 * a), cy / (3 * a)];
+}
+// изогнутое помещение кольца (лестница, площадка, коридоры): дуга вокруг центра кольца, вдоль неё в 2,4+ раза длиннее, чем поперёк
+function arcOf(pl) {
+  const r = pl.map(([x, y]) => Math.hypot(x, y)), a = pl.map(([x, y]) => Math.atan2(y, x));
+  const ac = Math.atan2(a.reduce((s, t) => s + Math.sin(t), 0), a.reduce((s, t) => s + Math.cos(t), 0));
+  const da = a.map((t) => ((t - ac + 3 * Math.PI) % (2 * Math.PI)) - Math.PI);
+  const a0 = Math.min(...da), a1 = Math.max(...da), r0 = Math.min(...r), r1 = Math.max(...r), rm = (r0 + r1) / 2;
+  return (a1 - a0) * rm > 2.4 * (r1 - r0) && a1 - a0 > 0.3 ? { ac, a0, a1, r0, r1, rm } : null;
 }
 function applyLayers() {
   LAY.forEach((n, li) => (n.style.display = li === cur ? "" : "none"));
@@ -196,7 +206,10 @@ function fitLabel(L, lines0 = L.lines) {
   const words = lines0.join(" ").split(" ");
   const layouts = [lines0, [words.join(" ")], words].filter((v, i, a) => a.findIndex((x) => x.join("|") === v.join("|")) === i);
   const A = axis(L.pl, L.c); let ax = (-A.th * 180) / Math.PI; if (ax > 90) ax -= 180; if (ax <= -90) ax += 180;
-  const degs = num || Math.abs(ax) < 8 ? [0] : [0, ax];
+  // комната — надпись идёт к двери; дверь почти над или под надписью (круче 45°) — ровно, иначе буквы встанут на бок
+  const dd = L.kind === "room" && !num && L.doors.length ? doorDeg(X, Y, L) : null;
+  const pref = dd ?? 0;
+  const degs = dd !== null ? [...new Set([dd, 0])] : num || Math.abs(ax) < 8 ? [0] : [0, ax];
   // центры: середина комнаты и сетка точек внутри неё
   const xs = P.map((p) => p[0]), ys = P.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
   const centers = [[X, Y]];
@@ -210,18 +223,54 @@ function fitLabel(L, lines0 = L.lines) {
       for (let it = 0; it < 14; it++) { const f = (lo + hi) / 2; if (boxFits(P, cx, cy, k * f, hk * f, deg, m)) lo = f; else hi = f; }
       // середина комнаты в приоритете, одна строка и ровная надпись — тоже: чужое должно выигрывать заметно
       // поворот — только если ровно почти не помещается: косые надписи вразнобой читаются хуже
-      const bonus = (cx === X && cy === Y ? 1.12 : 1) * (lines.length === 1 ? 1.04 : 1) * (deg === 0 ? 1.6 : 1);
+      const bonus = (cx === X && cy === Y ? 1.12 : 1) * (lines.length === 1 ? 1.04 : 1) * (deg === pref ? 1.6 : 1);
       if (lo * bonus > best.fs * (best.bonus || 1)) best = { fs: lo, bonus, x: cx, y: cy, deg, lines };
     }
   }
   if (!best.fs) best = { fs: 0.2 * S, x: X, y: Y, deg: 0, lines: lines0 };
   return best;
 }
+function doorDeg(X, Y, L) {
+  const [dx, dy] = T(L.li, ...L.doors[0]);
+  let d = (Math.atan2(dy - Y, dx - X) * 180) / Math.PI;
+  if (d > 90) d -= 180; if (d <= -90) d += 180;
+  return Math.abs(d) > 45 || Math.abs(d) < 6 ? 0 : Math.round(d);
+}
+// надпись по дуге кольца: центр дуги и кегль, при которых буквы целиком лежат на полу
+function fitArc(L, lines0 = L.lines) {
+  const P = L.pl.map(([x, y]) => T(L.li, x, y)), A = L.arc, m = 0.22 * S, cap = 0.75 * S;
+  const str = lines0.join(" "), k = textLen(str), at = (r, t) => T(L.li, r * Math.cos(t), r * Math.sin(t));
+  const fits = (tc, f) => {
+    const half = (k * f) / 2 / (A.rm * S), h = (0.74 * f) / S;
+    for (let i = 0; i <= 8; i++) { const t = tc - half + (2 * half * i) / 8;
+      for (const r of [A.rm - h / 2, A.rm, A.rm + h / 2]) if (!inside(P, ...at(r, t), m)) return false; }
+    return true;
+  };
+  let best = { fs: 0 };
+  for (let j = -4; j <= 4; j++) {
+    const tc = A.ac + ((A.a1 - A.a0) * j) / 12;
+    let lo = 0, hi = cap;
+    for (let it = 0; it < 14; it++) { const f = (lo + hi) / 2; if (fits(tc, f)) lo = f; else hi = f; }
+    const bonus = 1 - Math.abs(j) * 0.03;
+    if (lo * bonus > best.fs * (best.bonus || 1)) best = { fs: lo, bonus, tc };
+  }
+  if (!best.fs) return null;
+  // путь по средней дуге; направление — чтобы читалось слева направо или снизу вверх
+  const span = Math.max(best.tc - (A.ac + A.a0), A.ac + A.a1 - best.tc) + 0.2, pts = [];
+  for (let i = 0; i <= 48; i++) pts.push(at(A.rm, best.tc - span + (2 * span * i) / 48));
+  const [p0, p1] = [pts[23], pts[25]], ang = (Math.atan2(p1[1] - p0[1], p1[0] - p0[0]) * 180) / Math.PI;
+  if (!(ang > -95 && ang <= 85)) pts.reverse();
+  const [x, y] = at(A.rm, best.tc);
+  return { fs: best.fs, x, y, deg: 0, lines: [str], path: "M" + pts.map((p) => p.map((v) => v.toFixed(1)).join(" ")).join(" L") };
+}
 function smallLabel(g, x, y, lines, u, fill) {
   g.setAttribute("filter", "url(#lsh)");
   lines.forEach((ln, i) => { const t = el("text", { x, y: y + (i - (lines.length - 1) / 2) * 13.5 * u + 4 * u, "font-family": FONT, style: "font-stretch:75%", fill,
     "text-anchor": "middle", "font-size": 11.5 * u, "letter-spacing": 2.2 * u, "fill-opacity": 0.95 }, g); t.textContent = ln; });
 }
+let U0 = 0;
+const u0 = () => U0 || (U0 = (() => { const r = svg.getBoundingClientRect(), b = FITL(cur); return Math.max(b.w / r.width, b.h / r.height); })());
+addEventListener("resize", () => (U0 = 0));
 function drawLabels(u) {
   gLbl.innerHTML = "";
   if (LMODE === "1" || LMODE === "3") setShadow(u);
@@ -244,19 +293,39 @@ function drawLabels(u) {
         fill: "rgba(11,11,11,.74)", stroke: "rgba(236,235,230,.42)", "stroke-width": u }), g.firstChild);
     } else if (LMODE === "3") {
       // «краской на полу»: самый крупный кегль, при котором надпись целиком лежит на полу комнаты (fitLabel)
-      let F = L.fit || (L.fit = fitLabel(L));
+      let F = L.fit || (L.fit = (L.arc && fitArc(L)) || fitLabel(L));
       let px = F.fs / u;   // высота буквы на экране
       const sh = SHORT[L.lines.join(" ")];
-      if (px < LMIN && LFB === "3" && sh) { F = L.fitS || (L.fitS = fitLabel(L, sh.split("\n"))); px = F.fs / u; }
+      if (px < LMIN && LFB === "3" && sh) { F = L.fitS || (L.fitS = (L.arc && fitArc(L, sh.split("\n"))) || fitLabel(L, sh.split("\n"))); px = F.fs / u; }
       if (px < LMIN && LFB === "1") { smallLabel(g, F.x, F.y, L.lines, u, fill); continue; }
       if (px < LMIN && LFB === "2") continue;
-      g.setAttribute("transform", `rotate(${F.deg} ${F.x} ${F.y})`);
-      // номера жилых стоят на светлых кроватях — им плотнее краска, без осветления
+      // приблизили — надпись растёт медленнее карты: читается издалека, вблизи не закрывает вещи
       const num = /^\d+$/.test(L.lines[0]);
+      const fs = Math.min(F.fs, u * Math.max(F.fs / u0(), num ? 17 : 13) * Math.pow(u0() / u, 0.15));
+      // уменьшенная надпись уходит со середины на свободный пол: номер — к точке «в комнате» (между дверью и кроватью),
+      // остальные — к двери вдоль своей строки (у дверей проход, мебель у дальней стены)
+      let x = F.x, y = F.y;
+      if (!F.path && fs < F.fs) {
+        const nd = num ? GNODES.get("r_" + L.lines[0]) : L.lines[0] === "ОБЩАЯ ЗОНА" && L.li === 0 ? GNODES.get("hall_c") : null;
+        if (nd) { const [nx, ny] = T(L.li, nd.x, nd.y), k = 1 - fs / F.fs; x += (nx - x) * k; y += (ny - y) * k; }
+        else if (L.kind === "room" && L.doors.length) {
+          const a = (F.deg * Math.PI) / 180, dx = Math.cos(a), dy = Math.sin(a), [qx, qy] = T(L.li, ...L.doors[0]);
+          const dot = (qx - x) * dx + (qy - y) * dy, w = Math.max(...F.lines.map(textLen)) * (F.fs - fs) / 2;
+          if (Math.abs(dot) > w) { x += Math.sign(dot) * w * dx; y += Math.sign(dot) * w * dy; }
+        }
+      }
+      // номера жилых стоят на светлых кроватях — им плотнее краска, без осветления
       if (!num) g.setAttribute("style", "mix-blend-mode:screen");
-      F.lines.forEach((ln, i) => text(F.x, F.y + (i - (F.lines.length - 1) / 2) * F.fs * LH + F.fs * 0.36, ln,
-        { "font-size": F.fs, "letter-spacing": F.fs * LS, "font-weight": 600, "fill-opacity": num ? 0.72 : 0.5,
-          ...(num ? { stroke: "#000", "stroke-opacity": 0.35, "stroke-width": F.fs * 0.06, "paint-order": "stroke" } : {}) }));
+      const at = { "font-size": fs, "letter-spacing": fs * LS, "font-weight": 600, "fill-opacity": num ? 0.72 : 0.5 };
+      if (F.path) {
+        const id = "lp" + LSPEC.indexOf(L);
+        el("path", { id, d: F.path, fill: "none" }, el("defs", {}, g));
+        const t = el("text", { "font-family": FONT, style: "font-stretch:75%", fill, "dominant-baseline": "central", ...at }, g);
+        const tp = el("textPath", { href: "#" + id, startOffset: "50%", "text-anchor": "middle" }, t); tp.textContent = F.lines[0];
+        continue;
+      }
+      g.setAttribute("transform", `rotate(${F.deg} ${x} ${y})`);
+      F.lines.forEach((ln, i) => text(x, y + (i - (F.lines.length - 1) / 2) * fs * LH + fs * 0.36, ln, at));
     }
   }
 }
