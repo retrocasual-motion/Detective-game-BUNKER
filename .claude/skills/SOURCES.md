@@ -108,3 +108,16 @@ verse-craft. Тексты skills иногда ссылаются на них («
 технической проверки `assets/selftest-pack/`). Они опираются на методологию
 сводов (`bunker/AGENTS.md`, `bunker/docs/`) и используют skills выше как
 строительные блоки, не копируя их текст.
+
+`live-speech` (09.12.2026, решение автора LV-E = E3) — живая речь персонажей без
+ИИ-текста: порядок работы, русский справочник признаков, скрипт-проверка
+`scripts/speech_check.py` (стандартная библиотека Python, без сети) и слепая проба.
+Чужой код не скопирован; идеи взяты из (все MIT, кроме Википедии — CC BY-SA, только
+список признаков пересказом): blader/humanizer (процесс правки), hardikpandya/stop-slop
+(оценка по осям), ilyautov/humanizer-ru (группы каталога, вычитка «свежим» помощником),
+Vladimir-Human/humanizer-ru (проверка стиля по `rules.json`, сверка фактов),
+jwynia/agent-skills dialogue (тест двойной работы), wordflowlab/novel-writer-skills
+(таблица голосов), haowjy/creative-writing-skills character-sim («как говорит» и «что с
+ним сейчас»), Wikipedia «Signs of AI writing». Голоса и принципы — не в skill, а в
+`design/documents/voice/`. Готовые humanizer-ы не установлены: на диалоге вредят
+(разбор — `design/documents/voice/TOOLS.md`).

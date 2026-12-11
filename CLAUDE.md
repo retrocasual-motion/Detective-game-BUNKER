@@ -143,7 +143,7 @@ Skills из Story Skills (`.claude/skills/`, источники в `.claude/skil
 | Персонаж | character-management, genre-craft, plot-structure, при необходимости worldbuilding | revision-continuity |
 | Новая улика | genre-craft, plot-structure; character-management, если связана с человеком | revision-continuity, при необходимости assumption-challenger |
 | Timeline | plot-structure, worldbuilding | revision-continuity |
-| Интервью, переписка, документ персонажа | character-management, voice-style, genre-craft | revision-continuity |
+| Интервью, переписка, документ персонажа, любая речь персонажа | **live-speech** (порядок и проверка), character-management, voice-style, genre-craft | revision-continuity |
 | Сцена или событие (в том числе CCTV) | scene-craft, character-management, worldbuilding | revision-continuity |
 | Тема, мотив, моральный конфликт | theme-craft, character-management | — |
 | Систематизация улик, continuity, setup/payoff | story-maintenance (как методика), genre-craft | — |

@@ -365,7 +365,20 @@ _orig_show = B["show"]
 B["show"] = lambda names: _orig_show(set(names) | ({"details"} if "fixtures" in names else set()))   # детали коридоров — и в пролёте, и в кадрах дела
 B["_floor_at"] = lambda x, y, z: U if z >= U - 0.3 else 0.0
 _orig_props = B["build_case_props"]
-B["build_case_props"] = lambda: run_mapped(_orig_props)
+def _props_detailed():
+    import break_detail_v3 as BD                     # BR-B (08.12): плита двумя ответными половинами, лист, полоса
+    _orig_props(); BD.remove_props_old(); BD.build_props(B, os.path.join(OUT, "dm"))
+
+
+def _props_and_check():
+    import break_detail_v3 as BD
+    run_mapped(_props_detailed)
+    rep = BD.check(); print(chr(10).join(rep))
+    os.makedirs(os.path.join(OUT, "dm"), exist_ok=True)
+    open(os.path.join(OUT, "dm", "check_break.txt"), "w", encoding="utf-8").write(chr(10).join(rep))
+
+
+B["build_case_props"] = _props_and_check
 
 
 # ---------------------------------------------------------------- рендеры плана и аксонометрии
@@ -542,6 +555,40 @@ def render_stair_close():
         bpy.ops.render.render(write_still=True)
 
 
+def render_dm():
+    """DM-A: шахта со всех сторон (белый ровный свет Workbench), состояние 28.10 (лента, сломанный угол).
+    Проверка пересечений — уже с вещами дела. Выход: places_v3/dm/<вариант>_<вид>.jpg"""
+    import shaft_dm_v3 as SD
+    B["build_case_props"]()
+    B["setup_render"](1600, 1100)
+    B["_set_state"]("2810")
+    rep = SD.check()
+    tag = "full" if "dmfull" in ARGS else "light"
+    d_out = os.path.join(OUT, "dm"); os.makedirs(d_out, exist_ok=True)
+    open(os.path.join(d_out, f"check_{tag}.txt"), "w", encoding="utf-8").write("\n".join(rep)); print("\n".join(rep))
+    sc = bpy.context.scene
+    try: sc.render.image_settings.media_type = "IMAGE"
+    except Exception: pass
+    sc.render.image_settings.file_format = "JPEG"
+    c = B["cam"]("cam_dm"); c.data.type = "PERSP"; c.data.lens = 12.0; c.data.sensor_width = 23.6
+    c.data.sensor_fit = "HORIZONTAL"; c.data.clip_start = 0.03
+    sc.camera = c
+    sh, SX = MP["Sh"], B["SX"]
+    def Wp(x, y, z): q = sh.P(SX + x, y); return Vector((q[0], q[1], z))
+    views = (("1_s_ploshchadki_kak_22-02", (0.25, 1.25, U + 1.66), (2.6, -0.9, U - 0.8)),
+             ("2_s_ploshchadki_na_vostok", (0.4, 0.6, U + 1.6), (7.5, -0.2, U + 0.6)),
+             ("3_s_marsha_na_dver", (2.6, -1.25, 4.63), (0.3, 0.5, 5.0)),
+             ("4_snizu_na_zapad", (7.0, -0.1, 1.66), (0.0, 0.4, 2.3)),
+             ("5_snizu_na_severo-vostok", (0.9, -1.1, 1.6), (6.5, 1.5, 2.2)),
+             ("6_snizu_vverh", (3.6, 0.3, 1.5), (3.7, 0.0, 7.2)))
+    for name, p, t in views:
+        P, Tg = Wp(*p), Wp(*t)
+        c.location = P; up = "Y" if abs((Tg - P).normalized().z) < 0.95 else "Z"
+        c.rotation_euler = (Tg - P).to_track_quat("-Z", up).to_euler()
+        sc.render.filepath = os.path.join(d_out, f"{tag}_{name}.jpg")
+        bpy.ops.render.render(write_still=True)
+
+
 def render_lea():
     """Рисунки Леи (E37, A-222): вид с её стула в комнате анкет через открытую дверь на дверь кабинета напротив.
     Состояние «до 13.10» (дверь анкет открыта, лестница цела); полотно двери кабинета — закрыто (на рисунке — дверь).
@@ -613,8 +660,14 @@ def main():
         bpy.data.collections.remove(COL.pop(name))
     build_floors_frames()
     run_mapped(build_east_stair_v3)
+    # BR-B (08.12): хомут, анкер полосы, полоса «до 13.10» — подробно
+    import break_detail_v3 as BD
+    BD.remove_stair_old(); run_mapped(BD.build_stair, B)
     build_furniture()
     run_mapped(B["build_fixtures_v21"]); run_mapped(B["build_shaft_details"])
+    # DM-A (08.12): подробная шахта — регистр, магистраль, проводка, вентрешётка; замена деталей DT-A
+    import shaft_dm_v3 as SD
+    SD.remove_old(); run_mapped(SD.build, B, "dmfull" in ARGS)
     # панель и полоса коридора C из v2.1 заменены единой техникой AD-1 по всем коридорам (corridor_details_v3);
     # оливковая панель шахты остаётся
     for o in list(bpy.data.objects):
@@ -627,6 +680,7 @@ def main():
     plan = [("мебель", R.furn_check(md, FWc)), ("пути сквозь мебель", R.route_furn_check(md, FWc)),
             ("мебель у дверей", R.door_furn_check(md, FWc))]
     rep = [f"{k}: {'нет' if not v else '; '.join(map(str, v))}" for k, v in plan] +         check_mass() + [f"{k}: {v}" for k, v in st.items()]
+    rep += SD.check()
     open(os.path.join(OUT, "check_v3.txt"), "w", encoding="utf-8").write("\n".join(rep))
     print("\n".join(rep))
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "bunker_ring_v3.blend"))
@@ -638,6 +692,7 @@ def main():
     if "doorview" in ARGS: render_doorviews()
     if "stair" in ARGS: render_stair_close()
     if "lea" in ARGS: render_lea()
+    if "dmview" in ARGS: render_dm()
     print("DONE")
 
 
