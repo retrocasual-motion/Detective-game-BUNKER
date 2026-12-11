@@ -50,12 +50,24 @@ export const test = base.extend<{
     // `play` — сразу в дело, без главного меню (MM-A); меню проверяет menu.spec.
     await page.goto(sealed ? '/?play' : '/?opened=all&play');
     await expect(page.getByTestId('room')).toBeVisible();
+    await roomShown(page);
     await use(page);
     if (!testInfo.annotations.some((a) => a.type === EXPECT_ERRORS))
       expect(problems, 'ошибки страницы, console.error, ответы 5xx (RV-75)').toEqual([]);
   },
 });
 export { expect };
+
+/**
+ * Комната показана (T-34f): до первого кадра комнаты сцена скрыта (`data-frames="wait"`) и мышь её
+ * не берёт — игрок в это время тоже ничего не видит. Дальше — `on` (кадры) или `off` (нет файлов:
+ * серая комната). После `page.reload()` — звать снова, если дальше идут действия мышью без ожидания.
+ */
+export async function roomShown(page: Page) {
+  await expect(page.getByTestId('scene')).not.toHaveAttribute('data-frames', 'wait', {
+    timeout: 20_000,
+  });
+}
 
 /**
  * Значение обязано быть (RV-80): рамка элемента, точка вещи на столе. Нет — тест падает с причиной,
@@ -74,8 +86,13 @@ export const expectErrors = () =>
 /** Стартовые листы 01–07: в новом деле — стопкой на столе (ST-B, A-288). */
 export const START = ['01', '02', '03', '04', '05', '06', '07'];
 
-/** Видимая полоска листа в лесенке колонки (шапка): сюда щёлкают, чтобы открыть. */
-export const STRIP = { position: { x: 25, y: 24 } } as const;
+/**
+ * Видимая полоска листа в лесенке колонки (шапка): сюда щёлкают, чтобы открыть. Точка — та же на
+ * карточке, что и прежде (94 × 90 единиц доски от угла); в px она стала (20, 19) вместо (25, 24):
+ * «вся доска» с кадром комнаты мельче (T-34c: карточка на 1366×768 — 34 px вместо 43), а половина
+ * листа (обрывок 42) ниже 24 px.
+ */
+export const STRIP = { position: { x: 20, y: 19 } } as const;
 
 /** Материал на стене (лист или карточка предмета). */
 export const sheet = (page: Page, id: string) => page.getByTestId(`wall-${id}`);
@@ -199,6 +216,13 @@ export async function readStack(page: Page, top: string) {
   await filed;
   await expect(page.getByTestId('viewer')).toBeHidden();
 }
+
+/**
+ * Закрытая папка или короб на столе — мышью берут за бирку с названием: папки лежат стопкой
+ * (T-34g), середина нижней — под папкой сверху, видны дальняя полоска с биркой и левый край.
+ */
+export const spotTag = (page: Page, id: string) =>
+  page.getByTestId(`container-${id}`).locator('.device-tag');
 
 export async function readFolder(page: Page, id: string, top: string) {
   // Как с клавиатуры: перед папкой на 3D-столе может лежать устройство и взять щелчок мышью

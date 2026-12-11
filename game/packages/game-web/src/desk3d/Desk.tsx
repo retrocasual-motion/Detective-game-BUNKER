@@ -17,6 +17,7 @@ import { footprints } from './Occluders.tsx';
 import { Paper, type PaperTarget } from './Paper.tsx';
 import {
   boardPoint,
+  corkBottom,
   deskPoint,
   deskToScreen,
   screenToDesk,
@@ -77,19 +78,22 @@ const DRAG_PX = 4;
 /** Полёт со стола на доску, мс: потом карточка — на стене игры. */
 const FLY_MS = 750;
 /**
- * Куда высыпается содержимое конверта (м): свободная середина стола (автор 25.11, фото стола —
- * слева лоток и лампа, справа компьютер и телефон), листы — ближе к игроку.
+ * Куда высыпается содержимое без своего места (м): свободное место перед игроком, правее стопки
+ * папок (стол кадра комнаты, T-34g; прежде — середина стола, автор 25.11).
  */
-const SPILL_AT = { x: 0.08, z: 0.52 };
+const SPILL_AT = { x: 0.33, z: 0.7 };
 /** Куда — изъятые устройства: середина у стены, за листами (крупные спереди закрыли бы стол). */
-const DEVICES_AT = { x: 0.08, z: 0.36 };
+const DEVICES_AT = { x: -0.15, z: 0.3 };
 /** Места устройств после вскрытия короба «Изъятое» (автор 26.11, снимок раскладки), м и радианы. */
 const DEVICE_SPOTS: Record<string, { x: number; z: number; rot: number }> = {
-  '50': { x: -0.04, z: 0.18, rot: 0 },
-  '47': { x: -0.1, z: 0.37, rot: 0 },
-  '24': { x: 0.15, z: 0.36, rot: 0 },
-  '49': { x: 0.16, z: 0.45, rot: -0.05 },
-  '48': { x: 0.3, z: 0.44, rot: -0.35 },
+  // Под стол кадра комнаты (T-34): приёмник — у стены между лампой и коробом 29 (там стоял короб
+  // «Изъятое»), перед ним ноутбук; камера, телефон и ручка — левее, перед лампой, друг за другом:
+  // мелкое не прячется за высоким приёмником.
+  '50': { x: -0.15, z: 0.11, rot: 0 },
+  '47': { x: -0.12, z: 0.33, rot: 0 },
+  '24': { x: -0.4, z: 0.245, rot: 0 },
+  '48': { x: -0.4, z: 0.365, rot: -0.35 },
+  '49': { x: -0.42, z: 0.475, rot: -0.05 },
 };
 /** DV-H (автор 24.11 — в игру): лист ложится на устройство и полого прогибается по нему. */
 const DRAPE = true;
@@ -295,7 +299,12 @@ export function Desk({
   useEffect(() => {
     const d = drag.current;
     let moved = false;
-    const next = ps.current.map((q) => {
+    // Только то, что и сейчас лежит на столе: вещи стола и список листов часто меняются одним
+    // обновлением (закрыли лист папки — прочитанное ушло на стену, папка сменила вид), а этот
+    // пересчёт идёт раньше, чем стол уберёт ушедшие листы, — сохранять их снова нельзя.
+    const here = new Set(items.map((it) => it.id));
+    const still = (q: Piece) => isFolderPiece(q.id) || here.has(q.id) || flying.current.has(q.id);
+    const next = ps.current.filter(still).map((q) => {
       if (d?.ids.includes(q.id) || flying.current.has(q.id)) return q;
       if (!blocked.some((b) => overlap(q, b))) return q;
       const fix = nearestFree([q], zone, 1.2, 0.01);
@@ -851,7 +860,7 @@ export function Desk({
       let line = Number.POSITIVE_INFINITY; // стол не под мышью — уже стена
       if (floor) {
         const edge = deskToScreen(deskCam, room, floor.x, 0).y;
-        const bottom = bp ? boardPoint(room, bp.x, room.vp.height).project(deskCam) : null;
+        const bottom = bp ? boardPoint(room, bp.x, corkBottom(room)).project(deskCam) : null;
         const bottomY = bottom ? ((1 - bottom.y) / 2) * room.vp.height : edge;
         line = edge - DESK_SAFE * Math.max(0, edge - bottomY);
       }

@@ -1,4 +1,4 @@
-import { BOARD_PAD, type Camera, ZOOM_MAX, ZOOM_MIN } from '@bunker/shared';
+import { boardZoom, type Camera, ZOOM_MAX, ZOOM_MIN } from '@bunker/shared';
 
 export interface Point {
   x: number;
@@ -32,14 +32,12 @@ export interface Bounds {
  * а отдалить можно не дальше, чем до всего стола целиком (с небольшим полем).
  */
 /**
- * Самый мелкий масштаб — вся доска с полем BOARD_PAD, как со стола (boardCamera, WB-C), — но
- * не крупнее 1. Округление — как у boardCamera: вид «вся доска» не поправляется на волосок.
+ * Самый мелкий масштаб — вся доска, как со стола (boardCamera, WB-C): мир доски по высоте — на
+ * пробке кадра комнаты (T-34), — но не крупнее 1. Округление — как у boardCamera: вид «вся доска»
+ * не поправляется на волосок.
  */
 export function minZoomFor(b: Bounds, viewport: { width: number; height: number }): number {
-  const fit = Math.min(
-    (viewport.width - 2 * BOARD_PAD) / (b.right - b.left),
-    (viewport.height - 2 * BOARD_PAD) / (b.bottom - b.top),
-  );
+  const fit = boardZoom(viewport, b.bottom - b.top);
   return Math.min(1, clampZoom(Math.round(fit * 1e4) / 1e4));
 }
 
@@ -47,6 +45,8 @@ export function clampToBounds(
   cam: Camera,
   b: Bounds,
   viewport: { width: number; height: number },
+  /** Что вообще есть вокруг (кадр стены): края экрана за эти пределы не выходят. */
+  seen?: Bounds,
 ): Camera {
   const zoom = Math.max(cam.zoom, minZoomFor(b, viewport));
   // Центр экрана в мире — при текущем x, y и (возможно, поднятом) масштабе.
@@ -54,7 +54,18 @@ export function clampToBounds(
   const cy = viewport.height / 2;
   const worldCx = (cx - cam.x) / cam.zoom;
   const worldCy = (cy - cam.y) / cam.zoom;
-  const wx = Math.min(b.right, Math.max(b.left, worldCx));
-  const wy = Math.min(b.bottom, Math.max(b.top, worldCy));
+  const range = (lo: number, hi: number, sLo: number, sHi: number, half: number) => {
+    const a = Math.max(lo, sLo + half);
+    const z = Math.min(hi, sHi - half);
+    return a <= z ? ([a, z] as const) : ([(sLo + sHi) / 2, (sLo + sHi) / 2] as const);
+  };
+  const [x0, x1] = seen
+    ? range(b.left, b.right, seen.left, seen.right, cx / zoom)
+    : [b.left, b.right];
+  const [y0, y1] = seen
+    ? range(b.top, b.bottom, seen.top, seen.bottom, cy / zoom)
+    : [b.top, b.bottom];
+  const wx = Math.min(x1, Math.max(x0, worldCx));
+  const wy = Math.min(y1, Math.max(y0, worldCy));
   return { x: cx - wx * zoom, y: cy - wy * zoom, zoom };
 }

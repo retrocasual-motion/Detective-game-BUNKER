@@ -35,6 +35,7 @@ import {
   sealedIds,
   type View,
   WALL_BOUNDS,
+  WALL_SEEN,
   type WallExcerpt,
 } from '@bunker/shared';
 import { useMemo } from 'react';
@@ -955,6 +956,7 @@ export const useGame = create<GameStore>((set, get) => {
         },
         WALL_BOUNDS,
         vp,
+        WALL_SEEN,
       );
       set({ foundId: id, wallFly: get().wallFly + 1 });
       get().updateState((st) => ({ ...st, view: 'wall', wall: { ...st.wall, camera } }));

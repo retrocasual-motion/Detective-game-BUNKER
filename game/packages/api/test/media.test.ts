@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { type Material, MEDIA } from '@bunker/shared';
+import { type Material, MEDIA, ROOM_MEDIA_DIR } from '@bunker/shared';
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it } from 'vitest';
 import { createApp } from '../src/app.ts';
 import { connectDb, type Db, migrateDb, playerProgress, playerState } from '../src/db/client.ts';
@@ -12,6 +12,20 @@ mkdirSync(join(dir, dirname(sticker)), { recursive: true });
 writeFileSync(join(dir, sticker), 'PNG-0123456789');
 // Черновик рядом — его в списке нет, отдавать нельзя (A-226).
 writeFileSync(join(dir, dirname(sticker), 'P-A_Z2_sticker_v1.png'), 'утечка');
+
+// Кадры комнаты (T-34): кадр стола и черновик рядом с ним.
+mkdirSync(join(dir, ROOM_MEDIA_DIR), { recursive: true });
+writeFileSync(join(dir, ROOM_MEDIA_DIR, 'room_on.webp'), 'WEBP-room');
+writeFileSync(join(dir, ROOM_MEDIA_DIR, 'pd_3.png'), 'PNG-depth');
+writeFileSync(join(dir, ROOM_MEDIA_DIR, 'lite.json'), '{"size":[5184,2592]}');
+writeFileSync(join(dir, ROOM_MEDIA_DIR, 'light_on.png'), 'PNG-light');
+writeFileSync(join(dir, ROOM_MEDIA_DIR, 'lite_pre40.json'), 'утечка');
+writeFileSync(join(dir, ROOM_MEDIA_DIR, 'room_on_backup.webp'), 'утечка');
+writeFileSync(join(dir, ROOM_MEDIA_DIR, 'index.html'), 'утечка');
+// Фактура пробки — общая карта демо в соседней папке `tex`; остальные карты оттуда наружу не идут.
+mkdirSync(join(dir, ROOM_MEDIA_DIR, '../tex'), { recursive: true });
+writeFileSync(join(dir, ROOM_MEDIA_DIR, '../tex/cork_d.jpg'), 'JPG-cork');
+writeFileSync(join(dir, ROOM_MEDIA_DIR, '../tex/cork_a.jpg'), 'утечка');
 
 const mat = (id: string): Material => ({
   id,
@@ -82,5 +96,49 @@ describe('медиа из bunker-media (T-…; RV-67)', () => {
   it('нет папки медиа (CI) — 404, игра рисует заглушку', async () => {
     const a = await withLaptop(app(join(dir, 'нет')));
     expect((await a.request('/api/media/sticker-47')).status).toBe(404);
+  });
+});
+
+describe('кадры комнаты следователя (T-34)', () => {
+  it('файл из белого списка имён — с типом, любому вошедшему: к материалу дела не привязан', async () => {
+    const res = await app().request('/api/room/room_on.webp');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toBe('image/webp');
+    expect(await res.text()).toBe('WEBP-room');
+    const depth = await app().request('/api/room/pd_3.png');
+    expect(depth.headers.get('content-type')).toBe('image/png');
+    expect(await depth.text()).toBe('PNG-depth');
+  });
+
+  it('описание кадров и карта света доски — тоже из списка', async () => {
+    const meta = await app().request('/api/room/lite.json');
+    expect(meta.status).toBe(200);
+    expect(meta.headers.get('content-type')).toBe('application/json');
+    expect(await meta.json()).toEqual({ size: [5184, 2592] });
+    const light = await app().request('/api/room/light_on.png');
+    expect(light.headers.get('content-type')).toBe('image/png');
+    const cork = await app().request('/api/room/cork_d.jpg');
+    expect(cork.headers.get('content-type')).toBe('image/jpeg');
+    expect(await cork.text()).toBe('JPG-cork');
+  });
+
+  it('чужое имя — 404: ни черновик из той же папки, ни страница демо, ни путь наружу', async () => {
+    for (const p of [
+      '/api/room/room_on_backup.webp',
+      '/api/room/index.html',
+      '/api/room/lite_pre40.json',
+      '/api/room/lite.html',
+      '/api/room/env_on.png',
+      '/api/room/cork_a.jpg',
+      '/api/room/..%2F..%2F..%2F..%2Fpackage.json',
+      '/api/room/path_on_9.webp',
+      '/api/room/constructor',
+    ])
+      expect((await app().request(p)).status).toBe(404);
+  });
+
+  it('нет папки медиа или самого файла — 404, игра рисует серую комнату', async () => {
+    expect((await app(join(dir, 'нет')).request('/api/room/room_on.webp')).status).toBe(404);
+    expect((await app().request('/api/room/room_off.webp')).status).toBe(404);
   });
 });

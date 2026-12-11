@@ -835,7 +835,11 @@ async function joinPieceTo51(page: Page) {
   const piece = await sheet(page, 'S:42/1').boundingBox();
   if (!top || !piece) throw new Error('нет половин');
   const zoom = top.width / 160;
-  const from = { x: piece.x + STRIP.position.x, y: piece.y + STRIP.position.y };
+  // За сам обрывок: он у́же своей карточки, и точка полоски STRIP на «всей доске» кадра комнаты
+  // (T-34c) приходится на самый его край (как в join.spec).
+  const paper = await sheet(page, 'S:42/1').locator('.card').boundingBox();
+  if (!paper) throw new Error('нет обрывка');
+  const from = { x: paper.x + paper.width / 2, y: paper.y + paper.height / 2 };
   const to = {
     x: from.x + top.x - piece.x + 8 * zoom,
     y: from.y + top.y + (104 - 10) * zoom - piece.y,

@@ -30,7 +30,11 @@ async function bringPieceTo51(page: Page, off = { x: 0, y: 0 }) {
   if (!top || !piece) throw new Error('нет половин');
   // Масштаб стены — по ширине карточки (160 мировых px).
   const zoom = top.width / 160;
-  const from = { x: piece.x + STRIP.position.x, y: piece.y + STRIP.position.y };
+  // За сам обрывок: он у́же своей карточки (половина листа с рваным краем), и точка полоски STRIP
+  // на «всей доске» кадра комнаты (T-34c) приходится на самый его край.
+  const paper = await sheet(page, 'S:42/1').locator('.card').boundingBox();
+  if (!paper) throw new Error('нет обрывка');
+  const from = { x: paper.x + paper.width / 2, y: paper.y + paper.height / 2 };
   const to = {
     x: from.x + top.x - piece.x + off.x * zoom,
     y: from.y + top.y + (104 + off.y) * zoom - piece.y,
@@ -47,7 +51,7 @@ test.beforeEach(async ({ page }) => {
 
 test('обрывок из 42 — своей карточкой; открыть — только он; в 42 — «вынут»', async ({ page }) => {
   await takePiece(page);
-  await sheet(page, 'S:42/1').click(STRIP);
+  await sheet(page, 'S:42/1').locator('.card').click();
   await expect(page.getByTestId('viewer')).toHaveAttribute(
     'aria-label',
     /^Половина листа, обгоревшая/,

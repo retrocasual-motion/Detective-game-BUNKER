@@ -10,6 +10,7 @@ import {
   pieceOf,
   type Thread,
   WALL_BOUNDS,
+  WALL_SEEN,
   type WallItem,
 } from '@bunker/shared';
 import {
@@ -18,6 +19,7 @@ import {
   type ReactNode,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -30,6 +32,7 @@ import { screenToWorld } from '../canvas/math.ts';
 import { useInputMode } from '../input.ts';
 import { reducedMotion } from '../motion.ts';
 import { useViewport } from '../room/useViewport.ts';
+import { showWallCamera } from '../room/wallCam.ts';
 import { shownCamera, useGame } from '../store.ts';
 import {
   folderFieldAt,
@@ -519,6 +522,10 @@ export function WallView() {
     `${atDesk}:${wallFly}`,
     vp,
   );
+  // Комната ставит пробку кадра за листами по камере, с которой доска показана сейчас (T-34).
+  useLayoutEffect(() => {
+    if (wall) showWallCamera(camera);
+  });
   if (!wall) return null;
 
   const byId = new Map(materials.map((m) => [m.id, m]));
@@ -754,6 +761,7 @@ export function WallView() {
         onCameraChange={setCamera}
         className="wall-surface"
         bounds={WALL_BOUNDS}
+        seen={WALL_SEEN}
         surface={WALL_BOUNDS}
         onBackgroundClick={() => setSelected(NONE)}
         onMarquee={onMarquee}

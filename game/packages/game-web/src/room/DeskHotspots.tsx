@@ -81,10 +81,19 @@ export function DeskHotspots({
         undefined,
         absent,
       )
-        .map((o) => ({
-          o,
-          r: screenRect(o, room.poses.desk, room),
-        }))
+        .map((o) => {
+          const r = screenRect(o, room.poses.desk, room);
+          // Бирка накрытой вещи — на её видимой полоске, а не посередине.
+          const t = o.tagOn ? screenRect({ ...o, hit: o.tagOn }, room.poses.desk, room) : null;
+          const g = grow(r);
+          return {
+            o,
+            r,
+            tagAt: t
+              ? { left: t.left + t.width / 2 - g.left, top: t.top + t.height / 2 - g.top }
+              : undefined,
+          };
+        })
         // Что стоит на другом (коробка банка, проигрыватель — на коробе с пачками), — поверх:
         // щелчок достаётся ему (F9).
         .sort((a, b) => layer(a.o.key) - layer(b.o.key)),
@@ -100,7 +109,7 @@ export function DeskHotspots({
   };
   return (
     <div className="desk-hotspots">
-      {spots.map(({ o, r }) =>
+      {spots.map(({ o, r, tagAt }) =>
         o.hotspot ? (
           <button
             key={o.key}
@@ -234,7 +243,8 @@ export function DeskHotspots({
             )}
             {o.tag && (
               <span
-                className={`device-tag${o.tagInside ? ' device-tag-inside' : ''}${o.tagLine ? ' device-tag-line' : ''}`}
+                className={`device-tag${o.tagInside ? ' device-tag-inside' : ''}${o.tagLine ? ' device-tag-line' : ''}${tagAt ? ' device-tag-on' : ''}`}
+                style={tagAt}
               >
                 {o.tag}
               </span>

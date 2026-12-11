@@ -1,5 +1,12 @@
 import type { Material } from '@bunker/shared';
-import { memo, type PointerEvent, type ReactNode, useRef, useState } from 'react';
+import {
+  type CSSProperties,
+  memo,
+  type PointerEvent,
+  type ReactNode,
+  useRef,
+  useState,
+} from 'react';
 import { useDraggable } from '../canvas/useDraggable.ts';
 
 export interface Place {
@@ -110,6 +117,8 @@ export const WallCard = memo(function WallCard({
       style={{
         // Рамка выделения — одной толщины на экране при любом приближении.
         ...(selected || found ? { '--sel-w': `${2.5 / zoom}px` } : {}),
+        // Место листа на пробке — для света доски (`.card-light`, T-35).
+        ...({ '--lx': `${x}px`, '--ly': `${y}px` } as CSSProperties),
         translate: `${x}px ${y}px`,
         rotate: `${place.rot + drag.tilt}deg`,
         zIndex: shift ? 100000 + place.z : place.z,
@@ -120,6 +129,7 @@ export const WallCard = memo(function WallCard({
       {editing ? (
         <div className={paperClass} data-kind={kind}>
           {children}
+          <span className="card-light" aria-hidden="true" />
         </div>
       ) : (
         <button
@@ -135,6 +145,7 @@ export const WallCard = memo(function WallCard({
           {...drag.handlers}
         >
           {children}
+          <span className="card-light" aria-hidden="true" />
         </button>
       )}
       <button

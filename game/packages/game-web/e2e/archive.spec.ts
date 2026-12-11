@@ -1,5 +1,15 @@
 import type { Page } from '@playwright/test';
-import { deskSettled, expect, must, START, savedPut, sheet, test, toWall } from './fixtures.ts';
+import {
+  deskSettled,
+  expect,
+  must,
+  START,
+  savedPut,
+  sheet,
+  spotTag,
+  test,
+  toWall,
+} from './fixtures.ts';
 
 // Новое дело, как у игрока: папки дела и пакет вещдоков на столе не открыты (A-260, FM-B).
 test.use({ sealed: true });
@@ -32,7 +42,7 @@ const grab = (page: Page, id: string) =>
  */
 async function openFolder(page: Page, id: string, close = true) {
   const saved = savedPut(page);
-  await page.getByTestId(`container-${id}`).click();
+  await spotTag(page, id).click();
   await expect(page.getByTestId('held')).toHaveAttribute('aria-label', /^Папка «/);
   await page.getByTestId('envelope-open').dispatchEvent('click');
   await saved;
@@ -91,7 +101,7 @@ test('старт (ST-B): на стене только персонажи; на �
 test('щелчок по папке — она в руках: протянуть — перевернуть; обложку открывают только спереди; Esc — положить, ничего не открыто', async ({
   page,
 }) => {
-  await page.getByTestId('container-protocols').click();
+  await spotTag(page, 'protocols').click();
   const held = page.getByTestId('held');
   await expect(held).toHaveAttribute('aria-label', 'Папка «Протоколы опроса»');
   await expect(held).toHaveAttribute('data-side', 'front');
@@ -116,7 +126,7 @@ test('щелчок по папке — она в руках: протянуть 
 test('RV-1: папку открывают щелчком в любом месте обложки — как конверт и пломбу', async ({
   page,
 }) => {
-  await page.getByTestId('container-scene').click();
+  await spotTag(page, 'scene').click();
   await expect(page.getByTestId('held')).toHaveAttribute('aria-label', /^Папка «/);
   // Папка долетела до рук — щелчок по ней, а не мимо (мимо — положить).
   await page.waitForTimeout(600);
@@ -144,7 +154,7 @@ async function pull(page: Page, x: number, y: number, dx: number, dy: number) {
 test('OG-B: обложку папки тянут мышью — открыта; за обложку папка не крутится, не дотянули — закрыта; крышку коробки — так же', async ({
   page,
 }) => {
-  await page.getByTestId('container-protocols').click();
+  await spotTag(page, 'protocols').click();
   const held = page.getByTestId('held');
   const sealed = 'Папка «Протоколы опроса»';
   await expect(held).toHaveAttribute('aria-label', sealed);

@@ -1,5 +1,15 @@
 import type { Page } from '@playwright/test';
-import { deskSettled, expect, must, START, savedPut, sheet, test, toWall } from './fixtures.ts';
+import {
+  deskSettled,
+  expect,
+  must,
+  START,
+  savedPut,
+  sheet,
+  spotTag,
+  test,
+  toWall,
+} from './fixtures.ts';
 
 // Новое дело, как у игрока: конверты архива опечатаны (A-260).
 test.use({ sealed: true });
@@ -31,9 +41,14 @@ const ids = async (page: Page) =>
  */
 async function spill(page: Page, id: string, close = true) {
   const saved = savedPut(page);
-  // За верх: перед коробом может лежать стопка листов — щелчок в середину взял бы лист (took.ts).
-  const box = must(await page.getByTestId(`container-${id}`).boundingBox(), 'box');
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.15);
+  if (id === 'seized') {
+    // За верх: перед коробом может лежать стопка листов — щелчок в середину взял бы лист (took.ts).
+    const box = must(await page.getByTestId(`container-${id}`).boundingBox(), 'box');
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.15);
+  } else {
+    // Папки лежат стопкой — берут за бирку на видимой полоске (T-34g).
+    await spotTag(page, id).click();
+  }
   await expect(page.getByTestId('held')).toHaveAttribute(
     'aria-label',
     id === 'seized' ? /^Короб вещдоков/ : /^Папка/,
@@ -113,8 +128,25 @@ test('3D-стол: лист двигается и остаётся после п
   const moved = savedPut(page);
   await page.mouse.move(a.x, a.y);
   await page.mouse.down();
-  // К середине стола: папка «Протоколы» — справа у переднего края (ряд папок, автор 26.11).
-  await page.mouse.move(a.x - 160, a.y - 40, { steps: 15 });
+  // По свободному столу — на 8 см влево и 6 см от себя (раскрытая папка лежит правее стопки закрытых,
+  // T-34g; прежде тянули на 160 px влево — там теперь стопка папок, сквозь неё лист не идёт).
+  const free = await page.evaluate(() => {
+    const d = (
+      window as unknown as {
+        __desk: {
+          desk(x: number, z: number): { x: number; y: number };
+          pieces(): { id: string; x: number; z: number }[];
+        };
+      }
+    ).__desk;
+    const q = d.pieces().find((x) => x.id === '31');
+    if (!q) return null;
+    const from = d.desk(q.x, q.z);
+    const to = d.desk(q.x - 0.08, q.z - 0.06);
+    return { dx: to.x - from.x, dy: to.y - from.y };
+  });
+  const by = must(free, 'сдвиг по столу');
+  await page.mouse.move(a.x + by.dx, a.y + by.dy, { steps: 15 });
   await page.waitForTimeout(400);
   await page.mouse.up();
   await moved;
@@ -367,7 +399,9 @@ test.describe('движение по кадрам (автор 27.11)', () => {
   test.use({ reducedMotion: 'no-preference' });
 
   test('папку отпустили — листы ложатся вместе с ней, не догоняют', async ({ page }) => {
-    await spill(page, 'scene');
+    // Одна раскрытая папка: вторая теперь ложится внахлёст с первой (места раскрытых папок на столе
+    // кадра комнаты, T-34g), и листы верхней лежат выше на толщину чужой стопки — унесли папку,
+    // они опускаются на неё. Это не «догоняют», проверка — про папку со своей стопкой.
     await spill(page, 'protocols');
     await page.waitForTimeout(1500);
     await deskSettled(page);

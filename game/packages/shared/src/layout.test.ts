@@ -3,13 +3,14 @@ import { NEWSPAPER_AT, NEWSPAPER_ID, START_STACK, sealedIds } from './archive.ts
 import {
   addExcerpt,
   arrangeWall,
-  BOARD_PAD,
   boardCamera,
   CARD_H,
   CARD_W,
+  CORK_IN_FRAME,
   containerLabelId,
   defaultState,
   fileFromDesk,
+  frameScale,
   GRID_TOP,
   hangFromDesk,
   inboxIds,
@@ -18,6 +19,7 @@ import {
   onWall,
   openAll,
   openContainer,
+  ROOM_FRAME,
   readSaved,
   reconcile,
   removeExcerpt,
@@ -449,14 +451,17 @@ describe('вся доска со стола и у стены (WB-C, ZM-B)', () =
       const right = WALL_BOUNDS.right * cam.zoom + cam.x;
       const top = WALL_BOUNDS.top * cam.zoom + cam.y;
       const bottom = WALL_BOUNDS.bottom * cam.zoom + cam.y;
-      expect(left).toBeGreaterThanOrEqual(BOARD_PAD - 0.01);
-      expect(top).toBeGreaterThanOrEqual(BOARD_PAD - 0.01);
+      // Вся доска в окне, вокруг — рама и стена кадра комнаты (T-34).
+      expect(left).toBeGreaterThan(0);
+      expect(top).toBeGreaterThan(0);
       expect(vp.width - right).toBeCloseTo(left, 0);
       expect(vp.height - bottom).toBeCloseTo(top, 0);
-      // По одной стороне — вплотную к полю: доска не мельче нужного.
-      expect(Math.min(left, top)).toBeCloseTo(BOARD_PAD, 0);
-      // Карточку видно: на 1366×768 — не меньше ~40 px в ширину (дальше — колесом).
-      expect(CARD_W * cam.zoom).toBeGreaterThan(40);
+      // Мир доски по высоте — ровно пробка кадра: доля CORK_IN_FRAME середины 16 : 9.
+      const safe = ROOM_FRAME.safeHeight * frameScale(vp);
+      expect((bottom - top) / safe).toBeCloseTo(CORK_IN_FRAME, 2);
+      // Карточку видно: на 1366×768 — не меньше 30 px в ширину (дальше — колесом). Было 40 с доской во
+      // весь экран; с кадром комнаты у доски видны рама и стена (T-34, вопрос автору BD).
+      expect(CARD_W * cam.zoom).toBeGreaterThan(30);
     });
 });
 

@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-import { deskSettled, expect, leavePc, readStack, siteInPc, test } from './fixtures.ts';
+import { deskSettled, expect, leavePc, readStack, siteInPc, spotTag, test } from './fixtures.ts';
 
 /**
  * Путь игрока с анимациями (RV-73) и настоящей мышью (RV-74; проект «motion» в playwright.config):
@@ -71,7 +71,7 @@ test('путь игрока с анимациями и мышью: стопка,
   });
 
   await test.step('папка «Протоколы» мышью: в руки, открыть — сразу первый лист', async () => {
-    await clickCenter(page, page.getByTestId('container-protocols'));
+    await clickCenter(page, spotTag(page, 'protocols'));
     await expect(page.getByTestId('held')).toHaveAttribute('aria-label', /^Папка/);
     // Папка долетела до рук — щелчок по обложке.
     await page.waitForTimeout(700);
@@ -130,6 +130,8 @@ test('путь игрока с анимациями и мышью: стопка,
     await page.keyboard.press('Escape');
     const disc = page.getByTestId('server-disc-out');
     await expect(disc).toBeVisible();
+    // Диск ещё кладётся из рук на стол — тянуть его можно, когда он лёг.
+    await expect(page.getByTestId('held')).toBeHidden();
     const d = await disc.boundingBox();
     const drive = await page.getByTestId('disc-drive').boundingBox();
     if (!d || !drive) throw new Error('нет диска или дисковода');

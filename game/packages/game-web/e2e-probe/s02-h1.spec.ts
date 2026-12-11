@@ -147,8 +147,7 @@ test.describe('новое дело: папки опечатаны', () => {
   test('E2: серия ND-A и «▼ На стол»; ход «целиком → чтение» и «на стол» кадрами', async ({
     page,
   }, info) => {
-    const box = must(await page.getByTestId('container-protocols').boundingBox(), 'папка');
-    await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.15);
+    await page.getByTestId('container-protocols').locator('.device-tag').click();
     await expect(page.getByTestId('held')).toBeVisible();
     await page.getByTestId('envelope-open').dispatchEvent('click');
     await expect(page.getByTestId('desk-run')).toBeVisible();

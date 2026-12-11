@@ -233,8 +233,8 @@ test('PN-A, RV-41, RV-42: панель заключения не закрыва�
   expect(
     await page.getByTestId('verdict-next').evaluate((b) => getComputedStyle(b).backgroundColor),
   ).toBe('rgb(236, 234, 228)');
-  // Лоток «Входящие» стоит слева, под панелью (до перестановки стола): «‹» сворачивает панель в
-  // карточку — лоток под мышью снова лоток (RV-41).
+  // Лоток «Входящие» стоит слева, под панелью (его место задаёт кадр комнаты, T-34): «‹» сворачивает
+  // панель в карточку — лоток под мышью снова лоток (RV-41, PN-A).
   await page.getByTestId('verdict-corner').click();
   await expect(folder(page)).toBeHidden();
   expect(await under('inbox-tray')).not.toBe('панель');

@@ -3,14 +3,15 @@ import { ddmmyyyy, gameNow, hhmm } from '../clock.ts';
 import type { Room } from '../room/camera.ts';
 import { useGame } from '../store.ts';
 import { useCall } from './call.ts';
-import { KEYS, phoneSpots, type Spot } from './model.ts';
+import { KEYS, PHONE_TOP, phoneSpots, type Spot } from './model.ts';
 import './deskphone.css';
 
 /**
- * Надписи и зоны щелчка телефона на столе (6a-3, DP-A). Сам телефон — объёмный, нарисован на
- * столе брусками (`model.ts` → `decor.ts`); здесь — плоские слои на верхах брусков в той же
- * 3D-сцене (`RoomScene`): текст экранчика, цифры на кнопках, места щелчка клавиш под экранчиком и
- * трубки. Со стола — просто вещь (щелчок ведёт камеру); камера у телефона — всё нажимается.
+ * Надписи и зоны щелчка телефона на столе (6a-3, DP-A). Сам телефон виден в кадре комнаты (без
+ * кадров — брусками, `model.ts` → `decor.ts`); здесь — плоские слои на его наклонном верхе в той же
+ * 3D-сцене (`RoomScene`): текст экранчика, места щелчка кнопок и трубки (цифры — только без кадров:
+ * в кадре они напечатаны на кнопках). Со стола — просто вещь (щелчок ведёт камеру); камера у
+ * телефона — всё нажимается.
  */
 
 const LETTERS: Record<string, string> = {
@@ -32,15 +33,25 @@ const PULL_PX = 24;
 /** Логическая ширина слоя (px) — по ней шрифты; в сцене слой сжат до размера зоны. */
 const LOGICAL = { lcd: 340, key: 56, soft: 64, handset: 70, body: 260 } as const;
 
-/** Слой на верхе бруска: центр зоны, плашмя, повёрнут вместе с трубкой. */
-function place(room: Room, s: Spot, logicalW: number, yaw = 0): CSSProperties {
-  const k = (s.w * room.p) / logicalW;
+/**
+ * Слой на наклонном верхе телефона: начало — середина верха (над столом), поворот корпуса, наклон
+ * верха; дальше — место зоны в осях верха (y — вверх по склону) и высота над ним. Экранчик приподнят
+ * вокруг своего нижнего края.
+ */
+function place(room: Room, s: Spot, logicalW: number): CSSProperties {
+  const p = room.p;
+  const k = (s.w * p) / logicalW;
+  const at = s.tilt
+    ? `translate3d(0px, ${-s.tilt.y0 * p}px, 0px) rotateX(${-s.tilt.rad}rad) translate3d(${s.x * p}px, ${
+        -(s.y - s.tilt.y0) * p
+      }px, ${s.lift * p}px)`
+    : `translate3d(${s.x * p}px, ${-s.y * p}px, ${s.lift * p}px)`;
   return {
     width: logicalW,
     height: (logicalW * s.d) / s.w,
-    transform: `translate3d(${s.x * room.p}px, ${room.deskY - s.top * room.p}px, ${
-      s.z * room.p
-    }px) rotateX(90deg) rotateZ(${-yaw}deg) scale(${k}) translate(-50%, -50%)`,
+    transform: `translate3d(${PHONE_TOP.x * p}px, ${room.deskY - PHONE_TOP.h * p}px, ${
+      PHONE_TOP.z * p
+    }px) rotateY(${PHONE_TOP.yaw}deg) rotateX(${90 - (PHONE_TOP.slope * 180) / Math.PI}deg) ${at} scale(${k}) translate(-50%, -50%)`,
   };
 }
 
@@ -77,15 +88,12 @@ export function PhoneFace({ room, active }: { room: Room; active: boolean }) {
     <>
       {/* Корпус «немой»: щелчок между кнопками не вешает трубку и не уводит камеру (UX-2, UN-3).
           Первыми — под кнопками. */}
-      {(['body', 'ridge'] as const).map((part) => (
-        <div
-          key={part}
-          className={cls('dp-body')}
-          data-testid={`dp-${part}`}
-          aria-hidden
-          style={place(room, spots[part], LOGICAL.body)}
-        />
-      ))}
+      <div
+        className={cls('dp-body')}
+        data-testid="dp-body"
+        aria-hidden
+        style={place(room, spots.body, LOGICAL.body)}
+      />
       <div
         className={cls('dp-lcd')}
         data-testid="dp-lcd"
@@ -147,7 +155,7 @@ export function PhoneFace({ room, active }: { room: Room; active: boolean }) {
         tabIndex={tab}
         aria-label={c.offHook ? 'Положить трубку' : 'Снять трубку'}
         aria-pressed={c.offHook}
-        style={place(room, spots.handset, LOGICAL.handset, spots.handsetYaw)}
+        style={place(room, spots.handset, LOGICAL.handset)}
         onPointerDown={(e) => {
           if (!active) return;
           pull.current = { x: e.clientX, done: false };

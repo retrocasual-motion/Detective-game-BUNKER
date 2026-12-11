@@ -33,13 +33,15 @@ import { Occluders } from './Occluders.tsx';
 const NONE: readonly DeskItem[] = [];
 
 /**
- * Цель щелчка — кнопка или поле страницы (стрелка, доска, меню): 3D-стол её не берёт. Кнопки вещей
- * следователя (`.desk-spot`) — не в счёт: лист перед вещью ближе к глазу, решает луч (took.ts).
+ * Цель щелчка — кнопка или поле страницы (стрелка, меню): 3D-стол её не берёт. Кнопки вещей
+ * следователя (`.desk-spot`) и зона доски (`.face-zone`: щелчок по доске со стола — к стене) — не в
+ * счёт: вещь перед ними ближе к глазу, решает луч (took.ts). Высокая вещь у стены (приёмник) на
+ * экране заходит на доску — без этого щелчок по её верху уводил к стене.
  */
 const isControl = (t: EventTarget | null) => {
   if (!(t instanceof Element)) return false;
   const c = t.closest('button, a, input, textarea, select, [role="button"]');
-  return !!c && !c.classList.contains('desk-spot');
+  return !!c && !c.classList.contains('desk-spot') && !c.classList.contains('face-zone');
 };
 
 /**

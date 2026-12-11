@@ -1966,6 +1966,11 @@ button {
   white-space: nowrap;
   max-width: none;
 }
+/* Бирка накрытой папки (стопка, T-34g): на видимой полоске и поверх кнопки папки сверху — щелчок
+   по бирке берёт свою папку. */
+.device-tag-on {
+  z-index: 1;
+}
 
 /* Окно вскрытого конверта со списком снято: вскрытый конверт — картотекой в руках (OP-D, 22.11). */
 
@@ -3016,4 +3021,53 @@ button {
     "Comic Sans MS",
     cursive;
   opacity: 0.85;
+}
+
+/* ── Комната готовыми кадрами (T-34, T-35) ── */
+/* Кадры комнаты (T-34): стена, пробка и рама — в кадре; своего фона у плоскости доски нет. */
+.scene[data-frames="on"] .face-wall {
+  background: transparent;
+}
+.scene[data-frames="on"] .canvas-surface {
+  background: transparent;
+  box-shadow: none;
+}
+/* Свет доски на листах (T-35): умножением поверх листа — картинка «лист при горящей лампе», на ней
+   с долей «лампа погашена» — во сколько раз лист темнее. Место картинки — по месту листа на пробке. */
+.card-light {
+  display: none;
+}
+.scene[data-card-light="on"] .card-light {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  background: var(--board-light-on) no-repeat;
+  background-size: var(--board-light-w) var(--board-light-h);
+  background-position: calc(var(--board-light-x) - var(--lx)) calc(var(--board-light-y) - var(--ly));
+}
+.scene[data-card-light="on"] .card-light::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: multiply;
+  background: var(--board-light-ratio) no-repeat;
+  background-size: var(--board-light-w) var(--board-light-h);
+  background-position: calc(var(--board-light-x) - var(--lx)) calc(var(--board-light-y) - var(--ly));
+  opacity: calc(1 - var(--lamp-k, 1));
+}
+/* Совмещённый лист — без своего фона (две половины с рваным краем): слой света на него не кладётся. */
+.scene[data-card-light="on"] .paper-joined > .card-light {
+  display: none;
+}
+/* Пока неизвестно, есть ли кадры, комната не показывается: серая заглушка не мелькает. */
+.scene[data-frames="wait"] {
+  visibility: hidden;
+}
+/* Цифры и буквы на кнопках телефона есть в самом кадре — слой разметки их не повторяет. */
+.scene[data-frames="on"] .dp-digit,
+.scene[data-frames="on"] .dp-letters {
+  visibility: hidden;
 }

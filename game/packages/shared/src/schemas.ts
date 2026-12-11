@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { CONTAINER_IDS } from './archive.ts';
 
-export const ZOOM_MIN = 0.2;
+/** Мельче «всей доски» не бывает (boardCamera); 0,1 — запас для низкого окна (T-34; было 0,2). */
+export const ZOOM_MIN = 0.1;
 export const ZOOM_MAX = 3;
 
 /**

@@ -69,14 +69,46 @@ export const NOTE_STYLE = {
  */
 export const WALL_BOUNDS = { left: -300, top: -300, right: 4500, bottom: 2400 } as const;
 
+/**
+ * Сколько стены есть в кадре вокруг пробки (плита доски, T-34), в единицах мира доски: дальше кадра
+ * нет, и камера доски туда не заглядывает. Плита — ±1,7556 × ±0,8778 м от середины пробки, мир доски
+ * по высоте — пробка (0,86254 м = 2700 единиц); по краям — небольшой запас.
+ */
+export const WALL_SEEN = { left: -3380, top: -1690, right: 7580, bottom: 3790 } as const;
+
 /** Группы конвертов раскладываются левее этой линии: правая часть доски — свободная пробка. */
 const PLACE_RIGHT = 3200;
 
 /** Зазор между группами конвертов (внутри группы — шаг сетки). */
 const GROUP_GAP = 90;
 
-/** Поле вокруг доски на экране, px: рама пробки видна целиком. */
-export const BOARD_PAD = 24;
+/**
+ * Кадр комнаты (ART-127, T-34): снят 5184 × 2592 с запасом — середина 16 : 9 (3840 × 2160) лежит у
+ * нижнего края и видна целиком в окне любой формы, запас закрывает остальное окно.
+ */
+export const ROOM_FRAME = { width: 5184, height: 2592, safeWidth: 3840, safeHeight: 2160 } as const;
+
+/**
+ * Точек окна на точку кадра комнаты: середина 16 : 9 входит в окно целиком, а кадр с запасом
+ * закрывает окно без полей (окно выше 3 : 2 или шире 21 : 9 — кадр растёт, края середины срезаются).
+ */
+export const frameScale = (vp: { width: number; height: number }): number =>
+  Math.max(
+    Math.min(vp.width / ROOM_FRAME.safeWidth, vp.height / ROOM_FRAME.safeHeight),
+    vp.height / ROOM_FRAME.height,
+    vp.width / ROOM_FRAME.width,
+  );
+
+/**
+ * Какую долю высоты середины кадра занимает пробка, когда камера стоит у доски (поза «Стена» —
+ * в 1,4128 м от стены, угол 45°; пробка 1,8715 × 0,8625 м): мир доски (WALL_BOUNDS) ложится на
+ * пробку по высоте (T-34, BD-A).
+ */
+export const CORK_IN_FRAME = 0.86254 / (2 * Math.tan(Math.PI / 8) * 1.41283);
+
+/** Масштаб «вся доска»: высота мира доски (h) — на высоту пробки в кадре. */
+export const boardZoom = (vp: { width: number; height: number }, h: number): number =>
+  (CORK_IN_FRAME * ROOM_FRAME.safeHeight * frameScale(vp)) / h;
 
 /** Колонок в группе вскрытого конверта: группы ложатся вширь, а не друг под другом. */
 export const GROUP_COLS = 6;
@@ -876,17 +908,15 @@ export function openAll(state: PlayerState, materials: Material[]): PlayerState 
 }
 
 /**
- * Камера «вся доска» (WB-C, ZM-B; решения автора 10.11): пробка целиком, по центру экрана, с
- * полем BOARD_PAD. Со стола доска видна так, к стене подходят в этот же вид, и дальше него
- * не отдалить — со стола и у стены одна и та же доска.
+ * Камера «вся доска» (WB-C, ZM-B; решения автора 10.11): пробка целиком, по центру экрана. Со
+ * стола доска видна так, к стене подходят в этот же вид, и дальше него не отдалить — со стола и у
+ * стены одна и та же доска. С кадрами комнаты (T-34): мир доски — на пробке кадра, вокруг — рама и
+ * стена; поля BOARD_PAD больше нет.
  */
 export function boardCamera(vp: { width: number; height: number }): Camera {
   const w = WALL_BOUNDS.right - WALL_BOUNDS.left;
   const h = WALL_BOUNDS.bottom - WALL_BOUNDS.top;
-  const zoom = Math.max(
-    ZOOM_MIN,
-    Math.min((vp.width - 2 * BOARD_PAD) / w, (vp.height - 2 * BOARD_PAD) / h),
-  );
+  const zoom = Math.max(ZOOM_MIN, boardZoom(vp, h));
   const round = (n: number) => Math.round(n * 1e4) / 1e4;
   return {
     x: round((vp.width - w * zoom) / 2 - WALL_BOUNDS.left * zoom),

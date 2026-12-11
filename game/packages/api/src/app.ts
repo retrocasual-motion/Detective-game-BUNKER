@@ -28,6 +28,7 @@ import {
   PORTION_2,
   readSaved,
   reconcile,
+  roomFile,
   type SiteFormId,
   type SitePage,
   type VerdictAnswer,
@@ -290,6 +291,21 @@ export function createApp({
     }
     const all = Readable.toWeb(createReadStream(file)) as ReadableStream;
     return c.body(all, 200, { ...head, 'content-length': String(size) });
+  });
+
+  // Кадры комнаты следователя (T-34): только имена из белого списка `roomFile`, любому вошедшему.
+  app.get('/api/room/:name', async (c) => {
+    const m = roomFile(c.req.param('name'));
+    if (!m || !mediaDir) return c.notFound();
+    const file = join(mediaDir, m.path);
+    const size = (await stat(file).catch(() => null))?.size;
+    if (size === undefined) return c.notFound();
+    const all = Readable.toWeb(createReadStream(file)) as ReadableStream;
+    return c.body(all, 200, {
+      'content-type': m.type,
+      'content-length': String(size),
+      'cache-control': 'private, max-age=86400',
+    });
   });
 
   type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];

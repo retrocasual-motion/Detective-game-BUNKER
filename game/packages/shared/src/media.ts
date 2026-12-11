@@ -55,3 +55,36 @@ export const stubNames = (): string[] =>
 
 /** Адрес файла медиа для игры. */
 export const mediaUrl = (name: keyof typeof MEDIA & string) => `/api/media/${name}`;
+
+/**
+ * Кадры комнаты следователя (ART-127, T-34): готовые снимки лёгкой страницы демо — кадр стола при
+ * горящей и погашенной лампе, плита доски, опорные кадры пути к доске и к телефону с глубиной и
+ * масками, карта света доски, описания кадров (`lite.json`, `live.json`, `desk.json`). Лежат в медиа вне git одной папкой; сервер отдаёт по `/api/room/<имя>` только имена этого
+ * вида — в папке рядом черновики и запасные сборки. Не привязаны к материалу дела: комната видна
+ * любому вошедшему игроку. Нет папки (CI, чужая машина) — 404, игра рисует серую комнату.
+ */
+export const ROOM_MEDIA_DIR = 'probes/3d/desk_demo/lite';
+
+const ROOM_FILE =
+  /^(?:(?:lite|live|desk)\.json|(?:room|plate)_(?:on|off)\.webp|(?:path|fly)_(?:on|off)_[1-8]\.webp|(?:pd|pm|fd|fm)_[0-8]\.png|light_(?:on|off)\.png)$/;
+
+/** Резкая фактура пробки для доски вблизи (`plate.ck` в `lite.json`). */
+export const ROOM_CORK = 'cork_d.jpg';
+
+/** Файл кадров комнаты по имени: путь в папке медиа и тип; чужое имя — null. */
+export function roomFile(name: string): { path: string; type: string } | null {
+  // Фактура пробки вблизи — общая карта демо, лежит рядом с папкой кадров.
+  if (name === ROOM_CORK) return { path: 'probes/3d/desk_demo/tex/cork_d.jpg', type: 'image/jpeg' };
+  if (!ROOM_FILE.test(name)) return null;
+  return {
+    path: `${ROOM_MEDIA_DIR}/${name}`,
+    type: name.endsWith('.json')
+      ? 'application/json'
+      : name.endsWith('.png')
+        ? 'image/png'
+        : 'image/webp',
+  };
+}
+
+/** Адрес файла кадров комнаты для игры. */
+export const roomUrl = (name: string) => `/api/room/${name}`;

@@ -141,9 +141,16 @@ test.describe('с анимацией', () => {
       .poll(async () => zoomOf(await world.getAttribute('style')))
       .toBeGreaterThan(fit * 1.5);
     const mine = zoomOf(await world.getAttribute('style'));
-    // …стена → стол: масштаб перетекает (есть промежуточные значения), а не скачет.
+    // …стена → стол: масштаб перетекает (есть промежуточные значения), а не скачет: по кадрам он
+    // только убывает, и между «своим» и общим видом есть хотя бы два разных промежуточных значения.
+    // Раньше ждали «больше трёх» промежуточных кадров: с кадрами комнаты в автотестах (программная
+    // отрисовка) кадр перехода идёт ~100 мс — за 0,6 с их шесть-семь, и счёт мерил бы скорость
+    // машины; взамен добавлена проверка «только убывает» (скачок назад её не проходит).
     const seen = await run('ArrowDown');
-    expect(seen.filter((f) => f.z > fit * 1.05 && f.z < mine * 0.95).length).toBeGreaterThan(3);
+    const mid = new Set(seen.filter((f) => f.z > fit * 1.05 && f.z < mine * 0.95).map((f) => f.z));
+    expect(mid.size).toBeGreaterThanOrEqual(2);
+    for (let i = 1; i < seen.length; i++)
+      expect(seen[i]?.z ?? 0).toBeLessThanOrEqual((seen[i - 1]?.z ?? 0) + 1e-6);
     expect(seen.at(-1)?.z).toBeCloseTo(fit, 3);
     // Одно движение: полёт кончился — доска на экране уже стоит (без второго движения
     // вдогонку и без скачка в конце: CSS-переход на камере доски накладывался на кадры).
@@ -176,7 +183,7 @@ test('со стола доска видна целиком: приближени
   await expect.poll(() => world.getAttribute('style')).toBe(desk);
 });
 
-test('у стены и со стола — одна доска (WB-C): пробка целиком, по центру, с полем; дальше не отдалить', async ({
+test('у стены и со стола — одна доска (WB-C): вся доска на пробке кадра, по центру; дальше не отдалить', async ({
   page,
 }) => {
   const world = page.locator('.wall .canvas-world');
@@ -186,8 +193,11 @@ test('у стены и со стола — одна доска (WB-C): проб�
   expect(await world.getAttribute('style')).toBe(desk);
   const cork = await page.locator('.wall .canvas-surface').boundingBox();
   if (!cork) throw new Error('нет пробки');
-  // Пробка 16:9 на экране 1366×768: поля по 24 px по одной оси, по центру по обеим.
-  expect(Math.min(cork.x, cork.y)).toBeCloseTo(24, 0);
+  // Мир доски лежит на пробке кадра комнаты (T-34c): по высоте — доля пробки в кадре (0,737 высоты
+  // окна 16 : 9), по центру по обеим осям; вокруг — рама и стена кадра, а не поле в 24 px, как было
+  // с доской во весь экран.
+  expect(cork.height / 768).toBeCloseTo(0.737, 2);
+  expect(cork.y).toBeGreaterThan(24);
   expect(1366 - (cork.x + cork.width)).toBeCloseTo(cork.x, 0);
   expect(768 - (cork.y + cork.height)).toBeCloseTo(cork.y, 0);
   // Колесо «от себя» — доска не мельчает: это и есть самый общий вид.

@@ -50,10 +50,13 @@ const SIZE: Record<string, [number, number, number]> = {
   radio: [0.26, 0.16, 0.1],
   // Открытая папка дела (автор 27.11 — вещь стола: тянут — едут листы на ней): 25 × 31 см на столе
   // (делим на ITEM_SCALE — размер как у прежней нарисованной папки).
-  folder: [0.25 / 0.89, 0.31 / 0.89, 0.002],
+  folder: [0.25, 0.31, 0.002],
 };
-/** Листы и устройства на столе меньше настоящих — как вещи следователя (DESK_SCALE, автор 25.11: ×0,85, затем +5 %). */
-const ITEM_SCALE = 0.89;
+/**
+ * Листы и устройства на столе — в настоящих размерах, как стол и вещи следователя в кадре комнаты
+ * (T-34; прежде ×0,89 — автор 25.11, как DESK_SCALE).
+ */
+const ITEM_SCALE = 1;
 export const sizeOf = (kind: string): [number, number, number] => {
   const [w, d, t] = SIZE[kind] ?? (SIZE.sheet as [number, number, number]);
   return [w * ITEM_SCALE, d * ITEM_SCALE, t];
