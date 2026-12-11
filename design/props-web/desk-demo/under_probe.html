@@ -12,7 +12,7 @@ import { buildUnder } from './under.js';
 import { buildEvBoxDummy } from './dev70/evbox_dummy.js';
 const P = new URLSearchParams(location.search), pf = (k, d) => (P.get(k) != null ? parseFloat(P.get(k)) : d), W = pf('w', 1600), H = pf('h', 900);
 const cv = document.getElementById('c'), R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true });
-R.setPixelRatio(1); R.setSize(W, H, false); cv.style.width = W + 'px'; cv.style.height = H + 'px'; R.setClearColor(0x000000, 0); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+R.setPixelRatio(1); R.setSize(W, H, false); cv.style.width = W + 'px'; cv.style.height = H + 'px'; R.setClearColor(0x000000, 0); R.shadowMap.enabled = true; R.shadowMap.type = THREE.VSMShadowMap;
 R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = pf('exp', 1); R.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(45, W / H, 0.05, 20); cam.rotation.order = 'YXZ';
 const CD = { y: 1.24, z: 1.17, p: -11 }, CU = { y: pf('uy', 0.95), z: pf('uz', 1.25), p: pf('up', -34) }, eyeAt = (c, out) => out.set(0, CD.y + (CU.y - CD.y) * c, CD.z + (CU.z - CD.z) * c), ED = eyeAt(0, new THREE.Vector3()), EU = eyeAt(1, new THREE.Vector3()), E = new THREE.Vector3();

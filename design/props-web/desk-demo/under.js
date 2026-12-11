@@ -23,7 +23,7 @@ export function buildUnder(THREE, o = {}) {
     const e = put(new THREE.Mesh(geo, m), x, y, z, q.cast); if (q.solid) solids.push(new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(x, y, z), new THREE.Vector3(w, h, d))); return e; };
   const wrod = (r, len, m, x, y, z) => { const geo = new THREE.CylinderGeometry(r, r, len, 14, 1, true), uv = geo.attributes.uv, ou = rnd(), ov = rnd(); for (let i = 0; i < uv.count; i++) uv.setXY(i, ou + uv.getY(i) * len / TU, ov + uv.getX(i) * 2 * Math.PI * r / TV); geo.rotateZ(Math.PI / 2); return put(new THREE.Mesh(geo, m), x, y, z); };
   // ---- пол: старые широкие доски идут от стола к сидящему (фактура NB3 UF-2, 2 × 2 м), рельеф щелей и матовость — из неё же
-  const mFloor = new THREE.MeshStandardMaterial({ map: tex('floor_p_a.jpg', true), normalMap: tex('floor_p_n.png'), normalScale: new THREE.Vector2(0.9, 0.9), roughnessMap: tex('floor_p_r.jpg'), roughness: 1, metalness: 0, color: new THREE.Color(0.96, 0.9, 0.84).multiplyScalar(Q.floor || 0.8) });
+  const mFloor = new THREE.MeshStandardMaterial({ map: tex('floor_p_a.jpg', true), normalMap: tex('floor_p_n.png'), normalScale: new THREE.Vector2(0.9, 0.9), roughnessMap: tex('floor_p_r.jpg'), roughness: 1, metalness: 0, color: new THREE.Color(0.96, 0.9 * (Q.fg || 1.3), 0.84 * (Q.fb || 1.7)).multiplyScalar(Q.floor || 2.7) });
   { const geo = new THREE.PlaneGeometry(6, 4.4).rotateX(-Math.PI / 2), uv = geo.attributes.uv, p = geo.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, (p.getX(i) + 1.08) / 2, (1.62 - (p.getZ(i) + 0.9)) / 2); put(new THREE.Mesh(geo, mFloor), 0, 0, 0.9, false); }
   // ---- стена за столом и плинтус (видны в просвете под задней стенкой и сбоку от стола)
   put(new THREE.Mesh(new THREE.PlaneGeometry(6, 0.72), new THREE.MeshStandardMaterial({ color: 0x4d5249, roughness: 0.93 })), 0, 0.36, WZ, false);
@@ -62,13 +62,13 @@ export function buildUnder(THREE, o = {}) {
   for (const b of o.boxes || []) { const q = b.build(); q.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); if (b.k) q.scale.setScalar(b.k); q.position.set(...b.at); q.rotation.y = b.ry || 0; g.add(q); boxes[b.id] = q; left += 1; q.userData.ready.then(() => { left -= 1; if (!left) done(); }); }
   // ---- свет. Главный — свет комнаты, входящий под стол спереди-сверху: тень кромки стола ложится на крышки коробов, глубина ниши темнее.
   // Заполняющий «под столом» — очень мягкий, без теней: чтобы задняя стенка и бока читались, как на референсе. Лампа погашена — тот же рисунок, холодный и тёмный.
-  const key = new THREE.SpotLight(0xffffff, 1, 0, 0.5, 1, 1.3), fill = new THREE.HemisphereLight(0xffffff, 0x000000, 0.1), soft = new THREE.PointLight(0xffffff, 0, 2.2, 1.3), rim = new THREE.PointLight(0xffffff, 0, 2.6, 1.5);
-  key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.012; key.shadow.camera.near = 0.3; key.shadow.camera.far = 5;
-  soft.position.set(-0.1, 0.52, 0.2); rim.position.set(0.1, 0.8, 1.25); g.add(key, key.target, fill, soft, rim);
-  const setLamp = (on) => { const t = on === true ? 1 : on === false ? 0 : Math.min(1, Math.max(0, +on || 0)), mx = (a, b) => b + (a - b) * t, c = [mx(1.0, 0.62), mx(0.86, 0.74), mx(0.7, 1.0)], k = mx(1, Q.offK || 0.7), kr = mx(1, Q.offR || 1.1);      /* on — да/нет или доля 0…1 (лампа разгорается) */
-    key.color.setRGB(...c); key.intensity = (Q.key || 3.4) * k; key.position.set(Q.kx != null ? Q.kx : -0.2, Q.ky || 2.0, Q.kz || 1.38); key.target.position.set(0.02, 0.1, 0.12); key.target.updateMatrixWorld();
-    fill.color.setRGB(...c); fill.groundColor.setRGB(c[0] * 0.2, c[1] * 0.18, c[2] * 0.16); fill.intensity = (Q.fill || 0.13) * mx(1, Q.offF || 3.2);
-    soft.color.setRGB(...c); soft.intensity = (Q.soft || 0.42) * k; rim.color.setRGB(...c); rim.intensity = (Q.rim || 0.5) * kr; };
+  const key = new THREE.SpotLight(0xffffff, 1, 0, 0.5, 1, 1.3), fill = new THREE.HemisphereLight(0xffffff, 0x000000, 0.1), soft = new THREE.PointLight(0xffffff, 0, 2.2, 1.3), rim = new THREE.PointLight(0xffffff, 0, 2.6, 1.5), bnc = new THREE.HemisphereLight(0x000000, 0xffffff, 0);      /* bnc — отсвет от пола: светит снизу, на стенки и передние грани, а крышки коробов не трогает */
+  key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.012; key.shadow.camera.near = 0.3; key.shadow.camera.far = 5; key.shadow.radius = Q.sr || 7; key.shadow.blurSamples = 16;      /* мягкий край тени кромки — при VSMShadowMap у страницы */
+  soft.position.set(-0.1, 0.52, 0.2); rim.position.set(0.1, 0.8, 1.25); g.add(key, key.target, fill, soft, rim, bnc);
+  const setLamp = (on) => { const t = on === true ? 1 : on === false ? 0 : Math.min(1, Math.max(0, +on || 0)), mx = (a, b) => b + (a - b) * t, c = [mx(1.0, 0.62), mx(0.86, 0.74), mx(0.7, 1.0)], k = mx(1, Q.offK || 0.95), kr = mx(1, Q.offR || 1.0);      /* on — да/нет или доля 0…1 (лампа разгорается) */
+    key.color.setRGB(...c); key.intensity = (Q.key || 2.7) * k; key.position.set(Q.kx != null ? Q.kx : -0.2, Q.ky || 2.0, Q.kz || 1.12); key.target.position.set(0.02, 0.1, 0.12); key.target.updateMatrixWorld();
+    fill.color.setRGB(...c); fill.groundColor.setRGB(c[0] * 0.2, c[1] * 0.18, c[2] * 0.16); fill.intensity = (Q.fill || 0.05) * mx(1, Q.offF || 1.0);
+    soft.color.setRGB(...c); soft.intensity = (Q.soft != null ? Q.soft : 0.05) * k; rim.color.setRGB(...c); rim.intensity = (Q.rim || 0.3) * kr; bnc.groundColor.setRGB(...c); bnc.intensity = (Q.bnc != null ? Q.bnc : 0.6) * k; };
   setLamp(true);
   return { group: g, boxes, key, fill, soft, setLamp, ready, slab, solids };
 }
