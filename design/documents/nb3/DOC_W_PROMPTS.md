@@ -310,3 +310,5 @@ DOC-W10. Image 1 is a scanned form document. Keep every letter, number, line, ta
   Тон и пятна — `design/tools/doc_aging/paper_clean.py act10_w2.png act10_clean.png act10_w2c.png --keep
   1400,0,1588,260`: пятна σ 2–60 px ×0,25, крупный тон σ 150 ×0,3, волокно как было; в зоне загиба — только сам загиб
   и тень. Средний тон пустой бумаги 225 → 240. Отверстия → `10/final/act10_c.png`.
+- Автор (11.12): «первый вариант нравится» — бумага как дал NB3, без чистки тона (paper_clean не применяем).
+  Предложен тот же вид с мелким загибом: `10/act10_w2.png` → отверстия → `10/final/act10_s.png`. Ждёт подтверждения.
