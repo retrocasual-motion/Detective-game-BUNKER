@@ -254,6 +254,11 @@ interface GameStore {
   deskStep(d: 1 | -1): void;
   /** Оставить открытый лист на столе (или снова отпустить на стену). */
   toggleKeep(): void;
+  /**
+   * «▼ На стол» (BT-A, ART-83): открытый лист остаётся на столе (у «Входящих» — в лотке), сразу
+   * приходит следующий документ серии; последний — просмотрщик закрывается.
+   */
+  putOnDesk(): void;
   /** Открыть материал листом (экран устройства в 4a). */
   readMaterial(materialId: string): void;
   /** Повесить лист из «Входящих» на стену — в середину видимой части стены. */
@@ -615,6 +620,17 @@ export const useGame = create<GameStore>((set, get) => {
       set({ deskRun: { ...run, keep } });
     },
 
+    putOnDesk() {
+      const run = get().deskRun;
+      const id = get().viewerId;
+      if (!run || !id || !run.ids.includes(id)) return;
+      const keep = run.keep.includes(id) ? run.keep : [...run.keep, id];
+      set({ deskRun: { ...run, keep } });
+      const next = run.ids[run.ids.indexOf(id) + 1];
+      if (next) get().deskStep(1);
+      else get().closeViewer();
+    },
+
     readFrom(materialId, back) {
       get().openViewer(materialId);
       if (get().viewerId === materialId) set({ held: null, backTo: back });
@@ -639,7 +655,8 @@ export const useGame = create<GameStore>((set, get) => {
       if (!s) return;
       const ids = inboxIds(s, get().materials);
       get().openViewer(materialId);
-      if (get().viewerId === materialId && ids.length > 1 && ids.includes(materialId))
+      // Серия — и у одного листа: «▼ На стол» и «прочитанное — на стену» работают так же (ART-83).
+      if (get().viewerId === materialId && ids.includes(materialId))
         set({
           deskRun: { ids, read: [materialId], keep: [], source: 'inbox', label: 'Входящие' },
         });
@@ -895,14 +912,16 @@ export const useGame = create<GameStore>((set, get) => {
       const run = get().deskRun;
       if (run) {
         set({ deskRun: null });
-        // На стену само уходит только прочитанное со стола (DC-B); лоток и стена — как были.
-        const file =
-          (run.source ?? 'desk') === 'desk' ? run.read.filter((id) => !run.keep.includes(id)) : [];
-        if (file.length) {
+        // На стену само уходит прочитанное со стола (DC-B) и из «Входящих» (ART-83, вместо
+        // INBOX-DESK); положенное «▼ На стол» остаётся. Листы со стены и из коробки — как были.
+        const source = run.source ?? 'desk';
+        const file = run.read.filter((id) => !run.keep.includes(id));
+        if (source === 'desk' && file.length) {
           const before = onWallNow(get().state);
           get().updateState((s) => fileFromDesk(s, file));
           markNew(before);
         }
+        if (source === 'inbox') for (const id of file) get().pinToWall(id);
       }
       // Лист вынут из вещи в руках (readFrom) — вещь снова в руках.
       const back = get().viewerId ? get().backTo : null;

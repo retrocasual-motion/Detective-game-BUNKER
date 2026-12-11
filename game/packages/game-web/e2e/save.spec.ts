@@ -65,11 +65,12 @@ for (const [id, query] of [
   test(`RV-23: таблица листа ${id} читается целиком — не шире листа`, async ({ page }) => {
     await toWall(page);
     await openBySearch(page, id, query);
-    // Таблица не шире того, что её держит: строки листа или обёртки широкой таблицы.
+    // Таблица не шире того, что её держит: строки листа или обёртки широкой таблицы. Обе ширины —
+    // в раскладке листа: на экране лист стоит в масштабе (RS-C, T-27), рамка на экране — крупнее.
     const fit = await page.evaluate(() => {
-      const t = document.querySelector('.viewer-paper table');
+      const t = document.querySelector<HTMLElement>('.viewer-paper table');
       const box = t?.parentElement;
-      return t && box ? { scroll: t.getBoundingClientRect().width, client: box.clientWidth } : null;
+      return t && box ? { scroll: t.offsetWidth, client: box.clientWidth } : null;
     });
     const f = must(fit, 'таблица в листе');
     expect(f.scroll).toBeLessThanOrEqual(f.client + 1);

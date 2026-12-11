@@ -175,7 +175,12 @@ export function MenuTab() {
   const go = useMenu((m) => m.go);
   if (screen !== 'game') return null;
   return (
-    <button type="button" className="menu-tab" data-testid="menu-tab" onClick={() => go('menu')}>
+    <button
+      type="button"
+      className="h1-btn menu-tab"
+      data-testid="menu-tab"
+      onClick={() => go('menu')}
+    >
       Меню
     </button>
   );

@@ -2,11 +2,12 @@ import type { View } from '@bunker/shared';
 import type { MouseEvent } from 'react';
 import { type Dir, NAV, VIEW_LABELS } from './views.ts';
 
-const GLYPH: Record<Dir, string> = { left: '‹', right: '›', up: '˄', down: '˅' };
+const GLYPH: Record<Dir, string> = { left: '‹', right: '›', up: '▲', down: '▼' };
 
 /**
- * Стрелки по краям экрана — переход в соседний вид (ROOM-B). Вплотную к краю (UX-F1, MS-2:
- * к краю мышь «бросают» без прицела), подпись видна всегда (UX-F2).
+ * Навигация между видами (ROOM-B) — текстом, без скобок (H1, ART-79): «▲ Стена», «▼ Стол». Зона
+ * щелчка — вплотную к краю (UX-F1, MS-2: к краю мышь «бросают» без прицела), подпись видна всегда
+ * (UX-F2).
  */
 export function NavArrows({ view, onGo }: { view: View; onGo(view: View): void }) {
   // Второй щелчок двойного (detail > 1) — не новый переход: стрелка «Комната» в комнате ведёт
@@ -21,7 +22,7 @@ export function NavArrows({ view, onGo }: { view: View; onGo(view: View): void }
         <button
           key={dir}
           type="button"
-          className={`nav-arrow nav-${dir}`}
+          className={`h1-btn nav-arrow nav-${dir}`}
           data-testid={`nav-${dir}`}
           aria-label={VIEW_LABELS[to]}
           onClick={(e) => go(to, e)}

@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, test, toWall } from './fixtures.ts';
+import { expect, must, test, toWall } from './fixtures.ts';
 
 /** Действие через служебную строку разработки (E2-CHECK-A). */
 async function run(page: Page, line: string) {
@@ -23,7 +23,7 @@ test('пустой лоток «Входящие» на столе — без п
   await expect(page.locator('[data-testid^="inbox-L"]')).toHaveCount(0);
 });
 
-test('открытое ложится во «Входящие» на столе: письмо стоит; прочитать → «На стену» → висит на стене', async ({
+test('открытое ложится во «Входящие» на столе: письмо стоит; прочитали и закрыли — висит на стене (ART-83)', async ({
   page,
 }) => {
   await run(page, 'ОСМОТР | 45__вещи_Д_Миллер.md | увеличить');
@@ -34,8 +34,11 @@ test('открытое ложится во «Входящие» на столе:
   await page.getByTestId('inbox-L945').click();
   const viewer = page.getByTestId('viewer');
   await expect(viewer).toContainText('Aspen Bank');
-  await page.getByTestId('viewer-to-wall').click();
-  await expect(page.getByTestId('viewer-to-wall')).toHaveText('На стене');
+  // Кнопки «Повесить на стену» у листа нет; одно письмо — полосы серии тоже нет.
+  await expect(page.getByTestId('viewer-to-wall')).toHaveCount(0);
+  await expect(viewer.getByRole('button', { name: /на стену/i })).toHaveCount(0);
+  await expect(page.getByTestId('desk-run')).toHaveCount(0);
+  await expect(page.getByTestId('viewer-close')).toHaveText(/^ESC\s*Стол\s*\//);
   // Пока лист открыт — на стене не видно; закрыли — появился и светится (правка автора 10.11).
   await expect(page.getByTestId('wall-L945')).toHaveCount(0);
   await page.keyboard.press('Escape');
@@ -44,6 +47,29 @@ test('открытое ложится во «Входящие» на столе:
   await expect(page.getByTestId('inbox-tray')).toHaveText('Входящие · пусто');
   await toWall(page);
   await expect(page.getByTestId('wall-L945')).toBeInViewport();
+});
+
+test('BT-A: «▼ На стол» у письма из «Входящих» — письмо остаётся на столе в лотке, на стену не уходит', async ({
+  page,
+}) => {
+  await run(page, 'ОСМОТР | 45__вещи_Д_Миллер.md | увеличить');
+  await close(page);
+  await page.getByTestId('inbox-L945').click();
+  await expect(page.getByTestId('viewer')).toContainText('Aspen Bank');
+  const put = page.getByTestId('desk-keep');
+  await expect(put).toHaveText(/^▼\s*На стол$/);
+  // Внизу слева, на нижней строке кнопок.
+  const vp = must(page.viewportSize(), 'окно');
+  const box = must(await put.boundingBox(), 'кнопка');
+  expect(box.x).toBeLessThan(vp.width / 4);
+  expect(box.y + box.height / 2).toBeGreaterThan(vp.height - 64);
+  await put.click();
+  // Последний лист серии — просмотрщик закрылся; письмо в лотке, на стене его нет.
+  await expect(page.getByTestId('viewer')).toBeHidden();
+  await expect(page.getByTestId('inbox-L945')).toBeVisible();
+  await expect(page.getByTestId('inbox-tray')).toHaveText('Входящие · 1');
+  await toWall(page);
+  await expect(page.getByTestId('wall-L945')).toHaveCount(0);
 });
 
 test('письмо из «Входящих» можно мышкой перетащить прямо на доску за столом', async ({ page }) => {
@@ -74,11 +100,12 @@ test('письмо, отпущенное мимо доски, остаётся �
   await expect(page.getByTestId('inbox-L945')).toBeVisible();
 });
 
-test('лист со стены «На стену» не предлагает', async ({ page }) => {
+test('лист со стены ни «На стену», ни «▼ На стол» не предлагает', async ({ page }) => {
   await toWall(page);
   await page.getByTestId('wall-01').click({ position: { x: 25, y: 24 } });
   await expect(page.getByTestId('viewer')).toBeVisible();
   await expect(page.getByTestId('viewer-to-wall')).toHaveCount(0);
+  await expect(page.getByTestId('desk-keep')).toHaveCount(0);
 });
 
 test('у стены записка о поступлении ведёт к столу', async ({ page }) => {
@@ -105,7 +132,7 @@ test('до открытия закрытого материала его тек�
   await expect(page.locator('body')).not.toContainText('Запросы документов');
 });
 
-test('RD-A: «Входящие» читаются подряд — «N из M» и стрелки; закрыли — письма в лотке', async ({
+test('RD-A, ND-A: «Входящие» читаются подряд — «Входящие N из M»; закрыли — прочитанное на стене, непрочитанное в лотке', async ({
   page,
 }) => {
   await run(page, 'ОСМОТР | 45__вещи_Д_Миллер.md | увеличить');
@@ -113,12 +140,31 @@ test('RD-A: «Входящие» читаются подряд — «N из M» 
   await close(page);
   await expect(page.getByTestId('inbox-tray')).toHaveText('Входящие · 2');
   await page.getByTestId('inbox-L946').click();
-  await expect(page.getByTestId('desk-run-count')).toHaveText('Входящие · 1 из 2');
-  // У лотка нет «Оставить на столе»: письма уходят на стену только кнопкой «На стену».
-  await expect(page.getByTestId('desk-keep')).toHaveCount(0);
-  await page.getByTestId('desk-next').click();
-  await expect(page.getByTestId('desk-run-count')).toHaveText('Входящие · 2 из 2');
+  await expect(page.getByTestId('desk-run-count')).toHaveText('Входящие 1 из 2');
+  // Первое письмо прочитали и закрыли, второе не открывали: первое — на стене, второе — в лотке.
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('inbox-tray')).toHaveText('Входящие · 1');
+  await expect(page.getByTestId('inbox-L946')).toHaveCount(0);
+  await expect(page.getByTestId('wall-L946')).toHaveAttribute('data-found', 'true');
+  await expect(page.getByTestId('inbox-L945')).toBeVisible();
+});
+
+test('BT-A: во «Входящих» «▼ На стол» кладёт письмо обратно и сразу даёт следующее; закрыли — прочитанное на стене', async ({
+  page,
+}) => {
+  await run(page, 'ОСМОТР | 45__вещи_Д_Миллер.md | увеличить');
+  await run(page, 'ОСМОТР | 46__вещи_Э_Пирс.md | увеличить');
+  await close(page);
+  await page.getByTestId('inbox-L946').click();
+  await expect(page.getByTestId('desk-run-count')).toHaveText('Входящие 1 из 2');
+  await page.getByTestId('desk-keep').click();
+  // Сразу пришло следующее.
+  await expect(page.getByTestId('desk-run-count')).toHaveText('Входящие 2 из 2');
   await expect(page.getByTestId('viewer')).toContainText('Aspen Bank');
   await page.keyboard.press('Escape');
-  await expect(page.getByTestId('inbox-tray')).toHaveText('Входящие · 2');
+  // L946 положили на стол — в лотке; L945 прочитали — на стене.
+  await expect(page.getByTestId('inbox-tray')).toHaveText('Входящие · 1');
+  await expect(page.getByTestId('inbox-L946')).toBeVisible();
+  await expect(page.getByTestId('wall-L945')).toHaveAttribute('data-found', 'true');
+  await expect(page.getByTestId('wall-L946')).toHaveCount(0);
 });

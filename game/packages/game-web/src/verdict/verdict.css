@@ -1,0 +1,385 @@
+/*
+ * «Решить дело» (ART-80): панель заключения PN-A — тёмная, слева, между строками кнопок; свёрнутая —
+ * карточка CP-A под путём; при чтении широкого листа с открытым блокнотом — вкладка у края (WR-A).
+ * Образцы: design_ui/ui/verdict_PN-A_v2.png, viewer_CP-A.png, viewer_WR-A.png.
+ */
+.verdict-panel {
+  position: absolute;
+  left: calc(16 * var(--u));
+  top: calc(66 * var(--u));
+  bottom: calc(65 * var(--u));
+  z-index: 50;
+  width: var(--folder-width);
+  pointer-events: none;
+  color: var(--h1-text);
+  font: 300 calc(16 * var(--u)) / 1.35 var(--font-ui);
+}
+.verdict-panel .verdict-folder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  padding: 0;
+  background: rgb(8 9 11 / 90%);
+  translate: calc(-100% - 20 * var(--u)) 0;
+  visibility: hidden;
+  transition:
+    translate 0.3s var(--ease-camera),
+    visibility 0s 0.3s;
+  pointer-events: auto;
+}
+.verdict-panel.petition-open .verdict-folder {
+  translate: 0 0;
+  visibility: visible;
+  transition: translate 0.3s var(--ease-camera);
+}
+:root[data-motion="reduce"] .verdict-panel .verdict-folder {
+  transition: none;
+}
+.verdict-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: calc(14 * var(--u));
+  min-height: 0;
+  overflow-y: auto;
+  padding: calc(28 * var(--u)) calc(30 * var(--u)) calc(22 * var(--u));
+}
+/* «‹» — свернуть: ручка на правом крае панели. */
+.verdict-fold {
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  translate: 0 -50%;
+  width: calc(26 * var(--u));
+  height: calc(80 * var(--u));
+  padding: 0;
+  background: rgb(8 9 11 / 90%);
+  border: none;
+  color: var(--h1-text);
+  font: 400 calc(20 * var(--u)) / 1 var(--font-ui);
+  cursor: pointer;
+}
+.verdict-fold:hover,
+.verdict-fold:focus-visible {
+  color: #fff;
+  background: rgb(24 26 30 / 95%);
+}
+.verdict-head,
+.verdict-panel .verdict-count {
+  margin: 0;
+  color: var(--h1-nav);
+  font: var(--h1-mono);
+  letter-spacing: calc(2 * var(--u));
+  text-transform: uppercase;
+  opacity: 1;
+}
+.verdict-steps {
+  display: flex;
+  gap: calc(9 * var(--u));
+  margin: calc(-4 * var(--u)) 0 calc(18 * var(--u));
+}
+.verdict-steps span {
+  width: calc(35 * var(--u));
+  height: 2px;
+  background: rgb(236 234 228 / 25%);
+}
+.verdict-steps .verdict-step-done {
+  background: var(--h1-text);
+}
+.verdict-steps .verdict-step-now {
+  background: var(--h1-red);
+}
+.verdict-panel .verdict-question {
+  margin: 0 0 calc(8 * var(--u));
+  color: #fff;
+  font: 700 calc(27 * var(--u)) / 1.25 var(--font-ui);
+  letter-spacing: calc(2 * var(--u));
+  text-transform: uppercase;
+}
+/* Ответы: люди дела и варианты — тёмные плитки, выбранная — белой рамкой. */
+.verdict-panel :is(.verdict-person, .verdict-option) {
+  background: rgb(236 234 228 / 6%);
+  border: 1px solid rgb(236 234 228 / 22%);
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--h1-text);
+  font: 300 calc(16 * var(--u)) / 1.25 var(--font-ui);
+  letter-spacing: calc(0.5 * var(--u));
+  cursor: pointer;
+}
+.verdict-panel .verdict-option {
+  padding: calc(9 * var(--u)) calc(12 * var(--u));
+}
+.verdict-panel :is(.verdict-person, .verdict-option):hover {
+  background: rgb(236 234 228 / 14%);
+}
+.verdict-panel .verdict-chosen {
+  border-color: #fff;
+  outline: 1px solid #fff;
+  background: rgb(236 234 228 / 16%);
+  color: #fff;
+}
+/* Люди дела — четыре в ряд: десять карточек помещаются в панель без прокрутки. */
+.verdict-panel .verdict-people {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: calc(6 * var(--u));
+}
+.verdict-panel .verdict-person {
+  width: auto;
+  min-width: 0;
+  min-height: 0;
+  justify-content: flex-start;
+  padding: calc(4 * var(--u));
+}
+.verdict-panel .verdict-person-photo {
+  height: calc(52 * var(--u));
+  margin-bottom: calc(4 * var(--u));
+}
+.verdict-panel .verdict-person-name {
+  font-size: calc(12.5 * var(--u));
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+/* Поле для материала: уголки, «перетащите сюда лист». */
+.verdict-panel .petition-field .petition-line {
+  min-height: calc(112 * var(--u));
+  align-items: center;
+  padding: calc(14 * var(--u)) calc(16 * var(--u));
+  border: none;
+  outline: none;
+  --c: var(--h1-text);
+  --l: calc(13 * var(--u));
+  background:
+    linear-gradient(var(--c), var(--c)) left top / var(--l) 1px,
+    linear-gradient(var(--c), var(--c)) left top / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) right top / var(--l) 1px,
+    linear-gradient(var(--c), var(--c)) right top / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) left bottom / var(--l) 1px,
+    linear-gradient(var(--c), var(--c)) left bottom / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) right bottom / var(--l) 1px,
+    linear-gradient(var(--c), var(--c)) right bottom / 1px var(--l);
+  background-repeat: no-repeat;
+  font-family: var(--font-ui);
+}
+.verdict-panel .petition-field.petition-field-target .petition-line {
+  --c: var(--h1-red);
+  background-color: rgb(196 34 34 / 14%);
+}
+/* Заголовок панели — только там, где нет строки «Заключение · вопрос N из 5». */
+.verdict-head:has(+ .verdict-count) {
+  display: none;
+}
+.verdict-attach {
+  align-self: flex-start;
+}
+.verdict-panel .petition-blank {
+  color: var(--h1-nav);
+  font: 300 calc(14 * var(--u)) / 1.4 var(--font-ui);
+  letter-spacing: calc(1.5 * var(--u));
+  text-transform: uppercase;
+}
+.verdict-panel .petition-card {
+  color: var(--color-card-text);
+}
+.verdict-panel .petition-clear {
+  top: calc(8 * var(--u));
+  right: calc(8 * var(--u));
+  background: none;
+  color: var(--h1-nav);
+  font-size: calc(14 * var(--u));
+}
+.verdict-panel .petition-clear:hover {
+  color: #fff;
+}
+/* Низ: «‹ Назад» текстом и «Далее ›» белой заливкой. */
+.verdict-panel .petition-actions {
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(16 * var(--u));
+}
+.verdict-panel .petition-discard {
+  padding: calc(8 * var(--u)) calc(4 * var(--u));
+  border: none;
+  background: none;
+  color: var(--h1-nav);
+  font: 300 calc(18 * var(--u)) / 1 var(--font-ui);
+  letter-spacing: var(--h1-spacing);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.verdict-panel .petition-discard::before {
+  content: "‹ ";
+}
+.verdict-panel .petition-discard:hover {
+  color: #fff;
+}
+.verdict-panel .petition-send {
+  margin-left: auto;
+  padding: calc(9 * var(--u)) calc(22 * var(--u)) calc(9 * var(--u)) calc(25 * var(--u));
+  background: var(--h1-text);
+  border-radius: 0;
+  color: rgb(12 13 15);
+  font: 400 calc(20 * var(--u)) / 1 var(--font-ui);
+  letter-spacing: var(--h1-spacing);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.verdict-panel .petition-send::after {
+  content: " ›";
+}
+.verdict-panel .petition-send:hover:not(:disabled) {
+  background: #fff;
+}
+.verdict-panel .petition-send:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.verdict-panel :is(.verdict-missing, .verdict-note) {
+  margin: 0;
+  color: var(--h1-nav);
+  font-size: calc(14 * var(--u));
+}
+.verdict-panel .verdict-missing {
+  color: rgb(232 120 110);
+}
+.verdict-panel .petition-error {
+  background: rgb(196 34 34 / 18%);
+  border-left: 2px solid var(--h1-red);
+  color: var(--h1-text);
+}
+.verdict-panel .verdict-review {
+  font: 300 calc(15 * var(--u)) / 1.35 var(--font-ui);
+}
+.verdict-panel .verdict-review-a {
+  font-weight: 400;
+  color: #fff;
+}
+.verdict-panel .verdict-edit {
+  color: var(--h1-nav);
+  cursor: pointer;
+}
+.verdict-panel .verdict-sign {
+  rotate: none;
+  margin: calc(10 * var(--u)) 0 0;
+  padding: calc(11 * var(--u)) calc(18 * var(--u));
+  border: 1px solid var(--h1-red);
+  border-radius: 0;
+  background: rgb(196 34 34 / 16%);
+  color: #fff;
+  font: 400 calc(17 * var(--u)) / 1 var(--font-ui);
+  letter-spacing: calc(2.5 * var(--u));
+  cursor: pointer;
+}
+.verdict-panel .verdict-sign:hover:not(:disabled) {
+  background: rgb(196 34 34 / 34%);
+}
+.verdict-panel .verdict-stamp {
+  color: rgb(232 120 110);
+  border-color: rgb(232 120 110);
+  font-family: var(--font-ui);
+}
+
+/* ── Свёрнутая панель: карточка CP-A в левой колонке под путём ── */
+.verdict-card {
+  position: absolute;
+  left: calc(12 * var(--u));
+  top: calc(66 * var(--u));
+  width: calc(268 * var(--u));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(9 * var(--u));
+  padding: calc(8 * var(--u)) calc(12 * var(--u)) calc(14 * var(--u)) calc(17 * var(--u));
+  background: rgb(8 9 11 / 82%);
+  border-left: calc(3 * var(--u)) solid var(--h1-red);
+  pointer-events: auto;
+}
+.verdict-card-open {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(8 * var(--u));
+  width: 100%;
+  padding: calc(6 * var(--u)) 0;
+  background: none;
+  border: none;
+  color: var(--h1-nav);
+  font: 300 calc(13 * var(--u)) / 1 var(--font-ui);
+  letter-spacing: calc(2 * var(--u));
+  text-transform: uppercase;
+  text-align: left;
+  cursor: pointer;
+}
+.verdict-card-open:hover,
+.verdict-card-open:focus-visible {
+  color: #fff;
+}
+/* Развернуть — щелчком по всей карточке (цель крупнее строки со стрелкой); кнопка приложить — поверх. */
+.verdict-card-open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.verdict-card > :not(.verdict-card-open) {
+  position: relative;
+  pointer-events: none;
+}
+.verdict-card > .viewer-whole-to-folder,
+.verdict-card > button:not(.verdict-card-open) {
+  z-index: 1;
+  pointer-events: auto;
+}
+.verdict-card-arrow {
+  color: #fff;
+  font: 700 calc(18 * var(--u)) / 1 var(--font-ui);
+}
+.verdict-card-q {
+  margin: 0;
+  color: #fff;
+  font: 700 calc(19 * var(--u)) / 1.3 var(--font-ui);
+  letter-spacing: calc(1.5 * var(--u));
+  text-transform: uppercase;
+}
+.verdict-card-hint {
+  margin: 0;
+  color: var(--h1-nav);
+  font-size: calc(14 * var(--u));
+}
+/* Лист открыт — карточка под строкой пути. */
+.room:has(.viewer) .verdict-card {
+  top: calc(66 * var(--u));
+}
+/* WR-A: читают широкий лист при открытом блокноте — карточка ужимается во вкладку у края. */
+.room:has(.viewer-reading):has(.notebook-open) .verdict-card {
+  left: 0;
+  width: auto;
+  padding: calc(8 * var(--u)) calc(7 * var(--u));
+}
+.room:has(.viewer-reading):has(.notebook-open) .verdict-card > :not(.verdict-card-open) {
+  display: none;
+}
+.room:has(.viewer-reading):has(.notebook-open) .verdict-card-count {
+  display: none;
+}
+
+/* Панель открыта — путь листа правее её; имя документа не лезет на лист. */
+.viewer-with-folder > .h1-path {
+  left: calc(var(--folder-width) + 44 * var(--u));
+  max-width: calc(150 * var(--u));
+}
+/* Карточка под путём листа: путь — над ней. */
+.room:has(.verdict-card) .viewer > .h1-path {
+  top: calc(62 * var(--u));
+}
+.room:has(.viewer):has(.verdict-card) .verdict-card {
+  top: calc(104 * var(--u));
+}
+
+/* Карточка слева — лист встаёт по центру свободного места правее её; вкладка (WR-A) — почти у края. */
+.room:has(.verdict-card) .viewer {
+  padding-left: calc(280 * var(--u));
+}
+.room:has(.verdict-card):has(.notebook-open) .viewer-reading {
+  padding-left: calc(40 * var(--u));
+}

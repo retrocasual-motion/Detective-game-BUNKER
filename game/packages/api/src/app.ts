@@ -52,6 +52,7 @@ import {
   sessions,
 } from './db/client.ts';
 import { authRoutes, LOCAL_PLAYER, renewSession, SESSION_COOKIE, sessionPlayer } from './login.ts';
+import { MAIL_IMAGES } from './mail/letters.ts';
 import type { Mailer } from './mail/mailer.ts';
 import { phoneLine } from './phone.ts';
 import { awaitsDelivery } from './portion.ts';
@@ -213,7 +214,34 @@ export function createApp({
   });
 
   // Вход по ссылке — без сессии (6a-1).
-  authRoutes(app, { db, auth, mailer, publicUrl, production, materials, now, trustProxy });
+  authRoutes(app, {
+    db,
+    auth,
+    mailer,
+    publicUrl,
+    production,
+    materials,
+    now,
+    trustProxy,
+    mediaDir,
+  });
+
+  // Картинки бланка письма бюро (ART-85): без входа — их запрашивает почтовая программа игрока.
+  // Только два файла из списка; нет папки медиа или файла — 404, письмо читается и без них.
+  app.get('/api/mail/:name', async (c) => {
+    const name = c.req.param('name');
+    const m = Object.hasOwn(MAIL_IMAGES, name) ? MAIL_IMAGES[name] : undefined;
+    if (!m || !mediaDir) return c.notFound();
+    const file = join(mediaDir, m.path);
+    const size = (await stat(file).catch(() => null))?.size;
+    if (size === undefined) return c.notFound();
+    const all = Readable.toWeb(createReadStream(file)) as ReadableStream;
+    return c.body(all, 200, {
+      'content-type': m.type,
+      'content-length': String(size),
+      'cache-control': 'public, max-age=86400',
+    });
+  });
 
   // Остальное — дело игрока из сессии; без входа — 401 (клиент покажет экран входа). Сайты дела —
   // тоже: они открываются в браузерах устройств внутри игры (A-288 п. 9).

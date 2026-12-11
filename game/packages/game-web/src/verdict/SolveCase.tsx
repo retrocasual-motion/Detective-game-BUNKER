@@ -31,7 +31,7 @@ export function SolveCase() {
     <>
       <button
         type="button"
-        className="solve-case"
+        className="h1-btn h1-bracket h1-bracket-red solve-case"
         data-testid="solve-case"
         disabled={busy}
         onClick={run(ask)}

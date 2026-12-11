@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { answerWithNewspaper, expect, fillVerdict, must, test } from './fixtures.ts';
+import { answerWithNewspaper, bringIntoView, expect, fillVerdict, must, test } from './fixtures.ts';
 
 const folder = (page: Page) => page.getByTestId('verdict-folder');
 const question = (page: Page) => page.getByTestId('verdict-question');
@@ -38,9 +38,14 @@ test('форма: пять вопросов по одному, проверка,
   await expect(page.getByTestId('verdict-person-p:moreau')).toHaveAttribute('aria-pressed', 'true');
   await page.getByTestId('verdict-next').click();
 
-  // 2. Почему — карточка материала («В заключение целиком»).
+  // 2. Почему — карточка материала. Панель свернули «‹» — карточка CP-A: «Заключение · вопрос 2 из 5»,
+  // вопрос, а при открытом листе — [Приложить этот документ] (бывшее «В заключение целиком»).
   await expect(question(page)).toHaveText('Почему этот человек так поступил?');
   await page.getByTestId('verdict-corner').click();
+  const mini = page.getByTestId('verdict-card-mini');
+  await expect(mini).toContainText('Заключение · вопрос 2 из 5');
+  await expect(mini).toContainText('Почему этот человек так поступил?');
+  await expect(page.getByTestId('viewer-whole-to-folder')).toHaveCount(0);
   // Газета (15) лежит на столе: «Помним» — Том Бернар.
   // На 3D-столе (автор 25.11) — щелчок по самой газете.
   const paper = must(
@@ -52,7 +57,7 @@ test('форма: пять вопросов по одному, проверка,
     'paper',
   );
   await page.mouse.click(paper.x, paper.y);
-  await expect(page.getByTestId('viewer-whole-to-folder')).toHaveText('В заключение целиком');
+  await expect(mini.getByTestId('viewer-whole-to-folder')).toHaveText('Приложить этот документ');
   await page.getByTestId('viewer-whole-to-folder').click();
   await page.keyboard.press('Escape');
   await expect(folder(page)).toBeVisible();
@@ -143,6 +148,8 @@ test('карточку человека можно перетащить со с�
   await page.keyboard.press('ArrowUp');
   await expect(page.getByTestId('scene')).toHaveAttribute('data-moving', 'false');
   const card = page.getByTestId('wall-p:moreau');
+  // Панель заключения слева (PN-A) закрывает левый край доски — доску двигают, как игрок.
+  await bringIntoView(page, 'p:moreau');
   const from = await card.boundingBox();
   const to = await page.getByTestId('verdict-people').boundingBox();
   if (!from || !to) throw new Error('нет карточки или формы');
@@ -196,18 +203,44 @@ test('конец игры: эпилог → «Завершить дело» → 
   await expect(page.getByTestId('menu-continue')).toHaveText('Вернуться к делу');
 });
 
-test('RV-41, RV-42: папка заключения не закрывает лоток; на вопросе о человеке «В заключение» нет', async ({
+test('PN-A, RV-41, RV-42: панель заключения не закрывает кнопки игры; «‹» — и лоток свободен; на вопросе о человеке «Приложить» нет', async ({
   page,
 }) => {
   await openForm(page);
-  // Лоток «Входящие» под мышью — лоток, не папка заключения.
-  const tray = must(await page.getByTestId('inbox-tray').boundingBox(), 'tray');
-  const hit = await page.evaluate(
-    ([x, y]) => !!document.elementFromPoint(x, y)?.closest('[data-testid="verdict-folder"]'),
-    [tray.x + tray.width / 2, tray.y + tray.height / 2] as const,
-  );
-  expect(hit).toBe(false);
-  // Вопрос 1 — о человеке: открыли лист — кнопки «В заключение целиком» нет.
+  const under = (id: string) =>
+    page.evaluate((tid) => {
+      const el = document.querySelector(`[data-testid="${tid}"]`);
+      if (!el) return 'нет';
+      const r = el.getBoundingClientRect();
+      const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return top?.closest('.verdict-panel')
+        ? 'панель'
+        : top?.closest(`[data-testid="${tid}"]`)
+          ? 'сама'
+          : 'другое';
+    }, id);
+  // Тёмная панель слева между строками кнопок (PN-A): кнопки игры под мышью — сами кнопки.
+  for (const id of ['menu-tab', 'search-tab', 'notebook-tab', 'nav-up'])
+    expect(await under(id), id).toBe('сама');
+  const vp = must(page.viewportSize(), 'окно');
+  const u = Math.min(vp.width / 1280, vp.height / 720);
+  const panel = must(await folder(page).boundingBox(), 'панель');
+  expect(Math.abs(panel.x - 16 * u)).toBeLessThan(2);
+  expect(Math.abs(panel.width - 364 * u)).toBeLessThan(2);
+  expect(panel.y).toBeGreaterThanOrEqual(60 * u);
+  expect(panel.y + panel.height).toBeLessThanOrEqual(vp.height - 60 * u);
+  // «Далее» — белой заливкой.
+  expect(
+    await page.getByTestId('verdict-next').evaluate((b) => getComputedStyle(b).backgroundColor),
+  ).toBe('rgb(236, 234, 228)');
+  // Лоток «Входящие» стоит слева, под панелью (до перестановки стола): «‹» сворачивает панель в
+  // карточку — лоток под мышью снова лоток (RV-41).
+  await page.getByTestId('verdict-corner').click();
+  await expect(folder(page)).toBeHidden();
+  expect(await under('inbox-tray')).not.toBe('панель');
+  await page.getByTestId('verdict-corner').click();
+  await expect(folder(page)).toBeVisible();
+  // Вопрос 1 — о человеке: открыли лист — кнопки «Приложить этот документ» нет.
   const paper = must(
     await page.evaluate(() =>
       (

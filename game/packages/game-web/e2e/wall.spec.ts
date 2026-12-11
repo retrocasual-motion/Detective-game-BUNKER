@@ -194,7 +194,17 @@ test('подпись — щелчок по нити; двойной щелчок
   await expect(input).toBeVisible();
   await input.fill('звонок?');
   await input.press('Enter');
-  await expect(page.locator('.board-thread-label')).toHaveText('звонок?');
+  const label = page.locator('.board-thread-label');
+  await expect(label).toHaveText('звонок?');
+  // TS-A: маленькая тёмная плашка на середине нити, тонкий белый шрифт прописными.
+  await expect(label).toHaveAttribute('filter', 'url(#thread-plate)');
+  await expect(page.locator('#thread-plate feFlood')).toHaveAttribute('flood-color', '#0b0c0e');
+  await expect(label).toHaveCSS('font-weight', '300');
+  await expect(label).toHaveCSS('text-transform', 'uppercase');
+  await expect(label).toHaveCSS('fill', 'rgb(255, 255, 255)');
+  const plate = must(await label.boundingBox(), 'подпись');
+  expect(Math.abs(plate.x + plate.width / 2 - mid.x), 'плашка на середине нити').toBeLessThan(6);
+  expect(Math.abs(plate.y + plate.height / 2 - mid.y), 'плашка на середине нити').toBeLessThan(6);
 
   await page.mouse.dblclick(mid.x + 40, mid.y);
   await expect(page.getByTestId('thread-p:cole-p:hale')).toHaveCount(0);

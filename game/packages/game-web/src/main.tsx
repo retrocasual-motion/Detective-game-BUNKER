@@ -8,6 +8,7 @@ import { loadFonts } from './theme/fonts.ts';
 import './theme/fonts.css';
 import './theme/tokens.css';
 import './app.css';
+import './theme/h1.css';
 
 initMotion();
 initInput();

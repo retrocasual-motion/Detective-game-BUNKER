@@ -1,5 +1,5 @@
 import { CARD_W, type ContainerId, SERVER_DISC_ID } from '@bunker/shared';
-import { useMemo, useRef, useState } from 'react';
+import { type CSSProperties, useMemo, useRef, useState } from 'react';
 import { startGhostDrag } from '../canvas/ghostDrag.ts';
 import { screenToWorld } from '../canvas/math.ts';
 import { deskTookPress } from '../desk3d/took.ts';
@@ -108,8 +108,7 @@ export function DeskHotspots({
             className={`desk-spot${o.fresh ? ' desk-spot-fresh' : ''}`}
             data-testid={o.hotspot.kind === 'computer' && !o.testId ? 'computer-monitor' : o.testId}
             aria-label={o.label}
-            title={o.label}
-            style={grow(r)}
+            style={{ ...grow(r), '--spot-h': `${grow(r).height}px` } as CSSProperties}
             onPointerDown={(e) => {
               // Нажатие взял лист или устройство перед вещью (3D-стол, took.ts).
               if (deskTookPress()) return;
@@ -220,6 +219,19 @@ export function DeskHotspots({
               }
             }}
           >
+            {/* Наведение (H1, ART-79): белые уголки с тёмной подкладкой и имя вещи на выноске. */}
+            <span className="h1-corners" aria-hidden="true" />
+            {o.label && o.hotspot.kind !== 'lamp' && (
+              <span
+                className={`h1-lead${r.left + r.width / 2 > window.innerWidth * 0.7 ? ' h1-lead-left' : ''}`}
+                aria-hidden="true"
+              >
+                <span className="h1-lead-dot" />
+                <span className="h1-lead-line" />
+                {/* Имя — через data-name: текст кнопки (бирка, чтение с экрана) не меняется. */}
+                <span className="h1-lead-name" data-name={o.label.split(' — ')[0]} />
+              </span>
+            )}
             {o.tag && (
               <span
                 className={`device-tag${o.tagInside ? ' device-tag-inside' : ''}${o.tagLine ? ' device-tag-line' : ''}`}

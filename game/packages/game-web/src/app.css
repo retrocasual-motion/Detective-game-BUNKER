@@ -122,9 +122,6 @@ button {
 }
 /* Под курсором — нейтральный тонкий контур (RV-2): жёлтый — только у нового («сюда смотреть»), чтобы
    два смысла не путались. */
-.desk-spot:hover {
-  border-color: rgb(255 255 255 / 40%);
-}
 .desk-label {
   position: absolute;
   pointer-events: none;
@@ -144,83 +141,7 @@ button {
   rotate: -3deg;
 }
 
-/* Стрелки по краям экрана: маленькие, проявляются при наведении. */
-.nav-arrow {
-  position: absolute;
-  z-index: 30;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-1);
-  background: var(--color-nav-bg);
-  color: var(--color-text);
-  border: none;
-  opacity: 0.7;
-  transition: opacity 0.15s;
-}
-.nav-arrow:hover {
-  opacity: 1;
-}
-.nav-glyph {
-  font-size: 28px;
-  line-height: 1;
-}
-.nav-label {
-  font-size: 11px;
-}
-.nav-left,
-.nav-right {
-  top: 50%;
-  min-width: var(--nav-size);
-  min-height: calc(var(--nav-size) * 2);
-  margin-top: calc(var(--nav-size) * -1);
-  padding: var(--space-1) var(--space-2);
-  flex-direction: column;
-  white-space: nowrap;
-}
-/* Вплотную к краю экрана; скругление — только с внутренней стороны. */
-.nav-left {
-  left: 0;
-  border-radius: 0 var(--radius) var(--radius) 0;
-  transition: left 0.25s var(--ease-camera);
-}
-/* Открытая папка слева — стрелка встаёт у её края, а не под ней. */
-.room:has(.petition-open) .nav-left {
-  left: calc(var(--space-4) + var(--folder-width) + var(--space-1));
-}
-.nav-right {
-  right: 0;
-  border-radius: var(--radius) 0 0 var(--radius);
-}
-.nav-up,
-.nav-down {
-  left: 50%;
-  height: var(--nav-size);
-  min-width: calc(var(--nav-size) * 2);
-  padding: 0 var(--space-2);
-  transform: translateX(-50%);
-}
-.nav-up {
-  top: 0;
-  border-radius: 0 0 var(--radius) var(--radius);
-}
-.nav-down {
-  bottom: 0;
-  border-radius: var(--radius) var(--radius) 0 0;
-}
-/* Под вкладкой «Поиск», а не на ней (R5-05): вкладка остаётся нажимаемой. */
-.save-error {
-  position: absolute;
-  top: 44px;
-  right: var(--space-4);
-  z-index: 60;
-  pointer-events: none;
-  padding: var(--space-1) var(--space-2);
-  background: var(--color-surface);
-  color: var(--color-danger);
-  border-radius: var(--radius);
-}
-
+/* Стрелки навигации, «Меню», «Решить дело», «Поиск», уголки наведения — theme/h1.css (H1, ART-79). */
 /* Папка запроса (PET-A; этап 3): уголки внизу слева — по черновику; открытая — слева на
    треть экрана, без затемнения. Внутри — бланк: поля — строки (UX-K1, K2). */
 .petition {
@@ -562,30 +483,48 @@ button {
   background: transparent;
   border-radius: var(--radius);
 }
-/* Кнопка «В запрос» у конца выделенной строки (K-A). */
-.to-petition {
-  position: fixed;
-  z-index: 60;
-  translate: -50% 0;
-  padding: var(--space-1) var(--space-3);
-  background: var(--color-folder);
-  color: var(--color-card-text);
-  border: none;
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-paper-lifted);
-  font-size: 14px;
-}
-/* Кнопки у выделения (A-272): «На стену» и, пока открыта форма заключения, «В заключение». */
+/* Плашка у конца выделенной строки (PP-A, ART-83): [В заключение] · На стену. */
 .sel-actions {
   position: fixed;
   z-index: 60;
-  translate: -50% 0;
+  translate: calc(10 * var(--u)) -100%;
   display: flex;
-  gap: var(--space-1);
+  align-items: center;
+  gap: calc(4 * var(--u));
+  padding: calc(4 * var(--u)) calc(8 * var(--u));
+  background: rgb(11 12 14 / 94%);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 45%);
 }
-.sel-actions .to-petition {
-  position: static;
-  translate: none;
+.to-petition {
+  position: relative;
+  padding: calc(6 * var(--u)) calc(8 * var(--u));
+  background: none;
+  border: none;
+  color: var(--h1-nav);
+  font: 300 calc(15 * var(--u)) / 1 var(--font-ui);
+  letter-spacing: calc(2 * var(--u));
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.to-petition:hover,
+.to-petition:focus-visible {
+  color: #fff;
+}
+/* Главное действие — в скобках. */
+.sel-main {
+  padding: calc(6 * var(--u)) calc(11 * var(--u)) calc(6 * var(--u)) calc(13 * var(--u));
+  color: var(--h1-text);
+  --bracket: var(--h1-bracket);
+  --t: calc(5 * var(--u));
+  background:
+    linear-gradient(var(--bracket), var(--bracket)) left top / 1px 100%,
+    linear-gradient(var(--bracket), var(--bracket)) left top / var(--t) 1px,
+    linear-gradient(var(--bracket), var(--bracket)) left bottom / var(--t) 1px,
+    linear-gradient(var(--bracket), var(--bracket)) right top / 1px 100%,
+    linear-gradient(var(--bracket), var(--bracket)) right top / var(--t) 1px,
+    linear-gradient(var(--bracket), var(--bracket)) right bottom / var(--t) 1px;
+  background-repeat: no-repeat;
 }
 /* Письмо-ответ на стене и в просмотрщике: лист с синей полоской конверта. */
 .paper-letter {
@@ -982,13 +921,11 @@ button {
   position: absolute;
   inset: 0;
   z-index: 40;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  /* Поля сверху и снизу равны — лист встаёт ровно в центр экрана. */
-  padding: calc(var(--corner-height) + var(--space-3)) var(--space-4);
-  background: var(--color-viewer-backdrop);
-  transition: padding-left 0.25s;
+  /* Поля слева и справа — место, занятое панелями: лист встаёт по центру свободного (useSheet). */
+  padding: 0 var(--space-4);
+  /* Сцена за листом слегка размыта и затемнена, как при осмотре вещи (IN-E, VW-B). */
+  background: rgb(5 6 8 / 46%);
+  backdrop-filter: blur(calc(5 * var(--u)));
 }
 /* Открыт блокнот — лист левее него. */
 .viewer-with-notebook {
@@ -999,7 +936,7 @@ button {
 }
 /* Открыта папка запроса — лист встаёт по центру свободного места справа от неё. */
 .viewer-with-folder {
-  padding-left: calc(var(--folder-width) + var(--space-4));
+  padding-left: calc(var(--folder-width) + 46 * var(--u));
 }
 /* Папка запроса и поиск открыты вместе — панель поиска уже (SR-D). */
 :root:has(.petition-open) {
@@ -1009,31 +946,50 @@ button {
 .viewer-with-search {
   padding-right: calc(var(--search-width) + var(--space-4));
 }
-/* Лист всегда одной ширины (не по длине строк) и ровно по центру; кнопки — снаружи справа,
-   они не сдвигают лист. */
+/* Сцена листа — на всё окно; место и масштаб листа считает useSheet (RS-C). В режиме чтения лист
+   в окне от строки пути до нижней строки кнопок: выше и ниже обрезан (SH-2). */
 .viewer-stage {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  /* Колонка ~66 знаков (UX-C1, RD-1): лист уже, шрифт крупнее. */
-  width: min(var(--viewer-paper-width), 100% - 2 * (var(--viewer-tools-width) + var(--space-2)));
-  max-height: 100%;
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0);
+  transition: clip-path 0.3s var(--ease-camera);
 }
-/* Папка слева и поиск справа — лист не держит запас под кнопки с двух сторон: кнопки только
-   справа, лист шире (иначе на 1366×768 он сжимался до нечитаемого). */
-.viewer-with-folder.viewer-with-notebook .viewer-stage,
-.viewer-with-folder.viewer-with-search .viewer-stage {
-  width: min(var(--viewer-paper-width), 100% - var(--viewer-tools-width) - var(--space-2));
-  margin-right: calc(var(--viewer-tools-width) + var(--space-2));
+.viewer-reading .viewer-stage {
+  clip-path: inset(calc(110 * var(--u)) 0 var(--h1-row) 0);
+}
+:root[data-motion="reduce"] .viewer-stage {
+  transition: none;
+}
+/* «▼ На стол» (BT-A): лист уходит вниз на стол, следующий приходит справа. */
+.viewer-leave-desk {
+  animation: viewer-leave-desk 0.26s ease-in both;
+  pointer-events: none;
+}
+.viewer-arrive {
+  animation: viewer-arrive 0.3s var(--ease-camera) both;
+}
+@keyframes viewer-leave-desk {
+  to {
+    translate: 0 44vh;
+    scale: 0.5;
+    opacity: 0;
+  }
+}
+@keyframes viewer-arrive {
+  from {
+    translate: 36vw 0;
+    opacity: 0;
+  }
 }
 /* Выделение в листе — как маркером: это выбор строки для запроса (правка автора 09.11). */
 .viewer-paper ::selection {
-  background: var(--color-marker);
-  color: var(--color-card-text);
+  /* Маркер SL-A: тёплый жёлтый, прозрачный — буквы под ним остаются чёрными. */
+  background: rgb(246 214 92 / 62%);
+  color: inherit;
 }
 .viewer-paper {
   position: relative;
-  width: 100%;
+  width: var(--viewer-paper-width);
   min-height: 0;
   overflow: hidden;
   backface-visibility: hidden;
@@ -1043,17 +999,6 @@ button {
   font: var(--font-size-paper) / 1.5 var(--font-paper);
   box-shadow: var(--shadow-paper-lifted);
   user-select: text;
-}
-.viewer-tools {
-  position: absolute;
-  top: 0;
-  left: calc(100% + var(--space-2) + 30px);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-2);
-  width: var(--viewer-tools-width);
-  flex: none;
 }
 .tool {
   padding: var(--space-1) var(--space-2);
@@ -1574,15 +1519,17 @@ button {
 .board-thread-pulling {
   stroke-dasharray: 6 6;
 }
+/* Подпись нити TS-A (ART-81): тонкий шрифт на тёмной плашке (плашка — фильтр в WallThreads). */
 .board-thread-label {
-  fill: var(--color-text);
-  paint-order: stroke;
-  stroke: var(--color-cork);
-  stroke-width: 4px;
+  fill: #fff;
   pointer-events: auto;
   cursor: text;
-  font: var(--font-size-ui) var(--font-ui);
+  font: 300 15px var(--font-ui);
+  letter-spacing: 2px;
+  text-transform: uppercase;
   text-anchor: middle;
+  dominant-baseline: central;
+  white-space: pre;
 }
 .thread-label-input {
   position: absolute;
@@ -1899,22 +1846,6 @@ button {
 }
 
 /* ── Поиск по делу (RD-C, 09.11): ярлык справа сверху, панель — у правого края. ── */
-.search-tab {
-  position: absolute;
-  top: 0;
-  right: var(--space-4);
-  z-index: 30;
-  padding: var(--space-1) var(--space-3);
-  background: var(--color-nav-bg);
-  color: var(--color-text);
-  border: none;
-  border-radius: 0 0 var(--radius) var(--radius);
-  opacity: 0.8;
-  transition: opacity 0.15s;
-}
-.search-tab:hover {
-  opacity: 1;
-}
 .search-panel {
   position: absolute;
   top: 0;
@@ -2136,11 +2067,6 @@ button {
   background: rgb(0 0 0 / 55%);
   color: #fff;
 }
-.held-close {
-  position: absolute;
-  top: var(--space-3);
-  right: var(--space-3);
-}
 /* Невидимая кнопка поверх активной части вещи (печать, экран): Tab/Enter, автотесты. */
 .held-spot {
   position: absolute;
@@ -2176,12 +2102,29 @@ button {
 
 /* ── Лист в руках (этап 4b): приближение к курсору, переворот за поле, страницы. ── */
 .viewer-zoom {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--viewer-paper-width);
   transform-origin: 0 0;
-  transition: transform 0.12s ease-out;
+  /* Сама обёртка мышь не ловит: дальняя половина наклонённого листа уходит «за» её плоскость, и
+     щелчок по листу доставался обёртке — «мимо листа», лист закрывался. */
+  pointer-events: none;
   /* Перспектива — у самой обёртки листа: обёртка трансформируется и иначе «сплющивает» 3D
      (лист поворачивался без перспективы — влево и вправо выглядели одинаково). */
   perspective: 2200px;
   transform-style: preserve-3d;
+}
+/* Лист уже стоит — дальше едет плавно (колесо, приближение); первое место — без хода. */
+.viewer-zoom-live {
+  transition: transform 0.12s ease-out;
+}
+/* Смена режима «целиком ↔ чтение» — плавно (RS-C); колесо по листу — сразу. */
+.viewer-zoom.viewer-zoom-glide {
+  transition: transform 0.32s var(--ease-camera);
+}
+:root[data-motion="reduce"] .viewer-zoom {
+  transition: none;
 }
 .viewer-flip {
   position: relative;
@@ -2190,6 +2133,10 @@ button {
 }
 .viewer-flow {
   cursor: text;
+}
+/* Лист целиком ждёт щелчка — «к ширине чтения». */
+.viewer-zoom[data-mode="whole"] .viewer-flow {
+  cursor: zoom-in;
 }
 .viewer-pages {
   overflow: hidden;
@@ -2218,11 +2165,10 @@ button {
 .viewer-stack-read {
   transform: translate3d(calc(var(--k) * -9px), calc(var(--k) * 7px), calc(var(--k) * -4px));
 }
-.viewer-flip:has(.viewer-stack-next:hover, .viewer-corner-next:hover)
-  .viewer-stack-sheet:not(.viewer-stack-read) {
+.viewer-flip:has(.viewer-corner-next:hover) .viewer-stack-sheet:not(.viewer-stack-read) {
   transform: translate3d(calc(var(--k) * 14px), calc(var(--k) * 8px), calc(var(--k) * -4px));
 }
-.viewer-flip:has(.viewer-stack-prev:hover, .viewer-corner-prev:hover) .viewer-stack-read {
+.viewer-flip:has(.viewer-corner-prev:hover) .viewer-stack-read {
   transform: translate3d(calc(var(--k) * -14px), calc(var(--k) * 8px), calc(var(--k) * -4px));
 }
 /* Блик лампы на бумаге — там, где мышь (лист «живой», как карточка). */
@@ -2236,24 +2182,6 @@ button {
     transparent 55%
   );
   pointer-events: none;
-}
-/* Зона щелчка по торчащей стопке — шире самих краёв. */
-.viewer-stack-hit {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 40px;
-  padding: 0;
-  background: none;
-  border: 0;
-  cursor: pointer;
-  backface-visibility: hidden;
-}
-.viewer-stack-next {
-  left: 100%;
-}
-.viewer-stack-prev {
-  right: 100%;
 }
 /* Загнутый уголок внизу справа — тоже следующая страница. Зона щелчка (правка автора 09.11)
    намного больше нарисованного уголка: весь угол листа (56 px внутрь) и торчащий под ним
@@ -2301,36 +2229,26 @@ button {
   box-shadow: 2px -2px 4px rgb(0 0 0 / 18%);
 }
 /* Уголок и торчащая стопка — одно целое: навёл на любое — уголок поднят, стопка раздвинута. */
-.viewer-flip:has(.viewer-stack-next:hover, .viewer-corner-next:hover) .viewer-corner-next::after,
-.viewer-flip:has(.viewer-stack-prev:hover, .viewer-corner-prev:hover) .viewer-corner-prev::after {
+.viewer-corner-next:hover::after,
+.viewer-corner-prev:hover::after {
   transform: scale(1.4);
 }
+/* Номер страницы — маленький, у уголка (ART-83): своего номера в документах пока нет. */
 .viewer-page-no {
   position: absolute;
-  bottom: 4px;
-  left: 50%;
-  translate: -50% 0;
-  font-size: 14px;
-  opacity: 0.75;
+  bottom: 6px;
+  right: 44px;
+  font-size: 11px;
+  opacity: 0.6;
 }
-/* Крупный план (M0: деталь словами, пока нет изображений). */
-.viewer-closeup {
-  position: absolute;
-  left: 50%;
-  bottom: var(--space-4);
-  translate: -50% 0;
-  z-index: 2;
-  max-width: min(560px, 90vw);
-  max-height: 40vh;
-  overflow: auto;
-  padding: var(--space-2) var(--space-3);
-  color: var(--color-paper-text);
-  background: var(--color-note);
-  box-shadow: var(--shadow-paper-lifted);
-  font: 15px / 1.45 var(--font-paper);
-  white-space: pre-line;
+/* В окне чтения лист без тени (SH-2). */
+.viewer-reading .viewer-paper {
+  box-shadow: none;
 }
-
+/* Обёртка листа мышь не ловит (см. .viewer-zoom) — ловят лист и уголки. */
+.viewer-flip > :not(.viewer-stack) {
+  pointer-events: auto;
+}
 /* Обрывок в листе (SRC-A): лежит в пакете отдельно — его вынимают щелчком, он уходит на стену. */
 .sheet-piece {
   margin: var(--space-4) 0 0;
@@ -2401,7 +2319,7 @@ button {
    и ноутбука. Страница в линейку, поле слева красной чертой. */
 .notebook {
   position: absolute;
-  right: var(--space-4);
+  right: calc(23 * var(--u));
   bottom: 0;
   z-index: 50;
   width: var(--notebook-width);
@@ -2412,9 +2330,10 @@ button {
     translate 0.3s var(--ease-camera),
     right 0.25s;
   pointer-events: none;
-  /* Закрытый — из-под края торчит верх блокнота с пружиной, как полоска папки запроса. */
-  --notebook-peek: 30px;
-  --notebook-lift: 10px;
+  /* Закрытый — на нижней строке только кнопка «Блокнот» (H1): страница за краем экрана. */
+  --corner-height: var(--h1-row);
+  --notebook-peek: 0px;
+  --notebook-lift: 0px;
 }
 .notebook-open {
   translate: 0 0;
@@ -2427,23 +2346,11 @@ button {
 :root:has(.search-panel) .notebook {
   right: calc(var(--search-width) + var(--space-3));
 }
+/* Кнопка «Блокнот» — в белых скобках на нижней строке (H1, theme/h1.css). */
 .notebook-tab {
-  position: absolute;
   top: 0;
   right: 0;
-  width: var(--notebook-tab-width);
-  height: var(--corner-height);
-  border: none;
-  border-radius: var(--radius) var(--radius) 0 0;
-  background: #2f3a33;
-  color: #e9e4d3;
-  font: 14px var(--font-paper);
-  box-shadow: 0 -2px 4px rgb(0 0 0 / 25%);
   pointer-events: auto;
-  transition: translate 0.2s ease-out;
-}
-.notebook-tab[aria-expanded="true"] {
-  font-weight: bold;
 }
 .notebook-pad {
   position: absolute;
@@ -2552,24 +2459,6 @@ button {
 
 /* «Решить дело» (TECH_PLAN 4.16; A-243): доступна всегда, пока дело открыто — язычком сверху
    слева, после «Меню» (автор 17.11); предупреждение — поверх всего. */
-.solve-case {
-  position: absolute;
-  top: 0;
-  left: calc(var(--space-4) + 84px);
-  z-index: 30;
-  padding: var(--space-1) var(--space-3);
-  background: var(--color-folder);
-  color: var(--color-card-text);
-  border: 2px solid var(--color-stamp);
-  border-top: none;
-  border-radius: 0 0 var(--radius) var(--radius);
-  box-shadow: var(--shadow);
-  font: bold 16px var(--font-paper);
-  letter-spacing: 0.04em;
-}
-.solve-case:hover {
-  background: var(--color-folder-active);
-}
 .solve-backdrop {
   position: fixed;
   inset: 0;
@@ -2957,24 +2846,12 @@ button {
   text-align: left;
   font: 16px var(--font-paper);
 }
-.menu-tab {
-  position: absolute;
-  top: 0;
-  left: var(--space-4);
-  z-index: 30;
-  padding: var(--space-1) var(--space-3);
-  background: var(--color-nav-bg);
-  color: var(--color-text);
-  border: none;
-  border-radius: 0 0 var(--radius) var(--radius);
-  opacity: 0.85;
-}
 /* Эпилог (автор 17.11): закрыть нельзя — поверх всего, кроме главного меню; кнопка «Завершить
    дело» — прямо под статьёй. */
 .viewer-final {
   z-index: 95;
 }
-.viewer-final .viewer-tools {
+.viewer-final .h1-hints {
   display: none;
 }
 .finish-case {
@@ -2990,21 +2867,6 @@ button {
   box-shadow: var(--shadow);
   font: bold 18px var(--font-paper);
   white-space: nowrap;
-}
-
-/* Вещь в руках — верхние кнопки прячутся (R5-03): их закрывает слой вещи, а ✕ вещи наезжал на
-   «Поиск» (R5-04). Положить вещь — Esc, ✕ или щелчок мимо; кнопки появятся снова. */
-.room-holding :is(.search-tab, .solve-case, .menu-tab) {
-  display: none;
-}
-
-/* Сервер отказал в сохранении (R2-03): плашка с «Обновить» — нажимается. */
-.save-error-hard {
-  pointer-events: auto;
-  max-width: min(420px, 80vw);
-}
-.save-error-hard button {
-  margin-left: var(--space-1);
 }
 
 /* Дело открыто в другой вкладке (R2-02): здесь не сохраняется — поверх всего. */
@@ -3067,42 +2929,52 @@ button {
   color: var(--color-danger);
 }
 
-/* Чтение со стола подряд (DC-B): неподвижная полоса внизу по центру (автор 25.11: не прыгает
-   вместе с листом) — счёт, стрелки, «Оставить на столе». */
+/* Другой документ (ND-A, ART-83): полоса внизу по центру, на нижней строке кнопок, без подложки. */
 .desk-run {
-  position: fixed;
+  position: absolute;
   left: 50%;
-  bottom: var(--space-3);
+  bottom: 0;
   translate: -50% 0;
   z-index: 5;
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-1) var(--space-2);
-  background: rgb(20 22 26 / 88%);
-  border: 1px solid rgb(255 255 255 / 12%);
-  border-radius: 4px;
+  gap: calc(34 * var(--u));
+  height: var(--h1-row);
+  color: var(--h1-nav);
+  font: 300 calc(18 * var(--u)) / 1 var(--font-ui);
+  letter-spacing: calc(2.5 * var(--u));
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 .desk-run-count {
-  font-size: 0.85rem;
-  color: var(--color-text-muted);
-  white-space: nowrap;
-}
-.desk-run-nav {
   display: flex;
-  gap: var(--space-1);
+  align-items: center;
+  gap: calc(8 * var(--u));
+  color: var(--h1-text);
 }
-.desk-run-nav .tool {
-  min-width: 44px;
-  font-size: 1.2rem;
+.desk-run-stack {
+  width: calc(16 * var(--u));
+  height: calc(18 * var(--u));
 }
-.desk-run .tool[aria-pressed="true"] {
-  outline: 2px solid var(--color-accent);
+.desk-run-step {
+  height: var(--h1-row);
+  padding: 0 calc(8 * var(--u));
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+  transition: color 0.15s;
 }
-.desk-run-hint {
-  font-size: 0.75rem;
-  color: var(--color-text-muted);
-  white-space: nowrap;
+.desk-run-step:hover:not(:disabled),
+.desk-run-step:focus-visible {
+  color: #fff;
+}
+.desk-run-step:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
 /* Таблица листа не обрезается краем (RV-23): не вошла — прокрутка внутри листа. */

@@ -189,18 +189,28 @@ async function openSheet(page: Page, id: string) {
   await page.waitForTimeout(450); // защита от второго щелчка двойного
 }
 
-/** Колесом приблизить открытый лист до крупного плана (CLOSEUP_AT) — «увеличить». */
-async function zoomOpenSheet(page: Page) {
+/**
+ * Ctrl + колесо — приблизить открытый лист (T-27): с листа целиком первый шаг ведёт к ширине чтения,
+ * дальше — крупнее в точке под курсором, до крупного плана (CLOSEUP_AT).
+ */
+async function ctrlWheelIn(page: Page) {
   const paper = page.getByTestId('viewer-paper');
   const box = (await paper.count()) ? await paper.boundingBox() : null;
   const x = box ? box.x + box.width / 2 : 683;
   const y = box ? box.y + box.height / 3 : 384;
   await page.mouse.move(x, y);
-  for (let i = 0; i < 8; i++) {
+  await page.keyboard.down('Control');
+  for (let i = 0; i < 9; i++) {
     await page.mouse.wheel(0, -120);
     await page.waitForTimeout(40);
   }
-  await expect(page.getByTestId('viewer-closeup')).toBeVisible();
+  await page.keyboard.up('Control');
+}
+
+/** Приблизить открытый лист до крупного плана — «увеличить»: движок ответил (в разработке — атрибутом). */
+async function zoomOpenSheet(page: Page) {
+  await ctrlWheelIn(page);
+  await expect(page.getByTestId('viewer')).toHaveAttribute('data-closeup', /\S/);
 }
 
 /** Лист со стены — увеличить — закрыть. */
@@ -322,8 +332,8 @@ async function siteByLink(page: Page, sheetId: string, domain: string): Promise<
     return !!b && b.x > 0 && b.x < 1366 && b.y > 0 && b.y < 768 && (await link.isVisible());
   };
   for (let k = 0; k < 12 && !(await inView()); k++) {
-    if (!(await page.getByTestId('page-next').count())) break;
-    await page.keyboard.press('ArrowRight');
+    if (!(await page.getByTestId('page-corner').count())) break;
+    await page.keyboard.press('PageDown');
     await page.waitForTimeout(250);
   }
   // Ссылка в листе обязана быть (RV-80): без неё тест падает, а не идёт адресной строкой.
@@ -546,11 +556,9 @@ test('QA-C: всё дело через интерфейс — от нового 
     await expect(page.getByTestId('held')).toHaveAttribute('aria-label', 'Папка A-24');
     await handsFree(page);
     await opened(page, ['L981', 'L991']);
-    // Папка A-24 на стене (L991) — приблизить колесом: крупный план листов (L956, F5).
+    // Папка A-24 на стене (L991) — приблизить: крупный план листов (L956, F5).
     await openSheet(page, 'F:П-02/18');
-    const paper = await page.getByTestId('viewer-paper').boundingBox();
-    if (paper) await page.mouse.move(paper.x + paper.width / 2, paper.y + paper.height / 3);
-    for (let i = 0; i < 8; i++) await page.mouse.wheel(0, -120);
+    await ctrlWheelIn(page);
     await page.waitForTimeout(1200);
     await page.keyboard.press('Escape');
     await opened(page, ['L956']);

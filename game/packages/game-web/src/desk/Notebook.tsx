@@ -86,7 +86,7 @@ export function Notebook() {
     <div className={`notebook${open ? ' notebook-open' : ''}`}>
       <button
         type="button"
-        className="notebook-tab"
+        className="h1-btn h1-bracket notebook-tab"
         data-testid="notebook-tab"
         aria-expanded={open}
         onClick={() => setOpen(!open)}

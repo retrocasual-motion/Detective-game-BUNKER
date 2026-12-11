@@ -24,6 +24,7 @@ import { PenView } from './player/PenView.tsx';
 import type { Bank, DiscOnDesk } from './room/decor.ts';
 import { useDriveAnimation } from './room/drive.ts';
 import { RoomScene } from './room/RoomScene.tsx';
+import { SaveStatus } from './room/SaveStatus.tsx';
 import { KEY_DIR, NAV } from './room/views.ts';
 import { SearchPanel } from './search/SearchPanel.tsx';
 import { useGame } from './store.ts';
@@ -45,12 +46,11 @@ export function App() {
   const viewerId = useGame((g) => g.viewerId);
   const computerOpen = useGame((g) => g.computerOpen);
   // Вещь в руках, компьютер или ручка вплотную — их слой закрывает верхние кнопки.
-  const holding = useGame((g) => g.held !== null || g.computerOpen || !!g.pen || g.deskPhone);
+  const covered = useGame((g) => g.computerOpen || !!g.pen || g.deskPhone);
+  // Вещь в руках (осмотр IN-E): верхняя строка остаётся, стрелки комнаты прячутся.
+  const inspecting = useGame((g) => g.held !== null);
+  const holding = covered || inspecting;
   const loadFailed = useGame((g) => g.loadFailed);
-  // Только то, что видно игроку: каждое «сохраняю → сохранено» не перерисовывает комнату (R3-06).
-  const saveProblem = useGame((g) =>
-    g.saveStatus === 'error' || g.saveStatus === 'rejected' ? g.saveStatus : null,
-  );
   const elsewhere = useGame((g) => g.elsewhere);
   // После «Решить дело» — форма заключения (P-9).
   const closed = useVerdict((v) => v.status.form || v.status.sent);
@@ -171,6 +171,13 @@ export function App() {
             <p className="placeholder-note">
               Пробуем снова каждую секунду — дело не потеряно. Проверьте интернет.
             </p>
+            {/* Та же строка, что у сбоя сохранения (ART-81, ST-3b). */}
+            <div className="h1-status h1-status-fail" data-testid="no-link">
+              Нет связи с сервером
+              <button type="button" onClick={() => void load()}>
+                Повторить
+              </button>
+            </div>
           </>
         ) : (
           'Загрузка…'
@@ -182,7 +189,7 @@ export function App() {
   return (
     // Вещь в руках — верхние кнопки и стрелки комнаты прячутся, как у компьютера: слой вещи их
     // закрывает, щелчок по ним молчал или только клал вещь (R5-03, R5-04).
-    <div className={holding ? 'room room-holding' : 'room'} data-testid="room">
+    <div className={covered ? 'room room-holding' : 'room'} data-testid="room">
       <RoomScene
         view={view}
         onGo={setView}
@@ -198,20 +205,8 @@ export function App() {
         bank={bank}
       />
       <GlLost />
-      {saveProblem === 'error' && (
-        <div className="save-error" data-testid="save-error" role="status">
-          Не сохранено — пробуем ещё раз
-        </div>
-      )}
-      {saveProblem === 'rejected' && !elsewhere && (
-        <div className="save-error save-error-hard" data-testid="save-rejected" role="alert">
-          Сервер не принял последнее сохранение. Следующее изменение сохранится снова; если надпись
-          не уходит — обновите страницу.{' '}
-          <button type="button" onClick={() => window.location.reload()}>
-            Обновить
-          </button>
-        </div>
-      )}
+      <div className="h1-shade" aria-hidden="true" />
+      <SaveStatus />
       {elsewhere && (
         <div
           className="elsewhere"

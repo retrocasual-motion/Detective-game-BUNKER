@@ -284,6 +284,18 @@ VAULTLINE, учёт анкет, документы, пароль хранили�
 в `packages/game-web/` — те же сервер и база, что у e2e, экраны 1366×768 и 1920×1080, анимации как у игрока;
 пробы — `e2e-probe/`, снимки — вне git, `bunker-media/probes/game_run/<этап>/` (`PROBE_DIR`). В `pnpm e2e` не входят.
 
+**Интерфейс H1 (прогон, этап 2).** Размеры интерфейса — в единицах кадра 1280×720: `calc(N * var(--u))`
+(`theme/h1.css`); пиксели — только у листа дела и ОС устройств. Новую кнопку на строках — классом `h1-btn`
+(в скобках — `h1-bracket`), путь «ESC … / …» и подсказки мыши — `ui/h1.tsx`. Лист: колесо листает, приближение —
+нажать колесо (в e2e — `mouse.click(x, y, { button: 'middle' })`) или Ctrl + колесо
+(`page.keyboard.down('Control')` + `mouse.wheel`); что движок ответил на приближение, в
+разработке видно атрибутом `data-closeup` у `[data-testid=viewer]` (игроку не показывается, T-27b).
+
+**Письмо бюро (ART-85).** Вёрстка — `api/src/mail/letters.ts` (`bureauLetter`), картинки бланка — файлы
+`bunker-media/design_ui/letter/` через `GET /api/mail/<имя>` (без входа, белый список `MAIL_IMAGES`). Нет файла
+штампа `stamp_resumed.png` — штамп рисуется рамкой в вёрстке. Посмотреть письмо: Mailpit (`docker compose up
+mailpit`, `MAIL_TRANSPORT=smtp`) или тест `api/test/letters.test.ts`.
+
 **Шрифты (ART-116).** Три своих шрифта — Roboto Condensed (интерфейс, `--font-ui`), PT Sans (ОС устройств,
 `--font-os`), PT Mono (терминал, `--font-mono`): файлы — пакеты `@fontsource`, правила — `theme/fonts.css`,
 лицензия OFL — `public/licenses/OFL-fonts.txt`. Для надписей на холсте — `theme/fonts.ts`. Шрифты Windows в

@@ -73,17 +73,14 @@ test('3D-стол (DC-B): конверт — стопкой на стол; чи�
   expect(spread).toBeLessThan(0.02);
 
   await expect(page.getByTestId('viewer')).toHaveAttribute('data-material', '30');
-  await expect(page.getByTestId('desk-run-count')).toHaveText('Со стола · 1 из 7');
+  await expect(page.getByTestId('desk-run-count')).toHaveText('Документ 1 из 7');
   await page.getByTestId('desk-next').click();
-  await expect(page.getByTestId('desk-run-count')).toHaveText('Со стола · 2 из 7');
-  // Второй (31) оставить на столе.
+  await expect(page.getByTestId('desk-run-count')).toHaveText('Документ 2 из 7');
+  // Второй (31) — «▼ На стол» (BT-A): лист ложится на стол, сразу приходит следующий (32).
+  await expect(page.getByTestId('desk-keep')).toHaveText(/^▼\s*На стол$/);
   await page.getByTestId('desk-keep').click();
-  await expect(page.getByTestId('desk-keep')).toHaveAttribute('aria-pressed', 'true');
-  await page.getByTestId('desk-next').click();
-  await expect(page.getByTestId('desk-run-count')).toHaveText('Со стола · 3 из 7');
-  await page.getByTestId('desk-prev').click();
-  await expect(page.getByTestId('desk-keep')).toHaveAttribute('aria-pressed', 'true');
-  await page.getByTestId('desk-next').click();
+  await expect(page.getByTestId('desk-run-count')).toHaveText('Документ 3 из 7');
+  await expect(page.getByTestId('viewer')).toHaveAttribute('data-material', '32');
 
   // Закрыли: 30 и 32 — на стене под ярлыком конверта; 31 и непрочитанные — на столе.
   const filed = savedPut(page);

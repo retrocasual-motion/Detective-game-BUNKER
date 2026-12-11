@@ -310,8 +310,10 @@ test('OPS-A: опись — на планшете на столе отдельн
   const at = must(await grab(page, '04'), 'at');
   await page.mouse.click(at.x, at.y);
   await expect(page.getByTestId('viewer-paper')).toContainText('Опись материалов дела');
-  // Читается одна, не вместе со стартовой стопкой.
-  await expect(page.getByTestId('desk-next')).toBeDisabled();
+  // Читается одна, не вместе со стартовой стопкой: полосы серии нет; опись и так остаётся на
+  // столе — «▼ На стол» у неё нет.
+  await expect(page.getByTestId('desk-run')).toHaveCount(0);
+  await expect(page.getByTestId('desk-keep')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('viewer')).toBeHidden();
   await page.waitForTimeout(600);
@@ -329,9 +331,11 @@ test('RD-A: пакеты из коробки — «следующий пакет
   await expect(held).toHaveAttribute('aria-label', 'Коробка «Личные вещи» · вскрыта');
   await page.getByTestId('unpack-40').dispatchEvent('click');
   await page.getByTestId('bag-open').click();
-  await expect(page.getByTestId('desk-run-count')).toHaveText('Личные вещи · 1 из 7');
+  await expect(page.getByTestId('desk-run-count')).toHaveText('Документ 1 из 7');
   await page.getByTestId('desk-next').click();
-  await expect(page.getByTestId('desk-run-count')).toHaveText('Личные вещи · 2 из 7');
+  await expect(page.getByTestId('desk-run-count')).toHaveText('Документ 2 из 7');
+  // Пакет из коробки возвращается в руки — «▼ На стол» у него нет.
+  await expect(page.getByTestId('desk-keep')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(held).toHaveAttribute('aria-label', /Пакет · Личные вещи/);
 });

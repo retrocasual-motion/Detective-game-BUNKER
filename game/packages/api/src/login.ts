@@ -1,4 +1,6 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { stat } from 'node:fs/promises';
+import { join } from 'node:path';
 import type { Material } from '@bunker/shared';
 import { getConnInfo } from '@hono/node-server/conninfo';
 import { and, desc, eq, gt, isNull, lt } from 'drizzle-orm';
@@ -8,7 +10,7 @@ import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { z } from 'zod';
 import { type Db, loginTokens, players, sessions } from './db/client.ts';
 import { windowLimit } from './limit.ts';
-import { bureauLetter, formPage, loginLetter, notePage } from './mail/letters.ts';
+import { bureauLetter, formPage, loginLetter, MAIL_IMAGES, notePage } from './mail/letters.ts';
 import type { Mailer } from './mail/mailer.ts';
 
 /**
@@ -107,11 +109,13 @@ interface AuthDeps {
   now: () => number;
   /** За обратным прокси: адрес игрока — из его заголовка (RV-63). */
   trustProxy?: boolean;
+  /** Папка медиа: какие картинки бланка письма бюро есть (ART-85). */
+  mediaDir?: string;
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: маршруты входа не зависят от переменных запроса
 export function authRoutes(app: Hono<any>, deps: AuthDeps) {
-  const { db, auth, mailer, publicUrl, production, materials, now, trustProxy } = deps;
+  const { db, auth, mailer, publicUrl, production, materials, now, trustProxy, mediaDir } = deps;
   const secure = publicUrl.startsWith('https://');
   const perIp = windowLimit(PER_IP_HOUR, 3_600_000, now);
   const all = windowLimit(ALL_HOUR, 3_600_000, now);
@@ -131,8 +135,14 @@ export function authRoutes(app: Hono<any>, deps: AuthDeps) {
     if (made?.id === id) {
       const m01 = materials.find((m) => m.id === '01');
       if (m01 && mailer) {
+        // Картинки бланка — только те, что лежат в папке медиа (ART-85).
+        const has = async (name: string) =>
+          !!mediaDir &&
+          !!MAIL_IMAGES[name] &&
+          (await stat(join(mediaDir, MAIL_IMAGES[name].path)).catch(() => null)) !== null;
+        const images = { mark: await has('mark.png'), stamp: await has('stamp.png') };
         await mailer
-          .send(bureauLetter(email, m01, `${publicUrl}/`))
+          .send(bureauLetter(email, m01, `${publicUrl}/`, images))
           .catch((e: Error) => console.error(`почта: письмо бюро не ушло — ${e.message}`));
       }
     }

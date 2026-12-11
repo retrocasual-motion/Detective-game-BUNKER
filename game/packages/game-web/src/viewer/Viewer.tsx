@@ -1,4 +1,4 @@
-import { EPILOGUE_ID, inboxIds, inventoryFiles, PERSONS, PIECES, PORTION_2 } from '@bunker/shared';
+import { EPILOGUE_ID, inventoryFiles, PERSONS, PIECES, PORTION_2 } from '@bunker/shared';
 import {
   type CSSProperties,
   type MouseEvent,
@@ -15,14 +15,17 @@ import { newId } from '../canvas/geometry.ts';
 import { inStorage } from '../delivery.ts';
 import { trackReading } from '../dev/readingLog.ts';
 import { useEscLayer } from '../esc.ts';
-import { wheelIntent } from '../input.ts';
+import { useInputMode, wheelIntent } from '../input.ts';
 import { useMenu } from '../menu/menu-store.ts';
+import { reducedMotion } from '../motion.ts';
 import { NO_LINKS, remarkSites } from '../paperLinks.tsx';
 import { MediaPlayer } from '../player/MediaPlayer.tsx';
 import { EMBEDDED_MEDIA, MEDIA_IDS, splitEmbedded } from '../player/media.ts';
+import { VIEW_LABELS } from '../room/views.ts';
 import { clearFind, highlightFind } from '../search/highlight.ts';
 import { useGame } from '../store.ts';
-import { quoteCard, toVerdict, useVerdictTakesMaterial, wholeCard } from '../verdict/cards.ts';
+import { MouseHints, PathBack } from '../ui/h1.tsx';
+import { quoteCard, toVerdict, useVerdictOpen, useVerdictTakesMaterial } from '../verdict/cards.ts';
 import { excerptBody, isBundleListing, rowTarget } from './bundles.ts';
 import { splitSection } from './pieces.ts';
 import { sameRange, snapToWords, unitRangeAt } from './selectUnit.ts';
@@ -36,7 +39,7 @@ interface ViewerProps {
 /** Щелчок сразу после открытия — второй щелчок двойного клика, а не «закрыть». */
 const OPEN_GUARD_MS = 400;
 const INSIDE =
-  '.viewer-paper, .viewer-tools, .to-petition, .viewer-closeup, .viewer-stack-hit, .viewer-corner, .desk-run';
+  '.viewer-paper, .to-petition, .sel-actions, .viewer-corner, .desk-run, .viewer-put, .h1-path, .viewer-scale';
 
 /** Текст узла разметки (первая ячейка строки описи пачки). */
 type TextNode = { type: string; value?: string; children?: TextNode[] };
@@ -47,15 +50,23 @@ const textOf = (n: TextNode): string =>
  * Просмотрщик материала (TECH_PLAN 4.3). Серый прототип: текст пакета дословно; строки внутри
  * абзаца склеены (unwrapLines, UX-C1), остальные переносы — как в файле (remark-breaks).
  * HTML из текста не исполняется.
- * Закрыть: щелчок мимо листа, крестик у верхнего правого угла листа (неподвижно —
- * правка автора 09.11: движущийся крестик отвлекал от чтения) или Esc. Лист из «Входящих» —
- * кнопка «На стену» под крестиком. App монтирует его заново для каждого материала (key).
+ * Раскладка VW-B (ART-83): путь «ESC Стол / документ» сверху слева — это и есть «закрыть» (ещё Esc
+ * и щелчок мимо листа); у самого листа ничего нет. Масштаб RS-C: лист открывается целиком, щелчок
+ * или колесо — к ширине чтения, правая кнопка — снова целиком (useSheet). Другой документ — полоса
+ * внизу по центру (ND-A); «▼ На стол» — внизу слева. App монтирует его заново для каждого
+ * материала (key).
  */
 
 /**
  * Широкая таблица (RV-23): лист 37 — 11 столбцов в колонке 612 px, последние три дня обрезались.
  * Признак — прикидка: самые длинные слова столбцов кеглем листа не помещаются в ширину строки листа.
  */
+/** Ширина листа в его раскладке (--viewer-paper-width). */
+const VIEWER_PAPER_W = 660;
+/** Следующий лист серии приходит справа — после «▼ На стол» (BT-A, `viewer_put_desk.gif`). */
+let arriveNext = false;
+/** Что в листе нажимается само: щелчок по такому месту лист целиком в чтение не переводит. */
+const ACTIVE_IN_PAPER = 'a, button, input, [role="button"], .mp-ctl, .mp-files';
 /** Опись материалов дела (лист 04): рабочий лист с галочками (OP-A). */
 const INVENTORY_ID = '04';
 
@@ -132,31 +143,73 @@ export function Viewer({ materialId }: ViewerProps) {
   // Читают стол подряд (DC-B): какой это лист по счёту, оставлен ли на столе.
   const run = useGame((g) => g.deskRun);
   const runAt = run ? run.ids.indexOf(materialId) : -1;
-  const kept = !!run?.keep.includes(materialId);
-  const inInbox = useGame((g) =>
-    g.state ? inboxIds(g.state, g.materials).includes(materialId) : false,
-  );
-  const pinToWall = useGame((g) => g.pinToWall);
-  const [pinned, setPinned] = useState(false);
+  // Откуда открыт лист — имя в пути «ESC Стол / …».
+  const from = useGame((g) => VIEW_LABELS[g.state?.view ?? 'desk']);
 
   // Лист в руках (этап 4b): страницы, переворот, приближение — useSheet.
   const zoomRef = useRef<HTMLDivElement>(null);
   const pagesRef = useRef<HTMLDivElement>(null);
   const flowRef = useRef<HTMLDivElement>(null);
   const refs = useMemo(() => ({ zoom: zoomRef, pages: pagesRef, flow: flowRef }), []);
-  const sheet = useSheet(material ? material.id : null, refs);
-  const { showX } = sheet;
+  const formOpen = useVerdictOpen();
+  const sheet = useSheet(
+    material ? material.id : null,
+    refs,
+    `${folderOpen}|${notebookOpen}|${searchOpen}|${formOpen}`,
+  );
+  const { showX, reveal } = sheet;
+  const closerNow = useRef(sheet.closer);
+  closerNow.current = sheet.closer;
+  const trackpad = useInputMode() === 'trackpad';
+  // Как приблизить (T-27a): колесо листает, поэтому «ближе» — нажать колесо; на тачпаде — щипок.
+  const closeupNow = sheet.zoom.s > 1;
+  const closerHint = sheet.place?.fits
+    ? 'Ближе'
+    : `${trackpad ? 'Щипок' : 'Нажать'} — ${closeupNow ? 'обратно' : 'ближе'}`;
+  // Лист целиком стоит выше строки пути: имя документа не заходит на бумагу — обрезается у её края.
+  const pathMax =
+    sheet.place && !closeupNow && (sheet.whole || sheet.place.fits)
+      ? Math.max(180 * sheet.place.u, sheet.place.x - 34 * sheet.place.u)
+      : undefined;
+  // Первое место листа — без хода (иначе лист влетал из угла окна); дальше transform едет плавно.
+  const [placed, setPlaced] = useState(false);
+  useEffect(() => {
+    if (!sheet.ready) return;
+    const frame = requestAnimationFrame(() => setPlaced(true));
+    return () => cancelAnimationFrame(frame);
+  }, [sheet.ready]);
+  // «▼ На стол»: лист уходит вниз на стол, следующий приходит справа; «уменьшить движение» — сразу.
+  const [arrive] = useState(() => {
+    const a = arriveNext;
+    arriveNext = false;
+    return a;
+  });
+  const [leaving, setLeaving] = useState(false);
+  const putOnDesk = () => {
+    if (leaving) return;
+    if (reducedMotion()) useGame.getState().putOnDesk();
+    else setLeaving(true);
+  };
 
-  // Открыт из поиска (RD-C): найденное подсвечено, лист — на странице с ним.
+  // Открыт из поиска (RD-C): найденное подсвечено, лист — на странице с ним и в окне чтения на его
+  // строке (RS-C: целиком строку не прочесть).
   const find = useGame((g) => g.find);
   useEffect(() => {
     const paper = document.querySelector('[data-testid="viewer-paper"]');
+    let frame = 0;
     if (find && paper) {
       const r = highlightFind(paper, find.q, find.k);
-      if (r) requestAnimationFrame(() => showX(r.getBoundingClientRect().left + 1));
+      if (r)
+        frame = requestAnimationFrame(() => {
+          showX(r.getBoundingClientRect().left + 1);
+          frame = requestAnimationFrame(() => reveal(r.getBoundingClientRect().top));
+        });
     }
-    return clearFind;
-  }, [find, showX]);
+    return () => {
+      cancelAnimationFrame(frame);
+      clearFind();
+    };
+  }, [find, showX, reveal]);
 
   // Время чтения (RD-A) — только в разработке.
   useEffect(() => (import.meta.env.DEV ? trackReading(materialId) : undefined), [materialId]);
@@ -197,6 +250,7 @@ export function Viewer({ materialId }: ViewerProps) {
   const onPaperUp = (e: PointerEvent<HTMLElement>) => {
     const d = downAt.current;
     downAt.current = null;
+    if (sheet.whole) return;
     if (d && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 4) return;
     const s = window.getSelection();
     if (!s || s.isCollapsed || !e.currentTarget.contains(s.anchorNode)) return;
@@ -210,6 +264,16 @@ export function Viewer({ materialId }: ViewerProps) {
   /** Щелчок — строка целиком; щелчок по отмеченной строке снимает отметку. Двойной — слово. */
   const onPaperClick = (e: MouseEvent<HTMLElement>) => {
     const paper = e.currentTarget;
+    // Лист виден целиком (RS-C): щелчок — к ширине чтения в этой точке; строки отмечают уже там.
+    if (sheet.whole) {
+      // Кнопки и ссылки самого листа (плеер, пакет, обрывок, адрес сайта) делают своё — лист не едет.
+      if (e.target instanceof Element && e.target.closest(ACTIVE_IN_PAPER)) return;
+      window.getSelection()?.removeAllRanges();
+      marked.current = null;
+      setSel(null);
+      sheet.toRead(e.clientY);
+      return;
+    }
     if (e.detail > 1) {
       showButton(paper);
       return;
@@ -352,19 +416,21 @@ export function Viewer({ materialId }: ViewerProps) {
       // Печатают в поле поиска рядом с листом — стрелки двигают курсор, а не страницы; Esc в поле
       // сначала снимает с него фокус (esc.ts).
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      // Esc — верхний слой (useEscLayer выше, 2b-П1); последняя страница — дальше следующий лист
-      // стола (DC-B); первая — назад, предыдущий.
-      if (e.key === 'ArrowRight' || e.key === 'PageDown') {
-        if (page < sheet.pages - 1 || runAt < 0) goTo(page + 1);
+      // Esc — верхний слой (useEscLayer выше, 2b-П1).
+      // PgUp/PgDn — страницы, ←/→ — документы серии (ART-83); серии нет — стрелки тоже листают.
+      if (e.key === 'PageDown') goTo(page + 1);
+      else if (e.key === 'PageUp') goTo(page - 1);
+      else if (e.key === 'ArrowRight') {
+        if (runAt < 0) goTo(page + 1);
         else useGame.getState().deskStep(1);
-      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
-        if (page > 0 || runAt < 0) goTo(page - 1);
+      } else if (e.key === 'ArrowLeft') {
+        if (runAt < 0) goTo(page - 1);
         else useGame.getState().deskStep(-1);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [goTo, page, sheet.pages, runAt]);
+  }, [goTo, page, runAt]);
 
   if (!material && !person) return null;
 
@@ -373,9 +439,13 @@ export function Viewer({ materialId }: ViewerProps) {
 
   return (
     <div
-      className={`viewer${final ? ' viewer-final' : ''}${folderOpen ? ' viewer-with-folder' : ''}${searchOpen ? ' viewer-with-search' : ''}${notebookOpen ? ' viewer-with-notebook' : ''}`}
+      className={`viewer${sheet.reading ? ' viewer-reading' : ''}${final ? ' viewer-final' : ''}${folderOpen ? ' viewer-with-folder' : ''}${searchOpen ? ' viewer-with-search' : ''}${notebookOpen ? ' viewer-with-notebook' : ''}${closeupNow ? ' viewer-near' : ''}`}
+      style={pathMax ? ({ '--path-max': `${pathMax}px` } as CSSProperties) : undefined}
       data-testid="viewer"
       data-material={materialId}
+      // Что движок ответил на приближение (T-27): игроку не показывается (ART-83), в разработке —
+      // атрибутом, чтобы автор и тесты видели, что вблизи.
+      data-closeup={import.meta.env.DEV && sheet.closeup ? sheet.closeup : undefined}
       role="dialog"
       aria-label={excerpt?.title ?? material?.title ?? person?.name}
       onPointerDown={(e) => {
@@ -388,14 +458,19 @@ export function Viewer({ materialId }: ViewerProps) {
         }
         if (e.button === 1) {
           e.preventDefault();
-          let at = { x: e.clientX, y: e.clientY };
+          const from = { x: e.clientX, y: e.clientY };
+          let at = from;
+          let moved = false;
           const move = (ev: globalThis.PointerEvent) => {
+            if (Math.hypot(ev.clientX - from.x, ev.clientY - from.y) > 4) moved = true;
             sheet.pan(ev.clientX - at.x, ev.clientY - at.y);
             at = { x: ev.clientX, y: ev.clientY };
           };
-          const stop = () => {
+          const stop = (ev: globalThis.PointerEvent) => {
             window.removeEventListener('pointermove', move);
             window.removeEventListener('pointerup', stop);
+            // Нажали колесо, не двигая, — ближе в этой точке (и обратно): без клавиатуры (UX-1).
+            if (!moved && ev.button === 1) closerNow.current(ev.clientX, ev.clientY);
           };
           window.addEventListener('pointermove', move);
           window.addEventListener('pointerup', stop);
@@ -414,18 +489,34 @@ export function Viewer({ materialId }: ViewerProps) {
         downOutside.current = false;
       }}
       onWheel={(e) => {
-        // Тачпад (TP-C): два пальца — сдвинуть приближённый лист, щипок — приблизить.
+        // Колесо — к ширине чтения и дальше вниз по листу (RS-C); Ctrl + колесо и щипок — ближе к
+        // точке под курсором (T-27). Тачпад (TP-C): два пальца — по листу, приближённый — сдвинуть.
         const intent = wheelIntent(e);
-        if ('pan' in intent) sheet.pan(-intent.pan[0], -intent.pan[1]);
-        else sheet.onWheel(e.clientX, e.clientY, intent.zoom);
+        if ('pan' in intent) {
+          if (sheet.zoom.s > 1) sheet.pan(-intent.pan[0], -intent.pan[1]);
+          else sheet.onScroll(e.clientY, intent.pan[1]);
+        } else if (e.ctrlKey || sheet.place?.fits)
+          // Листать нечего (лист виден целиком при ширине чтения) — колесо приближает, как у вещей.
+          sheet.onWheel(e.clientX, e.clientY, intent.zoom);
+        else sheet.onScroll(e.clientY, intent.zoom);
       }}
     >
-      <div className="viewer-stage">
+      <div
+        className={`viewer-stage${leaving ? ' viewer-leave-desk' : arrive ? ' viewer-arrive' : ''}`}
+        onAnimationEnd={(e) => {
+          if (!leaving || e.target !== e.currentTarget) return;
+          // Есть следующий лист серии — он приедет справа.
+          arriveNext = !!run && runAt >= 0 && runAt < run.ids.length - 1;
+          useGame.getState().putOnDesk();
+        }}
+      >
         <div
           ref={zoomRef}
-          className="viewer-zoom"
+          className={`viewer-zoom${placed ? ' viewer-zoom-live' : ''}${sheet.gliding ? ' viewer-zoom-glide' : ''}`}
+          data-mode={sheet.reading ? 'read' : sheet.whole ? 'whole' : 'fit'}
           style={{
-            transform: `translate(${sheet.zoom.tx}px, ${sheet.zoom.ty}px) scale(${sheet.zoom.s})`,
+            transform: sheet.transform,
+            visibility: sheet.ready ? undefined : 'hidden',
           }}
         >
           <div
@@ -462,24 +553,6 @@ export function Viewer({ materialId }: ViewerProps) {
                     />
                   ))}
               </div>
-            )}
-            {sheet.pages > 1 && sheet.page < sheet.pages - 1 && (
-              <button
-                type="button"
-                className="viewer-stack-hit viewer-stack-next"
-                data-testid="page-next"
-                aria-label="Следующая страница"
-                onClick={() => sheet.goTo(sheet.page + 1)}
-              />
-            )}
-            {sheet.pages > 1 && sheet.page > 0 && (
-              <button
-                type="button"
-                className="viewer-stack-hit viewer-stack-prev"
-                data-testid="page-prev"
-                aria-label="Предыдущая страница"
-                onClick={() => sheet.goTo(sheet.page - 1)}
-              />
             )}
             {person ? (
               <article className="viewer-paper viewer-person" data-testid="viewer-paper">
@@ -557,120 +630,143 @@ export function Viewer({ materialId }: ViewerProps) {
             )}
           </div>
         </div>
-        <div className="viewer-tools" data-testid="viewer-tools" hidden={final}>
+      </div>
+      {/* Окно чтения (SH-2): лист обрезан сверху и снизу — по краю тонкая линия бумаги; справа —
+          тонкая шкала, где сейчас окно на листе. */}
+      {sheet.reading && sheet.place && sheet.place.max > 0 && sheet.zoom.s === 1 && (
+        <>
+          {sheet.place.scroll > 1 && (
+            <span
+              className="viewer-cut viewer-cut-top"
+              style={{ left: sheet.place.x, width: sheet.place.s * VIEWER_PAPER_W }}
+            />
+          )}
+          {sheet.place.scroll < sheet.place.max - 1 && (
+            <span
+              className="viewer-cut viewer-cut-bottom"
+              style={{ left: sheet.place.x, width: sheet.place.s * VIEWER_PAPER_W }}
+            />
+          )}
+          <span
+            className="viewer-scale"
+            data-testid="viewer-scale"
+            aria-hidden="true"
+            style={{ left: sheet.place.x + sheet.place.s * VIEWER_PAPER_W + 14 * sheet.place.u }}
+          >
+            <span
+              className="viewer-scale-at"
+              style={{
+                top: `${(sheet.place.scroll / (sheet.place.max + sheet.place.readH)) * 100}%`,
+                height: `${(sheet.place.readH / (sheet.place.max + sheet.place.readH)) * 100}%`,
+              }}
+            />
+          </span>
+        </>
+      )}
+      {!final && (
+        <PathBack
+          name={excerpt?.title ?? material?.title ?? person?.name ?? ''}
+          label="Закрыть"
+          testId="viewer-close"
+          from={from}
+          onBack={close}
+        />
+      )}
+      {!final && !person && (
+        <MouseHints
+          items={
+            sheet.whole
+              ? [
+                  { button: 'left', text: 'Читать' },
+                  { button: 'wheel', text: closerHint },
+                ]
+              : [
+                  ...(sheet.reading ? [{ button: 'wheel' as const, text: 'Листать' }] : []),
+                  { button: 'wheel' as const, text: closerHint },
+                  ...(sheet.reading || sheet.zoom.s > 1
+                    ? [{ button: 'right' as const, text: 'Целиком' }]
+                    : []),
+                ]
+          }
+        />
+      )}
+      {/* Другой документ — полоса внизу по центру (ND-A): «‹ Предыдущий · Документ 3 из 7 · Следующий ›». */}
+      {run && runAt >= 0 && run.ids.length > 1 && (
+        <div className="desk-run" data-testid="desk-run">
           <button
             type="button"
-            className="tool tool-close"
-            aria-label="Закрыть"
-            title="Закрыть (Esc)"
-            onClick={close}
+            className="desk-run-step"
+            data-testid="desk-prev"
+            aria-label="Предыдущий документ"
+            title="Предыдущий документ (←)"
+            disabled={runAt === 0}
+            onClick={() => useGame.getState().deskStep(-1)}
           >
-            ✕
+            ‹ Предыдущий
           </button>
-          {verdictOpen && material && materialId !== EPILOGUE_ID && (
-            <button
-              type="button"
-              className="tool"
-              data-testid="viewer-whole-to-folder"
-              title="Материал целиком — карточкой в заключение (для фото, аудио, видео)"
-              onClick={() => toVerdict(wholeCard(material))}
-            >
-              В заключение целиком
-            </button>
-          )}
-          {(inInbox || pinned) && (
-            <button
-              type="button"
-              className="tool"
-              data-testid="viewer-to-wall"
-              disabled={pinned}
-              onClick={() => {
-                pinToWall(materialId);
-                setPinned(true);
-              }}
-            >
-              {pinned ? 'На стене' : 'На стену'}
-            </button>
-          )}
-        </div>
-      </div>
-      {run && runAt >= 0 && (
-        <div className="desk-run" data-testid="desk-run">
           <span className="desk-run-count" data-testid="desk-run-count">
-            {run.label ?? 'Со стола'} · {runAt + 1} из {run.ids.length}
+            <svg className="desk-run-stack" viewBox="0 0 18 20" aria-hidden="true">
+              <path d="M5.5 4.5v-3h11v14h-3M1.5 4.5h11v14h-11z" fill="none" stroke="currentColor" />
+              <path d="M4 9h6M4 12h6M4 15h4" fill="none" stroke="currentColor" />
+            </svg>
+            {run.source === 'inbox' ? 'Входящие' : 'Документ'} {runAt + 1} из {run.ids.length}
           </span>
-          <span className="desk-run-nav">
-            <button
-              type="button"
-              className="tool"
-              data-testid="desk-prev"
-              aria-label="Предыдущий лист"
-              title="Предыдущий лист (←)"
-              disabled={runAt === 0}
-              onClick={() => useGame.getState().deskStep(-1)}
-            >
-              ‹
-            </button>
-            <button
-              type="button"
-              className="tool"
-              data-testid="desk-next"
-              aria-label="Следующий лист"
-              title="Следующий лист (→)"
-              disabled={runAt === run.ids.length - 1}
-              onClick={() => useGame.getState().deskStep(1)}
-            >
-              ›
-            </button>
-          </span>
-          {/* Оставить на столе и «прочитанное — на стену» — только у стопки стола (DC-B). */}
-          {(run.source ?? 'desk') === 'desk' && (
-            <>
-              <button
-                type="button"
-                className="tool"
-                data-testid="desk-keep"
-                aria-pressed={kept}
-                onClick={() => useGame.getState().toggleKeep()}
-              >
-                {kept ? 'Остаётся на столе' : 'Оставить на столе'}
-              </button>
-              <small className="desk-run-hint">
-                {kept ? 'Лист останется на столе.' : 'Закроете — прочитанное повиснет на стене.'}
-              </small>
-            </>
-          )}
+          <button
+            type="button"
+            className="desk-run-step"
+            data-testid="desk-next"
+            aria-label="Следующий документ"
+            title="Следующий документ (→)"
+            disabled={runAt === run.ids.length - 1}
+            onClick={() => useGame.getState().deskStep(1)}
+          >
+            Следующий ›
+          </button>
         </div>
       )}
-      {sheet.closeup && (
-        <aside className="viewer-closeup" data-testid="viewer-closeup">
-          {sheet.closeup}
-        </aside>
-      )}
+      {/* «▼ На стол» (BT-A): лист ложится на стол, приходит следующий; последний — просмотрщик
+          закрывается. Остальное прочитанное при закрытии уходит на стену. */}
+      {run &&
+        runAt >= 0 &&
+        ['desk', 'inbox'].includes(run.source ?? 'desk') &&
+        // Опись дела и так остаётся на столе (OPS-A) — класть её некуда.
+        materialId !== INVENTORY_ID && (
+          <button
+            type="button"
+            className="h1-btn viewer-put"
+            data-testid="desk-keep"
+            title="Положить лист на стол; остальное прочитанное при закрытии повиснет на стене"
+            onClick={putOnDesk}
+          >
+            <span className="nav-glyph">▼</span>
+            На стол
+          </button>
+        )}
       {sel && material && (canStrip || verdictOpen) && (
-        <div className="sel-actions" style={{ left: sel.x, top: sel.y + 6 }}>
+        // Плашка у конца строки (PP-A): [В заключение] · На стену.
+        <div className="sel-actions" style={{ left: sel.x, top: sel.y }}>
+          {verdictOpen && (
+            <button
+              type="button"
+              className="to-petition sel-main"
+              data-testid="to-folder"
+              // Кнопка не снимает выделение, пока на неё нажимают.
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={toFolder}
+            >
+              В заключение
+            </button>
+          )}
           {/* «На стену» с бумаги (CMP-C, A-288): полоска-выписка, щелчок по ней — лист на строке. */}
           {canStrip && (
             <button
               type="button"
               className="to-petition"
               data-testid="to-wall"
-              // Кнопка не снимает выделение, пока на неё нажимают.
               onMouseDown={(e) => e.preventDefault()}
               onClick={toWall}
             >
               На стену
-            </button>
-          )}
-          {verdictOpen && (
-            <button
-              type="button"
-              className="to-petition"
-              data-testid="to-folder"
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={toFolder}
-            >
-              В заключение
             </button>
           )}
         </div>

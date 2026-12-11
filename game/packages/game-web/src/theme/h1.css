@@ -1,0 +1,592 @@
+/*
+ * Основа интерфейса H1 (ART-79, образец design_ui/ui/ui_H1_desk.png, числа — из ui21.py и bk46.py).
+ * Размеры заданы для кадра 1280×720 и растут вместе с окном: 1 единица = --u.
+ * Скобки — только у главных инструментов («Решить дело» — красные, «Поиск» и «Блокнот» — белые);
+ * навигация — текстом. Под кнопками в скобках — мягкая тёмная подложка BK-B2, у букв тени нет.
+ */
+:root {
+  --u: min(calc(100vw / 1280), calc(100vh / 720));
+  --h1-row: calc(60 * var(--u));
+  --h1-edge: calc(24 * var(--u));
+  --h1-text: rgb(236 234 228);
+  --h1-nav: rgb(170 172 174);
+  --h1-bracket: rgb(210 210 206);
+  --h1-red: rgb(196 34 34);
+  --h1-mask: rgb(3 4 6 / 50%);
+  --h1-font: 300 calc(20 * var(--u)) / 1 var(--font-ui);
+  --h1-spacing: calc(3 * var(--u));
+  --h1-mono: 400 calc(11 * var(--u)) / 1 var(--font-mono);
+}
+
+/* Затемнение у верхнего и нижнего края: строки кнопок читаются на светлой доске и на столе. */
+.h1-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 29;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      to bottom,
+      rgb(4 5 7 / 78%),
+      rgb(4 5 7 / 51%) 25%,
+      rgb(4 5 7 / 28%) 50%,
+      rgb(4 5 7 / 10%) 75%,
+      rgb(4 5 7 / 0%)
+    )
+    top / 100% calc(70 * var(--u)) no-repeat,
+    linear-gradient(
+      to top,
+      rgb(4 5 7 / 78%),
+      rgb(4 5 7 / 51%) 25%,
+      rgb(4 5 7 / 28%) 50%,
+      rgb(4 5 7 / 10%) 75%,
+      rgb(4 5 7 / 0%)
+    )
+    bottom / 100% calc(80 * var(--u)) no-repeat;
+}
+
+/* ── Общая кнопка строки: зона щелчка — от края экрана (UX-F1), буквы — по центру строки. ── */
+.h1-btn {
+  position: absolute;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(8 * var(--u));
+  height: var(--h1-row);
+  margin: 0;
+  /* Разрядка добавляет пробел после последней буквы — справа поле на него меньше. */
+  padding: 0 calc(13 * var(--u)) 0 calc(16 * var(--u));
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--h1-nav);
+  font: var(--h1-font);
+  letter-spacing: var(--h1-spacing);
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 1;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+.h1-btn:hover,
+.h1-btn:focus-visible {
+  color: #fff;
+  background: none;
+}
+.h1-btn:focus-visible {
+  outline: 1px solid var(--h1-bracket);
+  outline-offset: calc(-14 * var(--u));
+}
+
+/* ── Скобки и подложка BK-B2 ── */
+.h1-bracket {
+  color: var(--h1-text);
+  --bracket: var(--h1-bracket);
+}
+.h1-bracket-red {
+  --bracket: var(--h1-red);
+}
+/* Подложка: мягкое тёмное пятно, выходит за скобки; растушёвка 18. */
+.h1-bracket::before {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 11 * var(--u)) calc(8 * var(--u));
+  z-index: -1;
+  border-radius: calc(14 * var(--u));
+  background: var(--h1-mask);
+  filter: blur(calc(18 * var(--u)));
+  pointer-events: none;
+}
+/* Скобки: вертикаль 30 и засечки по 7 внутрь, линия 1 px. */
+.h1-bracket::after {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 15 * var(--u)) 0;
+  pointer-events: none;
+  --t: calc(7 * var(--u));
+  background:
+    linear-gradient(var(--bracket), var(--bracket)) left top / 1px 100%,
+    linear-gradient(var(--bracket), var(--bracket)) left top / var(--t) 1px,
+    linear-gradient(var(--bracket), var(--bracket)) left bottom / var(--t) 1px,
+    linear-gradient(var(--bracket), var(--bracket)) right top / 1px 100%,
+    linear-gradient(var(--bracket), var(--bracket)) right top / var(--t) 1px,
+    linear-gradient(var(--bracket), var(--bracket)) right bottom / var(--t) 1px;
+  background-repeat: no-repeat;
+  transition: filter 0.15s;
+}
+.h1-bracket:hover::after,
+.h1-bracket:focus-visible::after {
+  filter: brightness(1.35);
+}
+.h1-bracket:focus-visible {
+  outline: none;
+}
+
+/* ── Места кнопок ── */
+.menu-tab {
+  top: 0;
+  left: 0;
+  padding-left: var(--h1-edge);
+}
+.solve-case {
+  top: 0;
+  left: calc(134 * var(--u));
+}
+.search-tab {
+  top: 0;
+  right: calc(23 * var(--u));
+}
+.nav-up,
+.nav-down {
+  left: 50%;
+  translate: -50% 0;
+  min-width: calc(120 * var(--u));
+}
+.nav-up {
+  top: 0;
+}
+.nav-down {
+  bottom: 0;
+}
+.nav-glyph {
+  font-size: calc(11 * var(--u));
+  letter-spacing: 0;
+}
+.nav-left,
+.nav-right {
+  top: 50%;
+  translate: 0 -50%;
+}
+.nav-left {
+  left: 0;
+  transition: left 0.25s var(--ease-camera);
+}
+/* Открытая папка слева — стрелка встаёт у её края, а не под ней. */
+.room:has(.petition-open) .nav-left {
+  left: calc(var(--space-4) + var(--folder-width) + var(--space-1));
+}
+.nav-right {
+  right: 0;
+}
+
+/* Компьютер, телефон следователя, ручка вплотную — их слой закрывает верхние кнопки (R5-03).
+   У вещи в руках и у листа верхняя строка остаётся (IN-E, VW-B). */
+.room-holding :is(.search-tab, .solve-case, .menu-tab) {
+  display: none;
+}
+
+/* ── Уголки наведения: белые с тёмной подкладкой — видны и на бумаге, и в тени стола. ── */
+.h1-corners {
+  position: absolute;
+  inset: calc(-6 * var(--u));
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s;
+  --c: var(--h1-text);
+  --l: calc(14 * var(--u));
+  background:
+    linear-gradient(var(--c), var(--c)) left top / var(--l) 1px,
+    linear-gradient(var(--c), var(--c)) left top / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) right top / var(--l) 1px,
+    linear-gradient(var(--c), var(--c)) right top / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) left bottom / var(--l) 1px,
+    linear-gradient(var(--c), var(--c)) left bottom / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) right bottom / var(--l) 1px,
+    linear-gradient(var(--c), var(--c)) right bottom / 1px var(--l);
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 1px rgb(0 0 0 / 90%)) drop-shadow(0 0 2px rgb(0 0 0 / 70%));
+}
+:is(.desk-spot, .h1-hover):is(:hover, :focus-visible) > .h1-corners {
+  opacity: 1;
+}
+
+/* Название вещи у уголков: красная точка, выноска, имя. У фото выноски нет (ART-79). */
+.h1-lead {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s;
+  filter: drop-shadow(0 0 1px rgb(0 0 0 / 90%)) drop-shadow(0 1px 3px rgb(0 0 0 / 80%));
+  /* Строка имени — над вещью; точка — в её середине. */
+  --lead-dx: calc(39 * var(--u));
+  --lead-dy: calc(var(--spot-h, 60px) / -2 - 18 * var(--u));
+  --lead-len: hypot(var(--lead-dx), var(--lead-dy));
+  --lead-ang: atan2(var(--lead-dy), var(--lead-dx));
+}
+/* Вещь у правого края — выноска влево, имя не уходит за экран. */
+.h1-lead-left {
+  --lead-dx: calc(-39 * var(--u));
+}
+:is(.desk-spot, .h1-hover):is(:hover, :focus-visible) > .h1-lead {
+  opacity: 1;
+}
+.h1-lead-dot {
+  position: absolute;
+  left: calc(-3 * var(--u));
+  top: calc(-3 * var(--u));
+  width: calc(6 * var(--u));
+  height: calc(6 * var(--u));
+  border-radius: 50%;
+  background: var(--h1-red);
+}
+/* Наклонная часть выноски: от точки к строке имени. Длина и угол — из размеров вещи. */
+.h1-lead-line {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--lead-len);
+  height: 1px;
+  background: var(--h1-text);
+  transform-origin: 0 50%;
+  rotate: var(--lead-ang);
+}
+.h1-lead-name {
+  position: absolute;
+  left: var(--lead-dx);
+  top: var(--lead-dy);
+  translate: 0 -50%;
+  display: flex;
+  align-items: center;
+  gap: calc(7 * var(--u));
+  color: #fff;
+  font: 300 calc(22 * var(--u)) / 1 var(--font-ui);
+  letter-spacing: var(--h1-spacing);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.h1-lead-name::before {
+  content: "";
+  width: calc(33 * var(--u));
+  height: 1px;
+  background: var(--h1-text);
+}
+.h1-lead-name::after {
+  content: attr(data-name);
+}
+.h1-lead-left .h1-lead-name {
+  flex-direction: row-reverse;
+  translate: -100% -50%;
+}
+
+/* ── Состояния (ART-81): строка сохранения — внизу слева на линии «Блокнота», без подложки. ── */
+.h1-status {
+  position: absolute;
+  left: var(--h1-edge);
+  bottom: 0;
+  /* Выше слоя вещей и листа: уголки наведения и вещь в руках её не перекрывают. */
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  height: var(--h1-row);
+  color: var(--h1-nav);
+  font: 300 calc(16 * var(--u)) / 1 var(--font-ui);
+  letter-spacing: calc(2 * var(--u));
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  text-shadow: 0 0 3px rgb(0 0 0 / 80%);
+}
+.h1-status-arc {
+  width: calc(14 * var(--u));
+  height: calc(14 * var(--u));
+  border: 1px solid var(--h1-bracket);
+  border-right-color: transparent;
+  border-radius: 50%;
+  rotate: -45deg;
+}
+/* Обычное сохранение: показалось и гаснет за секунду. */
+.h1-status-saved {
+  animation: h1-status-out 1s ease-in 0.2s both;
+}
+@keyframes h1-status-out {
+  to {
+    opacity: 0;
+  }
+}
+:root[data-motion="reduce"] .h1-status-saved {
+  animation: h1-status-out 0.01s linear 1.2s both;
+}
+/* Сбой: красная черта и строка, держится до сохранения. */
+.h1-status-fail {
+  color: var(--h1-text);
+  pointer-events: auto;
+}
+.h1-status-fail::before {
+  content: "";
+  width: calc(18 * var(--u));
+  height: 2px;
+  background: var(--h1-red);
+}
+.h1-status-hard {
+  white-space: normal;
+  max-width: min(calc(620 * var(--u)), 70vw);
+  line-height: 1.25;
+  height: auto;
+  min-height: var(--h1-row);
+  padding: calc(8 * var(--u)) 0;
+}
+/* [Повторить] — в скобках, как в образце state_ST-3b. */
+.h1-status button {
+  position: relative;
+  margin: 0;
+  padding: calc(7 * var(--u)) calc(10 * var(--u)) calc(7 * var(--u)) calc(13 * var(--u));
+  border: none;
+  color: #fff;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+  --bracket: var(--h1-bracket);
+  --t: calc(5 * var(--u));
+  background:
+    linear-gradient(var(--bracket), var(--bracket)) left top / 1px 100%,
+    linear-gradient(var(--bracket), var(--bracket)) left top / var(--t) 1px,
+    linear-gradient(var(--bracket), var(--bracket)) left bottom / var(--t) 1px,
+    linear-gradient(var(--bracket), var(--bracket)) right top / 1px 100%,
+    linear-gradient(var(--bracket), var(--bracket)) right top / var(--t) 1px,
+    linear-gradient(var(--bracket), var(--bracket)) right bottom / var(--t) 1px;
+  background-repeat: no-repeat;
+}
+.h1-status button:hover {
+  --bracket: #fff;
+}
+
+/* Путь «ESC Стол / <вещь>» — сверху слева под верхней строкой (VW-B, IN-E): это и есть «закрыть». */
+.h1-path {
+  position: absolute;
+  left: var(--h1-edge);
+  top: calc(66 * var(--u));
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: calc(9 * var(--u));
+  margin: 0;
+  padding: calc(8 * var(--u)) calc(10 * var(--u)) calc(8 * var(--u)) 0;
+  background: none;
+  border: none;
+  color: var(--h1-nav);
+  font: 300 calc(17 * var(--u)) / 1 var(--font-ui);
+  letter-spacing: calc(2.5 * var(--u));
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  text-shadow: 0 0 4px rgb(0 0 0 / 85%);
+  max-width: 46vw;
+}
+.h1-path-key {
+  padding: calc(3 * var(--u)) calc(5 * var(--u));
+  border: 1px solid var(--h1-nav);
+  color: var(--h1-nav);
+  font: var(--h1-mono);
+  letter-spacing: calc(1 * var(--u));
+}
+.h1-path-back {
+  transition: color 0.15s;
+}
+.h1-path:hover .h1-path-back,
+.h1-path:focus-visible .h1-path-back {
+  color: #fff;
+}
+.h1-path-name {
+  overflow: hidden;
+  color: var(--h1-text);
+  text-overflow: ellipsis;
+}
+.h1-path-sep {
+  opacity: 0.6;
+}
+
+/* Пропало изображение стола (glLost.tsx) — та же строка, выше строки сохранения. */
+.gl-lost {
+  bottom: var(--h1-row);
+}
+
+/* Подсказки внизу справа — мелко, с иконками мыши (IN-E). Над строкой «Блокнота». */
+.h1-hints {
+  position: absolute;
+  right: calc(27 * var(--u));
+  bottom: var(--h1-row);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--h1-nav);
+  font: 300 calc(14 * var(--u)) / 1 var(--font-ui);
+  letter-spacing: calc(2 * var(--u));
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  text-shadow: 0 0 4px rgb(0 0 0 / 85%);
+}
+.h1-hints li {
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--u));
+}
+.h1-hints li + li {
+  padding-left: calc(12 * var(--u));
+  border-left: 1px solid rgb(170 172 174 / 45%);
+}
+.h1-mouse {
+  width: calc(12 * var(--u));
+  height: calc(17 * var(--u));
+  stroke-width: 1;
+}
+
+/* Экран устройства вплотную (DV-B2): подпись внизу слева, «▼ Отодвинуть» по центру нижней строки. */
+.h1-device-name {
+  position: absolute;
+  left: var(--h1-edge);
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  height: var(--h1-row);
+  margin: 0;
+  color: var(--h1-nav);
+  font: 300 calc(16 * var(--u)) / 1 var(--font-ui);
+  letter-spacing: var(--h1-spacing);
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  text-shadow: 0 0 4px rgb(0 0 0 / 85%);
+}
+.h1-device-name span + span::before {
+  content: "·";
+  margin: 0 calc(12 * var(--u));
+}
+.h1-device-back {
+  left: 50%;
+  bottom: 0;
+  translate: -50% 0;
+}
+/* На той же строке слева — «Сохранено»: у экрана устройства его не показываем; сбой важнее подписи. */
+.room:has(.h1-device-name) .h1-status-saved {
+  display: none;
+}
+.room:has(.h1-status-fail) .h1-device-name {
+  display: none;
+}
+
+/* ── Осмотр вещи (IN-E): сцена за вещью слегка размыта и затемнена; верхняя строка видна. ── */
+.held {
+  background: rgb(5 6 8 / 46%);
+  backdrop-filter: blur(calc(5 * var(--u)));
+}
+.held-loading {
+  backdrop-filter: none;
+}
+/* Верхняя строка — над вещью в руках и над листом: «Меню», «Решить дело», «Поиск» работают. */
+:is(.menu-tab, .solve-case, .search-tab) {
+  z-index: 46;
+}
+
+/* ── Просмотрщик листа (VW-B, SH-2, ND-A, BT-A) ── */
+/* Путь и подсказки — над сценой листа. */
+.viewer > .h1-path,
+.viewer > .h1-hints {
+  z-index: 6;
+}
+/* Лист целиком выше строки пути: имя документа обрезается у края бумаги (Viewer, --path-max). */
+.viewer:not(.viewer-with-folder) > .h1-path {
+  max-width: var(--path-max, 46vw);
+}
+.viewer > .h1-path .h1-path-name {
+  min-width: 0;
+}
+/* Крупный план: бумага под подсказками — тёмная плашка, иначе светлое на светлом не читается. */
+.viewer-near > .h1-hints {
+  right: calc(15 * var(--u));
+  padding: calc(9 * var(--u)) calc(12 * var(--u));
+  background: rgb(8 9 10 / 80%);
+  text-shadow: none;
+}
+/* У листа подсказки — столбиком у правого края: строкой они ложились на лист шириной чтения. */
+.viewer > .h1-hints {
+  flex-direction: column;
+  align-items: flex-end;
+  gap: calc(9 * var(--u));
+}
+.viewer > .h1-hints li + li {
+  padding-left: 0;
+  border-left: none;
+}
+/* Действие над всем документом — кнопка в скобках на тёмной плашке. */
+.h1-plate-btn {
+  position: relative;
+  padding: calc(8 * var(--u)) calc(11 * var(--u)) calc(8 * var(--u)) calc(14 * var(--u));
+  border: none;
+  color: var(--h1-text);
+  font: 300 calc(15 * var(--u)) / 1 var(--font-ui);
+  letter-spacing: calc(2 * var(--u));
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  --bracket: var(--h1-bracket);
+  --t: calc(6 * var(--u));
+  background:
+    linear-gradient(var(--bracket), var(--bracket)) left top / 1px 100%,
+    linear-gradient(var(--bracket), var(--bracket)) left top / var(--t) 1px,
+    linear-gradient(var(--bracket), var(--bracket)) left bottom / var(--t) 1px,
+    linear-gradient(var(--bracket), var(--bracket)) right top / 1px 100%,
+    linear-gradient(var(--bracket), var(--bracket)) right top / var(--t) 1px,
+    linear-gradient(var(--bracket), var(--bracket)) right bottom / var(--t) 1px,
+    rgb(11 12 14 / 55%);
+  background-repeat: no-repeat;
+}
+.h1-plate-btn:hover,
+.h1-plate-btn:focus-visible {
+  color: #fff;
+  --bracket: #fff;
+}
+/* «▼ На стол» — внизу слева, текстом, как навигация. */
+.viewer-put {
+  left: 0;
+  bottom: 0;
+  z-index: 6;
+  padding-left: var(--h1-edge);
+}
+/* Строка сохранения уступает место «▼ На стол». */
+.room:has(.viewer-put) .h1-status {
+  left: calc(190 * var(--u));
+}
+/* Край обрезанного листа в окне чтения — тонкая линия бумаги (SH-2). */
+.viewer-cut {
+  position: absolute;
+  z-index: 4;
+  height: 1px;
+  background: rgb(255 255 255 / 55%);
+  pointer-events: none;
+}
+.viewer-cut-top {
+  top: calc(110 * var(--u));
+}
+.viewer-cut-bottom {
+  bottom: var(--h1-row);
+}
+/* Тонкая шкала справа от листа: где окно на листе. */
+.viewer-scale {
+  position: absolute;
+  top: calc(110 * var(--u));
+  bottom: var(--h1-row);
+  z-index: 4;
+  width: calc(2 * var(--u));
+  background: rgb(236 234 228 / 14%);
+  pointer-events: none;
+}
+.viewer-scale-at {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: rgb(236 234 228 / 70%);
+}

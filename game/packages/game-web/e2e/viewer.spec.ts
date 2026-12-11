@@ -22,19 +22,97 @@ test('один щелчок по листу открывает материал,
   await expect(viewer).toBeHidden();
 });
 
-test('лист — ровно по центру экрана: короткий, длинный и узкий документ', async ({ page }) => {
-  const widths = new Set<number>();
+test('лист открывается целиком и по центру (RS-C): короткий — шириной чтения, длинный — во всю высоту между строками кнопок', async ({
+  page,
+}) => {
+  const vp = must(page.viewportSize(), 'окно');
+  const u = Math.min(vp.width / 1280, vp.height / 720);
+  const modes = new Set<string>();
   for (const id of ['01', '07', '25', '11']) {
     await sheet(page, id).click(STRIP);
-    const box = await page.getByTestId('viewer-paper').boundingBox();
-    if (!box) throw new Error(`нет листа ${id}`);
-    expect(Math.abs(box.x + box.width / 2 - 1366 / 2), `${id}: по горизонтали`).toBeLessThan(2);
-    expect(Math.abs(box.y + box.height / 2 - 768 / 2), `${id}: по вертикали`).toBeLessThan(2);
-    expect(box.width, `${id}: ширина листа не зависит от текста`).toBeGreaterThan(600);
-    widths.add(Math.round(box.width));
+    const zoom = page.locator('.viewer-zoom');
+    await expect(zoom).toHaveAttribute('data-mode', /^(whole|fit)$/);
+    const mode = must(await zoom.getAttribute('data-mode'), 'режим');
+    modes.add(mode);
+    const box = must(await page.getByTestId('viewer-paper').boundingBox(), `лист ${id}`);
+    expect(Math.abs(box.x + box.width / 2 - vp.width / 2), `${id}: по горизонтали`).toBeLessThan(2);
+    expect(Math.abs(box.y + box.height / 2 - vp.height / 2), `${id}: по вертикали`).toBeLessThan(2);
+    // Лист не заходит под строки кнопок (60 при 720) — виден весь.
+    expect(box.y, `${id}: верх`).toBeGreaterThanOrEqual(60 * u);
+    expect(box.y + box.height, `${id}: низ`).toBeLessThanOrEqual(vp.height - 60 * u);
+    if (mode === 'fit')
+      // Короткий лист виден целиком и при ширине чтения (660 при 1280) — мельче не делается.
+      expect(Math.abs(box.width - 660 * u), `${id}: ширина чтения`).toBeLessThan(2);
+    // Длинный — лист A4 во всю высоту между строками (зазор 8 при 720).
+    else expect(Math.abs(box.height - (vp.height - 2 * 68 * u)), `${id}: высота`).toBeLessThan(3);
+    // Путь слева не заходит на бумагу: длинное имя обрезается у её края.
+    const path = must(await page.getByTestId('viewer-close').boundingBox(), 'путь');
+    expect(path.x + path.width, `${id}: путь не на листе`).toBeLessThanOrEqual(box.x);
     await page.keyboard.press('Escape');
   }
-  expect(widths.size, 'ширина одна у всех листов').toBe(1);
+  // Листы дела почти все длиннее окна; короткий («fit») проверяет модульный тест placeSheet.
+  expect(modes.has('whole')).toBe(true);
+});
+
+test('RS-C: щелчок по листу — к ширине чтения, точка под курсором на той же высоте; колесо — вниз по листу, шкала справа; правая кнопка — снова целиком', async ({
+  page,
+}) => {
+  const vp = must(page.viewportSize(), 'окно');
+  const u = Math.min(vp.width / 1280, vp.height / 720);
+  await sheet(page, '07').click(STRIP);
+  await pastOpenGuard(page);
+  const zoom = page.locator('.viewer-zoom');
+  const paper = page.getByTestId('viewer-paper');
+  await expect(zoom).toHaveAttribute('data-mode', 'whole');
+  await expect(page.getByTestId('mouse-hints')).toContainText('Читать');
+  await expect(page.getByTestId('viewer-scale')).toHaveCount(0);
+  const whole = must(await paper.boundingBox(), 'лист целиком');
+  // Щёлкаем на 60 % высоты листа: в чтении эта точка листа — под курсором.
+  const at = { x: whole.x + whole.width / 2, y: whole.y + whole.height * 0.6 };
+  await page.mouse.click(at.x, at.y);
+  await expect(zoom).toHaveAttribute('data-mode', 'read');
+  const read = must(await paper.boundingBox(), 'лист в чтении');
+  expect(Math.abs(read.width - 660 * u), 'ширина чтения').toBeLessThan(2);
+  expect(Math.abs(read.x + read.width / 2 - vp.width / 2), 'по центру').toBeLessThan(2);
+  expect(Math.abs((at.y - read.y) / read.height - 0.6), 'точка под курсором').toBeLessThan(0.02);
+  // Окно чтения (SH-2): от строки пути (110 при 720) до нижней строки кнопок.
+  const stage = must(await page.locator('.viewer-stage').boundingBox(), 'окно');
+  const clip = await page.locator('.viewer-stage').evaluate((el) => getComputedStyle(el).clipPath);
+  expect(clip).toContain('inset(');
+  expect(stage.height).toBe(vp.height);
+  await expect(page.locator('.viewer-cut-top')).toHaveCount(1);
+  await expect(page.getByTestId('viewer-scale')).toBeVisible();
+  await expect(page.getByTestId('mouse-hints')).toContainText('Листать');
+  await expect(page.getByTestId('mouse-hints')).toContainText('Целиком');
+  // Колесо — вниз по листу: лист едет вверх, ширина та же; до конца — нижняя линия обреза уходит.
+  await page.mouse.wheel(0, 120);
+  await expect
+    .poll(async () => must(await paper.boundingBox(), 'лист').y)
+    .toBeLessThan(read.y - 60);
+  expect(Math.abs(must(await paper.boundingBox(), 'лист').width - read.width)).toBeLessThan(1);
+  for (let i = 0; i < 12; i++) await page.mouse.wheel(0, 240);
+  await expect(page.locator('.viewer-cut-bottom')).toHaveCount(0);
+  const end = must(await paper.boundingBox(), 'конец листа');
+  expect(
+    Math.abs(end.y + end.height - (vp.height - 60 * u)),
+    'низ листа у нижней строки',
+  ).toBeLessThan(2);
+  // Вверх до упора — верх листа у строки пути, верхней линии обреза нет.
+  for (let i = 0; i < 12; i++) await page.mouse.wheel(0, -240);
+  await expect(page.locator('.viewer-cut-top')).toHaveCount(0);
+  expect(Math.abs(must(await paper.boundingBox(), 'верх листа').y - 110 * u)).toBeLessThan(2);
+  // Щелчок в чтении лист не закрывает и режим не меняет (отмечает строку).
+  await page.mouse.click(at.x, at.y);
+  await expect(zoom).toHaveAttribute('data-mode', 'read');
+  await expect(page.getByTestId('viewer')).toBeVisible();
+  // Правая кнопка — снова целиком.
+  await page.mouse.click(at.x, at.y, { button: 'right' });
+  await expect(zoom).toHaveAttribute('data-mode', 'whole');
+  const again = must(await paper.boundingBox(), 'снова целиком');
+  expect(Math.abs(again.height - whole.height)).toBeLessThan(2);
+  // Колесо с листа целиком — тоже к ширине чтения.
+  await page.mouse.wheel(0, 120);
+  await expect(zoom).toHaveAttribute('data-mode', 'read');
 });
 
 test('лист чуть длиннее экрана — страницами, по центру (поля абзацев в счёт; CI, A-272)', async ({
@@ -57,13 +135,27 @@ test('щелчок мимо листа закрывает просмотрщик
   await expect(page.getByTestId('viewer')).toBeHidden();
 });
 
-test('крестик — у угла листа, закрывает', async ({ page }) => {
+test('VW-B: «ESC Стена / документ» сверху слева — это и есть закрыть; ✕ у листа нет', async ({
+  page,
+}) => {
+  const vp = must(page.viewportSize(), 'окно');
+  const u = Math.min(vp.width / 1280, vp.height / 720);
   await sheet(page, '01').click(STRIP);
-  const close = page.getByTestId('viewer').getByRole('button', { name: 'Закрыть' });
-  const paper = must(await page.getByTestId('viewer-paper').boundingBox(), 'paper');
-  const btn = must(await close.boundingBox(), 'btn');
-  expect(btn.x - (paper.x + paper.width)).toBeLessThan(40);
-  expect(btn.y - paper.y).toBeLessThan(40);
+  const close = page.getByTestId('viewer-close');
+  await expect(close).toHaveText(/^ESC\s*Стена\s*\/\s*Входящее письмо$/);
+  await expect(close).toHaveAccessibleName('Закрыть (Esc)');
+  const btn = must(await close.boundingBox(), 'путь');
+  // Под верхней строкой кнопок, у левого края.
+  expect(btn.x).toBeLessThan(40 * u);
+  expect(btn.y).toBeGreaterThanOrEqual(60 * u);
+  expect(btn.y + btn.height).toBeLessThanOrEqual(112 * u);
+  // У листа кнопок нет: кроме пути — только полоса серии внизу (лист со стены — из «Начала дела»).
+  const buttons = await page
+    .getByTestId('viewer')
+    .getByRole('button')
+    .evaluateAll((all) => all.map((b) => b.getAttribute('data-testid')));
+  expect(buttons.sort()).toEqual(['desk-next', 'desk-prev', 'viewer-close']);
+  await pastOpenGuard(page);
   await close.click();
   await expect(page.getByTestId('viewer')).toBeHidden();
 });
@@ -91,7 +183,7 @@ test('Enter на листе в фокусе открывает материал'
   await expect(page.getByTestId('viewer')).toBeVisible();
 });
 
-test('длинный материал — страницами (PG-A): стрелка у края и ←/→ листают до конца', async ({
+test('длинный материал — страницами (PG-A): только уголком листа и PgDn/PgUp; ←/→ — документы серии (ART-83)', async ({
   page,
 }) => {
   await sheet(page, '07').click(STRIP);
@@ -101,22 +193,34 @@ test('длинный материал — страницами (PG-A): стре�
   await expect(no).toHaveText(/^1 \/ \d+$/);
   const total = Number((await no.textContent())?.split('/')[1]);
   expect(total).toBeGreaterThan(1);
-  await expect(page.getByTestId('page-prev')).toHaveCount(0);
-  await page.getByTestId('page-next').click();
-  await expect(no).toHaveText(`2 / ${total}`);
-  for (let k = 2; k < total; k++) await page.keyboard.press('ArrowRight');
-  await expect(no).toHaveText(`${total} / ${total}`);
+  // На первой странице уголка «назад» нет; стрелок у краёв листа больше нет вовсе.
+  await expect(page.getByTestId('page-corner-prev')).toHaveCount(0);
   await expect(page.getByTestId('page-next')).toHaveCount(0);
+  await expect(page.getByTestId('page-prev')).toHaveCount(0);
+  await page.getByTestId('page-corner').click();
+  await expect(no).toHaveText(`2 / ${total}`);
+  for (let k = 2; k < total; k++) await page.keyboard.press('PageDown');
+  await expect(no).toHaveText(`${total} / ${total}`);
+  await expect(page.getByTestId('page-corner')).toHaveCount(0);
   await expect(paper.getByText('служебная лестница и общая лестница')).toBeInViewport();
-  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('PageUp');
   await expect(no).toHaveText(`${total - 1} / ${total}`);
-  // Уголки: внизу слева — назад, внизу справа — вперёд; торчащая слева стопка — назад.
+  // Уголки: внизу слева — назад, внизу справа — вперёд.
   await page.getByTestId('page-corner-prev').click();
   await expect(no).toHaveText(`${total - 2} / ${total}`);
   await page.getByTestId('page-corner').click();
   await expect(no).toHaveText(`${total - 1} / ${total}`);
-  await page.getByTestId('page-prev').click();
-  await expect(no).toHaveText(`${total - 2} / ${total}`);
+  // ←/→ — соседний документ серии (07 — последний лист «Начала дела»), страницы не трогают.
+  const viewer = page.getByTestId('viewer');
+  const count = page.getByTestId('desk-run-count');
+  const last = must(await count.textContent(), 'счёт серии');
+  expect(last).toMatch(/^Документ (\d+) из \1$/);
+  await page.keyboard.press('ArrowLeft');
+  await expect(viewer).not.toHaveAttribute('data-material', '07');
+  await expect(count).not.toHaveText(last);
+  await page.keyboard.press('ArrowRight');
+  await expect(viewer).toHaveAttribute('data-material', '07');
+  await expect(no).toHaveText(`1 / ${total}`);
 });
 
 test('угол листа листает не только по нарисованному уголку: рядом с ним и по торчащей под ним стопке; пустой низ листа строку не отмечает', async ({
@@ -124,29 +228,41 @@ test('угол листа листает не только по нарисова
 }) => {
   await sheet(page, '07').click(STRIP);
   const no = page.getByTestId('page-no');
-  const box = await page.getByTestId('viewer-paper').boundingBox();
-  if (!box) throw new Error('нет листа');
+  const zoom = page.locator('.viewer-zoom');
+  const paper = page.getByTestId('viewer-paper');
+  const box = must(await paper.boundingBox(), 'лист');
   const right = box.x + box.width;
   const bottom = box.y + box.height;
   await page.waitForTimeout(450); // щелчок сразу после открытия — второй щелчок двойного
-  // Пустое поле внизу листа — не строка: ничего не отмечено, кнопки у выделения нет.
-  await page.mouse.click(box.x + box.width / 2 - 80, bottom - 8);
-  await expect(page.getByTestId('viewer')).toBeVisible();
-  expect(await page.evaluate(() => window.getSelection()?.toString() ?? '')).toBe('');
-  await expect(page.locator('.to-petition')).toHaveCount(0);
+  // Лист виден целиком — в масштабе k от своей ширины (660): размеры уголка — в тех же долях.
+  const k = box.width / 660;
   // Угол листа в 45 px от края — мимо нарисованного уголка (34 px), но вперёд.
-  await page.mouse.click(right - 45, bottom - 45);
+  await page.mouse.click(right - 45 * k, bottom - 45 * k);
   await expect(no).toHaveText(/^2 \//);
-  // Торчащий под углом край стопки (ниже и правее листа) — тоже вперёд, не «закрыть».
-  await page.mouse.click(right + 12, bottom + 14);
+  // Торчащий под углом край стопки (ниже и правее листа) — тоже вперёд, не «закрыть». Ниже листа
+  // целиком — только зазор до строки кнопок (8 при 720): щёлкаем в нём.
+  await page.mouse.click(right + 12 * k, bottom + 4);
   await expect(no).toHaveText(/^3 \//);
   await expect(page.getByTestId('viewer')).toBeVisible();
   // Слева внизу — так же назад.
-  await page.mouse.click(box.x + 45, bottom - 45);
+  await page.mouse.click(box.x + 45 * k, bottom - 45 * k);
   await expect(no).toHaveText(/^2 \//);
-  await page.mouse.click(box.x - 12, bottom + 14);
+  await page.mouse.click(box.x - 12 * k, bottom + 4);
   await expect(no).toHaveText(/^1 \//);
   expect(await page.evaluate(() => window.getSelection()?.toString() ?? '')).toBe('');
+  // Уголок листает, а лист целиком в чтение не разворачивает.
+  await expect(zoom).toHaveAttribute('data-mode', 'whole');
+  // В чтении, в конце листа: пустое поле внизу — не строка, ничего не отмечено, плашки нет.
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(zoom).toHaveAttribute('data-mode', 'read');
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  for (let i = 0; i < 12; i++) await page.mouse.wheel(0, 240);
+  await expect(page.locator('.viewer-cut-bottom')).toHaveCount(0);
+  const read = must(await paper.boundingBox(), 'лист в чтении');
+  await page.mouse.click(read.x + read.width / 2 - 80, read.y + read.height - 8);
+  await expect(page.getByTestId('viewer')).toBeVisible();
+  expect(await page.evaluate(() => window.getSelection()?.toString() ?? '')).toBe('');
+  await expect(page.locator('.to-petition')).toHaveCount(0);
 });
 
 test.describe('живой лист (движение не уменьшено)', () => {
@@ -212,24 +328,85 @@ test.describe('живой лист (движение не уменьшено)', 
   });
 });
 
-test('колесо — ближе к точке под курсором: она остаётся под курсором; глубоко — крупный план от дела', async ({
+test('Ctrl + колесо — ближе к точке под курсором: она остаётся под курсором; глубоко — движок отвечает на «увеличить», записки у листа нет (ART-83, T-27a)', async ({
   page,
 }) => {
   await sheet(page, '43').click(STRIP);
   await page.getByTestId('bag-open').click();
+  const zoom = page.locator('.viewer-zoom');
   const paper = page.getByTestId('viewer-paper');
+  await expect(zoom).toHaveAttribute('data-mode', 'whole');
+  await expect(page.getByTestId('mouse-hints').locator('li')).toHaveText([
+    'Читать',
+    'Нажать — ближе',
+  ]);
   const word = paper.getByText(/Э. Пирс|Пирс/).first();
-  const before = await word.boundingBox();
-  if (!before) throw new Error('нет слова');
+  const first = must(await word.boundingBox(), 'слово');
+  await page.mouse.move(first.x + first.width / 2, first.y + first.height / 2);
+  await page.keyboard.down('Control');
+  // Первый шаг с листа целиком — к ширине чтения: слово остаётся на той же высоте.
+  await page.mouse.wheel(0, -120);
+  await expect(zoom).toHaveAttribute('data-mode', 'read');
+  const before = must(await word.boundingBox(), 'слово в чтении');
+  expect(Math.abs(before.y + before.height / 2 - (first.y + first.height / 2))).toBeLessThan(6);
   const at = { x: before.x + before.width / 2, y: before.y + before.height / 2 };
   await page.mouse.move(at.x, at.y);
   for (let i = 0; i < 6; i++) await page.mouse.wheel(0, -120);
+  await page.keyboard.up('Control');
   await expect
     .poll(async () => must(await word.boundingBox(), 'word').width)
     .toBeGreaterThan(before.width * 2);
   const after = must(await word.boundingBox(), 'after');
   expect(Math.abs(after.x + after.width / 2 - at.x)).toBeLessThan(12);
-  await expect(page.getByTestId('viewer-closeup')).toBeVisible();
+  expect(Math.abs(after.y + after.height / 2 - at.y)).toBeLessThan(12);
+  // Ответ движка игроку не показывается (записки крупного плана нет); в разработке — атрибутом.
+  await expect(page.getByTestId('viewer')).toHaveAttribute('data-closeup', /\S/);
+  await expect(page.getByTestId('viewer-closeup')).toHaveCount(0);
+  await expect(page.locator('.viewer-closeup')).toHaveCount(0);
+  // Простое колесо у длинного листа не приближает — листает.
+  await page.mouse.click(at.x, at.y, { button: 'right' });
+  await expect(zoom).toHaveAttribute('data-mode', 'whole');
+});
+
+test('нажать колесо — крупный план в точке под курсором без клавиатуры (UX-1): с листа целиком точка остаётся под курсором; ещё раз — обратно к ширине чтения', async ({
+  page,
+}) => {
+  const vp = must(page.viewportSize(), 'окно');
+  const u = Math.min(vp.width / 1280, vp.height / 720);
+  await sheet(page, '43').click(STRIP);
+  await page.getByTestId('bag-open').click();
+  await pastOpenGuard(page);
+  const zoom = page.locator('.viewer-zoom');
+  const paper = page.getByTestId('viewer-paper');
+  await expect(zoom).toHaveAttribute('data-mode', 'whole');
+  const word = paper.getByText(/Э. Пирс|Пирс/).first();
+  const before = must(await word.boundingBox(), 'слово');
+  const at = { x: before.x + before.width / 2, y: before.y + before.height / 2 };
+  await page.mouse.move(at.x, at.y);
+  await page.mouse.click(at.x, at.y, { button: 'middle' });
+  // Сразу и ширина чтения, и крупный план ×2,4 от неё.
+  await expect(zoom).toHaveAttribute('data-mode', 'read');
+  await expect
+    .poll(async () => must(await paper.boundingBox(), 'лист').width)
+    .toBeCloseTo(660 * u * 2.4, 0);
+  const after = must(await word.boundingBox(), 'слово вблизи');
+  expect(Math.abs(after.x + after.width / 2 - at.x)).toBeLessThan(12);
+  expect(Math.abs(after.y + after.height / 2 - at.y)).toBeLessThan(12);
+  await expect(page.getByTestId('viewer')).toHaveAttribute('data-closeup', /\S/);
+  await expect(page.getByTestId('viewer')).toBeVisible();
+  // Подсказка говорит, как вернуться; под ней тёмная плашка — на бумаге светлое не читается.
+  const hints = page.getByTestId('mouse-hints');
+  await expect(hints).toContainText('Нажать — обратно');
+  expect(await hints.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(
+    'rgba(0, 0, 0, 0)',
+  );
+  // Ещё раз — обратно к ширине чтения; лист открыт.
+  await page.mouse.click(at.x, at.y, { button: 'middle' });
+  await expect
+    .poll(async () => must(await paper.boundingBox(), 'лист').width)
+    .toBeCloseTo(660 * u, 0);
+  await expect(zoom).toHaveAttribute('data-mode', 'read');
+  await expect(page.getByTestId('viewer')).toBeVisible();
 });
 
 test('при открытом просмотрщике колесо не масштабирует стену', async ({ page }) => {
@@ -311,20 +488,33 @@ test('абзац не рвётся переносами из файла: стр�
   expect(await head.locator('br').count()).toBeGreaterThan(0);
 });
 
-test('крестик неподвижен у верхнего правого угла листа, куда бы ни ушла мышь (правка автора 09.11)', async ({
+test('путь «ESC … / документ» неподвижен, куда бы ни ушла мышь и как бы ни стоял лист', async ({
   page,
 }) => {
   await sheet(page, '07').click(STRIP);
+  await pastOpenGuard(page);
   const paper = must(await page.getByTestId('viewer-paper').boundingBox(), 'paper');
-  if (!paper) throw new Error('нет листа');
-  const close = page.getByTestId('viewer').getByRole('button', { name: 'Закрыть' });
+  const close = page.getByTestId('viewer-close');
   const top = must(await close.boundingBox(), 'top');
-  expect(Math.abs(top.y - paper.y)).toBeLessThan(12);
-  // Правее торчащей стопки страниц (этап 4b).
-  expect(top.x - (paper.x + paper.width)).toBeLessThan(56);
   await page.mouse.move(paper.x + paper.width / 2, paper.y + paper.height - 40, { steps: 4 });
   await page.waitForTimeout(250);
   expect(await close.boundingBox()).toEqual(top);
+  // В чтении путь там же и лист под него не заходит (окно чтения — ниже строки пути).
+  await page.mouse.click(paper.x + paper.width / 2, paper.y + paper.height / 2);
+  await expect(page.locator('.viewer-zoom')).toHaveAttribute('data-mode', 'read');
+  // Место то же; у листа целиком длинное имя обрезано у края бумаги (T-33), в чтении видно всё.
+  const read = must(await close.boundingBox(), 'путь в чтении');
+  expect({ x: read.x, y: read.y, height: read.height }).toEqual({
+    x: top.x,
+    y: top.y,
+    height: top.height,
+  });
+  expect(read.width).toBeGreaterThanOrEqual(top.width);
+  const clip = await page.locator('.viewer-stage').evaluate((el) => {
+    const m = /inset\(([\d.]+)px/.exec(getComputedStyle(el).clipPath);
+    return m ? Number(m[1]) : 0;
+  });
+  expect(clip).toBeGreaterThanOrEqual(top.y + top.height - 1);
 });
 
 test('правая кнопка — как было; зажатое колесо — сдвинуть приближённый лист (правка автора 10.11)', async ({
@@ -335,9 +525,19 @@ test('правая кнопка — как было; зажатое колесо
   const box = await page.getByTestId('viewer-paper').boundingBox();
   if (!box) throw new Error('нет листа');
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  // Длинный лист: колесо листает, приближает Ctrl + колесо (T-27). Первый шаг — к ширине чтения,
+  // дальше три шага по 1,2 — в 1,728 раза крупнее ширины чтения.
+  await expect(page.getByTestId('mouse-hints')).toContainText('Читать');
+  await page.keyboard.down('Control');
+  await page.mouse.wheel(0, -120);
+  await expect(zoom).toHaveAttribute('data-mode', 'read');
+  await expect(page.getByTestId('mouse-hints')).toContainText('Нажать — ближе');
+  const scaleOf = async () =>
+    Number(/scale\(([\d.]+)\)/.exec((await zoom.getAttribute('style')) ?? '')?.[1] ?? 0);
+  const readScale = await scaleOf();
   for (let i = 0; i < 3; i++) await page.mouse.wheel(0, -120);
-  // Три шага колеса по 1,2 — масштаб 1,728.
-  await expect.poll(() => zoom.getAttribute('style')).toContain('scale(1.728)');
+  await page.keyboard.up('Control');
+  await expect.poll(async () => (await scaleOf()) / readScale).toBeCloseTo(1.728, 3);
   const before = await zoom.getAttribute('style');
   // Зажатое колесо — лист едет за мышью, масштаб тот же.
   await page.mouse.down({ button: 'middle' });
@@ -349,9 +549,12 @@ test('правая кнопка — как было; зажатое колесо
     /scale\(([\d.]+)\)/.exec(before ?? '')?.[1],
   );
   await expect(page.getByTestId('viewer')).toBeVisible();
-  // Правая кнопка — как было: без приближения, лист открыт.
+  // Правая кнопка — как было: без приближения, лист снова целиком, открыт.
   await page.mouse.click(box.x + box.width / 2, box.y + 40, { button: 'right' });
-  await expect.poll(() => zoom.getAttribute('style')).toContain('scale(1)');
+  await expect(zoom).toHaveAttribute('data-mode', 'whole');
+  await expect
+    .poll(async () => must(await page.getByTestId('viewer-paper').boundingBox(), 'лист').width)
+    .toBeCloseTo(box.width, 0);
   await expect(page.getByTestId('viewer')).toBeVisible();
 });
 
@@ -375,14 +578,27 @@ test('OP-A: опись дела — галочка у строки того, ч�
   );
 });
 
-test('RD-A: лист со стены — листы его папки подряд: «Протоколы опроса · 1 из 7»; ↑ — к стене', async ({
+test('RD-A, ND-A: лист со стены — листы его папки подряд: «‹ Предыдущий · Документ 1 из 7 · Следующий ›» внизу по центру; «▼ На стол» у листа со стены нет', async ({
   page,
 }) => {
+  const vp = must(page.viewportSize(), 'окно');
   await sheet(page, '30').click(STRIP);
-  await expect(page.getByTestId('desk-run-count')).toHaveText('Протоколы опроса · 1 из 7');
+  await expect(page.getByTestId('desk-run-count')).toHaveText('Документ 1 из 7');
+  await expect(page.getByTestId('desk-prev')).toHaveText('‹ Предыдущий');
+  await expect(page.getByTestId('desk-prev')).toBeDisabled();
+  await expect(page.getByTestId('desk-next')).toHaveText('Следующий ›');
+  const strip = must(await page.getByTestId('desk-run').boundingBox(), 'полоса');
+  expect(Math.abs(strip.x + strip.width / 2 - vp.width / 2), 'полоса по центру').toBeLessThan(2);
+  expect(strip.y + strip.height / 2, 'полоса на нижней строке').toBeGreaterThan(vp.height - 64);
+  await expect(page.getByTestId('desk-keep')).toHaveCount(0);
   await page.getByTestId('desk-next').click();
-  await expect(page.getByTestId('desk-run-count')).toHaveText('Протоколы опроса · 2 из 7');
+  await expect(page.getByTestId('desk-run-count')).toHaveText('Документ 2 из 7');
   await expect(page.getByTestId('viewer-paper')).toContainText('Протокол опроса');
+  // → и ← — тоже документы серии.
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByTestId('desk-run-count')).toHaveText('Документ 3 из 7');
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByTestId('desk-run-count')).toHaveText('Документ 2 из 7');
   // Со стены листы никуда не уходят.
   await page.keyboard.press('Escape');
   await expect(sheet(page, '31')).toBeAttached();

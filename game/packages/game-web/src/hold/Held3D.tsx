@@ -14,6 +14,7 @@ import { useEscLayer } from '../esc.ts';
 import { watchGl } from '../glLost.tsx';
 import { wheelIntent, zoomFactor } from '../input.ts';
 import { reducedMotion } from '../motion.ts';
+import { MouseHints, PathBack } from '../ui/h1.tsx';
 import { MAX_DT, SETTLED } from './animate.ts';
 import { clampPitch, orient } from './orient.ts';
 import { zoomStep } from './zoom.ts';
@@ -695,16 +696,39 @@ export default function Held3D({
         </div>
       )}
       {overlay}
-      <button
-        type="button"
-        className="tool tool-close held-close"
-        aria-label={focus ? 'Отойти' : 'Положить'}
-        title={focus ? 'Отойти (Esc)' : 'Положить (Esc)'}
-        onPointerDown={(e) => e.stopPropagation()}
-        onClick={onClose}
-      >
-        ✕
-      </button>
+      {focus ? (
+        // Вплотную к экрану или части вещи (DV-B2, ART-81): поверх экрана ничего нет — подпись внизу
+        // слева, «▼ Отодвинуть» по центру нижней строки.
+        <>
+          <p className="h1-device-name" data-testid="held-where">
+            <span>{label.split(/ (?:из|—|·) /)[0]}</span>
+            {screen ? <span>Экран</span> : null}
+          </p>
+          <button
+            type="button"
+            className="h1-btn h1-device-back"
+            data-testid="held-close"
+            aria-label="Отодвинуть (Esc)"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={onClose}
+          >
+            <span className="nav-glyph">▼</span>
+            Отодвинуть
+          </button>
+        </>
+      ) : (
+        <>
+          {/* Путь вместо ✕ (IN-E, ART-81): «ESC Стол / вещь» — это и есть «положить». */}
+          <PathBack name={label} label="Положить" testId="held-close" onBack={onClose} />
+          <MouseHints
+            items={[
+              { button: 'left', text: 'Вращать' },
+              { button: 'wheel', text: 'Ближе' },
+              { button: 'right', text: 'Как было' },
+            ]}
+          />
+        </>
+      )}
     </div>
   );
 }

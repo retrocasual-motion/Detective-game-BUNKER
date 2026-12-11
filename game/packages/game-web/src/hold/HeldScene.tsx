@@ -429,8 +429,8 @@ function CameraHeld({ title }: { title: string }) {
   );
 }
 
-/** Ноутбук: экран почти во весь кадр. */
-const LAPTOP_FOCUS: Focus = { name: 'laptop', track: true, fill: [0.95, 0.92] };
+/** Ноутбук: экран во весь кадр между строками кнопок (60 из 720 сверху и снизу; DV-B2). */
+const LAPTOP_FOCUS: Focus = { name: 'laptop', track: true, fill: [0.95, 0.83] };
 /** Телефон: виден целиком, с кнопкой «домой» (экран — 1,2 из 1,9 высоты корпуса). */
 const PHONE_FOCUS: Focus = { name: 'phone', track: true, fill: [0.9, (1.2 / 1.9) * 0.92] };
 

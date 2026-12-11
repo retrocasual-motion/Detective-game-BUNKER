@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, STRIP, sheet, takeDevice, test, toWall } from './fixtures.ts';
+import { expect, must, STRIP, sheet, takeDevice, test, toWall } from './fixtures.ts';
 
 /**
  * Блокнот следователя и папка запроса поверх всего (правка автора 11.11, DV-A): файлы
@@ -39,16 +39,21 @@ test('блокнот: язычок — страница, записи сохра
   await expect(text(page)).toHaveValue('Спросить про ящик Эммы');
 });
 
-test('закрытый блокнот торчит краем, как папка запроса: щелчок по краю — открыть', async ({
+test('закрытый блокнот — только кнопка «Блокнот» в скобках на нижней строке (H1); страница за краем экрана; щелчок — открыть', async ({
   page,
 }) => {
-  const peek = page.getByTestId('notebook-peek');
-  const box = await peek.boundingBox();
-  const vh = page.viewportSize()?.height ?? 768;
-  if (!box) throw new Error('нет края');
-  // Видна полоска блокнота под язычком (не один язычок в воздухе).
-  expect(vh - box.y).toBeGreaterThan(20);
-  await page.mouse.click(box.x + box.width / 2, vh - 10);
+  const vp = must(page.viewportSize(), 'окно');
+  const u = Math.min(vp.width / 1280, vp.height / 720);
+  const tab = page.getByTestId('notebook-tab');
+  await expect(tab).toHaveText('Блокнот');
+  const box = must(await tab.boundingBox(), 'кнопка');
+  // Нижняя строка кнопок (60 при 720), у правого края.
+  expect(box.y).toBeGreaterThanOrEqual(vp.height - 60 * u - 1);
+  expect(vp.width - (box.x + box.width)).toBeLessThan(40 * u);
+  // Страница блокнота из-под нижнего края не торчит.
+  const pad = must(await page.getByTestId('notebook').boundingBox(), 'блокнот');
+  expect(pad.y).toBeGreaterThanOrEqual(vp.height - 1);
+  await tab.click();
   await expect(page.getByTestId('notebook-tab')).toHaveAttribute('aria-expanded', 'true');
   await expect(text(page)).toBeFocused();
   // Язычок — закрыть.

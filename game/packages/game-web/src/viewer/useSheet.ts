@@ -4,6 +4,7 @@ import { zoomFactor } from '../input.ts';
 import { OFFLINE } from '../lock.ts';
 import { reducedMotion } from '../motion.ts';
 import { useGame } from '../store.ts';
+import { type Geom, placeSheet } from './place.ts';
 
 /**
  * Лист в руках (этап 4b, решения автора 09.11) — без меню, всё руками:
@@ -11,8 +12,11 @@ import { useGame } from '../store.ts';
  *   загнутому уголку — страница (и ←/→);
  * - документ не переворачивается и не вертится (FL-A): он «живой», как игровая карточка — чуть
  *   наклоняется к курсору, по бумаге скользит блик;
- * - колесо — ближе к точке под курсором (глубоко — крупный план от движка); средняя кнопка — как
- *   было.
+ * - масштаб RS-C (ART-83): лист открывается целиком; щелчок по листу или колесо — плавно до ширины
+ *   чтения с точкой под курсором на той же высоте; колесо ведёт вниз по листу; правая кнопка — снова
+ *   целиком;
+ * - Ctrl + колесо или щипок — ближе к точке под курсором (глубоко — запрос «ОСМОТР | увеличить»
+ *   движку, T-27); зажатое колесо — сдвинуть приближённое.
  */
 
 /** Зазор между страницами в потоке колонок, px. */
@@ -43,6 +47,8 @@ export function useSheet(
     pages: RefObject<HTMLDivElement | null>;
     flow: RefObject<HTMLDivElement | null>;
   },
+  /** Что открыто рядом с листом (панели): сменилось — место листа пересчитывается. */
+  layoutKey = '',
 ) {
   // ── Страницы ──
   const [pageH, setPageH] = useState<number | null>(null);
@@ -57,15 +63,11 @@ export function useSheet(
     if (!flow || !box) return;
     const measure = () => {
       const paper = box.closest('.viewer-paper') as HTMLElement | null;
-      const view = box.closest('.viewer') as HTMLElement | null;
-      if (!paper || !view) return;
+      if (!paper) return;
       const cs = getComputedStyle(paper);
       const pad = Number.parseFloat(cs.paddingTop) + Number.parseFloat(cs.paddingBottom);
-      const vs = getComputedStyle(view);
-      const room =
-        view.clientHeight - Number.parseFloat(vs.paddingTop) - Number.parseFloat(vs.paddingBottom);
-      // Страница — не выше экрана и не длиннее листа A4 по ширине.
-      const h = Math.floor(Math.min(room, paper.clientWidth * Math.SQRT2) - pad);
+      // Страница — лист A4 по ширине листа: от окна не зависит, лист открывается целиком (RS-C).
+      const h = Math.floor(paper.clientWidth * Math.SQRT2 - pad);
       flow.style.columnWidth = '';
       flow.style.height = '';
       // Высота текста — вместе с полями первого и последнего абзаца: они выходят за поток (схлопываются
@@ -108,6 +110,8 @@ export function useSheet(
     (p: number) => {
       const n = Math.max(0, Math.min(pages - 1, p));
       setPage(n);
+      // Новая страница — с её верха.
+      setScroll(0);
       refs.pages.current?.scrollTo({ left: n * step(), behavior: 'auto' });
     },
     [pages, refs, step],
@@ -124,8 +128,11 @@ export function useSheet(
   const showX = useCallback(
     (x: number) => {
       const flow = refs.flow.current;
-      if (!flow || pages < 2) return;
-      goTo(Math.floor((x - flow.getBoundingClientRect().left) / step()));
+      const box = refs.pages.current;
+      if (!flow || !box || pages < 2) return;
+      // Лист на экране в масштабе (целиком — мельче): шаг страниц — в его собственных пикселях.
+      const k = box.offsetWidth ? box.getBoundingClientRect().width / box.offsetWidth : 1;
+      goTo(Math.floor((x - flow.getBoundingClientRect().left) / (k || 1) / step()));
     },
     [goTo, pages, refs, step],
   );
@@ -173,28 +180,180 @@ export function useSheet(
     return got;
   }, []);
 
-  // ── Приближение ──
+  // ── Место листа: целиком или в окне чтения (RS-C) ──
+  const [mode, setMode] = useState<'whole' | 'read'>('whole');
+  const [scroll, setScroll] = useState(0);
+  const [geom, setGeom] = useState<Geom | null>(null);
+  /** Режим только что сменился — лист едет плавно (остальное — сразу за колесом). */
+  const [gliding, setGliding] = useState(false);
+  const glideTimer = useRef(0);
+  const glide = useCallback(() => {
+    if (reducedMotion()) return;
+    setGliding(true);
+    window.clearTimeout(glideTimer.current);
+    glideTimer.current = window.setTimeout(() => setGliding(false), 340);
+  }, []);
+  useEffect(() => () => window.clearTimeout(glideTimer.current), []);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: layoutKey — повод перемерить поля
+  useLayoutEffect(() => {
+    const el = refs.zoom.current;
+    const view = el?.closest('.viewer') as HTMLElement | null;
+    if (!el || !view) return;
+    const measure = () => {
+      const vs = getComputedStyle(view);
+      const next: Geom = {
+        w: el.offsetWidth,
+        h: el.offsetHeight,
+        vw: view.clientWidth,
+        vh: view.clientHeight,
+        padL: Number.parseFloat(vs.paddingLeft) || 0,
+        padR: Number.parseFloat(vs.paddingRight) || 0,
+      };
+      setGeom((g) =>
+        g &&
+        g.w === next.w &&
+        g.h === next.h &&
+        g.vw === next.vw &&
+        g.vh === next.vh &&
+        g.padL === next.padL &&
+        g.padR === next.padR
+          ? g
+          : next,
+      );
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    ro.observe(view);
+    // Поля под панели (блокнот, поиск, заключение) меняются классом — без изменения размера окна.
+    const mo = new MutationObserver(measure);
+    mo.observe(view, { attributes: true, attributeFilter: ['class'] });
+    return () => {
+      ro.disconnect();
+      mo.disconnect();
+    };
+  }, [refs, layoutKey]);
+
+  const place = geom ? placeSheet(geom, mode, scroll) : null;
+  const placeNow = useRef(place);
+  placeNow.current = place;
+  const geomNow = useRef(geom);
+  geomNow.current = geom;
+
+  // ── Приближение (Ctrl + колесо, щипок) ──
   const [zoom, setZoom] = useState<Zoom>({ s: 1, tx: 0, ty: 0 });
   const [closeup, setCloseup] = useState<string | null>(null);
+
+  /** К ширине чтения: точка листа под курсором остаётся на той же высоте (RS-C). */
+  const toRead = useCallback(
+    (clientY: number) => {
+      const p = placeNow.current;
+      const g = geom;
+      const view = refs.zoom.current?.closest('.viewer') as HTMLElement | null;
+      if (!p || !g || !view || p.fits || mode === 'read') return;
+      const y = clientY - view.getBoundingClientRect().top;
+      const onSheet = Math.max(0, Math.min(g.h, (y - p.y) / p.s));
+      setMode('read');
+      setScroll(onSheet * p.sR - (y - p.readTop));
+      // В окне чтения лист ровный.
+      setTilt((t) => ({ ...t, x: 0, y: 0 }));
+      glide();
+    },
+    [geom, mode, refs, glide],
+  );
+
+  const zoomNow = useRef(zoom);
+  zoomNow.current = zoom;
+  /**
+   * Показать место листа (найденное поиском, строка выписки): окно чтения встаёт так, чтобы точка с
+   * экранной высотой `clientY` была в его верхней трети; без плавного хода — лист так открывается.
+   */
+  const reveal = useCallback(
+    (clientY: number) => {
+      const p = placeNow.current;
+      const g = geomNow.current;
+      const z = zoomNow.current;
+      const view = refs.zoom.current?.closest('.viewer') as HTMLElement | null;
+      if (!p || !g || !view || p.fits) return;
+      const y = (clientY - view.getBoundingClientRect().top - z.ty) / z.s;
+      const onSheet = Math.max(0, Math.min(g.h, (y - p.y) / p.s));
+      setZoom({ s: 1, tx: 0, ty: 0 });
+      setMode('read');
+      setScroll(onSheet * p.sR - p.readH / 3);
+      setTilt((t) => ({ ...t, x: 0, y: 0 }));
+    },
+    [refs],
+  );
+
+  /** Колесо без Ctrl: целиком → к ширине чтения; дальше — вниз и вверх по листу. */
+  const onScroll = (clientY: number, dy: number) => {
+    const p = placeNow.current;
+    if (!p || p.fits) return;
+    if (mode === 'whole') {
+      toRead(clientY);
+      return;
+    }
+    setScroll(Math.max(0, Math.min(p.max, p.scroll + dy)));
+  };
 
   /** Где приближают — крупный план того, что под курсором (4b-2a). */
   const zoomPoint = useRef<{ x: number; y: number } | null>(null);
   /** `zoom` — сила прокрутки в пикселях (> 0 — отдалить): приближение плавное (TP-C). */
   const onWheel = (clientX: number, clientY: number, zoom: number) => {
     const el = refs.zoom.current;
-    if (!el) return;
+    const view = el?.closest('.viewer') as HTMLElement | null;
+    if (!el || !view) return;
+    // Приближают с листа целиком — сначала к ширине чтения, от неё и счёт.
+    if (mode === 'whole' && placeNow.current && !placeNow.current.fits) {
+      toRead(clientY);
+      return;
+    }
     zoomPoint.current = { x: clientX, y: clientY };
+    const r = view.getBoundingClientRect();
+    const cx = clientX - r.left;
+    const cy = clientY - r.top;
     setZoom((z) => {
       const s2 = Math.max(1, Math.min(ZOOM_MAX, z.s * zoomFactor(zoom, ZOOM_STEP)));
       if (s2 === 1) return { s: 1, tx: 0, ty: 0 };
-      const r = el.getBoundingClientRect();
-      // Точка под курсором остаётся под курсором (масштаб от левого верхнего угла листа).
-      const ox = r.left - z.tx;
-      const oy = r.top - z.ty;
-      const lx = (clientX - ox - z.tx) / z.s;
-      const ly = (clientY - oy - z.ty) / z.s;
-      return { s: s2, tx: clientX - ox - s2 * lx, ty: clientY - oy - s2 * ly };
+      // Точка под курсором остаётся под курсором.
+      const k = s2 / z.s;
+      return { s: s2, tx: cx - (cx - z.tx) * k, ty: cy - (cy - z.ty) * k };
     });
+  };
+
+  /**
+   * Нажали колесо (без протяжки) — крупный план в точке под курсором, ещё раз — обратно к ширине
+   * чтения. Путь без клавиатуры (UX-1): то же, что Ctrl + колесо до упора. С листа целиком — сразу и
+   * к ширине чтения, и ближе: точка листа остаётся под курсором.
+   */
+  const closer = (clientX: number, clientY: number) => {
+    const g = geomNow.current;
+    const p = placeNow.current;
+    const view = refs.zoom.current?.closest('.viewer') as HTMLElement | null;
+    if (!g || !p || !view) return;
+    if (zoomNow.current.s > 1) {
+      setZoom({ s: 1, tx: 0, ty: 0 });
+      return;
+    }
+    const r = view.getBoundingClientRect();
+    const cx = clientX - r.left;
+    const cy = clientY - r.top;
+    // Где точка окажется при ширине чтения (лист целиком сначала разворачивается в чтение).
+    let at = { x: cx, y: cy };
+    if (mode === 'whole' && !p.fits) {
+      const px = (cx - p.x) / p.s;
+      const py = Math.max(0, Math.min(g.h, (cy - p.y) / p.s));
+      const want = py * p.sR - (cy - p.readTop);
+      const read = placeSheet(g, 'read', want);
+      setMode('read');
+      setScroll(want);
+      at = { x: read.x + px * read.s, y: read.y + py * read.s };
+    }
+    setTilt((t) => ({ ...t, x: 0, y: 0 }));
+    zoomPoint.current = { x: clientX, y: clientY };
+    setZoom({ s: CLOSEUP_AT, tx: cx - CLOSEUP_AT * at.x, ty: cy - CLOSEUP_AT * at.y });
+    glide();
   };
 
   const near = zoom.s >= CLOSEUP_AT;
@@ -239,7 +398,9 @@ export function useSheet(
     pressed.current = buttons !== 0;
     const el = refs.zoom.current;
     if (!el || pressed.current) return;
-    if (zoom.s !== 1 || reducedMotion()) {
+    // Наклон — у листа целиком; в окне чтения и при приближении лист ровный.
+    const flat = zoom.s !== 1 || (mode === 'read' && !placeNow.current?.fits);
+    if (flat || reducedMotion()) {
       setTilt((t) => (t.x || t.y ? { ...t, x: 0, y: 0 } : t));
       return;
     }
@@ -275,11 +436,23 @@ export function useSheet(
   const pan = (dx: number, dy: number) =>
     setZoom((z) => (z.s === 1 ? z : { ...z, tx: z.tx + dx, ty: z.ty + dy }));
 
-  /** Правая кнопка — как было: без приближения (правка автора 10.11; прежде — средняя). */
+  /** Правая кнопка — снова целиком, без приближения (RS-C; правка автора 10.11). */
   const reset = () => {
     setZoom({ s: 1, tx: 0, ty: 0 });
+    if (mode !== 'whole') {
+      setMode('whole');
+      setScroll(0);
+      glide();
+    }
     onLeave();
   };
+
+  // Лист сменил страницу или размер — прокрутка не дальше конца.
+  const reading = mode === 'read' && !!place && !place.fits;
+  // Итоговое место: лист (x, y, s) и поверх — приближение от точки курсора.
+  const transform = place
+    ? `translate(${zoom.tx + zoom.s * place.x}px, ${zoom.ty + zoom.s * place.y}px) scale(${place.s * zoom.s})`
+    : 'none';
 
   return {
     pages,
@@ -291,8 +464,20 @@ export function useSheet(
     tilt,
     zoom,
     onWheel,
+    onScroll,
+    toRead,
+    reveal,
+    closer,
     pan,
     closeup,
     reset,
+    /** Лист в окне чтения (SH-2): обрезан сверху и снизу, колесо ведёт по нему. */
+    reading,
+    /** Лист виден целиком и ждёт щелчка — «к ширине чтения». */
+    whole: mode === 'whole' && !!place && !place.fits,
+    place,
+    transform,
+    gliding,
+    ready: place !== null,
   };
 }
