@@ -95,6 +95,7 @@ const LABEL = {
 };
 const WALK = (s) => ["corr", "hall", "fill"].includes(s.kind) || s.name.startsWith("ниша");
 const LAY = [], LSPEC = [];
+window.__LSPEC = LSPEC;
 const LMODE = new URLSearchParams(location.search).get("lbl") || "0";
 
 function drawBase() {
@@ -162,9 +163,69 @@ function setShadow(u) {
     el("feDropShadow", { dx: 0, dy: 0, "flood-color": "#000", "flood-opacity": 0.95 }, f); el("feDropShadow", { dx: 0, dy: 0, "flood-color": "#000", "flood-opacity": 0.6 }, f); }
   const [a, b] = f.querySelectorAll("feDropShadow"); a.setAttribute("stdDeviation", 1.1 * u); b.setAttribute("stdDeviation", 3.2 * u);
 }
+// ---- подбор надписи на полу: центр, поворот, разбивка на строки и кегль, при которых текст не заходит на стены
+const LH = 1.05, LS = 0.14, LMIN = +(new URLSearchParams(location.search).get("lmin") || 8);
+const LFB = new URLSearchParams(location.search).get("lfb") || "0";   // мелкие комнаты: 0 — как есть, 1 — экранная подпись, 2 — скрыть до приближения, 3 — короткое имя
+const SHORT = { "КООРДИНАТОР": "КООРД.", "МЕДКАБИНЕТ": "МЕДКАБ.", "ТОННЕЛЬ К ПОРТАЛУ": "ТОННЕЛЬ", "РУКОВОДИТЕЛЬ": "РУКОВ.", "СНАРЯЖЕНИЕ": "СНАРЯЖ.", "СКЛАД ПРОДУКТОВ": "СКЛАД\nПРОД.", "ХОЛОДНЫЙ СКЛАД": "ХОЛОД.\nСКЛАД" };
+let measurer = null;
+function textLen(str) {   // длина строки при кегле 1 (с разрядкой LS)
+  if (!measurer) measurer = el("text", { "font-family": FONT, style: "font-stretch:75%", "font-weight": 600, "font-size": 100, "letter-spacing": 100 * LS, x: -1e5, y: -1e5 }, svg);
+  measurer.textContent = str; return measurer.getComputedTextLength() / 100;
+}
+const segDist = (px, py, ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(px - ax - t * dx, py - ay - t * dy); };
+function inside(P, x, y, m) {
+  let c = false, d = 1e9;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+    const [xi, yi] = P[i], [xj, yj] = P[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+    d = Math.min(d, segDist(x, y, xi, yi, xj, yj));
+  }
+  return c && d >= m;
+}
+function boxFits(P, cx, cy, w, h, deg, m) {
+  const a = (deg * Math.PI) / 180, ca = Math.cos(a), sa = Math.sin(a);
+  for (let i = 0; i <= 6; i++) for (const [u, v] of [[i / 6 - 0.5, -0.5], [i / 6 - 0.5, 0.5], [-0.5, i / 6 - 0.5], [0.5, i / 6 - 0.5]]) {
+    const lx = u * w, ly = v * h;
+    if (!inside(P, cx + lx * ca - ly * sa, cy + lx * sa + ly * ca, m)) return false;
+  }
+  return true;
+}
+function fitLabel(L, lines0 = L.lines) {
+  const P = L.pl.map(([x, y]) => T(L.li, x, y)), [X, Y] = T(L.li, ...L.c);
+  const num = /^\d+$/.test(L.lines[0]), cap = (num ? 1.0 : 0.75) * S, m = 0.22 * S;
+  const words = lines0.join(" ").split(" ");
+  const layouts = [lines0, [words.join(" ")], words].filter((v, i, a) => a.findIndex((x) => x.join("|") === v.join("|")) === i);
+  const A = axis(L.pl, L.c); let ax = (-A.th * 180) / Math.PI; if (ax > 90) ax -= 180; if (ax <= -90) ax += 180;
+  const degs = num || Math.abs(ax) < 8 ? [0] : [0, ax];
+  // центры: середина комнаты и сетка точек внутри неё
+  const xs = P.map((p) => p[0]), ys = P.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const centers = [[X, Y]];
+  for (let i = 1; i < 8; i++) for (let j = 1; j < 8; j++) { const cx = x0 + ((x1 - x0) * i) / 8, cy = y0 + ((y1 - y0) * j) / 8; if (inside(P, cx, cy, m)) centers.push([cx, cy]); }
+  let best = { fs: 0 };
+  for (const lines of layouts) {
+    const k = Math.max(...lines.map(textLen)), hk = 0.74 + LH * (lines.length - 1);
+    for (const deg of degs) for (const [cx, cy] of centers) {
+      let lo = 0, hi = cap;
+      if (!boxFits(P, cx, cy, k * 8, hk * 8, deg, m)) continue;
+      for (let it = 0; it < 14; it++) { const f = (lo + hi) / 2; if (boxFits(P, cx, cy, k * f, hk * f, deg, m)) lo = f; else hi = f; }
+      // середина комнаты в приоритете, одна строка и ровная надпись — тоже: чужое должно выигрывать заметно
+      // поворот — только если ровно почти не помещается: косые надписи вразнобой читаются хуже
+      const bonus = (cx === X && cy === Y ? 1.12 : 1) * (lines.length === 1 ? 1.04 : 1) * (deg === 0 ? 1.6 : 1);
+      if (lo * bonus > best.fs * (best.bonus || 1)) best = { fs: lo, bonus, x: cx, y: cy, deg, lines };
+    }
+  }
+  if (!best.fs) best = { fs: 0.2 * S, x: X, y: Y, deg: 0, lines: lines0 };
+  return best;
+}
+function smallLabel(g, x, y, lines, u, fill) {
+  g.setAttribute("filter", "url(#lsh)");
+  lines.forEach((ln, i) => { const t = el("text", { x, y: y + (i - (lines.length - 1) / 2) * 13.5 * u + 4 * u, "font-family": FONT, style: "font-stretch:75%", fill,
+    "text-anchor": "middle", "font-size": 11.5 * u, "letter-spacing": 2.2 * u, "fill-opacity": 0.95 }, g); t.textContent = ln; });
+}
 function drawLabels(u) {
   gLbl.innerHTML = "";
-  if (LMODE === "1") setShadow(u);
+  if (LMODE === "1" || LMODE === "3") setShadow(u);
   for (const L of LSPEC) {
     if (L.li !== cur) continue;
     const [X, Y] = T(cur, ...L.c), fill = L.stair ? "#cfcdc6" : "#f1efe8", n = L.lines.length;
@@ -183,18 +244,20 @@ function drawLabels(u) {
       g.insertBefore(el("rect", { x: x0 - 5 * u, y: y0 - 2.5 * u, width: x1 - x0 + 10 * u, height: y1 - y0 + 5 * u,
         fill: "rgba(11,11,11,.74)", stroke: "rgba(236,235,230,.42)", "stroke-width": u }), g.firstChild);
     } else if (LMODE === "3") {
-      const A = axis(L.pl, L.c);
-      // вдоль комнаты — только у вытянутых (коридор, лестница, узкий склад); остальные и номера — ровно
-      const long = A.len / Math.max(0.1, A.wid) > 1.7 && !/^\d+$/.test(L.lines[0]);
-      let deg = long ? (-A.th * 180) / Math.PI : 0; if (deg > 90) deg -= 180; if (deg <= -90) deg += 180;
-      let fs = Math.max(0.3, Math.min(0.7, (long ? A.wid : Math.min(A.wid, A.len)) * 0.26)) * S;
-      if (!long) A.len = Math.min(A.wid, A.len) * 1.6;
-      g.setAttribute("transform", `rotate(${deg} ${X} ${Y})`);
-      g.setAttribute("style", "mix-blend-mode:screen");
-      const mk = () => { g.innerHTML = ""; return L.lines.map((ln, i) => text(X, Y + (i - (n - 1) / 2) * fs * 1.05 + fs * 0.36, ln,
-        { "font-size": fs, "letter-spacing": fs * 0.14, "font-weight": 600, "fill-opacity": 0.5 })); };
-      const w = Math.max(...mk().map((t) => t.getComputedTextLength()));
-      if (w > A.len * S * 0.82) { fs *= (A.len * S * 0.82) / w; mk(); }
+      // «краской на полу»: самый крупный кегль, при котором надпись целиком лежит на полу комнаты (fitLabel)
+      let F = L.fit || (L.fit = fitLabel(L));
+      let px = F.fs / u;   // высота буквы на экране
+      const sh = SHORT[L.lines.join(" ")];
+      if (px < LMIN && LFB === "3" && sh) { F = L.fitS || (L.fitS = fitLabel(L, sh.split("\n"))); px = F.fs / u; }
+      if (px < LMIN && LFB === "1") { smallLabel(g, F.x, F.y, L.lines, u, fill); continue; }
+      if (px < LMIN && LFB === "2") continue;
+      g.setAttribute("transform", `rotate(${F.deg} ${F.x} ${F.y})`);
+      // номера жилых стоят на светлых кроватях — им плотнее краска, без осветления
+      const num = /^\d+$/.test(L.lines[0]);
+      if (!num) g.setAttribute("style", "mix-blend-mode:screen");
+      F.lines.forEach((ln, i) => text(F.x, F.y + (i - (F.lines.length - 1) / 2) * F.fs * LH + F.fs * 0.36, ln,
+        { "font-size": F.fs, "letter-spacing": F.fs * LS, "font-weight": 600, "fill-opacity": num ? 0.72 : 0.5,
+          ...(num ? { stroke: "#000", "stroke-opacity": 0.35, "stroke-width": F.fs * 0.06, "paint-order": "stroke" } : {}) }));
     }
   }
 }
