@@ -46,3 +46,13 @@ EB-7. Edit this image: keep everything exactly as it is (camera, framing, the de
 UF-1. A photograph taken strictly from above (top-down, orthographic, camera looking straight down) of an old office wooden plank floor, an area about 2.1 m wide and 1.4 m tall. Dark brown stained oak boards about 11 cm wide run horizontally, left to right, across the whole image; board ends are staggered; thin dark gaps between the boards. Matte worn varnish, fine scratches and dull scuffs from chair legs, a little dust in the gaps. Even soft diffuse light from all sides: no shadows, no highlights, no glare. No white stains, no light patches, no rings from cups. No objects, no furniture, no feet, no text. Nothing but the floor, filling the entire frame edge to edge. Aspect ratio 3:2.
 
 Результат: 2496 × 1664, с первой попытки (`/u/1/`, настройки по умолчанию). Лежит `desk_demo/tex/floor_u.jpg`, исходник — `evidencebox/under/UF-1_floor.jpg`.
+
+## UF-2 — фактура пола под столом по референсу EB-2 (вид сверху, вложение — вырезка пола из EB-2)
+
+```
+UF-2. Use the attached image only as a reference for the floor material (the dark wooden plank floor in the photo). Make a new photograph of the same floor taken strictly from above (top-down, orthographic, camera looking straight down), an area about 2 m wide and 2 m tall. Wide old dark-brown stained pine planks, each about 17-19 cm wide, run vertically (top to bottom) across the whole image; a few staggered butt joints; narrow dark gaps between planks with a little dust. Matte worn finish: dull traffic wear, fine scratches, small dents, darker knots, a few small nail heads near plank ends. Even soft diffuse light from all sides: no shadows, no highlights, no glare, no vignette. No white stains, no pale patches, no paint spots, no cup rings. No objects, no furniture, no boxes, no feet, no text. Nothing but the floor, filling the entire frame edge to edge. Aspect ratio 1:1.
+```
+
+Результат: 2048 × 2048, с первой попытки (`/u/1/`). Исходник — `bunker-media/probes/3d/evidencebox/under/UF-2_floor_planks.jpg`.
+Карты для сцены (`desk_demo/tex/`): `floor_p_a.jpg` — цвет; `floor_p_n.png` — рельеф из яркости (щели, царапины);
+`floor_p_r.jpg` — шероховатость. Плитка 2 × 2 м, укладка зеркальная. UF-1 больше не используется.
