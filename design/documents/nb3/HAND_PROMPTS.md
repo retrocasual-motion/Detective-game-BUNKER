@@ -70,3 +70,7 @@ HW-D2. Image 1 is a real note in one man's handwriting (ballpoint). Make a flat 
 ```
 HW-K1. Make a flat scan of a plain white office sheet where one man writes evidence tape numbers by hand with a black ballpoint pen. He is a county police investigator in his forties who labels evidence every day: a quick, tidy, practical hand, small and firm, slightly slanted to the right, digits clear and businesslike, not school copybook, not calligraphy, not a font. Two columns, each column written on a different day so the two versions of each number differ a little. In each column seven numbers one under another, lots of empty space between them, each exactly as given, letter for letter: 1128-А1, 1128-А2, 1128-А3, 1128-А4, 1128-А5, 1128-А6, 1128-А7. The letter А is a capital A. Every digit, the hyphen and the letter exactly as given, all fully readable, no corrections. Each number about 2.5 cm wide. Natural ballpoint ink: pressure changes, thin tapered starts and ends, a tiny ink blob where the pen paused. Nothing else on the paper: no ruled lines, no printed text, no boxes, no labels, no other words.
 ```
+
+**Автор 11.12 о пасте Коннора: чёрная.** Красная «слишком акцентная — игрок подумает, что это подсказка, а номер
+фоновый». На протоколе 32 номер Коннора и подпись Пирс (чёрная по канону) — одного цвета; различие там — почерком.
+Вырезки HW-K1 правый столбец → `hand/connor_tape_1…7.png` (паста `#1b1b22`).
