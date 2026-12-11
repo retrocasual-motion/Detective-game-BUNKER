@@ -183,3 +183,12 @@ HW-G5. Good: the text is exactly right and every stroke is single - keep both. B
 (≈3,3 px, как у Адама) — одна ручка на всё, что пишет Габриэль. Подпись опущена на линию (bottom −4 px). Итоги —
 `26-1/req_final10_a{1,2,3}.png`; ×5 — следов прежних строк нет; `extra_ink_px` ≈ 282.
 
+## SIG-E1 — подпись Эммы Пирс (11.12, для описи 27; AI Studio `/u/0/`)
+
+```
+SIG-E1. A flat scan of a plain white office sheet with six different versions of one woman's real everyday signature in black ballpoint pen, two columns, three rows, lots of empty space between them. She is a 38-year-old British office coordinator who signs schedules, forms and handover sheets many times a day: her hand is small, neat and rounded - a tidy joined cursive with round loops, even letter height, a level baseline, controlled and quick, never showy; not calligraphy, not a font. She signs in Russian Cyrillic: exactly the initial "Э." and the surname "Пирс" - "Э. Пирс", readable in every version, every letter exactly as given, no Latin letters, nothing added. The six versions clearly differ in style, like six candidates for her signature: 1) small neat joined cursive, the surname fully legible; 2) the same but a little faster, the last letters running together; 3) rounded with a small closed loop on the Э; 4) compact, upright, very even; 5) slightly larger with a short straight underline; 6) quick, the surname compressed but still readable. Each stroke made only once - no tracing, no going over strokes, no doubled lines, no shaky lines. Natural ballpoint ink with tapered starts and ends. Each signature about 3 to 4 cm wide. Nothing else on the paper: no lines, no printed text, no numbers, no labels.
+```
+
+Итог: `signatures/nb3_SIG-E1.jpg` — шесть вариантов, текст верный, без обводки; у автора на выбор (превью `27_sigE_{1..6}`).
+Паста — чёрная (канон L982). Голос на бумаге (CHARACTERS): «подпись — должностью» — в описи 27 по тексту «Э. Пирс».
+
