@@ -317,3 +317,45 @@ export function parseTime(str) {
 function round1(x) {
   return Math.round(x * 10) / 10;
 }
+
+// ---------------------------------------------------------------- несколько остановок (11.12, автор)
+// Фишка: {start, pts: [{lvl,x,y, stop?, dep?}, …]}. Точка со stop:true (и последняя) — остановка: человек туда
+// приходит и стоит до своего времени выхода dep; остальные промежуточные — «через». Каждый участок между
+// остановками — отдельный ход: свой выход, свой приход. dep раньше прихода не бывает — выход тогда сразу по приходу
+// (на целой секунде).
+export function planTrip(g, tok) {
+  const pts = tok.pts || [];
+  if (!pts.length) return null;
+  const cuts = [0];
+  for (let i = 1; i < pts.length; i++) if (pts[i].stop || i === pts.length - 1) cuts.push(i);
+  const segs = [];
+  let dep = tok.start;
+  for (let k = 0; k + 1 < cuts.length; k++) {
+    const a = cuts[k], b = cuts[k + 1];
+    const p = planRoute(g, { start: dep, pts: pts.slice(a, b + 1) });
+    if (!p) return null;
+    segs.push({ ...p, from: a, to: b, dep });
+    const arr = Math.ceil(p.arrive - 1e-9);
+    dep = b < pts.length - 1 ? Math.max(pts[b].dep ?? arr, arr) : null;
+  }
+  if (!segs.length) {
+    const p = planRoute(g, { start: tok.start, pts: [pts[0]] });
+    return p && { ...p, segs: [], stops: [] };
+  }
+  const len = Math.round(segs.reduce((s, q) => s + q.len, 0) * 10) / 10;
+  const S = segs[0], E = segs[segs.length - 1];
+  return { segs, len, start: S.start, arrive: E.arrive, duration: segs.reduce((s, q) => s + q.duration, 0),
+           poly: S.poly, locs: S.locs };
+}
+
+// Положение в момент t по участкам: до выхода — на старте, между участками — стоит на остановке.
+export function tripAt(trip, t) {
+  const segs = trip.segs && trip.segs.length ? trip.segs : [trip];
+  for (let i = 0; i < segs.length; i++) {
+    const q = segs[i];
+    if (t < q.start) return { ...positionAt(q, q.start), state: i ? "stop" : "before", seg: i };
+    if (t < q.arrive) return { ...positionAt(q, t), seg: i };
+  }
+  const q = segs[segs.length - 1];
+  return { ...positionAt(q, t), state: "arrived", seg: segs.length - 1 };
+}

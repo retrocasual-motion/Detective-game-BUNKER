@@ -40,12 +40,13 @@
   #map { grid-row:2; grid-column:2; position:relative; overflow:hidden; background:#19191a; }  /* = фон плиток после фильтра: край картинки не виден */
   #map svg, #tl { letter-spacing:0; }  /* разрядку текстам карты задаёт ui.js в единицах карты */
   #map svg { width:100%; height:100%; display:block; touch-action:none; }
-  #exitTag { position:absolute; display:none; align-items:center; gap:3px; padding:3px 4px; background:#0b0b0b; border:1px solid; z-index:5; }
-  #exitTag button { width:24px; height:24px; border:1px solid #ecebe677; background:var(--bg); color:var(--ink); font:15px Bahnschrift, Arial; cursor:pointer; padding:0; }
-  #exitTag button:hover { border-color:var(--ink); }
-  #exitTag input { font:16px Consolas, monospace; width:9ch; padding:2px 4px; margin:0 4px; text-align:center; background:transparent; color:var(--ink); border:1px solid transparent; outline:none; cursor:text; }
-  #exitTag input.edit { border-color:var(--y); background:#17191b; }
-  #exitTag input.bad { border-color:#e0533c; }
+  .xtag { position:absolute; display:none; align-items:center; gap:3px; padding:3px 4px; background:#0b0b0b; border:1px solid; z-index:5; }
+  .xtag button { width:24px; height:24px; border:1px solid #ecebe677; background:var(--bg); color:var(--ink); font:15px Bahnschrift, Arial; cursor:pointer; padding:0; }
+  .xtag button:hover { border-color:var(--ink); }
+  .xtag input { font:16px Consolas, monospace; width:9ch; padding:2px 4px; margin:0 4px; text-align:center; background:transparent; color:var(--ink); border:1px solid transparent; outline:none; cursor:text; }
+  .xtag input.edit { border-color:var(--y); background:#17191b; }
+  .xtag .arr { font:14px Consolas, monospace; letter-spacing:0; opacity:.7; padding:0 6px 0 3px; }
+  .xtag input.bad { border-color:#e0533c; }
 
   /* правый столбец: ярусы, приближение, масштаб */
   #side { grid-row:2; grid-column:3; display:flex; flex-direction:column; align-items:center; padding:14px 0 18px; }
@@ -66,6 +67,21 @@
   #speed-box small { font-size:12px; opacity:.6; }
   #tlbox { grid-row:3; grid-column:2; padding:14px 0 18px; max-height:42vh; overflow-y:auto; }
   #tl { width:100%; display:block; touch-action:none; }
+  /* кнопки пуска и скорости поменьше (11.12, автор: «огромные») — варианты ?btn=1|2|3 */
+  body.b1 #play { width:36px; height:36px; } body.b1 #speed { width:44px; height:28px; font-size:13px; }
+  body.b1 #clock { font-size:15px; } body.b1 #play-box, body.b1 #speed-box { gap:8px; justify-content:center; }
+  body.b1 #play svg { width:14px; height:15px; }
+  body.b2 #play { width:38px; height:38px; border-radius:50%; background:transparent; border-color:#ecebe666; }
+  body.b2 #speed { width:auto; height:auto; padding:2px 4px; font-size:15px; background:transparent; border:0; border-bottom:1px solid #ecebe666; }
+  body.b2 #clock { font-size:15px; } body.b2 #play-box, body.b2 #speed-box { gap:8px; justify-content:center; }
+  body.b2 #play svg { width:14px; height:15px; } body.b2 #speed-box small { font-size:10px; }
+  body.b3 #play { width:36px; height:36px; } body.b3 #play svg { width:14px; height:15px; }
+  body.b3 #clock { font-size:15px; } body.b3 #play-box, body.b3 #speed-box { gap:8px; justify-content:center; }
+  body.b3 #speed { display:none; } body.b3 #speed-box small { font-size:10px; }
+  #spd3 { display:none; } body.b3 #spd3 { display:flex; border:1px solid var(--line); }
+  #spd3 button { width:30px; height:24px; background:var(--dark); color:var(--ink); border:0; font:13px Consolas, monospace; cursor:pointer; padding:0; }
+  #spd3 button + button { border-left:1px solid var(--line); }
+  #spd3 button.on { background:var(--y); color:#111; }
   /* телефон (страница на claude.ai): столбцы уже, кнопки меньше; игра делается под ноутбук */
   @media (max-width: 900px), (max-height: 500px) {
     body { grid-template-columns:64px 1fr 64px; grid-template-rows:36px 1fr auto; letter-spacing:1px; }
@@ -82,7 +98,6 @@
 <div id="roster"></div>
 <div id="map">
   <svg id="svg"></svg>
-  <div id="exitTag"><button data-d="-1" title="выход на 1 с раньше (Shift — на 10 с)">‹</button><input id="tin" readonly title="двойной щелчок — ввести время самому (8:44:43, 44:43 или 43)"><button data-d="1" title="выход на 1 с позже (Shift — на 10 с)">›</button></div>
 </div>
 <div id="side">
   <div id="lv"><button class="tile" data-lv="0" title="верхний ярус (Page Up)"><span>▲<br>ВЕРХ</span></button><button class="tile" data-lv="1" title="нижний ярус (Page Down)"><span>НИЗ<br>▼</span></button></div>
@@ -91,7 +106,7 @@
 </div>
 <div id="play-box"><button class="tile" id="play" title="пуск / пауза (пробел)"></button><div id="clock">8:44:00</div></div>
 <div id="tlbox"><svg id="tl"></svg></div>
-<div id="speed-box"><button class="tile" id="speed" title="скорость проигрывания">3×</button><small>СКОРОСТЬ</small></div>
+<div id="speed-box"><button class="tile" id="speed" title="скорость проигрывания">3×</button><div id="spd3"><button data-s="1">1×</button><button data-s="3" class="on">3×</button><button data-s="10">10×</button></div><small>СКОРОСТЬ</small></div>
 <div id="ghost"><img alt=""></div>
 <script type="module" src="ui.js"></script>
 </body>

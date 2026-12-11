@@ -85,3 +85,25 @@ test("точка на площадке остаётся наверху, не н�
   const L = locate(g, "up", cx, cy);
   assert.ok(L && L.z > g.zTop - 0.3, `z=${L && L.z}`);
 });
+
+test("несколько остановок: стоит до своего выхода, дальше идёт", async () => {
+  const { planTrip, tripAt } = await import("./core.js");
+  const at = (id) => { const n = g.nodes.get(id); return { lvl: n.lvl, x: n.x, y: n.y }; };
+  const a = at("rad_desk"), b = { ...at("land"), stop: true }, c = at("kit_term");
+  const one = planRoute(g, { start: 100, pts: [a, at("land")] });
+  b.dep = 100 + 60;
+  const tr = planTrip(g, { start: 100, pts: [a, b, c] });
+  assert.equal(tr.segs.length, 2);
+  assert.equal(tr.segs[0].len, one.len);
+  assert.equal(tr.segs[1].start, 160);
+  assert.equal(tripAt(tr, 150).state, "stop");
+  assert.ok(Math.hypot(tripAt(tr, 150).x - b.x, tripAt(tr, 150).y - b.y) < 0.6);
+  assert.equal(tripAt(tr, 161).state, "moving");
+  // выход раньше прихода — выходит сразу по приходу, на целой секунде
+  b.dep = 0;
+  const tr2 = planTrip(g, { start: 100, pts: [a, b, c] });
+  assert.equal(tr2.segs[1].start, Math.ceil(one.arrive));
+  // без остановок — как прежде один ход
+  const tr3 = planTrip(g, { start: 100, pts: [a, at("land")] });
+  assert.equal(tr3.segs.length, 1); assert.equal(tr3.arrive, one.arrive);
+});
