@@ -459,7 +459,9 @@ export function RoomScene({
       data-testid="scene"
       data-view={ph.to === 'phone' ? 'desk' : ph.to}
       data-spot={ph.to}
-      data-moving={ph.moving}
+      // «Идёт»: и пока переход ждёт кадры пути (T-34l) — иначе «стоит» читалось бы как «уже на месте».
+      data-moving={ph.moving || spot !== ph.to}
+      data-fly={ph.moving}
       data-frames={fs}
       data-lamp={lampOn ? 'on' : 'off'}
       style={{

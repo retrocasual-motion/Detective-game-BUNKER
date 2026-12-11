@@ -456,7 +456,7 @@ export class RoomFrames {
       if (rk !== this.routeAsked) {
         this.routeAsked = rk;
         for (const route of ['wall', 'phone'] as const)
-          for (const n of this.routeLive(route, now)) this.askLive(n);
+          for (const n of this.routeLive(route, now)) this.askLive(n, true);
       }
     }
 
@@ -653,7 +653,12 @@ export class RoomFrames {
           (c.at[1] - v0 * frame[1]) / ah,
         );
       });
+      // Вперёд очереди — то, без чего переход к доске не начать: участки на опорных кадрах пути
+      // (T-36k: раньше они шли последними, и ранний переход не дожидался их). Дальше — части стола
+      // при нынешней лампе, путь к телефону, вторая лампа.
+      for (const n of this.routeLive('wall', lamp).reverse()) this.askLive(n, true);
       for (const n of DESK_LIVE(lamp)) this.askLive(n);
+      for (const n of this.routeLive('phone', lamp)) this.askLive(n);
       for (const n of DESK_LIVE(other(lamp))) this.askLive(n);
     } catch {
       // Нет описания — комната без живых частей: кадр как снят.
@@ -661,10 +666,10 @@ export class RoomFrames {
   }
 
   /** Картинка участка: грузится один раз; пришла — кадр перерисуется. */
-  private askLive(name: string): void {
+  private askLive(name: string, first = false): void {
     if (this.liveTex.has(name) || this.liveAsked.has(name)) return;
     this.liveAsked.add(name);
-    void this.load(liveFile(name)).then(
+    void this.load(liveFile(name), { first }).then(
       (t) => {
         this.liveTex.set(name, t);
         // Собранные кадры без этой картинки устарели.
@@ -840,12 +845,13 @@ export class RoomFrames {
   /** Картинка → текстура; одна и та же не грузится дважды. Числа в картинке — как есть, без поправок цвета. */
   private load(
     name: string,
-    o: { nearest?: boolean; mips?: boolean; repeat?: boolean } = {},
+    o: { nearest?: boolean; mips?: boolean; repeat?: boolean; first?: boolean } = {},
   ): Promise<Texture> {
     const had = this.jobs.get(name);
     if (had) return had;
     const job = new Promise<Texture>((ok, no) => {
-      this.queue.push(async () => {
+      // `first` — без очереди: нужное для ближайшего перехода не ждёт кадры второй лампы.
+      this.queue[o.first ? 'unshift' : 'push'](async () => {
         try {
           const res = await fetch(roomUrl(name));
           if (!res.ok) throw new Error(`${name}: ${res.status}`);

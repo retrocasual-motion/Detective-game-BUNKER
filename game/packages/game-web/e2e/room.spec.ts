@@ -120,13 +120,19 @@ test.describe('с анимацией', () => {
         const sc = document.querySelector('[data-testid="scene"]');
         const out: { z: number; w: number; moving: boolean }[] = [];
         window.dispatchEvent(new KeyboardEvent('keydown', { key: k }));
-        const until = performance.now() + 1000;
-        while (performance.now() < until) {
+        // Не меньше секунды и пока после хода не набралось пять кадров покоя (но не дольше 4 с):
+        // с живыми частями кадр перехода в автотестах (программная отрисовка) идёт дольше 100 мс,
+        // и за ровно одну секунду кадров покоя могло не хватить — счёт мерил бы скорость машины.
+        const from = performance.now();
+        let rest = 0;
+        while (performance.now() < from + 1000 || (rest < 5 && performance.now() < from + 4000)) {
           await new Promise(requestAnimationFrame);
+          const moving = sc?.getAttribute('data-moving') === 'true';
+          rest = moving ? 0 : rest + 1;
           out.push({
             z: Number(/scale\(([\d.]+)\)/.exec(el?.style.transform ?? '')?.[1]),
             w: card?.getBoundingClientRect().width ?? 0,
-            moving: sc?.getAttribute('data-moving') === 'true',
+            moving,
           });
         }
         return out;
@@ -134,6 +140,9 @@ test.describe('с анимацией', () => {
     // Стол → стена: масштаб доски — всё время тот, что со стола (летит только камера).
     const up = await run('ArrowUp');
     for (const f of up) expect(f.z).toBeCloseTo(fit, 3);
+    // Кадры пути могли ещё грузиться (переход ждёт их, T-34l) — дождаться стены.
+    await expect(scene(page)).toHaveAttribute('data-view', 'wall');
+    await expect(scene(page)).toHaveAttribute('data-moving', 'false');
     // У стены приблизились…
     await page.mouse.move(683, 400);
     await page.mouse.wheel(0, -1200);

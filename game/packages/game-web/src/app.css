@@ -57,10 +57,10 @@ button {
 .face {
   overflow: clip;
 }
-.scene[data-moving="true"] .world {
+.scene[data-fly="true"] .world {
   pointer-events: none;
 }
-.scene[data-moving="true"] .face {
+.scene[data-fly="true"] .face {
   will-change: transform;
 }
 .face-hidden {
