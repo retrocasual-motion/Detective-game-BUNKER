@@ -74,3 +74,51 @@ HW-K1. Make a flat scan of a plain white office sheet where one man writes evide
 **Автор 11.12 о пасте Коннора: чёрная.** Красная «слишком акцентная — игрок подумает, что это подсказка, а номер
 фоновый». На протоколе 32 номер Коннора и подпись Пирс (чёрная по канону) — одного цвета; различие там — почерком.
 Вырезки HW-K1 правый столбец → `hand/connor_tape_1…7.png` (паста `#1b1b22`).
+
+## Подписи — заход TECH 11.12 (просьба автора: «сразу все подписи наших персонажей, которых ещё нет, через NB3»)
+
+Один чат /u/0/, Images only, High; в начале каждого — «New task, a different person». Кадры —
+`bunker-media/probes/doc_aging/signatures/nb3_SIG-D2|K2|L2|M2|C1|R1|T1.jpg`, показ — `.preview/docs-tech-psych/sig_*.jpg`
+(цифры 1–6 по рядам). Прежние SIG-D/K/L/M (VOICE, 10.12) — слишком ровные, как пропись; Эмма — у VOICE (SIG-E1).
+Цвет на листе — перекраска вырезки в пасту по таблице «Пасты» (`HANDS.md`); Лея — карандаш с самого кадра.
+
+- **SIG-D2 Дэн** — «Д. Миллер», тёмно-синяя шариковая, угловато, полупечатно, хвост-черта.
+- **SIG-K2 Кейт** — «К. Уолш», мелко, быстро, наклон, «Уо» ясно, дальше волна с длинным хвостом, нажим.
+- **SIG-L2 Лея** — «Л. Моро», мягкий графитный карандаш, широкие петли, лёгкий росчерк.
+- **SIG-M2 Мика** — «М. Сато», мелкие быстрые печатные, чёрточка после.
+- **SIG-C1 Коннор** — «Б. Коннор», чёрная шариковая, деловито, «нн» слитно, короткое подчёркивание.
+- **SIG-R1 Ричард Хейл** — «Р. Хейл», чёрная, высокое «Р», сжатая фамилия, длинная прямая черта вправо.
+- **SIG-T1 Том Бернар** — «Т. Бернар», синяя, свободно, округло, петля на конце.
+
+Общий хвост промптов: «It must look like a real signature signed hundreds of times: fast, personal, confident, characterful,
+not calligraphy, not a font, not school copybook. Natural ballpoint ink: pressure changes, thin tapered ends, tiny ink blobs
+where the pen paused. Each about 4 to 5 cm wide. Nothing else on the paper: no lines, no printed text, no numbers, no labels,
+no other words.» Полные тексты — в истории чата сессии TECH 11.12; характер каждого — строкой выше.
+- **SIG-G6 Габриэль латиницей** — для протокола 34 (подписывает латиницей). Образец — принятая G5-1 («Г. Силва»), вложена как
+  Image 1: «six versions of the same man's signature written in Latin letters instead: "G. Silva" — by exactly the same hand
+  as in Image 1: the same confident fast strokes, slant, letter width, rhythm, pressure and the same long sweeping underline».
+
+**Выбор автора 11.12:** Дэн 2, Кейт 2, Лея 6, Мика 4, Коннор 4, Том 5, G. Silva 4; Хейл 5 (переспрошено, автор 11.12) → `signatures/hale_sig_R1-5.png`, паста #1b1b22.
+Вырезки (`sig_extract.py --box` по ячейке, паста из «Пасты» HANDS.md) — `bunker-media/probes/doc_aging/signatures/`:
+`dan_sig_D2-2` #2a3050 · `kate_sig_K2-2` #33338c · `leah_sig_L2-6` #4a4a4a (карандаш) · `mika_sig_M2-4` #24508f ·
+`connor_sig_C1-4` #1b1b22 · `tom_sig_T1-5` #22388a · `gabriel_sig_G6-4` #2a52b5; Эмма — `emma_sig_E1-6` #1a1a1a (выбор
+автора через VOICE). Подпись Дэна D2-2 заменяет временную D-1 (протокол 30, акты 11 и 12 — пересобрать).
+
+**Исправление 11.12 (D2-2).** Первая вырезка `dan_sig_D2-2` взята не из кадра TECH: VOICE в 12:29 сохранил свой кадр подписей
+Дэна (4 повтора для описи 27) под тем же именем `nb3_SIG-D2.jpg`, и вырезка в 12:34 пришлась на ячейку 2 его сетки 2×2 —
+другая подпись. Кадр VOICE теперь `nb3_SIG-D2v.jpg`. Полный кадр TECH не сохранился (временный чат AI Studio), поэтому D2-2
+вырезана заново из превью, которое видел автор: `nb3_SIG-D2_preview.jpg` (1100×1040, сетка 2×3), рамка 548,68,1000,280 →
+443×208 px; на листе подпись около 88 px высотой, разрешения хватает. Неверная вырезка — `signatures/old/`. Протокол 30,
+стр. 2 пересобран. Паста передаётся с «#» (`--ink "#2a3050"`): без него инструмент читает цвет со сдвигом.
+
+**SIG-L3 (11.12): подпись Леи ручкой.** Автор: бюро не дало бы расписаться карандашом, форму L2-6 оставить. Картинка 1 —
+вырезка L2-6 на белом (`.preview/docs-tech-psych/up/leah_sig_ref.png`). Промпт: «SIG-L3. Image 1 is a signature written in
+pencil. Make a flat top-down scan of a sheet of plain white office paper on which the same woman signed the same signature
+six times with an ordinary blue ballpoint pen, arranged in a neat grid of 2 columns and 3 rows with lots of white space
+between them. Every copy must keep exactly the shape of Image 1: the same letters "Л. Моро", the same big looping Л, the
+same dot, the same tall М, the same small оро, the same long wavy underline going down-left — same proportions, slant and
+size, only the natural small differences of a real person signing again. Ballpoint line: thin, even width, smooth continuous
+strokes, slightly lighter where the pen moved fast, tiny ink blobs at a few stroke starts, no pencil grain, no shading. Ink
+colour dark blue. Light pressure. No other text, no numbers, no lines, no shadows, no objects.» Кадр `signatures/nb3_SIG-L3.jpg`;
+выбрана ячейка 4 — ближе всех к L2-6 по наложению (0,996). Вырезка `leah_sig_L3-4.png`, паста `#2e3a78` (ручка бюро на
+столе для подписи; ни у кого в протоколах такой нет). Протокол 31 стр. 2 пересобран.
