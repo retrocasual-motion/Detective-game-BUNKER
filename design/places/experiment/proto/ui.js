@@ -354,7 +354,9 @@ let plans = new Map();
 const replan = () => { plans = new Map(Object.entries(state.toks).map(([w, t]) => [w, planTrip(g, t)])); };
 let cur = state.lv === 1 ? 1 : 0;
 
-let editWps = [];     // точки «через», поставленные в текущем редактировании выбранной фишки
+// 12.12: каждый щелчок сразу входит в путь (без черновика «через»); время на карте — только при наведении на точку
+const HOVERDEV = matchMedia("(hover: hover)").matches;   // мышь; на телефоне таблички времени видны всегда
+let hoverK = -1, tagHold = -1, hideT = null;            // точка пути под мышью: 0…n-1 — начало участка, n — конец
 let hover = null;     // место под мышью (для красного пути)
 let playing = false;
 let showLbl = true;
@@ -363,8 +365,7 @@ const liOfZ = (z) => (onLv(0, z) ? 0 : 1);
 // atStart — выбор со шкалы: показать ярус и место начала пути, где табличка времени выхода
 function select(who, atStart = false) {
   state.sel = who;
-  editWps = [];
-  hover = null;
+  hover = null; hoverK = -1; tagHold = -1;
   const p = who && plans.get(who), tok = who && state.toks[who];
   if (atStart && tok) {
     const a = tok.pts[0], li = LV.indexOf(a.lvl);
@@ -577,7 +578,7 @@ function drawRoutes() {
     if (onLv(cur, B[2])) {
       const [X, Y] = T(cur, B[0], B[1]);
       pathEnd(gg, X, Y, c, u, true);
-      if (sel) tag(gg, X, Y, "→ " + ms(p.arrive), c, u);   // AR-A: приход только у выбранного
+      if (sel && (!HOVERDEV || hoverK === segs.length)) tag(gg, X, Y, "→ " + ms(p.arrive), c, u);   // приход — у выбранного, при наведении на конец
     }
     // переход на другой ярус — кружок со стрелкой у лестницы; щелчок открывает тот ярус
     for (const sg of segs) {
@@ -606,14 +607,9 @@ function drawEdit() {
   const tok = state.toks[state.sel];
   if (!tok || playing) return;
   const u = unit();
-  for (const w of editWps) {
-    if (w.lvl !== LV[cur]) continue;
-    const [X, Y] = T(cur, w.x, w.y);
-    el("circle", { cx: X, cy: Y, r: 6 * u, fill: "#0b0b0b", stroke: EDIT, "stroke-width": 3 * u }, gEdit);
-  }
-  if (!hover) return;
+  if (!hover || hoverK >= 0) return;
   const pl = plans.get(state.sel), from = tok.pts[tok.pts.length - 1];       // следующий участок — от последней точки
-  const p = planRoute(g, { start: pl && pl.len ? Math.ceil(pl.arrive - 1e-9) : tok.start, pts: [from, ...editWps, hover] });
+  const p = planRoute(g, { start: pl && pl.len ? Math.ceil(pl.arrive - 1e-9) : tok.start, pts: [from, hover] });
   if (!p || !p.len) return;
   line(gEdit, runs(p.poly, 0, p.len), { stroke: EDIT, "stroke-width": 3 * u });
   const [X, Y] = T(cur, hover.x, hover.y);
@@ -697,10 +693,12 @@ function mkTag(k) {
   };
   tin.addEventListener("dblclick", () => { if (!state.sel) return; tin.readOnly = false; tin.classList.add("edit"); tin.focus(); tin.select(); });
   tin.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") endEdit(true); if (e.key === "Escape") endEdit(false); });
-  tin.addEventListener("blur", () => { if (!tin.readOnly && !endEdit(true)) endEdit(false); });   // ушли с неверным временем — остаётся прежнее
+  tin.addEventListener("blur", () => { if (!tin.readOnly && !endEdit(true)) endEdit(false); setHoverK(-1); });   // ушли с неверным временем — остаётся прежнее
   tin.addEventListener("input", () => tin.classList.remove("bad"));
   d.addEventListener("pointerdown", (e) => e.stopPropagation());
   d.addEventListener("contextmenu", (e) => e.stopPropagation());
+  d.addEventListener("pointerenter", () => { clearTimeout(hideT); tagHold = k; });
+  d.addEventListener("pointerleave", () => { if (tagHold === k) tagHold = -1; setHoverK(-1); });
   $("map").appendChild(d);
   return { el: d, tin, arr: d.querySelector(".arr") };
 }
@@ -712,7 +710,8 @@ function placeExit() {
   tags.forEach((tg, k) => {
     const sg = segs[k];
     const w = sg && tok.pts[sg.from];
-    if (!sg || playing || !w || w.lvl !== LV[cur]) { tg.el.style.display = "none"; return; }
+    const shown = !HOVERDEV || k === hoverK || k === tagHold || document.activeElement === tg.tin || (tlDrag && tlDrag.who === who && tlDrag.k === k);
+    if (!sg || playing || !w || w.lvl !== LV[cur] || !shown) { tg.el.style.display = "none"; return; }
     const S = k ? sg.poly.pts[0] : [w.x, w.y], [X, Y] = T(cur, S[0], S[1]), s = toScreen(X, Y);
     // начало участка за краем карты — таблички нет (не прижимать к краю: она стояла бы не у начала)
     if (s.x < m.left || s.x > m.right || s.y < m.top || s.y > m.bottom) { tg.el.style.display = "none"; return; }
@@ -731,28 +730,58 @@ function placeExit() {
   });
 }
 
-// ================================================================ мышь на карте
-let down = null; // {kind: 'tok'|'pan'|'lv', who, x0, y0, vb0, moved}
-let lastClick = { t: 0, x: 0, y: 0 };
+// ================================================================ мышь на карте (12.12, автор: карта, фишки и путь — разными кнопками)
+// левая: по фишке — тащить (откуда вышел) или выбрать; по плану у выбранного — точка пути, сразу в путь и на шкалу.
+// правая или средняя с протяжкой — сдвиг карты; правая щелчком: по точке пути — убрать точку, по фишке — убрать человека.
+// колесо — приближение. Палец на телефоне — сдвиг, касание — как щелчок.
+let down = null; // {kind: 'tok'|'pan'|'click'|'lv', who, x0, y0, vb0, moved, btn}
+let noCtx = false;
+// точки пути выбранного, у которых бывает табличка времени: начала участков и конец
+function anchors() {
+  const who = state.sel, tok = state.toks[who], p = who && plans.get(who);
+  if (!tok || !p) return [];
+  const segs = segsOf(who), out = [];
+  if (!segs) return [{ k: 0, x: tok.pts[0].x, y: tok.pts[0].y, lvl: tok.pts[0].lvl }];
+  segs.forEach((sg, k) => { const q = k ? sg.poly.pts[0] : [tok.pts[0].x, tok.pts[0].y, null]; out.push({ k, x: q[0], y: q[1], lvl: k ? null : tok.pts[0].lvl, z: k ? q[2] : null }); });
+  const L = segs[segs.length - 1].poly.pts, B = L[L.length - 1];
+  out.push({ k: segs.length, x: B[0], y: B[1], z: B[2] });
+  return out.filter((a) => (a.lvl ? a.lvl === LV[cur] : onLv(cur, a.z)));
+}
+function setHoverK(k) {
+  if (k >= 0) { clearTimeout(hideT); if (k !== hoverK) { hoverK = k; drawRoutes(); drawEdit(); placeExit(); } return; }
+  if (hoverK < 0) return;
+  clearTimeout(hideT);
+  hideT = setTimeout(() => { if (tagHold >= 0) return; hoverK = -1; drawRoutes(); placeExit(); }, 450);   // успеть дойти до таблички
+}
+function anchorAt(cx, cy) {
+  let bk = -1, bd = 14;
+  for (const a of anchors()) { const s = toScreen(...T(cur, a.x, a.y)); const d = Math.hypot(s.x - cx, s.y - cy); if (d < bd) { bd = d; bk = a.k; } }
+  return bk;
+}
+svg.addEventListener("mousedown", (e) => { if (e.button === 1) e.preventDefault(); });   // средняя — без автопрокрутки Windows
 svg.addEventListener("pointerdown", (e) => {
-  if (e.button === 2) return;
   const grp = e.target.closest("g[data-who]"), gl = e.target.closest("g[data-golv]");
-  down = { kind: grp ? "tok" : gl ? "lv" : "pan", who: grp && grp.dataset.who, lv: gl && +gl.dataset.golv, x0: e.clientX, y0: e.clientY, vb0: { ...vb }, moved: false };
+  const touch = e.pointerType === "touch";
+  let kind;
+  if (e.button === 1 || e.button === 2) kind = "pan";
+  else kind = grp ? "tok" : gl ? "lv" : touch ? "pan" : "click";
+  down = { kind, who: grp && grp.dataset.who, lv: gl && +gl.dataset.golv, x0: e.clientX, y0: e.clientY, vb0: { ...vb }, moved: false, btn: e.button, touch };
   svg.setPointerCapture(e.pointerId);
 });
 svg.addEventListener("pointermove", (e) => {
   if (down) {
     if (Math.hypot(e.clientX - down.x0, e.clientY - down.y0) > 5) down.moved = true;
     if (!down.moved) return;
-    if (down.kind === "pan" || down.kind === "lv") {
+    if (down.kind === "pan" || (down.kind === "lv" && down.touch)) {
       const u = unit();
       vb = { ...down.vb0, x: down.vb0.x - (e.clientX - down.x0) * u, y: down.vb0.y - (e.clientY - down.y0) * u };
+      svg.style.cursor = "grabbing";
       applyVb(); placeExit();
-    } else {
+    } else if (down.kind === "tok") {
       const w = worldAt(e.clientX, e.clientY);
       if (locate(g, w.lvl, w.x, w.y)) {
         state.toks[down.who].pts[0] = { lvl: w.lvl, x: w.x, y: w.y };
-        if (state.sel !== down.who) { state.sel = down.who; editWps = []; }
+        if (state.sel !== down.who) state.sel = down.who;
         hover = null;
         replan(); drawRoutes(); drawEdit(); drawTokens(); placeExit(); renderRoster();
       }
@@ -761,8 +790,10 @@ svg.addEventListener("pointermove", (e) => {
     return;
   }
   if (state.sel && !playing) {
+    const k = HOVERDEV ? anchorAt(e.clientX, e.clientY) : -1;
+    setHoverK(k);
     const w = worldAt(e.clientX, e.clientY);
-    hover = locate(g, w.lvl, w.x, w.y) ? { lvl: w.lvl, x: w.x, y: w.y } : null;
+    hover = k < 0 && locate(g, w.lvl, w.x, w.y) ? { lvl: w.lvl, x: w.x, y: w.y } : null;
     drawEdit();
   }
 });
@@ -771,6 +802,8 @@ svg.addEventListener("pointerup", (e) => {
   down = null;
   svg.style.cursor = "";
   if (!d) return;
+  if (d.btn === 2) { noCtx = d.moved; return; }      // правая: протянули — это был сдвиг, щелчок разберёт contextmenu
+  if (d.btn === 1) return;
   if (d.kind === "tok") {
     if (d.moved) refresh();
     else select(state.sel === d.who ? null : d.who);
@@ -803,47 +836,61 @@ const touchEnd = (e) => { touches.delete(e.pointerId); if (touches.size < 2 && p
 svg.addEventListener("pointerup", touchEnd, true); svg.addEventListener("pointercancel", touchEnd, true);
 svg.addEventListener("contextmenu", (e) => {
   e.preventDefault();
+  if (noCtx) { noCtx = false; return; }
+  if (playing) return;
+  const scr = (lvl, x, y) => (lvl === LV[cur] ? toScreen(...T(cur, x, y)) : null);
+  const dist = (s) => (s ? Math.hypot(s.x - e.clientX, s.y - e.clientY) : 1e9);
+  // 1) точка пути выбранного — убрать её (начало пути — нет: это место, откуда вышел)
   const tok = state.toks[state.sel];
-  if (!tok || playing) return;
-  const near = (w) => { const s = toScreen(...T(LV.indexOf(w.lvl), w.x, w.y)); return w.lvl === LV[cur] ? Math.hypot(s.x - e.clientX, s.y - e.clientY) : 1e9; };
-  let bi = -1, bd = 16, inEdit = false;
-  tok.pts.forEach((w, i) => { const d = near(w); if (i && d < bd) { bd = d; bi = i; } });
-  editWps.forEach((w, i) => { const d = near(w); if (d < bd) { bd = d; bi = i; inEdit = true; } });
-  if (bi >= 0 && inEdit) { editWps.splice(bi, 1); drawEdit(); return; }
-  if (bi > 0) { tok.pts.splice(bi, 1); refresh(); return; }            // правая кнопка по точке — убрать её
-  if (editWps.length) { editWps.pop(); drawEdit(); }
+  if (tok) {
+    let bi = -1, bd = 14;
+    tok.pts.forEach((w, i) => { const d = dist(scr(w.lvl, w.x, w.y)); if (i && d < bd) { bd = d; bi = i; } });
+    if (bi > 0) {
+      tok.pts.splice(bi, 1);
+      const L = tok.pts[tok.pts.length - 1]; if (tok.pts.length > 1) delete L.stop;
+      hoverK = -1; refresh(); return;
+    }
+  }
+  // 2) фишка — убрать человека с карты
+  let bw = null, bd = (SMALL ? 16 : 22);
+  for (const who of Object.keys(state.toks)) {
+    const p = plans.get(who); if (!p) continue;
+    const pos = tripAt(p, state.t); if (!onLv(cur, pos.z)) continue;
+    const d = dist(toScreen(...T(cur, pos.x, pos.y))); if (d < bd) { bd = d; bw = who; }
+  }
+  if (bw) { delete state.toks[bw]; if (state.sel === bw) select(null); else refresh(); }
 });
 // фишку, утащенную с плана на лица слева, убираем
 window.addEventListener("pointerup", (e) => {
   if (down && down.kind === "tok" && down.moved && overRoster(e)) { delete state.toks[down.who]; down = null; select(null); }
 }, true);
 
+const isPass = (q) => { const a = areaAt(g, q.lvl, q.x, q.y); return !!a && (a.kind === "door" || WALK(a) || a.name.startsWith("Общая лестница")); };
 function onMapClick(e) {
   const tok = state.toks[state.sel];
   if (!tok) return;
   const w = worldAt(e.clientX, e.clientY);
   if (!locate(g, w.lvl, w.x, w.y)) { select(null); return; }
-  const pt = { lvl: w.lvl, x: w.x, y: w.y };
-  const now = performance.now();
-  const dbl = now - lastClick.t < 350 && Math.hypot(e.clientX - lastClick.x, e.clientY - lastClick.y) < 8;
-  lastClick = { t: now, x: e.clientX, y: e.clientY };
-  const area = areaAt(g, w.lvl, w.x, w.y);
-  const passage = area && (area.kind === "door" || WALK(area) || area.name.startsWith("Общая лестница"));
-  if (passage && !dbl) { editWps.push(pt); drawEdit(); return; }       // через эту точку
-  if (dbl && editWps.length) editWps.pop();                            // двойной щелчок в коридоре — остановиться тут
   const n = tok.pts.length;
-  if (n > 1) tok.pts[n - 1] = { ...tok.pts[n - 1], stop: true };      // прежний конец — остановка, путь идёт дальше
-  tok.pts = [...tok.pts, ...editWps, pt];                              // комната — сюда идёт
-  editWps = [];
+  // прежний конец: в комнате — остановка (стоял там, своё время выхода), в коридоре или двери — шёл через
+  if (n > 1) { const L = { ...tok.pts[n - 1] }; if (isPass(L)) delete L.stop; else L.stop = true; tok.pts[n - 1] = L; }
+  tok.pts = [...tok.pts, { lvl: w.lvl, x: w.x, y: w.y }];
+  refresh();
+}
+function undoPoint() {
+  const tok = state.toks[state.sel];
+  if (!tok || tok.pts.length < 2) return;
+  tok.pts.pop();
+  if (tok.pts.length > 1) delete tok.pts[tok.pts.length - 1].stop;
   refresh();
 }
 document.addEventListener("keydown", (e) => {
   if (e.target.closest?.("input")) return;   // время вводят в табличке — клавиши карты не срабатывают
   if (e.code === "Space") { e.preventDefault(); setPlaying(!playing); }
-  if (e.key === "Escape") { if (editWps.length) { editWps = []; drawEdit(); } else select(null); }
-  if ((e.key === "Backspace" || e.key === "Delete") && state.toks[state.sel]) {   // сбросить путь выбранной фишки
-    e.preventDefault(); state.toks[state.sel].pts.length = 1; editWps = []; refresh();
-  }
+  if (e.key === "Escape") select(null);
+  if (!state.toks[state.sel]) return;
+  if (e.key === "Backspace" || (e.code === "KeyZ" && (e.ctrlKey || e.metaKey))) { e.preventDefault(); undoPoint(); }   // убрать последнюю точку
+  if (e.key === "Delete") { e.preventDefault(); state.toks[state.sel].pts.length = 1; refresh(); }                  // стереть путь, человек остаётся
 });
 
 // ================================================================ шкала времени: имена слева, риски 1 / 5 / 10 с, сетка (A2), числа у концов (B1)
@@ -982,7 +1029,8 @@ function hint() {
   let h = "";
   if (!playing) {
     if (!w && Object.keys(state.toks).length < 2) h = "перетащите лицо слева на план";
-    else if (tok) h = "щелчок по комнате — остановка · по коридору или двери — через неё · правая кнопка по точке — убрать · Delete — стереть путь · Esc — готово";
+    else if (tok) h = "щелчок — точка пути · правая кнопка: по точке — убрать, по лицу — убрать человека · правая или средняя с протяжкой — карта · Backspace — шаг назад · Esc — готово";
+    else h = "правая или средняя кнопка с протяжкой — двигать карту · колесо — приближение · щелчок по лицу — вести путь";
   }
   $("hint").textContent = h;
 }
