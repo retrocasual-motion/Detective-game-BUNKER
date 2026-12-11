@@ -10,7 +10,7 @@ import { moveItem } from '../wall/wall-actions.ts';
 import { type Room, screenToBoard } from './camera.ts';
 import { type Bank, type DiscOnDesk, deskObjects, type Epilogue, screenRect } from './decor.ts';
 import { insertServerDisc } from './drive.ts';
-import { lampDrag, lampHover, lampTug, useLamp } from './lamp.ts';
+import { lampDrag, lampHover, lampRelease, lampTug, useLamp } from './lamp.ts';
 
 const noColor = () => '#000000';
 
@@ -124,12 +124,14 @@ export function DeskHotspots({
               const h = o.hotspot;
               // Цепочка лампы (автор 25.11): тянут вниз — цепочка за мышью; дотянули — щёлк.
               if (h?.kind === 'lamp' && e.button === 0) {
+                const x0 = e.clientX;
                 const y0 = e.clientY;
                 lampPulled.current = false;
                 const move = (ev: PointerEvent) => {
                   const dy = ev.clientY - y0;
                   if (dy > 4) lampPulled.current = true;
-                  if (lampPulled.current) lampDrag(dy / 40);
+                  // Цепочка идёт за рукой: вниз — тянется, вбок — отклоняется.
+                  if (lampPulled.current) lampDrag(dy / 40, (ev.clientX - x0) / 420);
                 };
                 const up = () => {
                   window.removeEventListener('pointermove', move);
@@ -137,7 +139,7 @@ export function DeskHotspots({
                   window.removeEventListener('pointercancel', up);
                   if (!lampPulled.current) return;
                   if (useLamp.getState().pull > 0.5) lampTug();
-                  else lampDrag(useLamp.getState().hover ? 0.15 : 0);
+                  else lampRelease();
                 };
                 window.addEventListener('pointermove', move);
                 window.addEventListener('pointerup', up);

@@ -112,6 +112,7 @@ export function PhoneFace({ room, active }: { room: Room; active: boolean }) {
         {/* Подписи клавиш под экранчиком — на экране, как у офисных телефонов. */}
         <div className="dp-lcd-soft" aria-hidden>
           <span>Стереть</span>
+          <span>Сброс</span>
           <span>Повтор</span>
         </div>
       </div>
@@ -123,6 +124,15 @@ export function PhoneFace({ room, active }: { room: Room; active: boolean }) {
         aria-label="Стереть"
         style={place(room, spots.soft.erase, LOGICAL.soft)}
         onClick={() => c.erase()}
+      />
+      <button
+        type="button"
+        className={cls('dp-soft')}
+        data-testid="dp-reset"
+        tabIndex={tab}
+        aria-label="Сброс"
+        style={place(room, spots.soft.reset, LOGICAL.soft)}
+        onClick={() => c.reset()}
       />
       <button
         type="button"

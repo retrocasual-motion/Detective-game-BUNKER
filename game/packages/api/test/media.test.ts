@@ -20,6 +20,11 @@ writeFileSync(join(dir, ROOM_MEDIA_DIR, 'pd_3.png'), 'PNG-depth');
 writeFileSync(join(dir, ROOM_MEDIA_DIR, 'lite.json'), '{"size":[5184,2592]}');
 writeFileSync(join(dir, ROOM_MEDIA_DIR, 'light_on.png'), 'PNG-light');
 writeFileSync(join(dir, ROOM_MEDIA_DIR, 'lite_pre40.json'), 'утечка');
+// Живые части (T-36): участки кадров и то, что в игру не идёт (диск демо, запасной лист).
+for (const n of ['chain_fg_on.png', 'tray_off_d1.webp', 'key_on_rg.webp', 'lq_led_off_8.webp'])
+  writeFileSync(join(dir, ROOM_MEDIA_DIR, n), `LIVE-${n}`);
+for (const n of ['disc_on.webp', 'tray_on_d2.webp', 'chain_fg_on.webp', 'dev_on_a.webp'])
+  writeFileSync(join(dir, ROOM_MEDIA_DIR, n), 'утечка');
 writeFileSync(join(dir, ROOM_MEDIA_DIR, 'room_on_backup.webp'), 'утечка');
 writeFileSync(join(dir, ROOM_MEDIA_DIR, 'index.html'), 'утечка');
 // Фактура пробки — общая карта демо в соседней папке `tex`; остальные карты оттуда наружу не идут.
@@ -120,6 +125,22 @@ describe('кадры комнаты следователя (T-34)', () => {
     const cork = await app().request('/api/room/cork_d.jpg');
     expect(cork.headers.get('content-type')).toBe('image/jpeg');
     expect(await cork.text()).toBe('JPG-cork');
+  });
+
+  it('участки живых частей (T-36) — по своему правилу имён, с типом картинки', async () => {
+    for (const [n, type] of [
+      ['chain_fg_on.png', 'image/png'],
+      ['tray_off_d1.webp', 'image/webp'],
+      ['key_on_rg.webp', 'image/webp'],
+      ['lq_led_off_8.webp', 'image/webp'],
+    ] as const) {
+      const res = await app().request(`/api/room/${n}`);
+      expect(res.status, n).toBe(200);
+      expect(res.headers.get('content-type')).toBe(type);
+      expect(await res.text()).toBe(`LIVE-${n}`);
+    }
+    for (const n of ['disc_on.webp', 'tray_on_d2.webp', 'chain_fg_on.webp', 'dev_on_a.webp'])
+      expect((await app().request(`/api/room/${n}`)).status, n).toBe(404);
   });
 
   it('чужое имя — 404: ни черновик из той же папки, ни страница демо, ни путь наружу', async () => {

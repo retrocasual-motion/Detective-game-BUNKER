@@ -31,18 +31,19 @@ import {
   drawObjects,
   drawRoom,
   type Epilogue,
+  INBOX_SHOWN,
 } from './decor.ts';
 import { DRIVE_IDLE, type DriveLook } from './drive.ts';
+import type { LiveState } from './frames/live.ts';
+import { useHandset, usePress } from './frames/liveMotion.ts';
 import { BOARD_UNITS } from './frames/math.ts';
 import { RoomFrames } from './frames/RoomFrames.ts';
-import { useLamp } from './lamp.ts';
+import { lampLightAt, useLamp } from './lamp.ts';
 import { NavArrows } from './NavArrows.tsx';
 import { useViewport } from './useViewport.ts';
 import { VIEW_LABELS } from './views.ts';
 import { onWallCamera, wallCameraShown } from './wallCam.ts';
 
-/** Лампа разгорается и гаснет за столько мс (демо: 0,3 с). */
-const LAMP_MS = 300;
 /** Сколько переход камеры ждёт кадры пути, мс; дольше — идёт без них. */
 const PATH_WAIT_MS = 2500;
 
@@ -60,6 +61,30 @@ function paperColor(el: Element): [number, number, number] {
  * серию кадров движения не снять.
  */
 let holdAt: number | null = null;
+/**
+ * Проверки (только dev): `__roomLive()` — что сейчас с живыми частями кадра и есть ли они (`on`);
+ * `__roomLive({...})` — подменить часть состояния (лоток выдвинут, лампа вызова горит…), `null` — снять.
+ */
+let liveForce: Partial<LiveState> | null = null;
+let liveSeen: (LiveState & { on: boolean }) | null = null;
+let liveRedraw: (() => void) | null = null;
+/** Проверки (только dev): `__roomLamp(k)` — показать свет лампы на доле k (0…1); `null` — как есть. */
+let lampForce: number | null = null;
+if (import.meta.env.DEV)
+  (window as unknown as { __roomLamp?: (k: number | null) => void }).__roomLamp = (k) => {
+    lampForce = k;
+    liveRedraw?.();
+  };
+if (import.meta.env.DEV)
+  (
+    window as unknown as { __roomLive?: (f?: Partial<LiveState> | null) => typeof liveSeen }
+  ).__roomLive = (f) => {
+    if (f !== undefined) {
+      liveForce = f;
+      liveRedraw?.();
+    }
+    return liveSeen;
+  };
 if (import.meta.env.DEV)
   (window as unknown as { __roomHold?: (t: number | null) => void }).__roomHold = (t) => {
     holdAt = t;
@@ -148,6 +173,22 @@ export function RoomScene({
   // Лампа (автор 25.11): горит ли, насколько потянута цепочка.
   const lampOn = useLamp((l) => l.on);
   const lampPull = useLamp((l) => l.pull);
+  const lampTh = useLamp((l) => l.th);
+  // Живые части кадра (T-36): трубка и кнопки идут своим ходом, лампа вызова горит, пока звонят.
+  const ringing = useCall((c) => c.phase === 'incoming');
+  const pressNo = useCall((c) => c.pressNo);
+  const hs = useHandset(offHook);
+  const press = usePress(pressed, pressNo);
+  const liveNow = useRef<LiveState | null>(null);
+  liveNow.current = {
+    chain: { pull: lampPull, th: lampTh },
+    drive,
+    ring: ringing,
+    inbox: Math.min(INBOX_SHOWN, inbox.length),
+    hs,
+    press,
+    ...liveForce,
+  };
   const spot: CameraSpot = view === 'desk' && phoneOpen ? 'phone' : view;
   const [ph, setPh] = useState<Phase>({
     from: room.poses[spot],
@@ -164,6 +205,8 @@ export function RoomScene({
   /** Кадры комнаты: 'wait' — ещё неизвестно, есть ли; 'on' — есть; 'off' — нет (серая заглушка). */
   const frames = useRef<RoomFrames | null>(null);
   const [fs, setFs] = useState<RoomFrames['state']>('wait');
+  if (import.meta.env.DEV && liveNow.current)
+    liveSeen = { ...liveNow.current, on: frames.current?.liveOn ?? false };
   /** Догрузились кадры — пора проверить, не ждёт ли переход. */
   const [loaded, setLoaded] = useState(0);
   /** Переход ждёт кадры пути: куда, с какого момента и таймер конца ожидания. */
@@ -191,13 +234,14 @@ export function RoomScene({
     const f = frames.current;
     if (f?.state === 'on') {
       const cam = pose ?? room.poses.wall;
+      if (liveNow.current) f.setLive(liveNow.current);
       f.draw(
         {
           room,
           pose: cam,
           route: ph.route,
           u: !pose ? 1 : ph.route === 'phone' ? flyU(cam, room) : walkU(cam, room),
-          lamp: lampK.current,
+          lamp: lampForce ?? lampK.current,
           board: wallCameraShown() ?? boardCamera(room.vp),
         },
         back.current,
@@ -223,6 +267,13 @@ export function RoomScene({
   };
   const applyNow = useRef(apply);
   applyNow.current = apply;
+
+  useEffect(() => {
+    liveRedraw = () => setLoaded((n) => n + 1);
+    return () => {
+      liveRedraw = null;
+    };
+  }, []);
 
   // Кадры комнаты: один раз на сцену.
   // biome-ignore lint/correctness/useExhaustiveDependencies: лампа — только начальное состояние
@@ -258,6 +309,16 @@ export function RoomScene({
     el.dataset.cardLight = 'on';
   }, [loaded]);
 
+  // Цвет знаков экранчика телефона — снят с кадра, свой при горящей и погашенной лампе.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: loaded — догрузилось описание живых частей
+  useEffect(() => {
+    const ink = frames.current?.lcdInk;
+    if (!ink || !sceneEl.current) return;
+    const css = (c: readonly number[]) => `rgb(${c.map((v) => Math.round(v)).join(' ')})`;
+    sceneEl.current.style.setProperty('--dp-ink-on', css(ink.on));
+    sceneEl.current.style.setProperty('--dp-ink-off', css(ink.off));
+  }, [loaded]);
+
   // Лампа: свет в кадре меняется плавно; кадры второго состояния догружаются.
   useEffect(() => {
     const to = lampOn ? 1 : 0;
@@ -273,15 +334,12 @@ export function RoomScene({
       show();
       return;
     }
+    // Как у нити накаливания: загорается за 110 мс, гаснет за 230 — быстро в начале, с хвостом.
     let raf = 0;
-    let last = performance.now();
+    const from = lampK.current;
+    const start = performance.now();
     const frame = (now: number) => {
-      const step = (now - last) / LAMP_MS;
-      last = now;
-      lampK.current =
-        to > lampK.current
-          ? Math.min(to, lampK.current + step)
-          : Math.max(to, lampK.current - step);
+      lampK.current = lampLightAt(from, lampOn, now - start);
       show();
       if (lampK.current !== to) raf = requestAnimationFrame(frame);
     };

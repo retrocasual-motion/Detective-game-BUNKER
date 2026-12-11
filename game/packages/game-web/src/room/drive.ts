@@ -10,11 +10,15 @@ import { useGame } from '../store.ts';
  * раскрутка; потом — компьютер со значком программы.
  */
 
-/** Вид дисковода на столе: насколько выехал лоток (0…1), лежит ли на нём диск, горит ли огонёк. */
+/**
+ * Вид дисковода на столе: насколько выехал лоток (0…1), лежит ли на нём диск, горит ли огонёк;
+ * `land` — насколько диск уже лёг на лоток (0…1; нет — лежит).
+ */
 export interface DriveLook {
   out: number;
   disc: boolean;
   led: boolean;
+  land?: number;
 }
 export const DRIVE_IDLE: DriveLook = { out: 0, disc: false, led: false };
 
@@ -32,10 +36,70 @@ export async function insertServerDisc(): Promise<boolean> {
   return true;
 }
 
-/** Шаги вставки, мс от начала: выезд, диск, заезд, раскрутка, конец. */
-const T = { open: 700, drop: 900, close: 1650, spin: 3150 };
+/**
+ * Шаги вставки, мс (времена — из демо, решение автора 08.12: как у настоящего привода): огонёк
+ * загорается сразу, привод опускает шпиндель, лоток выезжает; диск ложится, пауза; толчок — лоток
+ * заезжает, привод ищет диск — огонёк мерцает.
+ */
+export const DRIVE_T = {
+  /** Пауза до выезда и до заезда. */
+  waitOut: 350,
+  waitIn: 150,
+  /** Ход лотка в одну сторону. */
+  travel: 1250,
+  /** Огонёк горит ещё столько после выезда. */
+  ledAfter: 200,
+  /** Диск ложится на лоток; пауза до толчка. */
+  land: 320,
+  pause: 320,
+  /** Привод читает диск. */
+  read: 1900,
+} as const;
+const OPEN = DRIVE_T.waitOut + DRIVE_T.travel;
+const PUSH = OPEN + DRIVE_T.land + DRIVE_T.pause;
+const IN = PUSH + DRIVE_T.waitIn;
+const CLOSED = IN + DRIVE_T.travel;
+/** Вся вставка, мс. */
+export const DRIVE_MS = CLOSED + DRIVE_T.read;
 
-const ease = (x: number) => 1 - (1 - Math.min(1, Math.max(0, x))) ** 3;
+/** Ход лотка 0…1: разгон, ровный ход, мягкая остановка (мотор с ремнём). */
+export function trayEase(u: number): number {
+  const a = 0.14;
+  const d = 0.1;
+  const v = 1 / (1 - a / 2 - d / 2);
+  if (u <= 0) return 0;
+  if (u >= 1) return 1;
+  return u < a
+    ? (v * u * u) / (2 * a)
+    : u < 1 - d
+      ? v * (u - a / 2)
+      : 1 - (v * (1 - u) * (1 - u)) / (2 * d);
+}
+
+/** Огонёк при чтении: первые 260 мс горит, потом мерцает неровно (головка ищет дорожку). */
+const flicker = (r: number) =>
+  r < 260 || (((Math.sin(Math.floor(r / 70) * 12.9898) * 43758.5453) % 1) + 1) % 1 < 0.62;
+
+/** Дисковод через `t` мс после начала вставки. */
+export function driveAt(t: number): DriveLook {
+  if (t < 0 || t >= DRIVE_MS) return DRIVE_IDLE;
+  const out =
+    t < DRIVE_T.waitOut
+      ? 0
+      : t < OPEN
+        ? trayEase((t - DRIVE_T.waitOut) / DRIVE_T.travel)
+        : t < IN
+          ? 1
+          : t < CLOSED
+            ? 1 - trayEase((t - IN) / DRIVE_T.travel)
+            : 0;
+  const land = Math.min(1, Math.max(0, (t - OPEN) / DRIVE_T.land));
+  const led =
+    t < OPEN + DRIVE_T.ledAfter ||
+    (t >= PUSH && t < CLOSED) ||
+    (t >= CLOSED && flicker(t - CLOSED));
+  return { out, disc: land > 0, led, land };
+}
 
 /** Кадры вставки для стола; пока вставки нет — дисковод в покое. */
 export function useDriveAnimation(): DriveLook {
@@ -61,24 +125,16 @@ export function useDriveAnimation(): DriveLook {
     let sound = false;
     const frame = (now: number) => {
       const t = now - start;
-      if (t >= T.close && !sound) {
+      if (t >= CLOSED && !sound) {
         sound = true;
-        spinUpSound(T.spin - T.close);
+        spinUpSound(DRIVE_T.read);
       }
-      if (t >= T.spin) {
+      if (t >= DRIVE_MS) {
         setLook(DRIVE_IDLE);
         useGame.getState().discInserted();
         return;
       }
-      const out =
-        t < T.open
-          ? ease(t / T.open)
-          : t < T.drop
-            ? 1
-            : 1 - ease((t - T.drop) / (T.close - T.drop));
-      const disc = t >= T.open * 0.85;
-      const led = t >= T.close && Math.floor(t / 120) % 2 === 0;
-      setLook({ out, disc, led });
+      setLook(driveAt(t));
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);

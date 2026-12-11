@@ -13,7 +13,7 @@ void main(){ vUv = uv; gl_Position = vec4( position.xy, 0.0, 1.0 ); }`;
  * (ложится поверх листов доски).
  */
 export const FIN_FS = /* glsl */ `uniform sampler2D tR0; uniform sampler2D tR1; uniform sampler2D tP0; uniform sampler2D tP1;
-uniform sampler2D tWA; uniform sampler2D tWB; uniform sampler2D tMk; uniform sampler2D tE0; uniform sampler2D tE1;
+uniform sampler2D tWA; uniform sampler2D tWB; uniform sampler2D tMk; uniform sampler2D tL0; uniform sampler2D tL1; uniform vec4 uLr[ 3 ]; uniform vec4 uLa[ 3 ]; uniform vec3 uLk; uniform vec2 uFS; uniform sampler2D tE0; uniform sampler2D tE1;
 uniform float uMode; uniform float uF; uniform float uHide; uniform float uLamp; uniform float uPx; uniform float uOut;
 uniform vec2 uPl; uniform mat4 uIPV; uniform vec3 uEye; uniform float uPlZ; uniform mat4 uPlVP;
 uniform vec4 uFr; uniform vec2 uBc; uniform vec3 uBd;
@@ -30,7 +30,15 @@ void main(){
   else if ( uMode > 1.5 ) { vec4 a = texture2D( tWA, vUv ), b = texture2D( tWB, vUv );      // растянутым участкам сетки доверия меньше
     float ha = step( 0.505, a.a ), hb = step( 0.505, b.a ), wa = step( 0.01, a.a ) * mix( 0.04, 1.0, ha ) * ( 1.001 - uF ), wb = step( 0.01, b.a ) * mix( 0.04, 1.0, hb ) * ( uF + 0.001 ), ws = max( wa + wb, 1e-5 );
     c = ( a.rgb * wa + b.rgb * wb ) / ws; mk = ( ( a.a - 0.02 - 0.5 * ha ) * wa + ( b.a - 0.02 - 0.5 * hb ) * wb ) / ( 0.47 * ws ); tr = max( ha, hb ); }
-  else if ( uMode < 0.5 ) { c = mix( texture2D( tR1, uv, -0.5 ).rgb, texture2D( tR0, uv, -0.5 ).rgb, uLamp ); mk = texture2D( tMk, uv ).r; if ( off ) { c = vec3( 0.0 ); mk = 1.0; } }
+  else if ( uMode < 0.5 ) { vec3 c0 = texture2D( tR0, uv, -0.5 ).rgb, c1 = texture2D( tR1, uv, -0.5 ).rgb; mk = texture2D( tMk, uv ).r;
+    if ( uLk.x + uLk.y + uLk.z > 0.5 ) {      // живые части: ячейки кадра, собранные с участками; к краю ячейки сходят на нет — там они равны кадру
+      for ( int i = 0; i < 3; i++ ) { vec4 rr = uLr[ i ], aa = uLa[ i ]; float on = i == 0 ? uLk.x : i == 1 ? uLk.y : uLk.z;
+        vec2 au = uv * aa.xy + aa.zw, e = min( uv - rr.xy, rr.zw - uv ) * uFS;
+        vec4 l0 = texture2D( tL0, au, -0.5 ), l1 = texture2D( tL1, au, -0.5 );
+        float w = on * smoothstep( 8.0, 24.0, min( e.x, e.y ) );
+        float d = mix( l1.a, l0.a, uLamp );      // поправка маски «перед стеной»: 0,5 — как в кадре; меньше — цепочки тут больше нет; больше — она теперь тут
+        c0 = mix( c0, l0.rgb, w ); c1 = mix( c1, l1.rgb, w ); mk = mix( mk, max( mk * clamp( d * 1.992, 0.0, 1.0 ), clamp( ( d - 0.502 ) * 2.008, 0.0, 1.0 ) ), w ); } }
+    c = mix( c1, c0, uLamp ); if ( off ) { c = vec3( 0.0 ); mk = 1.0; } }
   if ( uHide > 0.0 || uPl.x + uPl.y > 0.0 ) {      // плита доски: луч взгляда → точка стены → точка плиты
     vec4 q = uIPV * vec4( vUv * 2.0 - 1.0, 1.0, 1.0 ); vec3 d = q.xyz / q.w - uEye; float t = ( uPlZ - uEye.z ) / d.z;
     vec3 pw = uEye + d * t; pw.xy = uBc + ( pw.xy - uBc ) * uBd.x + uBd.yz;      // пробка идёт за листами: камера доски

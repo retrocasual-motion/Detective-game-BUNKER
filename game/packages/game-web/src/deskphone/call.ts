@@ -9,8 +9,9 @@ import { dtmf, startTone, type ToneKind } from './tones.ts';
  *
  * Как у офисных телефонов конца 2000-х: номер набирают, не снимая трубку (он на экранчике), и
  * снимают трубку — звонок; или снимают трубку — гудок — набирают: через паузу номер пошёл сам. В
- * разговоре цифры — линии (меню: 4 цифры, «#» или пауза). Кнопки под экранчиком: «Стереть»,
- * «Повтор» (последний номер). Положили трубку — отбой. Линии — сервер (`/api/phone`).
+ * разговоре цифры — линии (меню: 4 цифры, «#» или пауза). Кнопки под экранчиком: «Стереть» (знак),
+ * «Сброс» (весь набранный номер; решение автора 10.12, V1-A), «Повтор» (последний номер). Положили
+ * трубку — отбой. Линии — сервер (`/api/phone`).
  */
 
 /** `incoming` — звонят на телефон следователя (камера хранения, SD5-A). */
@@ -30,12 +31,16 @@ interface CallState {
   talkFrom: number;
   /** Кнопка, утопленная прямо сейчас (на столе — ниже на мгновение). */
   pressed: string | null;
+  /** Номер нажатия: та же кнопка дважды подряд — два хода кнопки на столе. */
+  pressNo: number;
   /** Игрок уже нажимал кнопки или трубку — подсказка «как звонить» больше не нужна (UX-12). */
   used: boolean;
   press(k: string): void;
   handset(): void;
   redial(): void;
   erase(): void;
+  /** «Сброс»: стереть весь набранный номер (V1-A). */
+  reset(): void;
   hangUp(): void;
   /**
    * Звонят на телефон на столе (SD5-A): звонок, на экранчике — «Входящий вызов»; сняли трубку —
@@ -134,6 +139,13 @@ export const useCall = create<CallState>((set, get) => {
     set((s) => ({ heard: [...s.heard, `Набрано: ${k}`, r.text], menu: r.menu }));
   };
 
+  /** Кнопка уходит вниз на мгновение — и служебная тоже (на столе её видно). */
+  const tap = (k: string) => {
+    set((s) => ({ pressed: k, pressNo: s.pressNo + 1, used: true }));
+    if (pressTimer) clearTimeout(pressTimer);
+    pressTimer = setTimeout(() => set({ pressed: null }), 160);
+  };
+
   return {
     offHook: false,
     dialed: '',
@@ -144,6 +156,7 @@ export const useCall = create<CallState>((set, get) => {
     heard: [],
     talkFrom: 0,
     pressed: null,
+    pressNo: 0,
     used: false,
 
     press(k) {
@@ -155,9 +168,7 @@ export const useCall = create<CallState>((set, get) => {
         k === '0' && s0.dialed === '0' && s0.phase !== 'connected' && now - zeroAt < PLUS_MS;
       zeroAt = k === '0' && !plus ? now : 0;
       dtmf(k === '+' ? '0' : k);
-      set({ pressed: k === '+' ? '0' : k, used: true });
-      if (pressTimer) clearTimeout(pressTimer);
-      pressTimer = setTimeout(() => set({ pressed: null }), 160);
+      tap(k === '+' ? '0' : k);
       const s = get();
       if (s.phase === 'connected') {
         if (!s.menu) return;
@@ -236,6 +247,7 @@ export const useCall = create<CallState>((set, get) => {
     },
 
     redial() {
+      tap('redial');
       const s = get();
       if (!lastNumber || s.phase === 'ringing' || s.phase === 'connected' || s.phase === 'incoming')
         return;
@@ -249,10 +261,19 @@ export const useCall = create<CallState>((set, get) => {
     },
 
     erase() {
+      tap('erase');
       const s = get();
       if (s.phase !== 'idle' && s.phase !== 'dialtone') return;
       clearTimer();
       set({ dialed: s.dialed.slice(0, -1) });
+    },
+
+    reset() {
+      tap('reset');
+      const s = get();
+      if (s.phase !== 'idle' && s.phase !== 'dialtone') return;
+      clearTimer();
+      set({ dialed: '' });
     },
 
     hangUp() {

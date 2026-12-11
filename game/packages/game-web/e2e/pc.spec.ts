@@ -112,7 +112,9 @@ test('диск в руках — щелчок по дисководу за ни�
   await page.getByTestId('held-drive').click();
   await expect(page.getByTestId('held')).toHaveCount(0);
   await expect(disc).toHaveCount(0);
-  await pcUp(page);
+  // Диск вставлен — компьютер открывается сам (раньше тест успевал щёлкнуть по монитору до этого
+  // и зависел от скорости машины).
+  await expect(page.getByTestId('pc-desktop')).toBeVisible({ timeout: 6000 });
   await expect(icon(page, SERVER)).toBeVisible();
 });
 

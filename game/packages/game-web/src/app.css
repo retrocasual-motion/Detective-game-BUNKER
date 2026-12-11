@@ -3066,6 +3066,14 @@ button {
 .scene[data-frames="wait"] {
   visibility: hidden;
 }
+/* Знаки экранчика телефона — цветом знаков кадра: при погашенной лампе он другой (T-36). */
+.scene[data-frames="on"] .dp-lcd {
+  color: color-mix(
+    in srgb,
+    var(--dp-ink-on, var(--color-dp-lcd-ink)) calc(var(--lamp-k, 1) * 100%),
+    var(--dp-ink-off, var(--color-dp-lcd-ink))
+  );
+}
 /* Цифры и буквы на кнопках телефона есть в самом кадре — слой разметки их не повторяет. */
 .scene[data-frames="on"] .dp-digit,
 .scene[data-frames="on"] .dp-letters {

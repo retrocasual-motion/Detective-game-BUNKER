@@ -25,6 +25,24 @@ import {
 import { watchGl } from '../../glLost.tsx';
 import { CORK_Y, type Pose, type Room, walkLength } from '../camera.ts';
 import { decodeLight, type Grade, lightImages } from './cardLight.ts';
+import { LiveLayer } from './LiveLayer.ts';
+import {
+  cellOf,
+  deskActive,
+  deskCells,
+  deskItems,
+  flyItems,
+  fullKey,
+  type Item,
+  itemTextures,
+  LIVE_IDLE,
+  type LiveMeta,
+  type LiveState,
+  liveFile,
+  pathItems,
+  type Rect4,
+  routeKey,
+} from './live.ts';
 import { frameCamera, frameInWindow, keyAt, plateFix, ss } from './math.ts';
 import { FIN_FS, QUAD_VS, WARP_FS, WARP_VS } from './shaders.ts';
 
@@ -69,8 +87,13 @@ interface RouteMeta {
   grid: [number, number];
   dz: [number, number];
   frames: KeyMeta[];
+  /** Размер опорных кадров и последнего кадра (телефон крупно), точки. */
+  size?: [number, number];
+  end?: [number, number];
 }
 interface Meta {
+  /** Размер кадра стола, точки. */
+  size?: [number, number];
   path: RouteMeta & {
     wx: { zt: number };
     plate: {
@@ -102,11 +125,62 @@ interface Key {
   g: number;
 }
 
+/** Составной кадр: исходный с участками живых частей — и при каком их состоянии он собран. */
+interface Composite {
+  rt: WebGLRenderTarget;
+  key: string;
+  /** Какой участок кадра заняли участки в прошлый раз (null — не известно: перерисовать всё). */
+  box: Rect4 | null;
+}
+
+/**
+ * Ячейки кадра стола с живыми частями — одной картинкой на состояние лампы: у каждой ячейки ключ
+ * того, что в ней собрано.
+ */
+interface Atlas {
+  rt: WebGLRenderTarget;
+  keys: string[];
+}
+
 const other = (s: LampSet): LampSet => (s === 'on' ? 'off' : 'on');
+/** Картинки живых частей кадра стола — грузятся заранее: первое движение цепочки не ждёт файла. */
+const DESK_LIVE = (nm: LampSet) => [
+  `chain_bg_${nm}`,
+  `chain_fg_${nm}`,
+  `led_${nm}`,
+  `tray_${nm}_d0`,
+  `tray_${nm}_d1`,
+  `ring_${nm}`,
+  `inbox_${nm}`,
+  `hs_${nm}`,
+  `key_${nm}_h0`,
+  `key_${nm}_h1`,
+  `key_${nm}_rg`,
+];
+/** Листы кадров лотка и трубки шире 4096 точек: видеокарте послабее живые части не даём. */
+const LIVE_MIN_TEXTURE = 8192;
 /** Сколько файлов грузится разом: крупные кадры не должны занимать всю очередь браузера. */
 const PARALLEL = 3;
 /** Нет ответа о кадрах дольше этого — игра идёт без них. */
 const META_TIMEOUT_MS = 8000;
+
+/** Какой участок кадра занимают участки (с запасом на растушёвку); цепочка — неизвестно какой. */
+function itemsBox(items: readonly Item[]): Rect4 | null {
+  if (!items.length || items.some((i) => 'chain' in i)) return null;
+  const rs = items.flatMap((i) => ('chain' in i ? [] : [i.r]));
+  return [
+    Math.floor(Math.min(...rs.map((r) => r[0]))) - 2,
+    Math.floor(Math.min(...rs.map((r) => r[1]))) - 2,
+    Math.ceil(Math.max(...rs.map((r) => r[2]))) + 2,
+    Math.ceil(Math.max(...rs.map((r) => r[3]))) + 2,
+  ];
+}
+const unionBox = (a: Rect4, b: Rect4): Rect4 => [
+  Math.min(a[0], b[0]),
+  Math.min(a[1], b[1]),
+  Math.max(a[2], b[2]),
+  Math.max(a[3], b[3]),
+];
 
 const world = (k: KeyMeta) =>
   new Matrix4().compose(new Vector3(...k.pos), new Quaternion(...k.quat), new Vector3(1, 1, 1));
@@ -123,6 +197,12 @@ const finUniforms = (black: Texture) => ({
   tWA: slot(black),
   tWB: slot(black),
   tMk: slot(black),
+  tL0: slot(black),
+  tL1: slot(black),
+  uLr: slot([new Vector4(), new Vector4(), new Vector4()]),
+  uLa: slot([new Vector4(), new Vector4(), new Vector4()]),
+  uLk: slot(new Vector3()),
+  uFS: slot(new Vector2(5184, 2592)),
   tE0: slot(black),
   tE1: slot(black),
   uMode: slot(0),
@@ -189,6 +269,19 @@ export class RoomFrames {
   private running = 0;
   private asked = new Set<string>();
   private size = { w: 0, h: 0 };
+  /** Живые части (T-36): описание, их состояние, слой сборки, картинки и собранные кадры. */
+  private liveMeta: LiveMeta | null = null;
+  private live: LiveState = LIVE_IDLE;
+  private layer: LiveLayer | null = null;
+  private liveTex = new Map<string, Texture>();
+  private liveAsked = new Set<string>();
+  private composites = new Map<string, Composite>();
+  /** Ячейки кадра стола: место в кадре и в общей картинке ячеек (точки от левого низа). */
+  private cells: { r: Rect4; at: [number, number] }[] = [];
+  private atlasSize: [number, number] = [0, 0];
+  private atlas: Partial<Record<LampSet, Atlas>> = {};
+  /** Для какого состояния частей и лампы участки опорных кадров уже спрошены. */
+  private routeAsked = '';
 
   constructor(
     private canvas: HTMLCanvasElement,
@@ -268,6 +361,7 @@ export class RoomFrames {
         this.onChange();
         void this.light(paper).then(() => this.onChange());
         void this.cork().then(() => this.onChange());
+        void this.liveStart(lamp).then(() => this.onChange());
         this.want('wall', lamp);
         void this.room(other(lamp)).then(() => this.onChange());
         void this.plate(other(lamp)).then(() => this.onChange());
@@ -289,7 +383,23 @@ export class RoomFrames {
     if (!this.roomTex[lamp]) return false;
     if (route === 'wall' && !this.plateTex[lamp]) return false;
     for (let k = 0; k <= R.K; k++) if (!keys[k] || (k > 0 && !tex[k])) return false;
-    return true;
+    // Участки живых частей на опорных кадрах (выдвинутый лоток, снятая трубка) — тоже загружены.
+    return this.routeLive(route, lamp).every((n) => this.liveTex.has(n));
+  }
+
+  /** Что сейчас с живыми частями (цепочка, лоток, трубка, кнопки, письма); рисует следующий `draw`. */
+  setLive(s: LiveState): void {
+    this.live = s;
+  }
+
+  /** Цвет знаков экранчика телефона в кадре (0…255) при горящей и погашенной лампе. */
+  get lcdInk(): { on: readonly number[]; off: readonly number[] } | null {
+    return this.liveMeta?.phone?.lcd.ink ?? null;
+  }
+
+  /** Есть ли живые части (описание загружено, видеокарта тянет листы кадров). */
+  get liveOn(): boolean {
+    return !!this.layer;
   }
 
   /** Понадобится путь при таком состоянии лампы — грузить (повторный вызов ничего не делает). */
@@ -306,6 +416,7 @@ export class RoomFrames {
       jobs.push(this.key(route === 'wall' ? 'path' : 'fly', k));
       if (k > 0) jobs.push(this.shot(route, lamp, k));
     }
+    for (const n of this.routeLive(route, lamp)) this.askLive(n);
     void Promise.all(jobs).then(
       () => this.onChange(),
       () => this.asked.delete(id),
@@ -337,9 +448,20 @@ export class RoomFrames {
     const cam = frameCamera(v.pose, room);
     const viewProj = new Matrix4().multiplyMatrices(cam.proj, cam.world.clone().invert());
 
+    // Части сдвинулись (лоток выехал, сняли трубку) — их участки на опорных кадрах грузятся заранее:
+    // переход камеры не ждёт.
+    const L = this.liveMeta;
+    if (L && this.layer) {
+      const rk = `${now}|${routeKey(L, this.live)}`;
+      if (rk !== this.routeAsked) {
+        this.routeAsked = rk;
+        for (const route of ['wall', 'phone'] as const)
+          for (const n of this.routeLive(route, now)) this.askLive(n);
+      }
+    }
+
     const wall = v.route === 'wall';
     const R = wall ? m.path : m.fly;
-    const tex = (wall ? this.pathTex : this.flyTex)[now];
     const keys = wall ? this.pathKey : this.flyKey;
     const end = this.flyTex[now][m.fly.K] ?? this.flyTex[other(now)][m.fly.K];
     let mode = v.u <= 0 ? 0 : v.u >= 1 ? (wall ? 1 : 3) : 2;
@@ -372,12 +494,13 @@ export class RoomFrames {
         // К телефону вещи стоят на местах: идёт только камера.
         wu.uWx.value.set(wall ? m.path.wx.zt : 1e3, wall ? walkLength(room.vp) * v.u - key.g : 0);
         if (k === 0) {
+          // Кадр стола целиком, с живыми частями; невидимое состояние лампы не пересчитывается.
           wu.uSrc.value = 0;
-          wu.tC.value = r0;
-          wu.tC2.value = r1;
+          wu.tC.value = this.deskShot('on', lamp > 0) ?? this.deskShot('off', lamp < 1) ?? r0;
+          wu.tC2.value = this.deskShot('off', lamp < 1) ?? this.deskShot('on', lamp > 0) ?? r1;
         } else {
           wu.uSrc.value = 2;
-          wu.tC.value = tex[k] ?? this.black;
+          wu.tC.value = this.keyShot(v.route, now, k) ?? this.black;
         }
         this.warpMat.uniformsNeedUpdate = true;
         r.setRenderTarget(rt);
@@ -397,10 +520,22 @@ export class RoomFrames {
     u.tR0.value = r0;
     u.tR1.value = r1;
     u.tMk.value = mode === 0 ? (this.pathKey[0]?.m ?? this.black) : this.black;
+    // Живые части кадра стола — ячейками поверх кадра; невидимое состояние лампы не пересчитывается.
+    const a0 = mode === 0 ? this.deskAtlas('on', lamp > 0) : null;
+    const a1 = mode === 0 ? this.deskAtlas('off', lamp < 1) : null;
+    const live = a0 ?? a1;
+    u.tL0.value = (a0 ?? a1)?.tex ?? this.black;
+    u.tL1.value = (a1 ?? a0)?.tex ?? this.black;
+    u.uLk.value.set(live?.on[0] ? 1 : 0, live?.on[1] ? 1 : 0, live?.on[2] ? 1 : 0);
     u.tP0.value = this.plateTex.on ?? this.plateTex.off ?? this.black;
     u.tP1.value = this.plateTex.off ?? this.plateTex.on ?? this.black;
-    u.tE0.value = this.flyTex.on[m.fly.K] ?? end ?? this.black;
-    u.tE1.value = this.flyTex.off[m.fly.K] ?? end ?? this.black;
+    if (mode === 3) {
+      u.tE0.value = this.keyShot('phone', 'on', m.fly.K, lamp > 0) ?? end ?? this.black;
+      u.tE1.value = this.keyShot('phone', 'off', m.fly.K, lamp < 1) ?? end ?? this.black;
+    } else {
+      u.tE0.value = this.flyTex.on[m.fly.K] ?? end ?? this.black;
+      u.tE1.value = this.flyTex.off[m.fly.K] ?? end ?? this.black;
+    }
     u.uFr.value.set(...frameInWindow(room));
     // Плита доски: у доски — весь кадр; в пути — стена за ушедшими вещами, в конце — целиком.
     const hide = m.path.plate.hide;
@@ -467,11 +602,235 @@ export class RoomFrames {
     }
     this.rtA?.dispose();
     this.rtB?.dispose();
+    for (const c of this.composites.values()) c.rt.dispose();
+    for (const a of Object.values(this.atlas)) a.rt.dispose();
+    for (const t of this.liveTex.values()) t.dispose();
+    this.layer?.dispose();
     this.black.dispose();
     this.fin.dispose();
     this.warpMat.dispose();
     this.renderer?.dispose();
     this.renderer = null;
+  }
+
+  // ---------- живые части
+
+  /** Описание живых частей и картинки участков кадра стола: сначала нынешняя лампа, потом вторая. */
+  private async liveStart(lamp: LampSet): Promise<void> {
+    const r = this.renderer;
+    const m = this.meta;
+    if (!r || !m || r.capabilities.maxTextureSize < LIVE_MIN_TEXTURE) return;
+    try {
+      const res = await fetch(roomUrl('live.json'));
+      if (!res.ok) return;
+      const live = (await res.json()) as LiveMeta;
+      if (this.dead || !live.chain || !live.tray) return;
+      this.liveMeta = live;
+      const frame = m.size ?? [5184, 2592];
+      this.layer = new LiveLayer(this.black, live, frame);
+      // Ячейки — в ряд в одной картинке; где какая — шейдеру итогового кадра.
+      let x = 0;
+      this.cells = deskCells(live, frame)
+        .slice(0, 3)
+        .map((c) => {
+          const at: [number, number] = [x, 0];
+          x += c[2] - c[0];
+          return { r: c, at };
+        });
+      this.atlasSize = [x, Math.max(...this.cells.map((c) => c.r[3] - c.r[1]))];
+      const [aw, ah] = this.atlasSize;
+      const u = this.fu;
+      u.uFS.value.set(frame[0], frame[1]);
+      this.cells.forEach((c, i) => {
+        // Кадр: u = x / ширину, v = 1 − y / высоту. Картинка ячеек: те же точки со сдвигом.
+        const u0 = c.r[0] / frame[0];
+        const v0 = 1 - c.r[3] / frame[1];
+        u.uLr.value[i]?.set(u0, v0, c.r[2] / frame[0], 1 - c.r[1] / frame[1]);
+        u.uLa.value[i]?.set(
+          frame[0] / aw,
+          frame[1] / ah,
+          (c.at[0] - u0 * frame[0]) / aw,
+          (c.at[1] - v0 * frame[1]) / ah,
+        );
+      });
+      for (const n of DESK_LIVE(lamp)) this.askLive(n);
+      for (const n of DESK_LIVE(other(lamp))) this.askLive(n);
+    } catch {
+      // Нет описания — комната без живых частей: кадр как снят.
+    }
+  }
+
+  /** Картинка участка: грузится один раз; пришла — кадр перерисуется. */
+  private askLive(name: string): void {
+    if (this.liveTex.has(name) || this.liveAsked.has(name)) return;
+    this.liveAsked.add(name);
+    void this.load(liveFile(name)).then(
+      (t) => {
+        this.liveTex.set(name, t);
+        // Собранные кадры без этой картинки устарели.
+        for (const c of this.composites.values()) c.key = '';
+        for (const a of Object.values(this.atlas)) a.keys = [];
+        this.onChange();
+      },
+      () => undefined,
+    );
+  }
+
+  /** Имена картинок участков на опорных кадрах пути при нынешнем состоянии частей. */
+  private routeLive(route: FrameRoute, lamp: LampSet): string[] {
+    const m = this.meta;
+    const L = this.liveMeta;
+    if (!m || !L || !this.layer) return [];
+    const K = route === 'wall' ? m.path.K : m.fly.K;
+    const names: string[] = [];
+    for (let k = 1; k <= K; k++)
+      names.push(
+        ...itemTextures(
+          route === 'wall' ? pathItems(L, this.live, lamp, k) : flyItems(L, this.live, lamp, k, K),
+        ),
+      );
+    return [...new Set(names)];
+  }
+
+  /** Собрать (или взять готовый) кадр `base` с участками `items`. */
+  private compose(
+    id: string,
+    key: string,
+    base: Texture,
+    items: readonly Item[],
+    size: [number, number],
+    mips: boolean,
+    fresh: boolean,
+  ): Texture {
+    const r = this.renderer;
+    const layer = this.layer;
+    if (!r || !layer) return base;
+    let c = this.composites.get(id);
+    if (!c) {
+      if (!fresh) return base;
+      c = {
+        rt: new WebGLRenderTarget(size[0], size[1], {
+          depthBuffer: false,
+          minFilter: mips ? LinearMipmapLinearFilter : LinearFilter,
+          magFilter: LinearFilter,
+          generateMipmaps: mips,
+        }),
+        key: '',
+        box: null,
+      };
+      this.composites.set(id, c);
+    }
+    if (fresh && c.key !== key) {
+      for (const n of itemTextures(items)) this.askLive(n);
+      // Перерисовывается только то место, где участки были и где они теперь.
+      const box = itemsBox(items);
+      const clip = box && c.box ? unionBox(box, c.box) : undefined;
+      layer.blit(r, c.rt, base, items, size[0], size[1], (n) => this.liveTex.get(n), { clip });
+      c.key = key;
+      c.box = box;
+    }
+    return c.rt.texture;
+  }
+
+  /**
+   * Ячейки кадра стола с живыми частями при таком состоянии лампы: картинка ячеек и какие из них
+   * заняты; null — все части в покое. `fresh` — кадр сейчас виден: пересобрать ячейки, где что-то
+   * сдвинулось (невидимое состояние лампы остаётся прежним).
+   */
+  private deskAtlas(lamp: LampSet, fresh: boolean): { tex: Texture; on: boolean[] } | null {
+    const base = this.roomTex[lamp];
+    const L = this.liveMeta;
+    const m = this.meta;
+    const r = this.renderer;
+    const layer = this.layer;
+    if (!base || !L || !m || !r || !layer || !this.cells.length) return null;
+    if (!deskActive(L, this.live)) return null;
+    const rects = this.cells.map((c) => c.r);
+    const per: Item[][] = this.cells.map(() => []);
+    for (const it of deskItems(L, this.live, lamp)) per[cellOf(rects, it)]?.push(it);
+    const on = per.map((p) => p.length > 0);
+    if (!on.some(Boolean)) return null;
+    let a = this.atlas[lamp];
+    if (!a) {
+      if (!fresh) return null;
+      a = {
+        rt: new WebGLRenderTarget(this.atlasSize[0], this.atlasSize[1], {
+          depthBuffer: false,
+          minFilter: LinearMipmapLinearFilter,
+          magFilter: LinearFilter,
+          generateMipmaps: true,
+        }),
+        keys: [],
+      };
+      // Место под уменьшенные копии заводится сразу (ниже их пересчёт на время выключается).
+      r.initRenderTarget(a.rt);
+      this.atlas[lamp] = a;
+    }
+    if (fresh) {
+      const size = m.size ?? [5184, 2592];
+      const keys = per.map((p) => (p.length ? JSON.stringify(p) : ''));
+      const dirty = keys.flatMap((k, i) => (k && a.keys[i] !== k ? [i] : []));
+      dirty.forEach((i, n) => {
+        const cell = this.cells[i];
+        const items = per[i];
+        if (!cell || !items) return;
+        for (const nm of itemTextures(items)) this.askLive(nm);
+        // Уменьшенные копии считаются один раз — после последней ячейки.
+        a.rt.texture.generateMipmaps = n === dirty.length - 1;
+        layer.blit(r, a.rt, base, items, size[0], size[1], (nm) => this.liveTex.get(nm), {
+          view: cell.r,
+          at: cell.at,
+        });
+        a.keys[i] = keys[i] ?? '';
+      });
+      a.rt.texture.generateMipmaps = true;
+    }
+    return { tex: a.rt.texture, on };
+  }
+
+  /**
+   * Кадр стола целиком при таком состоянии лампы — с живыми частями, если они не в покое (нужен
+   * переходу камеры: от него отходят опорные кадры пути). `fresh` — пересобрать, если части сдвинулись.
+   */
+  private deskShot(lamp: LampSet, fresh: boolean): Texture | undefined {
+    const base = this.roomTex[lamp];
+    const L = this.liveMeta;
+    const m = this.meta;
+    if (!base || !L || !m || !deskActive(L, this.live)) return base;
+    return this.compose(
+      `desk:${lamp}`,
+      fullKey(L, this.live),
+      base,
+      deskItems(L, this.live, lamp),
+      m.size ?? [5184, 2592],
+      true,
+      fresh,
+    );
+  }
+
+  /** Опорный кадр пути номер k — с участками живых частей, какие они сейчас. */
+  private keyShot(route: FrameRoute, lamp: LampSet, k: number, fresh = true): Texture | undefined {
+    const m = this.meta;
+    const wall = route === 'wall';
+    const base = (wall ? this.pathTex : this.flyTex)[lamp][k];
+    const L = this.liveMeta;
+    if (!base || !L || !m) return base;
+    const K = wall ? m.path.K : m.fly.K;
+    const items = wall ? pathItems(L, this.live, lamp, k) : flyItems(L, this.live, lamp, k, K);
+    if (!items.length) return base;
+    const last = !wall && k === K;
+    const size = last
+      ? (m.fly.end ?? [3888, 1944])
+      : ((wall ? L.path?.size : m.fly.size) ?? [2592, 1296]);
+    return this.compose(
+      `${route}:${lamp}:${k}`,
+      last ? fullKey(L, this.live) : routeKey(L, this.live),
+      base,
+      items,
+      size,
+      false,
+      fresh,
+    );
   }
 
   // ---------- загрузка

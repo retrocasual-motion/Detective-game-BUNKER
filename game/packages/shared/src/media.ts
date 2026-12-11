@@ -68,6 +68,14 @@ export const ROOM_MEDIA_DIR = 'probes/3d/desk_demo/lite';
 const ROOM_FILE =
   /^(?:(?:lite|live|desk)\.json|(?:room|plate)_(?:on|off)\.webp|(?:path|fly)_(?:on|off)_[1-8]\.webp|(?:pd|pm|fd|fm)_[0-8]\.png|light_(?:on|off)\.png)$/;
 
+/**
+ * Живые части комнаты (T-36): участки кадров — цепочка лампы, огонёк и лоток дисковода, лампа
+ * вызова, письма лотка «Входящие», трубка и кнопки телефона; их же участки на опорных кадрах пути
+ * (`lp_…`) и подлёта (`lq_…`), телефон крупно (`ph3_…`).
+ */
+const ROOM_LIVE_FILE =
+  /^(?:(?:chain_bg|led|ring|inbox|hs|ph3_rg|ph3_hs)_(?:on|off)\.webp|chain_fg_(?:on|off)\.png|tray_(?:on|off)_d[01]\.webp|(?:key|ph3_key)_(?:on|off)_(?:h0|h1|rg)\.webp|lp_(?:t0|t1|rg|hs|ib)_(?:on|off)_[1-8]\.webp|lq_(?:t0|t1|led|rg|hs|ib)_(?:on|off)_[1-8]\.webp)$/;
+
 /** Резкая фактура пробки для доски вблизи (`plate.ck` в `lite.json`). */
 export const ROOM_CORK = 'cork_d.jpg';
 
@@ -75,7 +83,7 @@ export const ROOM_CORK = 'cork_d.jpg';
 export function roomFile(name: string): { path: string; type: string } | null {
   // Фактура пробки вблизи — общая карта демо, лежит рядом с папкой кадров.
   if (name === ROOM_CORK) return { path: 'probes/3d/desk_demo/tex/cork_d.jpg', type: 'image/jpeg' };
-  if (!ROOM_FILE.test(name)) return null;
+  if (!ROOM_FILE.test(name) && !ROOM_LIVE_FILE.test(name)) return null;
   return {
     path: `${ROOM_MEDIA_DIR}/${name}`,
     type: name.endsWith('.json')
