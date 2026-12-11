@@ -83,7 +83,7 @@ export function buildClipboard(THREE, opts = {}) {
     const hp = new THREE.Path(); hp.absarc(X(hl[0]), -Z(hl[1]), hl[2] * MM, 0, Math.PI * 2, true); sh.holes.push(hp);
     const g = new THREE.ExtrudeGeometry(sh, { depth: 0.0006, bevelEnabled: false, curveSegments: 20 }); g.rotateX(-Math.PI / 2); g.translate(0, T + 0.00002, 0); const q = new THREE.Mesh(geo(planar(g, b)), mTab); q.name = 'tab'; clip.add(q); }
 
-  function setSheet(t, q = {}) { const on = t !== null; sheet.visible = shSheet.visible = shClip.visible = on; if (t) { mSheet.map = t; mSheet.normalMap = q.normalMap || null; mSheet.needsUpdate = true; } if (o.onChange) o.onChange(); }
+  function setSheet(t, q = {}) { const on = t !== null; sheet.visible = shSheet.visible = shClip.visible = on; if (t) { mSheet.map = t; if (q.normalMap !== undefined) mSheet.normalMap = q.normalMap; mSheet.needsUpdate = true; }      /* рельеф бумаги остаётся свой, если не дан другой */ if (o.onChange) o.onChange(); }
   const ready = Promise.all(loads).then(() => true);
   function loadMapSet(set) { if (set === mapSet) return Promise.resolve(true); mapSet = set; root.userData.mapSet = set; return Promise.all(texReg.map((q) => loadInto(q.t, url(q.file, set)))).then(() => true); }
   function dispose() { for (const d of disposables) d.dispose(); }
