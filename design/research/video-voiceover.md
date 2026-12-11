@@ -111,3 +111,5 @@ a neutral American or British accent». Первая попытка — «I enco
   «light, natural French accent… subtle, slight French lilt, softened vowels, the R barely French… not exaggerated»):
   V6 Despina (лёгкий), V7 Despina (только намёк: «faint hint… otherwise clear English», «lower in pitch»),
   V8 Vindemiatrix (как V6). Ждут выбора.
+- Автор 11.12: голос выше, основы разнее, акцент оставить как у V6–V8. Описание V6 с «light and a little higher
+  in pitch»: V9 Achernar (soft, high), V10 Aoede (breezy), V11 Erinome (clear), V12 Leda (youthful). Ждут выбора.
