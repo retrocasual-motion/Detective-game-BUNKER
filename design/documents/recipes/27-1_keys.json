@@ -203,11 +203,11 @@
    "rot": 2
   },
   {
-   "file": "E:/Projects/bunker-media/probes/doc_aging/27/dansig_1.png",
+   "file": "E:/Projects/bunker-media/probes/doc_aging/27/dan27_1.png",
    "x": 1365,
-   "y": 707,
+   "y": 721,
    "ink": "#2a3050",
-   "width_mm": 26,
+   "width_mm": 28,
    "rot": 0
   },
   {
@@ -255,11 +255,11 @@
    "rot": -1
   },
   {
-   "file": "E:/Projects/bunker-media/probes/doc_aging/27/dansig_2.png",
+   "file": "E:/Projects/bunker-media/probes/doc_aging/27/dan27_2.png",
    "x": 1365,
-   "y": 821,
+   "y": 835,
    "ink": "#2a3050",
-   "width_mm": 26,
+   "width_mm": 28,
    "rot": 1
   },
   {
@@ -292,11 +292,11 @@
    "group": "dan"
   },
   {
-   "file": "E:/Projects/bunker-media/probes/doc_aging/27/dansig_3.png",
+   "file": "E:/Projects/bunker-media/probes/doc_aging/27/dan27_4.png",
    "x": 1030,
-   "y": 1090,
+   "y": 1096,
    "ink": "#2a3050",
-   "width_mm": 30,
+   "width_mm": 32,
    "rot": 0
   }
  ]
