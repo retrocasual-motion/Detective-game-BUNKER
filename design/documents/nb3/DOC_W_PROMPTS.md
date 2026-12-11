@@ -288,3 +288,19 @@ rectangle: remove the grey fingerprint completely, so that area is plain blank w
 texture, tone and soft scanner shading as the paper right around it. Remove the red rectangle itself. Outside the red
 rectangle change nothing at all: every letter, line, signature and every bit of paper stays exactly as it is, same framing,
 same size.» У протокола 31 своей мелочи теперь нет.
+
+## DOC-W10 — акт приёмки 10 (картинка 1 — чистый лист `10/act10_clean.png`, картинка 2 — референс износа ref_doc_07; 11.12)
+
+Автор 11.12: «ближе к износу референса ref_doc_07, просто не так сильно». Из референса — неровный тон, края темнее,
+мягко загнутый угол, лёгкие потёртости; круг от кружки, планшет, скрепку и ручку — не брать (лист в папке инженера,
+на стол в технической не попадал, ART-150).
+
+```
+DOC-W10. Image 1 is a scanned form document. Keep every letter, number, line, table border, tick mark and signature exactly as it is — do not redraw, retype, move or sharpen any text. Change only the paper. Image 2 is a reference for the kind of paper ageing only — take from it the uneven, slightly greyed paper tone, the softly darker edges and the gently curled corner, but about half as strong: this sheet is two weeks old, it lay at the bottom of a cardboard office folder and was taken out with other sheets several times. Add: soft waviness that catches the scanner light as broad shading, faintly uneven greyish tone across the sheet, edges a little darker and greyer from hands (more along the right edge), the top right corner softly curled up a little, a few faint scuffs and one or two very soft creases (not sharp fold lines). Do not take anything else from image 2: no clipboard, no clip, no pen, no coffee ring, no stains, no handwriting, no stamp. No tears, no holes, no new marks, no extra text. Same framing as image 1: the full sheet, flat scan, seen exactly from above.
+```
+- Итог DOC-W10 (11.12, /u/1/): кадр `10/nb3_DOC-W10_1.jpg` 1696 × 2398 — серый неровный тон, загнутый верхний правый
+  угол, мягкая волна; круга, планшета, пятен нет. Гибрид `nb3_hybrid.py recipes/10.json r10_c …` → `10/act10_w1.png`:
+  «лишние штрихи» 926 px — только нижняя линия бланка стала толще на затемнённом крае (полоски по 1 px), новых знаков
+  нет. Отверстия — `punch_holes.py --seed 1` → `10/final/act10.png`. Вариант 2 ближе к референсу — кодом поверх:
+  края темнее (справа сильнее, −10 %), мягкие пятна тона (±3,5 %), чуть теплее → `10/final/act10_v2_tone.png`.
+  Сравнение 1 / 2 / референс — `.preview/docs-tech-psych/act10_wear_1_2_ref3.jpg`. Ждёт выбора автора.
