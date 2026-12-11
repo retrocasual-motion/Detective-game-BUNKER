@@ -5,7 +5,9 @@ import { expect, takeDevice, test } from './fixtures.ts';
  * Стойка радиопоста (этап 4d-1; решения автора 12.11 — PL-A, ST-A, NV-A с правками, PM-A, K8,
  * A-267, «работать прямо на модели»): щелчок по регистратору — вплотную; живой экран — отрезок с
  * тревоги, полосы звука, масштаб и сдвиг шкалы; клавиши на корпусе — «звук ⏮ / ⏭» по видимым
- * полосам; приёмник — ручка со стрелкой и переключатель.
+ * полосам; приёмник — ручка со стрелкой и переключатель. Стойка — модель `radiopost50` (прогон,
+ * этап 5): клавиши, ручку и переключатель мышь берёт на самой модели — кнопки поверх них только
+ * отмечают место (и работают с клавиатуры).
  */
 
 /** Секунды записи для времени регистратора: запись началась 12.10 21:43:12. */
@@ -18,6 +20,19 @@ async function radioUp(page: Page) {
   await page.getByTestId('device-use').click();
   await expect(page.getByTestId('held')).toHaveAttribute('data-focus', 'recorder');
   await expect(page.getByTestId('radio-strip')).toBeVisible();
+}
+
+/** Середина детали на экране — по её невидимой кнопке (мышь та не ловит: щелчок идёт в модель). */
+async function partAt(page: Page, id: string) {
+  const b = await page.getByTestId(id).boundingBox();
+  if (!b) throw new Error(`нет детали ${id}`);
+  return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+}
+
+/** Нажать клавишу на корпусе мышью. */
+async function pressKey(page: Page, id: string) {
+  const at = await partAt(page, id);
+  await page.mouse.click(at.x, at.y);
 }
 
 const range = async (page: Page) => {
@@ -91,12 +106,12 @@ test('«звук ⏭ / ⏮» — по видимым полосам: крупн�
   await radioUp(page);
   await zoomTo(page, at(13, 8, 44, 45));
   await clickAt(page, at(13, 8, 44, 40));
-  await page.getByTestId('radio-next').click();
+  await pressKey(page, 'radio-next');
   await expect(page.getByTestId('radio-counter')).toHaveText('13.10 08:44:46');
   await expect(page.getByTestId('radio-caption')).toContainText('шаги');
-  await page.getByTestId('radio-next').click();
+  await pressKey(page, 'radio-next');
   await expect(page.getByTestId('radio-counter')).toHaveText('13.10 08:44:52');
-  await page.getByTestId('radio-prev').click();
+  await pressKey(page, 'radio-prev');
   await expect(page.getByTestId('radio-counter')).toHaveText('13.10 08:44:46');
 });
 
@@ -105,10 +120,10 @@ test('пуск идёт по записи; метка сохраняется; с
 }) => {
   await radioUp(page);
   const before = (await page.getByTestId('radio-counter').textContent()) ?? '';
-  await page.getByTestId('radio-play').click();
+  await pressKey(page, 'radio-play');
   await expect(page.getByTestId('radio-counter')).not.toHaveText(before);
-  await page.getByTestId('radio-play').click();
-  await page.getByTestId('radio-mark-add').click();
+  await pressKey(page, 'radio-play');
+  await pressKey(page, 'radio-mark-add');
   await page.getByTestId('radio-mark-label').fill('шаги?');
   await page.getByTestId('radio-mark-save').click();
   await expect(page.getByTestId('radio-mark-0')).toContainText('шаги?');
@@ -135,15 +150,14 @@ test('приёмник вплотную: ручка ведёт стрелку, �
   const hint = page.getByTestId('radio-receiver-hint');
   await expect(hint).toHaveAttribute('data-needle', '0.380');
   await expect(hint).toHaveAttribute('data-mode', 'ПОИСК');
-  // Ручка: с клавиатуры — стрелки, мышью — щелчок по краю (кнопка поверх ручки — для клавиатуры).
+  // Ручка: с клавиатуры — стрелки и кнопка поверх ручки (шаг вправо).
   await page.keyboard.press('ArrowRight');
   await expect(hint).toHaveAttribute('data-needle', '0.384');
   await page.getByTestId('radio-knob').dispatchEvent('click');
   await expect(hint).toHaveAttribute('data-needle', '0.394');
   // Колесо над ручкой — тоже поворот.
-  const knob = await page.getByTestId('radio-knob').boundingBox();
-  if (!knob) throw new Error('нет ручки');
-  await page.mouse.move(knob.x + knob.width / 2, knob.y + knob.height / 2);
+  const knob = await partAt(page, 'radio-knob');
+  await page.mouse.move(knob.x, knob.y);
   await page.mouse.wheel(0, -100);
   await expect(hint).toHaveAttribute('data-needle', '0.404');
   await page.getByTestId('radio-switch').dispatchEvent('click');
@@ -163,7 +177,10 @@ test('приёмник вплотную: ручка ведёт стрелку, �
 });
 
 test('щелчок мимо стойки вплотную — снова стойка в руках, не положить', async ({ page }) => {
-  await radioUp(page);
+  // Вплотную к регистратору стойка занимает всю ширину кадра; у приёмника по бокам остаётся место.
+  await takeDevice(page, '50');
+  await page.getByTestId('radio-receiver').click();
+  await expect(page.getByTestId('held')).toHaveAttribute('data-focus', 'receiver');
   await page.mouse.click(30, 300);
   await expect(page.getByTestId('held')).toHaveAttribute('data-focus', '');
   await expect(page.getByTestId('held')).toBeVisible();
@@ -174,10 +191,9 @@ test('вплотную: щелчок по панели регистратора 
 }) => {
   const held = page.getByTestId('held');
   await radioUp(page);
-  const play = await page.getByTestId('radio-play').boundingBox();
-  if (!play) throw new Error('нет клавиши');
-  // Серая панель регистратора между клавишами и «меткой» — камера остаётся.
-  await page.mouse.click(play.x + play.width / 2 - 80, play.y + play.height / 2 + 65);
+  const play = await partAt(page, 'radio-play');
+  // Панель регистратора под клавишей — камера остаётся.
+  await page.mouse.click(play.x, play.y + 65);
   await expect(held).toHaveAttribute('data-focus', 'recorder');
   // Блок питания под регистратором — мимо панели: назад.
   await page.mouse.click(100, 500);
@@ -197,22 +213,93 @@ test('вплотную: щелчок по панели регистратора 
   await expect(held).toBeVisible();
 });
 
-test('переключатель: щелчок по кружку — в другое положение, зажать и потянуть вбок — туда', async ({
+test('переключатель: щелчок — в другое положение, зажать и потянуть — туда (вверх «РУЧН.», вниз «ПОИСК»)', async ({
   page,
 }) => {
   await takeDevice(page, '50');
   await page.getByTestId('radio-receiver').click();
   const hint = page.getByTestId('radio-receiver-hint');
-  const sw = await page.getByTestId('radio-switch').boundingBox();
-  if (!sw) throw new Error('нет переключателя');
-  const cx = sw.x + sw.width / 2;
-  const cy = sw.y + sw.height / 2;
-  await page.mouse.click(cx, cy);
+  await expect(hint).toHaveAttribute('data-mode', 'ПОИСК');
+  const { x, y } = await partAt(page, 'radio-switch');
+  await page.mouse.click(x, y);
   await expect(hint).toHaveAttribute('data-mode', 'РУЧН.');
-  await page.mouse.move(cx - 20, cy);
+  // Рычажок на модели ходит вверх-вниз (у прежней сборки — вбок).
+  await page.mouse.move(x, y);
   await page.mouse.down();
-  await page.mouse.move(cx + 30, cy, { steps: 5 });
+  await page.mouse.move(x, y + 30, { steps: 5 });
   await page.mouse.up();
   await expect(hint).toHaveAttribute('data-mode', 'ПОИСК');
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y - 30, { steps: 5 });
+  await page.mouse.up();
+  await expect(hint).toHaveAttribute('data-mode', 'РУЧН.');
   await expect(page.getByTestId('held')).toHaveAttribute('data-focus', 'receiver');
+});
+
+test('ручку настройки ведут по кругу: стрелка идёт за указателем, стойка стоит', async ({
+  page,
+}) => {
+  await takeDevice(page, '50');
+  await page.getByTestId('radio-receiver').click();
+  const hint = page.getByTestId('radio-receiver-hint');
+  await expect(hint).toHaveAttribute('data-needle', '0.380');
+  const { x, y } = await partAt(page, 'radio-knob');
+  // Четверть оборота по часовой: с «трёх часов» на «шесть». Пять оборотов — вся шкала (0,86).
+  const r = 22;
+  await page.mouse.move(x + r, y);
+  await page.mouse.down();
+  for (let k = 1; k <= 9; k++) {
+    const a = (k / 9) * (Math.PI / 2);
+    await page.mouse.move(x + r * Math.cos(a), y + r * Math.sin(a));
+  }
+  await page.mouse.up();
+  const turned = Number(await hint.getAttribute('data-needle'));
+  expect(turned).toBeGreaterThan(0.415);
+  expect(turned).toBeLessThan(0.43);
+  // Обратно — против часовой.
+  await page.mouse.move(x, y + r);
+  await page.mouse.down();
+  for (let k = 8; k >= 0; k--) {
+    const a = (k / 9) * (Math.PI / 2);
+    await page.mouse.move(x + r * Math.cos(a), y + r * Math.sin(a));
+  }
+  await page.mouse.up();
+  const back = Number(await hint.getAttribute('data-needle'));
+  expect(Math.abs(back - 0.38)).toBeLessThan(0.004);
+  await expect(page.getByTestId('held')).toHaveAttribute('data-focus', 'receiver');
+});
+
+test('в руках: антенна складывается, колесо масштаба меняет шкалу записи, табличка и ярлык — вплотную', async ({
+  page,
+}) => {
+  await takeDevice(page, '50');
+  const held = page.getByTestId('held');
+  const scene = page.locator('.held canvas');
+  await expect(scene).toHaveAttribute('data-antenna', 'open');
+  // Кнопки поверх деталей — для клавиатуры.
+  await page.getByTestId('radio-antenna').press('Enter');
+  await expect(scene).toHaveAttribute('data-antenna', 'folded');
+  await page.getByTestId('radio-antenna').press('Enter');
+  await expect(scene).toHaveAttribute('data-antenna', 'open');
+  // Колесо масштаба: колесо мыши над ним крутит его — шкала записи крупнее, стойка не приближается.
+  await expect(scene).toHaveAttribute('data-jog', '0.00');
+  const jog = await partAt(page, 'radio-jog');
+  await page.mouse.move(jog.x, jog.y);
+  await page.mouse.wheel(0, -100);
+  await expect(scene).toHaveAttribute('data-jog', '0.42');
+  await page.getByTestId('device-use').click();
+  await expect(held).toHaveAttribute('data-focus', 'recorder');
+  const full = at(13, 11, 0);
+  expect((await range(page)).span).toBeLessThan(full * 0.9);
+  await page.keyboard.press('Escape');
+  await expect(held).toHaveAttribute('data-focus', '');
+  await page.getByTestId('radio-plate').press('Enter');
+  await expect(held).toHaveAttribute('data-focus', 'plate');
+  await page.keyboard.press('Escape');
+  await page.getByTestId('radio-label').press('Enter');
+  await expect(held).toHaveAttribute('data-focus', 'label');
+  await page.keyboard.press('Escape');
+  await expect(held).toHaveAttribute('data-focus', '');
+  await expect(held).toBeVisible();
 });

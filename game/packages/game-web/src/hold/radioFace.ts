@@ -1,97 +1,117 @@
-import { clock, parseRecord, soundStarts, windows } from '../radio/record.ts';
-import { FONT_MONO, FONT_OS } from '../theme/fonts.ts';
-import type { Painter } from './texture.ts';
+import { clock, type RecEvent, ticksFor } from '../radio/record.ts';
+import { FONT_MONO } from '../theme/fonts.ts';
 
 /**
- * Что видно на стойке радиопоста в руках (4d, A-267): экран регистратора RL-2 — время и шкала
- * отрезка с тревоги с полосами звука, как на панели лицом к игроку; шкала приёмника — три
- * диапазона, пять карандашных меток рукой Ника (две подписаны). Стрелка при изъятии — на «гражд.»
- * (Ник вернул гражданскую станцию после осмотра — 01 §7); рисуется отдельно, её крутят.
+ * Экран регистратора RL-2 на самой стойке (50; модель `radiopost50`, холст 1024 × 287): то же, что
+ * в разметке экрана вплотную (`radio/RecorderParts.tsx`) — время, «стоп / воспр.», видимая часть
+ * отрезка, обзор всего отрезка с рамкой видимой части, шкала с делениями, полосами звука, метками
+ * и точкой перемотки. Пока стойка в руках, шкалу видно здесь (и как её меняет колесо масштаба);
+ * вплотную поверх ложится живая разметка.
  */
-export function paintRecorderScreen(body50: string, pos: number) {
-  const events = parseRecord(body50);
-  const win = windows()[0] ?? { from: 0, to: 1, key: '', label: '' };
-  const starts = soundStarts(events);
-  return ({ ctx, w, h }: Painter) => {
-    ctx.fillStyle = '#0a140c';
-    ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = '#7cff8a';
-    ctx.shadowColor = 'rgb(124 255 138 / 60%)';
-    ctx.shadowBlur = 8;
-    ctx.font = `700 ${Math.round(h * 0.3)}px ${FONT_MONO}`;
-    ctx.fillText(clock(pos), w * 0.04, h * 0.08);
-    ctx.shadowBlur = 0;
-    // Шкала отрезка: полосы там, где что-то слышно, и точка перемотки.
-    const top = h * 0.55;
-    const bh = h * 0.32;
-    ctx.strokeStyle = '#1d3a22';
-    ctx.strokeRect(w * 0.03, top, w * 0.94, bh);
-    const x = (t: number) => w * 0.03 + ((t - win.from) / (win.to - win.from)) * w * 0.94;
-    ctx.fillStyle = '#7cff8a';
-    for (const s of starts)
-      if (s >= win.from && s <= win.to) ctx.fillRect(x(s), top + 4, 2, bh - 8);
-    ctx.fillStyle = '#ff5a4a';
-    ctx.fillRect(x(Math.max(win.from, Math.min(win.to, pos))) - 1, top - 4, 3, bh + 8);
-  };
+export interface Rl2View {
+  pos: number;
+  playing: boolean;
+  view: { from: number; to: number };
+  win: { from: number; to: number };
+  events: readonly RecEvent[];
+  marks: readonly { t: number }[];
 }
 
-/** Шкала приёмника: СВ / УКВ / КВ, карандашные метки, стрелка. */
-export function paintReceiverDial() {
-  return ({ ctx, w, h }: Painter) => {
-    const g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, '#efe6c8');
-    g.addColorStop(1, '#d9cfae');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, w, h);
-    const rows = [
-      { band: 'СВ', from: 530, to: 1600, unit: 'кГц' },
-      { band: 'УКВ', from: 88, to: 108, unit: 'МГц' },
-      { band: 'КВ', from: 3, to: 22, unit: 'МГц' },
-    ];
-    const rowH = h / 3;
-    ctx.textBaseline = 'middle';
-    rows.forEach((r, i) => {
-      const y = rowH * i + rowH * 0.55;
-      ctx.strokeStyle = '#3a3528';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(w * 0.1, y);
-      ctx.lineTo(w * 0.96, y);
-      ctx.stroke();
-      ctx.fillStyle = '#2a2620';
-      ctx.font = `700 ${Math.round(rowH * 0.3)}px ${FONT_OS}`;
-      ctx.fillText(r.band, w * 0.015, y);
-      ctx.font = `${Math.round(rowH * 0.22)}px ${FONT_OS}`;
-      for (let k = 0; k <= 6; k++) {
-        const xx = w * 0.1 + (k / 6) * w * 0.86;
-        ctx.beginPath();
-        ctx.moveTo(xx, y - rowH * 0.12);
-        ctx.lineTo(xx, y + rowH * 0.12);
-        ctx.stroke();
-        const v = r.from + ((r.to - r.from) * k) / 6;
-        ctx.fillText(String(Math.round(v)), xx - rowH * 0.12, y - rowH * 0.3);
-      }
-    });
-    // Карандашные метки (канон: «гражд.», «округ» и три без подписи в КВ).
-    const pencil = (x: number, row: number, label?: string) => {
-      const y = rowH * row + rowH * 0.55;
-      ctx.strokeStyle = 'rgb(70 70 80 / 80%)';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(w * x, y + rowH * 0.05);
-      ctx.lineTo(w * x + 2, y + rowH * 0.3);
-      ctx.stroke();
-      if (label) {
-        ctx.fillStyle = 'rgb(60 60 70 / 85%)';
-        ctx.font = `italic ${Math.round(rowH * 0.24)}px "Segoe Print", "Comic Sans MS", cursive`;
-        ctx.fillText(label, w * x - rowH * 0.25, y + rowH * 0.38);
-      }
-    };
-    pencil(0.38, 0, 'гражд.');
-    pencil(0.66, 1, 'округ');
-    pencil(0.27, 2);
-    pencil(0.49, 2);
-    pencil(0.74, 2);
-    // Стрелка — отдельной риской поверх шкалы (её ведёт ручка настройки, radioStand.tsx).
-  };
+const G = '#7cff8a';
+const DIM = '#3f8a48';
+const FRAME = '#1d3a22';
+const HEAD = '#ff5a4a';
+
+export function paintRl2Screen(ctx: CanvasRenderingContext2D, w: number, h: number, s: Rl2View) {
+  const span = Math.max(1, s.view.to - s.view.from);
+  const all = Math.max(1, s.win.to - s.win.from);
+  const sounds = s.events.filter((e) => !e.background);
+  ctx.save();
+  ctx.fillStyle = '#0a140c';
+  ctx.fillRect(0, 0, w, h);
+  ctx.textBaseline = 'top';
+  ctx.textAlign = 'left';
+  // Строка сверху: время, состояние, видимая часть.
+  ctx.fillStyle = G;
+  ctx.shadowColor = 'rgb(124 255 138 / 55%)';
+  ctx.shadowBlur = 8;
+  ctx.font = `700 ${Math.round(h * 0.19)}px ${FONT_MONO}`;
+  ctx.fillText(clock(s.pos), w * 0.022, h * 0.06);
+  const timeW = ctx.measureText(clock(s.pos)).width;
+  ctx.shadowBlur = 0;
+  ctx.font = `${Math.round(h * 0.075)}px ${FONT_MONO}`;
+  ctx.fillStyle = s.playing ? G : DIM;
+  ctx.fillText(s.playing ? '▶ ВОСПР.' : '❚❚ СТОП', w * 0.022 + timeW + w * 0.025, h * 0.15);
+  ctx.fillStyle = DIM;
+  ctx.textAlign = 'right';
+  ctx.fillText(
+    `${clock(s.view.from, span < 600)} — ${clock(s.view.to, span < 600)}`,
+    w * 0.978,
+    h * 0.15,
+  );
+  ctx.textAlign = 'left';
+  // Обзор всего отрезка и рамка видимой части.
+  const ox = w * 0.022;
+  const ow = w * 0.956;
+  const oy = h * 0.31;
+  const oh = h * 0.085;
+  ctx.strokeStyle = FRAME;
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(ox, oy, ow, oh);
+  ctx.fillStyle = DIM;
+  for (const e of sounds)
+    ctx.fillRect(ox + ((e.start - s.win.from) / all) * ow, oy + 2, 1.5, oh - 4);
+  ctx.fillStyle = 'rgb(124 255 138 / 12%)';
+  const vx = ox + ((s.view.from - s.win.from) / all) * ow;
+  const vw = Math.max(4, (span / all) * ow);
+  ctx.fillRect(vx, oy - 1, vw, oh + 2);
+  ctx.strokeStyle = G;
+  ctx.strokeRect(vx, oy - 1, vw, oh + 2);
+  ctx.fillStyle = HEAD;
+  ctx.fillRect(ox + ((s.pos - s.win.from) / all) * ow - 1.5, oy - 1, 3, oh + 2);
+  // Шкала видимой части.
+  const sy = h * 0.46;
+  const sh = h * 0.42;
+  const x = (t: number) => ox + ((t - s.view.from) / span) * ow;
+  ctx.fillStyle = FRAME;
+  ctx.fillRect(ox, sy, ow, 1.5);
+  const ticks = ticksFor(s.view.from, s.view.to);
+  ctx.font = `${Math.round(h * 0.062)}px ${FONT_MONO}`;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(ox, sy, ow, sh);
+  ctx.clip();
+  for (const t of ticks.at) {
+    const xx = x(t);
+    ctx.fillStyle = FRAME;
+    for (let y = sy; y < sy + sh; y += 5) ctx.fillRect(xx, y, 1.5, 2);
+    ctx.fillStyle = DIM;
+    ctx.fillText(clock(t, ticks.seconds).slice(6), xx + 4, sy + sh - h * 0.075);
+  }
+  ctx.fillStyle = G;
+  ctx.shadowColor = 'rgb(124 255 138 / 60%)';
+  ctx.shadowBlur = 4;
+  for (const e of sounds) {
+    if (e.end <= s.view.from || e.start >= s.view.to) continue;
+    const a = x(Math.max(s.view.from, e.start));
+    const b = x(Math.min(s.view.to, e.end));
+    ctx.fillRect(a, sy + sh * 0.14, Math.max(2.5, b - a), sh * 0.62);
+  }
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#ffd27a';
+  for (const m of s.marks) {
+    if (m.t < s.view.from || m.t >= s.view.to) continue;
+    const xx = x(m.t);
+    ctx.beginPath();
+    ctx.moveTo(xx - 7, sy);
+    ctx.lineTo(xx + 7, sy);
+    ctx.lineTo(xx, sy + 11);
+    ctx.fill();
+  }
+  if (s.pos >= s.view.from && s.pos <= s.view.to) {
+    ctx.fillStyle = HEAD;
+    ctx.fillRect(x(s.pos) - 1.5, sy, 3, sh);
+  }
+  ctx.restore();
+  ctx.restore();
 }

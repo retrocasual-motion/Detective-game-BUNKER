@@ -11,12 +11,13 @@ import { FileProps } from '../player/FileProps.tsx';
  * NV-A с правками, PM-A, K8; «работать прямо на модели»). Экран RL-2 приклеен к плоскости экрана
  * стойки (Held3D, useScreenAnchor): время и шкала отрезка 12.10 21:43 — 13.10 11:00; колесо —
  * масштаб у курсора, зажать — сдвиг, двойной щелчок — весь отрезок; сверху — обзор всего отрезка с
- * рамкой видимой части. Клавиши — на корпусе (radioStand.tsx). Звука в сборке нет: под стойкой —
+ * рамкой видимой части. Клавиши и колесо масштаба — на корпусе (radioStand.tsx); пока стойка в
+ * руках, тот же экран нарисован на самой модели (hold/radioFace.ts). Звука в сборке нет: под стойкой —
  * лист описания точки; на паузе — ответ движка «прослушать».
  */
 
-/** Высота разметки экрана, px (ширина — SCREEN_PX; пропорции — как у плоскости 1,5 × 0,42). */
-export const SCREEN_PX_H = 280;
+/** Высота разметки экрана, px (ширина — SCREEN_PX, 760; пропорции — как у экрана стойки, 150 × 42 мм). */
+export const SCREEN_PX_H = 213;
 
 export function RecorderLcd() {
   const trackpad = useInputMode() === 'trackpad';
@@ -180,7 +181,7 @@ export function RecorderLcd() {
  * Лист под стойкой вплотную. У регистратора — метки, описание точки (серый прототип, K8) и
  * снимки стойки на месте до изъятия; у приёмника — только подсказка жестов.
  */
-export function RadioSheet({ part }: { part: 'recorder' | 'receiver' }) {
+export function RadioSheet({ part }: { part: 'recorder' | 'receiver' | 'plate' | 'label' }) {
   const needle = useRecorder((r) => r.needle);
   const mode = useRecorder((r) => r.mode);
   if (part === 'receiver')
@@ -192,10 +193,11 @@ export function RadioSheet({ part }: { part: 'recorder' | 'receiver' }) {
         data-mode={mode}
         onPointerDown={(e) => e.stopPropagation()}
       >
-        ручка настройки — тянуть, колесо или щелчок по краю (← →) · переключатель — щелчок · Esc —
-        отойти
+        ручка настройки — вести по кругу или колесо (← →) · переключатель — щелчок · Esc — отойти
       </div>
     );
+  // У таблички и ярлыка листа нет: их читают на самой вещи.
+  if (part !== 'recorder') return null;
   return <RecorderSheet />;
 }
 

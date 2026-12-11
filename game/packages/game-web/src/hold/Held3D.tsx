@@ -153,6 +153,18 @@ export function releasePart() {
 export const dragPx = () => gestureNow?.current.moved ?? 0;
 
 /**
+ * Колесо мыши забрала часть вещи (ручка настройки, колесо масштаба): вещь от него не приближается.
+ * Обработчик части в сцене срабатывает раньше обёртки — та пропускает это событие.
+ */
+let wheelTaken = false;
+export function takeWheel() {
+  wheelTaken = true;
+  setTimeout(() => {
+    wheelTaken = false;
+  }, 0);
+}
+
+/**
  * Сделать то, что убирает сцену (вскрыть, включить): сначала снять вещь, пока сцена жива,
  * потом действие.
  */
@@ -282,7 +294,16 @@ function Rig({
     redraw();
   });
   useEffect(() => {
-    const kick = () => redraw();
+    const kick = (e: Event) => {
+      // Мышь и колесо над живым экраном (разметка поверх вещи) сцену не меняют: шкалу регистратора
+      // листают, по рабочему столу ноутбука водят — вещь под ними стоит, перерисовывать нечего.
+      if (
+        (e.type === 'pointermove' || e.type === 'wheel') &&
+        (e.target as Element | null)?.closest?.('.held-screen')
+      )
+        return;
+      redraw();
+    };
     const opts = { capture: true, passive: true } as const;
     const types = ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'keydown'] as const;
     for (const t of types) window.addEventListener(t, kick, opts);
@@ -680,6 +701,10 @@ export default function Held3D({
       onWheel={(e) => {
         const r = wrap.current?.getBoundingClientRect();
         if (!r) return;
+        if (wheelTaken) {
+          wheelTaken = false;
+          return;
+        }
         // Тачпад (TP-C): два пальца — сдвинуть вещь (как зажатое колесо), щипок — приблизить.
         const intent = wheelIntent(e);
         if ('pan' in intent) {

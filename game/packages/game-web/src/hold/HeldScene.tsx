@@ -35,7 +35,7 @@ import { CASSETTE_ID, CassetteHeld } from './cassette.tsx';
 import Held3D, { afterLeaving, type Focus } from './Held3D.tsx';
 import { Folder, PaperStack, PapersBox } from './papers.tsx';
 import { PenHeld } from './pen.tsx';
-import { RADIO_FOCUS, type RadioPart, RadioStand, SCREEN_PX } from './radioStand.tsx';
+import { RADIO_FOCUS, RADIO_FRAME, type RadioPart, RadioStand, SCREEN_PX } from './radioStand.tsx';
 import { ServerDiscHeld } from './serverDisc.tsx';
 import { Box, CaseFolder, Device, Envelope } from './shapes.tsx';
 import { BagInHands, bagLabel, inventoryRows, Unpacked, type UnpackItem } from './unpack.tsx';
@@ -450,6 +450,7 @@ function RadioHeld({ title, close }: { title: string; close: () => void }) {
     <Held3D
       mode="free"
       half={[1.6, 1.2]}
+      prop={RADIO_FRAME}
       label={title}
       onClose={close}
       focus={focus ? RADIO_FOCUS[focus] : null}
@@ -458,7 +459,7 @@ function RadioHeld({ title, close }: { title: string; close: () => void }) {
       screenW={SCREEN_PX}
       extra={focus ? <RadioSheet part={focus} /> : null}
     >
-      <RadioStand tag="Изъято · 50" focus={focus} onFocus={setFocus} onUnfocus={unfocus} />
+      <RadioStand focus={focus} onFocus={setFocus} onUnfocus={unfocus} />
     </Held3D>
   );
 }
