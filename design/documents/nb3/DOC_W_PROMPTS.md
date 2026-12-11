@@ -317,3 +317,4 @@ DOC-W10. Image 1 is a scanned form document. Keep every letter, number, line, ta
   --src r10_c` → отверстия → **`10/final/act10.png`**. Прежние: `final/_prev_bigcurl/` (большой загиб, шрифт),
   `final/_prev_font/` (маленький загиб, шрифт), пробы чистки — `final/_probes/`. «Лишние штрихи» 925 px — те же
   утолщения линий бланка в кадре NB3, что в варианте 1; новых знаков и следов шрифта нет (проверено крупно).
+- Автор 11.12: «Принимаю» — акт 10 принят в виде `10/final/act10.png`.
