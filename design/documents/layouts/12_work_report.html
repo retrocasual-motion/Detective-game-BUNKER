@@ -1,0 +1,89 @@
+<!doctype html>
+<!--
+  Материал 12 «Отчёт о работах» (день 10) — вёрстка для сборки (design/tools/doc_aging/).
+  Текст — канон A-307 (утверждён автором 09.12.2026): design/documents/voice/texts/11-12_dan_acts.md, раздел «12».
+  Носитель (паспорт листа — там же): оригинал, бланк объекта из той же пачки, что 10 и 11 (тёмно-серый, отпечатан
+  заранее); поля заполнены на принтере объекта (чёрный тонер, лист подан чуть криво, как у 11).
+  От руки (ART-153, NB3): подпись Д. Миллера (SIG-D, вариант до выбора автора), подпись А. Коула (SIG-A2 ряд 3)
+  и его дата «10.10» (рука HW-A2).
+  Слои: #layer=print | cole | miller | all. data-keep — строки, по которым делают вывод.
+-->
+<html lang="ru"><head><meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Neucha&display=block" rel="stylesheet">
+<style>
+  html,body{margin:0;background:#fff}
+  .page{position:relative;width:794px;height:1123px;box-sizing:border-box;padding:64px 70px 60px 78px;
+        font-family:Arial,"Liberation Sans",sans-serif;color:#3a3a3a}
+  /* бланк (отпечатан заранее, тёмно-серый) */
+  .hdr{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #3a3a3a;padding-bottom:6px}
+  .brand{font-weight:700;letter-spacing:5px;font-size:15px}
+  .brand-sub{font-size:9.5px;letter-spacing:1px;text-transform:uppercase}
+  h1{font-size:20px;letter-spacing:3px;text-align:center;margin:26px 0 20px;font-weight:700}
+  .row{display:flex;gap:18px;margin-bottom:8px}
+  .f{position:relative;border-bottom:1px solid #6a6a6a;height:40px;flex:1}
+  .lbl{position:absolute;left:0;top:0;font-size:9px;text-transform:uppercase;letter-spacing:.8px;color:#555}
+  .box{position:relative;border:1px solid #6a6a6a;margin-top:14px;padding:18px 10px 8px}
+  .box .lbl{left:8px;top:5px}
+  .lines{position:relative;height:var(--h);background:repeating-linear-gradient(#fff 0 27px,#9a9a9a 27px 28px)}
+  /* срочность: три клетки бланка */
+  table.wt{width:100%;border-collapse:collapse;margin-top:2px}
+  .wt th{font-size:9px;text-transform:uppercase;letter-spacing:.8px;color:#555;font-weight:400;text-align:left;border-bottom:1px solid #6a6a6a;padding:4px 6px}
+  .wt td{border-bottom:1px solid #9a9a9a;height:56px;vertical-align:top;padding:0;position:relative}
+  .wt td+td,.wt th+th{border-left:1px solid #9a9a9a}
+  .wt .t{position:relative;left:6px;right:auto;display:block;padding-right:14px}
+  .urg{display:flex;gap:44px;padding:4px 0 2px 4px;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:#444}
+  .urg span{position:relative;padding-left:24px}
+  .urg span::before{content:"";position:absolute;left:0;top:-2px;width:14px;height:14px;border:1.2px solid #5a5a5a}
+  /* заполнение на принтере объекта (чёрный тонер); лист подан чуть криво — сдвиг относительно граф */
+  .v,.t{font-family:"Times New Roman","Liberation Serif",serif;color:#111;font-size:15.5px;
+        transform:translate(3px,-2px) rotate(.12deg);transform-origin:0 0}
+  .v{position:absolute;left:4px;bottom:3px}
+  .t{position:absolute;left:4px;right:0;top:4px;line-height:28px}
+  .xm{position:absolute;overflow:visible}
+  /* рукопись */
+  .hand{position:absolute;left:8px;white-space:nowrap;line-height:28px}
+  .sig{position:absolute;display:block}
+  body:not(.font) .hand.font{display:none} body.font .hw{display:none}
+  .cole{font-family:"Marck Script",cursive;color:#1f2f7c;font-size:27px;-webkit-text-stroke:.45px #1f2f7c}
+  .miller{font-family:"Neucha",cursive;color:#2a3050;font-size:21px;-webkit-text-stroke:.3px #2a3050}
+  .miller2{font-family:"Neucha",cursive;color:#141414;font-size:21.5px;-webkit-text-stroke:.6px #141414}  /* другая ручка: чёрная гелевая, жирнее */
+  .hand span{display:inline-block}
+  body[data-layer="cole"] .box, body[data-layer="miller"] .box, body[data-layer="miller2"] .box{border-color:transparent}
+  body:not([data-layer="all"]) .L-print, body:not([data-layer="all"]) .L-cole,
+  body:not([data-layer="all"]) .L-miller, body:not([data-layer="all"]) .L-miller2{visibility:hidden}
+  body[data-layer="print"] .L-print, body[data-layer="cole"] .L-cole,
+  body[data-layer="miller"] .L-miller, body[data-layer="miller2"] .L-miller2{visibility:visible}
+</style></head>
+<body>
+<div class="page" id="page">
+  <div class="L-print">
+    <div class="hdr"><div class="brand">VAULTLINE</div><div class="brand-sub">объект VL-31</div></div>
+    <h1>ОТЧЁТ О РАБОТАХ</h1>
+    <div class="row"><div class="f" style="flex:1.1"><span class="lbl">Объект</span><span class="v">VL-31</span></div>
+      <div class="f"><span class="lbl">Дата</span><span class="v">10.10.2009</span></div>
+      <div class="f" style="flex:.6"><span class="lbl">День</span><span class="v">10</span></div></div>
+    <div class="row"><div class="f"><span class="lbl">Составил</span><span class="v">инженер Д. Миллер</span></div></div>
+    <div class="box"><span class="lbl">Работы</span>
+      <table class="wt"><tr><th style="width:74%">Что сделано</th><th>Результат</th></tr>
+        <tr><td><span class="t" data-keep="w1">Вентиляция: поменял фильтр</span></td><td><span class="t">работает</span></td></tr>
+        <tr><td><span class="t" data-keep="w2">Восточная лестница: заменил крепление угловой стойки (деталь — Mesa Supply, заказ CS-2291, тел. (303) 555-0148)</span></td><td><span class="t" data-keep="w2r">заменено</span></td></tr>
+        <tr><td><span class="t" data-keep="w3">Проверил запас воды</span></td><td><span class="t">в норме</span></td></tr>
+      </table></div>
+    <div class="row" style="margin-top:16px"><div class="f"><span class="lbl">Фото «после»</span><span class="v" data-keep="photo">1 кадр, прилагается.</span></div></div>
+  </div>
+  <div class="box" id="sign" style="padding-bottom:24px"><span class="lbl L-print">Подписи</span>
+    <div class="row L-print" style="margin:22px 0 0;gap:40px"><div class="f"><span class="lbl">Инженер</span></div>
+      <div class="f"><span class="lbl">Принято</span></div></div>
+    <!-- подпись Д. Миллера — SIG-D (вариант до выбора автора) -->
+    <img class="sig L-miller" data-keep="dsign" id="dsig" src="file:///E:/Projects/bunker-media/probes/doc_aging/hand/dan_sig_D-1.png" style="top:34px;left:70px;width:150px;transform:rotate(-2deg)">
+    <!-- подпись А. Коула — SIG-A2 ряд 3; дата его рукой -->
+    <img class="sig L-cole" data-keep="asign" src="file:///E:/Projects/bunker-media/probes/doc_aging/signatures/adam_full_A2-3.png" style="top:30px;left:395px;width:150px;transform:rotate(-3deg)">
+  </div>
+</div>
+<script>
+  const P=Object.fromEntries(location.hash.slice(1).split('&').filter(Boolean).map(s=>s.split('=')));
+  document.body.dataset.layer=P.layer||'all';
+  document.fonts.ready.then(()=>document.body.dataset.ready='1');
+</script>
+</body></html>
