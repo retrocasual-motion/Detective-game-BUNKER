@@ -9,7 +9,8 @@ FPS, DT = 20, 50; font = ImageFont.truetype('C:/Windows/Fonts/arialbd.ttf', 30);
 def save(fr, tag):
     for im in fr:
         d = ImageDraw.Draw(im); d.rectangle([0, 0, 58, 44], fill=(0, 0, 0)); d.text((10, 5), tag, font=font, fill=(255, 255, 255))
-    pal = fr[len(fr) // 3].quantize(200, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE); g = [x.quantize(palette=pal, dither=Image.Dither.FLOYDSTEINBERG) for x in fr]
+    # палитра — по четырём кадрам хода, иначе цвета, которых нет в одном кадре, сереют
+    mos = Image.new('RGB', (1600, 900)); [mos.paste(fr[int((len(fr) - 1) * q)], ((i % 2) * 800, (i // 2) * 450)) for i, q in enumerate((0.05, 0.35, 0.6, 0.85))]; pal = mos.quantize(255, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE); g = [x.quantize(palette=pal, dither=Image.Dither.FLOYDSTEINBERG) for x in fr]
     g[0].save('%s/lite_under_%s.gif' % (out, tag), save_all=True, append_images=g[1:], duration=DT, loop=0)
     sel = [fr[i] for i in np.linspace(0, len(fr) - 1, min(36, len(fr))).astype(int)]; sh = Image.new('RGB', (6 * 400, ((len(sel) + 5) // 6) * 225)); [sh.paste(x.resize((400, 225)), ((i % 6) * 400, (i // 6) * 225)) for i, x in enumerate(sel)]; sh.save('%s/lite_strip_%s.jpg' % (out, tag), quality=85)
     print(tag, len(fr), 'frames', os.path.getsize('%s/lite_under_%s.gif' % (out, tag)) // 1024, 'KB')
