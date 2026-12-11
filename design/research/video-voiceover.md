@@ -113,3 +113,22 @@ a neutral American or British accent». Первая попытка — «I enco
   V8 Vindemiatrix (как V6). Ждут выбора.
 - Автор 11.12: голос выше, основы разнее, акцент оставить как у V6–V8. Описание V6 с «light and a little higher
   in pitch»: V9 Achernar (soft, high), V10 Aoede (breezy), V11 Erinome (clear), V12 Leda (youthful). Ждут выбора.
+- Автор 11.12: выбран **V10 Aoede**, сохранён во Flow как голос «Lea V10 Aoede» (описание V6 + «light and a little
+  higher in pitch»).
+
+### Ролик 05 — английский текст по кускам (черновик перевода v5, ждёт автора)
+
+Без сокращений (выученный язык, карточка голоса). [ ] — голос интервьюера, в генерации не звучит: пауза, Лея слушает.
+
+1. [We're recording. Please introduce yourself.] — (смотрит мимо объектива) Should I look at the camera, or at you?
+   [At the camera.] — All right. (пауза) Léa Moreau.
+2. [Where are you from?] — From France. I have been living in America for some years now.
+   [What do you do?] — I teach drawing. Mostly adults.
+3. [Why did you decide to take part?] — (пауза) I want to understand what it is like. A month without the outside
+   world. No news, no phone. (пауза) And to draw, perhaps. I have not drawn for myself in a long time. Maybe there, I
+   will.
+4. [Who will be waiting for you?] — (долгая пауза, смотрит в сторону, сглатывает; тихо) My mother, perhaps. She is in
+   France.
+5. [If you like, we can do it again.] — No need. Everything is fine. [Thank you, that is all.] — Merci.
+
+Опорный кадр LE_IS_M_v5: стена чистая, знака нет → знак VAULTLINE, если будет, — наложением на монтаже.
