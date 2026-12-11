@@ -3,12 +3,20 @@
 // одним файлом evbox.json. Геометрия: картон с толщиной и скруглёнными сгибами, нутро из крафта, прорези-ручки насквозь,
 // лента отдельной деталью (на крышке, мостики через стык, концы на стенках), ярлык — наклейка с отошедшим углом.
 // o.pack — уже загруженный evbox.json; иначе берётся o.url или файл рядом с модулем.
-// userData: ready, lid (крышка — своя группа, начало в середине её верха), lidH, dims, seals (мостики ленты через стык), setSealed(v).
+// userData: ready, lid (крышка — своя группа, начало в середине её верха), lidH, dims, setOpen(k), open, OPEN, setSealed(v).
+// Вскрытие OPN-B (выбор автора 12.12) — одно движение в три приёма, k = 0…1: лента отходит от стенки снизу вверх до стыка (к зрителю — раньше, сзади — следом),
+// крышка поднимается прямо вверх, уходит назад по дуге и встаёт на ребро за коробом. Концы ленты остаются на крышке: сначала вытянуты наружу (за них тянут),
+// потом висят, у стоящей крышки завёрнуты под борт. Время хода — у страницы (в лёгкой — 1,3 с), доли приёмов — userData.OPEN.
 export function buildEvBox(THREE, o = {}) {
   const g = new THREE.Group(), lid = new THREE.Group(); let done; const ready = new Promise((r) => { done = r; });
   const W = 0.42, D = 0.32, H = 0.2, LH = 0.075, LO = 0.004, R = 0.0045, T = 0.005, UP = 0.002, LW = W + 2 * LO, LD = D + 2 * LO, YT = H + UP, E = 0.0006;
-  const seals = []; lid.position.set(0, YT, 0); g.add(lid);
-  Object.assign(g.userData, { ready, lid, lidH: LH, seals, mapSet: 'full', loadMapSet: () => ready, dims: { w: W, d: D, h: H }, setSealed: (v) => { for (const m of seals) m.visible = !!v; for (const m of g.userData.dark || []) m.color.setScalar(v ? 0.16 : 1); if (o.onChange) o.onChange(); },      /* под крышкой в коробе темно: нутро в прорезях-ручках не светится */
+  const OPEN = { peel: [0, 0.36], peelBack: [0.07, 0.42], lift: [0.4, 0.64], away: [0.62, 1], up: 0.105, c1: [0, 0.37, -0.36], c2: [0, 0.3, -0.5], end: [0.012, 0.168, -0.208], rx: Math.PI / 2 + 0.2, rz: 0.05, rp: 2.4 };      /* доли приёмов вскрытия; путь крышки — кубическая кривая: назад почти плашмя, поворот в конце. Проверен: к коробу не ближе 2 см, выше 38 см не поднимается */
+  const sm = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }, seg = (k, a) => (k - a[0]) / (a[1] - a[0]), mix = (a, b, t) => a + (b - a) * t; let tails = null;
+  const setOpen = (k) => { k = Math.max(0, Math.min(1, k)); g.userData.open = k; const lift = sm(seg(k, OPEN.lift)), e = sm(seg(k, OPEN.away)), u = 1 - e, P1 = [0, YT + OPEN.up, 0], re = Math.pow(e, OPEN.rp);
+    if (e > 0) lid.position.set(...P1.map((v, i) => u * u * u * v + 3 * u * u * e * OPEN.c1[i] + 3 * u * e * e * OPEN.c2[i] + e * e * e * OPEN.end[i])); else lid.position.set(0, YT + OPEN.up * lift, 0); lid.rotation.set(OPEN.rx * re, 0, OPEN.rz * re);
+    if (tails) tails(k); const d = 0.16 + 0.84 * sm((k - OPEN.lift[0]) / 0.3); for (const m of g.userData.dark || []) m.color.setScalar(d); if (o.onChange) o.onChange(); };      /* под крышкой в коробе темно: нутро в прорезях-ручках не светится */
+  lid.position.set(0, YT, 0); g.add(lid);
+  Object.assign(g.userData, { ready, lid, lidH: LH, seals: [], open: 0, OPEN, setOpen, mapSet: 'full', loadMapSet: () => ready, dims: { w: W, d: D, h: H }, setSealed: (v) => setOpen(v ? 0 : 1),
     dispose: () => g.traverse((q) => { if (q.isMesh) { q.geometry.dispose(); for (const k of ['map', 'normalMap', 'roughnessMap', 'alphaMap']) if (q.material[k]) q.material[k].dispose(); q.material.dispose(); } }) });
 
   // --- грань скруглённого короба: стенка k (0 — к зрителю +z, 1 — правая +x, 2 — задняя, 3 — левая) от середины одного сгиба до середины другого.
@@ -52,7 +60,7 @@ export function buildEvBox(THREE, o = {}) {
     const vL = (y) => (y + LH) / LH, profL = [{ off: 0.0034, y: -LH, nh: 0, ny: -1, v: 0 }, { off: 0, y: -LH, nh: 0, ny: -1, v: 0 }, { off: 0, y: -LH, nh: 1, ny: 0, v: 0 }, ...arc(-R, R, 0, 90, vL)];
     const mRF = mat('rim_front_a', 'rim_long_n', 'rim_long_r'), mRB = mat('rim_back_a', 'rim_long_n', 'rim_long_r'), mRS = mat('rim_side_a', 'rim_short_n', 'rim_short_r');
     [mRF, mRS, mRB, mRS].forEach((m, i) => add(lid, face(i, LW, LD, R, profL), m));
-    add(lid, flat(LW - 2 * R, LD - 2 * R, 0, true, LW, LD), mat('top_a', 'top_n', 'top_r'));
+    add(lid, flat(LW - 2 * R, LD - 2 * R, 0, true, LW, LD), mat('top_a', 'top_n', 'top_r', { shadowSide: THREE.DoubleSide }));      /* снятая крышка даёт сплошную тень, а не контур бортов */
     const TL = 0.0034, profLI = [{ off: TL, y: -LH, nh: 1, ny: 0, v: 0 }, { off: TL, y: -TL, nh: 1, ny: 0, v: 1 }];      /* картон крышки тоньше свеса: изнанка борта не входит в стенку короба */
     for (let i = 0; i < 4; i += 1) add(lid, face(i, LW, LD, R, profLI, true), kraft, false);
     add(lid, flat(LW - 2 * TL, LD - 2 * TL, -TL, false, LW, LD), insM, false);
@@ -69,7 +77,22 @@ export function buildEvBox(THREE, o = {}) {
     const mir = (pts) => pts.map(([z, y, s]) => [-z, y, Lc - s]).reverse(), loc = (pts) => pts.map(([z, y, s]) => [z, y - YT, s]);
     const topP = sub([LD / 2 - R, YT + E, s4], [-LD / 2 + R, YT + E, s5], 16).slice(1, -1);
     add(lid, strip(loc([...lidP, ...topP, ...mir(lidP)])), tM, false);
-    add(g, strip(wallP), tM, false); add(g, strip(mir(wallP)), tM, false); seals.push(add(g, strip(brP), tM, false), add(g, strip(mir(brP)), tM, false));
+    // концы ленты (стенка и мостик через стык) — подвижные: живут на крышке, форма — от доли вскрытия. Точка отрыва идёт снизу вверх; оторванная часть — дуга от точки отрыва:
+    // поворот th на длине lb, дальше слабый изгиб cu (th > 0 — наружу, th < 0 — внутрь, под борт). Точки чаще у борта: там лента заворачивается.
+    const rest = [...wallP, ...brP.slice(1)].map(([z, y, s]) => [z, y - YT, s]), NT = 40, TLc = 0.0034, RF = TLc / 2 + E;
+    const at = (s) => { let i = 1; while (i < rest.length - 1 && rest[i][2] < s) i += 1; const a = rest[i - 1], b = rest[i], t = (s - a[2]) / (b[2] - a[2] || 1); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; };
+    const sS = Array.from({ length: NT + 1 }, (_, i) => s2 * (1 - Math.pow(1 - i / NT, 1.7)));
+    const mkTail = (sg) => { const G = new THREE.BufferGeometry(), pos = new Float32Array((NT + 1) * 6), nor = new Float32Array((NT + 1) * 6), uv = [], idx = []; for (let i = 0; i <= NT; i += 1) { const v = (sg > 0 ? sS[i] : Lc - sS[i]) / Lc; uv.push(0, v, 1, v); if (i) { const q = 2 * (i - 1); if (sg > 0) idx.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); else idx.push(q, q + 2, q + 1, q + 1, q + 2, q + 3); } }
+      G.setAttribute('position', new THREE.BufferAttribute(pos, 3)); G.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); G.setIndex(idx); const m = add(lid, G, tM, false); m.frustumCulled = false;
+      return (p, th, lb, cu) => { const sp = p * s2, A = at(sp), a1 = sp + 0.05 <= s2 ? at(sp + 0.05) : [A[0], A[1] + 1]; let tz = A[0] - a1[0], ty = A[1] - a1[1];      /* касательная — от ещё приклеенной части; выше стыка это борт крышки, он отвесный */
+         const tl = Math.hypot(tz, ty) || 1; tz /= tl; ty /= tl; const P = new Array(NT + 1); let cz = A[0], cy = A[1], ps = sp;
+        for (let i = NT; i >= 0; i -= 1) { const s = sS[i]; if (s >= sp) { P[i] = at(s); continue; } const ds = (ps - s) * 0.01, dm = (sp - s) * 0.01 - ds / 2, f = th * Math.min(1, dm / lb) + cu * Math.max(0, dm - lb),      /* путь ленты s — в сантиметрах, как в картах */
+           c = Math.cos(f), n = Math.sin(f); cz += (tz * c - ty * n) * ds; cy += (tz * n + ty * c) * ds; ps = s; P[i] = [cz, cy]; }
+        for (let i = 0; i <= NT; i += 1) { const a = P[Math.max(0, i - 1)], b = P[Math.min(NT, i + 1)], dz = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dz, dy) || 1, z = sg * P[i][0], y = P[i][1], q = i * 6; pos[q] = -TC / 2; pos[q + 1] = y; pos[q + 2] = z; pos[q + 3] = TC / 2; pos[q + 4] = y; pos[q + 5] = z; nor[q] = 0; nor[q + 1] = -dz / l; nor[q + 2] = sg * dy / l; nor[q + 3] = 0; nor[q + 4] = -dz / l; nor[q + 5] = sg * dy / l; }
+        G.attributes.position.needsUpdate = true; G.attributes.normal.needsUpdate = true; }; };
+    const tF = mkTail(1), tB = mkTail(-1), PULL = [2.2, 0.012, 9], HANG = [0.6, 0.03, -8], FOLD = [-Math.PI, Math.PI * RF, 0];      /* [поворот у точки отрыва, на какой длине, изгиб дальше (рад/м)]: за конец тянут вверх и наружу → висит → завёрнут под борт */
+    const shape = (k, pe) => { const w1 = sm((k - pe[1]) / 0.2), w2 = sm((k - 0.66) / 0.24); return [0, 1, 2].map((i) => mix(mix(PULL[i], HANG[i], w1), FOLD[i], w2)); };
+    tails = (k) => { tF(sm(seg(k, OPEN.peel)), ...shape(k, OPEN.peel)); tB(sm(seg(k, OPEN.peelBack)), ...shape(k, OPEN.peelBack)); }; setOpen(g.userData.open);
     // --- ярлык бюро: наклейка на крышке, ближний правый угол отошёл
     const [lx, lz, lw, ld] = P.meta.label_cm.map((v) => v * 0.01), LG = new THREE.PlaneGeometry(lw, ld, 34, 18).rotateX(-Math.PI / 2), lp = LG.attributes.position;
     for (let i = 0; i < lp.count; i += 1) { const dx = lw / 2 - lp.getX(i), dz = ld / 2 - lp.getZ(i), dd = (dx + dz) / 0.03; if (dd < 1) lp.setY(i, (1 - dd) * (1 - dd) * 0.0032); }

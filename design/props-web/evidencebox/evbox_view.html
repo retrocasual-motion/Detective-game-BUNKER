@@ -5,7 +5,7 @@
 <canvas id="c"></canvas>
 <script type="module">
 // Просмотр короба вещдоков при белом свете (правило: вещь сначала показывается при нейтральном свете, лампа игры — потом).
-// Параметры: yaw, pitch (градусы), dist (м), open=1 — крышка снята и стоит рядом, bg — цвет фона, pack — адрес evbox.json, look=x,y,z — куда смотреть.
+// Параметры: yaw, pitch (градусы), dist (м), open=1 — крышка снята и стоит рядом, k=0…1 — доля вскрытия (лента отходит, крышка уходит назад), bg — цвет фона, pack — адрес evbox.json, look=x,y,z — куда смотреть.
 // Мышь: левая — поворот, колесо — приближение.
 import * as THREE from 'three';
 import { buildEvBox } from './evbox.js';
@@ -19,12 +19,13 @@ const fill = new THREE.DirectionalLight(0xffffff, 0.45); fill.position.set(1.0, 
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(6, 6).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.28 })); floor.receiveShadow = true; scene.add(floor);
 const st = { yaw: num('yaw', 32), pitch: num('pitch', 24), dist: num('dist', 1.25), look: (q.get('look') || '0,0.11,0').split(',').map(Number) };
 const box = buildEvBox(THREE, { url: q.get('pack') || './evbox.json', onChange: () => draw() }); scene.add(box);
-if (q.get('open') === '1') box.userData.ready.then(() => { const l = box.userData.lid; l.position.set(0.5, 0.075, 0.02); l.rotation.set(0, -0.25, 0); box.userData.setSealed(false); });
-if (q.get('open') === '2') box.userData.ready.then(() => { const l = box.userData.lid; l.position.set(0.5, 0.21, 0); l.rotation.set(Math.PI, 0.3, 0); box.userData.setSealed(false); });
+if (q.get('open') === '1') box.userData.ready.then(() => { const l = box.userData.lid; box.userData.setOpen(1); l.position.set(0.5, 0.075, 0.02); l.rotation.set(0, -0.25, 0); });
+if (q.get('open') === '2') box.userData.ready.then(() => { const l = box.userData.lid; box.userData.setOpen(1); l.position.set(0.5, 0.21, 0); l.rotation.set(Math.PI, 0.3, 0); });
+if (q.get('k') != null) box.userData.ready.then(() => box.userData.setOpen(num('k', 0)));      /* k = 0…1 — доля вскрытия */
 function draw() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); const y = st.yaw * Math.PI / 180, p = st.pitch * Math.PI / 180, L = st.look;
   camera.position.set(L[0] + st.dist * Math.sin(y) * Math.cos(p), L[1] + st.dist * Math.sin(p), L[2] + st.dist * Math.cos(y) * Math.cos(p)); camera.lookAt(L[0], L[1], L[2]); renderer.render(scene, camera); }
 let drag = null; addEventListener('pointerdown', (e) => { drag = [e.clientX, e.clientY]; }); addEventListener('pointerup', () => { drag = null; });
 addEventListener('pointermove', (e) => { if (!drag) return; st.yaw -= (e.clientX - drag[0]) * 0.3; st.pitch = Math.max(-85, Math.min(85, st.pitch + (e.clientY - drag[1]) * 0.3)); drag = [e.clientX, e.clientY]; draw(); });
 addEventListener('wheel', (e) => { st.dist = Math.max(0.15, Math.min(4, st.dist * Math.exp(e.deltaY * 0.001))); draw(); }, { passive: true }); addEventListener('resize', draw);
-window.__set = (o) => { Object.assign(st, o); draw(); }; box.userData.ready.then(() => { draw(); requestAnimationFrame(() => { draw(); window.__ready = true; }); }); draw();
+window.__set = (o) => { if (o.k != null) { box.userData.setOpen(o.k); delete o.k; } Object.assign(st, o); draw(); }; box.userData.ready.then(() => { draw(); requestAnimationFrame(() => { draw(); window.__ready = true; }); }); draw();
 </script>
