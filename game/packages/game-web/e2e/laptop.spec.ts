@@ -300,6 +300,44 @@ test('вплотную — та же вещь (WM-B): правая кнопка 
   await expect(held).toBeVisible();
 });
 
+test('ноутбук — модель (прогон, этап 5): крышка открыта, кнопка тачпада уходит под указателем, повели — это поворот; щелчок по экрану — вплотную', async ({
+  page,
+}) => {
+  await takeDevice(page, '47');
+  const canvas = page.locator('.held canvas');
+  await expect(canvas).toHaveAttribute('data-prop', /^laptop-47:/);
+  await expect(canvas).toHaveAttribute('data-lid', 'open');
+  const at = async (id: string) => {
+    const b = must(await page.getByTestId(id).boundingBox(), id);
+    return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+  };
+  // Кнопка тачпада: нажали — утоплена, отпустили — вернулась; ноутбук при этом не открылся.
+  const pad = await at('laptop-pad-l');
+  await page.mouse.move(pad.x, pad.y);
+  await page.mouse.down();
+  await expect(canvas).toHaveAttribute('data-key', 'btn_pad_l');
+  await page.mouse.up();
+  await expect(canvas).toHaveAttribute('data-key', '');
+  await expect(page.getByTestId('laptop-view')).toHaveCount(0);
+  // Нажали и повели дальше 7 пикселей — кнопка отпущена, вещь поворачивается: кнопка уехала.
+  await page.mouse.move(pad.x, pad.y);
+  await page.mouse.down();
+  await expect(canvas).toHaveAttribute('data-key', 'btn_pad_l');
+  await page.mouse.move(pad.x + 90, pad.y, { steps: 6 });
+  await expect(canvas).toHaveAttribute('data-key', '');
+  await page.mouse.up();
+  await expect.poll(async () => Math.abs((await at('laptop-pad-l')).x - pad.x)).toBeGreaterThan(20);
+  // Правая кнопка — «как было».
+  await page.mouse.click(120, 700, { button: 'right' });
+  // Щелчок мышью по самому экрану — вплотную, экран живой.
+  await expect.poll(async () => Math.abs((await at('laptop-pad-l')).x - pad.x)).toBeLessThan(3);
+  // (в стороне от невидимой кнопки экрана — по самой модели)
+  const scr = await at('device-use');
+  await page.mouse.click(scr.x + 90, scr.y - 50);
+  await expect(page.getByTestId('held')).toHaveAttribute('data-focus', 'laptop');
+  await expect(page.getByTestId('laptop-view')).toBeVisible();
+});
+
 test('выписка с ноутбука: по ссылке — сразу файл, без «Войти» (7.5, автор 21.11)', async ({
   page,
 }) => {

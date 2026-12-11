@@ -9,9 +9,13 @@
  * не любому вошедшему.
  */
 export const MEDIA: Readonly<Record<string, { path: string; type: string; material: string }>> = {
-  /** Наклейка на дне ноутбука Адама (A-283, ART-58, L947): T-B, PNG с прозрачностью 1652 × 1302. */
+  /**
+   * Наклейка на дне ноутбука Адама (A-283, ART-58, L947): v4 — в стёртой зоне клей полупрозрачный,
+   * PNG с прозрачностью. На модели ноутбука её рисует модуль
+   * (файлы рядом с папкой карт — `propFile`, набор `sticker`).
+   */
   'sticker-47': {
-    path: 'assets/07_evidence_3d/47_laptop_sticker/sticker_47_v3_rgba.png',
+    path: 'assets/07_evidence_3d/47_laptop_sticker/sticker_47_v4_rgba.png',
     type: 'image/png',
     material: '47',
   },

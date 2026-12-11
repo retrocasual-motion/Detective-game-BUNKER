@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { STICKER_SIZE, stickerSeen } from './sticker.ts';
+import { SEEN_MM_PER_PX, SHOWN, STICKER_SIZE, stickerSeen } from './sticker.ts';
 
 const box = (left: number, width: number) => [
   { x: left, y: 100 },
@@ -9,12 +9,11 @@ const box = (left: number, width: number) => [
 ];
 
 describe('наклейка на дне ноутбука (A-283): «рассмотрели» — лицом к камере и крупно', () => {
-  it('размер плоскости — наклейка 6 см на ноутбуке 35 см, на 30 % меньше (автор 25.11), с полями грязи 1652 : 1302', () => {
+  it('размер плоскости — наклейка 66,4 × 52,4 мм с полями грязи, на модели 80 % (ART-63, автор 26.11)', () => {
     const [w, h] = STICKER_SIZE;
-    expect(w / h).toBeCloseTo(1652 / 1302, 5);
-    // 6 см наклейки из 35 см корпуса шириной 2,8 → 0,48; ×0,7 → 0,336; плоскость с полями — чуть шире.
-    expect(w).toBeGreaterThan(0.336);
-    expect(w).toBeLessThan(0.385);
+    expect(SHOWN).toBe(0.8);
+    expect(w).toBeCloseTo(0.0531, 4);
+    expect(h).toBeCloseTo(0.0419, 4);
   });
 
   it('лицом и шире трети свободной области — да', () => {
@@ -31,7 +30,18 @@ describe('наклейка на дне ноутбука (A-283): «рассмо�
   });
 
   it('свободная область уже (открыта папка запроса) — нужна треть её, а не экрана', () => {
-    expect(stickerSeen(box(500, 300), 0.9, 1366)).toBe(false);
-    expect(stickerSeen(box(500, 300), 0.9, 800)).toBe(true);
+    expect(stickerSeen(box(500, 220), 0.9, 1366)).toBe(false);
+    expect(stickerSeen(box(500, 220), 0.9, 600)).toBe(true);
+  });
+
+  it('граница приближения (ART-121): треть экрана наклейка не займёт — хватает 0,2 мм на пиксель', () => {
+    const need = (STICKER_SIZE[0] * 1000) / SEEN_MM_PER_PX;
+    expect(need).toBeGreaterThan(250);
+    // У самой границы (0,16 мм на пиксель) наклейка 53 мм — 332 px: меньше трети 1366, но рассмотрена.
+    expect(need).toBeLessThan((STICKER_SIZE[0] * 1000) / 0.16);
+    expect(stickerSeen(box(500, Math.ceil(need)), 0.9, 1366)).toBe(true);
+    expect(stickerSeen(box(500, Math.floor(need) - 2), 0.9, 1366)).toBe(false);
+    // Боком — и вплотную нет.
+    expect(stickerSeen(box(500, 330), 0.5, 1366)).toBe(false);
   });
 });

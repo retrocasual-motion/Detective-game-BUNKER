@@ -64,6 +64,11 @@ export interface Focus {
    * `h` тогда тоже в метрах. Без неё рамка — в единицах сцены, как у прежних вещей.
    */
   at?: [number, number, number];
+  /**
+   * Рамка — к живому экрану вещи-модели (камера): на экране разметка, а не текстура, и граница
+   * приближения текстур (0,16 мм на пиксель) не действует — иначе интерфейс вышел бы мелким.
+   */
+  close?: boolean;
 }
 
 /** Что творит мышь — общее для DOM-обёртки и сцены. */
@@ -393,7 +398,7 @@ function Rig({
       const d = Math.max(
         w / (fw * 2 * tan * aspect),
         h / (fh * 2 * tan),
-        prop && focus.at ? minZ : 0,
+        prop && focus.at && !focus.close ? minZ : 0,
       );
       const perPx = (2 * d * tan) / Math.max(1, size.height);
       camTarget.current.set(

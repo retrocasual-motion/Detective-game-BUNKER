@@ -363,8 +363,10 @@ CI (`.github/workflows/game.yml`) дополнительно собирает Do
   так идёт CI. Модуль вещи в `src/hold/<вещь>/` — копия из `design/props-web/<вещь>/`: правки вида — там, сюда —
   копированием. Сверка вида: снимки `probes/3d/<вещь>_web/send*/`, проба `e2e-probe/s05-<вещь>.spec.ts`.
 - **Сейчас в списке:** `sticker-47` — наклейка на дне ноутбука Адама (A-283, L947):
-  `assets/07_evidence_3d/47_laptop_sticker/sticker_47_v3_rgba.png` (PNG с прозрачностью 1652 × 1302,
-  наклейка ≈ 6 × 4,6 см; как собрана — `_NOTES.md` рядом).
+  `assets/07_evidence_3d/47_laptop_sticker/sticker_47_v4_rgba.png` (PNG с прозрачностью,
+  наклейка ≈ 6 × 4,6 см; как собрана — `_NOTES.md` рядом). В руках наклейку рисует сама модель ноутбука
+  (T-37i): её файлы — `probes/3d/47_laptop_web/sticker_47_v4_{rgba,rough}[_low].png`, дорога
+  `GET /api/prop/laptop-47/sticker/<файл>`.
 
 ## 4. Ключи и настройки
 

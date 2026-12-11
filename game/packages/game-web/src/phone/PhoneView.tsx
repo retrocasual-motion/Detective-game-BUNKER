@@ -115,6 +115,7 @@ export function PhoneLive() {
   useEffect(
     () => () => {
       phoneHome.go = null;
+      phoneHome.calls = null;
     },
     [],
   );
@@ -132,6 +133,12 @@ export function PhoneLive() {
   const unlocked = !!content && session;
   // Кнопка «домой» на корпусе (3D) — на главный экран.
   phoneHome.go = () => unlocked && screen !== 'home' && go('home', 'back');
+  // Зелёная кнопка на корпусе — журнал звонков: раскрывается от неё, как приложение из значка.
+  phoneHome.calls = () => {
+    if (!unlocked || screen === 'recents') return;
+    setOrigin('22% 100%');
+    go('recents', 'open');
+  };
   const date = `${DAYS[now.getDay()]}, ${MONTHS[now.getMonth()]} ${now.getDate()}`;
 
   // Крупный план обоев экрана блокировки (L949) — на самом телефоне (DV-A).

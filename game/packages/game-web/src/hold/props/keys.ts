@@ -29,6 +29,8 @@ export interface KeyUse {
   press?(name: string): void;
   /** Клавишу, которую держат, нажали или отпустили. */
   held?(name: string, down: boolean): void;
+  /** Клавиша ушла под указателем или вернулась — что показывает сама вещь (пробы, автотесты). */
+  shown?(name: string, down: boolean): void;
   /** Взяли часть, которую ведут (ползунок, ручка): что делать с движением — или null. */
   grab?(hit: Intersection, ev: PointerEvent): Grab | null;
   /** Под указателем часть, по которой можно щёлкнуть (курсор-рука), кроме клавиш. */
@@ -95,6 +97,7 @@ export function useKeys(dev: PropGroup | null, use: KeyUse) {
         const [x0, y0] = [e.nativeEvent.clientX, e.nativeEvent.clientY];
         let down = true;
         ud.setKeyPressed?.(name, true);
+        u.current.shown?.(name, true);
         holdPart();
         if (holds) u.current.held?.(name, true);
         follow(
@@ -103,12 +106,14 @@ export function useKeys(dev: PropGroup | null, use: KeyUse) {
             if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < KEY_DRAG_PX) return;
             down = false;
             ud.setKeyPressed?.(name, false);
+            u.current.shown?.(name, false);
             releasePart();
           },
           () => {
             if (!down) return;
             down = false;
             ud.setKeyPressed?.(name, false);
+            u.current.shown?.(name, false);
             if (holds) u.current.held?.(name, false);
             else u.current.press?.(name);
           },

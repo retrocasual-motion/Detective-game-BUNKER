@@ -8,6 +8,7 @@ import {
   leavePc,
   lookAtSticker,
   must,
+  pressPart,
   readFolder,
   readStack,
   STRIP,
@@ -393,10 +394,11 @@ test('QA-C: всё дело через интерфейс — от нового 
     await deviceUp(page, '24', /Камера/);
     await page.getByTestId('device-use').click();
     await expect(page.getByTestId('camera-view')).toBeVisible();
-    await page.getByTestId('camera-t').click();
+    await pressPart(page, 'camera-t');
     await expect(page.getByTestId('camera-zoom')).toHaveText('×2');
-    await page.getByTestId('camera-w').click();
-    await page.getByTestId('camera-disp').click();
+    await pressPart(page, 'camera-w');
+    // Отдельной кнопки DISP у модели нет — надпись несёт стрелка «вверх» (ART-77).
+    await pressPart(page, 'camera-up');
     await expect(page.getByTestId('camera-info')).toContainText('13.10.2009');
     await handsFree(page);
     await opened(page, ['L905', 'L973']);

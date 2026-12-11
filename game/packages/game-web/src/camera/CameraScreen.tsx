@@ -40,6 +40,18 @@ export function CameraScreen() {
   const time = props973 ? frameTime(props973, c.frame) : null;
   const page = Math.floor((c.frame - 1) / 9);
   const z = zoomOf(c.zoom);
+  // Экран погашен кнопкой питания: чёрное стекло, кадр и режим — как были.
+  if (c.off)
+    return (
+      <div
+        className="cm-lcd"
+        data-testid="camera-view"
+        data-frame={c.frame}
+        data-mode={c.mode}
+        data-power="off"
+        style={{ width: w, height: h }}
+      />
+    );
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: выделение времени съёмки в запрос
     <div
@@ -47,6 +59,8 @@ export function CameraScreen() {
       data-testid="camera-view"
       data-frame={c.frame}
       data-mode={c.mode}
+      data-power="on"
+      data-slideshow={c.slideshow ? 'on' : 'off'}
       style={{ width: w, height: h, filter: `brightness(${0.6 + c.bright * 0.13})` }}
       onMouseUp={onUp}
       onContextMenu={(e) => e.preventDefault()}
@@ -156,12 +170,15 @@ export function CameraSheet() {
   const frame = useCamera((c) => c.frame);
   const mode = useCamera((c) => c.mode);
   const zoom = useCamera((c) => c.zoom);
+  const off = useCamera((c) => c.off);
   const b24 = useGame(body('24'));
   const b905 = useGame(body('L905'));
   const frames = useMemo(() => parseFrames(b24), [b24]);
   const f = frames[frame - 1];
   const details = zoom && b905 ? frameDetails(b905, frame) : [];
   const { onUp, button } = useSelectionCard('camera-sheet-to-folder', 'camera');
+  // Экран погашен — описывать нечего.
+  if (off) return null;
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: выделение описания кадра в запрос
     <div

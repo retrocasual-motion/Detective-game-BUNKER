@@ -13,6 +13,19 @@ async function phoneUp(page: Page) {
   await expect(page.getByTestId('phone-view')).toBeVisible();
 }
 
+/** Кнопка на корпусе телефона: где она на экране (по невидимой кнопке-отметке). */
+async function keyAt(page: Page, id: string) {
+  const b = await page.getByTestId(id).boundingBox();
+  if (!b) throw new Error(`нет кнопки ${id}`);
+  return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+}
+
+/** Нажать кнопку на корпусе мышью. */
+async function pressKey(page: Page, id: string) {
+  const at = await keyAt(page, id);
+  await page.mouse.click(at.x, at.y);
+}
+
 async function typeCode(page: Page, code: string) {
   for (const d of code) await page.getByTestId(`phone-key-${d}`).click();
 }
@@ -99,7 +112,8 @@ test('приложения: переписка с голосовым, конта
   await expect(card).toContainText('hermana');
   // CALL-A: звонить с изъятого телефона нельзя.
   await expect(card.getByRole('button')).toHaveCount(0);
-  await page.getByTestId('phone-home-btn').click();
+  await pressKey(page, 'phone-home-btn');
+  await expect(page.getByTestId('phone-home')).toBeVisible();
   await page.getByTestId('phone-app-Phone').click();
   await expect(page.getByTestId('phone-recents')).toContainText('13.10, 22:10');
   await page.getByTestId('phone-tab-voicemail').click();
@@ -124,4 +138,36 @@ test('вплотную — та же вещь (WM-B): щелчок мимо те
   await expect(held).toHaveAttribute('data-focus', '');
   await expect(page.getByTestId('phone-view')).toHaveCount(0);
   await expect(held).toBeVisible();
+});
+
+test('кнопки под экраном (модель, ART-73): до кода только нажимаются; после — средняя на главный экран, зелёная — журнал звонков, красная — ничего', async ({
+  page,
+}) => {
+  await phoneUp(page);
+  const canvas = page.locator('.held canvas');
+  await expect(canvas).toHaveAttribute('data-prop', /^phone-48:/);
+  // До кода: кнопка уходит под указателем, экран блокировки остаётся.
+  const call = await keyAt(page, 'phone-call-btn');
+  await page.mouse.move(call.x, call.y);
+  await page.mouse.down();
+  await expect(canvas).toHaveAttribute('data-key', 'key_call');
+  await page.mouse.up();
+  await expect(canvas).toHaveAttribute('data-key', '');
+  await pressKey(page, 'phone-home-btn');
+  await expect(page.getByTestId('phone-lock')).toBeVisible();
+  await expect(page.getByTestId('held')).toHaveAttribute('data-focus', 'phone');
+  // После кода: зелёная — журнал звонков, средняя — главный экран, красная — ничего не меняет.
+  await typeCode(page, '0110');
+  await expect(page.getByTestId('phone-home')).toBeVisible();
+  await pressKey(page, 'phone-call-btn');
+  await expect(page.getByTestId('phone-recents')).toContainText('13.10, 22:10');
+  await pressKey(page, 'phone-end-btn');
+  await expect(page.getByTestId('phone-recents')).toBeVisible();
+  await pressKey(page, 'phone-home-btn');
+  await expect(page.getByTestId('phone-home')).toBeVisible();
+  // С клавиатуры — те же кнопки: «Вызов» по Enter.
+  await page.getByTestId('phone-call-btn').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('phone-recents')).toBeVisible();
+  await expect(page.getByTestId('held')).toHaveAttribute('data-focus', 'phone');
 });

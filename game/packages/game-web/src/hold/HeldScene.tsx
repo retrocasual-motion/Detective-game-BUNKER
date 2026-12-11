@@ -30,14 +30,16 @@ import {
   remaining,
   sheetPages,
 } from '../viewer/bundles.ts';
-import { CAMERA_FOCUS, CameraDevice } from './cameraModel.tsx';
+import { CAMERA_FOCUS, CAMERA_FRAME, CameraDevice } from './cameraModel.tsx';
 import { CASSETTE_ID, CassetteHeld } from './cassette.tsx';
 import Held3D, { afterLeaving, type Focus } from './Held3D.tsx';
+import { LAPTOP_FRAME, LaptopModel } from './laptop.tsx';
 import { Folder, PaperStack, PapersBox } from './papers.tsx';
 import { PenHeld } from './pen.tsx';
+import { PHONE_FOCUS, PHONE_FRAME, PhoneModel } from './phone.tsx';
 import { RADIO_FOCUS, RADIO_FRAME, type RadioPart, RadioStand, SCREEN_PX } from './radioStand.tsx';
 import { ServerDiscHeld } from './serverDisc.tsx';
-import { Box, CaseFolder, Device, Envelope } from './shapes.tsx';
+import { Box, CaseFolder, Envelope } from './shapes.tsx';
 import { BagInHands, bagLabel, inventoryRows, Unpacked, type UnpackItem } from './unpack.tsx';
 
 /** Вещь в руках со сценой three.js — отдельный кусок сборки (грузится, когда вещь взяли). */
@@ -354,13 +356,13 @@ function ScreenDevice({ id, title }: { id: '47' | '48'; title: string }) {
       screen={on ? laptop ? <LaptopLive /> : <PhoneLive /> : null}
       screenW={laptop ? LAPTOP_PX[0] : PHONE_PX[0]}
       screenMenu
+      prop={laptop ? LAPTOP_FRAME : PHONE_FRAME}
     >
-      <Device
-        id={id}
-        tag={`Изъято · ${id}`}
-        focused={on}
-        onUse={() => (laptop ? g().openLaptop() : g().openPhone())}
-      />
+      {laptop ? (
+        <LaptopModel on={on} onUse={() => g().openLaptop()} onBack={() => g().closeLaptop()} />
+      ) : (
+        <PhoneModel on={on} onUse={() => g().openPhone()} onBack={() => g().closePhone()} />
+      )}
     </Held3D>
   );
 }
@@ -372,7 +374,11 @@ function ScreenDevice({ id, title }: { id: '47' | '48'; title: string }) {
 function CameraHeld({ title }: { title: string }) {
   const on = useGame((g) => g.camera);
   const g = useGame.getState;
-  useEffect(() => stopCamera, []);
+  // Взяли камеру в руки — экран горит (питание могли выключить в прошлый раз).
+  useEffect(() => {
+    useCamera.setState({ off: false });
+    return stopCamera;
+  }, []);
   useEffect(() => {
     if (!on) return;
     const onKey = (e: KeyboardEvent) => {
@@ -387,6 +393,8 @@ function CameraHeld({ title }: { title: string }) {
       };
       const fn = act[e.key];
       if (!fn) return;
+      // Enter на кнопке под фокусом — её собственное нажатие (кнопка корпуса, пункт меню), не SET.
+      if (e.key === 'Enter' && (e.target as HTMLElement | null)?.closest?.('button')) return;
       e.preventDefault();
       fn();
     };
@@ -408,16 +416,22 @@ function CameraHeld({ title }: { title: string }) {
       screenW={CAMERA_PX[0]}
       screenMenu
       extra={on ? <CameraSheet /> : null}
+      prop={CAMERA_FRAME}
     >
-      <CameraDevice tag="Изъято · 24" on={on} onUse={() => g().openCamera()} />
+      <CameraDevice
+        on={on}
+        onUse={() => g().openCamera()}
+        onBack={() => {
+          stopCamera();
+          g().closeCamera();
+        }}
+      />
     </Held3D>
   );
 }
 
 /** Ноутбук: экран во весь кадр между строками кнопок (60 из 720 сверху и снизу; DV-B2). */
 const LAPTOP_FOCUS: Focus = { name: 'laptop', track: true, fill: [0.95, 0.83] };
-/** Телефон: виден целиком, с кнопкой «домой» (экран — 1,2 из 1,9 высоты корпуса). */
-const PHONE_FOCUS: Focus = { name: 'phone', track: true, fill: [0.9, (1.2 / 1.9) * 0.92] };
 
 /**
  * Стойка радиопоста (50, A-267) — работа прямо на модели (автор 12.11): щелчок по регистратору

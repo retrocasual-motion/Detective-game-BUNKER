@@ -181,6 +181,38 @@ export async function takeDevice(page: Page, id: string) {
 }
 
 /**
+ * Где на экране деталь вещи-модели (прогон, этап 5): по её невидимой кнопке-отметке; ждёт, пока
+ * вещь довернётся — отметка перестанет двигаться.
+ */
+export async function partAt(page: Page, testId: string) {
+  let last = '';
+  let at: { x: number; y: number } | null = null;
+  await expect
+    .poll(
+      async () => {
+        const b = await page.getByTestId(testId).boundingBox();
+        at = b ? { x: b.x + b.width / 2, y: b.y + b.height / 2 } : null;
+        const now = b ? `${Math.round(b.x)}:${Math.round(b.y)}` : '';
+        const same = now !== '' && now === last;
+        last = now;
+        return same;
+      },
+      { intervals: [120], timeout: 20_000 },
+    )
+    .toBe(true);
+  return must(at as { x: number; y: number } | null, `кнопка ${testId}`);
+}
+
+/**
+ * Нажать кнопку на корпусе вещи-модели мышью, как игрок: сама отметка мышь не ловит — нажимается
+ * деталь модели под указателем.
+ */
+export async function pressPart(page: Page, testId: string) {
+  const at = await partAt(page, testId);
+  await page.mouse.click(at.x, at.y);
+}
+
+/**
  * Открыть папку дела (FM-B) и прочитать её стопку до конца (DC-B), как игрок: щелчок по папке —
  * листы стопкой на столе; щелчок по верхнему — читать подряд «›» до последнего; закрыть —
  * прочитанное висит на стене группой папки.

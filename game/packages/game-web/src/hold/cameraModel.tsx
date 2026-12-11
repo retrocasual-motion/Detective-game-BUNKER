@@ -1,291 +1,319 @@
-import { useMemo, useRef } from 'react';
-import type { Group } from 'three';
+import { useThree } from '@react-three/fiber';
+import { useEffect, useMemo, useRef } from 'react';
+import {
+  CanvasTexture,
+  type Group,
+  type Mesh,
+  type MeshStandardMaterial,
+  type Object3D,
+} from 'three';
 import { useCamera } from '../camera/camera.ts';
 import { reducedMotion } from '../motion.ts';
-import { FONT_OS } from '../theme/fonts.ts';
 import { SETTLED, useAnimate } from './animate.ts';
-import type { Focus } from './Held3D.tsx';
-import { rounded, Screen, Tag, useActive, useTexture } from './shapes.tsx';
-import { paintTexture } from './texture.ts';
+import { buildCamera24, CAMERA24 } from './camera24/camera24.js';
+import { paintCameraFace } from './cameraFace.ts';
+import { type Focus, useScreenAnchor, useSpot } from './Held3D.tsx';
+import { anchorAt, type Face, screenAt } from './props/anchor.ts';
+import { metalEnv } from './props/env.ts';
+import type { PropFrame } from './props/frame.ts';
+import { useKeys } from './props/keys.ts';
+import { useTentEnv } from './props/stage.tsx';
+import { useProp } from './props/useProp.ts';
 
 /**
  * Камера инженера в руках (24; A-268 — изъята сама камера с картой внутри; автор 17.11: «как
- * телефон»). Компактная камера 2009 года по референсам (Canon PowerShot SD1200 / IXUS 95, Sony
- * W290): плоский металлический корпус со скруглёнными углами; спереди — объектив в выступающем
- * кольце и окошко вспышки, сверху — спуск и кнопка питания; сзади слева — экран 4:3, справа —
- * рычажок зума W/T, четырёхпозиционная кнопка с SET в центре, MENU и DISP. Вертят как вещь;
- * щелчок по экрану — камера встаёт задней стороной к игроку, камера сцены подъезжает, экран живой
- * (CameraScreen), кнопки на корпусе работают. Своё оформление, без марок.
+ * телефон»): модель `design/props-web/camera24` (ART-74…77, ART-124; прогон, этап 5) — компактная
+ * камера 2009 года без марок: шлифованный металл, хромированное кольцо объектива с оливковой
+ * каймой, сзади экран 4:3 и блок кнопок, сверху спуск и питание, ярлык бюро на стороне объектива
+ * (вместо плашки «Изъято»). Вертят как вещь; щелчок по экрану — камера встаёт задней стороной к
+ * игроку, экран живой (`CameraScreen`). Двенадцать кнопок нажимаются на самом корпусе: под
+ * указателем уходят, отпустили на месте — действие, повели — это поворот вещи.
  */
 
-const W = 1.6;
-const H = 1.0;
-const D = 0.32;
-const BACK = D / 2 + 0.02;
-/** Экран — 0,96 × 0,72 (4:3) слева на задней стороне. */
-export const CAMERA_SCREEN: [number, number] = [0.96, 0.72];
-const SCREEN_X = -0.27;
-/** Правая колонка кнопок. */
-const CX = 0.52;
-/** Наклон «как взяли в руки» — видно бок и объектив; вплотную — задней стороной ровно. */
-const TILT: [number, number] = [0.18, 0.55];
+/** Охват в руках: камера лицом — 57 × 95 мм (как в демо). */
+export const CAMERA_FRAME: PropFrame = { size: [0.057, 0.095] };
 
-/** Рамка задней стороны (мировые координаты): к ней подъезжает камера сцены. */
+/** Сила своего окружения металла (доля от полного, как `k` у `useTentEnv`). */
+const TENT = 0.5;
+
+/** Наклон «как взяли в руки» — видно бок и верх; вплотную — задней стороной ровно. */
+const TILT: [number, number] = [0.18, 0.5];
+
+/**
+ * Вплотную: вся задняя сторона — экран и кнопки; под ней место листу описания кадра. Экран живой —
+ * разметка, не текстура: граница приближения текстур здесь не действует (`close`).
+ */
 export const CAMERA_FOCUS: Focus = {
   name: 'camera',
-  x: 0,
-  y: 0,
-  z: BACK,
-  w: W,
-  h: H + 0.06,
+  pose: { yaw: 0, pitch: 0 },
+  at: [0, 0, CAMERA24.T / 2],
+  w: CAMERA24.W,
+  h: CAMERA24.H + 0.004,
   lift: 0.15,
   fill: [0.9, 0.55],
+  close: true,
 };
 
-export function CameraDevice({ tag, on, onUse }: { tag: string; on: boolean; onUse: () => void }) {
+/** Кнопки корпуса: имя у модуля, отметка для клавиатуры и читалок, подпись, где стоит. */
+const KEYS: readonly {
+  key: string;
+  id: string;
+  label: string;
+  node: string;
+  face: Face;
+  shift?: readonly [number, number, number];
+}[] = [
+  // Кольцо стрелок: «влево» для смотрящего на экран — на стороне +X вещи.
+  {
+    key: 'btn_left',
+    id: 'camera-left',
+    label: 'Предыдущий кадр',
+    node: 'pad_ring',
+    face: 'back',
+    shift: [0.72, 0, 0],
+  },
+  {
+    key: 'btn_right',
+    id: 'camera-right',
+    label: 'Следующий кадр',
+    node: 'pad_ring',
+    face: 'back',
+    shift: [-0.72, 0, 0],
+  },
+  {
+    key: 'btn_up',
+    id: 'camera-up',
+    label: 'Вверх · DISP — сведения о кадре',
+    node: 'pad_ring',
+    face: 'back',
+    shift: [0, 0.72, 0],
+  },
+  {
+    key: 'btn_down',
+    id: 'camera-down',
+    label: 'Вниз',
+    node: 'pad_ring',
+    face: 'back',
+    shift: [0, -0.72, 0],
+  },
+  { key: 'btn_ok', id: 'camera-set', label: 'SET', node: 'btn_ok', face: 'back' },
+  { key: 'btn_menu', id: 'camera-menu', label: 'MENU', node: 'btn_menu', face: 'back' },
+  { key: 'btn_home', id: 'camera-home', label: 'Таблица кадров', node: 'btn_home', face: 'back' },
+  {
+    key: 'btn_play',
+    id: 'camera-play',
+    label: 'Слайд-шоу — пуск и стоп',
+    node: 'btn_play',
+    face: 'back',
+  },
+  {
+    key: 'btn_zoom_w',
+    id: 'camera-w',
+    label: 'Рычажок зума — W (уменьшить, таблица)',
+    node: 'zoom_rocker',
+    face: 'back',
+    shift: [0.5, 0, 0],
+  },
+  {
+    key: 'btn_zoom_t',
+    id: 'camera-t',
+    label: 'Рычажок зума — T (увеличить)',
+    node: 'zoom_rocker',
+    face: 'back',
+    shift: [-0.5, 0, 0],
+  },
+  // Спуск и питание — сверху корпуса; отметки смотрят туда же, куда экран: с клавиатуры кнопки
+  // доступны и вплотную, когда верх корпуса виден с ребра.
+  {
+    key: 'btn_shutter',
+    id: 'camera-shutter',
+    label: 'Спуск — к текущему кадру',
+    node: 'btn_shutter',
+    face: 'back',
+  },
+  {
+    key: 'btn_power',
+    id: 'camera-power',
+    label: 'Питание — погасить и включить экран',
+    node: 'btn_power',
+    face: 'back',
+  },
+];
+
+/** Что делает кнопка: всё — из просмотра камеры (`useCamera`), новых экранов нет. */
+function act(key: string) {
+  const c = useCamera.getState();
+  const fn: Record<string, () => void> = {
+    btn_left: c.left,
+    btn_right: c.right,
+    btn_up: c.up,
+    btn_down: c.down,
+    btn_ok: c.set,
+    btn_menu: c.menu,
+    btn_home: c.home,
+    btn_play: c.play,
+    btn_zoom_w: c.wide,
+    btn_zoom_t: c.tele,
+    btn_shutter: c.shutter,
+    btn_power: c.power,
+  };
+  fn[key]?.();
+}
+
+/** Холст экрана в руках: логические 400 × 300, вдвое крупнее. */
+const FACE_K = 2;
+
+export function CameraDevice({
+  on,
+  onUse,
+  onBack,
+}: {
+  on: boolean;
+  onUse: () => void;
+  /** Вплотную: щелчок по корпусу мимо экрана и кнопок — снова камера в руках. */
+  onBack: () => void;
+}) {
+  const dev = useProp('camera-24', buildCamera24);
+  const canvas = useThree((s) => s.gl.domElement);
+  const invalidate = useThree((s) => s.invalidate);
+  // Корпус почти целиком металл (ART-74: «чтобы ощущалось, что металлическая»): своё окружение —
+  // как у ручки, стойки и телефона; в снимке комнаты на пояске отражается зелёный абажур.
+  const env = useMemo(
+    () => (dev ? { userData: { setEnv: metalEnv(dev, invalidate) } } : null),
+    [dev, invalidate],
+  );
+  useTentEnv(env, TENT);
   const body = useRef<Group>(null);
   useAnimate((dt) => {
     const g = body.current;
     if (!g) return false;
-    const k = reducedMotion() ? 1 : 1 - Math.exp(-dt * 10);
     const [tx, ty] = on ? [0, 0] : TILT;
+    const left = Math.abs(tx - g.rotation.x) + Math.abs(ty - g.rotation.y);
+    if (left === 0) return false;
+    if (reducedMotion() || left < SETTLED) {
+      g.rotation.x = tx;
+      g.rotation.y = ty;
+      return true;
+    }
+    const k = 1 - Math.exp(-dt * 10);
     g.rotation.x += (tx - g.rotation.x) * k;
     g.rotation.y += (ty - g.rotation.y) * k;
-    return Math.abs(tx - g.rotation.x) + Math.abs(ty - g.rotation.y) > SETTLED;
+    return true;
   });
-  const shape = useMemo(() => rounded(W, H, 0.14), []);
-  const c = useCamera.getState;
-  const face = useTexture(
-    () =>
-      paintTexture(CAMERA_SCREEN[0], CAMERA_SCREEN[1], '#050506', ({ ctx, w, h }) => {
-        // Издали экран тёмный, с бликом: снимок видно вплотную.
-        const g = ctx.createLinearGradient(0, 0, w, h);
-        g.addColorStop(0, 'rgb(255 255 255 / 10%)');
-        g.addColorStop(0.5, 'rgb(255 255 255 / 0%)');
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, w, h);
-      }),
-    [],
+
+  // Экран: тот же вид, что у живого экрана вплотную, — красками в холст; погашен — чёрное стекло.
+  const screen = useMemo(() => (dev?.getObjectByName('screen') as Mesh | undefined) ?? null, [dev]);
+  const face = useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = 400 * FACE_K;
+    c.height = 300 * FACE_K;
+    return new CanvasTexture(c);
+  }, []);
+  useEffect(() => () => face.dispose(), [face]);
+  const frame = useCamera((c) => c.frame);
+  const mode = useCamera((c) => c.mode);
+  const disp = useCamera((c) => c.disp);
+  const slideshow = useCamera((c) => c.slideshow);
+  const off = useCamera((c) => c.off);
+  useEffect(() => {
+    if (!dev || !screen) return;
+    canvas.dataset.power = off ? 'off' : 'on';
+    if (off) {
+      dev.userData.setScreenTexture(null);
+      return;
+    }
+    const draw = () => {
+      const ctx = (face.image as HTMLCanvasElement).getContext('2d');
+      if (!ctx) return;
+      paintCameraFace(ctx, FACE_K, { frame, mode, disp, slideshow });
+      face.needsUpdate = true;
+      dev.userData.setScreenTexture(face);
+      // Картинка экрана — без тональной кривой сцены: совпадает с живой разметкой поверх неё.
+      (screen.material as MeshStandardMaterial).toneMapped = false;
+    };
+    draw();
+    // Шрифт экрана мог подгрузиться позже первого рисунка.
+    let live = true;
+    void document.fonts?.ready.then(() => {
+      if (live) draw();
+    });
+    return () => {
+      live = false;
+    };
+  }, [dev, screen, canvas, face, frame, mode, disp, slideshow, off]);
+  useEffect(
+    () => () => {
+      delete canvas.dataset.power;
+      delete canvas.dataset.key;
+    },
+    [canvas],
+  );
+
+  // Плоскость живого экрана — по узлу матрицы; камера экраном к игроку (модуль — экраном в −Z).
+  const live = useMemo(() => (dev ? screenAt(dev, 'screen', 'back') : null), [dev]);
+  useScreenAnchor({ current: on ? (live?.o ?? null) : null }, live?.w ?? 1, live?.h ?? 1);
+  useSpot(
+    { current: on ? null : (live?.o ?? null) },
+    { id: 'screen', label: 'Посмотреть кадры', testId: 'device-use', onClick: onUse },
+  );
+
+  const press = (key: string) => {
+    act(key);
+    // Что стало на экране, видно вплотную.
+    if (!on) onUse();
+  };
+  const isScreen = (o: Object3D) => o === screen;
+  const handlers = useKeys(dev, {
+    press,
+    part: (hit) => !on && isScreen(hit.object),
+    body: (hit) => {
+      if (on) onBack();
+      else if (isScreen(hit.object)) onUse();
+    },
+    // Какая кнопка сейчас утоплена — для автотестов и проб.
+    shown: (name, down) => {
+      canvas.dataset.key = down ? name : '';
+    },
+  });
+
+  // Невидимые кнопки у кнопок корпуса — клавиатура и читалки; мышь жмёт саму кнопку.
+  const anchors = useMemo(
+    () => (dev ? KEYS.map((k) => anchorAt(dev, k.node, k.face, k.shift)) : null),
+    [dev],
   );
   return (
     <group ref={body} rotation={[TILT[0], TILT[1], 0]}>
-      {/* Корпус: светлый металл, скруглённые углы. */}
-      <mesh position={[0, 0, -D / 2]}>
-        <extrudeGeometry
-          args={[
-            shape,
-            {
-              depth: D,
-              bevelEnabled: true,
-              bevelThickness: 0.02,
-              bevelSize: 0.02,
-              bevelSegments: 3,
-              curveSegments: 14,
-            },
-          ]}
-        />
-        <meshStandardMaterial color="#b8bbc0" roughness={0.3} metalness={0.85} />
-      </mesh>
-
-      {/* Спереди: объектив в кольце, окошко вспышки, лампа автофокуса. */}
-      <group position={[0.38, 0.04, -BACK]} rotation={[-Math.PI / 2, 0, 0]}>
-        <mesh position={[0, 0.05, 0]}>
-          <cylinderGeometry args={[0.3, 0.32, 0.1, 40]} />
-          <meshStandardMaterial color="#cfd2d6" roughness={0.25} metalness={0.9} />
-        </mesh>
-        <mesh position={[0, 0.13, 0]}>
-          <cylinderGeometry args={[0.22, 0.25, 0.08, 40]} />
-          <meshStandardMaterial color="#26282c" roughness={0.4} metalness={0.5} />
-        </mesh>
-        <mesh position={[0, 0.172, 0]}>
-          <cylinderGeometry args={[0.14, 0.14, 0.005, 40]} />
-          <meshStandardMaterial color="#0e1a2a" roughness={0.05} metalness={0.6} />
-        </mesh>
+      <group rotation={[0, Math.PI, 0]}>
+        {dev ? <primitive object={dev} {...handlers} /> : null}
       </group>
-      <mesh position={[-0.48, 0.3, -BACK - 0.001]} rotation={[0, Math.PI, 0]}>
-        <planeGeometry args={[0.3, 0.13]} />
-        <meshStandardMaterial color="#e9e6dc" roughness={0.2} emissive="#3a3830" />
-      </mesh>
-      <mesh position={[-0.14, 0.34, -BACK - 0.001]} rotation={[0, Math.PI, 0]}>
-        <circleGeometry args={[0.035, 20]} />
-        <meshStandardMaterial color="#a8541c" roughness={0.3} />
-      </mesh>
-
-      {/* Сверху: спуск и кнопка питания. */}
-      <mesh position={[0.5, H / 2 + 0.03, 0]}>
-        <cylinderGeometry args={[0.08, 0.085, 0.05, 28]} />
-        <meshStandardMaterial color="#d8dadd" roughness={0.25} metalness={0.9} />
-      </mesh>
-      <mesh position={[0.2, H / 2 + 0.02, 0]}>
-        <boxGeometry args={[0.12, 0.03, 0.06]} />
-        <meshStandardMaterial color="#3a3c40" roughness={0.4} />
-      </mesh>
-
-      {/* Сзади: экран и кнопки. */}
-      <group position={[SCREEN_X, 0, 0]}>
-        <Screen
-          w={CAMERA_SCREEN[0]}
-          h={CAMERA_SCREEN[1]}
-          z={BACK + 0.002}
-          label="Посмотреть кадры"
-          onUse={onUse}
-          face={face}
-          on={on}
+      {KEYS.map((k, i) => (
+        <KeySpot
+          key={k.key}
+          at={anchors?.[i] ?? null}
+          id={k.id}
+          label={k.label}
+          onClick={() => {
+            dev?.userData.pressKey(k.key, 160);
+            press(k.key);
+          }}
         />
-      </group>
-      <group position={[0, 0, BACK + 0.002]}>
-        <Btn
-          on={on}
-          at={[CX - 0.08, 0.36]}
-          size={[0.15, 0.09]}
-          glyph="W"
-          label="Рычажок зума — W (уменьшить, таблица)"
-          testId="camera-w"
-          action={() => c().wide()}
-        />
-        <Btn
-          on={on}
-          at={[CX + 0.08, 0.36]}
-          size={[0.15, 0.09]}
-          glyph="T"
-          label="Рычажок зума — T (увеличить)"
-          testId="camera-t"
-          action={() => c().tele()}
-        />
-        {/* Четырёхпозиционная кнопка: кольцо, стрелки и SET. */}
-        <mesh position={[CX, 0, 0.004]}>
-          <ringGeometry args={[0.1, 0.2, 40]} />
-          <meshStandardMaterial color="#8d9095" roughness={0.3} metalness={0.8} />
-        </mesh>
-        <Btn
-          on={on}
-          at={[CX, 0.14]}
-          size={[0.08, 0.07]}
-          glyph="▲"
-          label="Вверх"
-          testId="camera-up"
-          action={() => c().up()}
-        />
-        <Btn
-          on={on}
-          at={[CX, -0.14]}
-          size={[0.08, 0.07]}
-          glyph="▼"
-          label="Вниз"
-          testId="camera-down"
-          action={() => c().down()}
-        />
-        <Btn
-          on={on}
-          at={[CX - 0.14, 0]}
-          size={[0.07, 0.08]}
-          glyph="◀"
-          label="Предыдущий кадр"
-          testId="camera-left"
-          action={() => c().left()}
-        />
-        <Btn
-          on={on}
-          at={[CX + 0.14, 0]}
-          size={[0.07, 0.08]}
-          glyph="▶"
-          label="Следующий кадр"
-          testId="camera-right"
-          action={() => c().right()}
-        />
-        <Btn
-          on={on}
-          at={[CX, 0]}
-          size={[0.12, 0.12]}
-          round
-          glyph="SET"
-          label="SET"
-          testId="camera-set"
-          action={() => c().set()}
-        />
-        <Btn
-          on={on}
-          at={[CX - 0.13, -0.38]}
-          size={[0.18, 0.08]}
-          glyph="MENU"
-          label="MENU"
-          testId="camera-menu"
-          action={() => c().menu()}
-        />
-        <Btn
-          on={on}
-          at={[CX + 0.13, -0.38]}
-          size={[0.18, 0.08]}
-          glyph="DISP."
-          label="DISP — информация на экране"
-          testId="camera-disp"
-          action={() => c().display()}
-        />
-      </group>
-      {/* Бирка вещдока — на петле ремешка сбоку. */}
-      <Tag text={tag} at={[1.08, -0.5, -0.12]} />
+      ))}
     </group>
   );
 }
 
-/** Кнопка на корпусе: значок краской на самой кнопке; работает вплотную. */
-function Btn({
-  on,
+/** Невидимая кнопка у кнопки корпуса. */
+function KeySpot({
   at,
-  size,
-  glyph,
+  id,
   label,
-  testId,
-  action,
-  round,
+  onClick,
 }: {
-  on: boolean;
-  at: [number, number];
-  size: [number, number];
-  glyph: string;
+  at: Object3D | null;
+  id: string;
   label: string;
-  testId: string;
-  action: () => void;
-  round?: boolean;
+  onClick: () => void;
 }) {
-  const s = useActive(testId, label, testId, action);
-  const [w, h] = size;
-  const face = useTexture(
-    () =>
-      paintTexture(w, h, '#2b2d31', ({ ctx, w: pw, h: ph }) => {
-        ctx.fillStyle = '#e9eaec';
-        const small = glyph.length > 1;
-        ctx.font = `700 ${Math.round(ph * (small ? 0.42 : 0.6))}px ${FONT_OS}`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(glyph, pw / 2, ph * 0.54, pw * 0.9);
-      }),
-    [glyph, w, h],
-  );
-  const pressed = on && s.hover;
-  return (
-    <group position={[at[0], at[1], 0]} ref={on ? s.anchor : undefined}>
-      <group position={[0, 0, pressed ? 0.008 : 0.016]}>
-        <mesh rotation={round ? [Math.PI / 2, 0, 0] : [0, 0, 0]} {...(on ? s.handlers : {})}>
-          {round ? (
-            <cylinderGeometry args={[w / 2, w / 2, 0.03, 28]} />
-          ) : (
-            <boxGeometry args={[w, h, 0.03]} />
-          )}
-          <meshStandardMaterial color={pressed ? '#3a3d42' : '#2b2d31'} roughness={0.4} />
-        </mesh>
-        {round ? (
-          <mesh position={[0, 0, 0.016]}>
-            <circleGeometry args={[w / 2 - 0.004, 28]} />
-            <meshBasicMaterial map={face} toneMapped={false} />
-          </mesh>
-        ) : (
-          <mesh position={[0, 0, 0.016]}>
-            <planeGeometry args={[w, h]} />
-            <meshBasicMaterial map={face} toneMapped={false} />
-          </mesh>
-        )}
-      </group>
-    </group>
-  );
+  useSpot({ current: at }, { id, label, testId: id, onClick, passive: true });
+  return null;
 }

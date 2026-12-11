@@ -1,12 +1,13 @@
 import { useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
-import { Box3, Object3D, Vector3 } from 'three';
+import type { Object3D } from 'three';
 import { useFreeArea } from '../device/deviceView.tsx';
 import { reducedMotion } from '../motion.ts';
 import { MediaPlayer, type Player, usePlayer } from '../player/MediaPlayer.tsx';
 import { useGame } from '../store.ts';
 import Held3D, { type Focus, useSpot } from './Held3D.tsx';
-import { buildPen49, type Pen49 } from './pen49/pen49.js';
+import { buildPen49 } from './pen49/pen49.js';
+import { anchorAt } from './props/anchor.ts';
 import type { PropFrame } from './props/frame.ts';
 import { useKeys } from './props/keys.ts';
 import { useTentEnv } from './props/stage.tsx';
@@ -43,20 +44,6 @@ const KEYS = [
   ['btn_play', 'pen-play', 'Пуск и пауза'],
   ['btn_next', 'pen-next', 'Вперёд'],
 ] as const;
-
-/** Точка на вещи для отметки кнопки: середина детали, осью Z — к игроку. */
-function anchorAt(dev: Pen49, name: string): Object3D {
-  const o = new Object3D();
-  const node = dev.getObjectByName(name);
-  if (node) {
-    dev.updateMatrixWorld(true);
-    const c = new Box3().setFromObject(node).getCenter(new Vector3());
-    dev.worldToLocal(c);
-    o.position.copy(c);
-  }
-  dev.add(o);
-  return o;
-}
 
 function Pen({ on, player, onUse }: { on: boolean; player: Player; onUse: () => void }) {
   const dev = useProp('pen-49', buildPen49, PEN_OPTS);
