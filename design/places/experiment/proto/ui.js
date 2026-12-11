@@ -95,7 +95,6 @@ const LABEL = {
 };
 const WALK = (s) => ["corr", "hall", "fill"].includes(s.kind) || s.name.startsWith("ниша");
 const LAY = [], LSPEC = [];
-window.__LSPEC = LSPEC;
 const LMODE = new URLSearchParams(location.search).get("lbl") || "3";   // принято 11.12: A3 «краской на полу»
 
 function drawBase() {
@@ -429,7 +428,7 @@ function tag(par, X, Y, txt, c, u, dx = 10) {
 // ---- вид линии пути (?ln=0…4, варианты 11.12): 0 — как было (чёрная подложка); 1 — тонкая, мягкая тень;
 // 2 — «краской на полу»: широкая полупрозрачная полоса и тонкая середина; 3 — трубка: цветной контур, тёмная середина;
 // 4 — тонкая со свечением своего цвета
-const LN = new URLSearchParams(location.search).get("ln") || "0";
+const LN = new URLSearchParams(location.search).get("ln") || "1";   // принято 11.12: C1 — тонкая, лёгкая тень
 function lnFilter(id, make) {
   let f = defs.querySelector("#" + id);
   if (!f) { f = el("filter", { id, filterUnits: "userSpaceOnUse", x: -1e5, y: -1e5, width: 2e5, height: 2e5 }, defs); make(f); }
@@ -440,10 +439,10 @@ function pathLine(gg, R, c, u) {
     line(gg, R, { stroke: "#000", "stroke-width": 5.5 * u, opacity: 0.45 });
     line(gg, R, { stroke: c, "stroke-width": 3 * u });
   } else if (LN === "1") {
-    const f = lnFilter("lnsh", (f) => el("feDropShadow", { dx: 0, dy: 0, "flood-color": "#000", "flood-opacity": 0.85 }, f));
+    const f = lnFilter("lnsh", (f) => el("feDropShadow", { dx: 0, dy: 0, "flood-color": "#000", "flood-opacity": 0.51 }, f));
     f.firstChild.setAttribute("stdDeviation", 1.6 * u);
     const g = el("g", { filter: "url(#lnsh)" }, gg);
-    line(g, R, { stroke: c, "stroke-width": 2.2 * u });
+    line(g, R, { stroke: c, "stroke-width": 1.76 * u });
   } else if (LN === "2") {
     line(gg, R, { stroke: c, "stroke-width": 8 * u, opacity: 0.26 });
     line(gg, R, { stroke: c, "stroke-width": 1.8 * u, opacity: 0.95 });
@@ -462,7 +461,7 @@ function pathEnd(gg, X, Y, c, u, end) {
     if (end) el("circle", { cx: X, cy: Y, r: 6 * u, fill: "#0b0b0b", stroke: c, "stroke-width": 2.6 * u }, gg);
     else el("circle", { cx: X, cy: Y, r: 4 * u, fill: c, stroke: "#000", "stroke-width": u }, gg);
   } else if (LN === "1" || LN === "4") {
-    el("circle", { cx: X, cy: Y, r: (end ? 4.5 : 3) * u, fill: end ? "#0b0b0b" : c, stroke: c, "stroke-width": 1.6 * u }, gg);
+    el("circle", { cx: X, cy: Y, r: (end ? 4.5 : 3) * u, fill: end ? "#0b0b0b" : c, stroke: c, "stroke-width": 1.3 * u }, gg);
   } else if (LN === "2") {
     el("circle", { cx: X, cy: Y, r: 7 * u, fill: c, opacity: 0.26 }, gg);
     el("circle", { cx: X, cy: Y, r: (end ? 3.2 : 2.4) * u, fill: end ? "#0b0b0b" : c, stroke: c, "stroke-width": 1.4 * u }, gg);
@@ -532,10 +531,10 @@ function drawEdit() {
 // фишка: лицо в кольце цвета, жёлтая табличка с буквой (ST-4 v6)
 const SMALL = matchMedia("(max-width: 900px), (max-height: 500px)").matches;   // телефон: лица на карте мельче
 function face(par, X, Y, who, u, r = SMALL ? 14 : 20) {
-  el("circle", { cx: X + 2 * u, cy: Y + 3 * u, r: (r + 3) * u, fill: "#000", opacity: 0.55 }, par);
+  el("circle", { cx: X + 2 * u, cy: Y + 3 * u, r: (r + 2) * u, fill: "#000", opacity: 0.55 }, par);
   el("image", { href: P[who].face, x: X - r * u, y: Y - r * u, width: 2 * r * u, height: 2 * r * u, "clip-path": "url(#faceClip)", preserveAspectRatio: "xMidYMid slice" }, par);
-  el("circle", { cx: X, cy: Y, r: r * u, fill: "none", stroke: P[who].c, "stroke-width": 3.2 * u }, par);
-  el("circle", { cx: X, cy: Y, r: (r + 2.2) * u, fill: "none", stroke: "#111", "stroke-width": 1.2 * u }, par);
+  el("circle", { cx: X, cy: Y, r: r * u, fill: "none", stroke: P[who].c, "stroke-width": 1.92 * u }, par);
+  el("circle", { cx: X, cy: Y, r: (r + 1.32) * u, fill: "none", stroke: "#111", "stroke-width": 0.72 * u }, par);
   el("rect", { x: X + r * 0.5 * u, y: Y - r * 1.4 * u, width: 18 * u, height: 18 * u, rx: 2 * u, fill: YEL, stroke: "#111", "stroke-width": 1.2 * u }, par);
   const t = el("text", { x: X + (r * 0.5 + 9) * u, y: Y + (14 - r * 1.4) * u, "text-anchor": "middle", "font-family": "Bahnschrift, Arial", "font-weight": 600, "font-size": 13.5 * u, fill: "#111", "pointer-events": "none" }, par);
   t.textContent = P[who].ab;
