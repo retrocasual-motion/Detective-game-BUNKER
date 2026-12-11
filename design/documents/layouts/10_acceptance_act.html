@@ -1,0 +1,126 @@
+<!doctype html>
+<!--
+  Материал 10 «Акт приёмки объекта перед заездом» (день 0) — вёрстка DOC-A (design/tools/doc_aging/).
+  Текст — черновик TECH 11.12: design/documents/tech/10_acceptance_act.md.
+  Тот же бланк VAULTLINE, что у 11 и 12 (ART-152): отпечатан заранее тёмно-серым; шапка (дата, день, «осмотр провёл»)
+  заполнена на принтере объекта (чёрный тонер, лист чуть криво — как у 11). Галочки, «нет», дата у подписи — рукой
+  Д. Миллера (паста #2a3050, как его подпись D2-2); подпись «Принял» — А. Коул (SIG-A2-3, #1f2f7c).
+  «нет» и «30.09» — рука Дэна NB3 (HW-D3b, ART-153); прежний шрифт — #font=1.
+  Слои: #layer=print | miller | cole | all
+-->
+<html lang="ru"><head><meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Neucha&display=block" rel="stylesheet">
+<style>
+  html,body{margin:0;background:#fff}
+  .page{position:relative;width:794px;height:1123px;box-sizing:border-box;padding:64px 70px 60px 78px;
+        font-family:Arial,"Liberation Sans",sans-serif;color:#3a3a3a}
+  .hdr{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #3a3a3a;padding-bottom:6px}
+  .brand{font-weight:700;letter-spacing:5px;font-size:15px}
+  .brand-sub{font-size:9.5px;letter-spacing:1px;text-transform:uppercase}
+  h1{font-size:20px;letter-spacing:3px;text-align:center;margin:26px 0 20px;font-weight:700;line-height:1.35}
+  .row{display:flex;gap:18px;margin-bottom:8px}
+  .f{position:relative;border-bottom:1px solid #6a6a6a;height:40px;flex:1}
+  .lbl{position:absolute;left:0;top:0;font-size:9px;text-transform:uppercase;letter-spacing:.8px;color:#555}
+  .v{position:absolute;left:4px;bottom:3px;font-family:"Times New Roman","Liberation Serif",serif;color:#111;font-size:15.5px;
+     transform:translate(3px,-2px) rotate(.12deg);transform-origin:0 0}
+  /* сетка как у настоящих листов осмотра (Collinsville occupancy checklist): сплошные линии, № строки,
+     узкие колонки отметок, отметка — прямо в клетке, без печатного квадратика */
+  table{width:100%;border-collapse:collapse;margin-top:22px;font-size:12.5px}
+  th,td{border:1px solid #6a6a6a}
+  th{font-size:9px;text-transform:uppercase;letter-spacing:.7px;color:#444;font-weight:700;text-align:left;
+     padding:6px 8px;background:#ececec}
+  th.n,td.n{width:26px;text-align:center;padding:0}
+  th.c{text-align:center;width:74px;padding:6px 2px}
+  td{height:33px;padding:0 8px;color:#333;letter-spacing:.2px}
+  td.c{position:relative}
+  .note{position:relative;height:66px;margin-top:22px;background:repeating-linear-gradient(transparent 0 32px,#6a6a6a 32px 33px)}
+  .foot{position:absolute;left:78px;right:70px;bottom:54px;border-top:1px solid #8a8a8a;padding-top:5px;font-size:8.5px;letter-spacing:.6px;color:#666;text-transform:uppercase;display:flex;justify-content:space-between}
+  .signs{display:flex;gap:28px;margin-top:40px}
+  .sg{position:relative;flex:1;border-bottom:1px solid #6a6a6a;height:56px}
+  .sg .who{position:absolute;left:0;bottom:-17px;font-size:10px;color:#444;letter-spacing:.3px}
+  .hand{position:absolute;white-space:nowrap}
+  .miller{font-family:"Neucha",cursive;color:#2a3050;font-size:21px;-webkit-text-stroke:.3px #2a3050}
+  .sig{position:absolute;display:block}
+  .tick{position:absolute;overflow:visible}
+  body:not(.font) .hand.font{display:none} body.font .hw{display:none}
+  body:not([data-layer="all"]) .L-print, body:not([data-layer="all"]) .L-miller,
+  body:not([data-layer="all"]) .L-cole{visibility:hidden}
+  body[data-layer="print"] .L-print, body[data-layer="miller"] .L-miller, body[data-layer="cole"] .L-cole{visibility:visible}
+</style></head>
+<body>
+<div class="page" id="page">
+  <div class="L-print">
+    <div class="hdr"><div class="brand">VAULTLINE</div><div class="brand-sub">объект VL-31</div></div>
+    <h1>АКТ ПРИЁМКИ ОБЪЕКТА<br>ПЕРЕД ЗАЕЗДОМ</h1>
+    <div class="row"><div class="f" style="flex:1.1"><span class="lbl">Объект</span><span class="v">VL-31</span></div>
+      <div class="f"><span class="lbl">Дата</span><span class="v">30.09.2009</span></div>
+      <div class="f" style="flex:.6"><span class="lbl">День</span><span class="v">0</span></div></div>
+    <div class="row"><div class="f"><span class="lbl">Осмотр провёл</span><span class="v">инженер объекта Д. Миллер</span></div></div>
+    <table id="tbl">
+      <tr><th class="n">№</th><th>Что осмотрено</th><th class="c">Исправно</th><th class="c">Неисправно</th></tr>
+      <tr><td class="n">1</td><td>Входная дверь и замок</td><td class="c ok"></td><td class="c"></td></tr>
+      <tr><td class="n">2</td><td>Вентиляция, фильтры</td><td class="c ok"></td><td class="c"></td></tr>
+      <tr><td class="n">3</td><td>Вода, электричество, резервный генератор</td><td class="c ok"></td><td class="c"></td></tr>
+      <tr><td class="n">4</td><td>Связь: телефон, терминал, радиопост</td><td class="c ok"></td><td class="c"></td></tr>
+      <tr><td class="n">5</td><td data-keep="rails">Ограждения лестниц и площадок</td><td class="c ok"></td><td class="c"></td></tr>
+      <tr><td class="n">6</td><td>Противопожарные двери</td><td class="c ok"></td><td class="c"></td></tr>
+      <tr><td class="n">7</td><td>Медкабинет, кухня, склад</td><td class="c ok"></td><td class="c"></td></tr>
+    </table>
+    <div class="note"><span class="lbl">Замечания</span></div>
+    <div class="signs">
+      <div class="sg" id="sgM"><span class="lbl">Осмотрел</span><span class="who">инженер объекта</span></div>
+      <div class="sg" id="sgC"><span class="lbl">Принял</span><span class="who">руководитель объекта</span></div>
+      <div class="sg" style="flex:.55" id="sgD"><span class="lbl">Дата</span></div>
+    </div>
+    <div class="foot"><span>VAULTLINE · техническая служба объекта</span><span>хранить в папке инженера</span></div>
+  </div>
+  <div id="ticks" class="L-miller"></div>
+  <!-- «нет» и дата — рука Дэна NB3 HW-D3b ряд 1 (11.12), паста #2a3050; шрифт — #font=1 -->
+  <img class="sig L-miller hw" id="none" src="file:///E:/Projects/bunker-media/probes/doc_aging/hand/dan_net_D3-1_1.png" style="width:46px">
+  <div class="hand miller L-miller font" id="noneF" style="transform:rotate(-.8deg)">нет</div>
+  <img class="sig L-miller" id="sigM" src="file:///E:/Projects/bunker-media/probes/doc_aging/signatures/dan_sig_D2-2.png" style="width:150px;transform:rotate(-2deg)">
+  <img class="sig L-cole" id="sigC" src="file:///E:/Projects/bunker-media/probes/doc_aging/signatures/adam_full_A2-3.png" style="width:150px;transform:rotate(-3deg)">
+  <img class="sig L-miller hw" id="date" src="file:///E:/Projects/bunker-media/probes/doc_aging/hand/dan_date10_D3-1_1.png" style="width:74px">
+  <div class="hand miller L-miller font" id="dateF" style="letter-spacing:1px;transform:rotate(-1deg)">30.09</div>
+</div>
+<script>
+  const P=Object.fromEntries(location.hash.slice(1).split('&').filter(Boolean).map(s=>s.split('=')));
+  document.body.dataset.layer=P.layer||'all'; if(P.font) document.body.classList.add('font');
+  let s=(+P.seed||1)*2654435761%4294967296;
+  const rnd=()=>((s=(s*1664525+1013904223)%4294967296)/4294967296);
+  const pg=document.getElementById('page').getBoundingClientRect();
+  const R=e=>{const r=e.getBoundingClientRect();return {x:r.left-pg.left,y:r.top-pg.top,w:r.width,h:r.height};};
+  // галочка рукой: короткий штрих вниз и длинный вверх-вправо, нажим растёт и сходит; каждая чуть своя
+  const bz=(p,t)=>{const u=1-t;return [0,1].map(i=>u*u*u*p[0][i]+3*u*u*t*p[1][i]+3*u*t*t*p[2][i]+t*t*t*p[3][i]);};
+  const stroke=(p,w0,prof)=>{const N=40,L=[],Rr=[];
+    for(let i=0;i<=N;i++){const t=i/N,a=bz(p,Math.max(0,t-.01)),b=bz(p,Math.min(1,t+.01)),c=bz(p,t);
+      let dx=b[0]-a[0],dy=b[1]-a[1];const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;
+      const w=w0*prof(t)*(1+(rnd()-.5)*.12)/2;L.push([c[0]-dy*w,c[1]+dx*w]);Rr.push([c[0]+dy*w,c[1]-dx*w]);}
+    return 'M'+L.concat(Rr.reverse()).map(q=>q[0].toFixed(2)+','+q[1].toFixed(2)).join('L')+'Z';};
+  const press=t=>Math.min(1,.35+t*4)*(1-.6*Math.pow(t,2.5));
+  const T=document.getElementById('ticks');
+  document.querySelectorAll('td.ok').forEach(td=>{
+    const r=R(td), j=()=>(rnd()-.5);
+    const cx=r.x+r.w/2+j()*6, cy=r.y+r.h/2+2+j()*3, k=.78+j()*.12;
+    const a=[[-8,1],[-5,4+j()],[-3,7],[-1,10]].map(q=>[q[0]*k,q[1]*k]);
+    const b=[[-1,10],[3,2+j()*2],[9,-7],[15+j()*3,-14+j()*2]].map(q=>[q[0]*k,q[1]*k]);
+    const sv=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    sv.setAttribute('class','tick'); sv.setAttribute('width','60'); sv.setAttribute('height','60');
+    sv.setAttribute('viewBox','-25 -30 60 60'); sv.style.left=(cx-25)+'px'; sv.style.top=(cy-30)+'px';
+    sv.style.transform=`rotate(${j()*8}deg)`;
+    sv.innerHTML=[stroke(a,1.7,press),stroke(b,1.8,press)].map(d=>`<path d="${d}" fill="#2a3050"/>`).join('');
+    T.appendChild(sv);
+  });
+  const nt=R(document.querySelector('.note')); const no=document.getElementById('none');
+  // рука: верх картинки — по базовой линии почерка (низ полосы букв на 4–5 px выше линейки), 6,6 px кадра NB3 на px CSS
+  no.style.left=(nt.x+96)+'px'; no.style.top=(nt.y+32-5-127/6.6)+'px';
+  const nf=document.getElementById('noneF'); nf.style.left=(nt.x+96)+'px'; nf.style.top=(nt.y+4)+'px';
+  const m=R(document.getElementById('sgM')), c=R(document.getElementById('sgC')), d=R(document.getElementById('sgD'));
+  const sm=document.getElementById('sigM'); sm.style.left=(m.x+40)+'px'; sm.style.top=(m.y-14)+'px';
+  const sc=document.getElementById('sigC'); sc.style.left=(c.x+36)+'px'; sc.style.top=(c.y-10)+'px';
+  const dt=document.getElementById('date'); dt.style.left=(d.x+22)+'px'; dt.style.top=(d.y+56-5-147/6.6)+'px';
+  const df=document.getElementById('dateF'); df.style.left=(d.x+22)+'px'; df.style.top=(d.y+20)+'px';
+  document.fonts.ready.then(()=>document.body.dataset.ready='1');
+</script>
+</body></html>
