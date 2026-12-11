@@ -24,7 +24,7 @@ export function buildCaseFolder(THREE, opts = {}) {
   const std = (p) => { const m = new THREE.MeshStandardMaterial(Object.assign({ metalness: 0, roughness: 0.88 }, p)); disposables.push(m); return m; };
 
   // ---- карты
-  const fa = tex('front' + o.section + '_a.webp', true), fn = tex('front_n.webp'), fr = tex('front_r.webp');
+  const fa = tex('front' + o.section + '_a.webp', true), fn = tex('front' + o.section + '_n.webp'), fr = tex('front' + o.section + '_r.webp');      /* у каждой папки своя фотография обложки: свой износ и свой рельеф */
   const ba = tex('back_a.webp', true), bn = tex('back_n.webp'), br = tex('back_r.webp');
   const sa = tex('spine_a.webp', true), sn = tex('spine_n.webp'), ka = tex('kraft_a.webp', true, true);
   const eb = tex('edge_board_a.webp', true, true), ep = tex('edge_paper_a.webp', true, true);

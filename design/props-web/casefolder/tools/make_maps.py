@@ -166,16 +166,20 @@ def save(arr, name, alpha=None, q=90, low=None):
 
 meta = {'cover_m': [CW, CH], 'px_per_cm': PX, 'tab_strip_cm': TABCM, 'sections': SECTIONS}
 # ---------------- лицо
-print('лицо'); src = [f for f in ('FD2_front.jpg',) if os.path.exists(os.path.join(gen, f))][0]
-fr = rectify(read(os.path.join(gen, src)), 'r'); m = thing_mask(fr); box, lm = label_box(fr); cloth = cloth_mask(fr) * m; lab = np.zeros(fr.shape[:2], np.float32); lab[:, :W] = lm; lab = cv2.GaussianBlur(lab, (0, 0), 1.0)
-print('  наклейка', [int(v) for v in box], '→ %.1f × %.1f см' % (box[2] / PX, box[3] / PX))
-frp = pad_colour(fr, m); al = alpha_of(m)
-cov = np.zeros_like(al); cov[:, :W] = al[:, :W]                                                          # обложка без закладки
-tabm = al.copy(); tabm[:, :W - int(0.25 * PX)] = 0                                                       # закладка с запасом под обложку
-hh = height_of(frp, cloth, lab); save(normal_of(hh, cloth=cloth), 'front_n.webp', q=92, low=normal_of(cv2.GaussianBlur(hh, (0, 0), 1.0), cloth=cloth, weave=0.35)); save(rough_of(frp, cloth, lab), 'front_r.webp', q=88)
+# у каждой папки своя фотография обложки (свой износ); нет своей — берётся первая
+FRONTS = {1: 'FD2_front.jpg', 2: 'FD5_front.jpg', 3: 'FD6_front.jpg'}; meta['front_src'] = {}; meta['label_px'] = {}; meta['tab_px'] = {}
 for i, sec in enumerate(SECTIONS, 1):
+    src = FRONTS[i] if os.path.exists(os.path.join(gen, FRONTS[i])) else FRONTS[1]; print('лицо', i, src); meta['front_src'][str(i)] = src
+    fr = rectify(read(os.path.join(gen, src)), 'r'); m = thing_mask(fr); box, lm = label_box(fr); cloth = cloth_mask(fr) * m; lab = np.zeros(fr.shape[:2], np.float32); lab[:, :W] = lm; lab = cv2.GaussianBlur(lab, (0, 0), 1.0)
+    print('  наклейка', [int(v) for v in box], '→ %.1f × %.1f см' % (box[2] / PX, box[3] / PX))
+    frp = pad_colour(fr, m); al = alpha_of(m)
+    cov = np.zeros_like(al); cov[:, :W] = al[:, :W]                                                      # обложка без закладки
+    tabm = al.copy(); tabm[:, :W - int(0.25 * PX)] = 0                                                   # закладка с запасом под обложку
+    hh = height_of(frp, cloth, lab); save(normal_of(hh, cloth=cloth), 'front%d_n.webp' % i, q=92, low=normal_of(cv2.GaussianBlur(hh, (0, 0), 1.0), cloth=cloth, weave=0.35)); save(rough_of(frp, cloth, lab), 'front%d_r.webp' % i, q=88)
     L = label_layer(box, sec, (W + TW, H)); T, tb = tab_layer(fr, cv2.erode(m, np.ones((9, 9), np.uint8)), sec, (W + TW, H)); L.alpha_composite(T); a = ink(frp, L); save(a, 'front%d_a.webp' % i, alpha=np.maximum(cov, tabm), q=90)
-meta['label_px'] = [int(v) for v in box]; meta['tab_px'] = list(tb); meta['front_size'] = [W + TW, H]
+    meta['label_px'][str(i)] = [int(v) for v in box]; meta['tab_px'][str(i)] = list(tb)
+    if i == 1: fr1, m1, cloth1 = fr, m, cloth                                                            # корешок и повтор картона — с первой фотографии
+meta['front_size'] = [W + TW, H]; fr, m, cloth = fr1, m1, cloth1
 # ---------------- оборот (закладка слева на фото)
 if os.path.exists(os.path.join(gen, 'FD3_back.jpg')):
     print('оборот'); bk = rectify(read(os.path.join(gen, 'FD3_back.jpg')), 'l')                           # полоса закладки шириной TW слева, обложка — правее
