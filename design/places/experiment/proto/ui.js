@@ -942,7 +942,7 @@ tl.addEventListener("pointerup", () => { const w = tlDrag && tlDrag.who; tlDrag 
 let last = null, speed = 3;
 const SPEEDS = [1, 3, 10];
 $("speed").onclick = () => { speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]; $("speed").textContent = speed + "×"; };
-const BTN = new URLSearchParams(location.search).get("btn") || "0";   // вид кнопок пуска и скорости (варианты 11.12)
+const BTN = new URLSearchParams(location.search).get("btn") || "2";   // вид кнопок пуска и скорости: автор 12.12 выбрал B2 (круг + подпись «3×»)
 if (BTN !== "0") document.body.classList.add("b" + BTN);
 document.querySelectorAll("#spd3 button").forEach((b) => (b.onclick = () => {
   speed = +b.dataset.s; $("speed").textContent = speed + "×";
