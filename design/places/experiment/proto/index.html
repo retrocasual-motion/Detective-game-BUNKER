@@ -15,18 +15,23 @@
          font-family:Bahnschrift, "Arial Narrow", Arial, sans-serif; font-weight:300; font-stretch:75%; letter-spacing:2px;
          display:grid; grid-template-columns:112px 1fr 112px; grid-template-rows:52px 1fr auto; }
   .mono { font-family:Consolas, monospace; letter-spacing:0; }
-  .tile { display:grid; place-items:center; background:var(--dark); border:1px solid var(--line); color:var(--ink);
+  /* 12.12: без рамок — карта на весь экран, кнопки поверх без фона */
+  .tile { display:grid; place-items:center; background:transparent; border:1px solid var(--line); color:var(--ink);
           font:inherit; font-size:15px; letter-spacing:2px; cursor:pointer; padding:0; text-align:center; line-height:1.1; }
   .tile:hover { border-color:var(--ink); }
   .tile.on { background:var(--y); border-color:var(--y); color:#111; font-weight:600; }
 
-  #head { grid-column:1 / 4; display:flex; align-items:center; gap:24px; padding:0 28px; font-size:18px; }
+  #head, #roster, #side, #play-box, #speed-box, #tlbox { position:relative; z-index:2; }
+  #head, #roster, #side, #play-box, #speed-box { pointer-events:none; }
+  #head > *, .chip, #side > *, #play-box > *, #speed-box > * { pointer-events:auto; }
+  #head { grid-row:1; grid-column:1 / 4; display:flex; text-shadow:0 1px 3px #000; align-items:center; gap:24px; padding:0 28px; font-size:18px; }
   #hint { margin-left:auto; font-size:13px; opacity:.55; letter-spacing:1px; }
 
   /* левый столбец: только лица */
-  #roster { grid-row:2; grid-column:1; display:flex; flex-direction:column; align-items:center; justify-content:space-evenly; gap:4px; padding:10px 0; overflow-y:auto; }
+  /* лица — плотным блоком в 2 столбца (12.12: «слишком свободно») */
+  #roster { grid-row:2; grid-column:1; display:grid; grid-template-columns:repeat(2, auto); align-content:center; justify-content:center; gap:16px 14px; padding:10px 10px 10px 6px; overflow-y:auto; }
   .chip { position:relative; cursor:grab; touch-action:none; }
-  .chip img { width:min(46px, 5.4vh); height:min(46px, 5.4vh); border-radius:50%; border:3px solid; display:block; pointer-events:none; }
+  .chip img { width:min(40px, 5vh); height:min(40px, 5vh); border-radius:50%; border:3px solid; display:block; pointer-events:none; }
   .chip .ab { position:absolute; right:-8px; top:-6px; width:17px; height:17px; border-radius:2px; background:var(--y);
               border:1px solid #111; color:#111; font:600 12.5px/15px Bahnschrift, Arial; text-align:center; letter-spacing:0; }
   .chip.placed { opacity:.28; }
@@ -37,7 +42,7 @@
   #ghost.bad { opacity:.45; }
 
   /* карта */
-  #map { grid-row:2; grid-column:2; position:relative; overflow:hidden; background:#19191a; }  /* = фон плиток после фильтра: край картинки не виден */
+  #map { grid-row:1 / 4; grid-column:1 / 4; position:relative; z-index:0; overflow:hidden; background:#19191a; }  /* = фон плиток после фильтра: край картинки не виден */
   #map svg, #tl { letter-spacing:0; }  /* разрядку текстам карты задаёт ui.js в единицах карты */
   #map svg { width:100%; height:100%; display:block; touch-action:none; }
   .xtag { position:absolute; display:none; align-items:center; gap:3px; padding:3px 4px; background:#0b0b0b; border:1px solid; z-index:5; }
@@ -66,6 +71,9 @@
   #clock { font:19px Consolas, monospace; letter-spacing:0; }
   #speed-box small { font-size:12px; opacity:.6; }
   #tlbox { grid-row:3; grid-column:2; padding:14px 0 18px; max-height:42vh; overflow-y:auto; }
+  /* под шкалой и кнопками низа — мягкое затемнение вместо рамки, чтобы читались поверх карты */
+  #shade { grid-row:3; grid-column:1 / 4; z-index:1; pointer-events:none; margin-top:-40px;
+           background:linear-gradient(to top, rgba(23,25,27,.92) 0, rgba(23,25,27,.85) 60%, rgba(23,25,27,0) 100%); }
   #tl { width:100%; display:block; touch-action:none; }
   /* кнопки пуска и скорости поменьше (11.12, автор: «огромные») — варианты ?btn=1|2|3 */
   body.b1 #play { width:36px; height:36px; } body.b1 #speed { width:44px; height:28px; font-size:13px; }
@@ -86,7 +94,7 @@
   @media (max-width: 900px), (max-height: 500px) {
     body { grid-template-columns:64px 1fr 64px; grid-template-rows:36px 1fr auto; letter-spacing:1px; }
     #head { padding:0 12px; font-size:14px; } #hint { display:none; }
-    #roster { padding:6px 0; } .chip img { width:min(34px, 8vh); height:min(34px, 8vh); border-width:2px; }
+    #roster { padding:6px 0 6px 6px; gap:8px 6px; } .chip img { width:min(34px, 8vh); height:min(34px, 8vh); border-width:2px; }
     #lv .tile { width:52px; height:44px; font-size:12px; } #zoom .tile { width:42px; height:38px; }
     #play, #speed { width:48px; height:48px; } #speed { font-size:16px; }
     #play-box, #speed-box, #tlbox { padding:6px 0 8px; gap:6px; } #clock { font-size:13px; } #speed-box small { display:none; }
@@ -105,6 +113,7 @@
   <div id="scale"><div class="bar"><i></i><i></i><i></i></div><div id="scaleTxt">3 М</div></div>
 </div>
 <div id="play-box"><button class="tile" id="play" title="пуск / пауза (пробел)"></button><div id="clock">8:44:00</div></div>
+<div id="shade"></div>
 <div id="tlbox"><svg id="tl"></svg></div>
 <div id="speed-box"><button class="tile" id="speed" title="скорость проигрывания">3×</button><div id="spd3"><button data-s="1">1×</button><button data-s="3" class="on">3×</button><button data-s="10">10×</button></div><small>СКОРОСТЬ</small></div>
 <div id="ghost"><img alt=""></div>

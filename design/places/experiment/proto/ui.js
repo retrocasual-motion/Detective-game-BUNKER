@@ -76,7 +76,17 @@ const T = (li, x, y) => [OX[li] + (x - BOX[li].mx) * S, HEAD + (BOX[li].My - y) 
 const zTop = g.zTop;
 const onLv = (li, z) => (LV[li] === "up" ? z > 0.3 : z < zTop - 0.3);
 const ptsAttr = (li, pl) => pl.map((q) => T(li, q[0], q[1]).join(",")).join(" ");
-const FITL = (li) => ({ x: OX[li] - 20, y: HEAD - 20, w: BOX[li].w + 40, h: BOX[li].h + 40 });
+// весь ярус — в свободной части экрана: карта на весь экран (12.12), но слева лица, справа кнопки, сверху заголовок, снизу шкала
+function FITL(li) {
+  const bx = OX[li] - 20, by = HEAD - 20, bw = BOX[li].w + 40, bh = BOX[li].h + 40;
+  const R = $("svg").getBoundingClientRect();
+  if (!R.width || !R.height) return { x: bx, y: by, w: bw, h: bh };
+  const rr = (id) => $(id).getBoundingClientRect();
+  const l = Math.max(0, rr("roster").right - R.left), r = Math.max(0, R.right - rr("side").left);
+  const t = Math.max(0, rr("head").bottom - R.top), b = Math.max(0, R.bottom - rr("tlbox").top);
+  const W = Math.max(50, R.width - l - r), H = Math.max(50, R.height - t - b), s = Math.min(W / bw, H / bh);
+  return { x: bx - (l + (W - bw * s) / 2) / s, y: by - (t + (H - bh * s) / 2) / s, w: R.width / s, h: R.height / s };
+}
 
 const svg = $("svg");
 const defs = el("defs", {}, svg);
@@ -919,16 +929,25 @@ tl.addEventListener("wheel", (e) => {
   e.preventDefault();
   const span = t1 - t0;
   if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
-    const dt = ((e.deltaX || e.deltaY) > 0 ? 1 : -1) * span * 0.12;
-    tlView = { t0: t0 + dt, t1: t1 + dt };
+    if (!tlView) return;
+    tlPanTo(t0 + ((e.deltaX || e.deltaY) > 0 ? 1 : -1) * span * 0.12); return;
   } else {
     const tc = Math.max(t0, Math.min(t1, tAt(e.clientX)));
-    const ns = Math.max(3, Math.min((F1 - F0) * 3, span * (e.deltaY > 0 ? 1.25 : 0.8)));
+    const ns = Math.max(3, Math.min(F1 - F0, span * (e.deltaY > 0 ? 1.25 : 0.8)));   // дальше всего отрезка — нельзя
+    if (ns >= F1 - F0 - 1e-6) { tlView = null; drawTimeline(); return; }
     const n0 = tc - (tc - t0) * ns / span;
-    tlView = ns >= F1 - F0 - 1e-6 && !tlView ? null : { t0: n0, t1: n0 + ns };
+    tlView = { t0: n0, t1: n0 + ns }; tlPanTo(n0); return;
   }
   drawTimeline();
 }, { passive: false });
+// сдвиг окна приближения: не уходить за весь отрезок
+function tlPanTo(n0) {
+  if (!tlView) return;
+  const sp = tlView.t1 - tlView.t0;
+  n0 = Math.max(F0, Math.min(F1 - sp, n0));
+  tlView = { t0: n0, t1: n0 + sp };
+  drawTimeline();
+}
 tl.addEventListener("dblclick", (e) => { if (e.target.closest("[data-bar],[data-flag],[data-name]")) return; tlView = null; drawTimeline(); });
 const txt = (par, x, y, s, o = {}) => { const t = el("text", { x, y, "font-family": o.f || "Consolas, monospace", "font-size": o.s || 12.5, fill: o.c || "#ecebe6", "text-anchor": o.a || "start", "letter-spacing": o.ls ?? 0, opacity: o.o ?? 1, "pointer-events": "none" }, par); t.textContent = s; return t; };
 function drawTimeline(keepRange) {
@@ -940,21 +959,22 @@ function drawTimeline(keepRange) {
   tl.setAttribute("viewBox", `0 0 ${TW} ${H}`);
   tl.style.height = `${H * (tl.clientWidth / TW || 1)}px`;
   tl.innerHTML = "";
-  el("rect", { x: 0.5, y: 0.5, width: TW - 1, height: H - 1, fill: "#0f1011", stroke: "#ecebe6", "stroke-opacity": 0.5 }, tl);
+  el("rect", { x: 0, y: 0, width: TW, height: H, fill: "transparent" }, tl);   // без рамки (12.12): фон даёт затемнение снизу
   el("line", { x1: NAMEW, x2: NAMEW, y1: 0, y2: H, stroke: "#ecebe6", "stroke-opacity": 0.25 }, tl);
   const pps = (RGT - LEFT) / (t1 - t0);
-  for (let t = Math.ceil(t0); t <= t1; t++) {
-    const ten = t % 10 === 0, five = t % 5 === 0;
-    if (X(t) < LEFT - 1 || X(t) > RGT + 1) continue;
-    if (!ten && !five && pps < 3) continue;
-    el("line", { x1: X(t), x2: X(t), y1: RUL - (ten ? 12 : five ? 8 : 4), y2: RUL, stroke: "#ecebe6", "stroke-opacity": ten ? 1 : five ? 0.75 : 0.45 }, tl);
-    if (ten) txt(tl, X(t), RUL - 16, ms(t), { a: "middle", s: 13 });
-    else if ((five && pps >= 6) || pps >= 34) txt(tl, X(t), RUL - 11, String(t % 60).padStart(2, "0"), { a: "middle", s: 10.5, o: five ? 0.6 : 0.45 });
-    el("line", { x1: X(t), x2: X(t), y1: RUL + 2, y2: H - 4, stroke: "#ecebe6", "stroke-opacity": ten ? 0.22 : five ? 0.13 : 0.05 }, tl);
-  }
-  if (pps >= 60) for (let i = Math.ceil(t0 * 10); i <= t1 * 10; i++) {     // десятые доли секунды
-    if (i % 10 === 0) continue;
-    el("line", { x1: X(i / 10), x2: X(i / 10), y1: RUL - (i % 5 === 0 ? 5 : 2.5), y2: RUL, stroke: "#ecebe6", "stroke-opacity": i % 5 === 0 ? 0.45 : 0.28 }, tl);
+  // шаги по масштабу (12.12: при отдалении подписи налезали): крупные подписи «44:10», мелкие «05», риски
+  const MAJ = [10, 30, 60, 120, 300, 600].find((v) => v * pps >= 64) || 600;
+  const SUB = [1, 5].find((v) => v * pps >= 30 && v < MAJ);
+  const MIN = [0.1, 1, 5, 10, 30, 60].find((v) => v * pps >= 5) || 60;
+  const on = (t, v) => Math.abs(t / v - Math.round(t / v)) < 1e-6;
+  for (let i = Math.ceil(t0 / MIN - 1e-9); i * MIN <= t1 + 1e-9; i++) {
+    const t = Math.round(i * MIN * 10) / 10, x = X(t);
+    if (x < LEFT - 1 || x > RGT + 1) continue;
+    const maj = on(t, MAJ), whole = on(t, 1), five = on(t, 5);
+    el("line", { x1: x, x2: x, y1: RUL - (maj ? 12 : five ? 8 : whole ? 4 : on(t, 0.5) ? 5 : 2.5), y2: RUL, stroke: "#ecebe6", "stroke-opacity": maj ? 1 : five ? 0.75 : whole ? 0.45 : 0.3 }, tl);
+    if (maj) txt(tl, x, RUL - 16, ms(t), { a: "middle", s: 13 });
+    else if (SUB && on(t, SUB)) txt(tl, x, RUL - 11, String(Math.round(t) % 60).padStart(2, "0"), { a: "middle", s: 10.5, o: five ? 0.6 : 0.45 });
+    if (whole) el("line", { x1: x, x2: x, y1: RUL + 2, y2: H - 4, stroke: "#ecebe6", "stroke-opacity": maj ? 0.22 : five ? 0.13 : 0.05 }, tl);
   }
   el("line", { x1: LEFT, x2: RGT, y1: RUL, y2: RUL, stroke: "#ecebe6", "stroke-opacity": 0.5 }, tl);
   const clip = el("clipPath", { id: "tlclip" }, el("defs", {}, tl));
@@ -995,7 +1015,13 @@ function drawTimeline(keepRange) {
 }
 const placePlayhead = () => { const ph = tl.querySelector("#ph"); if (ph) ph.setAttribute("transform", `translate(${X(state.t)},0)`); };
 let tlDrag = null;
+tl.addEventListener("contextmenu", (e) => e.preventDefault());
+tl.addEventListener("mousedown", (e) => { if (e.button === 1) e.preventDefault(); });
 tl.addEventListener("pointerdown", (e) => {
+  if (e.button === 1 || e.button === 2) {        // 12.12: средняя или правая с протяжкой — двигать приближенную шкалу
+    tlDrag = { pan: true, x0: e.clientX, v0: t0, k: tAt(e.clientX + 100) - tAt(e.clientX) };
+    tl.setPointerCapture(e.pointerId); tl.style.cursor = "grabbing"; return;
+  }
   const nm = e.target.closest("[data-name]");
   if (nm) { select(state.sel === nm.dataset.name ? null : nm.dataset.name, true); return; }
   const f = e.target.closest("[data-flag]"), b = e.target.closest("[data-bar]");
@@ -1011,6 +1037,7 @@ tl.addEventListener("pointerdown", (e) => {
 });
 function tlMove(e) {
   if (!tlDrag) return;
+  if (tlDrag.pan) { tlPanTo(tlDrag.v0 - (e.clientX - tlDrag.x0) / 100 * tlDrag.k); return; }
   const raw = tAt(e.clientX);
   if (tlDrag.who) {
     const st = Math.round(raw - tlDrag.off);          // время выхода — всегда на целой секунде
@@ -1020,7 +1047,7 @@ function tlMove(e) {
   } else { state.t = Math.round(Math.max(t0, Math.min(t1, raw))); frame(); }
 }
 tl.addEventListener("pointermove", tlMove);
-tl.addEventListener("pointerup", () => { const w = tlDrag && tlDrag.who; tlDrag = null; if (w) refresh(); else save(); });
+tl.addEventListener("pointerup", () => { const w = tlDrag && tlDrag.who; tlDrag = null; tl.style.cursor = ""; if (w) refresh(); else save(); });
 
 // ================================================================ проигрывание
 let last = null, speed = 3;
