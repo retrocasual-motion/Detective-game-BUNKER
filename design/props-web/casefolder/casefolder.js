@@ -5,8 +5,8 @@
 // Карты — tools/make_maps.py из фотографий NB3 (лицо, оборот, торец): textures/full и textures/low.
 // opts: section 1 | 2 | 3 (раздел: «Протоколы опроса», «Осмотр места происшествия», «Документация объекта и программы»),
 //       paper — толщина пачки листов, м (0.003); pbrBase; mapSet 'full' | 'low'; lowPower; anisotropy; onChange.
-// userData: ready (Promise), loadMapSet(set), setOpen(a) — обложка откидывается вокруг корешка (0 … 1; в комнате не используется:
-//           раскрытие — механика игры), dims, parts.
+// userData: ready (Promise), loadMapSet(set), setOpen(a) — раскрытие «книгой», a = 0 … 1: обложка откидывается влево до конца и ложится
+//           изнанкой вверх, корешок-лента идёт вместе с ней (в комнате не используется: раскрытие — механика игры), dims, parts.
 export const CASEFOLDER = { W: 0.240, H: 0.305, BOARD: 0.0008, TAB: [0.0125, 0.0304, 0.1097], STRIP: 0.016, R: 0.0085, RS: 0.002,
   PAPER: [0.216, 0.279], SECTIONS: ['Протоколы опроса', 'Осмотр места происшествия', 'Документация объекта и программы'] };
 
@@ -72,10 +72,36 @@ export function buildCaseFolder(THREE, opts = {}) {
   const paper = leaves(); paper.name = 'paper';
   const front = new THREE.Group(); front.name = 'front'; front.position.set(-W / 2, tb + tp, 0);                                                     /* ось раскрытия — у корешка */
   { const b = board(false); b.position.x = W / 2; b.name = 'cover'; front.add(b); }
-  const spine = new THREE.Mesh(new THREE.CylinderGeometry(T / 2, T / 2, H - 0.0008, 12, 1, false, Math.PI, Math.PI), mSpine); spine.name = 'spine'; spine.rotation.x = Math.PI / 2; spine.position.set(-W / 2 + 0.0004, T / 2, 0);
-  sa.repeat.set(0.3, 1); sa.offset.set(0.35, 0); sn.repeat.copy(sa.repeat); sn.offset.copy(sa.offset); disposables.push(spine.geometry);
+  /* ---- корешок: тканевая лента длиной SL, приклеенная к наружным граням обеих обложек. Закрыта — полукруг вокруг пачки;
+     обложка откинута на угол th — дуга постоянной кривизны: от задней обложки лента уходит влево, к передней подходит по касательной.
+     Обложка держится за конец ленты: корешок и обложка идут вместе, без подмен деталей. Раскрыта совсем — лента лежит плоско между обложками. */
+  const SL = Math.PI * T / 2, SN = 16, SH = H - 0.0008, BX = -W / 2 + 0.0004, nA = (SN + 1) * 2, nC = SN + 2, nV = nA + 2 * nC;
+  const sg = new THREE.BufferGeometry(), sP = new Float32Array(nV * 3), sNr = new Float32Array(nV * 3), sU = new Float32Array(nV * 2), sI = [];
+  for (let i = 0; i <= SN; i += 1) for (let j = 0; j < 2; j += 1) { const k = i * 2 + j; sU[k * 2] = 1 - i / SN; sU[k * 2 + 1] = j; }      /* развёртка — как у прежнего полуцилиндра */
+  for (let i = 0; i < SN; i += 1) { const a = i * 2; sI.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  for (let e = 0; e < 2; e += 1) { const q = nA + e * nC;                 /* торцы: закрывают просвет между лентой и пачкой, у раскрытой папки сходят на нет */
+    for (let i = 0; i < nC; i += 1) { sU[(q + i) * 2] = 0.5; sU[(q + i) * 2 + 1] = e ? 0.98 : 0.02; sNr[(q + i) * 3 + 2] = e ? 1 : -1; }
+    for (let i = 0; i < SN; i += 1) { if (e) sI.push(q, q + 2 + i, q + 1 + i); else sI.push(q, q + 1 + i, q + 2 + i); } }
+  sg.setAttribute('position', new THREE.BufferAttribute(sP, 3)); sg.setAttribute('normal', new THREE.BufferAttribute(sNr, 3)); sg.setAttribute('uv', new THREE.BufferAttribute(sU, 2)); sg.setIndex(sI); disposables.push(sg);
+  mSpine.side = THREE.DoubleSide;                                          /* у раскрытой папки лента видна изнутри */
+  const spine = new THREE.Mesh(sg, mSpine); spine.name = 'spine';
+  sa.repeat.set(0.3, 1); sa.offset.set(0.35, 0); sn.repeat.copy(sa.repeat); sn.offset.copy(sa.offset);
+  { const g = new THREE.PlaneGeometry(C.STRIP, SH - 0.0012); disposables.push(g);      /* та же лента изнутри: полоса на изнанке передней обложки и на задней у корешка */
+    const a = new THREE.Mesh(g, mSpine); a.name = 'tapeFront'; a.rotation.x = Math.PI / 2; a.position.set(0.0004 + C.STRIP / 2, -0.00012, 0); front.add(a);
+    const b = new THREE.Mesh(g, mSpine); b.name = 'tapeBack'; b.rotation.x = -Math.PI / 2; b.position.set(BX + C.STRIP / 2, tb + 0.00012, 0); back.add(b); }
+  function pose(th) {                                                      /* th — угол обложки, 0 … π */
+    const k = Math.max(1e-4, Math.PI - th) / SL, lift = 0.00025 * th / Math.PI; let ex = BX, ey = 0;      /* lift: плоская лента не лежит в одной плоскости со столом */
+    for (let i = 0; i <= SN; i += 1) { const u = k * SL * i / SN, x = BX - Math.sin(u) / k, y = (1 - Math.cos(u)) / k;
+      for (let j = 0; j < 2; j += 1) { const q = (i * 2 + j) * 3; sP[q] = x; sP[q + 1] = y + lift; sP[q + 2] = (j - 0.5) * SH; sNr[q] = -Math.sin(u); sNr[q + 1] = -Math.cos(u); sNr[q + 2] = 0; }
+      for (let e = 0; e < 2; e += 1) { const q = (nA + e * nC + 1 + i) * 3; sP[q] = x; sP[q + 1] = y + lift; sP[q + 2] = (e - 0.5) * SH; }
+      ex = x; ey = y; }
+    for (let e = 0; e < 2; e += 1) { const q = (nA + e * nC) * 3; sP[q] = (BX + ex) / 2; sP[q + 1] = ey / 2 + lift; sP[q + 2] = (e - 0.5) * SH; }
+    sg.attributes.position.needsUpdate = true; sg.attributes.normal.needsUpdate = true; sg.computeBoundingSphere(); sg.computeBoundingBox();
+    const c = Math.cos(th), s = Math.sin(th); front.rotation.z = th; front.position.set(ex - (0.0004 * c - tb * s), ey - (0.0004 * s + tb * c), 0);      /* наружная кромка обложки — на конце ленты */
+  }
+  pose(0);
   root.add(back, paper, front, spine);
-  function setOpen(a) { front.rotation.z = Math.max(0, Math.min(1, a)) * Math.PI * 0.97; if (o.onChange) o.onChange(); }
+  function setOpen(a) { pose(Math.max(0, Math.min(1, a)) * Math.PI); if (o.onChange) o.onChange(); }
 
   const ready = Promise.all(loads).then(() => true);
   function loadMapSet(set) { if (set === mapSet) return Promise.resolve(true); mapSet = set; root.userData.mapSet = set; return Promise.all(texReg.map((q) => loadInto(q.t, url(q.file, set)))).then(() => true); }
