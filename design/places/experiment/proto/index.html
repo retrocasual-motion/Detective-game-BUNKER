@@ -2,80 +2,95 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Следственный эксперимент — прототип (F2)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Следственный эксперимент — прототип</title>
+<!-- 11.12: вид и интерфейс по выбору автора — схема бюро в цвете (ST-4, фишка v6: лицо в кольце цвета + жёлтая буква),
+     экран 3×2 (ui2.html): слева лица, справа ярусы / приближение / масштаб, внизу пуск и часы | шкала | скорость;
+     пути — одной толщины, выбранный непрозрачный; время выхода — у начала пути (C2); шкала A2 + B1; полоса тянется (D3). -->
 <style>
-  :root { --bg:#f1efea; --ink:#2b2b2d; --mute:#8a8782; --line:#d8d5ce; --edit:#d6402c; }
+  :root { --bg:#17191b; --ink:#ecebe6; --dark:#0f1011; --y:#f2c230; --edit:#d6402c; --line:#ecebe666; }
   * { box-sizing:border-box; }
   html, body { margin:0; height:100%; }
-  body { background:var(--bg); color:var(--ink); font:14px/1.3 Arial, sans-serif; display:grid;
-         grid-template-columns: 112px 1fr; grid-template-rows: 1fr auto; overflow:hidden; }
+  body { background:var(--bg); color:var(--ink); overflow:hidden; user-select:none;
+         font-family:Bahnschrift, "Arial Narrow", Arial, sans-serif; font-weight:300; font-stretch:75%; letter-spacing:2px;
+         display:grid; grid-template-columns:112px 1fr 112px; grid-template-rows:52px 1fr auto; }
+  .mono { font-family:Consolas, monospace; letter-spacing:0; }
+  .tile { display:grid; place-items:center; background:var(--dark); border:1px solid var(--line); color:var(--ink);
+          font:inherit; font-size:15px; letter-spacing:2px; cursor:pointer; padding:0; text-align:center; line-height:1.1; }
+  .tile:hover { border-color:var(--ink); }
+  .tile.on { background:var(--y); border-color:var(--y); color:#111; font-weight:600; }
 
-  /* фишки слева */
-  #roster { grid-row:1 / 3; border-right:1px solid var(--line); padding:14px 0; display:flex; flex-direction:column;
-            align-items:center; gap:12px; overflow-y:auto; background:#ebe8e2; }
-  .chip { display:flex; flex-direction:column; align-items:center; gap:4px; cursor:grab; user-select:none; touch-action:none; }
-  .chip .disc { width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center;
-                color:#fff; font-weight:bold; font-size:18px; box-shadow:0 2px 4px rgba(0,0,0,.25); border:3px solid #fff; }
-  .chip .nm { font-size:12px; text-align:center; line-height:1.15; }
-  .chip.placed .disc { opacity:.35; box-shadow:none; }
-  .chip.placed .nm { color:var(--mute); }
-  .chip.sel .disc { outline:3px solid var(--ink); outline-offset:2px; opacity:1; }
-  #ghost { position:fixed; pointer-events:none; width:44px; height:44px; border-radius:50%; display:none; z-index:20;
-           align-items:center; justify-content:center; color:#fff; font-weight:bold; border:3px solid #fff;
-           box-shadow:0 6px 14px rgba(0,0,0,.35); transform:translate(-50%,-50%); }
+  #head { grid-column:1 / 4; display:flex; align-items:center; gap:24px; padding:0 28px; font-size:18px; }
+  #hint { margin-left:auto; font-size:13px; opacity:.55; letter-spacing:1px; }
+
+  /* левый столбец: только лица */
+  #roster { grid-row:2; grid-column:1; display:flex; flex-direction:column; align-items:center; justify-content:space-evenly; gap:4px; padding:10px 0; overflow-y:auto; }
+  .chip { position:relative; cursor:grab; touch-action:none; }
+  .chip img { width:min(46px, 5.4vh); height:min(46px, 5.4vh); border-radius:50%; border:3px solid; display:block; pointer-events:none; }
+  .chip .ab { position:absolute; right:-8px; top:-6px; width:17px; height:17px; border-radius:2px; background:var(--y);
+              border:1px solid #111; color:#111; font:600 12.5px/15px Bahnschrift, Arial; text-align:center; letter-spacing:0; }
+  .chip.placed { opacity:.28; }
+  .chip.sel { opacity:1; }
+  .chip.sel img { outline:2px dashed var(--y); outline-offset:4px; }
+  #ghost { position:fixed; pointer-events:none; display:none; z-index:20; transform:translate(-50%,-50%); }
+  #ghost img { width:40px; height:40px; border-radius:50%; border:3px solid; display:block; box-shadow:0 6px 14px rgba(0,0,0,.5); }
   #ghost.bad { opacity:.45; }
 
   /* карта */
-  #map { position:relative; overflow:hidden; }
-  #map svg { width:100%; height:100%; display:block; user-select:none; touch-action:none; }
-  #hint { position:absolute; left:50%; bottom:10px; transform:translateX(-50%); background:rgba(43,43,45,.86); color:#fff;
-          padding:6px 12px; border-radius:16px; font-size:13px; white-space:nowrap; pointer-events:none; }
-  #hint:empty { display:none; }
-  #pop { position:absolute; display:none; background:rgba(255,255,255,.96); border-radius:8px; box-shadow:0 3px 12px rgba(0,0,0,.2);
-         padding:6px 8px; font-size:12px; z-index:10; white-space:nowrap; }
-  #pop .who { font-weight:bold; font-size:13px; display:flex; align-items:center; gap:6px; }
-  #pop .dot { width:10px; height:10px; border-radius:50%; }
-  #pop .x { margin-left:auto; padding-left:12px; color:var(--mute); cursor:pointer; font-size:16px; line-height:1; }
-  #pop .time { display:flex; align-items:center; gap:4px; margin:3px 0; }
-  #pop .lbl { color:var(--mute); margin-right:2px; }
-  #pop .time b { font:bold 15px Consolas, monospace; min-width:70px; text-align:center; }
-  #pop button { font:inherit; border:1px solid var(--line); background:#fff; border-radius:5px; cursor:pointer; padding:1px 6px; }
-  #pop .tb { width:22px; height:22px; padding:0; font-size:14px; }
-  #pop .now { color:#555; }
-  #pop .route { color:#555; }
-  #pop .lnk { color:var(--mute); text-decoration:underline; cursor:pointer; margin-left:6px; }
-  #zoom { position:absolute; right:12px; top:12px; display:flex; flex-direction:column; gap:4px; }
-  #zoom button.on { background:var(--ink); color:#fff; }
-  #zoom button { width:34px; height:34px; font-size:18px; border:1px solid var(--line); background:#fff; border-radius:6px; cursor:pointer; }
+  #map { grid-row:2; grid-column:2; position:relative; overflow:hidden; background:#19191a; }  /* = фон плиток после фильтра: край картинки не виден */
+  #map svg, #tl { letter-spacing:0; }  /* разрядку текстам карты задаёт ui.js в единицах карты */
+  #map svg { width:100%; height:100%; display:block; touch-action:none; }
+  #exitTag { position:absolute; display:none; align-items:center; gap:3px; padding:3px 4px; background:#0b0b0b; border:1px solid; z-index:5; }
+  #exitTag button { width:24px; height:24px; border:1px solid #ecebe677; background:var(--bg); color:var(--ink); font:15px Bahnschrift, Arial; cursor:pointer; padding:0; }
+  #exitTag button:hover { border-color:var(--ink); }
+  #exitTag b { font:16px Consolas, monospace; padding:0 8px; font-weight:normal; cursor:default; }
 
-  /* шкала */
-  #bar { border-top:1px solid var(--line); display:grid; grid-template-columns: auto auto 1fr; align-items:center;
-         gap:16px; padding:10px 18px 12px; background:#e9e6e0; }
-  #play { width:68px; height:68px; border-radius:50%; border:none; background:var(--ink); color:#fff; font-size:28px;
-          cursor:pointer; box-shadow:0 3px 8px rgba(0,0,0,.25); display:flex; align-items:center; justify-content:center; }
-  #play:hover { background:#000; }
-  #left { display:flex; flex-direction:column; gap:6px; }
-  #clock { font:bold 34px/1 Consolas, monospace; }
-  #speed { display:flex; gap:4px; }
-  #speed button { font:inherit; font-size:12px; border:1px solid var(--line); background:#fff; border-radius:12px; padding:2px 9px; cursor:pointer; }
-  #speed button.on { background:var(--ink); color:#fff; border-color:var(--ink); }
-  #tl { width:100%; display:block; cursor:pointer; touch-action:none; }
+  /* правый столбец: ярусы, приближение, масштаб */
+  #side { grid-row:2; grid-column:3; display:flex; flex-direction:column; align-items:center; padding:14px 0 18px; }
+  #lv { display:flex; flex-direction:column; gap:6px; }
+  #lv .tile { width:70px; height:58px; }
+  #zoom { margin:auto 0; display:flex; flex-direction:column; gap:6px; }
+  #zoom .tile { width:50px; height:46px; font-size:22px; }
+  #scale { text-align:center; font-size:12px; }
+  #scale .bar { display:flex; height:6px; border:1px solid var(--ink); margin:0 auto 5px; }
+  #scale .bar i { flex:1; } #scale .bar i:nth-child(odd) { background:var(--ink); }
+
+  /* низ: пуск и часы | шкала | скорость */
+  #play-box, #speed-box { grid-row:3; display:flex; flex-direction:column; align-items:center; gap:14px; padding:14px 0 18px; }
+  #play-box { grid-column:1; } #speed-box { grid-column:3; }
+  #play, #speed { width:64px; height:64px; }
+  #speed { width:70px; font-size:20px; }
+  #clock { font:19px Consolas, monospace; letter-spacing:0; }
+  #speed-box small { font-size:12px; opacity:.6; }
+  #tlbox { grid-row:3; grid-column:2; padding:14px 0 18px; max-height:42vh; overflow-y:auto; }
+  #tl { width:100%; display:block; touch-action:none; }
+  /* телефон (страница на claude.ai): столбцы уже, кнопки меньше; игра делается под ноутбук */
+  @media (max-width: 900px), (max-height: 500px) {
+    body { grid-template-columns:64px 1fr 64px; grid-template-rows:36px 1fr auto; letter-spacing:1px; }
+    #head { padding:0 12px; font-size:14px; } #hint { display:none; }
+    #roster { padding:6px 0; } .chip img { width:min(34px, 8vh); height:min(34px, 8vh); border-width:2px; }
+    #lv .tile { width:52px; height:44px; font-size:12px; } #zoom .tile { width:42px; height:38px; }
+    #play, #speed { width:48px; height:48px; } #speed { font-size:16px; }
+    #play-box, #speed-box, #tlbox { padding:6px 0 8px; gap:6px; } #clock { font-size:13px; } #speed-box small { display:none; }
+  }
 </style>
 </head>
 <body>
+<div id="head"><span>СХЕМА ПЕРЕМЕЩЕНИЙ</span><span id="hint"></span></div>
 <div id="roster"></div>
 <div id="map">
   <svg id="svg"></svg>
-  <div id="hint"></div>
-  <div id="pop"></div>
-  <div id="zoom"><button id="zin" title="приблизить">+</button><button id="zout" title="отдалить">−</button><button id="zfit" title="весь план">⤢</button><button id="ztiles" title="плитки комнат (T); подписи — L">▦</button></div>
+  <div id="exitTag"><button data-d="-1" title="выход на 1 с раньше (Shift — на 10 с)">‹</button><b title="двойной щелчок — время ползунка"></b><button data-d="1" title="выход на 1 с позже (Shift — на 10 с)">›</button></div>
 </div>
-<div id="bar">
-  <button id="play" title="пуск / пауза (пробел)">▶</button>
-  <div id="left"><div id="clock">8:44:00</div><div id="speed"><button data-v="1">1×</button><button data-v="3" class="on">3×</button><button data-v="10">10×</button></div></div>
-  <svg id="tl"></svg>
+<div id="side">
+  <div id="lv"><button class="tile" data-lv="0" title="верхний ярус (Page Up)"><span>▲<br>ВЕРХ</span></button><button class="tile" data-lv="1" title="нижний ярус (Page Down)"><span>НИЗ<br>▼</span></button></div>
+  <div id="zoom"><button class="tile" id="zin" title="приблизить">+</button><button class="tile" id="zout" title="отдалить">−</button></div>
+  <div id="scale"><div class="bar"><i></i><i></i><i></i></div><div id="scaleTxt">3 М</div></div>
 </div>
-<div id="ghost"></div>
+<div id="play-box"><button class="tile" id="play" title="пуск / пауза (пробел)"></button><div id="clock">8:44:00</div></div>
+<div id="tlbox"><svg id="tl"></svg></div>
+<div id="speed-box"><button class="tile" id="speed" title="скорость проигрывания">3×</button><small>СКОРОСТЬ</small></div>
+<div id="ghost"><img alt=""></div>
 <script type="module" src="ui.js"></script>
 </body>
 </html>
