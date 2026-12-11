@@ -4,7 +4,7 @@
 export function buildEvBoxDummy(THREE, o = {}) {
   const v = o.v || 1, vn = parseInt(v, 10) || 1,      /* v: 1 | 2 | 3 — вид короба; '3a'…'3d' — печати белого короба */
      base = new URL('./tex/', import.meta.url).href, L = new THREE.TextureLoader(), g = new THREE.Group(), lid = new THREE.Group(); let left = 0, done; const ready = new Promise((r) => { done = r; });
-  const tex = (n) => { left += 1; const t = L.load(base + 'v' + v + '_' + n + '.jpg', () => { left -= 1; if (o.onChange) o.onChange(); if (!left) done(); }); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = o.anisotropy || 16; return t; };
+  const tex = (n) => { left += 1; const t = L.load((o.pack && o.pack['v' + v + '_' + n]) || base + 'v' + v + '_' + n + '.jpg', () => { left -= 1; if (o.onChange) o.onChange(); if (!left) done(); }); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = o.anisotropy || 16; return t; };
   const mat = (n) => new THREE.MeshStandardMaterial({ map: tex(n), roughness: 0.9, metalness: 0 });
   const W = 0.42, D = 0.32, H = 0.2, LH = [0.03, 0.075, 0.075][vn - 1], LO = 0.004, LW = W + 2 * LO, LD = D + 2 * LO;
   const wall = (to, w, h, m, x, y, z, ry) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); p.position.set(x, y, z); p.rotation.y = ry; to.add(p); return p; };

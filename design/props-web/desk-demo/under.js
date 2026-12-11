@@ -65,10 +65,10 @@ export function buildUnder(THREE, o = {}) {
   const key = new THREE.SpotLight(0xffffff, 1, 0, 0.5, 1, 1.3), fill = new THREE.HemisphereLight(0xffffff, 0x000000, 0.1), soft = new THREE.PointLight(0xffffff, 0, 2.2, 1.3), rim = new THREE.PointLight(0xffffff, 0, 2.6, 1.5);
   key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.012; key.shadow.camera.near = 0.3; key.shadow.camera.far = 5;
   soft.position.set(-0.1, 0.52, 0.2); rim.position.set(0.1, 0.8, 1.25); g.add(key, key.target, fill, soft, rim);
-  const setLamp = (on) => { const t = on === true ? 1 : on === false ? 0 : Math.min(1, Math.max(0, +on || 0)), mx = (a, b) => b + (a - b) * t, c = [mx(1.0, 0.46), mx(0.86, 0.6), mx(0.7, 1.0)], k = mx(1, Q.offK || 0.62);      /* on — да/нет или доля 0…1 (лампа разгорается) */
+  const setLamp = (on) => { const t = on === true ? 1 : on === false ? 0 : Math.min(1, Math.max(0, +on || 0)), mx = (a, b) => b + (a - b) * t, c = [mx(1.0, 0.62), mx(0.86, 0.74), mx(0.7, 1.0)], k = mx(1, Q.offK || 0.7), kr = mx(1, Q.offR || 1.1);      /* on — да/нет или доля 0…1 (лампа разгорается) */
     key.color.setRGB(...c); key.intensity = (Q.key || 3.4) * k; key.position.set(Q.kx != null ? Q.kx : -0.2, Q.ky || 2.0, Q.kz || 1.38); key.target.position.set(0.02, 0.1, 0.12); key.target.updateMatrixWorld();
-    fill.color.setRGB(...c); fill.groundColor.setRGB(c[0] * 0.2, c[1] * 0.18, c[2] * 0.16); fill.intensity = (Q.fill || 0.13) * mx(1, Q.offF || 0.8);
-    soft.color.setRGB(...c); soft.intensity = (Q.soft || 0.42) * k; rim.color.setRGB(...c); rim.intensity = (Q.rim || 0.5) * k; };
+    fill.color.setRGB(...c); fill.groundColor.setRGB(c[0] * 0.2, c[1] * 0.18, c[2] * 0.16); fill.intensity = (Q.fill || 0.13) * mx(1, Q.offF || 3.2);
+    soft.color.setRGB(...c); soft.intensity = (Q.soft || 0.42) * k; rim.color.setRGB(...c); rim.intensity = (Q.rim || 0.5) * kr; };
   setLamp(true);
   return { group: g, boxes, key, fill, soft, setLamp, ready, slab, solids };
 }
