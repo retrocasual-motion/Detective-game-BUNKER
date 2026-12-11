@@ -1,0 +1,10 @@
+{
+ "px_per_mm": 7.5619,
+ "sheets": [
+  {"id": "p32", "name": "Лист 32", "src": "E:/Projects/bunker-media/probes/3d/desk_demo/wall/doc_p32.webp", "stack": [-0.22, 0.13, 0.06]},
+  {"id": "act11", "name": "Лист 11", "src": "E:/Projects/bunker-media/probes/doc_aging/11/final/act11.png", "normal": "E:/Projects/bunker-media/probes/doc_aging/11/final/act11_normal.png", "stack": [-0.2, 0.11, -0.05]},
+  {"id": "act11b", "like": "act11", "stack": [-0.185, 0.125, 0.12]},
+  {"id": "s51", "name": "Лист 51", "src": "E:/Projects/bunker-media/probes/doc_aging/51/final/51_half_51.png", "normal": "E:/Projects/bunker-media/probes/doc_aging/51/final/51_half_51_normal.png", "desk": [-0.27, -0.03, 0.05], "stack": [-0.19, 0.07, -0.02]},
+  {"id": "s42", "name": "Лист 42", "src": "E:/Projects/bunker-media/probes/doc_aging/51/final/51_half_42_burnt.png", "normal": "E:/Projects/bunker-media/probes/doc_aging/51/final/51_half_42_burnt_normal.png", "desk": [0.0, 0.1, -0.1], "stack": [-0.07, 0.14, -0.25]}
+ ]
+}
