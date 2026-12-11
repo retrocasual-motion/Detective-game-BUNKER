@@ -30,10 +30,31 @@ const el = (tag, attrs = {}, parent) => {
 const data = await (await fetch("../bunker_graph_v3.json")).json();
 const g = buildGraph(data);
 // плитки комнат (принятые генерации; design/places/experiment/assemble_map.py proto) — если их нет, план серый, как был
-// формат 09.12: один сшитый слой на ярус {levels:[{lvl,file,x0,y1,w_m,h_m}], redo:{…}}
+// формат 09.12: один сшитый слой на ярус {levels:[{lvl,file,x0,y1,w_m,h_m}], redo:{…}}; 11.12 (sm_proto.py): + grid — куски полной чёткости
 const TJ = await fetch("tiles/tiles.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
 const TILES = Array.isArray(TJ.levels) ? TJ.levels : [];
 let showTiles = TILES.length > 0;
+// 11.12: общий вид яруса (<ярус>_ov.webp) виден сразу; куски 1024 px полной чёткости (sm_proto.py) подгружаются,
+// когда на экране в метре больше точек, чем в общем виде, и только те, что в кадре
+const HI = [];
+function updateHi() {
+  if (!HI.length || !showTiles) return;
+  const r = svg.getBoundingClientRect(), upp = Math.max(vb.w / r.width, vb.h / r.height) / devicePixelRatio;
+  for (const h of HI) {
+    const gr = h.t.grid, ovPxm = 4096 / Math.max(gr.W, gr.H) * gr.px_per_m, need = S / upp > ovPxm * 1.1;
+    const su = S / gr.px_per_m;                        // единиц svg на точку куска
+    for (let rr = 0; rr < gr.rows; rr++) for (let cc = 0; cc < gr.cols; cc++) {
+      const key = rr + "_" + cc, x = h.X + cc * gr.px * su, y = h.Y + rr * gr.px * su, w = gr.px * su;
+      const vis = need && x < vb.x + vb.w && x + w > vb.x && y < vb.y + vb.h && y + w > vb.y;
+      if (vis && !h.have.has(key)) {
+        const tw = Math.min(gr.px, gr.W - cc * gr.px) * su, th = Math.min(gr.px, gr.H - rr * gr.px) * su;
+        h.have.set(key, el("image", { href: `tiles/${gr.dir}/${key}.webp`, x, y, width: tw, height: th,
+          preserveAspectRatio: "none", "pointer-events": "none" }, h.g));
+      }
+    }
+    h.g.style.display = need ? "" : "none";
+  }
+}
 
 // ================================================================ лист: два уровня в одном масштабе
 const LV = ["up", "low"];
@@ -82,6 +103,7 @@ function drawBase() {
       const [X, Y] = T(li, t.x0, t.y1);
       el("image", { href: `tiles/${t.file}`, x: X, y: Y, width: t.w_m * S, height: t.h_m * S,
         preserveAspectRatio: "none", "pointer-events": "none" }, gT);
+      if (t.grid) HI.push({ t, X, Y, g: el("g", {}, gT), have: new Map() });   // куски полной чёткости — при приближении
     }
     for (const s of sp) {
       let name = LABEL[s.name] ?? s.name;
@@ -118,11 +140,12 @@ const applyVb = () => {
   const k = Math.min(1, vb.w / FIT.w * 1.4);   // подписи держат экранный размер при приближении
   svg.querySelectorAll("g.lblg").forEach((n) => { const x = +n.dataset.x, y = +n.dataset.y;
     n.setAttribute("transform", k < 1 ? `translate(${x} ${y}) scale(${k}) translate(${-x} ${-y})` : ""); });
+  updateHi();
   redraw();
 };
 const unit = () => { const r = svg.getBoundingClientRect(); return Math.max(vb.w / r.width, vb.h / r.height); }; // единиц на пиксель
 function zoomAt(k, cx, cy) {
-  const nw = Math.max(VW / (TILES.length ? 40 : 6), Math.min(VW * 1.3, vb.w * k));
+  const nw = Math.max(VW / (TILES.length ? 60 : 6), Math.min(VW * 1.3, vb.w * k));
   const f = nw / vb.w;
   vb = { x: cx - (cx - vb.x) * f, y: cy - (cy - vb.y) * f, w: nw, h: vb.h * f };
   applyVb();
@@ -139,7 +162,7 @@ $("zin").onclick = () => zoomAt(1 / 1.3, vb.x + vb.w / 2, vb.y + vb.h / 2);
 $("zout").onclick = () => zoomAt(1.3, vb.x + vb.w / 2, vb.y + vb.h / 2);
 $("zfit").onclick = () => { vb = { ...FIT }; applyVb(); };
 // плитки и подписи: кнопка ▦ и клавиша T — плитки, L — подписи
-const toggleTiles = () => { showTiles = !showTiles; svg.querySelectorAll("g.tiles").forEach((n) => (n.style.display = showTiles ? "" : "none")); $("ztiles")?.classList.toggle("on", showTiles); };
+const toggleTiles = () => { showTiles = !showTiles; svg.querySelectorAll("g.tiles").forEach((n) => (n.style.display = showTiles ? "" : "none")); $("ztiles")?.classList.toggle("on", showTiles); updateHi(); };
 let showLbl = true;
 const toggleLbl = () => { showLbl = !showLbl; svg.querySelectorAll("text.lbl").forEach((n) => (n.style.display = showLbl ? "" : "none")); };
 if ($("ztiles")) { $("ztiles").onclick = toggleTiles; $("ztiles").classList.toggle("on", showTiles); if (!TILES.length) $("ztiles").style.display = "none"; }

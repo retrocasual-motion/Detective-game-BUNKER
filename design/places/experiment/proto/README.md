@@ -13,10 +13,12 @@ python -m http.server 8765 --directory design/places/experiment
 
 ## Плитки комнат (09.12)
 
-Принятые генерации (`bunker-media/places/experiment/gen/final`) лежат на плане слоем картинок под фишками. Обновить
-после новой плитки: `python design/places/experiment/assemble_map.py proto` (пишет `proto/tiles/`, вне git). Без папки
+Сшитая карта (метод SM-B, `sm_stitch.py`) лежит на плане слоем картинок под фишками: общий вид яруса сразу, куски полной
+чёткости (300 px/м после SeedVR2) — при приближении. Обновить: `SM_PXM=300 SM_UP=1 python sm_stitch.py key up all`
+(и `low`), затем `python design/places/experiment/sm_proto.py` (пишет `proto/tiles/`, вне git). Прежняя сборка
+09.12 — `assemble_map.py proto`. Без папки
 `tiles/` план серый, как раньше. Кнопка ▦ или клавиша **T** — плитки вкл./выкл., **L** — подписи. Приближение колесом —
-до ~40× (подписи держат экранный размер). Сервер — `experiment-map` в `.claude/launch.json` (порт 8768, только
+до ~60× (подписи держат экранный размер). Сервер — `experiment-map` в `.claude/launch.json` (порт 8768, только
 127.0.0.1): `http://127.0.0.1:8768/proto/`.
 
 ## Что умеет (вторая версия, по замечаниям автора 07.12; TS-A, AD-A)

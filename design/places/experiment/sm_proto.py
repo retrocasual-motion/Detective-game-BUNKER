@@ -1,0 +1,43 @@
+"""Прототип карты: сшивки SM-B (sm_stitch.py) → proto/tiles/ (вне git).
+
+  python sm_proto.py [pxm=300]
+Берёт sm/stitch_<ярус>_key_<pxm>.png (а если его нет — sm/stitch_<ярус>_key.png, 150 px/м) и пишет:
+  proto/tiles/<ярус>_ov.webp            — весь ярус одной картинкой (длинная сторона 4096), видна сразу;
+  proto/tiles/<ярус>/<ряд>_<кол>.webp   — куски 1024×1024 полной чёткости, ui.js подгружает их при приближении;
+  proto/tiles/tiles.json                — {levels:[{lvl,file,x0,y1,w_m,h_m,grid:{dir,px,cols,rows,W,H}}]}.
+Порода остаётся тёмной, как в принятой сшивке: карта — одна картинка, а не вырезки комнат на светлом листе.
+"""
+import json, sys, shutil
+from pathlib import Path
+from PIL import Image
+
+Image.MAX_IMAGE_PIXELS = None
+SM = Path("E:/Projects/bunker-media/places/experiment/sm")
+OUT = Path(__file__).resolve().parent / "proto" / "tiles"
+opt = dict(a.split("=", 1) for a in sys.argv[1:] if "=" in a)
+PXM = int(opt.get("pxm", 300))
+TILE, OV = 1024, 4096
+
+OUT.mkdir(parents=True, exist_ok=True)
+for old in ("level_up.webp", "level_low.webp"):
+    if (OUT / old).exists(): (OUT / old).unlink()
+old = json.load(open(OUT / "tiles.json", encoding="utf-8")) if (OUT / "tiles.json").exists() else {}
+levels = []
+for lvl in ("up", "low"):
+    src, meta = SM / f"stitch_{lvl}_key_{PXM}.png", SM / f"stitch_{lvl}_key_{PXM}.json"
+    if not src.exists():
+        src, meta = SM / f"stitch_{lvl}_key.png", SM / f"stitch_{lvl}_key.json"
+    st = json.load(open(meta)); im = Image.open(src).convert("RGB"); W, H = im.size; p = st["px_per_m"]
+    k = OV / max(W, H)
+    im.resize((round(W * k), round(H * k)), Image.LANCZOS).save(OUT / f"{lvl}_ov.webp", quality=88, method=4)
+    d = OUT / lvl
+    if d.exists(): shutil.rmtree(d)
+    d.mkdir()
+    cols, rows = -(-W // TILE), -(-H // TILE)
+    for r in range(rows):
+        for c in range(cols):
+            im.crop((c * TILE, r * TILE, min(W, (c + 1) * TILE), min(H, (r + 1) * TILE))).save(d / f"{r}_{c}.webp", quality=86, method=4)
+    levels.append(dict(lvl=lvl, file=f"{lvl}_ov.webp", x0=st["x0"], y1=st["y1"], w_m=W / p, h_m=H / p,
+                       grid=dict(dir=lvl, px=TILE, cols=cols, rows=rows, W=W, H=H, px_per_m=p)))
+    print(lvl, src.name, f"{W}×{H}", f"{p} px/м", f"{cols}×{rows} кусков", flush=True)
+json.dump(dict(levels=levels, redo={}, src="sm_proto.py"), open(OUT / "tiles.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
