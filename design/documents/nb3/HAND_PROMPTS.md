@@ -74,3 +74,23 @@ HW-K1. Make a flat scan of a plain white office sheet where one man writes evide
 **Автор 11.12 о пасте Коннора: чёрная.** Красная «слишком акцентная — игрок подумает, что это подсказка, а номер
 фоновый». На протоколе 32 номер Коннора и подпись Пирс (чёрная по канону) — одного цвета; различие там — почерком.
 Вырезки HW-K1 правый столбец → `hand/connor_tape_1…7.png` (паста `#1b1b22`).
+
+## Подписи — заход TECH 11.12 (просьба автора: «сразу все подписи наших персонажей, которых ещё нет, через NB3»)
+
+Один чат /u/0/, Images only, High; в начале каждого — «New task, a different person». Кадры —
+`bunker-media/probes/doc_aging/signatures/nb3_SIG-D2|K2|L2|M2|C1|R1|T1.jpg`, показ — `.preview/docs-tech-psych/sig_*.jpg`
+(цифры 1–6 по рядам). Прежние SIG-D/K/L/M (VOICE, 10.12) — слишком ровные, как пропись; Эмма — у VOICE (SIG-E1).
+Цвет на листе — перекраска вырезки в пасту по таблице «Пасты» (`HANDS.md`); Лея — карандаш с самого кадра.
+
+- **SIG-D2 Дэн** — «Д. Миллер», тёмно-синяя шариковая, угловато, полупечатно, хвост-черта.
+- **SIG-K2 Кейт** — «К. Уолш», мелко, быстро, наклон, «Уо» ясно, дальше волна с длинным хвостом, нажим.
+- **SIG-L2 Лея** — «Л. Моро», мягкий графитный карандаш, широкие петли, лёгкий росчерк.
+- **SIG-M2 Мика** — «М. Сато», мелкие быстрые печатные, чёрточка после.
+- **SIG-C1 Коннор** — «Б. Коннор», чёрная шариковая, деловито, «нн» слитно, короткое подчёркивание.
+- **SIG-R1 Ричард Хейл** — «Р. Хейл», чёрная, высокое «Р», сжатая фамилия, длинная прямая черта вправо.
+- **SIG-T1 Том Бернар** — «Т. Бернар», синяя, свободно, округло, петля на конце.
+
+Общий хвост промптов: «It must look like a real signature signed hundreds of times: fast, personal, confident, characterful,
+not calligraphy, not a font, not school copybook. Natural ballpoint ink: pressure changes, thin tapered ends, tiny ink blobs
+where the pen paused. Each about 4 to 5 cm wide. Nothing else on the paper: no lines, no printed text, no numbers, no labels,
+no other words.» Полные тексты — в истории чата сессии TECH 11.12; характер каждого — строкой выше.
