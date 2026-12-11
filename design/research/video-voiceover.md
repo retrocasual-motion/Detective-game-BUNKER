@@ -102,3 +102,7 @@ a neutral American or British accent». Первая попытка — «I enco
   низкий тёплый голос, сильный французский акцент, горловое R, французские гласные, мягкое th, без h, ударение в
   конце фраз. Основы: V1 Vindemiatrix (gentle), V2 Sulafat (warm), V3 Despina (smooth). Файлы —
   `bunker-media/references/locations/interview_set/voice_flow/`. Ждёт выбора автора; голос ещё не сохранён.
+- Автор 11.12: нравится V3 Despina — женственнее, моложе, тёплый, акцент средний. Сохранён во Flow как голос
+  «Lea V3 Despina» (то же описание). V3b — проба при сохранении: тот же голос, звучит чуть иначе (проба каждый раз
+  заново). Ещё две похожие, описание мягче («young… gentle, warm, tender, feminine… moderate French accent, not
+  exaggerated, soft French R»): V4 Despina, V5 Leda (youthful). Ждут выбора.
