@@ -5,7 +5,7 @@
   Тот же бланк VAULTLINE, что у 11 и 12 (ART-152): отпечатан заранее тёмно-серым; шапка (дата, день, «осмотр провёл»)
   заполнена на принтере объекта (чёрный тонер, лист чуть криво — как у 11). Галочки, «нет», дата у подписи — рукой
   Д. Миллера (паста #2a3050, как его подпись D2-2); подпись «Принял» — А. Коул (SIG-A2-3, #1f2f7c).
-  Черновой вид: «нет» и «30.09» — шрифтом (.font); в чистовой — рука NB3 (ART-153).
+  «нет» и «30.09» — рука Дэна NB3 (HW-D3b, ART-153); прежний шрифт — #font=1.
   Слои: #layer=print | miller | cole | all
 -->
 <html lang="ru"><head><meta charset="utf-8">
@@ -43,6 +43,7 @@
   .miller{font-family:"Neucha",cursive;color:#2a3050;font-size:21px;-webkit-text-stroke:.3px #2a3050}
   .sig{position:absolute;display:block}
   .tick{position:absolute;overflow:visible}
+  body:not(.font) .hand.font{display:none} body.font .hw{display:none}
   body:not([data-layer="all"]) .L-print, body:not([data-layer="all"]) .L-miller,
   body:not([data-layer="all"]) .L-cole{visibility:hidden}
   body[data-layer="print"] .L-print, body[data-layer="miller"] .L-miller, body[data-layer="cole"] .L-cole{visibility:visible}
@@ -75,14 +76,17 @@
     <div class="foot"><span>VAULTLINE · техническая служба объекта</span><span>хранить в папке инженера</span></div>
   </div>
   <div id="ticks" class="L-miller"></div>
-  <div class="hand miller L-miller" id="none" style="transform:rotate(-.8deg)">нет</div>
+  <!-- «нет» и дата — рука Дэна NB3 HW-D3b ряд 1 (11.12), паста #2a3050; шрифт — #font=1 -->
+  <img class="sig L-miller hw" id="none" src="file:///E:/Projects/bunker-media/probes/doc_aging/hand/dan_net_D3-1_1.png" style="width:46px">
+  <div class="hand miller L-miller font" id="noneF" style="transform:rotate(-.8deg)">нет</div>
   <img class="sig L-miller" id="sigM" src="file:///E:/Projects/bunker-media/probes/doc_aging/signatures/dan_sig_D2-2.png" style="width:150px;transform:rotate(-2deg)">
   <img class="sig L-cole" id="sigC" src="file:///E:/Projects/bunker-media/probes/doc_aging/signatures/adam_full_A2-3.png" style="width:150px;transform:rotate(-3deg)">
-  <div class="hand miller L-miller" id="date" style="letter-spacing:1px;transform:rotate(-1deg)">30.09</div>
+  <img class="sig L-miller hw" id="date" src="file:///E:/Projects/bunker-media/probes/doc_aging/hand/dan_date10_D3-1_1.png" style="width:74px">
+  <div class="hand miller L-miller font" id="dateF" style="letter-spacing:1px;transform:rotate(-1deg)">30.09</div>
 </div>
 <script>
   const P=Object.fromEntries(location.hash.slice(1).split('&').filter(Boolean).map(s=>s.split('=')));
-  document.body.dataset.layer=P.layer||'all';
+  document.body.dataset.layer=P.layer||'all'; if(P.font) document.body.classList.add('font');
   let s=(+P.seed||1)*2654435761%4294967296;
   const rnd=()=>((s=(s*1664525+1013904223)%4294967296)/4294967296);
   const pg=document.getElementById('page').getBoundingClientRect();
@@ -109,11 +113,14 @@
     T.appendChild(sv);
   });
   const nt=R(document.querySelector('.note')); const no=document.getElementById('none');
-  no.style.left=(nt.x+96)+'px'; no.style.top=(nt.y+4)+'px';
+  // рука: верх картинки — по базовой линии почерка (низ полосы букв на 4–5 px выше линейки), 6,6 px кадра NB3 на px CSS
+  no.style.left=(nt.x+96)+'px'; no.style.top=(nt.y+32-5-127/6.6)+'px';
+  const nf=document.getElementById('noneF'); nf.style.left=(nt.x+96)+'px'; nf.style.top=(nt.y+4)+'px';
   const m=R(document.getElementById('sgM')), c=R(document.getElementById('sgC')), d=R(document.getElementById('sgD'));
   const sm=document.getElementById('sigM'); sm.style.left=(m.x+40)+'px'; sm.style.top=(m.y-14)+'px';
   const sc=document.getElementById('sigC'); sc.style.left=(c.x+36)+'px'; sc.style.top=(c.y-10)+'px';
-  const dt=document.getElementById('date'); dt.style.left=(d.x+22)+'px'; dt.style.top=(d.y+20)+'px';
+  const dt=document.getElementById('date'); dt.style.left=(d.x+22)+'px'; dt.style.top=(d.y+56-5-147/6.6)+'px';
+  const df=document.getElementById('dateF'); df.style.left=(d.x+22)+'px'; df.style.top=(d.y+20)+'px';
   document.fonts.ready.then(()=>document.body.dataset.ready='1');
 </script>
 </body></html>

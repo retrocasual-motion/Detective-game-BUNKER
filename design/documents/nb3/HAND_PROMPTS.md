@@ -122,3 +122,11 @@ strokes, slightly lighter where the pen moved fast, tiny ink blobs at a few stro
 colour dark blue. Light pressure. No other text, no numbers, no lines, no shadows, no objects.» Кадр `signatures/nb3_SIG-L3.jpg`;
 выбрана ячейка 4 — ближе всех к L2-6 по наложению (0,996). Вырезка `leah_sig_L3-4.png`, паста `#2e3a78` (ручка бюро на
 столе для подписи; ни у кого в протоколах такой нет). Протокол 31 стр. 2 пересобран.
+
+### HW-D3 / HW-D3b — Дэн, «нет» и дата «30.09» в акте 10 (11.12, /u/1/, картинка 1 — его строки из акта 11)
+
+Картинка 1 — `dan_done_D1-1_{1,2}.png` на белом (`.preview/docs-tech-psych/dan_hand_ref.jpg`). HW-D3: два столбца,
+«нет» ×6 и «30.09» ×6. Даты вышли сразу; «т» в «нет» NB3 написал прописной (как «m»), у Дэна «т» печатная (как
+в «стяжкой», «только») → HW-D3b в том же чате: «т как маленькая печатная T, никогда как m». Кадр
+`hand/nb3_HW-D3b_1.jpg`; ряд 1 → `hand/dan_net_D3-1_1.png`, `hand/dan_date10_D3-1_1.png` (паста #2a3050).
+В вёрстке — 6,6 px кадра на px CSS (как строки Дэна в акте 11), базовая линия на 5 px выше линейки; шрифт — `#font=1`.
