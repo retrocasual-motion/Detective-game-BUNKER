@@ -420,6 +420,26 @@ svg.addEventListener("pointerup", (e) => {
   onMapClick(e);
 });
 svg.addEventListener("pointerleave", () => { if (!down) { hover = null; drawEdit(); } });
+// 11.12: два пальца на телефоне — приближение щипком (сдвиг одним пальцем — как мышью)
+const touches = new Map(); let pinch = null;
+const pinchGeo = () => { const [a, b] = [...touches.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; };
+svg.addEventListener("pointerdown", (e) => {
+  if (e.pointerType !== "touch") return;
+  touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (touches.size === 2) { down = null; pinch = pinchGeo(); }
+}, true);
+svg.addEventListener("pointermove", (e) => {
+  if (!touches.has(e.pointerId)) return;
+  touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (!pinch || touches.size !== 2) return;
+  e.stopImmediatePropagation();
+  const p = pinchGeo(), u = unit();
+  vb = { ...vb, x: vb.x - (p.mx - pinch.mx) * u, y: vb.y - (p.my - pinch.my) * u }; applyVb();
+  if (p.d > 0 && pinch.d > 0) { const q = toSvg(p.mx, p.my); zoomAt(pinch.d / p.d, q.x, q.y); }
+  pinch = p;
+}, true);
+const touchEnd = (e) => { touches.delete(e.pointerId); if (touches.size < 2 && pinch) { pinch = null; down = null; } };
+svg.addEventListener("pointerup", touchEnd, true); svg.addEventListener("pointercancel", touchEnd, true);
 svg.addEventListener("contextmenu", (e) => { e.preventDefault(); if (editWps.length) { editWps.pop(); drawEdit(); } });
 // фишку, утащенную с плана на список слева, убираем
 window.addEventListener("pointerup", (e) => {
