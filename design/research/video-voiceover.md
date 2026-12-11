@@ -30,3 +30,27 @@ down, it didn't happen.» Поведение по канону Эммы (точ�
   перевод снимает задачу губ под русский голос, Omni держит лицо и руки лучше. Улики в кадре (кольцо Леи,
   линия ручки у Мики) — проверять стоп-кадрами в каждом ролике.
 - 720p: для чистовика — апскейл.
+
+**Автор 11.12:** «слово в слово» — SP_EM_1 сказала заданный текст точно.
+
+## Проба Леи SP_LE_1 — не получилась из-за перегрузки Google (11.12)
+
+Кадр `lea/interview_m_v2/LE_IS_M_v5` (принят 05.12, веснушки), для загрузки — 2720 × 1530 JPG.
+- /u/1/ (Ultra): «I seem to be encountering an error» — четвёртый отказ подряд с утра.
+- /u/0/ (Pro): «I'm experiencing unusually high traffic right now generating videos and am at full capacity.
+  Please try again later» — дважды. Значит, и отказы /u/1/, вероятнее всего, перегрузка, а не лимит:
+  Gemini о лимите прямо не пишет.
+
+**Голос Леи в генерации** (по канону: Франция, 32, несколько лет в США, преподаёт рисование; ART-56 — женский, тихий,
+лёгкое грассирование; акцент — только лёгкий): *a soft, quiet, slightly low female voice, unhurried, speaking good
+careful English with a light French accent, a soft guttural French r, slight pauses between phrases.*
+**Манера:** тихая, наблюдательная, тёплая, но закрытая; нога на ногу (поза кадра LP-D); руки двигаются мягко;
+на секунду отводит взгляд, подбирая слово; раз трогает узел платка; заправляет прядь; смотрит на собеседника
+чуть дольше обычного; усталая полуулыбка. **Не** трогает безымянный палец: след кольца — намёк ролика 05,
+жест его подсветил бы (P-1).
+**Текст пробы (технический, не канон):** «I teach drawing. Mostly children, and some adults in the evenings.
+Why this programme? Honestly... I wanted to be somewhere very quiet for a while.»
+
+Запас: Higgsfield Seedance 2.5 (omni_reference, первый кадр, звук), 10 с, 720p — 70 кредитов
+(`quote:hwX_0GPCk44U35cMy6AAqQ`). Там же есть готовый **дубляж ElevenLabs на русский** (модель `dubbing`,
+`target_language: rus`) — пригодится для проверки закадрового перевода.
