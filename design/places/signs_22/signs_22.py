@@ -31,7 +31,7 @@ if which == '2201':
     x0, x1, y0, y1 = 2608, 2720, 966, 1098
     plate = im[y0:y1, x0:x1].copy(); lum = plate.mean(2)
     arrow = lum > np.percentile(lum, 93)
-    ink = np.median(plate[arrow], 0)                       # цвет исходной стрелки
+    ink = np.median(plate[arrow], 0)*0.5 + np.array([222., 212., 178.])*0.5   # между стрелкой кадра и чистым кремом (автор 12.12: «средний вариант»)
     ochre = np.median(plate[~arrow], 0)
     # снять старую стрелку: охра + фактура таблички (верхняя полоса без стрелки)
     amk = cv2.dilate(arrow.astype(np.uint8), np.ones((9, 9), np.uint8))
@@ -48,12 +48,12 @@ if which == '2201':
         k = K; ax, ay = 10*k, 22*k
         d.polygon([(ax, ay), (ax+14*k, ay-11*k), (ax+14*k, ay-4*k), (ax+40*k, ay-4*k), (ax+40*k, ay+4*k),
                    (ax+14*k, ay+4*k), (ax+14*k, ay+11*k)], fill=255)
-        fb, fs = font(17, 'SemiBold Condensed'), font(12, 'SemiBold Condensed')
+        fb, fs = font(17, 'Bold Condensed'), font(12, 'Bold Condensed')
         d.text((10*k, 44*k), "НИЖНИЙ", font=fb, fill=255); d.text((10*k, 64*k), "УРОВЕНЬ", font=fb, fill=255)
         d.line((10*k, 88*k, w-12*k, 88*k), fill=255, width=int(1.3*k))
         d.text((10*k, 94*k), "узел связи", font=fs, fill=255); d.text((10*k, 110*k), "кладовая", font=fs, fill=255)
     quad = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
-    m = mask_in_quad(draw, x1-x0, y1-y0, quad, 0.75)
+    m = mask_in_quad(draw, x1-x0, y1-y0, quad, 0.4)
     edge = np.zeros((Hh, W), np.float32); edge[:, :2717] = 1   # правый край закрыт колонной
     m *= edge
     shade = np.clip(cv2.GaussianBlur(out_im.mean(2), (0, 0), 6)/np.median(cv2.GaussianBlur(out_im.mean(2), (0, 0), 6)[y0:y1, x0:x1]), 0.85, 1.12)[..., None]
@@ -65,13 +65,13 @@ else:
     reg = im[100:230, 2255:2535].reshape(-1, 3); lum = reg.mean(1)
     frame = np.median(reg[lum > np.percentile(lum, 98)], 0)         # светлая рамка короба
     red = np.median(im[140:170, 2320:2480].reshape(-1, 3), 0)
-    ink = frame*0.85 + red*0.15                                      # погашенный короб: белые буквы под красным стеклом
+    ink = (frame*0.85 + red*0.15)*1.35                               # погашенный короб: белые буквы под красным стеклом; ярче (автор 12.12)
     qw, qh = 240, 62
     def draw(d, w, h):
-        f = font(31, 'SemiBold')
+        f = font(32, 'Bold')
         t = "ВЫХОД"; bb = d.textbbox((0, 0), t, font=f)
         d.text(((w-(bb[2]-bb[0]))/2-bb[0], (h-(bb[3]-bb[1]))/2-bb[1]), t, font=f, fill=255)
-    m = mask_in_quad(draw, qw, qh, quad, 0.6)
+    m = mask_in_quad(draw, qw, qh, quad, 0.4)
     res = im*(1-m[..., None]) + ink*m[..., None]
     print('ink', ink.round(), 'frame', frame, 'red', red)
 Image.fromarray(np.clip(res, 0, 255).astype('uint8')).save(out)
