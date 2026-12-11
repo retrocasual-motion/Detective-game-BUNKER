@@ -326,11 +326,12 @@
    "group": "connor"
   },
   {
-   "file": "E:/Projects/bunker-media/probes/doc_aging/27/k2_4.png",
-   "x": 1080,
-   "y": 1730,
+   "file": "E:/Projects/bunker-media/probes/doc_aging/signatures/connor_sig_C1-4.png",
+   "x": 1060,
+   "y": 1736,
    "ink": "#1b1b22",
-   "group": "connor"
+   "width_mm": 28,
+   "rot": 0
   }
  ]
 }

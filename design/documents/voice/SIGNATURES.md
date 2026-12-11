@@ -194,5 +194,5 @@ SIG-E1. A flat scan of a plain white office sheet with six different versions of
 
 **Автор 11.12: подпись Эммы — №6.** Повторы для описи 27 — SIG-E2 (`signatures/nb3_SIG-E2.jpg`, картинка 1 — №6):
 «the same woman signs this exact signature four more times, as on four different forms on the same morning … each one
-naturally a little different … not copies». Подписи Дэна для 27 — SIG-D2 тем же приёмом (картинка 1 — `dan_sig_D-1`).
+naturally a little different … not copies». Подписи Дэна для 27 — SIG-D2v (`nb3_SIG-D2v.jpg`) тем же приёмом (картинка 1 — `dan_sig_D-1`).
 
