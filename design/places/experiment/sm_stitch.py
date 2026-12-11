@@ -363,6 +363,29 @@ def main(lvl, pairs):
                 k_ = slice(r0 - a0_, r0 - a0_ + min(2048, Hc - r0))
                 wallband[r0:r0 + 2048] |= ring[r0:r0 + 2048] & (flat | pink)[k_]
             del ring
+            # 11.12: узкие языки генерации, затёкшие в верх стены (полоса 10–15 см между двумя кусками верха) — закрыть
+            kc = int(0.18 * PXM) | 1
+            cl = np.zeros_like(wallband)
+            for r0 in range(0, Hc, 2048):
+                a0_, a1_ = max(0, r0 - kc), min(Hc, r0 + 2048 + kc)
+                c_ = cv2.morphologyEx(wallband[a0_:a1_].astype(np.uint8), cv2.MORPH_CLOSE,
+                                      cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (kc, kc))) > 0
+                cl[r0:r0 + 2048] = c_[r0 - a0_: r0 - a0_ + min(2048, Hc - r0)]
+            cl &= ~wallband & ~rock
+            # только языки (граница почти вся — бетон или скала), не выемки края у стены: их закрытие даёт фестоны
+            nl, lab_ = cv2.connectedComponents(cl.astype(np.uint8), connectivity=8, ltype=cv2.CV_32S)
+            if nl > 1:
+                labd = ndimage.grey_dilation(lab_, size=(3, 3))
+                bd = (labd > 0) & (lab_ == 0)
+                solid = bd & (wallband | rock)
+                n_s = np.bincount(labd[solid], minlength=nl); n_a = np.bincount(labd[bd], minlength=nl)
+                ok_ = (n_s >= 0.8 * np.maximum(n_a, 1)); ok_[0] = False
+                del labd, bd, solid
+                cl = ok_[lab_]
+            del lab_
+            print("верх стен: закрыто языков, пикс.:", int(cl.sum()), flush=True)
+            if os.environ.get("SM_DBG"): np.save(SM / f"dbg_close_{lvl}.npy", np.packbits(cl))
+            wallband |= cl; del cl
             # ступени кромки (маска с 2K-генерации, растянутая до 300 px/м) — сгладить
             for r0 in range(0, Hc, 2048):
                 a0_, a1_ = max(0, r0 - 16), min(Hc, r0 + 2048 + 16)

@@ -3,7 +3,7 @@
 Пурпурный ключ верха стен перед апскейлом заливается тоном верха стен (TOP_RGB из sm_stitch): SeedVR2 рисует у
 пурпура зелёную кайму на гранях стен. Маску ключа сшивка берёт из исходной генерации, цвет — из апскейла.
 Масштаб: ≥ 2×, до ~640 пикс./м (сшивка 300), не больше 3× и 8192 пикс. по длинной стороне.
-Вход: sm_lists.json, gen/nb3_sm/<метка>.jpg, sm/post_up_*.jpg. Выход: gen/nb3_sm_up/<метка>.png, sm/up/post_up_*.png.
+Вход: sm_lists.json, gen/nb3_sm/<метка>.jpg, sm/post_<ярус>.json (правки рамкой). Выход: gen/nb3_sm_up/<метка>.png, sm/up/post_up_*.png.
 Запуск: python design/places/experiment/sm_upscale.py [метка …]   (без меток — все; готовые пропускаются)
 """
 import json, math, os, subprocess, sys, time
@@ -103,7 +103,8 @@ def main(only):
             n, lab = p.split("=")
             w = cv2.imread(str(GEN / f"{lab}.jpg")).shape[1]
             jobs.append((lab, GEN / f"{lab}.jpg", UP / f"{lab}.png", w / meta[n]["w_m"]))
-    for pe in json.load(open(SM / "post_up.json", encoding="utf-8")):
+    for pe in [e for lv in ("up", "low") if (SM / f"post_{lv}.json").exists()
+               for e in json.load(open(SM / f"post_{lv}.json", encoding="utf-8"))]:   # 11.12: и правки рамкой RB-*
         s = SM / pe["file"]
         jobs.append((s.stem, s, SM / "up" / (s.stem + ".png"), pe.get("px_per_m", 150) * cv2.imread(str(s)).shape[1] / pe["w"]))
     UP.mkdir(parents=True, exist_ok=True); (SM / "up").mkdir(exist_ok=True)
