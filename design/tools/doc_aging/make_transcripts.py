@@ -38,7 +38,7 @@ TAPES = {'36': 1, '34': 2, '32': 3, '35': 4, '30': 5, '33': 6, '31': 7}   # по
 HAND = 'file:///E:/Projects/bunker-media/probes/doc_aging/hand/connor_tape_{n}.png'
 SIGS = {   # подпись опрашиваемого, его паста (HANDS.md); выбор автора 11.12
     '30': 'file:///E:/Projects/bunker-media/probes/doc_aging/signatures/dan_sig_D2-2.png',
-    '31': 'file:///E:/Projects/bunker-media/probes/doc_aging/signatures/leah_sig_L2-6.png',      # карандаш
+    '31': 'file:///E:/Projects/bunker-media/probes/doc_aging/signatures/leah_sig_L3-4.png',      # ручка бюро, синяя #2e3a78 (автор 11.12: не карандаш)
     '32': 'file:///E:/Projects/bunker-media/probes/doc_aging/signatures/emma_sig_E1-6.png',
     '33': 'file:///E:/Projects/bunker-media/probes/doc_aging/signatures/mika_sig_M2-4.png',
     '34': 'file:///E:/Projects/bunker-media/probes/doc_aging/signatures/gabriel_sig_G6-4.png',   # латиницей (канон)

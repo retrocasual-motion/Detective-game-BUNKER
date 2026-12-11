@@ -110,3 +110,15 @@ no other words.» Полные тексты — в истории чата се�
 вырезана заново из превью, которое видел автор: `nb3_SIG-D2_preview.jpg` (1100×1040, сетка 2×3), рамка 548,68,1000,280 →
 443×208 px; на листе подпись около 88 px высотой, разрешения хватает. Неверная вырезка — `signatures/old/`. Протокол 30,
 стр. 2 пересобран. Паста передаётся с «#» (`--ink "#2a3050"`): без него инструмент читает цвет со сдвигом.
+
+**SIG-L3 (11.12): подпись Леи ручкой.** Автор: бюро не дало бы расписаться карандашом, форму L2-6 оставить. Картинка 1 —
+вырезка L2-6 на белом (`.preview/docs-tech-psych/up/leah_sig_ref.png`). Промпт: «SIG-L3. Image 1 is a signature written in
+pencil. Make a flat top-down scan of a sheet of plain white office paper on which the same woman signed the same signature
+six times with an ordinary blue ballpoint pen, arranged in a neat grid of 2 columns and 3 rows with lots of white space
+between them. Every copy must keep exactly the shape of Image 1: the same letters "Л. Моро", the same big looping Л, the
+same dot, the same tall М, the same small оро, the same long wavy underline going down-left — same proportions, slant and
+size, only the natural small differences of a real person signing again. Ballpoint line: thin, even width, smooth continuous
+strokes, slightly lighter where the pen moved fast, tiny ink blobs at a few stroke starts, no pencil grain, no shading. Ink
+colour dark blue. Light pressure. No other text, no numbers, no lines, no shadows, no objects.» Кадр `signatures/nb3_SIG-L3.jpg`;
+выбрана ячейка 4 — ближе всех к L2-6 по наложению (0,996). Вырезка `leah_sig_L3-4.png`, паста `#2e3a78` (ручка бюро на
+столе для подписи; ни у кого в протоколах такой нет). Протокол 31 стр. 2 пересобран.
