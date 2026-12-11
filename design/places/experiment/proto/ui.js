@@ -496,7 +496,9 @@ function drawTimeline(keepRange) {
   moving.forEach((who, r) => {
     const p = plans.get(who);
     const y = RULER + r * ROWH + 4;
-    el("rect", { x: X(p.start), y: y + 2, width: Math.max(3, X(p.arrive) - X(p.start)), height: 8, rx: 4, fill: P[who].c, opacity: 0.85 }, tl);
+    // D3 (11.12): полосу тянут за любое место — сдвигается вся поездка, длина пути та же
+    el("rect", { "data-bar": who, x: X(p.start), y: y - 2, width: Math.max(3, X(p.arrive) - X(p.start)), height: 16, fill: "transparent", style: "cursor:grab" }, tl);
+    el("rect", { x: X(p.start), y: y + 2, width: Math.max(3, X(p.arrive) - X(p.start)), height: 8, rx: 4, fill: P[who].c, opacity: 0.85, "pointer-events": "none" }, tl);
     const at = el("text", { x: X(p.arrive) + 6, y: y + 10, "font-size": 11, fill: "#2b2b2d" }, tl);
     at.textContent = fmt(p.arrive);
     const flag = el("g", { "data-flag": who, style: "cursor:ew-resize" }, tl);
@@ -513,14 +515,27 @@ const placePlayhead = () => { const ph = tl.querySelector("#ph"); if (ph) ph.set
 let tlDrag = null;
 tl.addEventListener("pointerdown", (e) => {
   const f = e.target.closest("g[data-flag]");
-  tlDrag = f ? { flag: f.dataset.flag } : { scrub: true };
+  const b = e.target.closest("rect[data-bar]");
+  if (b) {
+    // за какой конец ближе схватились, тот и встаёт ровно на секунду: приход из показаний ставится точно
+    const p = plans.get(b.dataset.bar), t = tAt(e.clientX);
+    tlDrag = { flag: b.dataset.bar, off: t - p.start, dur: p.arrive - p.start, snapEnd: t > (p.start + p.arrive) / 2 };
+  } else tlDrag = f ? { flag: f.dataset.flag } : { scrub: true };
   tl.setPointerCapture(e.pointerId);
   tlMove(e);
 });
 function tlMove(e) {
   if (!tlDrag) return;
-  const t = Math.round(Math.max(t0, Math.min(t1, tAt(e.clientX))));
-  if (tlDrag.flag) { state.toks[tlDrag.flag].start = t; replan(); drawRoutes(); drawTimeline(true); frame(); renderPop(); }
+  const raw = Math.max(t0, Math.min(t1, tAt(e.clientX)));
+  const t = Math.round(raw);
+  if (tlDrag.flag) {
+    let st = t;
+    if (tlDrag.off !== undefined) {
+      const s0 = raw - tlDrag.off;
+      st = tlDrag.snapEnd ? Math.round(s0 + tlDrag.dur) - tlDrag.dur : Math.round(s0);
+    }
+    state.toks[tlDrag.flag].start = st; replan(); drawRoutes(); drawTimeline(true); frame(); renderPop();
+  }
   else { state.t = t; frame(); }
 }
 tl.addEventListener("pointermove", tlMove);
