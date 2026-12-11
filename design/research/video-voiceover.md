@@ -106,3 +106,8 @@ a neutral American or British accent». Первая попытка — «I enco
   «Lea V3 Despina» (то же описание). V3b — проба при сохранении: тот же голос, звучит чуть иначе (проба каждый раз
   заново). Ещё две похожие, описание мягче («young… gentle, warm, tender, feminine… moderate French accent, not
   exaggerated, soft French R»): V4 Despina, V5 Leda (youthful). Ждут выбора.
+- Автор 11.12 про V4/V5: акцент слишком сильный, нужен средний; голос чуть ниже. Вывод: слова «French R», примеры
+  «Frrance» и «strong» модель утрирует — убраны. Новые пробы (описание: fluent English, «a little lower in pitch»,
+  «light, natural French accent… subtle, slight French lilt, softened vowels, the R barely French… not exaggerated»):
+  V6 Despina (лёгкий), V7 Despina (только намёк: «faint hint… otherwise clear English», «lower in pitch»),
+  V8 Vindemiatrix (как V6). Ждут выбора.
