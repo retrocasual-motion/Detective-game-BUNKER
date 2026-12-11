@@ -165,21 +165,31 @@ node("hz_door", Eo.P(24.25, 1.15), 4, "дверь хоз. помещения", "
 node("hz_in", hz.P(24.25, 3.6), 4, "хоз. помещение", "room", "Хоз. помещение")
 for c, d_, r_ in (("c_k", "off_door", "off_in"), ("c_k", "ank_door", "ank_in"), ("c_hz", "hz_door", "hz_in")):
     edge(c, d_, "door"); edge(d_, r_, "room")
-# жилой блок: ось x = −13 (карта A), комнаты по обе стороны, шлюз, аварийный выход, тоннель
-OLDR = {"Жилая 1": (2.0, "in"), "Жилая 3": (5.7, "in"), "Жилая 5": (9.4, "in"), "Душевая": (13.1, "in"),
-        "Жилая 2": (2.0, "out"), "Жилая 4": (5.7, "out"), "Жилая 6": (9.4, "out"), "Санузлы": (13.1, "out")}
+# жилой блок: ось — середина коридора (дуга rA), комнаты по обе стороны, шлюз, аварийный выход, тоннель.
+# 11.12: пары дверей — по настоящим комнатам модели (с wing_n=5 — восемь жилых, душевая и санузлы; узлы r_7, r_8),
+# точка в коридоре — на дуге rA под средним углом двух дверей пары (раньше — по старой раскладке на 4 пары).
+OLDR = {"Жилая 1": (2.0, "in"), "Жилая 3": (5.7, "in"), "Жилая 5": (9.4, "in"), "Жилая 7": (13.1, "in"), "Душевая": (13.1, "in"),
+        "Жилая 2": (2.0, "out"), "Жилая 4": (5.7, "out"), "Жилая 6": (9.4, "out"), "Жилая 8": (13.1, "out"), "Санузлы": (13.1, "out")}
+PAIRS = [(f"Жилая {2 * k + 1}", f"Жилая {2 * k + 2}") for k in range(8)] + [("Душевая", "Санузлы")]
+PAIRS = [pr for pr in PAIRS if pr[0] in M and pr[1] in M]
+rA_ = md["p"]["rA"]
 prev = "a_hall"
-for k, yy in enumerate((2.0, 5.7, 9.4, 13.1)):
+for k, pr in enumerate(PAIRS):
     nid = f"a_{k + 1}"
-    node(nid, mA.P(-13.0, yy), 4, f"коридор жилого блока — {k + 1}-я пара дверей", "corr")
-    edge(prev, nid, "corr", arc=R.P["rA"]); prev = nid
-    for nm, (y_, side) in OLDR.items():
-        if abs(y_ - yy) > 1e-6: continue
+    doors_ = []
+    for nm in pr:
+        y_, side = OLDR[nm]
         xd = -14.15 if side == "in" else -11.85
         xc = -16.25 if side == "in" else -9.75
         rid = "r_" + nm.split()[-1] if nm.startswith("Жилая") else ("shower" if nm == "Душевая" else "wc")
-        node(rid + "_door", mA.P(xd, yy) if False else M[nm].map.P(xd, yy), 4, f"дверь: {nm.lower()}", "door", nm)
-        node(rid, M[nm].map.P(xc, yy), 4, nm.lower(), "room", nm)
+        dp = M[nm].map.P(xd, y_)
+        doors_.append((nm, rid, dp, M[nm].map.P(xc, y_)))
+    phi_ = sum(polar(d[2])[0] for d in doors_) / len(doors_)
+    node(nid, W(phi_, rA_), 4, f"коридор жилого блока — {k + 1}-я пара дверей", "corr")
+    edge(prev, nid, "corr", arc=R.P["rA"]); prev = nid
+    for nm, rid, dp, cp in doors_:
+        node(rid + "_door", dp, 4, f"дверь: {nm.lower()}", "door", nm)
+        node(rid, cp, 4, nm.lower(), "room", nm)
         edge(nid, rid + "_door", "door"); edge(rid + "_door", rid, "room")
 node("a_lock", mA.P(-13.0, 15.15), 4, "коридор жилого блока — дверь шлюза", "corr")
 edge(prev, "a_lock", "corr", arc=R.P["rA"])
