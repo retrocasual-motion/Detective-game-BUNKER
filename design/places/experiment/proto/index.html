@@ -43,7 +43,9 @@
   #exitTag { position:absolute; display:none; align-items:center; gap:3px; padding:3px 4px; background:#0b0b0b; border:1px solid; z-index:5; }
   #exitTag button { width:24px; height:24px; border:1px solid #ecebe677; background:var(--bg); color:var(--ink); font:15px Bahnschrift, Arial; cursor:pointer; padding:0; }
   #exitTag button:hover { border-color:var(--ink); }
-  #exitTag b { font:16px Consolas, monospace; padding:0 8px; font-weight:normal; cursor:default; }
+  #exitTag input { font:16px Consolas, monospace; width:9ch; padding:2px 4px; margin:0 4px; text-align:center; background:transparent; color:var(--ink); border:1px solid transparent; outline:none; cursor:text; }
+  #exitTag input.edit { border-color:var(--y); background:#17191b; }
+  #exitTag input.bad { border-color:#e0533c; }
 
   /* правый столбец: ярусы, приближение, масштаб */
   #side { grid-row:2; grid-column:3; display:flex; flex-direction:column; align-items:center; padding:14px 0 18px; }
@@ -80,7 +82,7 @@
 <div id="roster"></div>
 <div id="map">
   <svg id="svg"></svg>
-  <div id="exitTag"><button data-d="-1" title="выход на 1 с раньше (Shift — на 10 с)">‹</button><b title="двойной щелчок — время ползунка"></b><button data-d="1" title="выход на 1 с позже (Shift — на 10 с)">›</button></div>
+  <div id="exitTag"><button data-d="-1" title="выход на 1 с раньше (Shift — на 10 с)">‹</button><input id="tin" readonly title="двойной щелчок — ввести время самому (8:44:43, 44:43 или 43)"><button data-d="1" title="выход на 1 с позже (Shift — на 10 с)">›</button></div>
 </div>
 <div id="side">
   <div id="lv"><button class="tile" data-lv="0" title="верхний ярус (Page Up)"><span>▲<br>ВЕРХ</span></button><button class="tile" data-lv="1" title="нижний ярус (Page Down)"><span>НИЗ<br>▼</span></button></div>

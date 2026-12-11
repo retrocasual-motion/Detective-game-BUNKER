@@ -11,7 +11,7 @@ import { buildGraph, planRoute, positionAt, pointAt, locate, areaAt, fmt, parseT
 const PEOPLE = [
   { who: "Адам Коул", id: "adam", ab: "А", c: "#c8c8cc" },
   { who: "Эмма Пирс", id: "emma", ab: "Э", c: "#5aa7e0" },
-  { who: "Дэн Миллер", id: "dan", ab: "Д", c: "#e0a24a" },
+  { who: "Дэн Миллер", id: "dan", ab: "Д", c: "#b65a43" },   // кирпичный (автор 11.12): оранжевый сливался с жёлтым интерфейса
   { who: "Кейт Уолш", id: "kate", ab: "К", c: "#a58be6" },
   { who: "Лея Моро", id: "lea", ab: "Л", c: "#4cc7c2" },
   { who: "Мика Сато", id: "mika", ab: "М", c: "#e58cc0" },
@@ -169,12 +169,18 @@ let playing = false;
 let showLbl = true;
 
 const liOfZ = (z) => (onLv(0, z) ? 0 : 1);
-function select(who) {
+// atStart — выбор со шкалы: показать ярус и место начала пути, где табличка времени выхода
+function select(who, atStart = false) {
   state.sel = who;
   editWps = [];
   hover = null;
-  const p = who && plans.get(who);
-  if (p) { const li = liOfZ(positionAt(p, state.t).z); if (li !== cur) setLevel(li); }
+  const p = who && plans.get(who), tok = who && state.toks[who];
+  if (atStart && tok) {
+    const a = tok.pts[0], li = LV.indexOf(a.lvl);
+    if (li !== cur) setLevel(li);
+    const [X, Y] = T(cur, a.x, a.y);
+    if (X < vb.x || X > vb.x + vb.w || Y < vb.y || Y > vb.y + vb.h) { vb = { ...vb, x: X - vb.w / 2, y: Y - vb.h / 2 }; applyVb(); }
+  } else if (p) { const li = liOfZ(positionAt(p, state.t).z); if (li !== cur) setLevel(li); }
   refresh();
 }
 
@@ -232,6 +238,7 @@ $("zout").onclick = () => zoomAt(1.3, vb.x + vb.w / 2, vb.y + vb.h / 2);
 document.querySelectorAll("#lv .tile").forEach((b) => (b.onclick = () => setLevel(+b.dataset.lv)));
 // служебное: T — плитки, L — подписи, 0 — весь ярус
 addEventListener("keydown", (e) => {
+  if (e.target.closest?.("input")) return;
   if (e.code === "KeyT" && TILES.length) { showTiles = !showTiles; applyLayers(); updateHi(); }
   if (e.code === "KeyL") { showLbl = !showLbl; applyLayers(); }
   if (e.code === "Digit0") { vb = FITL(cur); applyVb(); }
@@ -413,7 +420,7 @@ function placeExit() {
   if (!tok || playing || tok.pts[0].lvl !== LV[cur]) { exitTag.style.display = "none"; return; }
   exitTag.style.display = "flex";
   exitTag.style.borderColor = P[who].c;
-  exitTag.querySelector("b").textContent = hms(tok.start);
+  if (document.activeElement !== tin) tin.value = hms(tok.start);
   const a = tok.pts[0], [X, Y] = T(cur, a.x, a.y), s = toScreen(X, Y), m = $("map").getBoundingClientRect();
   // фишка ещё стоит на старте — табличку правее лица
   const p = plans.get(who), pos = p && positionAt(p, state.t);
@@ -430,7 +437,34 @@ exitTag.querySelectorAll("button").forEach((b) => (b.onclick = (e) => {
   const tok = state.toks[state.sel]; if (!tok) return;
   tok.start = Math.round(tok.start + Number(b.dataset.d) * (e.shiftKey ? 10 : 1)); refresh();
 }));
-exitTag.querySelector("b").ondblclick = () => { const tok = state.toks[state.sel]; if (tok) { tok.start = Math.round(state.t); refresh(); } };
+// двойной щелчок по времени — ввести самому: 8:44:43, 44:43 (тот же час) или 43 (та же минута); Enter — принять, Esc — отмена
+const tin = $("tin");
+function parseIn(str, ref) {
+  const p = str.trim().split(/[:.\s,]+/).filter(Boolean);
+  if (!p.length || p.length > 3 || p.some((x) => !/^\d{1,2}$/.test(x))) return null;
+  const n = p.map(Number), h0 = Math.floor(ref / 3600), m0 = Math.floor((ref % 3600) / 60);
+  const [h, m, s] = n.length === 3 ? n : n.length === 2 ? [h0, ...n] : [h0, m0, n[0]];
+  return h > 23 || m > 59 || s > 59 ? null : h * 3600 + m * 60 + s;
+}
+const endEdit = (apply) => {
+  const tok = state.toks[state.sel];
+  if (apply && tok) {
+    const t = parseIn(tin.value, tok.start);
+    if (t == null) { tin.classList.add("bad"); tin.select(); return false; }
+    tok.start = t;
+  }
+  tin.readOnly = true; tin.classList.remove("bad", "edit"); tin.blur();
+  if (tok) refresh();
+  return true;
+};
+tin.addEventListener("dblclick", () => { if (!state.toks[state.sel]) return; tin.readOnly = false; tin.classList.add("edit"); tin.focus(); tin.select(); });
+tin.addEventListener("keydown", (e) => {
+  e.stopPropagation();
+  if (e.key === "Enter") endEdit(true);
+  if (e.key === "Escape") endEdit(false);
+});
+tin.addEventListener("blur", () => { if (!tin.readOnly && !endEdit(true)) endEdit(false); });   // ушли с неверным временем — остаётся прежнее
+tin.addEventListener("input", () => tin.classList.remove("bad"));
 exitTag.addEventListener("pointerdown", (e) => e.stopPropagation());
 
 // ================================================================ мышь на карте
@@ -527,6 +561,7 @@ function onMapClick(e) {
   refresh();
 }
 document.addEventListener("keydown", (e) => {
+  if (e.target.closest?.("input")) return;   // время вводят в табличке — клавиши карты не срабатывают
   if (e.code === "Space") { e.preventDefault(); setPlaying(!playing); }
   if (e.key === "Escape") { if (editWps.length) { editWps = []; drawEdit(); } else select(null); }
   if ((e.key === "Backspace" || e.key === "Delete") && state.toks[state.sel]) {   // сбросить путь выбранной фишки
@@ -592,11 +627,14 @@ const placePlayhead = () => { const ph = tl.querySelector("#ph"); if (ph) ph.set
 let tlDrag = null;
 tl.addEventListener("pointerdown", (e) => {
   const nm = e.target.closest("[data-name]");
-  if (nm) { select(state.sel === nm.dataset.name ? null : nm.dataset.name); return; }
+  if (nm) { select(state.sel === nm.dataset.name ? null : nm.dataset.name, true); return; }
   const f = e.target.closest("[data-flag]"), b = e.target.closest("[data-bar]");
-  if (b) { const p = plans.get(b.dataset.bar); tlDrag = { who: b.dataset.bar, off: tAt(e.clientX) - p.start }; }
-  else if (f) tlDrag = { who: f.dataset.flag, off: 0 };
-  else tlDrag = { scrub: true };
+  if (b || f) {
+    // взялись за полосу или флажок — этот человек выбирается, табличка времени выхода на карте меняется вместе со шкалой
+    const who = b ? b.dataset.bar : f.dataset.flag;
+    if (state.sel !== who) select(who, true);
+    tlDrag = { who, off: b ? tAt(e.clientX) - plans.get(who).start : 0 };
+  } else tlDrag = { scrub: true };
   tl.setPointerCapture(e.pointerId);
   tlMove(e);
 });
