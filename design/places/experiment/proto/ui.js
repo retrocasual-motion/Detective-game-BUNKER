@@ -94,12 +94,13 @@ const LABEL = {
   "Снаряжение": "Снаряжение", "Душевая": "Душ", "Санузлы": "С/у", "Верхний коридор": "", "Нижний коридор": "", "Западная галерея": "",
 };
 const WALK = (s) => ["corr", "hall", "fill"].includes(s.kind) || s.name.startsWith("ниша");
-const LAY = [], LBL = [];
+const LAY = [], LSPEC = [];
+const LMODE = new URLSearchParams(location.search).get("lbl") || "0";
 
 function drawBase() {
   LV.forEach((lvl, li) => {
-    const lay = el("g", {}, gBase), lab = el("g", {}, gLbl);
-    LAY.push(lay); LBL.push(lab);
+    const lay = el("g", {}, gBase);
+    LAY.push(lay);
     const sp = data.spaces.filter((s) => s.lvl === lvl);
     // запасной план — если плиток нет (или выключены клавишей T)
     const gF = el("g", { class: "flat" }, lay);
@@ -115,20 +116,13 @@ function drawBase() {
     // тонкие контуры помещений поверх фото (схема бюро)
     for (const s of sp) for (const pl of s.polys)
       el("polygon", { points: ptsAttr(li, pl), fill: "none", stroke: "rgba(255,255,255,.38)", "stroke-width": 1, "vector-effect": "non-scaling-stroke" }, lay);
-    // подписи без плашек; экранный размер держится при приближении (applyVb)
+    // подписи — данные; рисует drawLabels() при каждом приближении (вид — ?lbl=0…4, варианты 11.12)
     for (const s of sp) {
       let name = LABEL[s.name] ?? s.name;
       if (s.name.startsWith("Жилая")) name = s.name.split("|")[0].split(" ").pop();
       if (!name) continue;
       const pl = s.polys.reduce((a, b) => (b.length > a.length ? b : a));
-      const [X, Y] = T(li, ...centroid(pl));
-      const lines = name.toUpperCase().split("\n");
-      lines.forEach((ln, i) => {
-        const tx = el("text", { "text-anchor": "middle", "font-family": "Bahnschrift, Arial Narrow, Arial", fill: s.zone === "stair" ? "#cfcdc6" : "#f1efe8",
-          "fill-opacity": 0.8, stroke: "#000", "stroke-opacity": 0.75, "paint-order": "stroke", class: "lbl", style: "font-stretch:75%" }, lab);
-        Object.assign(tx.dataset, { x: X, y: Y, i, n: lines.length });
-        tx.textContent = ln;
-      });
+      LSPEC.push({ li, lines: name.toUpperCase().split("\n"), c: centroid(pl), pl, stair: s.zone === "stair" });
     }
   });
   applyLayers();
@@ -144,10 +138,65 @@ function centroid(pl) {
 }
 function applyLayers() {
   LAY.forEach((n, li) => (n.style.display = li === cur ? "" : "none"));
-  LBL.forEach((n, li) => (n.style.display = li === cur && showLbl ? "" : "none"));
+  gLbl.style.display = showLbl ? "" : "none";
   svg.querySelectorAll("g.tiles").forEach((n) => (n.style.display = showTiles ? "" : "none"));
   svg.querySelectorAll("g.flat").forEach((n) => (n.style.display = showTiles ? "none" : ""));
   document.querySelectorAll("#lv .tile").forEach((b) => b.classList.toggle("on", +b.dataset.lv === cur));
+}
+
+// ================================================================ подписи помещений: пять видов на выбор (?lbl=)
+// 0 — как было: обводка; 1 — мягкая тень вместо обводки; 2 — маленькая плашка бюро; 3 — «краской на полу»
+// (растёт с приближением, в вытянутых помещениях — вдоль). Вынос наружу с линиями пробовал: на верхнем ярусе путаница линий.
+const FONT = "Bahnschrift, Arial Narrow, Arial";
+function axis(pl, c) {   // главная ось помещения: угол (мир) и размеры вдоль / поперёк
+  let xx = 0, yy = 0, xy = 0;
+  for (const [x, y] of pl) { const a = x - c[0], b = y - c[1]; xx += a * a; yy += b * b; xy += a * b; }
+  const th = 0.5 * Math.atan2(2 * xy, xx - yy), ux = Math.cos(th), uy = Math.sin(th);
+  let l0 = 1e9, l1 = -1e9, w0 = 1e9, w1 = -1e9;
+  for (const [x, y] of pl) { const a = x - c[0], b = y - c[1], p = a * ux + b * uy, q = -a * uy + b * ux; l0 = Math.min(l0, p); l1 = Math.max(l1, p); w0 = Math.min(w0, q); w1 = Math.max(w1, q); }
+  return { th, len: l1 - l0, wid: w1 - w0 };
+}
+function setShadow(u) {
+  let f = defs.querySelector("#lsh");
+  if (!f) { f = el("filter", { id: "lsh", x: "-30%", y: "-80%", width: "160%", height: "260%" }, defs);
+    el("feDropShadow", { dx: 0, dy: 0, "flood-color": "#000", "flood-opacity": 0.95 }, f); el("feDropShadow", { dx: 0, dy: 0, "flood-color": "#000", "flood-opacity": 0.6 }, f); }
+  const [a, b] = f.querySelectorAll("feDropShadow"); a.setAttribute("stdDeviation", 1.1 * u); b.setAttribute("stdDeviation", 3.2 * u);
+}
+function drawLabels(u) {
+  gLbl.innerHTML = "";
+  if (LMODE === "1") setShadow(u);
+  for (const L of LSPEC) {
+    if (L.li !== cur) continue;
+    const [X, Y] = T(cur, ...L.c), fill = L.stair ? "#cfcdc6" : "#f1efe8", n = L.lines.length;
+    const g = el("g", {}, gLbl);
+    const text = (x, y, s, at) => { const t = el("text", { x, y, "font-family": FONT, style: "font-stretch:75%", fill, "text-anchor": "middle", ...at }, g); t.textContent = s; return t; };
+    if (LMODE === "0") {
+      L.lines.forEach((ln, i) => text(X, Y + (i - (n - 1) / 2) * 14 * u + 4 * u, ln, { "font-size": 12 * u, "letter-spacing": 1.6 * u,
+        "fill-opacity": 0.8, stroke: "#000", "stroke-opacity": 0.75, "stroke-width": 3 * u, "paint-order": "stroke" }));
+    } else if (LMODE === "1") {
+      g.setAttribute("filter", "url(#lsh)");
+      L.lines.forEach((ln, i) => text(X, Y + (i - (n - 1) / 2) * 13.5 * u + 4 * u, ln, { "font-size": 11.5 * u, "letter-spacing": 2.2 * u, "fill-opacity": 0.95 }));
+    } else if (LMODE === "2") {
+      const ts = L.lines.map((ln, i) => text(X, Y + (i - (n - 1) / 2) * 12.5 * u + 3.6 * u, ln, { "font-size": 10.5 * u, "letter-spacing": 1.8 * u }));
+      const bb = ts.map((t) => t.getBBox()), x0 = Math.min(...bb.map((b) => b.x)), x1 = Math.max(...bb.map((b) => b.x + b.width));
+      const y0 = Math.min(...bb.map((b) => b.y)), y1 = Math.max(...bb.map((b) => b.y + b.height));
+      g.insertBefore(el("rect", { x: x0 - 5 * u, y: y0 - 2.5 * u, width: x1 - x0 + 10 * u, height: y1 - y0 + 5 * u,
+        fill: "rgba(11,11,11,.74)", stroke: "rgba(236,235,230,.42)", "stroke-width": u }), g.firstChild);
+    } else if (LMODE === "3") {
+      const A = axis(L.pl, L.c);
+      // вдоль комнаты — только у вытянутых (коридор, лестница, узкий склад); остальные и номера — ровно
+      const long = A.len / Math.max(0.1, A.wid) > 1.7 && !/^\d+$/.test(L.lines[0]);
+      let deg = long ? (-A.th * 180) / Math.PI : 0; if (deg > 90) deg -= 180; if (deg <= -90) deg += 180;
+      let fs = Math.max(0.3, Math.min(0.7, (long ? A.wid : Math.min(A.wid, A.len)) * 0.26)) * S;
+      if (!long) A.len = Math.min(A.wid, A.len) * 1.6;
+      g.setAttribute("transform", `rotate(${deg} ${X} ${Y})`);
+      g.setAttribute("style", "mix-blend-mode:screen");
+      const mk = () => { g.innerHTML = ""; return L.lines.map((ln, i) => text(X, Y + (i - (n - 1) / 2) * fs * 1.05 + fs * 0.36, ln,
+        { "font-size": fs, "letter-spacing": fs * 0.14, "font-weight": 600, "fill-opacity": 0.5 })); };
+      const w = Math.max(...mk().map((t) => t.getComputedTextLength()));
+      if (w > A.len * S * 0.82) { fs *= (A.len * S * 0.82) / w; mk(); }
+    }
+  }
 }
 
 // ================================================================ состояние
@@ -191,14 +240,7 @@ const SCALES = [0.1, 0.2, 0.5, 1, 2, 3, 5, 10, 20, 50];
 function applyVb() {
   svg.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
   const u = unit();
-  for (const t of gLbl.querySelectorAll("text.lbl")) {
-    const { x, y, i, n } = t.dataset;
-    t.setAttribute("x", x);
-    t.setAttribute("y", +y + (i - (n - 1) / 2) * 14 * u + 4 * u);
-    t.setAttribute("font-size", 12 * u);
-    t.setAttribute("stroke-width", 3 * u);
-    t.setAttribute("letter-spacing", 1.6 * u);
-  }
+  drawLabels(u);
   // масштаб: самое длинное круглое число метров, что помещается в 70 точек (столбец справа — 112)
   const pxm = S / u, m = [...SCALES].reverse().find((m) => m * pxm <= 70) || SCALES[0];
   $("scale").querySelector(".bar").style.width = `${Math.round(m * pxm)}px`;
