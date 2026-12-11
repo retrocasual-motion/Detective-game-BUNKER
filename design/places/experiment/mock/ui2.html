@@ -44,7 +44,7 @@ const sec = (t) => hms(t).padStart(8, "0");
 const dur = (s) => `${s.toFixed(1).replace(".", ",")} с`;
 
 // сцена — как в ui.html
-const T0 = 8 * 3600 + 44 * 60, NOW = T0 + 46, SP = 3, TA = T0 + 20, TB = T0 + 80;
+const T0 = 8 * 3600 + 44 * 60, NOW = T0 + 46, SP = 3, TA = T0 + 25, TB = T0 + 60;
 const SCENE = [
   { who: "emma", a: "co_in", b: "hall_c", start: T0 + 43 },
   { who: "kate", a: "med_desk", b: "r_2", start: T0 + 43 },
@@ -133,21 +133,25 @@ html(`<div class="tile" style="left:30px;top:730px;width:64px;height:64px"><svg 
   <div class="abs mono" style="left:18px;top:810px;width:88px;text-align:center;font-size:19px">${sec(NOW)}</div>
   <div class="tile" style="left:1506px;top:730px;width:70px;height:64px;font-size:20px">3×</div>
   <div class="abs" style="left:1506px;top:810px;width:70px;text-align:center;font-size:12px;opacity:.6">СКОРОСТЬ</div>`);
-const tl = document.getElementById("tl"), W_ = 1376, H_ = 164, LEFT = 40, RGT = W_ - 14, X = (t) => LEFT + (t - TA) / (TB - TA) * (RGT - LEFT);
-const txt = (x, y, s, o = {}) => { const t = el("text", { x, y, "font-family": o.f || "Consolas", "font-size": o.s || 12.5, fill: o.c || "#ecebe6", "text-anchor": o.a || "start", "font-weight": o.w || 400 }, tl); t.textContent = s; return t; };
+const tl = document.getElementById("tl"), W_ = 1376, H_ = 164, NAMEW = 128, LEFT = NAMEW + 18, RGT = W_ - 110, RUL = 36, LANE = 30;
+const X = (t) => LEFT + (t - TA) / (TB - TA) * (RGT - LEFT);   // шкала A2 + B1 (выбор автора 11.12)
+const txt = (x, y, s, o = {}, par = tl) => { const t = el("text", { x, y, "font-family": o.f || "Consolas", "font-size": o.s || 12.5, fill: o.c || "#ecebe6", "text-anchor": o.a || "start", "letter-spacing": o.ls ?? 0, opacity: o.o ?? 1 }, par); t.textContent = s; return t; };
 el("rect", { x: .5, y: .5, width: W_ - 1, height: H_ - 1, fill: "#0f1011", stroke: "#ecebe6", "stroke-opacity": .5 }, tl);
-for (let t = TA; t <= TB; t += 5) { const big = t % 10 === 0;
-  el("line", { x1: X(t), x2: X(t), y1: big ? 20 : 25, y2: 30, stroke: "#ecebe6", "stroke-opacity": big ? .8 : .35 }, tl);
-  if (big) txt(X(t), 16, sec(t).slice(3), { a: "middle", c: "#ecebe6aa", s: 12 }); }
-const tdefs = el("defs", {}, tl);
-SCENE.forEach((o, i) => { const y = 50 + i * 30, c = COL[o.who], sel = o.who === SEL, gg = el("g", { opacity: sel ? 1 : DIM + .1 }, tl);
-  const id = "tl" + o.who, cp = el("clipPath", { id }, tdefs); el("circle", { cx: 20, cy: y, r: 10 }, cp);
-  el("image", { href: `assets/p_${o.who}.jpg`, x: 10, y: y - 10, width: 20, height: 20, "clip-path": `url(#${id})`, preserveAspectRatio: "xMidYMid slice" }, gg);
-  el("circle", { cx: 20, cy: y, r: 10, fill: "none", stroke: c, "stroke-width": 2 }, gg);
-  el("rect", { x: X(o.start), y: y - 4, width: X(o.arrive) - X(o.start), height: 8, fill: c }, gg);
-  el("rect", { x: X(o.start) - 3, y: y - 9, width: 6, height: 18, fill: c, stroke: "#111" }, gg);
-  if (sel) txt(X(o.arrive) + 8, y + 4.5, dur(o.d), { c: "#ecebe6" }); });
-const px = X(NOW); el("line", { x1: px, x2: px, y1: 32, y2: H_ - 6, stroke: Y, "stroke-width": 2 }, tl); el("path", { d: `M${px - 6},30 L${px + 6},30 L${px},38 Z`, fill: Y }, tl);
+el("line", { x1: NAMEW, x2: NAMEW, y1: 0, y2: H_, stroke: "#ecebe6", "stroke-opacity": .25 }, tl);
+for (let t = TA; t <= TB; t++) { const ten = t % 10 === 0, five = t % 5 === 0;
+  el("line", { x1: X(t), x2: X(t), y1: RUL - (ten ? 12 : five ? 8 : 4), y2: RUL, stroke: "#ecebe6", "stroke-opacity": ten ? 1 : five ? .75 : .45 }, tl);
+  if (ten) txt(X(t), RUL - 16, sec(t).slice(3), { a: "middle", s: 13 }); else if (five) txt(X(t), RUL - 11, String(t % 60).padStart(2, "0"), { a: "middle", s: 10.5, o: .6 });
+  el("line", { x1: X(t), x2: X(t), y1: RUL + 2, y2: H_ - 4, stroke: "#ecebe6", "stroke-opacity": ten ? .22 : five ? .13 : .05 }, tl); }
+el("line", { x1: LEFT, x2: RGT, y1: RUL, y2: RUL, stroke: "#ecebe6", "stroke-opacity": .5 }, tl);
+SCENE.forEach((o, i) => { const y = RUL + 20 + i * LANE, c = COL[o.who], sel = o.who === SEL, gg = el("g", { opacity: sel ? 1 : .55 }, tl);
+  el("rect", { x: 14, y: y - 6, width: 4, height: 12, fill: c }, gg);
+  txt(26, y + 5, PEOPLE[o.who].n.toUpperCase(), { f: "Bahnschrift", s: 14.5, ls: 1.8 }, gg);
+  const x0 = X(o.start), x1 = X(o.arrive);
+  el("rect", { x: x0, y: y - 5, width: x1 - x0, height: 10, fill: c }, gg);
+  el("rect", { x: x0 - 3, y: y - 11, width: 6, height: 22, fill: c, stroke: "#111" }, gg);
+  if (!(sel && T === "3")) txt(x0 - 8, y + 4.5, sec(o.start).slice(3), { a: "end" }, gg);
+  txt(x1 + 8, y + 4.5, `${sec(o.arrive).slice(3)} · ${dur(o.d)}`, {}, gg); });
+const px = X(NOW); el("line", { x1: px, x2: px, y1: RUL - 2, y2: H_ - 4, stroke: Y, "stroke-width": 2 }, tl); el("path", { d: `M${px - 7},${RUL - 2} L${px + 7},${RUL - 2} L${px},${RUL + 7} Z`, fill: Y }, tl);
 
 // ---------------- где менять время выхода
 const arrows = (time) => `<span class="ab">‹</span><span class="mono" style="font-size:16px;padding:0 8px">${time}</span><span class="ab">›</span>`;
@@ -158,8 +162,8 @@ if (T === "1") {   // у фишки: полоска под ней — ‹ вре
   const A = at(E, 0);
   html(`<div class="abs" style="left:${FX + A.X + 10}px;top:${FY + A.Y - 16}px;display:flex;align-items:center;gap:3px;padding:3px 4px;background:#0b0b0b;border:1px solid ${COL[SEL]}">${arrows(sec(E.start))}</div>`);
 } else {   // на шкале: у флажка выбранного — ‹ время ›; на карте ничего
-  const y = 716 + 50;
-  html(`<div class="abs" style="left:${112 + X(E.start) - 160}px;top:${y - 17}px;display:flex;align-items:center;gap:3px;padding:3px 4px;background:#0b0b0b;border:1px solid ${COL[SEL]}">${arrows(sec(E.start))}</div>`);
+  const y = 716 + 36 + 20;
+  html(`<div class="abs" style="left:${112 + X(E.start) - 166}px;top:${y - 17}px;display:flex;align-items:center;gap:3px;padding:3px 4px;background:#0b0b0b;border:1px solid ${COL[SEL]}">${arrows(sec(E.start))}</div>`);
 }
 
 if (GRID) { let s = ""; for (const x of [1600 / 3, 3200 / 3]) s += `<div class="abs" style="left:${x}px;top:0;bottom:0;border-left:2px dashed #ff3b3b"></div>`;
