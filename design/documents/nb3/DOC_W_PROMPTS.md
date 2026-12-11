@@ -249,3 +249,15 @@ DOC-W12. Image 1 is a scanned form document. Keep every letter, number, line, bo
 - 11.12: автор — вмятина без скрепки непонятна. Фото к документу кладёт игра на скрепке (ART-154), поэтому лист —
   без следа: прогон DOC-W12b (тот же промпт без фразы о скрепке, «No creases, no fold lines, no dents, no paperclip
   marks»; /u/0/), extra_ink 20. Итог — `12/final/act12.png`.
+
+## DOC-W30 — протокол 30, две страницы (картинка 1 — чистая страница `30/p1_clean.png`, `30/p2_clean.png`; /u/0/, 11.12)
+
+```
+DOC-W30-1. Image 1 is page 1 of a scanned two-page police interview transcript. Keep every letter, number, line, table border, logo and the handwritten number exactly as they are — do not redraw, retype, move or sharpen any text. Change only the paper: fresh white office paper, laser-printed about two weeks ago and kept in a case file, handled only a few times. Add: one silver metal office staple in the top-left corner, set diagonally, its centre about 9 mm from both edges, crown about 12 mm long, pressing the paper slightly around it, no rust; very light everyday wear: gentle waviness that catches the scanner light as soft broad shading, faintly uneven tone; the bottom-right corner very slightly bent — a soft small crease across that corner, about 2 cm. No other creases, no fold lines, no stains, no tears, no holes, no extra text or marks. Edges straight, cleanly cut. Same framing: the full sheet, flat scan, seen exactly from above.
+```
+
+```
+DOC-W30-2. Image 1 is page 2 of a scanned two-page police interview transcript. Keep every letter, number, line and the handwritten signature exactly as they are — do not redraw, retype, move or sharpen any text. Change only the paper: fresh white office paper, laser-printed about two weeks ago and kept in a case file, handled only a few times. This page lies under page 1 and is stapled to it in the top-left corner: from the front of this page the staple shows only as two tiny slits where its legs go through the paper, set diagonally, about 12 mm apart, centre about 9 mm from both edges, with a faint pressed line between them; no staple crown visible on this page, no rust. Very light everyday wear: gentle waviness that catches the scanner light as soft broad shading, faintly uneven tone. No creases, no fold lines, no bent corners, no stains, no tears, no holes, no extra text or marks. Edges straight, cleanly cut. Same framing: the full sheet, flat scan, seen exactly from above.
+```
+- Итог (11.12): текст сохранён (extra_ink 28 и 29, text_ok), скоба на стр. 1, на стр. 2 — две прорези с металлом в
+  них; угол стр. 1 загнут. Отверстия — `punch_holes.py --seed 3` (обе страницы одинаково). Итог — `30/final/tr30_p1|p2.png`.

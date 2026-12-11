@@ -35,6 +35,7 @@ def esc(t):
 
 TAPES = {'36': 1, '34': 2, '32': 3, '35': 4, '30': 5, '33': 6, '31': 7}   # порядок записи 28–29.10
 HAND = 'file:///E:/Projects/bunker-media/probes/doc_aging/hand/connor_tape_{n}.png'
+SIGS = {'30': 'file:///E:/Projects/bunker-media/probes/doc_aging/hand/dan_sig_D-1.png'}   # подпись опрашиваемого, его паста (HANDS.md)
 
 
 def parse(lines):
@@ -73,10 +74,11 @@ def parse(lines):
 def build(num, name, lines):
     title, f, qa, close = parse(lines)
     who_k = f['who']
-    tape = f'<img class="L-hand tape" src="{HAND.format(n=TAPES[num])}" alt="">'
+    tape = f'<img class="L-connor tape" src="{HAND.format(n=TAPES[num])}" alt="">'
     rows = '\n'.join(f'      <p class="qa"><b>{esc(sp)}:</b> {esc(tx)}</p>' for sp, tx in qa)
     note = f'<div class="note">{esc(f["note"])}</div>' if f['note'] else ''
     sign_txt, who = close.rsplit('Подпись:', 1) if close else ('', '')
+    sig = f'<img class="L-subject sig" src="{SIGS[num]}" alt="">' if num in SIGS else ''
     # три вида шапки (#h=1|2|3); тело — машинопись, метки говорящих жирным
     h1 = f'''<table class="grid">
       <tr><td colspan="4"><i>{esc(who_k)}</i>{esc(f[who_k])}</td></tr>
@@ -104,7 +106,7 @@ def build(num, name, lines):
   дословно из design/documents/voice/texts/30-36_protocols.md; собрано make_transcripts.py — правки текста там, не здесь.
   Бланк — Окружное бюро (паспорт учреждений §0). Тело — машинопись (выбор автора 11.12, вариант 3).
   Шапка: #h=1 (таблица) | 2 (строки формы) | 3 (машинопись, серая полоса). Кассета № — рукой Коннора (кассета {TAPES[num]}
-  по порядку записи). Слои: print | hand | all.
+  по порядку записи). Слои: print | connor | subject | all. Страница: #p=1|2.
 -->
 <html lang="ru"><head><meta charset="utf-8">
 <style>
@@ -144,36 +146,65 @@ def build(num, name, lines):
   .body{{margin-top:16px}}
   .qa{{font-size:13px;line-height:19px;margin:0 0 6px}}
   .qa b{{font-weight:700}}
-  .close{{font-size:13px;margin-top:22px;position:relative;height:60px}}
-  .sline{{display:inline-block;width:200px;border-bottom:1px solid #333;margin:0 8px;height:30px;vertical-align:bottom}}
+  .close{{font-size:13px;margin-top:24px;position:relative;line-height:19px}}
+  .sgn{{display:inline-block;margin-top:22px}}
+  .sline{{display:inline-block;position:relative;width:200px;border-bottom:1px solid #333;margin:0 8px;height:30px;vertical-align:bottom}}
+  img.sig{{position:absolute;left:34px;bottom:-9px;height:44px;transform:rotate(-2deg)}}
+  .cont{{font-family:"Bahnschrift Condensed","Bahnschrift","Arial Narrow",sans-serif;font-size:9.5px;letter-spacing:.5px;
+         color:#1C346E;border-bottom:.8px solid #1C346E;padding-bottom:4px}}
+  #pg2 .body{{margin-top:14px}}
   .foot{{position:absolute;left:84px;right:64px;bottom:30px;font-size:8px;color:#666;
          display:flex;justify-content:space-between;letter-spacing:.3px}}
-  body:not([data-layer="all"]) .L-print, body:not([data-layer="all"]) .L-hand{{visibility:hidden}}
-  body[data-layer="print"] .L-print, body[data-layer="hand"] .L-hand{{visibility:visible}}
+  body:not([data-layer="all"]) [class*="L-"]{{visibility:hidden}}
+  body[data-layer="print"] .L-print, body[data-layer="connor"] .L-connor, body[data-layer="subject"] .L-subject{{visibility:visible}}
+  body[data-layer="print"] .L-print [class*="L-"]{{visibility:hidden}}
   .H{{display:none}} body.h1 .H1, body.h2 .H2, body.h3 .H3{{display:block}}
 </style></head>
 <body>
-<div class="page" id="page">
-  <div class="L-print" style="max-height:1000px;overflow:hidden">  <!-- до разбивки на страницы: только стр. 1 -->
+<div class="page" id="pg1">
+  <div class="L-print">
     <div class="hdr"><img src="{MARK}" alt=""><div class="org"><b>Окружное бюро расследований</b><span>округа Блэквуд</span></div>
       <div class="case" data-keep="case">Дело № 09-1128</div></div>
     <h1>{esc(title or 'РАСШИФРОВКА АУДИОЗАПИСИ ОПРОСА')}</h1>
     <div class="H H1" data-keep="meta1">{h1}</div>
     <div class="H H2" data-keep="meta2">{h2}</div>
     <div class="H H3" data-keep="meta3">{h3}</div>
-    <div class="body" id="qa">
+    <div class="body" id="b1">
 {rows}
     </div>
-    <div class="H H3 mark">— КОНЕЦ ЗАПИСИ {f["t1"]} —</div>
-    <div class="close" data-keep="close">{esc(sign_txt.strip())} Подпись:<span class="sline"></span>{esc(who.strip())}</div>
   </div>
-  <div class="foot L-print"><span>Форма ОБР-12</span><span id="pg">стр. 1</span></div>
+  <div class="foot L-print"><span>Форма ОБР-12</span><span class="pn">стр. 1</span></div>
+</div>
+<div class="page" id="pg2">
+  <div class="L-print">
+    <div class="cont">Дело № 09-1128 · Расшифровка аудиозаписи опроса · {esc(name)} · {f["date"]}</div>
+    <div class="body" id="b2"></div>
+    <div class="H H3 mark" id="endmark">— КОНЕЦ ЗАПИСИ {f["t1"]} —</div>
+    <div class="close" id="close" data-keep="close">{esc(sign_txt.strip())}<br><span class="sgn">Подпись:<span class="sline">{sig}</span>{esc(who.strip())}</span></div>
+  </div>
+  <div class="foot L-print"><span>Форма ОБР-12</span><span class="pn">стр. 2</span></div>
 </div>
 <script>
   const P=Object.fromEntries(location.hash.slice(1).split('&').filter(Boolean).map(s=>s.split('=')));
   document.body.dataset.layer=P.layer||'all';
   document.body.classList.add('h'+(P.h||'1'));
-  document.fonts.ready.then(()=>{{document.body.dataset.ready='1';}});
+  const LIMIT=1123-78;   // низ текста над подвалом
+  Promise.all([document.fonts.ready,...[...document.images].map(i=>i.complete?1:new Promise(r=>{{i.onload=i.onerror=r;}}))]).then(()=>{{
+    const pg1=document.getElementById('pg1'),b1=document.getElementById('b1'),b2=document.getElementById('b2');
+    const top=pg1.getBoundingClientRect().top;
+    const over=e=>e.getBoundingClientRect().bottom-top>LIMIT;
+    while(b1.lastElementChild&&over(b1.lastElementChild)) b2.prepend(b1.lastElementChild);
+    let n=2;
+    if(!b2.children.length){{   // всё уместилось на первой — концовка туда же, если влезает
+      const c=document.getElementById('pg2').querySelector('.L-print');
+      for(const id of ['endmark','close']) b1.after(document.getElementById(id));
+      if(!over(document.getElementById('close'))) n=1; else for(const id of ['endmark','close']) c.append(document.getElementById(id));
+    }}
+    document.querySelectorAll('.pn').forEach((e,i)=>e.textContent=`стр. ${{i+1}} из ${{n}}`);
+    if(n===1) document.getElementById('pg2').remove();
+    else if((P.p||'1')==='2') pg1.remove(); else document.getElementById('pg2').style.display='none';
+    document.body.dataset.pages=n; document.body.dataset.ready='1';
+  }});
 </script>
 </body></html>
 '''
