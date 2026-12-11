@@ -29,8 +29,9 @@ def sections():
 
 
 def esc(t):
-    t = html.escape(t)
-    return re.sub(r'\*\*\*', '***', t)
+    t = html.escape(t).replace('***', '\x00')
+    t = re.sub(r'\*(.+?)\*', r'<i>\1</i>', t)          # курсив разметки: *(П. переводит)*
+    return t.replace('\x00', '***')
 
 
 TAPES = {'36': 1, '34': 2, '32': 3, '35': 4, '30': 5, '33': 6, '31': 7}   # порядок записи 28–29.10
@@ -46,8 +47,11 @@ def parse(lines):
             continue
         if l.startswith('**') and l.endswith('**'):
             title = l.strip('*')
+        elif l.startswith('<sub>'):                    # испанская реплика (34): мельче и бледнее
+            l = re.sub(r'</?sub>', '', l).strip().strip('*')
+            qa.append(l.split(': ', 1) + ['es'])
         elif re.match(r'^[А-ЯA-Z][а-яa-z]?\.: ', l):
-            qa.append(list(l.split(': ', 1)))
+            qa.append(l.split(': ', 1) + [''])
         elif l.startswith('С расшифровкой'):
             close = l
         elif qa:
@@ -75,7 +79,7 @@ def build(num, name, lines):
     title, f, qa, close = parse(lines)
     who_k = f['who']
     tape = f'<img class="L-connor tape" src="{HAND.format(n=TAPES[num])}" alt="">'
-    rows = '\n'.join(f'      <p class="qa"><b>{esc(sp)}:</b> {esc(tx)}</p>' for sp, tx in qa)
+    rows = '\n'.join(f'      <p class="qa {c}"><b>{esc(sp)}:</b> {esc(tx)}</p>' for sp, tx, c in qa)
     note = f'<div class="note">{esc(f["note"])}</div>' if f['note'] else ''
     sign_txt, who = close.rsplit('Подпись:', 1) if close else ('', '')
     sig = f'<img class="L-subject sig" src="{SIGS[num]}" alt="">' if num in SIGS else ''
@@ -146,6 +150,8 @@ def build(num, name, lines):
   .body{{margin-top:16px}}
   .qa{{font-size:13px;line-height:19px;margin:0 0 6px}}
   .qa b{{font-weight:700}}
+  .qa.es{{font-size:11px;line-height:15px;color:#555;font-style:italic;margin:-2px 0 3px}}
+  .qa.es b{{font-weight:400}}
   .close{{font-size:13px;margin-top:24px;position:relative;line-height:19px}}
   .sgn{{display:inline-block;margin-top:22px}}
   .sline{{display:inline-block;position:relative;width:200px;border-bottom:1px solid #333;margin:0 8px;height:30px;vertical-align:bottom}}
@@ -198,7 +204,11 @@ def build(num, name, lines):
     if(!b2.children.length){{   // всё уместилось на первой — концовка туда же, если влезает
       const c=document.getElementById('pg2').querySelector('.L-print');
       for(const id of ['endmark','close']) b1.after(document.getElementById(id));
-      if(!over(document.getElementById('close'))) n=1; else for(const id of ['endmark','close']) c.append(document.getElementById(id));
+      if(!over(document.getElementById('close'))) n=1; else {{
+        for(const id of ['endmark','close']) c.append(document.getElementById(id));
+        // подпись одна на странице не остаётся: две последние реплики — с ней (как в настоящих расшифровках)
+        for(let k=0;k<2&&b1.children.length>1;k++) b2.prepend(b1.lastElementChild);
+      }}
     }}
     document.querySelectorAll('.pn').forEach((e,i)=>e.textContent=`стр. ${{i+1}} из ${{n}}`);
     if(n===1) document.getElementById('pg2').remove();

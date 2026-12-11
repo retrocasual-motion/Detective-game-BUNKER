@@ -94,3 +94,6 @@ HW-K1. Make a flat scan of a plain white office sheet where one man writes evide
 not calligraphy, not a font, not school copybook. Natural ballpoint ink: pressure changes, thin tapered ends, tiny ink blobs
 where the pen paused. Each about 4 to 5 cm wide. Nothing else on the paper: no lines, no printed text, no numbers, no labels,
 no other words.» Полные тексты — в истории чата сессии TECH 11.12; характер каждого — строкой выше.
+- **SIG-G6 Габриэль латиницей** — для протокола 34 (подписывает латиницей). Образец — принятая G5-1 («Г. Силва»), вложена как
+  Image 1: «six versions of the same man's signature written in Latin letters instead: "G. Silva" — by exactly the same hand
+  as in Image 1: the same confident fast strokes, slant, letter width, rhythm, pressure and the same long sweeping underline».
