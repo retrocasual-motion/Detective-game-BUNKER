@@ -42,7 +42,7 @@ FD-4. The attached image is a flat colour diagram: use it only for the placement
 
 ## FD-5 — лицо второй папки (свой износ)
 
-Статус 11.12, 10:26: не получено — на обоих аккаунтах (`/u/0/` и `/u/1/`) дневной лимит NB3, сброс около 11:00.
+Статус 11.12: в 10:26 на обоих аккаунтах (`/u/0/` и `/u/1/`) был дневной лимит NB3; после сброса в 11:06 получено на `/u/1/` с первой попытки — `gen/FD5_front.jpg` (1752 × 2336). Принято в сборку: залом нижнего правого угла, двойная линия биговки у корешка.
 Вложения: `FD_layout_front_flat.png` (разметка), `FD2_front_ref.jpg` (принятая обложка — образец материала).
 
 ```
@@ -51,3 +51,12 @@ FD-5. Image 1 is a flat colour diagram: use it only for the outline, proportions
 
 Сборка: `make_maps.py` берёт `FD2_front.jpg` для папки 1, `FD5_front.jpg` для папки 2, `FD6_front.jpg` для папки 3 (нет своей — первая);
 у каждой папки свои `front<N>_a/_n/_r`.
+
+## FD-6 — лицо третьей папки (свой износ)
+
+Статус 11.12, 11:08: получено на `/u/1/` с первой попытки — `gen/FD6_front.jpg` (1752 × 2336). Принято в сборку: смягчённый верхний правый угол, нитки у низа корешка, одна волосяная царапина.
+Вложения те же, что у FD-5.
+
+```
+FD-6. Image 1 is a flat colour diagram: use it only for the outline, proportions and placement of the parts; its flat colours are placeholders, not textures. Image 2 is a real photograph of another folder from the same box. Make a real studio photograph of a DIFFERENT copy of the same kind of closed pressboard case file folder: the same dense smooth kraft-brown pressboard with fine fibres and tiny flecks, the same navy-blue woven book-cloth spine strip on the left, about 3 cm wide, the same smooth white completely blank paper sticker label in the same place, the same blank off-white index tab sticking out about 1.3 cm on the right edge near the top. Same camera and light as image 2: exactly straight from above, orthographic, no perspective, plain opaque neutral mid-grey seamless background, soft even shadowless light, the whole folder in frame with the same margins as in the diagram, edges parallel to the frame. It must NOT repeat the marks of image 2. This copy is the thickest and heaviest one and has its own wear: the upper right corner is slightly rounded and softened from handling; a faint shallow pressure dent about 4 cm long runs diagonally in the upper right quarter, as if something heavy lay on it; the right edge is rubbed a little smoother and slightly darker from fingers; the cloth of the spine has a few short frayed threads at its bottom end; one single fine hairline scratch near the middle; the label lies perfectly flat. No stains, no coffee rings, no white blotches, no tears, no writing, no text, no letters, no logos, no stamps, no clips, nothing else in the frame. Photorealistic, sharp over the whole surface, very high material detail.
+```
