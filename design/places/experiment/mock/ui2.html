@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>Интерфейс карты эксперимента · упрощение</title>
+<!-- Макет 2 (11.12), после замечаний автора к ui.html: «перегружено, упрощать; экран как таблица плиток — нагрузка ровная;
+     ярусы справа; пути — вариант 3, но выбранный не толще, а просто непрозрачный, остальные прозрачнее;
+     время выхода — компактно, подумать, где ещё».
+     Параметры: t=1..3 — где менять время выхода (1 у фишки, 2 у начала пути, 3 на шкале); grid=1 — показать сетку 3×2; n — цифра. -->
+<style>
+  html,body{margin:0;width:1600px;height:900px;overflow:hidden;background:#17191b}
+  body{font-family:Bahnschrift;font-weight:300;font-stretch:75%;letter-spacing:2px;color:#ecebe6}
+  .abs{position:absolute}
+  .top{position:absolute;top:20px;font-size:24px}
+  .br{border:1.5px solid currentColor;border-top:none;border-bottom:none;padding:4px 12px}
+  #crumb{position:absolute;top:66px;left:28px;font-size:18px;display:flex;gap:12px;align-items:center}
+  .esc{border:1px solid currentColor;border-radius:4px;font-size:11px;padding:1px 5px;letter-spacing:1px;opacity:.75}
+  #frame{position:absolute;left:112px;top:104px;width:1376px;height:592px}
+  .tile{position:absolute;display:grid;place-items:center;background:#0f1011;border:1px solid #ecebe666;box-sizing:border-box;font-size:15px}
+  .tile.on{background:#f2c230;border-color:#f2c230;color:#111;font-weight:600}
+  .mono{font-family:Consolas,monospace;letter-spacing:0}
+  .ab{width:26px;height:26px;display:grid;place-items:center;border:1px solid #ecebe677;background:#17191b;font-size:15px;box-sizing:border-box}
+  #num{position:absolute;right:0;top:0;width:64px;height:64px;background:#fff;color:#000;font:bold 44px/64px Arial;text-align:center;letter-spacing:0;z-index:99}
+</style></head>
+<body>
+<div id="frame"><svg id="map" width="100%" height="100%"></svg></div>
+<svg id="tl" class="abs" style="left:112px;top:716px" width="1376" height="164"></svg>
+<div id="ov" class="abs" style="inset:0;pointer-events:none"></div>
+<div class="top" style="left:28px">МЕНЮ</div>
+<div class="top br" style="left:130px;border-color:#c4473a">РЕШИТЬ ДЕЛО</div>
+<div class="top br" style="right:96px">ПОИСК</div>
+<div id="crumb"><span class="esc">ESC</span><span>СТОЛ&nbsp;&nbsp;/&nbsp;&nbsp;СХЕМА ПЕРЕМЕЩЕНИЙ</span></div>
+<div id="num"></div>
+<script type="module">
+import { load, route, PEOPLE, ORDER, el, hms } from "./mapdraw.js";
+import { pointAt } from "../proto/core.js";
+const Q = new URLSearchParams(location.search);
+const T = Q.get("t") || "1", GRID = Q.get("grid") === "1";
+document.getElementById("num").textContent = Q.get("n") || "";
+const { data, g } = await load();
+const TJ = await (await fetch("../proto/tiles/tiles.json")).json();
+const L = TJ.levels.find((l) => l.lvl === "up");
+const INIT = { emma: "Э", kate: "К", nik: "Н", adam: "А", dan: "Д", lea: "Л", mika: "М", gabriel: "Г" };
+const COL = { emma: "#5aa7e0", kate: "#a58be6", nik: "#a9c25a", adam: "#c8c8cc", dan: "#e0a24a", lea: "#4cc7c2", mika: "#e58cc0", gabriel: "#c99a76" };
+const Y = "#f2c230", DIM = .32;
+const sec = (t) => hms(t).padStart(8, "0");
+const dur = (s) => `${s.toFixed(1).replace(".", ",")} с`;
+
+// сцена — как в ui.html
+const T0 = 8 * 3600 + 44 * 60, NOW = T0 + 46, SP = 3, TA = T0 + 20, TB = T0 + 80;
+const SCENE = [
+  { who: "emma", a: "co_in", b: "hall_c", start: T0 + 43 },
+  { who: "kate", a: "med_desk", b: "r_2", start: T0 + 43 },
+  { who: "nik", a: "r_6", b: "kit_term", start: T0 + 36 },
+  { who: "dan", a: "rad_desk", b: "com_in", start: T0 + 30 },
+].map((o) => { const poly = route(g, o.a, o.b), len = poly.cum.at(-1); const zs = poly.pts.map((q) => q[2]);
+  const i = zs.findIndex((z) => z < 3.9), sDown = i > 0 ? poly.cum[i - 1] : null, s = Math.max(0, Math.min(len, (NOW - o.start) * SP));
+  return { ...o, poly, len, d: len / SP, arrive: o.start + len / SP, s, lvl: pointAt(poly, s).z > 2 ? "up" : "low", sDown, tDown: sDown != null ? o.start + sDown / SP : null }; });
+const SEL = "emma", E = SCENE.find((o) => o.who === SEL), ON = new Set(SCENE.map((o) => o.who));
+
+// ---------------- карта: фото, тонкие контуры, подписи без плашек
+const FX = 112, FY = 104, FW = 1376, FH = 592, S = 21, VIEW = [-2.4, -8.4];
+const P = (x, y) => [FW / 2 + (x - VIEW[0]) * S, FH / 2 - (y - VIEW[1]) * S];
+const svg = document.getElementById("map"), defs = el("defs", {}, svg);
+defs.innerHTML = `<filter id="dim" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values=".92"/><feComponentTransfer><feFuncR type="linear" slope=".86"/><feFuncG type="linear" slope=".86"/><feFuncB type="linear" slope=".88"/></feComponentTransfer></filter>
+  <clipPath id="fc"><rect width="${FW}" height="${FH}"/></clipPath>`;
+const root = el("g", { "clip-path": "url(#fc)" }, svg);
+const [IX, IY] = P(L.x0, L.y1);
+el("image", { href: "../proto/tiles/" + L.file, x: IX, y: IY, width: L.w_m * S, height: L.h_m * S, preserveAspectRatio: "none", filter: "url(#dim)" }, root);
+const NAMES = { "Общая зона": "ОБЩАЯ ЗОНА", "Медкабинет": "МЕДКАБИНЕТ", "Склад мед.": "СКЛАД МЕД.", "Кабинет координатора": "КООРДИНАТОР",
+  "Душевая": "ДУШ", "Санузлы": "С/У", "Шлюз": "ШЛЮЗ", "Общая лестница (верх)": "ЛЕСТНИЦА" };
+const POS = { "Общая зона": [-10.6, -6.0], "Медкабинет": [-17.4, -15.6], "Кабинет координатора": [-20.4, 1.3] };
+for (const s of data.spaces.filter((s) => s.lvl === "up")) for (const pl of s.polys)
+  el("polygon", { points: pl.map((q) => P(q[0], q[1]).join(",")).join(" "), fill: "none", stroke: "rgba(255,255,255,.38)", "stroke-width": 1 }, root);
+for (const s of data.spaces.filter((s) => s.lvl === "up")) {
+  let n = NAMES[s.name]; if (n === undefined && s.name.startsWith("Жилая")) n = s.name.split(" ")[1]; if (!n) continue;
+  const [cx, cy] = POS[s.name] || (() => { const pl = s.polys[0]; let a = 0, b = 0; pl.forEach((q) => { a += q[0]; b += q[1]; }); return [a / pl.length, b / pl.length]; })();
+  const [X, Y_] = P(cx, cy);
+  const t = el("text", { x: X, y: Y_ + 4, "text-anchor": "middle", "font-family": "Bahnschrift", "font-size": 12, fill: "#f1efe8", "fill-opacity": .8, stroke: "#000", "stroke-width": 3, "stroke-opacity": .75, "paint-order": "stroke", "letter-spacing": 1.6 }, root); t.textContent = n;
+}
+
+// ---------------- пути: все одной толщины; выбранный — непрозрачный, остальные прозрачнее
+const onL = (z) => z > 2;
+const seg = (o, a, b) => { const out = [], q = o.poly.pts, c = o.poly.cum; const add = (p) => onL(p.z ?? p[2]) && out.push(P(p.x ?? p[0], p.y ?? p[1]));
+  add(pointAt(o.poly, a)); for (let i = 0; i < q.length; i++) if (c[i] > a && c[i] < b) add(q[i]); add(pointAt(o.poly, b)); return out; };
+const line = (par, arr, at) => arr.length > 1 && el("polyline", { points: arr.map((p) => p.join(",")).join(" "), fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round", ...at }, par);
+const at = (o, s) => { const p = pointAt(o.poly, s), [X, Y_] = P(p.x, p.y); return { X, Y: Y_, z: p.z }; };
+const tagSvg = (par, X, Y_, txt, c) => { const w = txt.length * 7.4 + 12;
+  el("rect", { x: X + 10, y: Y_ - 9, width: w, height: 18, fill: "#0b0b0b", stroke: c, "stroke-width": 1 }, par);
+  const t = el("text", { x: X + 10 + w / 2, y: Y_ + 4.5, "text-anchor": "middle", "font-family": "Consolas", "font-size": 12.5, fill: "#f1efe8" }, par); t.textContent = txt; };
+const R = el("g", {}, svg);
+for (const o of [...SCENE].sort((a, b) => (a.who === SEL) - (b.who === SEL))) {
+  const c = COL[o.who], sel = o.who === SEL, g_ = el("g", { opacity: sel ? 1 : DIM }, R);
+  line(g_, seg(o, 0, o.len), { stroke: "#000", "stroke-width": 5.5, opacity: .45 });
+  line(g_, seg(o, 0, o.s), { stroke: c, "stroke-width": 3 });
+  line(g_, seg(o, o.s, o.len), { stroke: c, "stroke-width": 3, "stroke-dasharray": "5 6" });
+  const A = at(o, 0), B = at(o, o.len);
+  if (onL(A.z)) el("circle", { cx: A.X, cy: A.Y, r: 4, fill: c, stroke: "#000" }, g_);
+  if (onL(B.z)) el("circle", { cx: B.X, cy: B.Y, r: 6, fill: "#0b0b0b", stroke: c, "stroke-width": 2.6 }, g_);
+  if (sel && onL(B.z)) tagSvg(g_, B.X, B.Y, "→ " + sec(o.arrive).slice(3), c);
+  if (o.sDown != null) { const D = at(o, o.sDown); if (onL(D.z)) {   // уход на нижний ярус — маленькая стрелка у лестницы, без подписи
+    el("circle", { cx: D.X, cy: D.Y, r: 9, fill: "#0b0b0b", stroke: c, "stroke-width": 1.6 }, g_);
+    const t = el("text", { x: D.X, y: D.Y + 4.5, "text-anchor": "middle", "font-family": "Bahnschrift", "font-size": 13, fill: c }, g_); t.textContent = "↓"; } }
+}
+// фишки
+const face = (par, X, Y_, who, r = 20) => { const id = "f" + who; const cp = el("clipPath", { id }, defs); el("circle", { cx: X, cy: Y_, r }, cp);
+  el("circle", { cx: X + 2, cy: Y_ + 3, r: r + 3, fill: "#000", opacity: .55 }, par);
+  el("image", { href: `assets/p_${who}.jpg`, x: X - r, y: Y_ - r, width: 2 * r, height: 2 * r, "clip-path": `url(#${id})`, preserveAspectRatio: "xMidYMid slice" }, par);
+  el("circle", { cx: X, cy: Y_, r, fill: "none", stroke: COL[who], "stroke-width": 3.2 }, par);
+  el("circle", { cx: X, cy: Y_, r: r + 2.2, fill: "none", stroke: "#111", "stroke-width": 1.2 }, par);
+  el("rect", { x: X + r * .5, y: Y_ - r * 1.4, width: 18, height: 18, rx: 2, fill: Y, stroke: "#111", "stroke-width": 1.2 }, par);
+  const t = el("text", { x: X + r * .5 + 9, y: Y_ - r * 1.4 + 14, "text-anchor": "middle", "font-family": "Bahnschrift", "font-weight": 600, "font-size": 13.5, fill: "#111", "letter-spacing": 0 }, par); t.textContent = INIT[who]; };
+const TK = el("g", {}, svg), TOK = {};
+for (const o of SCENE) { const p = at(o, o.s); if (!onL(p.z)) continue; const gg = el("g", {}, TK);
+  if (o.who === SEL) el("circle", { cx: p.X, cy: p.Y, r: 28, fill: "none", stroke: Y, "stroke-width": 2, "stroke-dasharray": "5 4" }, gg);
+  face(gg, p.X, p.Y, o.who); TOK[o.who] = [FX + p.X, FY + p.Y]; }
+
+// ---------------- левый столбец: только лица, ровно по высоте карты
+const OV = document.getElementById("ov");
+const html = (s) => OV.insertAdjacentHTML("beforeend", s);
+ORDER.forEach((w, i) => { const y = 118 + i * 74;
+  html(`<div class="abs" style="left:30px;top:${y}px;opacity:${ON.has(w) ? .28 : 1}"><img src="assets/p_${w}.jpg" style="width:46px;height:46px;border-radius:50%;border:3px solid ${COL[w]};display:block">
+    <div style="position:absolute;right:-8px;top:-6px;width:17px;height:17px;border-radius:2px;background:${Y};border:1px solid #111;color:#111;font:600 12.5px/17px Bahnschrift;text-align:center;letter-spacing:0">${INIT[w]}</div></div>`); });
+
+// ---------------- правый столбец: ярусы сверху, приближение посередине, масштаб снизу
+html(`<div class="tile on" style="left:1506px;top:118px;width:70px;height:58px;flex-direction:column;line-height:1.1"><span>▲</span><span>ВЕРХ</span></div>
+  <div class="tile" style="left:1506px;top:182px;width:70px;height:58px;line-height:1.1"><span style="text-align:center">НИЗ<br>▼</span></div>
+  <div class="tile" style="left:1516px;top:372px;width:50px;height:46px;font-size:22px">+</div>
+  <div class="tile" style="left:1516px;top:424px;width:50px;height:46px;font-size:22px">−</div>
+  <div class="abs" style="left:1506px;top:640px;width:70px;text-align:center">
+    <div style="display:flex;height:6px;border:1px solid #ecebe6;width:${3 * S}px;margin:0 auto"><div style="flex:1;background:#ecebe6"></div><div style="flex:1"></div><div style="flex:1;background:#ecebe6"></div></div>
+    <div style="font-size:12px;margin-top:5px">3 М</div></div>`);
+
+// ---------------- низ: слева пуск и часы, посередине шкала, справа скорость
+html(`<div class="tile" style="left:30px;top:730px;width:64px;height:64px"><svg width="22" height="24"><path d="M4,2 L20,12 L4,22 Z" fill="none" stroke="#ecebe6" stroke-width="1.8"/></svg></div>
+  <div class="abs mono" style="left:18px;top:810px;width:88px;text-align:center;font-size:19px">${sec(NOW)}</div>
+  <div class="tile" style="left:1506px;top:730px;width:70px;height:64px;font-size:20px">3×</div>
+  <div class="abs" style="left:1506px;top:810px;width:70px;text-align:center;font-size:12px;opacity:.6">СКОРОСТЬ</div>`);
+const tl = document.getElementById("tl"), W_ = 1376, H_ = 164, LEFT = 40, RGT = W_ - 14, X = (t) => LEFT + (t - TA) / (TB - TA) * (RGT - LEFT);
+const txt = (x, y, s, o = {}) => { const t = el("text", { x, y, "font-family": o.f || "Consolas", "font-size": o.s || 12.5, fill: o.c || "#ecebe6", "text-anchor": o.a || "start", "font-weight": o.w || 400 }, tl); t.textContent = s; return t; };
+el("rect", { x: .5, y: .5, width: W_ - 1, height: H_ - 1, fill: "#0f1011", stroke: "#ecebe6", "stroke-opacity": .5 }, tl);
+for (let t = TA; t <= TB; t += 5) { const big = t % 10 === 0;
+  el("line", { x1: X(t), x2: X(t), y1: big ? 20 : 25, y2: 30, stroke: "#ecebe6", "stroke-opacity": big ? .8 : .35 }, tl);
+  if (big) txt(X(t), 16, sec(t).slice(3), { a: "middle", c: "#ecebe6aa", s: 12 }); }
+const tdefs = el("defs", {}, tl);
+SCENE.forEach((o, i) => { const y = 50 + i * 30, c = COL[o.who], sel = o.who === SEL, gg = el("g", { opacity: sel ? 1 : DIM + .1 }, tl);
+  const id = "tl" + o.who, cp = el("clipPath", { id }, tdefs); el("circle", { cx: 20, cy: y, r: 10 }, cp);
+  el("image", { href: `assets/p_${o.who}.jpg`, x: 10, y: y - 10, width: 20, height: 20, "clip-path": `url(#${id})`, preserveAspectRatio: "xMidYMid slice" }, gg);
+  el("circle", { cx: 20, cy: y, r: 10, fill: "none", stroke: c, "stroke-width": 2 }, gg);
+  el("rect", { x: X(o.start), y: y - 4, width: X(o.arrive) - X(o.start), height: 8, fill: c }, gg);
+  el("rect", { x: X(o.start) - 3, y: y - 9, width: 6, height: 18, fill: c, stroke: "#111" }, gg);
+  if (sel) txt(X(o.arrive) + 8, y + 4.5, dur(o.d), { c: "#ecebe6" }); });
+const px = X(NOW); el("line", { x1: px, x2: px, y1: 32, y2: H_ - 6, stroke: Y, "stroke-width": 2 }, tl); el("path", { d: `M${px - 6},30 L${px + 6},30 L${px},38 Z`, fill: Y }, tl);
+
+// ---------------- где менять время выхода
+const arrows = (time) => `<span class="ab">‹</span><span class="mono" style="font-size:16px;padding:0 8px">${time}</span><span class="ab">›</span>`;
+if (T === "1") {   // у фишки: полоска под ней — ‹ время › и «×» (убрать)
+  const [x, y] = TOK[SEL];
+  html(`<div class="abs" style="left:${x - 92}px;top:${y + 32}px;display:flex;align-items:center;gap:4px;padding:5px 6px;background:rgba(12,13,14,.92);border:1px solid #ecebe6aa">${arrows(sec(E.start))}<span style="width:6px"></span><span class="ab" style="font-size:13px">×</span></div>`);
+} else if (T === "2") {   // у начала пути: табличка времени выхода сама стрелками ‹ ›
+  const A = at(E, 0);
+  html(`<div class="abs" style="left:${FX + A.X + 10}px;top:${FY + A.Y - 16}px;display:flex;align-items:center;gap:3px;padding:3px 4px;background:#0b0b0b;border:1px solid ${COL[SEL]}">${arrows(sec(E.start))}</div>`);
+} else {   // на шкале: у флажка выбранного — ‹ время ›; на карте ничего
+  const y = 716 + 50;
+  html(`<div class="abs" style="left:${112 + X(E.start) - 160}px;top:${y - 17}px;display:flex;align-items:center;gap:3px;padding:3px 4px;background:#0b0b0b;border:1px solid ${COL[SEL]}">${arrows(sec(E.start))}</div>`);
+}
+
+if (GRID) { let s = ""; for (const x of [1600 / 3, 3200 / 3]) s += `<div class="abs" style="left:${x}px;top:0;bottom:0;border-left:2px dashed #ff3b3b"></div>`;
+  s += `<div class="abs" style="top:450px;left:0;right:0;border-top:2px dashed #ff3b3b"></div>`; html(s); }
+await new Promise((r) => { const i = new Image(); i.onload = r; i.onerror = r; i.src = "../proto/tiles/" + L.file; });
+setTimeout(() => (window.__ready = true), 700);
+</script>
+</body></html>
