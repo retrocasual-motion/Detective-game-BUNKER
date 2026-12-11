@@ -47,7 +47,7 @@ function updateHi() {
   const r = svg.getBoundingClientRect(), upp = Math.max(vb.w / r.width, vb.h / r.height) / devicePixelRatio;
   for (const h of HI) {
     const gr = h.t.grid, ovPxm = 4096 / Math.max(gr.W, gr.H) * gr.px_per_m;
-    const need = showTiles && h.li === cur && S / upp > ovPxm * 1.1;
+    const need = showTiles && S / upp > ovPxm * 1.1;   // 12.12: и у призрака — при смене яруса чёткие куски уже на месте
     const su = S / gr.px_per_m;
     if (need) for (let rr = 0; rr < gr.rows; rr++) for (let cc = 0; cc < gr.cols; cc++) {
       const key = rr + "_" + cc, x = h.X + cc * gr.px * su, y = h.Y + rr * gr.px * su, w = gr.px * su;
@@ -119,7 +119,7 @@ function drawBase() {
     const fillOf = (s) => (WALK(s) ? "#34373a" : s.zone === "stair" ? "#2e3033" : "#26282b");
     for (const s of sp) for (const pl of s.polys) el("polygon", { points: ptsAttr(li, pl), fill: fillOf(s) }, gF);
     for (const d of data.doors.filter((d) => d.lvl === lvl)) el("polygon", { points: ptsAttr(li, d.rect), fill: "#34373a" }, gF);
-    const gT = el("g", { class: "tiles", filter: "url(#dim)" }, lay);
+    const gT = el("g", TJ.dim ? { class: "tiles" } : { class: "tiles", filter: "url(#dim)" }, lay);   // 12.12: затемнение запечено (sm_proto.py)
     for (const t of TILES.filter((t) => t.lvl === lvl)) {
       const [X, Y] = T(li, t.x0, t.y1);
       el("image", { href: `tiles/${t.file}`, x: X, y: Y, width: t.w_m * S, height: t.h_m * S, preserveAspectRatio: "none", "pointer-events": "none" }, gT);
@@ -158,7 +158,7 @@ function arcOf(pl) {
   return (a1 - a0) * rm > 2.4 * (r1 - r0) && a1 - a0 > 0.3 ? { ac, a0, a1, r0, r1, rm } : null;
 }
 function applyLayers() {
-  LAY.forEach((n, li) => { n.style.display = ""; n.setAttribute("opacity", li === cur ? 1 : GHOST); n.classList.toggle("ghost", li !== cur); });
+  LAY.forEach((n, li) => { n.style.display = ""; n.style.transition = "opacity .12s linear"; n.style.opacity = li === cur ? 1 : GHOST; n.classList.toggle("ghost", li !== cur); });
   gBase.appendChild(gTokG);                     // лица на другом ярусе — между призраком и активным
   if (LAY[cur]) gBase.appendChild(LAY[cur]);   // активный — сверху, другой виден только там, где активного нет
   gLbl.style.display = showLbl ? "" : "none";
@@ -823,7 +823,7 @@ svg.addEventListener("pointermove", (e) => {
   const gh = !playing ? ghostAt(e.clientX, e.clientY) : null;
   svg.style.cursor = gh ? "pointer" : "";
   if (gh && state.toks[state.sel]) {
-    if (!ghostT) ghostT = setTimeout(() => { ghostT = null; setLevel(gh.li); hover = { lvl: gh.lvl, x: gh.x, y: gh.y }; drawEdit(); }, 300);
+    if (!ghostT) ghostT = setTimeout(() => { ghostT = null; setLevel(gh.li); hover = { lvl: gh.lvl, x: gh.x, y: gh.y }; drawEdit(); }, 60);
   } else if (ghostT) { clearTimeout(ghostT); ghostT = null; }
   if (state.sel && !playing) {
     const k = HOVERDEV ? anchorAt(e.clientX, e.clientY) : -1;
