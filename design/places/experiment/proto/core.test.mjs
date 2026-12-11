@@ -106,4 +106,12 @@ test("несколько остановок: стоит до своего вых
   // без остановок — как прежде один ход
   const tr3 = planTrip(g, { start: 100, pts: [a, at("land")] });
   assert.equal(tr3.segs.length, 1); assert.equal(tr3.arrive, one.arrive);
+  // точка «через» — свой участок (риска на шкале), но без остановки: приход как у одного хода
+  const whole = planRoute(g, { start: 100, pts: [a, at("land"), c] });
+  const tr4 = planTrip(g, { start: 100, pts: [a, at("land"), c] });
+  assert.equal(tr4.segs.length, 2); assert.ok(tr4.segs[1].pass);
+  assert.ok(Math.abs(tr4.arrive - whole.arrive) < 0.1, `${tr4.arrive} vs ${whole.arrive}`);
+  // точку «через» потянули позже — стоит там
+  const tr5 = planTrip(g, { start: 100, pts: [a, { ...at("land"), dep: 170 }, c] });
+  assert.equal(tr5.segs[1].start, 170); assert.ok(!tr5.segs[1].pass);
 });

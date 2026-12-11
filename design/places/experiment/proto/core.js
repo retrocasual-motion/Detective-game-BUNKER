@@ -327,15 +327,17 @@ export function planTrip(g, tok) {
   const pts = tok.pts || [];
   if (!pts.length) return null;
   const cuts = [0];
-  for (let i = 1; i < pts.length; i++) if (pts[i].stop || i === pts.length - 1) cuts.push(i);
+  // 12.12: участок до каждой точки (риска на шкале у каждой); в точке «через» — без остановки, в остановке — выход на целой секунде
+  for (let i = 1; i < pts.length; i++) cuts.push(i);
   const segs = [];
   let dep = tok.start;
   for (let k = 0; k + 1 < cuts.length; k++) {
     const a = cuts[k], b = cuts[k + 1];
     const p = planRoute(g, { start: dep, pts: pts.slice(a, b + 1) });
     if (!p) return null;
-    segs.push({ ...p, from: a, to: b, dep });
-    const arr = Math.ceil(p.arrive - 1e-9);
+    segs.push({ ...p, from: a, to: b, dep, pass: a > 0 && !(pts[a].stop || pts[a].dep != null) });
+    const stopHere = pts[b].stop || pts[b].dep != null;
+    const arr = stopHere ? Math.ceil(p.arrive - 1e-9) : p.arrive;
     dep = b < pts.length - 1 ? Math.max(pts[b].dep ?? arr, arr) : null;
   }
   if (!segs.length) {

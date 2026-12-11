@@ -567,13 +567,17 @@ function drawRoutes() {
     for (const sg of segs) if (sg.len) pathLine(gg, runs(sg.poly, 0, sg.len), c, u);
     const A = segs[0].poly.pts[0], lq = segs[segs.length - 1].poly.pts, B = lq[lq.length - 1];
     if (onLv(cur, A[2])) { const [X, Y] = T(cur, A[0], A[1]); pathEnd(gg, X, Y, c, u, false); }
-    segs.slice(0, -1).forEach((sg, i) => {                 // остановка — кружок с номером
+    let nStop = 0;
+    segs.slice(0, -1).forEach((sg) => {                    // остановка — кружок с номером; точка «через» — малый кружок
+      const w = tok.pts[sg.to], stop = w && (w.stop || w.dep != null);
+      if (stop) nStop++;
       const q = sg.poly.pts, S = q[q.length - 1];
       if (!onLv(cur, S[2])) return;
       const [X, Y] = T(cur, S[0], S[1]);
+      if (!stop) { if (sel) el("circle", { cx: X, cy: Y, r: 4 * u, fill: "#0b0b0b", stroke: c, "stroke-width": 2 * u }, gg); return; }
       el("circle", { cx: X, cy: Y, r: 7.5 * u, fill: "#0b0b0b", stroke: c, "stroke-width": 1.6 * u }, gg);
       const t = el("text", { x: X, y: Y + 3.6 * u, "text-anchor": "middle", "font-family": "Bahnschrift, Arial", "font-weight": 600, "font-size": 10 * u, fill: c, "pointer-events": "none" }, gg);
-      t.textContent = i + 1;
+      t.textContent = nStop;
     });
     if (onLv(cur, B[2])) {
       const [X, Y] = T(cur, B[0], B[1]);
@@ -593,11 +597,6 @@ function drawRoutes() {
         t.textContent = cur === 0 ? "↓" : "↑";
       }
     }
-    if (sel) tok.pts.forEach((w, i) => {                     // точки «через» — маленький кружок
-      if (!i || i === tok.pts.length - 1 || w.stop || w.lvl !== LV[cur]) return;
-      const [X, Y] = T(cur, w.x, w.y);
-      el("circle", { cx: X, cy: Y, r: 4 * u, fill: "#0b0b0b", stroke: c, "stroke-width": 2 * u }, gg);
-    });
   }
 }
 
@@ -607,7 +606,7 @@ function drawEdit() {
   const tok = state.toks[state.sel];
   if (!tok || playing) return;
   const u = unit();
-  if (!hover || hoverK >= 0) return;
+  if (!hover) return;
   const pl = plans.get(state.sel), from = tok.pts[tok.pts.length - 1];       // следующий участок — от последней точки
   const p = planRoute(g, { start: pl && pl.len ? Math.ceil(pl.arrive - 1e-9) : tok.start, pts: [from, hover] });
   if (!p || !p.len) return;
@@ -658,10 +657,12 @@ const segsOf = (who) => { const p = plans.get(who); return p && p.segs && p.segs
 function shiftFrom(who, k, d) {
   const tok = state.toks[who], segs = segsOf(who);
   if (!tok || !d) return;
-  if (segs) segs.forEach((sg, i) => { if (i) tok.pts[sg.from].dep = sg.start; });          // времена выхода — явные
-  if (segs && k > 0) d = Math.max(d, Math.ceil(segs[k - 1].arrive - 1e-9) - segs[k].start); // раньше прихода не выйти
+  const W = (i) => tok.pts[segs[i].from];
+  if (segs) segs.forEach((sg, i) => { if (i && (W(i).stop || W(i).dep != null)) W(i).dep = sg.start; });   // сколько стоял — не меняется
+  if (segs && k > 0) d = Math.max(d, Math.ceil(segs[k - 1].arrive - 1e-9) - segs[k].start);           // раньше прихода не выйти
   if (!k) tok.start = Math.round(tok.start + d);
-  if (segs) segs.forEach((sg, i) => { if (i >= Math.max(1, k)) tok.pts[sg.from].dep = Math.round(sg.start + d); });
+  if (segs) segs.forEach((sg, i) => { if (i >= Math.max(1, k) && (i === k || W(i).dep != null)) W(i).dep = Math.round(sg.start + d); });
+  if (segs && k > 0 && !W(k).stop && W(k).dep - segs[k - 1].arrive < 1) delete W(k).dep;              // точку «через» вернули — без остановки
 }
 const depOf = (who, k) => { const segs = segsOf(who); return segs ? segs[k].start : state.toks[who].start; };
 function parseIn(str, ref) {
@@ -676,7 +677,7 @@ function mkTag(k) {
   const d = document.createElement("div");
   d.className = "xtag";
   d.innerHTML = `<span class="arr"></span><button data-d="-1" title="выход на 1 с раньше (Shift — на 10 с)">‹</button>` +
-    `<input readonly title="двойной щелчок — ввести время самому (8:44:43, 44:43 или 43)"><button data-d="1" title="выход на 1 с позже (Shift — на 10 с)">›</button>`;
+    `<input readonly title="щелчок — ввести время (8:44:43, 44:43 или 43), Enter — принять"><button data-d="1" title="выход на 1 с позже (Shift — на 10 с)">›</button>`;
   if (!k) { d.id = "exitTag"; d.querySelector("input").id = "tin"; }
   const tin = d.querySelector("input");
   d.querySelectorAll("button").forEach((b) => (b.onclick = (e) => { if (!state.sel) return; shiftFrom(state.sel, k, Number(b.dataset.d) * (e.shiftKey ? 10 : 1)); refresh(); }));
@@ -691,7 +692,10 @@ function mkTag(k) {
     if (who) refresh();
     return true;
   };
-  tin.addEventListener("dblclick", () => { if (!state.sel) return; tin.readOnly = false; tin.classList.add("edit"); tin.focus(); tin.select(); });
+  tin.addEventListener("pointerdown", (e) => {               // 12.12: один щелчок — сразу набирать время
+    if (!state.sel || !tin.readOnly) return;
+    e.preventDefault(); tin.readOnly = false; tin.classList.add("edit"); tin.focus(); tin.select();
+  });
   tin.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") endEdit(true); if (e.key === "Escape") endEdit(false); });
   tin.addEventListener("blur", () => { if (!tin.readOnly && !endEdit(true)) endEdit(false); setHoverK(-1); });   // ушли с неверным временем — остаётся прежнее
   tin.addEventListener("input", () => tin.classList.remove("bad"));
@@ -731,8 +735,8 @@ function placeExit() {
 }
 
 // ================================================================ мышь на карте (12.12, автор: карта, фишки и путь — разными кнопками)
-// левая: по фишке — тащить (откуда вышел) или выбрать; по плану у выбранного — точка пути, сразу в путь и на шкалу.
-// правая или средняя с протяжкой — сдвиг карты; правая щелчком: по точке пути — убрать точку, по фишке — убрать человека.
+// левая: по фишке — тащить (откуда вышел) или выбрать; щелчок по плану у выбранного — точка пути, сразу в путь и на шкалу;
+// протяжка по плану — сдвиг карты (как было; правая и средняя с протяжкой — тоже). Правая щелчком: по точке — убрать, по фишке — человека.
 // колесо — приближение. Палец на телефоне — сдвиг, касание — как щелчок.
 let down = null; // {kind: 'tok'|'pan'|'click'|'lv', who, x0, y0, vb0, moved, btn}
 let noCtx = false;
@@ -751,7 +755,7 @@ function setHoverK(k) {
   if (k >= 0) { clearTimeout(hideT); if (k !== hoverK) { hoverK = k; drawRoutes(); drawEdit(); placeExit(); } return; }
   if (hoverK < 0) return;
   clearTimeout(hideT);
-  hideT = setTimeout(() => { if (tagHold >= 0) return; hoverK = -1; drawRoutes(); placeExit(); }, 450);   // успеть дойти до таблички
+  hideT = setTimeout(() => { if (tagHold >= 0) return; hoverK = -1; drawRoutes(); drawEdit(); placeExit(); }, 450);   // успеть дойти до таблички
 }
 function anchorAt(cx, cy) {
   let bk = -1, bd = 14;
@@ -764,7 +768,7 @@ svg.addEventListener("pointerdown", (e) => {
   const touch = e.pointerType === "touch";
   let kind;
   if (e.button === 1 || e.button === 2) kind = "pan";
-  else kind = grp ? "tok" : gl ? "lv" : touch ? "pan" : "click";
+  else kind = grp ? "tok" : gl ? "lv" : "pan";   // 12.12: левая протяжка снова двигает карту, щелчок — точка пути
   down = { kind, who: grp && grp.dataset.who, lv: gl && +gl.dataset.golv, x0: e.clientX, y0: e.clientY, vb0: { ...vb }, moved: false, btn: e.button, touch };
   svg.setPointerCapture(e.pointerId);
 });
@@ -772,7 +776,7 @@ svg.addEventListener("pointermove", (e) => {
   if (down) {
     if (Math.hypot(e.clientX - down.x0, e.clientY - down.y0) > 5) down.moved = true;
     if (!down.moved) return;
-    if (down.kind === "pan" || (down.kind === "lv" && down.touch)) {
+    if (down.kind === "pan" || down.kind === "lv") {
       const u = unit();
       vb = { ...down.vb0, x: down.vb0.x - (e.clientX - down.x0) * u, y: down.vb0.y - (e.clientY - down.y0) * u };
       svg.style.cursor = "grabbing";
@@ -793,7 +797,7 @@ svg.addEventListener("pointermove", (e) => {
     const k = HOVERDEV ? anchorAt(e.clientX, e.clientY) : -1;
     setHoverK(k);
     const w = worldAt(e.clientX, e.clientY);
-    hover = k < 0 && locate(g, w.lvl, w.x, w.y) ? { lvl: w.lvl, x: w.x, y: w.y } : null;
+    hover = locate(g, w.lvl, w.x, w.y) ? { lvl: w.lvl, x: w.x, y: w.y } : null;
     drawEdit();
   }
 });
@@ -899,13 +903,33 @@ const NAMEW = 128, RUL = 36;
 let t0 = 0, t1 = 1, TW = 1000, LEFT = NAMEW + 24, RGT = 890;
 const X = (t) => LEFT + ((t - t0) / (t1 - t0)) * (RGT - LEFT);
 const tAt = (cx) => { const r = tl.getBoundingClientRect(); return t0 + (((cx - r.left) * TW / r.width) - LEFT) / (RGT - LEFT) * (t1 - t0); };
+let F0 = 0, F1 = 1, tlView = null;   // весь отрезок и окно приближения (null — весь)
 function tlRange() {
   const ps = [...plans.values()].filter((p) => p && p.len);
-  if (!ps.length) { t0 = Math.floor(state.t / 10) * 10 - 20; t1 = t0 + 60; return; }
-  t0 = Math.floor((Math.min(...ps.map((p) => p.start)) - 10) / 10) * 10;
-  t1 = Math.ceil((Math.max(...ps.map((p) => p.arrive)) + 10) / 10) * 10;
-  if (t1 - t0 < 40) t1 = t0 + 40;
+  if (!ps.length) { F0 = Math.floor(state.t / 10) * 10 - 20; F1 = F0 + 60; }
+  else {
+    F0 = Math.floor((Math.min(...ps.map((p) => p.start)) - 10) / 10) * 10;
+    F1 = Math.ceil((Math.max(...ps.map((p) => p.arrive)) + 10) / 10) * 10;
+    if (F1 - F0 < 40) F1 = F0 + 40;
+  }
+  if (tlView) { t0 = tlView.t0; t1 = tlView.t1; } else { t0 = F0; t1 = F1; }
 }
+// колесо по шкале — приближение у курсора; Shift + колесо или жест вбок — сдвиг; двойной щелчок по пустому — весь отрезок
+tl.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  const span = t1 - t0;
+  if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+    const dt = ((e.deltaX || e.deltaY) > 0 ? 1 : -1) * span * 0.12;
+    tlView = { t0: t0 + dt, t1: t1 + dt };
+  } else {
+    const tc = Math.max(t0, Math.min(t1, tAt(e.clientX)));
+    const ns = Math.max(3, Math.min((F1 - F0) * 3, span * (e.deltaY > 0 ? 1.25 : 0.8)));
+    const n0 = tc - (tc - t0) * ns / span;
+    tlView = ns >= F1 - F0 - 1e-6 && !tlView ? null : { t0: n0, t1: n0 + ns };
+  }
+  drawTimeline();
+}, { passive: false });
+tl.addEventListener("dblclick", (e) => { if (e.target.closest("[data-bar],[data-flag],[data-name]")) return; tlView = null; drawTimeline(); });
 const txt = (par, x, y, s, o = {}) => { const t = el("text", { x, y, "font-family": o.f || "Consolas, monospace", "font-size": o.s || 12.5, fill: o.c || "#ecebe6", "text-anchor": o.a || "start", "letter-spacing": o.ls ?? 0, opacity: o.o ?? 1, "pointer-events": "none" }, par); t.textContent = s; return t; };
 function drawTimeline(keepRange) {
   if (!keepRange) tlRange();
@@ -921,37 +945,50 @@ function drawTimeline(keepRange) {
   const pps = (RGT - LEFT) / (t1 - t0);
   for (let t = Math.ceil(t0); t <= t1; t++) {
     const ten = t % 10 === 0, five = t % 5 === 0;
+    if (X(t) < LEFT - 1 || X(t) > RGT + 1) continue;
     if (!ten && !five && pps < 3) continue;
     el("line", { x1: X(t), x2: X(t), y1: RUL - (ten ? 12 : five ? 8 : 4), y2: RUL, stroke: "#ecebe6", "stroke-opacity": ten ? 1 : five ? 0.75 : 0.45 }, tl);
     if (ten) txt(tl, X(t), RUL - 16, ms(t), { a: "middle", s: 13 });
-    else if (five && pps >= 6) txt(tl, X(t), RUL - 11, String(t % 60).padStart(2, "0"), { a: "middle", s: 10.5, o: 0.6 });
+    else if ((five && pps >= 6) || pps >= 34) txt(tl, X(t), RUL - 11, String(t % 60).padStart(2, "0"), { a: "middle", s: 10.5, o: five ? 0.6 : 0.45 });
     el("line", { x1: X(t), x2: X(t), y1: RUL + 2, y2: H - 4, stroke: "#ecebe6", "stroke-opacity": ten ? 0.22 : five ? 0.13 : 0.05 }, tl);
   }
+  if (pps >= 60) for (let i = Math.ceil(t0 * 10); i <= t1 * 10; i++) {     // десятые доли секунды
+    if (i % 10 === 0) continue;
+    el("line", { x1: X(i / 10), x2: X(i / 10), y1: RUL - (i % 5 === 0 ? 5 : 2.5), y2: RUL, stroke: "#ecebe6", "stroke-opacity": i % 5 === 0 ? 0.45 : 0.28 }, tl);
+  }
   el("line", { x1: LEFT, x2: RGT, y1: RUL, y2: RUL, stroke: "#ecebe6", "stroke-opacity": 0.5 }, tl);
+  const clip = el("clipPath", { id: "tlclip" }, el("defs", {}, tl));
+  el("rect", { x: NAMEW + 1, y: 0, width: TW - NAMEW - 2, height: H }, clip);
   moving.forEach((who, i) => {
     const p = plans.get(who), y = RUL + 14 + i * LANE + LANE / 2, c = P[who].c, sel = who === state.sel;
     const gg = el("g", { opacity: state.sel && !sel ? 0.55 : 1 }, tl);
     el("rect", { "data-name": who, x: 0, y: y - LANE / 2, width: NAMEW, height: LANE, fill: "transparent", style: "cursor:pointer" }, gg);
     el("rect", { x: 14, y: y - 6, width: 4, height: 12, fill: c, "pointer-events": "none" }, gg);
     txt(gg, 26, y + 5, P[who].n, { f: "Bahnschrift, Arial Narrow, Arial", s: 14.5, ls: 1.8 });
-    // D3: полосу участка тянут за любое место — сдвигаются он и все следующие; флажок — время выхода участка
+    const gb = el("g", { "clip-path": "url(#tlclip)" }, gg);
+    // 12.12: полосу тянут за любое место — сдвигается весь путь (D3); у каждой точки риска — её тянут отдельно:
+    // начало — весь путь, остановка — сколько стоял, точка «через» — стоял там (вернули к приходу — снова «через»)
     const segs = p.segs && p.segs.length ? p.segs : [p];
+    const tok = state.toks[who];
     segs.forEach((sg, k) => {
       const x0 = X(sg.start), x1 = X(sg.arrive);
       if (k) {                                              // стоит на остановке — тонкая линия
         const xa = X(segs[k - 1].arrive), gap = x0 - xa;
-        el("line", { x1: xa, x2: x0, y1: y, y2: y, stroke: c, "stroke-width": 2, "stroke-opacity": 0.5, "stroke-dasharray": "2 3", "pointer-events": "none" }, gg);
-        if (gap >= 48) txt(gg, xa + 6, y - 9, ms(segs[k - 1].arrive), { s: 10.5, o: 0.75 });
-        if (gap >= 100) txt(gg, x0 - 6, y - 9, ms(sg.start), { s: 10.5, o: 0.75, a: "end" });
+        el("line", { x1: xa, x2: x0, y1: y, y2: y, stroke: c, "stroke-width": 2, "stroke-opacity": 0.5, "stroke-dasharray": "2 3", "pointer-events": "none" }, gb);
+        if (gap >= 48) txt(gb, xa + 6, y - 9, ms(segs[k - 1].arrive), { s: 10.5, o: 0.75 });
+        if (gap >= 100) txt(gb, x0 - 6, y - 9, ms(sg.start), { s: 10.5, o: 0.75, a: "end" });
       }
-      el("rect", { "data-bar": who, "data-k": k, x: x0, y: y - 11, width: Math.max(6, x1 - x0), height: 22, fill: "transparent", style: "cursor:grab" }, gg);
-      el("rect", { x: x0, y: y - 5, width: Math.max(2, x1 - x0), height: 10, fill: c, "pointer-events": "none" }, gg);
-      el("rect", { "data-flag": who, "data-k": k, x: x0 - 3, y: y - 11, width: 6, height: 22, fill: c, stroke: "#111", style: "cursor:ew-resize" }, gg);
+      el("rect", { "data-bar": who, "data-k": 0, x: x0, y: y - 11, width: Math.max(6, x1 - x0), height: 22, fill: "transparent", style: "cursor:grab" }, gb);
+      el("rect", { x: x0, y: y - 5, width: Math.max(2, x1 - x0), height: 10, fill: c, "pointer-events": "none" }, gb);
+      const pass = k > 0 && sg.pass;
+      if (pass) el("rect", { x: x0 - 1, y: y - 8, width: 2, height: 16, fill: "#f1efe8", stroke: "#111", "stroke-width": 0.6, "pointer-events": "none" }, gb);
+      else el("rect", { x: x0 - 3, y: y - 11, width: 6, height: 22, fill: c, stroke: "#111", "pointer-events": "none" }, gb);
+      el("rect", { "data-flag": who, "data-k": k, x: x0 - 5, y: y - 13, width: 10, height: 26, fill: "transparent", style: "cursor:ew-resize" }, gb);
     });
-    txt(gg, X(p.start) - 8, y + 4.5, ms(p.start), { a: "end" });
-    txt(gg, X(p.arrive) + 8, y + 4.5, `${ms(p.arrive)} · ${dur(p.duration)}`);
+    txt(gb, X(p.start) - 8, y + 4.5, ms(p.start), { a: "end" });
+    txt(gb, X(p.arrive) + 8, y + 4.5, `${ms(p.arrive)} · ${dur(p.duration)}`);
   });
-  const ph = el("g", { id: "ph", "pointer-events": "none" }, tl);
+  const ph = el("g", { id: "ph", "pointer-events": "none" }, el("g", { "clip-path": "url(#tlclip)" }, tl));
   el("line", { x1: 0, x2: 0, y1: RUL - 2, y2: H - 4, stroke: YEL, "stroke-width": 2 }, ph);
   el("path", { d: `M-7,${RUL - 2} L7,${RUL - 2} L0,${RUL + 7} Z`, fill: YEL }, ph);
   placePlayhead();
@@ -1001,7 +1038,8 @@ function tick(ts) {
   if (!playing) return;
   if (last != null) state.t += ((ts - last) / 1000) * speed;
   last = ts;
-  if (state.t >= t1) { state.t = t1; setPlaying(false); return; }
+  if (state.t >= F1) { state.t = F1; setPlaying(false); return; }
+  if (tlView && state.t > t1) { const sp = t1 - t0; tlView = { t0: state.t - sp * 0.1, t1: state.t + sp * 0.9 }; drawTimeline(); }
   frame();
   requestAnimationFrame(tick);
 }
@@ -1010,7 +1048,7 @@ function setPlaying(on) {
   $("play").innerHTML = on ? PAUSE : PLAY;
   last = null;
   drawEdit();
-  if (on) { if (state.t >= t1 - 0.5) state.t = t0; requestAnimationFrame(tick); }
+  if (on) { if (state.t >= F1 - 0.5) { state.t = F0; if (tlView) { const sp = t1 - t0; tlView = { t0: F0, t1: F0 + sp }; drawTimeline(); } } requestAnimationFrame(tick); }
   else { state.t = Math.round(state.t); frame(); save(); }
   hint();
 }
@@ -1029,8 +1067,8 @@ function hint() {
   let h = "";
   if (!playing) {
     if (!w && Object.keys(state.toks).length < 2) h = "перетащите лицо слева на план";
-    else if (tok) h = "щелчок — точка пути · правая кнопка: по точке — убрать, по лицу — убрать человека · правая или средняя с протяжкой — карта · Backspace — шаг назад · Esc — готово";
-    else h = "правая или средняя кнопка с протяжкой — двигать карту · колесо — приближение · щелчок по лицу — вести путь";
+    else if (tok) h = "щелчок — точка пути · правая кнопка: по точке — убрать, по лицу — убрать человека · Backspace — шаг назад · Esc — готово";
+    else h = "протяжка — двигать карту · колесо — приближение · щелчок по лицу — вести путь";
   }
   $("hint").textContent = h;
 }
