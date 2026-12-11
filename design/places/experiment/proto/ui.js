@@ -426,6 +426,52 @@ function tag(par, X, Y, txt, c, u, dx = 10) {
   t.textContent = txt;
 }
 
+// ---- вид линии пути (?ln=0…4, варианты 11.12): 0 — как было (чёрная подложка); 1 — тонкая, мягкая тень;
+// 2 — «краской на полу»: широкая полупрозрачная полоса и тонкая середина; 3 — трубка: цветной контур, тёмная середина;
+// 4 — тонкая со свечением своего цвета
+const LN = new URLSearchParams(location.search).get("ln") || "0";
+function lnFilter(id, make) {
+  let f = defs.querySelector("#" + id);
+  if (!f) { f = el("filter", { id, filterUnits: "userSpaceOnUse", x: -1e5, y: -1e5, width: 2e5, height: 2e5 }, defs); make(f); }
+  return f;
+}
+function pathLine(gg, R, c, u) {
+  if (LN === "0") {
+    line(gg, R, { stroke: "#000", "stroke-width": 5.5 * u, opacity: 0.45 });
+    line(gg, R, { stroke: c, "stroke-width": 3 * u });
+  } else if (LN === "1") {
+    const f = lnFilter("lnsh", (f) => el("feDropShadow", { dx: 0, dy: 0, "flood-color": "#000", "flood-opacity": 0.85 }, f));
+    f.firstChild.setAttribute("stdDeviation", 1.6 * u);
+    const g = el("g", { filter: "url(#lnsh)" }, gg);
+    line(g, R, { stroke: c, "stroke-width": 2.2 * u });
+  } else if (LN === "2") {
+    line(gg, R, { stroke: c, "stroke-width": 8 * u, opacity: 0.26 });
+    line(gg, R, { stroke: c, "stroke-width": 1.8 * u, opacity: 0.95 });
+  } else if (LN === "3") {
+    line(gg, R, { stroke: c, "stroke-width": 5 * u });
+    line(gg, R, { stroke: "#121212", "stroke-width": 2.2 * u, opacity: 0.9 });
+  } else if (LN === "4") {
+    const f = lnFilter("lngl", (f) => el("feGaussianBlur", { in: "SourceGraphic" }, f));
+    f.firstChild.setAttribute("stdDeviation", 3 * u);
+    line(el("g", { filter: "url(#lngl)", opacity: 0.75 }, gg), R, { stroke: c, "stroke-width": 4 * u });
+    line(gg, R, { stroke: c, "stroke-width": 1.6 * u });
+  }
+}
+function pathEnd(gg, X, Y, c, u, end) {
+  if (LN === "0") {
+    if (end) el("circle", { cx: X, cy: Y, r: 6 * u, fill: "#0b0b0b", stroke: c, "stroke-width": 2.6 * u }, gg);
+    else el("circle", { cx: X, cy: Y, r: 4 * u, fill: c, stroke: "#000", "stroke-width": u }, gg);
+  } else if (LN === "1" || LN === "4") {
+    el("circle", { cx: X, cy: Y, r: (end ? 4.5 : 3) * u, fill: end ? "#0b0b0b" : c, stroke: c, "stroke-width": 1.6 * u }, gg);
+  } else if (LN === "2") {
+    el("circle", { cx: X, cy: Y, r: 7 * u, fill: c, opacity: 0.26 }, gg);
+    el("circle", { cx: X, cy: Y, r: (end ? 3.2 : 2.4) * u, fill: end ? "#0b0b0b" : c, stroke: c, "stroke-width": 1.4 * u }, gg);
+  } else if (LN === "3") {
+    el("circle", { cx: X, cy: Y, r: 5 * u, fill: "#121212", stroke: c, "stroke-width": 1.8 * u }, gg);
+    if (!end) el("circle", { cx: X, cy: Y, r: 1.8 * u, fill: c }, gg);
+  }
+}
+
 function drawRoutes() {
   const u = unit();
   gRoutes.innerHTML = "";
@@ -435,14 +481,14 @@ function drawRoutes() {
     if (!p || !p.len) continue;
     const c = P[who].c, sel = who === state.sel;
     const gg = el("g", { opacity: state.sel && !sel ? DIM : 1 }, gRoutes);
-    line(gg, runs(p.poly, 0, p.len), { stroke: "#000", "stroke-width": 5.5 * u, opacity: 0.45 });
     // путь — сплошной целиком (решение автора, вариант 3): выбранный 100 %, остальные прозрачнее; без штриха «впереди»
-    line(gg, runs(p.poly, 0, p.len), { stroke: c, "stroke-width": 3 * u });
+    const R = runs(p.poly, 0, p.len);
+    pathLine(gg, R, c, u);
     const q = p.poly.pts, A = q[0], B = q[q.length - 1];
-    if (onLv(cur, A[2])) { const [X, Y] = T(cur, A[0], A[1]); el("circle", { cx: X, cy: Y, r: 4 * u, fill: c, stroke: "#000", "stroke-width": u }, gg); }
+    if (onLv(cur, A[2])) { const [X, Y] = T(cur, A[0], A[1]); pathEnd(gg, X, Y, c, u, false); }
     if (onLv(cur, B[2])) {
       const [X, Y] = T(cur, B[0], B[1]);
-      el("circle", { cx: X, cy: Y, r: 6 * u, fill: "#0b0b0b", stroke: c, "stroke-width": 2.6 * u }, gg);
+      pathEnd(gg, X, Y, c, u, true);
       if (sel) tag(gg, X, Y, "→ " + ms(p.arrive), c, u);   // AR-A: приход только у выбранного
     }
     // переход на другой ярус — кружок со стрелкой у лестницы; щелчок открывает тот ярус
