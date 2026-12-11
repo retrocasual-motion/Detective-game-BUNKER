@@ -298,40 +298,6 @@
    "ink": "#2a3050",
    "width_mm": 30,
    "rot": 0
-  },
-  {
-   "stamp": true,
-   "x": 900,
-   "y": 1300
-  },
-  {
-   "file": "E:/Projects/bunker-media/probes/doc_aging/27/k2_1.png",
-   "x": 1160,
-   "y": 1472,
-   "ink": "#1b1b22",
-   "group": "connor"
-  },
-  {
-   "file": "E:/Projects/bunker-media/probes/doc_aging/27/k2_2.png",
-   "x": 700,
-   "y": 1577,
-   "ink": "#1b1b22",
-   "group": "connor"
-  },
-  {
-   "file": "E:/Projects/bunker-media/probes/doc_aging/27/k2_3.png",
-   "x": 700,
-   "y": 1653,
-   "ink": "#1b1b22",
-   "group": "connor"
-  },
-  {
-   "file": "E:/Projects/bunker-media/probes/doc_aging/signatures/connor_sig_C1-4.png",
-   "x": 1060,
-   "y": 1736,
-   "ink": "#1b1b22",
-   "width_mm": 28,
-   "rot": 0
   }
  ]
 }
