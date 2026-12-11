@@ -261,3 +261,22 @@ DOC-W30-2. Image 1 is page 2 of a scanned two-page police interview transcript. 
 ```
 - Итог (11.12): текст сохранён (extra_ink 28 и 29, text_ok), скоба на стр. 1, на стр. 2 — две прорези с металлом в
   них; угол стр. 1 загнут. Отверстия — `punch_holes.py --seed 3` (обе страницы одинаково). Итог — `30/final/tr30_p1|p2.png`.
+
+## DOC-W31…W36 — протоколы 31–36, по две страницы (картинка 1 — `3X/p1_clean.png`, `p2_clean.png`; /u/0/, 11.12)
+
+Основа — промпты DOC-W30-1 и DOC-W30-2 слово в слово, без загнутого угла (он только у 30). У стр. 2 подпись —
+«the handwritten signature» (у 31 — «the pencil signature»). Вместо угла — своя мелочь (WEAR: по одной на протокол):
+
+| Протокол | Стр. | Добавка в промпт |
+|---|---|---|
+| 31 Моро | 2 | «The woman who signed it in soft pencil left one faint grey graphite fingerprint on the paper just to the right of the signature line: a light, partly transparent smudge about 12 mm across showing a few fingerprint ridges, not touching any text.» |
+| 32 Пирс | 1 | «Before they were stapled, the pages were held by a paperclip: at the top edge, about 7 cm from the left edge, leave the faint pressed mark of that paperclip — a slim rounded loop shape about 3 cm long going down from the top edge, slightly embossed and catching the scanner light, no colour, no rust, the paperclip itself is gone.» |
+| 33 Сато | 1 | «One small tear in the right edge of the sheet, about halfway down: a short nick about 4 mm deep going into the blank margin, its torn paper fibres a little lifted and catching the light, not reaching any text.» |
+| 34 Силва | 1 и 2 | «The office laser printer left a defect: one very pale grey toner streak running straight down the whole height of the page in the blank left margin, about 17 mm from the left edge, about 2 mm wide, slightly uneven and broken in places, very faint, never touching any text.» |
+| 35 Уолш | 1 | «The paper around the staple is slightly torn, as if the pages were once pulled apart: a short tear about 3 mm long from one staple leg towards the corner, the paper there a little lifted and wrinkled.» (скоба — без «pressing the paper») |
+| 36 Харт | 1 | «The sheet was once slid across a desk: along the bottom edge, in the left half, a soft faint grey scuff — a rubbed band about 8 mm high and 8 cm long, lighter towards its ends, only in the blank bottom margin, not touching any text.» |
+
+Опыт прогона: четыре вкладки разом — часть ответов пустые («Called a connector», без картинки) или «Model isn't
+available»; две вкладки — без сбоев. Картинка в фоновой вкладке грузится, только когда вкладку показать (снимок экрана).
+Итог — `3X/final/tr3X_p1|p2.png` (+ `_lit`, `_height`, `_normal`, `_on_desk.jpg`); отверстия `punch_holes.py --seed 3`.
+Проверка текста: extra_ink у 34-1 — 181 (полоса тонера и скоба, текст наш), у остальных ≤ 84.
