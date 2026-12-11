@@ -120,7 +120,8 @@ edge = int(1.2 * SPX); sp[:edge] = sp[edge:2 * edge][::-1]                      
 Lp = sp.astype(np.float32); lo = cv2.GaussianBlur(Lp, (0, 0), 40); sp = np.clip(Lp - 0.45 * (lo - lo.mean((0, 1))), 0, 255).round().astype(np.uint8)   # крупные пятна света ослабить
 # опись — на двух страницах (выбор автора 11.12: вариант 2 — «несколько страниц, но шрифт больше»): по 21 строке, кегль 4,2 мм;
 # строки — из файла игрока без изменений, длинные переносятся; на второй странице — заголовок описи и графы; внизу «лист N из 2».
-# Галочек OP-A на карте нет: их ставит игра у номера строки (графа номера с запасом под галочку).
+# У каждой строки после номера — пустая клетка для галочки (просьба автора 11.12). Самих галочек OP-A на карте нет: их ставит игра;
+# места клеток (доли листа: x, y середины и сторона) — в meta.json, `boxes`.
 txt = io.open(src_md, encoding='utf-8').read().splitlines(); GREY = (88, 84, 80); PAGES = 2; FS = 4.2; mmp = lambda v: int(round(v * SPX))
 rows = [[c.strip() for c in l.strip().strip('|').split('|')] for l in txt if re.match(r'^\|\s*\d', l)]
 head = [l.strip() for l in txt if l.strip() and not l.startswith('|')]; title = head[0].lstrip('# ').strip(); sub = head[1] if len(head) > 1 else ''
@@ -134,7 +135,7 @@ def page(k, part):
     else:
         d.text((x0, y), title, font=bahn(mmp(4.2), 'SemiBold Condensed'), fill=INK + (255,)); y += mmp(7.5)
     d.line((x0, y, x1, y), fill=BLUE + (255,), width=max(2, mmp(0.35))); y += mmp(1.2)
-    fn, ft, fh = bahn(mmp(FS), 'SemiBold Condensed'), bahn(mmp(FS)), bahn(mmp(2.75), 'SemiBold Condensed'); c1 = x0 + mmp(13 + (FS - 2.75) * 4.2); c2 = x0 + mmp(118 - (FS - 2.75) * 3.0)
+    fn, ft, fh = bahn(mmp(FS), 'SemiBold Condensed'), bahn(mmp(FS)), bahn(mmp(2.75), 'SemiBold Condensed'); bx = x0 + mmp(13.2); bs = mmp(FS * 0.92); c1 = bx + bs + mmp(3.2); c2 = x0 + mmp(118 - (FS - 2.75) * 3.0)
     d.text((x0, y), '№', font=fh, fill=GREY + (255,)); d.text((c1, y), 'Материал', font=fh, fill=GREY + (255,)); d.text((c2, y), 'Где', font=fh, fill=GREY + (255,)); y += mmp(4.6)
     d.line((x0, y - mmp(0.6), x1, y - mmp(0.6)), fill=(120, 116, 110, 255), width=max(1, mmp(0.15)))
     def wrap(t, f, w):
@@ -147,16 +148,17 @@ def page(k, part):
     need = sum(max(len(a), len(b)) * lh for a, b in cells); pad = (mmp(SH - 20) - y - need) / len(part); assert pad > mmp(0.8), ('строки не помещаются на странице', k + 1, pad / SPX)
     pad = min(pad, mmp(FS * 1.6))
     for r, (a, b) in zip(part, cells):
-        yy = y + pad / 2; d.text((x0, yy), r[0], font=fn, fill=BLUE + (255,))
+        yy = y + pad / 2; d.text((x0, yy), r[0], font=fn, fill=BLUE + (255,)); by = yy + mmp(FS * 0.2)
+        d.rectangle((bx, by, bx + bs, by + bs), outline=(96, 100, 112, 255), width=max(2, mmp(0.22))); BOXES.append([k + 1, r[0], round((bx + bs / 2) / SWp, 5), round((by + bs / 2) / SHp, 5), round(bs / SWp, 5)])
         for n, t in enumerate(a): d.text((c1, yy + n * lh), t, font=ft, fill=INK + (255,))
         for n, t in enumerate(b): d.text((c2, yy + n * lh), t, font=ft, fill=(70, 66, 62, 255))
         y += max(len(a), len(b)) * lh + pad; d.line((x0, y - 1, x1, y - 1), fill=(196, 190, 178, 255), width=1)
     s = 'лист %d из %d' % (k + 1, PAGES); f = bahn(mmp(2.9)); d.text((x1 - d.textlength(s, font=f), mmp(SH - 14)), s, font=f, fill=GREY + (255,))
     ta = np.asarray(T).astype(np.float32); al = cv2.GaussianBlur(ta[:, :, 3] / 255, (0, 0), 0.5)[:, :, None] * 0.93
     return (sp * (1 - al) + (sp / 255.0) * ta[:, :, :3] * al).round().clip(0, 255).astype(np.uint8)
-per = -(-len(rows) // PAGES)
+per = -(-len(rows) // PAGES); BOXES = []
 for k in range(PAGES): save(page(k, rows[k * per:(k + 1) * per]), 'sheet_a.webp' if k == 0 else 'sheet%d_a.webp' % (k + 1), q=92)
-save(sp, 'sheet_blank_a.webp', q=90); save(normal_of(height_of(sp, 0.7, 1.6), 2.6), 'sheet_n.webp', q=92); meta['pages'] = PAGES; meta['rows_per_page'] = per
+save(sp, 'sheet_blank_a.webp', q=90); save(normal_of(height_of(sp, 0.7, 1.6), 2.6), 'sheet_n.webp', q=92); meta['pages'] = PAGES; meta['rows_per_page'] = per; meta['boxes'] = BOXES      # [страница, номер строки, x, y, сторона] — доли ширины и высоты листа
 meta['sheet_px'] = [SWp, SHp]; meta['rows'] = len(rows)
 # ---------------- тени-подложки (альфа): лист на доске; валик и скоба на листе
 def blur_mm(a, mm, px): return cv2.GaussianBlur(a, (0, 0), mm * px)
