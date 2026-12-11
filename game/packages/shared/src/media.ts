@@ -59,14 +59,14 @@ export const mediaUrl = (name: keyof typeof MEDIA & string) => `/api/media/${nam
 /**
  * Кадры комнаты следователя (ART-127, T-34): готовые снимки лёгкой страницы демо — кадр стола при
  * горящей и погашенной лампе, плита доски, опорные кадры пути к доске и к телефону с глубиной и
- * масками, карта света доски, описания кадров (`lite.json`, `live.json`, `desk.json`). Лежат в медиа вне git одной папкой; сервер отдаёт по `/api/room/<имя>` только имена этого
+ * масками, карта света доски, снимки окружения комнаты для вещей в руках (`env_on.png`, `env_off.png`), описания кадров (`lite.json`, `live.json`, `desk.json`). Лежат в медиа вне git одной папкой; сервер отдаёт по `/api/room/<имя>` только имена этого
  * вида — в папке рядом черновики и запасные сборки. Не привязаны к материалу дела: комната видна
  * любому вошедшему игроку. Нет папки (CI, чужая машина) — 404, игра рисует серую комнату.
  */
 export const ROOM_MEDIA_DIR = 'probes/3d/desk_demo/lite';
 
 const ROOM_FILE =
-  /^(?:(?:lite|live|desk)\.json|(?:room|plate)_(?:on|off)\.webp|(?:path|fly)_(?:on|off)_[1-8]\.webp|(?:pd|pm|fd|fm)_[0-8]\.png|light_(?:on|off)\.png)$/;
+  /^(?:(?:lite|live|desk)\.json|(?:room|plate)_(?:on|off)\.webp|(?:path|fly)_(?:on|off)_[1-8]\.webp|(?:pd|pm|fd|fm)_[0-8]\.png|(?:light|env)_(?:on|off)\.png)$/;
 
 /**
  * Живые части комнаты (T-36): участки кадров — цепочка лампы, огонёк и лоток дисковода, лампа
@@ -96,3 +96,43 @@ export function roomFile(name: string): { path: string; type: string } | null {
 
 /** Адрес файла кадров комнаты для игры. */
 export const roomUrl = (name: string) => `/api/room/${name}`;
+
+/**
+ * Карты вещей в руках (прогон, этап 5; T-37): модели из `design/props-web/<вещь>` строятся кодом, а
+ * поверхности — фото-карты из медиа вне git, два набора: `pack` (в руках) и `pack_low` (на столе).
+ * Сервер отдаёт их по `/api/prop/<вещь>/<набор>/<файл>` — только из этих папок и только тому, у
+ * кого вещь уже в деле (`material`; P-10: на кассете — дата, на ярлыках — номера предметов). Нет
+ * папки (CI, чужая машина) — 404: модель рисует себя сама (`pbr: false`), механика та же.
+ */
+export const PROPS = {
+  'recorder-462': { dir: 'probes/3d/462_recorder_web/textures/pbr', material: 'L462' },
+  'pen-49': { dir: 'probes/3d/49_pen_web/textures/pbr', material: '49' },
+  'radiopost-50': { dir: 'probes/3d/50_radiopost_web/textures/pbr', material: '50' },
+  'laptop-47': { dir: 'probes/3d/47_laptop_web/textures/pbr', material: '47' },
+  'phone-48': { dir: 'probes/3d/48_phone_web/textures/pbr', material: '48' },
+  'camera-24': { dir: 'probes/3d/24_camera_web/textures/pbr', material: '24' },
+} as const satisfies Record<string, { dir: string; material: string }>;
+export type PropName = keyof typeof PROPS;
+
+const PROP_SET = /^pack(?:_low)?$/;
+const PROP_FILE = /^[a-z0-9]+(?:_[a-z0-9]+)*\.(?:jpg|png)$/;
+/** Наклейка HEXON на дне ноутбука и её шероховатость (v4) лежат рядом с папкой карт. */
+const LAPTOP_STICKER = /^sticker_47_v4_(?:rgba|rough)(?:_low)?\.png$/;
+
+/** Файл карты вещи: путь в папке медиа, тип и материал, по которому он открыт; чужое имя — null. */
+export function propFile(
+  thing: string,
+  set: string,
+  file: string,
+): { path: string; type: string; material: string } | null {
+  if (!Object.hasOwn(PROPS, thing)) return null;
+  const p = PROPS[thing as PropName];
+  const type = file.endsWith('.png') ? 'image/png' : 'image/jpeg';
+  if (thing === 'laptop-47' && set === 'sticker' && LAPTOP_STICKER.test(file))
+    return { path: `${p.dir}/../../${file}`, type, material: p.material };
+  if (!PROP_SET.test(set) || !PROP_FILE.test(file)) return null;
+  return { path: `${p.dir}/${set}/${file}`, type, material: p.material };
+}
+
+/** Папка карт вещи для модуля (`pbrBase`): внутри неё `pack/` и `pack_low/`. */
+export const propBase = (thing: PropName) => `/api/prop/${thing}/`;

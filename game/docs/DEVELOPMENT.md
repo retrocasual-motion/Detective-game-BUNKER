@@ -357,6 +357,11 @@ CI (`.github/workflows/game.yml`) дополнительно собирает Do
   (`data-frames="off"`), механика та же; так идёт CI. Сверка с демо: статический сервер в
   `bunker-media/probes/3d/desk_demo` (`python -m http.server <порт> --bind 127.0.0.1`), страница
   `lite.html?clean=1&lamp=0|1`, крючки `__view('wall', true)`, `__phoneView`.
+- **Карты вещей в руках (T-37):** папки `probes/3d/<вещь>_web/textures/pbr/{pack,pack_low}` в медиа (список —
+  `PROPS` в `shared/src/media.ts`), дорога `GET /api/prop/<вещь>/<набор>/<файл>` — по правилу имён и только
+  при открытом материале вещи. Нет папки — вещь рисуется кодом (`data-prop="…:code"` на холсте), механика та же;
+  так идёт CI. Модуль вещи в `src/hold/<вещь>/` — копия из `design/props-web/<вещь>/`: правки вида — там, сюда —
+  копированием. Сверка вида: снимки `probes/3d/<вещь>_web/send*/`, проба `e2e-probe/s05-<вещь>.spec.ts`.
 - **Сейчас в списке:** `sticker-47` — наклейка на дне ноутбука Адама (A-283, L947):
   `assets/07_evidence_3d/47_laptop_sticker/sticker_47_v3_rgba.png` (PNG с прозрачностью 1652 × 1302,
   наклейка ≈ 6 × 4,6 см; как собрана — `_NOTES.md` рядом).

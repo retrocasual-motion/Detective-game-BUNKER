@@ -193,20 +193,19 @@ test.describe('коробка из банка (A-272, AC-4)', () => {
     await expect(sheet(page, 'L461').locator('[data-kind="folded"]').first()).toBeAttached();
     await expect(sheet(page, 'L460')).toBeAttached();
     // Проигрыватель на столе, кассета уже внутри (6.4, автор 21.11): щелчок по нему — вплотную,
-    // кнопки на корпусе; под ним — строка записи той точки.
+    // клавиши на корпусе; под ним — строка записи той точки. Клавиши мышью жмут на самой модели
+    // (`cassette.spec`); здесь — их кнопки для клавиатуры: перемотка шагом, пуск, стоп.
     await page.getByTestId('device-L462').click();
     await expect(page.getByTestId('held')).toHaveAttribute('aria-label', /микрокассет/);
     await expect(page.getByTestId('cassette-insert')).toHaveCount(0);
     await page.getByTestId('cassette-player').click();
     await expect(page.getByTestId('cassette-caption')).toContainText('умер');
-    for (let k = 0; k < 3; k++) await page.getByTestId('cassette-ff').click();
+    for (let k = 0; k < 3; k++) await page.getByTestId('cassette-ff').press('Enter');
     await expect(page.getByTestId('cassette-caption')).toContainText('Объявлять не будем');
-    await page.getByTestId('cassette-rew').click();
-    await page.getByTestId('cassette-rew').click();
-    await page.getByTestId('cassette-rew').click();
-    await page.getByTestId('cassette-play').click();
+    for (let k = 0; k < 3; k++) await page.getByTestId('cassette-rew').press('Enter');
+    await page.getByTestId('cassette-play').press('Enter');
     await expect(page.getByTestId('cassette-caption')).toContainText('пауза', { timeout: 15_000 });
-    await page.getByTestId('cassette-stop').click();
+    await page.getByTestId('cassette-stop').press('Enter');
   });
 });
 

@@ -17,6 +17,8 @@ import { reducedMotion } from '../motion.ts';
 import { MouseHints, PathBack } from '../ui/h1.tsx';
 import { MAX_DT, SETTLED } from './animate.ts';
 import { clampPitch, orient } from './orient.ts';
+import { HAND_CAM_Z, type PropFrame, propMinZ, propScale } from './props/frame.ts';
+import { HandLight } from './props/stage.tsx';
 import { zoomStep } from './zoom.ts';
 
 /**
@@ -51,6 +53,17 @@ export interface Focus {
   track?: boolean;
   /** Какую долю кадра занять по ширине и высоте (по умолчанию 0,9 и 0,62). */
   fill?: [number, number];
+  /**
+   * Вещь-модель (T-37): как она стоит вплотную — не обязательно лицом (у проигрывателя клавиши на
+   * боковой грани). Углы — как у поворота в руках, `roll` — крен вокруг оси «на зрителя» (кассету
+   * кладут набок, чтобы прочесть дату).
+   */
+  pose?: { yaw: number; pitch: number; roll?: number };
+  /**
+   * Точка вещи-модели, к которой подъезжает камера, — в метрах модели (в её позе в руках); `w` и
+   * `h` тогда тоже в метрах. Без неё рамка — в единицах сцены, как у прежних вещей.
+   */
+  at?: [number, number, number];
 }
 
 /** Что творит мышь — общее для DOM-обёртки и сцены. */
@@ -74,7 +87,7 @@ interface Gesture {
 
 /** Порог «щелчок, а не протяжка», px. */
 const CLICK_PX = 5;
-const CAM_Z = 6;
+const CAM_Z = HAND_CAM_Z;
 const MIN_Z = 1.2;
 const ROT_PER_PX = 0.009;
 /** Наклон вверх-вниз слабее поворота влево-вправо. */
@@ -132,6 +145,12 @@ export function onClickPart(fn: () => void) {
 export function holdPart() {
   if (gestureNow) gestureNow.current.part = true;
 }
+/** Часть отпустила протяжку, не дожидаясь кнопки мыши (с клавиши повели дальше — это поворот). */
+export function releasePart() {
+  if (gestureNow) gestureNow.current.part = false;
+}
+/** Сколько протянули с нажатия, px (клавиша вещи: больше порога — это уже поворот). */
+export const dragPx = () => gestureNow?.current.moved ?? 0;
 
 /**
  * Сделать то, что убирает сцену (вскрыть, включить): сначала снять вещь, пока сцена жива,
@@ -156,6 +175,11 @@ interface Spot {
   onHover?: (on: boolean) => void;
   /** Кнопка не ловит мышь (только клавиатура и тесты): наведение и щелчок — у самой части. */
   passive?: boolean;
+  /**
+   * У части уже есть обычная кнопка в разметке (плеер под ручкой): эта — только отметка места для
+   * мыши и автотестов, клавиатура и читалки её не видят.
+   */
+  silent?: boolean;
 }
 const spots = new Map<string, Spot>();
 let spotList: Spot[] = [];
@@ -168,7 +192,7 @@ const changed = () => {
 };
 
 export function useSpot(ref: RefObject<Object3D | null>, spot: Omit<Spot, 'obj'>) {
-  const { id, label, testId, passive } = spot;
+  const { id, label, testId, passive, silent } = spot;
   const click = useRef(spot.onClick);
   click.current = spot.onClick;
   const hover = useRef(spot.onHover);
@@ -184,7 +208,13 @@ export function useSpot(ref: RefObject<Object3D | null>, spot: Omit<Spot, 'obj'>
       }
       return;
     }
-    if (cur?.obj === obj && cur.label === label && cur.testId === testId && cur.passive === passive)
+    if (
+      cur?.obj === obj &&
+      cur.label === label &&
+      cur.testId === testId &&
+      cur.passive === passive &&
+      cur.silent === silent
+    )
       return;
     spots.set(id, {
       id,
@@ -194,6 +224,7 @@ export function useSpot(ref: RefObject<Object3D | null>, spot: Omit<Spot, 'obj'>
       onClick: () => click.current(),
       onHover: (on) => hover.current?.(on),
       passive,
+      silent,
     });
     changed();
   });
@@ -217,9 +248,12 @@ function Rig({
   area,
   screen,
   screenW,
+  prop,
   children,
 }: {
   gesture: RefObject<Gesture>;
+  /** Вещь-модель в метрах: масштаб и границы — по кадру (T-37). */
+  prop: PropFrame | null;
   mode: HoldMode;
   focus: Focus | null;
   area: RefObject<{ center: number; width: number }>;
@@ -236,6 +270,12 @@ function Rig({
 }) {
   const group = useRef<Group>(null);
   const { camera, size, invalidate: redraw } = useThree();
+  // Вещь-модель: единиц сцены на метр — по кадру (как в демо: 55 % высоты или 80 % ширины).
+  const unit = prop ? propScale(prop.size, size.width / Math.max(1, size.height)) : 1;
+  const lim: [number, number] = prop
+    ? [(prop.size[1] * unit) / 2, (prop.size[0] * unit) / 2]
+    : half;
+  const minZ = prop ? propMinZ(unit, size.height) : MIN_Z;
   // Сцена рисуется по требованию (T-…): кадр — после смены пропсов (вплотную, режим) и на любой
   // ввод (жесты копятся в gesture и забираются кадром). Захват — до stopPropagation разметки.
   useEffect(() => {
@@ -254,6 +294,7 @@ function Rig({
   // Свободный поворот: два угла без крена (orient.ts).
   const pitch = useRef(0);
   const yaw = useRef(0);
+  const roll = useRef(0);
   const side = useRef(false);
   const tmp = useRef(new PerspectiveCamera());
 
@@ -266,17 +307,22 @@ function Rig({
     cam.updateMatrixWorld();
     const dir = new Vector3(x, y, 0.5).unproject(cam).sub(camTarget.current).normalize();
     const p = camTarget.current.clone().addScaledVector(dir, -camTarget.current.z / dir.z);
-    const next = zoomStep(camTarget.current, p, factor, { minZ: MIN_Z, maxZ: CAM_Z, half });
+    const next = zoomStep(camTarget.current, p, factor, { minZ, maxZ: CAM_Z, half: lim });
     camTarget.current.copy(next);
   };
 
   const wasFocused = useRef(false);
+  /** Поворот позы «вплотную», уже добавленный к углу (чтобы не прибавлять его каждый кадр). */
+  const posed = useRef<number | null>(null);
   /** Что уже записано в стили экрана и кнопок: писать только изменения (иначе — раскладка каждый кадр). */
   const written = useRef(new WeakMap<HTMLElement, string>());
   useFrame((_, dt) => {
     const g = gesture.current;
     // Отошли от части — камера обратно, вещь снова в руках целиком.
-    if (!focus && wasFocused.current) camTarget.current.set(0, 0, CAM_Z);
+    if (!focus && wasFocused.current) {
+      camTarget.current.set(0, 0, CAM_Z);
+      roll.current = 0;
+    }
     wasFocused.current = !!focus;
     if (focus) {
       // Вплотную: вещь лицом, камера у части; мышь крутит ручки, а не вещь.
@@ -286,10 +332,24 @@ function Rig({
       g.panY = 0;
       g.wheel.length = 0;
       g.reset = false;
-      yaw.current = Math.round(yaw.current / (2 * Math.PI)) * 2 * Math.PI;
-      pitch.current = 0;
+      const turn = Math.round((yaw.current - (posed.current ?? 0)) / (2 * Math.PI)) * 2 * Math.PI;
+      posed.current = focus.pose?.yaw ?? 0;
+      yaw.current = turn + posed.current;
+      pitch.current = focus.pose?.pitch ?? 0;
+      roll.current = focus.pose?.roll ?? 0;
       const tan = Math.tan((30 * Math.PI) / 360);
       let { x = 0, y = 0, z = 0, w = 1, h = 1 } = focus;
+      if (focus.at) {
+        // Точка модели — там, где она окажется, когда вещь встанет в позу «вплотную».
+        const p = new Vector3(...focus.at)
+          .multiplyScalar(unit)
+          .applyQuaternion(pose(yaw.current, pitch.current, roll.current));
+        x = p.x;
+        y = p.y;
+        z = p.z;
+        w *= unit;
+        h *= unit;
+      }
       const a = screenNow;
       if (focus.track && a) {
         const c = a.obj.getWorldPosition(new Vector3());
@@ -308,7 +368,12 @@ function Rig({
       // Вплотную вещь не заходит на нижнюю полосу, где лежит язычок «Блокнот» (RV-89: на 1366
       // язычок закрывал часы ноутбука): по высоте — не ниже верха язычка, с запасом.
       const fh = Math.min(fh0, 1 - (2 * (BOTTOM_BAND_PX + 10)) / Math.max(1, size.height));
-      const d = Math.max(w / (fw * 2 * tan * aspect), h / (fh * 2 * tan));
+      // Вещь-модель: и вплотную не ближе границы приближения (0,16 мм на пиксель, ART-121).
+      const d = Math.max(
+        w / (fw * 2 * tan * aspect),
+        h / (fh * 2 * tan),
+        prop && focus.at ? minZ : 0,
+      );
       const perPx = (2 * d * tan) / Math.max(1, size.height);
       camTarget.current.set(
         x - (free.center - size.width / 2) * perPx,
@@ -324,8 +389,8 @@ function Rig({
       // Сдвиг зажатым колесом: вещь едет за мышью (камера — обратно), не дальше края вещи.
       const per = (2 * camTarget.current.z * Math.tan((30 * Math.PI) / 360)) / size.height;
       const t = camTarget.current;
-      t.x = Math.max(-half[0], Math.min(half[0], t.x - g.panX * per));
-      t.y = Math.max(-half[1], Math.min(half[1], t.y + g.panY * per));
+      t.x = Math.max(-lim[0], Math.min(lim[0], t.x - g.panX * per));
+      t.y = Math.max(-lim[1], Math.min(lim[1], t.y + g.panY * per));
       g.panX = 0;
       g.panY = 0;
     }
@@ -351,11 +416,12 @@ function Rig({
       yaw.current = Math.round(yaw.current / (2 * Math.PI)) * 2 * Math.PI;
       camTarget.current.set(0, 0, CAM_Z);
     }
+    if (!focus) posed.current = null;
     const k = reducedMotion() ? 1 : 1 - Math.exp(-Math.min(dt, MAX_DT) * 12);
     const target =
       mode === 'flip'
         ? new Quaternion().setFromAxisAngle(Y, yaw.current)
-        : orient(yaw.current, pitch.current);
+        : pose(yaw.current, pitch.current, roll.current);
     group.current?.quaternion.slerp(target, k);
     camera.position.lerp(camTarget.current, k);
     camera.updateMatrixWorld();
@@ -433,10 +499,17 @@ function Rig({
         if (gesture.current.moved < CLICK_PX) onBody();
       }}
     >
-      {children}
+      {prop ? <group scale={unit}>{children}</group> : children}
     </group>
   );
 }
+
+const Z = new Vector3(0, 0, 1);
+/** Поворот вещи: два угла без крена (`orient`) и, если надо, крен вокруг её оси «на зрителя». */
+const pose = (yaw: number, pitch: number, roll: number) =>
+  roll
+    ? orient(yaw, pitch).multiply(new Quaternion().setFromAxisAngle(Z, roll))
+    : orient(yaw, pitch);
 
 export interface Held3DProps {
   mode: HoldMode;
@@ -459,6 +532,11 @@ export interface Held3DProps {
   action?: ReactNode;
   /** Цель на столе за вещью (дисковод для диска в руках, UX-3): своя разметка, поверх сцены. */
   overlay?: ReactNode;
+  /**
+   * Вещь-модель из `design/props-web` (T-37): размеры в метрах — сцена сама подбирает масштаб,
+   * границы сдвига и приближения (не ближе 0,16 мм на пиксель) и ставит свет рук вместо ровного.
+   */
+  prop?: PropFrame;
   children: ReactNode;
 }
 
@@ -477,6 +555,7 @@ export default function Held3D({
   extra,
   action,
   overlay,
+  prop,
   children,
 }: Held3DProps) {
   const screenEl = useRef<HTMLDivElement>(null);
@@ -631,10 +710,17 @@ export default function Held3D({
           if (gesture.current.moved < CLICK_PX) onClose();
         }}
       >
-        <ambientLight intensity={0.8} />
-        <directionalLight position={[2, 3, 5]} intensity={1.3} />
-        <directionalLight position={[-3, -1, -4]} intensity={0.6} />
+        {prop ? (
+          <HandLight frame={prop} />
+        ) : (
+          <>
+            <ambientLight intensity={0.8} />
+            <directionalLight position={[2, 3, 5]} intensity={1.3} />
+            <directionalLight position={[-3, -1, -4]} intensity={0.6} />
+          </>
+        )}
         <Rig
+          prop={prop ?? null}
           gesture={gesture}
           mode={mode}
           half={half}
@@ -678,6 +764,8 @@ export default function Held3D({
           className={s.passive ? 'held-spot held-spot-passive' : 'held-spot'}
           data-testid={s.testId}
           aria-label={s.label}
+          aria-hidden={s.silent || undefined}
+          tabIndex={s.silent ? -1 : undefined}
           onClick={onClickPart(s.onClick)}
           onPointerEnter={() => s.onHover?.(true)}
           onPointerLeave={() => s.onHover?.(false)}

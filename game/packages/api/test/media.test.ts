@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { type Material, MEDIA, ROOM_MEDIA_DIR } from '@bunker/shared';
+import { type Material, MEDIA, PROPS, ROOM_MEDIA_DIR } from '@bunker/shared';
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it } from 'vitest';
 import { createApp } from '../src/app.ts';
 import { connectDb, type Db, migrateDb, playerProgress, playerState } from '../src/db/client.ts';
@@ -31,6 +31,20 @@ writeFileSync(join(dir, ROOM_MEDIA_DIR, 'index.html'), 'утечка');
 mkdirSync(join(dir, ROOM_MEDIA_DIR, '../tex'), { recursive: true });
 writeFileSync(join(dir, ROOM_MEDIA_DIR, '../tex/cork_d.jpg'), 'JPG-cork');
 writeFileSync(join(dir, ROOM_MEDIA_DIR, '../tex/cork_a.jpg'), 'утечка');
+
+// Карты вещей в руках (T-37): набор ноутбука, его наклейка рядом и то, что наружу не идёт.
+const laptop = PROPS['laptop-47'].dir;
+for (const set of ['pack', 'pack_low']) {
+  mkdirSync(join(dir, laptop, set), { recursive: true });
+  writeFileSync(join(dir, laptop, set, 'lid_a.jpg'), `JPG-${set}`);
+}
+mkdirSync(join(dir, laptop, 'src'), { recursive: true });
+writeFileSync(join(dir, laptop, 'src', 'lid_a.jpg'), 'утечка');
+writeFileSync(join(dir, laptop, '_maps_report.json'), 'утечка');
+writeFileSync(join(dir, laptop, '../../sticker_47_v4_rgba_low.png'), 'PNG-sticker');
+writeFileSync(join(dir, laptop, '../../shot_final.png'), 'утечка');
+mkdirSync(join(dir, PROPS['recorder-462'].dir, 'pack'), { recursive: true });
+writeFileSync(join(dir, PROPS['recorder-462'].dir, 'pack', 'cass_a.jpg'), 'JPG-cassette');
 
 const mat = (id: string): Material => ({
   id,
@@ -149,7 +163,7 @@ describe('кадры комнаты следователя (T-34)', () => {
       '/api/room/index.html',
       '/api/room/lite_pre40.json',
       '/api/room/lite.html',
-      '/api/room/env_on.png',
+      '/api/room/env_on_old.png',
       '/api/room/cork_a.jpg',
       '/api/room/..%2F..%2F..%2F..%2Fpackage.json',
       '/api/room/path_on_9.webp',
@@ -161,5 +175,48 @@ describe('кадры комнаты следователя (T-34)', () => {
   it('нет папки медиа или самого файла — 404, игра рисует серую комнату', async () => {
     expect((await app(join(dir, 'нет')).request('/api/room/room_on.webp')).status).toBe(404);
     expect((await app().request('/api/room/room_off.webp')).status).toBe(404);
+  });
+});
+
+describe('карты вещей в руках (T-37)', () => {
+  it('карта набора — с типом, когда вещь у игрока; наклейка ноутбука — своим именем', async () => {
+    const a = await withLaptop(app());
+    for (const set of ['pack', 'pack_low']) {
+      const res = await a.request(`/api/prop/laptop-47/${set}/lid_a.jpg`);
+      expect(res.status, set).toBe(200);
+      expect(res.headers.get('content-type')).toBe('image/jpeg');
+      expect(await res.text()).toBe(`JPG-${set}`);
+    }
+    const st = await a.request('/api/prop/laptop-47/sticker/sticker_47_v4_rgba_low.png');
+    expect(st.status).toBe(200);
+    expect(st.headers.get('content-type')).toBe('image/png');
+    expect(await st.text()).toBe('PNG-sticker');
+  });
+
+  it('вещи у игрока ещё нет — 404 (P-10): дата на кассете не утекает раньше коробки банка', async () => {
+    expect((await app().request('/api/prop/laptop-47/pack/lid_a.jpg')).status).toBe(404);
+    const a = await withLaptop(app());
+    expect((await a.request('/api/prop/recorder-462/pack/cass_a.jpg')).status).toBe(404);
+  });
+
+  it('чужое имя — 404: ни исходники рядом, ни отчёт, ни снимок, ни путь наружу', async () => {
+    const a = await withLaptop(app());
+    for (const p of [
+      '/api/prop/laptop-47/src/lid_a.jpg',
+      '/api/prop/laptop-47/pack/_maps_report.json',
+      '/api/prop/laptop-47/pack/..%2F_maps_report.json',
+      '/api/prop/laptop-47/sticker/shot_final.png',
+      '/api/prop/laptop-47/sticker/lid_a.jpg',
+      '/api/prop/laptop-47/pack/LID_A.JPG',
+      '/api/prop/constructor/pack/lid_a.jpg',
+      '/api/prop/desk-47/pack/lid_a.jpg',
+      '/api/prop/laptop-47/pack/lid_b.jpg',
+    ])
+      expect((await a.request(p)).status, p).toBe(404);
+  });
+
+  it('нет папки медиа (CI) — 404, модель рисует себя сама', async () => {
+    const a = await withLaptop(app(join(dir, 'нет')));
+    expect((await a.request('/api/prop/laptop-47/pack/lid_a.jpg')).status).toBe(404);
   });
 });

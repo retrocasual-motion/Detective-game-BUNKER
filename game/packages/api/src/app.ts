@@ -26,6 +26,7 @@ import {
   MEDIA,
   PERSONS,
   PORTION_2,
+  propFile,
   readSaved,
   reconcile,
   roomFile,
@@ -297,6 +298,22 @@ export function createApp({
   app.get('/api/room/:name', async (c) => {
     const m = roomFile(c.req.param('name'));
     if (!m || !mediaDir) return c.notFound();
+    const file = join(mediaDir, m.path);
+    const size = (await stat(file).catch(() => null))?.size;
+    if (size === undefined) return c.notFound();
+    const all = Readable.toWeb(createReadStream(file)) as ReadableStream;
+    return c.body(all, 200, {
+      'content-type': m.type,
+      'content-length': String(size),
+      'cache-control': 'private, max-age=86400',
+    });
+  });
+
+  // Карты вещей в руках (T-37): только папки наборов из `propFile` и только по открытой вещи (P-10).
+  app.get('/api/prop/:thing/:set/:file', async (c) => {
+    const m = propFile(c.req.param('thing'), c.req.param('set'), c.req.param('file'));
+    if (!m || !mediaDir) return c.notFound();
+    if (!(await mine(c.get('player'))).some((x) => x.id === m.material)) return c.notFound();
     const file = join(mediaDir, m.path);
     const size = (await stat(file).catch(() => null))?.size;
     if (size === undefined) return c.notFound();
