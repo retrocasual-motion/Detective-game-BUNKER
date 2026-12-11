@@ -19,7 +19,7 @@
 import { load, route, PEOPLE, el, hms } from "./mapdraw.js";
 import { pointAt } from "../proto/core.js";
 const Q = new URLSearchParams(location.search);
-const V = Q.get("v") || "1", RK = Q.get("r") || "1";
+const V = Q.get("v") || "1", RK = Q.get("r") || "2";   // выбрано автором 11.12: A2 (сетка) и B1 (числа у концов)
 const { data, g } = await load();
 const COL = { emma: "#5aa7e0", kate: "#a58be6", nik: "#a9c25a", adam: "#c8c8cc", dan: "#e0a24a", lea: "#4cc7c2", mika: "#e58cc0", gabriel: "#c99a76" };
 const Y = "#f2c230";
