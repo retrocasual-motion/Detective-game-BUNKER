@@ -756,7 +756,9 @@ def routes(md):
      "R10": RADIO + [F0] + RING[1:],
      "R11": RADIO + EAST + UPST,
      "R12": [LAND, C_S, ARC(RS), C0, TB, ARC(17.2), E1, MDOOR, MED],
-     "R13": [MED, MDOOR, DS, TOP, FOOT, F0, P3(mp["F"], 2.9, 3.5, 0), P3(mp["F"], 1.75, 3.5, 0), KIT[0]],
+     # R13 — 11.12 (автор принял 46,1 м): зал в обход обеденного стола через середину, на кухне — между шкафом и столом
+     "R13": [MED, MDOOR] + ([("p", (-14.4, -7.85, 4))] if md["p"]["small"] else []) + [DS, TOP, FOOT, F0, P3(mp["F"], 2.9, 3.5, 0),
+             P3(mp["F"], 1.75, 3.5, 0)] + ([("p", (-22.0, 10.9, 0))] if md["p"]["small"] else []) + [KIT[0]],
      "R14": [P3(mp["E"], 25, 1.4, 0), P3(mp["E"], 25, 0, 0), ARC(RS), A3(phiS, RS, 0), P3(mp["Sh"], 32.3, -0.3, 0)],
      "R15": [TOP, DS, KN, E1, ARC(17.2), TB],
      "R16": [P3(M["Кабинет координатора"].map, -5, 0, 4), P3(mp["B"], -5, -3, 4), ARC(17.2), TB, C0, ARC(RS), C_S, LAND],

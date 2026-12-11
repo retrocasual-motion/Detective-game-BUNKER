@@ -435,10 +435,9 @@ function drawRoutes() {
     if (!p || !p.len) continue;
     const c = P[who].c, sel = who === state.sel;
     const gg = el("g", { opacity: state.sel && !sel ? DIM : 1 }, gRoutes);
-    const s = Math.max(0, Math.min(p.len, (state.t - p.start) * SPEED));
     line(gg, runs(p.poly, 0, p.len), { stroke: "#000", "stroke-width": 5.5 * u, opacity: 0.45 });
-    line(gg, runs(p.poly, 0, s), { stroke: c, "stroke-width": 3 * u });
-    line(gg, runs(p.poly, s, p.len), { stroke: c, "stroke-width": 3 * u, "stroke-dasharray": `${5 * u} ${6 * u}` });
+    // путь — сплошной целиком (решение автора, вариант 3): выбранный 100 %, остальные прозрачнее; без штриха «впереди»
+    line(gg, runs(p.poly, 0, p.len), { stroke: c, "stroke-width": 3 * u });
     const q = p.poly.pts, A = q[0], B = q[q.length - 1];
     if (onLv(cur, A[2])) { const [X, Y] = T(cur, A[0], A[1]); el("circle", { cx: X, cy: Y, r: 4 * u, fill: c, stroke: "#000", "stroke-width": u }, gg); }
     if (onLv(cur, B[2])) {

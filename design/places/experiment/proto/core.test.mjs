@@ -20,7 +20,7 @@ test("до подножия и прочие отрезки канона", () => 
   assert.equal(shortestPath(g, "kit_term", "foot").len, 41.1);
   assert.equal(shortestPath(g, "tech_panel", "foot").len, 38.3);
   assert.equal(shortestPath(g, "land", "med_desk").len, 52.7);
-  assert.equal(shortestPath(g, "med_desk", "kit_term").len, 46.1);   // 11.12: зал в обход обеденного стола (канон R13 — 45,9, вопрос автору)
+  assert.equal(shortestPath(g, "med_desk", "kit_term").len, 46.1);   // 11.12: зал в обход обеденного стола (канон R13 принят автором: 46,1)
   assert.equal(shortestPath(g, "com_door", "foot").len, 8.6);
 });
 
