@@ -33,7 +33,7 @@ bb = d.textbbox((10, 50), "Л", font=f); cy = (bb[1]+bb[3])/2; r = fs*0.075
 d.ellipse((x, cy-r, x+2*r, cy+r), fill=255); x += 2*r + fs*0.28
 d.text((x, 50), p2, font=f, fill=255)
 bb = tmp.getbbox(); flat = tmp.crop(bb)
-cap = 11.0                                                              # высота букв в кадре, px (≈ 10–11 см)
+cap = 13.0                                                              # высота букв в кадре, px (≈ 12 см; автор 11.12: «чётче — заметит и приблизит»)
 sc = cap/flat.height; tw = int(round(flat.width*sc))
 small = np.asarray(flat.resize((tw*4, int(round(cap*4))), Image.LANCZOS)).astype(np.float32)/255
 small = cv2.resize(small, (tw, int(round(cap))), interpolation=cv2.INTER_AREA)
@@ -43,11 +43,11 @@ m[yc-small.shape[0]//2: yc-small.shape[0]//2+small.shape[0], xr-tw:xr] = small
 m = cv2.GaussianBlur(m, (0, 0), 0.6)
 rng = np.random.default_rng(22)
 n1 = cv2.GaussianBlur(cv2.resize(rng.random((Hh//6+1, W//6+1)).astype(np.float32), (W, Hh), interpolation=cv2.INTER_CUBIC), (0, 0), 2)
-n2 = (cv2.GaussianBlur(rng.random((Hh, W)).astype(np.float32), (0, 0), 1.2) > 0.42).astype(np.float32)
-m = m*(0.55 + 0.30*n1)*(0.70 + 0.30*n2)                                 # выцвела, местами сошла
+n2 = (cv2.GaussianBlur(rng.random((Hh, W)).astype(np.float32), (0, 0), 1.2) > 0.35).astype(np.float32)
+m = m*(0.72 + 0.23*n1)*(0.82 + 0.18*n2)                                 # выцвела, местами сошла
 door = np.zeros((Hh, W), np.float32); door[:, :2232] = 1                # створка закрывает начало
 m = m*(1-door)
-paint = np.array([112., 101., 70.])                                    # олива полос этой стены
+paint = np.array([100., 90., 60.])                                    # олива полос этой стены
 lum = res.mean(2); loc = cv2.GaussianBlur(lum, (0, 0), 20)
 shade = np.clip(lum/np.median(loc[m > 0.2]), 0.6, 1.25)[..., None]
 res = res*(1-m[..., None]) + paint*shade*m[..., None]
