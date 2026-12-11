@@ -5,7 +5,7 @@
 </head><body><canvas id="view"></canvas>
 <script type="module">
 /* Планшет с описью при белом свете на нейтральном столе (правило: вещь сначала смотрят при нейтральном свете).
-   Параметры: view = desk | top | clip | corner | back | side | low; set = full | low; sheet = 0 — без листа. Страница лежит в папке демо рядом с dev04/. */
+   Параметры: view = desk | top | clip | corner | back | side | low; set = full | low; sheet = 0 — без листа; page = 2 — сверху вторая страница описи. Страница лежит в папке демо рядом с dev04/. */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { buildClipboard } from './dev04/clipboard.js';
@@ -19,7 +19,7 @@ Object.assign(sun.shadow.camera, { left: -0.3, right: 0.3, top: 0.3, bottom: -0.
 const table = new THREE.Mesh(new THREE.PlaneGeometry(3, 3).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x77726c, roughness: 0.85 })); table.receiveShadow = true; scene.add(table);
 const cam = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.01, 10), grp = new THREE.Group(); scene.add(grp);
 const f = buildClipboard(THREE, { pbrBase: './dev04/textures/', mapSet: P.get('set') || 'full', lowPower: false, anisotropy: 16, onChange: () => {} }); grp.add(f);
-if (P.get('sheet') === '0') f.userData.setSheet(null);
+if (P.get('sheet') === '0') f.userData.setSheet(null); if (P.get('page')) f.userData.setPage(+P.get('page'));
 f.traverse((m) => { if (m.isMesh && !m.name.startsWith('shadow')) { m.castShadow = true; m.receiveShadow = true; } });
 window.__dbg = { scene, f, R, cam, THREE };
 const tgt = new THREE.Vector3(0, 0.003, 0);

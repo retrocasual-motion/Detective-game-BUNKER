@@ -118,31 +118,45 @@ sp = rectify(s0, pm, (SWp, SHp), mm=(SW, SH))
 cut = int(round(29.3 * SPX)); sp = cv2.resize(sp[cut:], (SWp, SHp), interpolation=cv2.INTER_LANCZOS4)
 edge = int(1.2 * SPX); sp[:edge] = sp[edge:2 * edge][::-1]                                           # верхняя кромка — чистый срез
 Lp = sp.astype(np.float32); lo = cv2.GaussianBlur(Lp, (0, 0), 40); sp = np.clip(Lp - 0.45 * (lo - lo.mean((0, 1))), 0, 255).round().astype(np.uint8)   # крупные пятна света ослабить
-rows = [[c.strip() for c in l.strip().strip('|').split('|')] for l in io.open(src_md, encoding='utf-8').read().splitlines() if re.match(r'^\|\s*\d', l)]
-head = [l.strip() for l in io.open(src_md, encoding='utf-8').read().splitlines() if l.strip() and not l.startswith('|')]
-title = head[0].lstrip('# ').strip(); sub = head[1] if len(head) > 1 else ''
-T = Image.new('RGBA', (SWp, SHp), (0, 0, 0, 0)); d = ImageDraw.Draw(T); mmp = lambda v: int(round(v * SPX)); x0, x1 = mmp(19), mmp(SW - 15); y = mmp(30)
-try:
-    mk = Image.open(MARK).convert('RGBA'); hmk = mmp(9); mk = mk.resize((int(mk.width * hmk / mk.height), hmk), Image.LANCZOS); T.alpha_composite(mk, (x0, y - mmp(1))); tx = x0 + mk.width + mmp(3)
-except Exception: tx = x0
-d.text((tx, y), 'ОКРУЖНОЕ БЮРО РАССЛЕДОВАНИЙ', font=bahn(mmp(3.1), 'SemiBold Condensed'), fill=BLUE + (255,)); y += mmp(11)
-d.text((x0, y), title, font=bahn(mmp(6.0), 'Bold Condensed'), fill=INK + (255,)); y += mmp(8.6)
-d.text((x0, y), sub, font=bahn(mmp(3.0)), fill=(88, 84, 80, 255)); y += mmp(6.2)
-d.line((x0, y, x1, y), fill=BLUE + (255,), width=max(2, mmp(0.35))); y += mmp(1.2)
-fn, ft = bahn(mmp(2.75), 'SemiBold Condensed'), bahn(mmp(2.75)); c1, c2 = x0 + mmp(13), x0 + mmp(118)
-d.text((x0, y), '№', font=fn, fill=(88, 84, 80, 255)); d.text((c1, y), 'Материал', font=fn, fill=(88, 84, 80, 255)); d.text((c2, y), 'Где', font=fn, fill=(88, 84, 80, 255)); y += mmp(4.6)
-d.line((x0, y - mmp(0.6), x1, y - mmp(0.6)), fill=(120, 116, 110, 255), width=max(1, mmp(0.15)))
-step = (mmp(SH - 16) - y) / len(rows)
-def fit(t, f, w):
-    if d.textlength(t, font=f) <= w: return t
-    while t and d.textlength(t + '…', font=f) > w: t = t[:-1]
-    return t.rstrip() + '…'
-for r in rows:
-    d.text((x0, y + mmp(0.5)), r[0], font=fn, fill=BLUE + (255,)); d.text((c1, y + mmp(0.5)), fit(r[1], ft, c2 - c1 - mmp(3)), font=ft, fill=INK + (255,))
-    d.text((c2, y + mmp(0.5)), fit(r[2] if len(r) > 2 else '', ft, x1 - c2), font=ft, fill=(70, 66, 62, 255)); d.line((x0, y + step - 1, x1, y + step - 1), fill=(196, 190, 178, 255), width=1); y += step
-ta = np.asarray(T).astype(np.float32); al = cv2.GaussianBlur(ta[:, :, 3] / 255, (0, 0), 0.5)[:, :, None] * 0.93
-sa = (sp * (1 - al) + (sp / 255.0) * ta[:, :, :3] * al + 0 * sp).round().clip(0, 255).astype(np.uint8)
-save(sa, 'sheet_a.webp', q=92); save(sp, 'sheet_blank_a.webp', q=90); save(normal_of(height_of(sp, 0.7, 1.6), 2.6), 'sheet_n.webp', q=92)
+# опись — на двух страницах (выбор автора 11.12: вариант 2 — «несколько страниц, но шрифт больше»): по 21 строке, кегль 4,2 мм;
+# строки — из файла игрока без изменений, длинные переносятся; на второй странице — заголовок описи и графы; внизу «лист N из 2».
+# Галочек OP-A на карте нет: их ставит игра у номера строки (графа номера с запасом под галочку).
+txt = io.open(src_md, encoding='utf-8').read().splitlines(); GREY = (88, 84, 80); PAGES = 2; FS = 4.2; mmp = lambda v: int(round(v * SPX))
+rows = [[c.strip() for c in l.strip().strip('|').split('|')] for l in txt if re.match(r'^\|\s*\d', l)]
+head = [l.strip() for l in txt if l.strip() and not l.startswith('|')]; title = head[0].lstrip('# ').strip(); sub = head[1] if len(head) > 1 else ''
+def page(k, part):
+    T = Image.new('RGBA', (SWp, SHp), (0, 0, 0, 0)); d = ImageDraw.Draw(T); x0, x1 = mmp(19), mmp(SW - 15); y = mmp(30)
+    if k == 0:
+        try: mk = Image.open(MARK).convert('RGBA'); hmk = mmp(9); mk = mk.resize((int(mk.width * hmk / mk.height), hmk), Image.LANCZOS); T.alpha_composite(mk, (x0, y - mmp(1))); tx = x0 + mk.width + mmp(3)
+        except Exception: tx = x0
+        d.text((tx, y), 'ОКРУЖНОЕ БЮРО РАССЛЕДОВАНИЙ', font=bahn(mmp(3.1), 'SemiBold Condensed'), fill=BLUE + (255,)); y += mmp(11)
+        d.text((x0, y), title, font=bahn(mmp(6.0), 'Bold Condensed'), fill=INK + (255,)); y += mmp(8.6); d.text((x0, y), sub, font=bahn(mmp(3.0)), fill=GREY + (255,)); y += mmp(6.2)
+    else:
+        d.text((x0, y), title, font=bahn(mmp(4.2), 'SemiBold Condensed'), fill=INK + (255,)); y += mmp(7.5)
+    d.line((x0, y, x1, y), fill=BLUE + (255,), width=max(2, mmp(0.35))); y += mmp(1.2)
+    fn, ft, fh = bahn(mmp(FS), 'SemiBold Condensed'), bahn(mmp(FS)), bahn(mmp(2.75), 'SemiBold Condensed'); c1 = x0 + mmp(13 + (FS - 2.75) * 4.2); c2 = x0 + mmp(118 - (FS - 2.75) * 3.0)
+    d.text((x0, y), '№', font=fh, fill=GREY + (255,)); d.text((c1, y), 'Материал', font=fh, fill=GREY + (255,)); d.text((c2, y), 'Где', font=fh, fill=GREY + (255,)); y += mmp(4.6)
+    d.line((x0, y - mmp(0.6), x1, y - mmp(0.6)), fill=(120, 116, 110, 255), width=max(1, mmp(0.15)))
+    def wrap(t, f, w):
+        ls, cur = [], ''
+        for wd in t.split():
+            if not cur or d.textlength(cur + ' ' + wd, font=f) <= w: cur = (cur + ' ' + wd).strip()
+            else: ls.append(cur); cur = wd
+        return ls + [cur] if cur else ls or ['']
+    lh = mmp(FS * 1.22); cells = [(wrap(r[1], ft, c2 - c1 - mmp(3)), wrap(r[2] if len(r) > 2 else '', ft, x1 - c2)) for r in part]
+    need = sum(max(len(a), len(b)) * lh for a, b in cells); pad = (mmp(SH - 20) - y - need) / len(part); assert pad > mmp(0.8), ('строки не помещаются на странице', k + 1, pad / SPX)
+    pad = min(pad, mmp(FS * 1.6))
+    for r, (a, b) in zip(part, cells):
+        yy = y + pad / 2; d.text((x0, yy), r[0], font=fn, fill=BLUE + (255,))
+        for n, t in enumerate(a): d.text((c1, yy + n * lh), t, font=ft, fill=INK + (255,))
+        for n, t in enumerate(b): d.text((c2, yy + n * lh), t, font=ft, fill=(70, 66, 62, 255))
+        y += max(len(a), len(b)) * lh + pad; d.line((x0, y - 1, x1, y - 1), fill=(196, 190, 178, 255), width=1)
+    s = 'лист %d из %d' % (k + 1, PAGES); f = bahn(mmp(2.9)); d.text((x1 - d.textlength(s, font=f), mmp(SH - 14)), s, font=f, fill=GREY + (255,))
+    ta = np.asarray(T).astype(np.float32); al = cv2.GaussianBlur(ta[:, :, 3] / 255, (0, 0), 0.5)[:, :, None] * 0.93
+    return (sp * (1 - al) + (sp / 255.0) * ta[:, :, :3] * al).round().clip(0, 255).astype(np.uint8)
+per = -(-len(rows) // PAGES)
+for k in range(PAGES): save(page(k, rows[k * per:(k + 1) * per]), 'sheet_a.webp' if k == 0 else 'sheet%d_a.webp' % (k + 1), q=92)
+save(sp, 'sheet_blank_a.webp', q=90); save(normal_of(height_of(sp, 0.7, 1.6), 2.6), 'sheet_n.webp', q=92); meta['pages'] = PAGES; meta['rows_per_page'] = per
 meta['sheet_px'] = [SWp, SHp]; meta['rows'] = len(rows)
 # ---------------- тени-подложки (альфа): лист на доске; валик и скоба на листе
 def blur_mm(a, mm, px): return cv2.GaussianBlur(a, (0, 0), mm * px)
