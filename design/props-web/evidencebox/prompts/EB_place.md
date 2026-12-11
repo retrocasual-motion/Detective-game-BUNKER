@@ -28,3 +28,15 @@ EB-5. Image 1 is a frame of a game scene: the floor under an investigator's desk
 `under_1.gif` (ход 0,8 с) и `under_2.gif` (1,1 с) — окно 16 : 9 едет по этому кадру (не камера страницы).
 
 EB-4. Image 1 is a frame of a game scene: an investigator's dark wooden desk at night. Image 2 shows what is under the same desk: the knee space with a wooden floor and three boxes. Make one tall photorealistic image, aspect ratio 9:16 is not needed - use aspect ratio 1:1, by extending Image 1 downward: the top half of the new image is Image 1 unchanged (same camera, same objects, same light, full width). Below the near edge of the desk the image continues down without a seam: the front edge and apron of the same dark wooden desk, then the open knee space under the desk with its dark wooden side panels, a dark worn wooden floor, and on the floor the three closed boxes from Image 2 standing in a row (two white evidence boxes with a dark blue band and one red tape strip each, one plain brown kraft archive box), lit weakly from above by warm light spilling over the desk edge, the rest in soft shadow. One continuous view, as if the camera frame were simply twice as tall. No people, no chair, no legs, no cables, no new text.
+
+## EB-6 — высокий кадр без левого короба (фон для наброска «короб взяли»)
+
+Вложение: высокий кадр EB-4.
+
+EB-6. Edit this image: keep everything exactly as it is, pixel for pixel (camera, framing, the desk and every object on it, the lighting, the middle white box, the brown box, the wood), and change only one thing: remove the LEFT white box that stands on the floor under the desk. In its place show the empty dark wooden floor boards and the dark back panel of the desk behind it, continuing naturally, with the same weak warm light falling there from above. Nothing else changes. Same image size and aspect ratio.
+
+## EB-7 — пустой вскрытый короб под столом (вид состояния EM-A)
+
+Вложение: высокий кадр EB-4.
+
+EB-7. Edit this image: keep everything exactly as it is (camera, framing, the desk and every object on it, the lighting, the middle white box, the brown box, the wood), and change only the LEFT white box that stands on the floor under the desk: it is now opened and empty. The box body stays in the same place, same size; its lid is taken off and stands on the floor leaning against the left side of the box. We look into the box from above: it is empty, plain white cardboard inside, in shadow. The red tape is cut: one short torn piece of red tape remains on the lid and one on the front of the box body. The dark blue band stays on the lid. Nothing else changes. Same image size and aspect ratio.
