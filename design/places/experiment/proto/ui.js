@@ -623,7 +623,7 @@ function drawEdit() {
   line(gEdit, runs(p.poly, 0, p.len), { stroke: EDIT, "stroke-width": 3 * u });
   const [X, Y] = T(cur, hover.x, hover.y);
   el("circle", { cx: X, cy: Y, r: 6 * u, fill: EDIT }, gEdit);
-  tag(gEdit, X, Y, `${p.len.toFixed(1).replace(".", ",")} м · ${dur(p.duration)} → ${ms(p.arrive)}`, EDIT, u, 12);
+  // 12.12: без таблички метров и времени — только путь (автор: «отвлекает»); время — на шкале после щелчка
 }
 
 // фишка: лицо в кольце цвета, жёлтая табличка с буквой (ST-4 v6)
