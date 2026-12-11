@@ -40,3 +40,9 @@ EB-6. Edit this image: keep everything exactly as it is, pixel for pixel (camera
 Вложение: высокий кадр EB-4.
 
 EB-7. Edit this image: keep everything exactly as it is (camera, framing, the desk and every object on it, the lighting, the middle white box, the brown box, the wood), and change only the LEFT white box that stands on the floor under the desk: it is now opened and empty. The box body stays in the same place, same size; its lid is taken off and stands on the floor leaning against the left side of the box. We look into the box from above: it is empty, plain white cardboard inside, in shadow. The red tape is cut: one short torn piece of red tape remains on the lid and one on the front of the box body. The dark blue band stays on the lid. Nothing else changes. Same image size and aspect ratio.
+
+## UF-1 — фактура пола под столом (вид сверху, без вложений)
+
+UF-1. A photograph taken strictly from above (top-down, orthographic, camera looking straight down) of an old office wooden plank floor, an area about 2.1 m wide and 1.4 m tall. Dark brown stained oak boards about 11 cm wide run horizontally, left to right, across the whole image; board ends are staggered; thin dark gaps between the boards. Matte worn varnish, fine scratches and dull scuffs from chair legs, a little dust in the gaps. Even soft diffuse light from all sides: no shadows, no highlights, no glare. No white stains, no light patches, no rings from cups. No objects, no furniture, no feet, no text. Nothing but the floor, filling the entire frame edge to edge. Aspect ratio 3:2.
+
+Результат: 2496 × 1664, с первой попытки (`/u/1/`, настройки по умолчанию). Лежит `desk_demo/tex/floor_u.jpg`, исходник — `evidencebox/under/UF-1_floor.jpg`.

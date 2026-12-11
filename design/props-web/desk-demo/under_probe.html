@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>Под столом · проба</title>
+<style>html, body { margin: 0; background: transparent; } canvas { display: block; }</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
+</head><body><canvas id="c"></canvas>
+<script type="module">
+// under_probe.html — проба вида «под столом» (11.12.2026): набор under.js настоящей камерой демо. Рисует только набор и короба на прозрачном фоне;
+// кадр комнаты (столешница с вещами) подкладывает сборщик tools/under_flow.py. Камера — как у вида «Стол»: глаз (0; 1,24; 1,17), угол 45°, меняется только наклон.
+import * as THREE from 'three';
+import { buildUnder } from './under.js';
+import { buildEvBoxDummy } from './dev70/evbox_dummy.js';
+const P = new URLSearchParams(location.search), pf = (k, d) => (P.get(k) != null ? parseFloat(P.get(k)) : d), W = pf('w', 1600), H = pf('h', 900);
+const cv = document.getElementById('c'), R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true });
+R.setPixelRatio(1); R.setSize(W, H, false); cv.style.width = W + 'px'; cv.style.height = H + 'px'; R.setClearColor(0x000000, 0); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = pf('exp', 1); R.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(45, W / H, 0.05, 20), EYE = new THREE.Vector3(0, 1.24, 1.17); cam.rotation.order = 'YXZ';
+const mk = (v) => () => buildEvBoxDummy(THREE, { v });
+const U = buildUnder(THREE, { base: './tex/', floor: P.get('floor') || 'floor_u.jpg', floorK: pf('fk', 0.85), keyOn: pf('kon', 9), fillOn: pf('fon', 0.3), keyOff: pf('koff', 6.5), fillOff: pf('foff', 0.22), boxes: [
+  { id: 'seized', build: mk('3a'), at: [0, 0, 0], ry: 0 }, { id: 'personal', build: mk('1'), k: 0.67, at: [0.24, 0, 0.16], ry: -0.14 }, { id: 'papers', build: mk('2'), k: 0.72, at: [0.2, 0, -0.2], ry: 0.06 }] });
+scene.add(U.group);
+// короб «Изъятое» — в держателе: начало держателя в середине короба, им и двигаем (один предмет на всём пути)
+const box = U.boxes.seized, hold = new THREE.Group(); U.group.add(hold); hold.add(box); box.position.set(0, -0.1, 0); box.rotation.set(0, 0, 0);
+const P0 = new THREE.Vector3(pf('bx', -0.2), 0.1, pf('bz', 0.08)), Q0 = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0.1, 0)), P1 = new THREE.Vector3(0, pf('hy', 1.062), pf('hz', 0.41)), Q1 = new THREE.Quaternion().setFromEuler(new THREE.Euler(pf('hrx', 0.5), pf('hry', -0.35), 0, 'YXZ'));
+const hand = new THREE.PointLight(0xffffff, 0, 3, 1.5); hand.position.copy(EYE).add(new THREE.Vector3(-0.3, 0.22, 0.05)); scene.add(hand);
+const pol = (p) => [Math.atan2(EYE.y - p.y, EYE.z - p.z) * 180 / Math.PI, Math.hypot(EYE.y - p.y, EYE.z - p.z)], [F0, D0] = pol(P0), [F1, D1] = pol(P1), FA = pf('fa', 53), DA = pf('da', 0.7), UM = pf('um', 0.35), DM = pf('dm', 0.62);
+const ease = (t) => (1 - Math.cos(Math.PI * Math.min(1, Math.max(0, t)))) / 2, v = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), SL = new THREE.Box3();
+let lampOn = true;
+// кадр: pitch — наклон камеры; a — подход короба к сидящему (0…1); u — подъём с камерой (0…1; сглаживание даёт сборщик); spin — поворот короба в руках (рад)
+window.__frame = (q) => { if (q.lamp != null) { lampOn = !!q.lamp; U.setLamp(lampOn); }
+  cam.position.copy(EYE); cam.rotation.set((q.pitch != null ? q.pitch : -48) * Math.PI / 180, 0, 0);
+  // путь в руки — вокруг глаза, в два приёма. a (0…1): камера ещё смотрит под стол, короб идёт к сидящему по лучу взгляда (в кадре стоит на месте и растёт).
+  // u (0…1): камера поднимается, короб держится у середины кадра (угол вниз идёт вместе с наклоном), проходит перед ближней кромкой стола и отходит на место «в руках».
+  const a = q.a || 0, u = q.u || 0, sm = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
+  if (a > 0 || u > 0) { const fi = (u > 0 ? FA + (F1 - FA) * u : F0 + (FA - F0) * a) * Math.PI / 180, d = u > 0 ? (u < UM ? DA + (DM - DA) * sm(u / UM) : DM + (D1 - DM) * sm((u - UM) / (1 - UM))) : D0 + (DA - D0) * a;
+    hold.position.set(P0.x + (P1.x - P0.x) * (0.5 * (u > 0 ? 1 : a) + 0.5 * sm(u)), EYE.y - d * Math.sin(fi), EYE.z - d * Math.cos(fi)); hold.quaternion.slerpQuaternions(Q0, Q1, sm(u)); }
+  else { hold.position.copy(P0); hold.quaternion.copy(Q0); }
+  if (q.spin) hold.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), q.spin));
+  hand.intensity = (lampOn ? pf('hon', 2.6) : pf('hoff', 1.1)) * (u > 0 ? 0.2 + 0.8 * u * u : 0.2 * a); hand.color.setRGB(...(lampOn ? [1.0, 0.86, 0.66] : [0.78, 0.86, 1.0]));
+  R.render(scene, cam); return q.url === false ? null : cv.toDataURL('image/png'); };
+// проходит ли короб мимо столешницы: наименьший зазор по пути (м; меньше нуля — задевает)
+window.__clear = () => { SL.setFromObject(U.slab).expandByScalar(0.004); const pts = []; for (let i = 0; i <= 8; i++) for (let j = 0; j <= 8; j++) for (const k of [-1, 1]) { const s1 = i / 4 - 1, s2 = j / 4 - 1; pts.push([s1 * 0.214, s2 * 0.101, k * 0.164], [s1 * 0.214, k * 0.101, s2 * 0.164], [k * 0.214, s1 * 0.101, s2 * 0.164]); }
+  let hit = 0, near = 9; const w = new THREE.Vector3(), ts = []; for (let n = 0; n <= 200; n++) { const t = n / 200; window.__frame({ pitch: -48, a: Math.min(1, t * 4), u: Math.max(0, (t - 0.25) / 0.75), url: false }); hold.updateMatrixWorld(true); let h = false;
+    for (const q of pts) { w.set(q[0], q[1], q[2]).applyMatrix4(hold.matrixWorld); if (SL.containsPoint(w)) h = true; near = Math.min(near, SL.distanceToPoint(w)); } if (h) { hit += 1; ts.push(t, +hold.position.y.toFixed(2), +hold.position.z.toFixed(2)); } } return [hit, +near.toFixed(3), ts.slice(0, 30)]; };
+U.ready.then(() => { window.__frame({ pitch: pf('pitch', -48), lamp: pf('lamp', 1), url: false }); window.__ready = true; });
+</script></body></html>
