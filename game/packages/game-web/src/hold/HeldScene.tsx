@@ -34,6 +34,7 @@ import { CAMERA_FOCUS, CameraDevice } from './cameraModel.tsx';
 import { CASSETTE_ID, CassetteHeld } from './cassette.tsx';
 import Held3D, { afterLeaving, type Focus } from './Held3D.tsx';
 import { Folder, PaperStack, PapersBox } from './papers.tsx';
+import { PenHeld } from './pen.tsx';
 import { RADIO_FOCUS, type RadioPart, RadioStand, SCREEN_PX } from './radioStand.tsx';
 import { ServerDiscHeld } from './serverDisc.tsx';
 import { Box, CaseFolder, Device, Envelope } from './shapes.tsx';
@@ -162,25 +163,9 @@ export default function HeldThing({ held }: { held: Held }) {
   const title = titles.get(held.id) ?? held.id;
   if (held.id === '47' || held.id === '48') return <ScreenDevice id={held.id} title={title} />;
   if (held.id === '24') return <CameraHeld title={title} />;
-  return (
-    <Held3D mode="free" half={[1.6, 1.2]} label={title} onClose={close}>
-      <Device
-        id={held.id}
-        tag={`Изъято · ${held.id}`}
-        onUse={() =>
-          afterLeaving(() => {
-            // Ручка-диктофон — назад, play, вперёд (4d-2).
-            if (held.id === '49') {
-              useGame.getState().openPen();
-              return;
-            }
-            close();
-            useGame.getState().readMaterial(held.id);
-          })
-        }
-      />
-    </Held3D>
-  );
+  // Ручка-диктофон — модель, кнопки на корпусе и плеер под ней (4d-2; прогон, этап 5).
+  if (held.id === '49') return <PenHeld title={title} />;
+  return null;
 }
 
 /**

@@ -751,19 +751,7 @@ export function Device({
 }) {
   if (id === '47') return <Laptop tag={tag} onUse={onUse} on={focused} />;
   if (id === '48') return <Phone tag={tag} onUse={onUse} on={focused} />;
-  if (id === '49')
-    return (
-      <group>
-        <mesh rotation={[0, 0, Math.PI / 2]}>
-          <cylinderGeometry args={[0.1, 0.1, 2.6, 24]} />
-          <meshStandardMaterial color="#44474b" roughness={0.5} metalness={0.3} />
-        </mesh>
-        <group position={[-0.5, 0, 0]}>
-          <Screen w={0.32} h={0.14} z={0.101} label="Включить диктофон" onUse={onUse} />
-        </group>
-        <Tag text={tag} at={[0.75, -0.32, 0.05]} />
-      </group>
-    );
+  // 49 — ручка-диктофон: своя сцена, pen.tsx (модель).
   // 24 — камера инженера (A-268): своя сцена, cameraModel.tsx.
   // 50 — стойка радиопоста целиком (A-267): своя сцена, radioStand.tsx.
   return null;

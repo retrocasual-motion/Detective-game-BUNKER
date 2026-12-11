@@ -535,7 +535,8 @@ export const useGame = create<GameStore>((set, get) => {
     },
 
     openPen() {
-      set({ pen: true, held: null, viewerId: null });
+      // Ручка остаётся в руках: «вплотную» — она сверху, под ней плеер (модель, прогон, этап 5).
+      set({ pen: true, held: { type: 'device', id: '49' }, viewerId: null });
     },
 
     closePen(toHands = true) {

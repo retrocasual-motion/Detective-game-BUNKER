@@ -95,8 +95,8 @@ async function handsFree(page: Page) {
       (await page.getByTestId('computer').count()) +
       (await page.getByTestId('pen-view').count());
     if (!busy) return;
-    // Ручка-диктофон: Esc при фокусе на кнопке плеера не всегда доходит — «Отложить ручку».
-    if (await page.getByTestId('pen-view').count()) await page.getByTestId('pen-away').click();
+    // Ручка-диктофон: Esc при фокусе на кнопке плеера не всегда доходит — «Отодвинуть» (кладёт её).
+    if (await page.getByTestId('pen-view').count()) await page.getByTestId('held-close').click();
     else await page.keyboard.press('Escape');
     await page.waitForTimeout(250);
   }

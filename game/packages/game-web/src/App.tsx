@@ -20,7 +20,6 @@ import { HeldView } from './hold/HeldView.tsx';
 import { Credits, MainMenu, MenuTab } from './menu/MainMenu.tsx';
 import { useMenu } from './menu/menu-store.ts';
 import { PcView } from './pc/PcView.tsx';
-import { PenView } from './player/PenView.tsx';
 import type { Bank, DiscOnDesk } from './room/decor.ts';
 import { useDriveAnimation } from './room/drive.ts';
 import { RoomScene } from './room/RoomScene.tsx';
@@ -233,7 +232,6 @@ export function App() {
       <PlacedNote />
       <PcView />
       <DeskPhone />
-      <PenView />
       <HeldView />
       <SearchPanel />
       {viewerId && <Viewer key={viewerId} materialId={viewerId} />}

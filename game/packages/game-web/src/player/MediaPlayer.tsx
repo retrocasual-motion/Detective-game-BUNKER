@@ -25,15 +25,22 @@ const FRAMES: Readonly<Record<string, { name: string; alt: string }>> = {
   '14': { name: 'V14_cole_meet01.stub', alt: 'Кадр ролика' },
 };
 
-export function MediaPlayer({
-  materialId,
-  body,
-  pen = false,
-}: {
-  materialId: string;
-  body: string;
-  pen?: boolean;
-}) {
+/** Плеер записи: что играет и кнопки. Общий для разметки и для вещи (кнопки на ручке-диктофоне). */
+export interface Player {
+  media: Media | null;
+  file: number;
+  t: number;
+  playing: boolean;
+  dur: number;
+  count: number;
+  go(k: number): void;
+  back(): void;
+  fwd(): void;
+  toggle(): void;
+  seek(t: number): void;
+}
+
+export function usePlayer(body: string): Player {
   const media = useMemo<Media | null>(() => parseMedia(body), [body]);
   const [file, setFile] = useState(0);
   const [t, setT] = useState(0);
@@ -59,14 +66,45 @@ export function MediaPlayer({
     return () => clearInterval(id);
   }, [playing, dur, file, count, media]);
 
-  if (!media) return null;
   const go = (k: number) => {
     setFile(Math.max(0, Math.min(count - 1, k)));
     setT(0);
   };
-  // «Назад»: в начале файла — предыдущий файл, иначе — к началу этого (как на диктофонах).
-  const back = () => (t > 2 || file === 0 ? setT(0) : go(file - 1));
-  const fwd = () => (file + 1 < count ? go(file + 1) : setT(dur));
+  return {
+    media,
+    file,
+    t,
+    playing,
+    dur,
+    count,
+    go,
+    // «Назад»: в начале файла — предыдущий файл, иначе — к началу этого (как на диктофонах).
+    back: () => (t > 2 || file === 0 ? setT(0) : go(file - 1)),
+    fwd: () => (file + 1 < count ? go(file + 1) : setT(dur)),
+    toggle: () => {
+      if (!playing && t >= dur) setT(0);
+      setPlaying((p) => !p);
+    },
+    seek: (to) => setT(Math.max(0, Math.min(dur, to))),
+  };
+}
+
+export function MediaPlayer({
+  materialId,
+  body,
+  pen = false,
+  player,
+}: {
+  materialId: string;
+  body: string;
+  pen?: boolean;
+  /** Плеер ведёт вещь (ручка-диктофон: те же кнопки — на её корпусе); нет — свой. */
+  player?: Player;
+}) {
+  const own = usePlayer(body);
+  const { media, file, t, playing, dur, count, go, back, fwd, toggle, seek } = player ?? own;
+
+  if (!media) return null;
   const row = media.kind === 'timed' ? rowAt(media.rows, t) : null;
   // Переносы строк исходника — не переносы фразы: абзацы текут по ширине.
   const md = (s: string) => (
@@ -112,10 +150,7 @@ export function MediaPlayer({
           className="mp-play"
           aria-label={playing ? 'Пауза' : 'Воспроизведение'}
           data-testid="media-play"
-          onClick={() => {
-            if (!playing && t >= dur) setT(0);
-            setPlaying((p) => !p);
-          }}
+          onClick={toggle}
         >
           {playing ? '❚❚' : '▶'}
         </button>
@@ -129,7 +164,7 @@ export function MediaPlayer({
           data-testid="media-bar"
           onClick={(e) => {
             const r = e.currentTarget.getBoundingClientRect();
-            setT(Math.max(0, Math.min(dur, ((e.clientX - r.left) / r.width) * dur)));
+            seek(((e.clientX - r.left) / r.width) * dur);
           }}
         >
           <span className="mp-bar-fill" style={{ width: `${dur ? (t / dur) * 100 : 0}%` }} />

@@ -9,8 +9,8 @@
 
 ## Next Step
 
-Этап 5, дальше по порядку: pen49 → radiopost50 → laptop47 (с дополнениями 27.11 и 02.12) → phone48 (02.12) →
-camera24 (02.12). Проигрыватель L462 сделан; общая основа — `game/packages/game-web/src/hold/props/` (`useProp`,
+Этап 5, дальше по порядку: radiopost50 → laptop47 (с дополнениями 27.11 и 02.12) → phone48 (02.12) →
+camera24 (02.12). Проигрыватель L462 и ручка 49 сделаны; общая основа — `game/packages/game-web/src/hold/props/` (`useProp`,
 `frame.ts`, `stage.tsx`, `keys.ts`; T-37…T-37f): новую вещь — копия модуля в `hold/<вещь>/` + `.d.ts`, строка в
 `PROPS` (`shared/src/media.ts`), `prop={{ size }}` у `Held3D`, клавиши через `useKeys`. После каждой вещи — проверки
 и свой коммит «Прогон, этап 5: <вещь>». Полный e2e в копии (`scratchpad/e2e/run.sh`) — с медиа и без.
@@ -70,7 +70,7 @@ Phase 6 (этап 5 — вещи в руках: шесть моделей)
 ### Phase 6: Этап 5 — вещи в руках: шесть моделей (`design/props-web/<вещь>/VSCODE_TASK.md`)
 
 - [x] recorder462 (общая основа `hold/props/`, T-37…T-37f)
-- [ ] pen49
+- [x] pen49 (T-37g; `useTentEnv` — окружение хрому, пригодится приёмнику)
 - [ ] radiopost50
 - [ ] laptop47 (с дополнениями 27.11 и 02.12)
 - [ ] phone48 (с дополнением 02.12)
