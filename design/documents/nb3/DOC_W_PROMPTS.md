@@ -304,3 +304,9 @@ DOC-W10. Image 1 is a scanned form document. Keep every letter, number, line, ta
   нет. Отверстия — `punch_holes.py --seed 1` → `10/final/act10.png`. Вариант 2 ближе к референсу — кодом поверх:
   края темнее (справа сильнее, −10 %), мягкие пятна тона (±3,5 %), чуть теплее → `10/final/act10_v2_tone.png`.
   Сравнение 1 / 2 / референс — `.preview/docs-tech-psych/act10_wear_1_2_ref3.jpg`. Ждёт выбора автора.
+- Правка по автору (11.12): «шум общий делает бумагу грязной и тёмной — убрать; загиб мельче».
+  Загиб — красной рамкой (`nb_region_edit.py`, рамка 1400,0,1695,300 в кадре NB3; промпт DOC-W10c: «curl much
+  smaller, about 1.5 cm, soft shadow under it») → `10/nb3_DOC-W10c_paste.png`. Гибрид по нему → `10/act10_w2.png`.
+  Тон и пятна — `design/tools/doc_aging/paper_clean.py act10_w2.png act10_clean.png act10_w2c.png --keep
+  1400,0,1588,260`: пятна σ 2–60 px ×0,25, крупный тон σ 150 ×0,3, волокно как было; в зоне загиба — только сам загиб
+  и тень. Средний тон пустой бумаги 225 → 240. Отверстия → `10/final/act10_c.png`.
