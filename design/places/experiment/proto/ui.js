@@ -62,23 +62,24 @@ function updateHi() {
   }
 }
 
-// ================================================================ лист: ярусы в одном масштабе, на экране — один
+// ================================================================ лист: ярусы в одних координатах, как в жизни (12.12, A3 «призрак»):
+// активный ярус — ярко сверху, другой — тускло под ним; путь на другом ярусе — пунктиром
 const LV = ["up", "low"];
-const GAP = 40, HEAD = 20;
+const HEAD = 20, GHOST = 0.3;
 const BOX = LV.map((lvl) => {
   const pts = data.spaces.filter((s) => s.lvl === lvl).flatMap((s) => s.polys.flat());
   const b = { mx: Math.min(...pts.map((p) => p[0])) - 2, Mx: Math.max(...pts.map((p) => p[0])) + 2,
               my: Math.min(...pts.map((p) => p[1])) - 2, My: Math.max(...pts.map((p) => p[1])) + 2 };
   return { ...b, w: (b.Mx - b.mx) * S, h: (b.My - b.my) * S };
 });
-const OX = [0, BOX[0].w + GAP];
-const T = (li, x, y) => [OX[li] + (x - BOX[li].mx) * S, HEAD + (BOX[li].My - y) * S];
+const U = { mx: Math.min(...BOX.map((b) => b.mx)), Mx: Math.max(...BOX.map((b) => b.Mx)), my: Math.min(...BOX.map((b) => b.my)), My: Math.max(...BOX.map((b) => b.My)) };
+const T = (li, x, y) => [(x - U.mx) * S, HEAD + (U.My - y) * S];   // li — для читаемости: у обоих ярусов одни координаты
 const zTop = g.zTop;
 const onLv = (li, z) => (LV[li] === "up" ? z > 0.3 : z < zTop - 0.3);
 const ptsAttr = (li, pl) => pl.map((q) => T(li, q[0], q[1]).join(",")).join(" ");
 // весь ярус — в свободной части экрана: карта на весь экран (12.12), но слева лица, справа кнопки, сверху заголовок, снизу шкала
-function FITL(li) {
-  const bx = OX[li] - 20, by = HEAD - 20, bw = BOX[li].w + 40, bh = BOX[li].h + 40;
+function FITL() {   // оба яруса целиком: они лежат друг над другом
+  const bx = -20, by = HEAD - 20, bw = (U.Mx - U.mx) * S + 40, bh = (U.My - U.my) * S + 40;
   const R = $("svg").getBoundingClientRect();
   if (!R.width || !R.height) return { x: bx, y: by, w: bw, h: bh };
   const rr = (id) => $(id).getBoundingClientRect();
@@ -93,7 +94,7 @@ const defs = el("defs", {}, svg);
 defs.innerHTML = `<filter id="dim" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values=".92"/><feComponentTransfer><feFuncR type="linear" slope=".86"/><feFuncG type="linear" slope=".86"/><feFuncB type="linear" slope=".88"/></feComponentTransfer></filter>
   <clipPath id="faceClip" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath>`;
 // красный путь и его табличка — поверх фишек, чтобы лицо не закрывало метры и время
-const gBase = el("g", {}, svg), gLbl = el("g", { "pointer-events": "none" }, svg), gRoutes = el("g", {}, svg), gTok = el("g", {}, svg), gEdit = el("g", { "pointer-events": "none" }, svg);
+const gBase = el("g", {}, svg), gTokG = el("g", { "pointer-events": "none" }, gBase), gLbl = el("g", { "pointer-events": "none" }, svg), gRoutes = el("g", {}, svg), gTok = el("g", {}, svg), gEdit = el("g", { "pointer-events": "none" }, svg);
 
 const LABEL = {
   "Восточный служебный коридор": "служебный коридор", "Поворот": "", "Коридор жилого блока": "жилой блок", "Тоннель к порталу (BP1)": "тоннель к порталу",
@@ -157,7 +158,9 @@ function arcOf(pl) {
   return (a1 - a0) * rm > 2.4 * (r1 - r0) && a1 - a0 > 0.3 ? { ac, a0, a1, r0, r1, rm } : null;
 }
 function applyLayers() {
-  LAY.forEach((n, li) => (n.style.display = li === cur ? "" : "none"));
+  LAY.forEach((n, li) => { n.style.display = ""; n.setAttribute("opacity", li === cur ? 1 : GHOST); n.classList.toggle("ghost", li !== cur); });
+  gBase.appendChild(gTokG);                     // лица на другом ярусе — между призраком и активным
+  if (LAY[cur]) gBase.appendChild(LAY[cur]);   // активный — сверху, другой виден только там, где активного нет
   gLbl.style.display = showLbl ? "" : "none";
   svg.querySelectorAll("g.tiles").forEach((n) => (n.style.display = showTiles ? "" : "none"));
   svg.querySelectorAll("g.flat").forEach((n) => (n.style.display = showTiles ? "none" : ""));
@@ -408,25 +411,28 @@ function zoomAt(k, cx, cy) {
   vb = { x: cx - (cx - vb.x) * f, y: cy - (cy - vb.y) * f, w: nw, h: vb.h * f };
   applyVb();
 }
-// ярус: тот же масштаб и то же место; если смотрели весь ярус — весь другой ярус
+// ярус: вид не двигается (ярусы в одних координатах) — меняется, какой яркий
 function setLevel(li, draw = true) {
   if (li === cur) return;
-  const F = FITL(cur), whole = vb.w >= F.w * 0.9;
-  const cx = (vb.x + vb.w / 2 - OX[cur]) / S + BOX[cur].mx, cy = BOX[cur].My - (vb.y + vb.h / 2 - HEAD) / S;
   cur = li; state.lv = li;
-  const B = BOX[li];
-  if (whole || cx < B.mx || cx > B.Mx || cy < B.my || cy > B.My) vb = FITL(li);
-  else { const [X, Y] = T(li, cx, cy); vb = { ...vb, x: X - vb.w / 2, y: Y - vb.h / 2 }; }
-  hover = null;
+  hover = null; hoverK = -1; clearTimeout(ghostT); ghostT = null;
   applyLayers();
   if (draw) { applyVb(); placeExit(); save(); }
 }
 const toSvg = (cx, cy) => { const pt = svg.createSVGPoint(); pt.x = cx; pt.y = cy; return pt.matrixTransform(svg.getScreenCTM().inverse()); };
 const toScreen = (x, y) => { const pt = svg.createSVGPoint(); pt.x = x; pt.y = y; return pt.matrixTransform(svg.getScreenCTM()); };
-function worldAt(cx, cy) {
-  const q = toSvg(cx, cy), li = cur;
-  return { lvl: LV[li], li, x: (q.x - OX[li]) / S + BOX[li].mx, y: BOX[li].My - (q.y - HEAD) / S };
+function worldAt(cx, cy, li = cur) {
+  const q = toSvg(cx, cy);
+  return { lvl: LV[li], li, x: q.x / S + U.mx, y: U.My - (q.y - HEAD) / S };
 }
+// место над призраком: на активном ярусе тут ни пола, ни стены рядом, а на другом — пол
+function ghostAt(cx, cy) {
+  const w = worldAt(cx, cy), o = 1 - cur;
+  if (locate(g, w.lvl, w.x, w.y)) return null;
+  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; if (locate(g, w.lvl, w.x + 0.7 * Math.cos(a), w.y + 0.7 * Math.sin(a))) return null; }
+  return locate(g, LV[o], w.x, w.y) ? { lvl: LV[o], li: o, x: w.x, y: w.y } : null;
+}
+let ghostT = null;
 svg.addEventListener("wheel", (e) => { e.preventDefault(); const q = toSvg(e.clientX, e.clientY); zoomAt(e.deltaY > 0 ? 1.15 : 1 / 1.15, q.x, q.y); }, { passive: false });
 $("zin").onclick = () => zoomAt(1 / 1.3, vb.x + vb.w / 2, vb.y + vb.h / 2);
 $("zout").onclick = () => zoomAt(1.3, vb.x + vb.w / 2, vb.y + vb.h / 2);
@@ -437,6 +443,7 @@ addEventListener("keydown", (e) => {
   if (e.code === "KeyT" && TILES.length) { showTiles = !showTiles; applyLayers(); updateHi(); }
   if (e.code === "KeyL") { showLbl = !showLbl; applyLayers(); }
   if (e.code === "Digit0") { vb = FITL(cur); applyVb(); }
+  if (e.code === "Tab") { e.preventDefault(); setLevel(1 - cur); }   // 12.12: Tab — другой ярус ярким
   if (e.code === "PageUp") { e.preventDefault(); setLevel(0); }
   if (e.code === "PageDown") { e.preventDefault(); setLevel(1); }
 });
@@ -496,14 +503,14 @@ const overRoster = (e) => e.clientX < $("roster").getBoundingClientRect().right;
 
 // ================================================================ пути и фишки (только текущий ярус)
 // куски пути [a, b] (метры) на текущем ярусе → списки экранных точек
-function runs(poly, a, b) {
+function runs(poly, a, b, li = cur) {
   const pts = [], q = poly.pts, c = poly.cum;
   const A = pointAt(poly, a), B = pointAt(poly, b);
   pts.push([A.x, A.y, A.z]);
   for (let i = 0; i < q.length; i++) if (c[i] > a && c[i] < b) pts.push(q[i]);
   pts.push([B.x, B.y, B.z]);
   const out = []; let run = [];
-  for (const p of pts) { if (onLv(cur, p[2])) run.push(T(cur, p[0], p[1])); else { if (run.length > 1) out.push(run); run = []; } }
+  for (const p of pts) { if (onLv(li, p[2])) run.push(T(li, p[0], p[1])); else { if (run.length > 1) out.push(run); run = []; } }
   if (run.length > 1) out.push(run);
   return out;
 }
@@ -547,6 +554,11 @@ function pathLine(gg, R, c, u) {
     line(gg, R, { stroke: c, "stroke-width": 1.6 * u });
   }
 }
+const xy = ([X, Y]) => ({ cx: X, cy: Y });
+function ghostLine(gg, R, c, u) {
+  line(gg, R, { stroke: "#000", "stroke-width": 3 * u, opacity: 0.35, "stroke-dasharray": `${5 * u} ${4 * u}` });
+  line(gg, R, { stroke: c, "stroke-width": 1.76 * u, opacity: 0.85, "stroke-dasharray": `${5 * u} ${4 * u}` });
+}
 function pathEnd(gg, X, Y, c, u, end) {
   if (LN === "0") {
     if (end) el("circle", { cx: X, cy: Y, r: 6 * u, fill: "#0b0b0b", stroke: c, "stroke-width": 2.6 * u }, gg);
@@ -574,6 +586,10 @@ function drawRoutes() {
     // путь — сплошной целиком (решение автора, вариант 3): выбранный 100 %, остальные прозрачнее; без штриха «впереди»
     // путь — по участкам между остановками (11.12: несколько остановок)
     const segs = p.segs && p.segs.length ? p.segs : [p];
+    // другой ярус (призрак) — тот же цвет пунктиром; там, где путь на лестнице, он и так сплошной
+    for (const sg of segs) if (sg.len) ghostLine(gg, runs(sg.poly, 0, sg.len, 1 - cur), c, u);
+    const B0 = segs[segs.length - 1].poly.pts.at(-1);
+    if (!onLv(cur, B0[2])) el("circle", { ...xy(T(cur, B0[0], B0[1])), r: 4 * u, fill: "#0b0b0b", stroke: c, "stroke-width": 1.3 * u, opacity: 0.8 }, gg);
     for (const sg of segs) if (sg.len) pathLine(gg, runs(sg.poly, 0, sg.len), c, u);
     const A = segs[0].poly.pts[0], lq = segs[segs.length - 1].poly.pts, B = lq[lq.length - 1];
     if (onLv(cur, A[2])) { const [X, Y] = T(cur, A[0], A[1]); pathEnd(gg, X, Y, c, u, false); }
@@ -620,6 +636,7 @@ function drawEdit() {
   const pl = plans.get(state.sel), from = tok.pts[tok.pts.length - 1];       // следующий участок — от последней точки
   const p = planRoute(g, { start: pl && pl.len ? Math.ceil(pl.arrive - 1e-9) : tok.start, pts: [from, hover] });
   if (!p || !p.len) return;
+  line(gEdit, runs(p.poly, 0, p.len, 1 - cur), { stroke: EDIT, "stroke-width": 2 * u, opacity: 0.8, "stroke-dasharray": `${5 * u} ${4 * u}` });
   line(gEdit, runs(p.poly, 0, p.len), { stroke: EDIT, "stroke-width": 3 * u });
   const [X, Y] = T(cur, hover.x, hover.y);
   el("circle", { cx: X, cy: Y, r: 6 * u, fill: EDIT }, gEdit);
@@ -639,13 +656,13 @@ function face(par, X, Y, who, u, r = SMALL ? 14 : 20) {
 }
 function drawTokens() {
   const u = unit();
-  gTok.innerHTML = "";
+  gTok.innerHTML = ""; gTokG.innerHTML = "";
   const seen = new Map();
   for (const who of Object.keys(state.toks).sort((a, b) => (a === state.sel) - (b === state.sel))) {
     const p = plans.get(who);
     if (!p) continue;
     const pos = tripAt(p, state.t);
-    if (!onLv(cur, pos.z)) continue;
+    const off_ = !onLv(cur, pos.z);   // 12.12: на другом ярусе — тусклое лицо под активным, щёлкать сквозь
     const key = `${pos.x.toFixed(1)},${pos.y.toFixed(1)}`;
     const k = seen.get(key) || 0;
     seen.set(key, k + 1);
@@ -653,8 +670,8 @@ function drawTokens() {
     const sel = who === state.sel;
     const [X, Y] = T(cur, pos.x + off[0], pos.y + off[1]);
     // пока ведём одну фишку, остальные не мешают щёлкать (сквозь них)
-    const passive = state.sel && !sel;
-    const grp = el("g", passive ? { "pointer-events": "none" } : { "data-who": who, style: "cursor:grab" }, gTok);
+    const passive = (state.sel && !sel) || off_;
+    const grp = el("g", passive ? { "pointer-events": "none", opacity: off_ ? 0.4 : 1 } : { "data-who": who, style: "cursor:grab" }, off_ ? gTokG : gTok);
     if (sel) el("circle", { cx: X, cy: Y, r: (SMALL ? 20 : 28) * u, fill: "none", stroke: YEL, "stroke-width": 2 * u, "stroke-dasharray": `${5 * u} ${4 * u}` }, grp);
     face(grp, X, Y, who, u);
   }
@@ -803,6 +820,11 @@ svg.addEventListener("pointermove", (e) => {
     }
     return;
   }
+  const gh = !playing ? ghostAt(e.clientX, e.clientY) : null;
+  svg.style.cursor = gh ? "pointer" : "";
+  if (gh && state.toks[state.sel]) {
+    if (!ghostT) ghostT = setTimeout(() => { ghostT = null; setLevel(gh.li); hover = { lvl: gh.lvl, x: gh.x, y: gh.y }; drawEdit(); }, 300);
+  } else if (ghostT) { clearTimeout(ghostT); ghostT = null; }
   if (state.sel && !playing) {
     const k = HOVERDEV ? anchorAt(e.clientX, e.clientY) : -1;
     setHoverK(k);
@@ -827,7 +849,7 @@ svg.addEventListener("pointerup", (e) => {
   if (d.kind === "lv") { setLevel(d.lv); return; }
   onMapClick(e);
 });
-svg.addEventListener("pointerleave", () => { if (!down) { hover = null; drawEdit(); } });
+svg.addEventListener("pointerleave", () => { clearTimeout(ghostT); ghostT = null; if (!down) { hover = null; drawEdit(); } });
 // два пальца на телефоне — приближение щипком (сдвиг одним пальцем — как мышью)
 const touches = new Map(); let pinch = null;
 const pinchGeo = () => { const [a, b] = [...touches.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; };
@@ -874,7 +896,9 @@ window.addEventListener("pointerup", (e) => {
 const isPass = (q) => { const a = areaAt(g, q.lvl, q.x, q.y); return !!a && (a.kind === "door" || WALK(a) || a.name.startsWith("Общая лестница")); };
 function onMapClick(e) {
   const tok = state.toks[state.sel];
-  if (!tok) return;
+  if (!tok) { const gh = ghostAt(e.clientX, e.clientY); if (gh) setLevel(gh.li); return; }
+  const gh = ghostAt(e.clientX, e.clientY);
+  if (gh) setLevel(gh.li);
   const w = worldAt(e.clientX, e.clientY);
   if (!locate(g, w.lvl, w.x, w.y)) { select(null); return; }
   const n = tok.pts.length;
@@ -1086,8 +1110,8 @@ function hint() {
   let h = "";
   if (!playing) {
     if (!w && Object.keys(state.toks).length < 2) h = "перетащите лицо слева на план";
-    else if (tok) h = "щелчок — точка пути · правая кнопка — убрать последнюю точку · Delete — стереть путь · Esc — готово";
-    else h = "протяжка — двигать карту · колесо — приближение · щелчок по лицу — вести путь";
+    else if (tok) h = "щелчок — точка пути · навести на тусклый ярус — он станет ярким · Tab — другой ярус · правая — убрать последнюю точку · Esc — готово";
+    else h = "протяжка — двигать карту · колесо — приближение · щелчок по тусклому ярусу или Tab — сделать его ярким · щелчок по лицу — вести путь";
   }
   $("hint").textContent = h;
 }

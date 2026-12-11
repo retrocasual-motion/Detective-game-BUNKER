@@ -6,8 +6,12 @@
   proto/tiles/<ярус>/<ряд>_<кол>.webp   — куски 1024×1024 полной чёткости, ui.js подгружает их при приближении;
   proto/tiles/tiles.json                — {levels:[{lvl,file,x0,y1,w_m,h_m,grid:{dir,px,cols,rows,W,H}}]}.
 Порода остаётся тёмной, как в принятой сшивке: карта — одна картинка, а не вырезки комнат на светлом листе.
+12.12 (вид «призрак», A3): порода прозрачна (маска rock из sm_stitch.py, край смягчён) — нижний ярус виден под верхним;
+alpha=0 — по-старому, без прозрачности.
 """
 import json, sys, shutil
+import numpy as np
+import cv2
 from pathlib import Path
 from PIL import Image
 
@@ -16,6 +20,7 @@ SM = Path("E:/Projects/bunker-media/places/experiment/sm")
 OUT = Path(__file__).resolve().parent / "proto" / "tiles"
 opt = dict(a.split("=", 1) for a in sys.argv[1:] if "=" in a)
 PXM = int(opt.get("pxm", 300))
+ALPHA = opt.get("alpha", "1") != "0"
 TILE, OV = 1024, 4096
 
 OUT.mkdir(parents=True, exist_ok=True)
@@ -28,6 +33,11 @@ for lvl in ("up", "low"):
     if not src.exists():
         src, meta = SM / f"stitch_{lvl}_key.png", SM / f"stitch_{lvl}_key.json"
     st = json.load(open(meta)); im = Image.open(src).convert("RGB"); W, H = im.size; p = st["px_per_m"]
+    mk = Path(str(src)[:-4] + "_masks.npy")
+    if ALPHA and mk.exists():   # прозрачная порода: rock — второй слой масок sm_stitch.py
+        rock = np.unpackbits(np.load(mk))[W * H: 2 * W * H].reshape(H, W)
+        a = cv2.GaussianBlur(((1 - rock) * 255).astype(np.uint8), (0, 0), 0.8 * p / 150); del rock
+        im.putalpha(Image.fromarray(a)); del a
     k = OV / max(W, H)
     im.resize((round(W * k), round(H * k)), Image.LANCZOS).save(OUT / f"{lvl}_ov.webp", quality=88, method=4)
     d = OUT / lvl
