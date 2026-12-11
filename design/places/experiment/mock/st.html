@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>Стиль карты эксперимента · ST</title>
+<!-- Макет стиля интерактивной карты (11.12): на настоящей сшитой фото-карте верхнего яруса.
+     ?v=1 бумага (лист на столе, карандаш) · 2 экран реконструкции · 3 фигурки и нитки · 4 схема бюро.
+     Сцена во всех одна: 08:44:46, три фишки в пути, пять в запасе. Пути — примеры для макета, не версия дела. -->
+<style>
+  html,body{margin:0;width:1600px;height:900px;overflow:hidden;background:#000}
+  body{font-family:Bahnschrift;font-weight:300;font-stretch:75%;letter-spacing:2px;color:#efe9dc}
+  .abs{position:absolute}
+  .top{position:absolute;top:22px;font-size:24px}
+  .br{border:1.5px solid currentColor;border-top:none;border-bottom:none;padding:4px 12px}
+  .red{border-color:#c4473a}
+  #crumb{position:absolute;top:70px;left:28px;font-size:18px;display:flex;gap:12px;align-items:center}
+  .esc{border:1px solid currentColor;border-radius:4px;font-size:11px;padding:1px 5px;letter-spacing:1px;opacity:.75}
+  #bar{position:absolute;left:28px;right:28px;bottom:18px;height:110px;display:flex;align-items:center;gap:22px}
+  #play{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;flex:none}
+  #clock{font-size:46px;letter-spacing:3px;width:190px;flex:none}
+  #speed{display:flex;gap:6px;font-size:17px;flex:none}
+  #speed span{padding:3px 8px}
+  #tlbox{flex:1;height:100px;position:relative}
+  #tl{position:absolute;inset:0;width:100%;height:100%}
+  #roster{position:absolute;left:30px;top:120px;width:120px;height:640px}
+  .chip{position:absolute;display:flex;flex-direction:column;align-items:center;font-size:14px;gap:3px}
+  .chip img{width:46px;height:46px;border-radius:50%;object-fit:cover}
+  .chip.on{opacity:.28}
+  #hint{position:absolute;right:28px;bottom:2px;font-size:13px;letter-spacing:1.5px;opacity:.75}
+  #num{position:absolute;right:0;top:0;width:64px;height:64px;background:#fff;color:#000;font:bold 44px/64px Arial;text-align:center;letter-spacing:0;z-index:99}
+</style></head>
+<body>
+<div id="bg" class="abs" style="inset:0"></div>
+<div id="frame" class="abs"><svg id="map" width="100%" height="100%"></svg></div>
+<div id="fx" class="abs" style="inset:0;pointer-events:none"></div>
+<div class="top" style="left:28px">МЕНЮ</div>
+<div class="top br red" style="left:130px">РЕШИТЬ ДЕЛО</div>
+<div class="top br" style="right:96px">ПОИСК</div>
+<div id="crumb"><span class="esc">ESC</span><span id="crumbT"></span></div>
+<div id="roster"></div>
+<div id="bar">
+  <div id="play"><svg width="26" height="28"><path d="M5,2 L24,14 L5,26 Z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></div>
+  <div id="clock"></div>
+  <div id="speed"><span>1×</span><span class="on">3×</span><span>10×</span></div>
+  <div id="tlbox"><svg id="tl"></svg></div>
+</div>
+<div id="hint">ЛКМ — ПОЛОЖИТЬ ФИШКУ &nbsp;|&nbsp; КОЛЕСО — БЛИЖЕ &nbsp;|&nbsp; ПРОБЕЛ — ПУСК</div>
+<div id="num"></div>
+<script type="module">
+import { load, route, PEOPLE, ORDER, el, hms } from "./mapdraw.js";
+import { pointAt } from "../proto/core.js";
+const v = new URLSearchParams(location.search).get("v") || "1";
+document.getElementById("num").textContent = v;
+const { data, g } = await load();
+const TJ = await (await fetch("../proto/tiles/tiles.json")).json();
+const LV = TJ.levels.find((l) => l.lvl === "up");
+
+// ---------------------------------------------------------------- сцена (одна во всех вариантах)
+const T0 = 8 * 3600 + 44 * 60, T1 = T0 + 120, NOW = T0 + 46, SP = 3;
+const SCENE = [
+  { who: "emma", a: "co_in", b: "hall_c", start: T0 + 36 },
+  { who: "kate", a: "med_desk", b: "r_2", start: T0 + 38 },
+  { who: "nik", a: "r_6", b: "kn", start: T0 + 33 },
+].map((o) => { const poly = route(g, o.a, o.b); const len = poly.cum.at(-1);
+  return { ...o, poly, len, arrive: o.start + len / SP, s: Math.min(len, (NOW - o.start) * SP) }; });
+const ON = new Set(SCENE.map((o) => o.who));
+
+// ---------------------------------------------------------------- варианты
+const INIT = { emma: "Э", kate: "К", nik: "Н", adam: "А", dan: "Д", lea: "Л", mika: "М", gabriel: "Г" };
+const bright = { emma: "#5aa7e0", kate: "#a58be6", nik: "#a9c25a", adam: "#c8c8cc", dan: "#e0a24a", lea: "#4cc7c2", mika: "#e58cc0", gabriel: "#c99a76" };
+const VAR = {
+  1: { // бумага: лист 07 на столе, фото-план напечатан, пути карандашом
+    crumb: "СТОЛ&nbsp;&nbsp;/&nbsp;&nbsp;ЛИСТ 07", ink: "#efe9dc",
+    frame: { left: 196, top: 96, width: 1330, height: 652, rot: -0.6 }, S: 27,
+    bg: `<div class="abs" style="inset:-40px;background:url(assets/desk_a_a.jpg) 30% 40%/2600px auto;filter:brightness(.6) saturate(.9)"></div>
+         <div class="abs" style="inset:0;background:radial-gradient(ellipse 75% 70% at 50% 42%,rgba(255,214,150,.18),rgba(0,0,0,0) 60%),radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 45%,rgba(0,0,0,.7))"></div>`,
+  },
+  2: { // экран реконструкции: карта на весь экран, тёмная оболочка, светящиеся пути
+    crumb: "СТОЛ&nbsp;&nbsp;/&nbsp;&nbsp;РЕКОНСТРУКЦИЯ", ink: "#f2f2ee",
+    frame: { left: 0, top: 0, width: 1600, height: 900, rot: 0 }, S: 31,
+    bg: `<div class="abs" style="inset:0;background:#0c0e10"></div>`,
+  },
+  3: { // фигурки и нитки: большой фотоотпечаток на столе, деревянные фишки, цветная нить на булавках
+    crumb: "СТОЛ&nbsp;&nbsp;/&nbsp;&nbsp;ПЛАН СВЕРХУ", ink: "#efe9dc",
+    frame: { left: 176, top: 92, width: 1370, height: 662, rot: 0.4 }, S: 27.5,
+    bg: `<div class="abs" style="inset:-40px;background:url(assets/desk_a_a.jpg) 60% 30%/2400px auto;filter:brightness(.55) saturate(.95)"></div>
+         <div class="abs" style="inset:0;background:radial-gradient(ellipse 70% 70% at 55% 40%,rgba(255,206,140,.2),rgba(0,0,0,0) 60%),radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 40%,rgba(0,0,0,.75))"></div>`,
+  },
+  4: { // схема бюро: фото в серой гамме, контуры и подписи помещений, маркеры-таблички, стрелки и метки времени
+    crumb: "СТОЛ&nbsp;&nbsp;/&nbsp;&nbsp;СХЕМА ПЕРЕМЕЩЕНИЙ", ink: "#ecebe6",
+    frame: { left: 176, top: 104, width: 1396, height: 646, rot: 0 }, S: 26.5,
+    bg: `<div class="abs" style="inset:0;background:#17191b"></div>`,
+  },
+}[v];
+document.getElementById("crumbT").innerHTML = VAR.crumb;
+document.getElementById("bg").innerHTML = VAR.bg;
+document.body.style.color = VAR.ink;
+const FR = document.getElementById("frame");
+Object.assign(FR.style, { left: VAR.frame.left + "px", top: VAR.frame.top + "px", width: VAR.frame.width + "px", height: VAR.frame.height + "px",
+  transform: `rotate(${VAR.frame.rot}deg)` });
+const svg = document.getElementById("map");
+const FW = VAR.frame.width, FH = VAR.frame.height, S = VAR.S;
+const CX = v === "2" ? -6.0 : -4.0, CY = v === "2" ? -8.2 : -7.9;
+const P = (x, y) => [FW / 2 + (x - CX) * S, FH / 2 - (y - CY) * S];
+const pts = (pl) => pl.map((q) => P(q[0], q[1]).join(",")).join(" ");
+const defs = el("defs", {}, svg);
+defs.innerHTML = `
+  <filter id="print" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values=".72"/>
+    <feComponentTransfer><feFuncR type="linear" slope=".9" intercept=".07"/><feFuncG type="linear" slope=".88" intercept=".06"/><feFuncB type="linear" slope=".82" intercept=".04"/></feComponentTransfer></filter>
+  <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="4"/>
+    <feColorMatrix values="0 0 0 0 .42  0 0 0 0 .36  0 0 0 0 .27  0 0 0 .32 0"/></filter>
+  <filter id="pencil" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="7" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4"/><feComponentTransfer><feFuncA type="table" tableValues="0 .55 .9"/></feComponentTransfer></filter>
+  <filter id="dark" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values=".85"/>
+    <feComponentTransfer><feFuncR type="linear" slope=".78"/><feFuncG type="linear" slope=".8"/><feFuncB type="linear" slope=".84"/></feComponentTransfer></filter>
+  <filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.2"/></filter>
+  <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6"/></filter>
+  <filter id="soft1" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.1"/></filter>
+  <filter id="mono" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/>
+    <feComponentTransfer><feFuncR type="linear" slope=".72" intercept=".02"/><feFuncG type="linear" slope=".72" intercept=".02"/><feFuncB type="linear" slope=".74" intercept=".03"/></feComponentTransfer></filter>
+  <radialGradient id="wood" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#d9b47a"/><stop offset=".7" stop-color="#a57944"/><stop offset="1" stop-color="#6e4b26"/></radialGradient>
+  <radialGradient id="pinR" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#ff8a7a"/><stop offset=".35" stop-color="#c3271c"/><stop offset="1" stop-color="#5e0d08"/></radialGradient>
+  <linearGradient id="gloss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <clipPath id="fclip"><rect x="0" y="0" width="${FW}" height="${FH}"/></clipPath>`;
+
+// ---------------------------------------------------------------- носитель и фото-карта
+const root = el("g", { "clip-path": "url(#fclip)" }, svg);
+const pad = { 1: 20, 2: 0, 3: 12, 4: 0 }[v];
+if (v === "1") el("rect", { x: 0, y: 0, width: FW, height: FH, fill: "#ece6d5" }, root);
+if (v === "3") el("rect", { x: 0, y: 0, width: FW, height: FH, fill: "#f4f1ea" }, root);
+const mapG = el("g", {}, root);
+const inner = el("clipPath", { id: "mclip" }, defs);
+el("rect", { x: pad, y: pad, width: FW - 2 * pad, height: FH - 2 * pad }, inner);
+mapG.setAttribute("clip-path", "url(#mclip)");
+const [IX, IY] = P(LV.x0, LV.y1);
+el("rect", { x: 0, y: 0, width: FW, height: FH, fill: v === "1" ? "#ece6d5" : "#1b1c1d" }, mapG);
+const img = el("image", { href: v === "1" ? "assets/up_ov_a.png" : "../proto/tiles/" + LV.file, x: IX, y: IY, width: LV.w_m * S, height: LV.h_m * S, preserveAspectRatio: "none" }, mapG);
+img.setAttribute("filter", { 1: "url(#print)", 2: "url(#dark)", 3: "", 4: "url(#mono)" }[v]);
+if (v === "1") { el("rect", { x: 0, y: 0, width: FW, height: FH, filter: "url(#grain)", style: "mix-blend-mode:multiply" }, root);
+  // сгибы листа
+  el("line", { x1: FW / 2, y1: 0, x2: FW / 2, y2: FH, stroke: "rgba(70,50,20,.16)", "stroke-width": 1.4 }, root);
+  el("line", { x1: FW / 2 + 1.5, y1: 0, x2: FW / 2 + 1.5, y2: FH, stroke: "rgba(255,255,255,.25)", "stroke-width": 1.2 }, root);
+  el("line", { x1: 0, y1: FH / 2, x2: FW, y2: FH / 2, stroke: "rgba(70,50,20,.1)", "stroke-width": 1.2 }, root);
+  const st = el("g", {}, root);
+  el("rect", { x: FW - 262, y: FH - 58, width: 238, height: 36, fill: "#ece6d5", stroke: "#3b362c", "stroke-width": 1.2 }, st);
+  const t = el("text", { x: FW - 250, y: FH - 34, "font-family": "Bahnschrift", "font-size": 15, fill: "#3b362c", "letter-spacing": 2 }, st);
+  t.textContent = "07 · ВЕРХНИЙ ЯРУС · 1:200";
+}
+if (v === "2") {
+  el("rect", { x: 0, y: 0, width: FW, height: FH, fill: "url(#vig2)" }, root);
+  defs.insertAdjacentHTML("beforeend", `<radialGradient id="vig2" cx=".5" cy=".5" r=".72"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".78"/></radialGradient>
+    <linearGradient id="topg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".75"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>`);
+  el("rect", { x: 0, y: 0, width: FW, height: 130, fill: "url(#topg)" }, root);
+}
+if (v === "3") el("rect", { x: pad, y: pad, width: FW - 2 * pad, height: FH - 2 * pad, fill: "url(#gloss)" }, root);
+if (v === "4") {
+  const ol = el("g", {}, root);
+  const NAMES = { "Общая зона": "ОБЩАЯ ЗОНА", "Медкабинет": "МЕДКАБИНЕТ", "Склад мед.": "СКЛАД МЕД.", "Кабинет координатора": "КООРДИНАТОР",
+    "Душевая": "ДУШ", "Санузлы": "С/У", "Шлюз": "ШЛЮЗ", "Верхний коридор": "ВЕРХНИЙ КОРИДОР", "Коридор жилого блока": "", "Общая лестница (верх)": "ЛЕСТНИЦА" };
+  for (const s of data.spaces.filter((s) => s.lvl === "up")) {
+    for (const pl of s.polys) el("polygon", { points: pts(pl), fill: "none", stroke: "rgba(255,255,255,.55)", "stroke-width": 1.1, "stroke-linejoin": "round" }, ol);
+  }
+  for (const s of data.spaces.filter((s) => s.lvl === "up")) {
+    let n = NAMES[s.name]; if (n === undefined && s.name.startsWith("Жилая")) n = s.name.split(" ")[1]; if (!n) continue;
+    const pl = s.polys[0]; let cx = 0, cy = 0; pl.forEach((q) => { cx += q[0]; cy += q[1]; }); cx /= pl.length; cy /= pl.length;
+    if (s.name === "Общая зона") { cx = -10.6; cy = -6.0; } if (s.name === "Кабинет координатора") { cx = -21.6; cy = 2.0; } if (s.name === "Медкабинет") { cx = -17.4; cy = -15.6; }
+    const [X, Y] = P(cx, cy); const w = n.length * 8.6 + 14;
+    el("rect", { x: X - w / 2, y: Y - 11, width: w, height: 21, fill: "rgba(10,10,10,.72)" }, ol);
+    const t = el("text", { x: X, y: Y + 5, "text-anchor": "middle", "font-family": "Bahnschrift", "font-size": 13, fill: "#f1efe8", "letter-spacing": 1.6 }, ol);
+    t.textContent = n;
+  }
+  // масштаб и север
+  const sb = el("g", {}, root), [bx, by] = [36, FH - 40];
+  for (let i = 0; i < 4; i++) el("rect", { x: bx + i * 2.5 * S, y: by, width: 2.5 * S, height: 7, fill: i % 2 ? "#111" : "#f1efe8", stroke: "#f1efe8", "stroke-width": 1 }, sb);
+  [["0", 0], ["5", 2], ["10 м", 4]].forEach(([s_, k]) => { const t = el("text", { x: bx + k * 2.5 * S, y: by - 6, "font-family": "Bahnschrift", "font-size": 13, fill: "#f1efe8", "text-anchor": "middle" }, sb); t.textContent = s_; });
+  const hdr = el("g", {}, root);
+  el("rect", { x: FW - 372, y: FH - 34, width: 372, height: 34, fill: "rgba(10,10,10,.78)" }, hdr);
+  const ht = el("text", { x: FW - 356, y: FH - 11, "font-family": "Bahnschrift", "font-size": 15, fill: "#f1efe8", "letter-spacing": 2.5 }, hdr);
+  ht.textContent = "ВЕРХНИЙ ЯРУС  ·  ПОЛОЖЕНИЕ НА 08:44:46";
+}
+if (v === "4") el("rect", { x: 0.75, y: 0.75, width: FW - 1.5, height: FH - 1.5, fill: "none", stroke: "#ecebe6", "stroke-width": 1.5 }, svg);
+
+// ---------------------------------------------------------------- пути
+const cut = (poly, a, b) => { const out = []; const { pts: q, cum } = poly;
+  out.push(pointAt(poly, a)); for (let i = 0; i < q.length; i++) if (cum[i] > a && cum[i] < b) out.push({ x: q[i][0], y: q[i][1] }); out.push(pointAt(poly, b));
+  return out.map((p) => P(p.x, p.y)); };
+const line = (par, arr, attrs) => el("polyline", { points: arr.map((p) => p.join(",")).join(" "), fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round", ...attrs }, par);
+const R = el("g", {}, svg);
+const turns = (poly) => { const out = []; const q = poly.pts;
+  for (let i = 1; i < q.length - 1; i++) { const a = Math.atan2(q[i][1] - q[i - 1][1], q[i][0] - q[i - 1][0]), b = Math.atan2(q[i + 1][1] - q[i][1], q[i + 1][0] - q[i][0]);
+    let d = Math.abs(b - a); if (d > Math.PI) d = 2 * Math.PI - d; if (d > 0.5) out.push(P(q[i][0], q[i][1])); } return out; };
+for (const o of SCENE) {
+  const c = PEOPLE[o.who].c, cb = bright[o.who];
+  const past = cut(o.poly, 0, o.s), fut = cut(o.poly, o.s, o.len);
+  if (v === "1") {
+    line(R, past, { stroke: c, "stroke-width": 3.4, filter: "url(#pencil)", opacity: .95 });
+    line(R, fut, { stroke: c, "stroke-width": 2.6, "stroke-dasharray": "1 8", filter: "url(#pencil)", opacity: .85 });
+    for (let m = 15; m < o.len; m += 15) { const p = pointAt(o.poly, m), p2 = pointAt(o.poly, m + 0.4); const [X, Y] = P(p.x, p.y), [X2, Y2] = P(p2.x, p2.y);
+      const nx = -(Y2 - Y), ny = X2 - X, k = 7 / Math.hypot(nx, ny);
+      line(R, [[X - nx * k, Y - ny * k], [X + nx * k, Y + ny * k]], { stroke: c, "stroke-width": 2, filter: "url(#pencil)", opacity: m <= o.s ? .9 : .5 }); }
+  } else if (v === "2") {
+    line(R, past, { stroke: cb, "stroke-width": 9, opacity: .45, filter: "url(#glow)" });
+    line(R, past, { stroke: cb, "stroke-width": 3 });
+    line(R, fut, { stroke: cb, "stroke-width": 2.2, "stroke-dasharray": "7 7", opacity: .75 });
+    for (let m = 0; m <= o.len; m += 30) { const p = pointAt(o.poly, m); const [X, Y] = P(p.x, p.y);
+      el("circle", { cx: X, cy: Y, r: 3.6, fill: m <= o.s ? "#fff" : "#0c0e10", stroke: cb, "stroke-width": 2 }, R); }
+    const [EX, EY] = P(pointAt(o.poly, o.len).x, pointAt(o.poly, o.len).y);
+    el("circle", { cx: EX, cy: EY, r: 7, fill: "none", stroke: cb, "stroke-width": 2, opacity: .9 }, R);
+  } else if (v === "3") {
+    const all = cut(o.poly, 0, o.len);
+    line(R, all.map(([x, y]) => [x + 2.5, y + 3.5]), { stroke: "rgba(0,0,0,.55)", "stroke-width": 2.6, filter: "url(#soft1)" });
+    line(R, all, { stroke: c, "stroke-width": 2.6 });
+    line(R, all, { stroke: "#fff", "stroke-width": 2.6, "stroke-dasharray": "2.2 3.2", opacity: .28 });
+    const pins = [all[0], ...turns(o.poly), all.at(-1)];
+    for (const [X, Y] of pins) { el("ellipse", { cx: X + 3, cy: Y + 4, rx: 5, ry: 4, fill: "rgba(0,0,0,.5)", filter: "url(#soft1)" }, R);
+      el("circle", { cx: X, cy: Y, r: 5.2, fill: "url(#pinR)" }, R); }
+  } else {
+    line(R, past, { stroke: "#000", "stroke-width": 5, opacity: .55 });
+    line(R, past, { stroke: cb, "stroke-width": 2.6, "stroke-dasharray": "10 5" });
+    line(R, fut, { stroke: cb, "stroke-width": 1.8, "stroke-dasharray": "3 6", opacity: .8 });
+    for (let m = 6; m < o.s; m += 9) { const p = pointAt(o.poly, m), p2 = pointAt(o.poly, m + 0.5); const [X, Y] = P(p.x, p.y), [X2, Y2] = P(p2.x, p2.y);
+      const a = Math.atan2(Y2 - Y, X2 - X) * 180 / Math.PI;
+      el("path", { d: "M-6,-5 L5,0 L-6,5 Z", fill: cb, stroke: "#000", "stroke-width": .8, transform: `translate(${X},${Y}) rotate(${a})` }, R); }
+    const tag = (m, txt, who) => { const p = pointAt(o.poly, m); const [X, Y] = P(p.x, p.y); const dx = who === "kate" ? -86 : who === "emma" ? -80 : 10, dy = who === "kate" ? 10 : who === "emma" ? 8 : -26;
+      el("rect", { x: X + dx, y: Y + dy, width: 66, height: 18, fill: "#0b0b0b", stroke: cb, "stroke-width": 1 }, R);
+      const t = el("text", { x: X + dx + 33, y: Y + dy + 13.5, "text-anchor": "middle", "font-family": "Consolas", "font-size": 12.5, fill: "#f1efe8", "letter-spacing": 0 }, R); t.textContent = txt;
+      el("circle", { cx: X, cy: Y, r: 3.2, fill: cb, stroke: "#000", "stroke-width": 1 }, R); };
+    tag(0, hms(o.start).padStart(8, "0"), o.who);
+  }
+}
+
+// ---------------------------------------------------------------- фишки
+const tok = (par, X, Y, who, k = 1) => {
+  const c = PEOPLE[who].c, cb = bright[who], r = 20 * k, id = "c" + who + Math.round(X);
+  const cp = el("clipPath", { id }, defs); el("circle", { cx: X, cy: Y, r }, cp);
+  const g_ = el("g", {}, par);
+  if (v === "1") {
+    el("circle", { cx: X + 2, cy: Y + 4, r: r + 7, fill: "rgba(40,25,5,.45)", filter: "url(#soft)" }, g_);
+    el("circle", { cx: X, cy: Y, r: r + 6, fill: "#ebe2cb", stroke: "rgba(80,60,30,.35)", "stroke-width": 1 }, g_);
+  } else if (v === "2") {
+    el("circle", { cx: X, cy: Y, r: r + 9, fill: cb, opacity: .3, filter: "url(#glow)" }, g_);
+    el("circle", { cx: X, cy: Y, r: r + 3.5, fill: "#0c0e10" }, g_);
+  } else if (v === "3") {
+    el("ellipse", { cx: X + 6, cy: Y + 9, rx: r + 9, ry: r + 7, fill: "rgba(0,0,0,.55)", filter: "url(#soft)" }, g_);
+    el("circle", { cx: X, cy: Y, r: r + 8, fill: "url(#wood)" }, g_);
+    el("circle", { cx: X, cy: Y, r: r + 4.5, fill: "none", stroke: c, "stroke-width": 3.2 }, g_);
+    el("circle", { cx: X, cy: Y, r: r + 8, fill: "none", stroke: "rgba(255,240,210,.35)", "stroke-width": 1 }, g_);
+  }
+  if (v === "4") {
+    el("rect", { x: X - 17, y: Y - 17, width: 34, height: 34, rx: 3, fill: "#000", opacity: .5, transform: `translate(2,3)` }, g_);
+    el("rect", { x: X - 17, y: Y - 17, width: 34, height: 34, rx: 3, fill: "#f2c230", stroke: "#111", "stroke-width": 1.5 }, g_);
+    const t = el("text", { x: X, y: Y + 8, "text-anchor": "middle", "font-family": "Bahnschrift", "font-weight": 600, "font-size": 22, fill: "#111", "letter-spacing": 0 }, g_);
+    t.textContent = INIT[who];
+    el("rect", { x: X + 12, y: Y - 24, width: 16, height: 14, fill: cb, stroke: "#111", "stroke-width": 1 }, g_);
+    return g_;
+  }
+  el("image", { href: `assets/p_${who}.jpg`, x: X - r, y: Y - r, width: 2 * r, height: 2 * r, "clip-path": `url(#${id})`, preserveAspectRatio: "xMidYMid slice",
+    style: v === "1" ? "filter:sepia(.25) saturate(.8)" : "" }, g_);
+  el("circle", { cx: X, cy: Y, r, fill: "none", stroke: v === "2" ? cb : v === "3" ? "#3a2814" : c, "stroke-width": v === "3" ? 1.4 : 3 }, g_);
+  if (v === "2") {
+    const nm = PEOPLE[who].n.toUpperCase(), w = nm.length * 8 + 16;
+    el("rect", { x: X - w / 2, y: Y + r + 7, width: w, height: 19, rx: 9.5, fill: "rgba(8,9,10,.82)", stroke: cb, "stroke-width": 1 }, g_);
+    const t = el("text", { x: X, y: Y + r + 21, "text-anchor": "middle", "font-family": "Bahnschrift", "font-size": 12.5, fill: "#f2f2ee", "letter-spacing": 1.5 }, g_); t.textContent = nm;
+  }
+  return g_;
+};
+const TK = el("g", {}, svg);
+for (const o of SCENE) { const p = pointAt(o.poly, o.s); const [X, Y] = P(p.x, p.y); tok(TK, X, Y, o.who); }
+
+// ---------------------------------------------------------------- запас фишек слева
+const RO = document.getElementById("roster");
+if (v === "1" || v === "3") RO.style.left = "34px";
+if (v === "2") Object.assign(RO.style, { left: "20px", top: "112px", width: "96px", height: "660px", background: "rgba(10,11,12,.72)", border: "1px solid rgba(255,255,255,.14)", borderRadius: "10px" });
+if (v === "3") Object.assign(RO.style, { left: "26px", top: "120px", width: "118px", height: "640px", background: "linear-gradient(90deg,#4a321b,#5e4124)", borderRadius: "6px", boxShadow: "inset 0 0 14px rgba(0,0,0,.8),0 6px 14px rgba(0,0,0,.6)" });
+if (v === "4") Object.assign(RO.style, { left: "22px", top: "112px", width: "130px", height: "640px" });
+ORDER.forEach((who, i) => {
+  const d = document.createElement("div"); d.className = "chip" + (ON.has(who) ? " on" : "");
+  const x = v === "1" ? (i % 2 ? 34 : 6) : v === "2" ? 18 : v === "3" ? 26 : 10, y = v === "2" ? 14 + i * 80 : i * 78 + 8;
+  Object.assign(d.style, { left: x + "px", top: y + "px" });
+  const c = PEOPLE[who].c, cb = bright[who];
+  if (v === "4") {
+    d.style.flexDirection = "row"; d.style.gap = "10px";
+    d.innerHTML = `<div style="width:34px;height:34px;border-radius:3px;background:#f2c230;border:1.5px solid #111;color:#111;font:600 22px/34px Bahnschrift;text-align:center;letter-spacing:0;position:relative">${INIT[who]}<i style="position:absolute;right:-6px;top:-6px;width:12px;height:10px;background:${cb};border:1px solid #111"></i></div><span style="font-size:15px">${PEOPLE[who].n.toUpperCase()}</span>`;
+  } else {
+    const ring = v === "1" ? `background:#ebe2cb;padding:6px;border-radius:50%;box-shadow:2px 5px 8px rgba(0,0,0,.55)` :
+      v === "2" ? `padding:3px;border-radius:50%;background:#0c0e10;box-shadow:0 0 10px ${cb}55` :
+      `padding:7px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#d9b47a,#a57944 70%,#6e4b26);box-shadow:3px 6px 8px rgba(0,0,0,.7)`;
+    const bc = v === "2" ? cb : v === "3" ? "#3a2814" : c;
+    d.innerHTML = `<div style="${ring}"><img src="assets/p_${who}.jpg" style="border:${v === "3" ? 1.5 : 3}px solid ${bc};display:block;${v === "1" ? "filter:sepia(.25) saturate(.8)" : ""}"></div><span style="font-size:${v === "2" ? 12 : 14}px">${PEOPLE[who].n.toUpperCase()}</span>`;
+  }
+  RO.appendChild(d);
+});
+
+// ---------------------------------------------------------------- шкала
+document.getElementById("clock").textContent = hms(NOW);
+const PL = document.getElementById("play"), SPD = document.getElementById("speed"), TB = document.getElementById("tlbox");
+const spOn = SPD.querySelector(".on"), spAll = [...SPD.children];
+const TLST = {
+  1: { box: "background:linear-gradient(#d9c79f,#cdb98d);box-shadow:0 8px 14px rgba(0,0,0,.6);transform:rotate(.3deg)", ink: "#35322c", faint: "#6b6252", head: "#35322c", bar: (w) => PEOPLE[w].c, font: "Bahnschrift" },
+  2: { box: "background:rgba(10,11,12,.8);border:1px solid rgba(255,255,255,.14);border-radius:10px", ink: "#f2f2ee", faint: "#5b5f63", head: "#f0b23a", bar: (w) => bright[w], font: "Bahnschrift" },
+  3: { box: "background:linear-gradient(#d8bd6e,#b39443 55%,#9c7f34);box-shadow:0 8px 14px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.5);border-radius:3px", ink: "#2c2312", faint: "#5d4b22", head: "#7a1810", bar: (w) => PEOPLE[w].c, font: "Bahnschrift" },
+  4: { box: "background:#0f1011;border:1px solid #ecebe6", ink: "#ecebe6", faint: "#55585b", head: "#f2c230", bar: (w) => bright[w], font: "Consolas" },
+}[v];
+TB.setAttribute("style", TLST.box);
+if (v === "1") TB.insertAdjacentHTML("afterbegin", `<div class="abs" style="inset:0;background:url(assets/wood_a.jpg) center/900px auto;mix-blend-mode:multiply;opacity:.35"></div>`);
+PL.style.border = `1.5px solid ${VAR.ink}`; PL.style.background = v === "2" ? "rgba(10,11,12,.8)" : v === "4" ? "#0f1011" : "rgba(0,0,0,.25)";
+if (v === "2") { PL.style.width = PL.style.height = "74px"; PL.style.border = "2px solid #f0b23a"; PL.style.color = "#f0b23a"; }
+if (v === "4") { PL.style.borderRadius = "4px"; }
+spAll.forEach((s) => { s.style.border = `1px solid ${VAR.ink}55`; s.style.background = v === "2" ? "rgba(10,11,12,.8)" : "rgba(0,0,0,.25)";
+  if (v === "2") s.style.borderRadius = "12px"; });
+spOn.style.border = `1px solid ${v === "2" ? "#f0b23a" : VAR.ink}`; spOn.style.background = v === "2" ? "rgba(240,178,58,.2)" : "rgba(239,233,220,.2)";
+const tl = document.getElementById("tl"); const W_ = TB.clientWidth, H_ = 100;
+tl.setAttribute("viewBox", `0 0 ${W_} ${H_}`);
+const L = 14, Rr = W_ - 24, X = (t) => L + ((t - T0) / (T1 - T0)) * (Rr - L), top = 30;
+for (let t = T0; t <= T1; t += 5) { const big = (t - T0) % 30 === 0, mid = (t - T0) % 10 === 0;
+  el("line", { x1: X(t), x2: X(t), y1: top - (big ? 13 : mid ? 8 : 4), y2: top, stroke: big ? TLST.ink : TLST.faint, "stroke-width": big ? 1.5 : 1 }, tl);
+  if (big) { const tx = el("text", { x: X(t) + 4, y: top - 13, "font-family": TLST.font, "font-size": 14, fill: TLST.ink, "letter-spacing": v === "4" ? 0 : 1.5 }, tl); tx.textContent = hms(t); } }
+el("line", { x1: L, x2: Rr, y1: top, y2: top, stroke: TLST.faint, "stroke-width": 1 }, tl);
+SCENE.forEach((o, i) => { const y = top + 14 + i * 20, c = TLST.bar(o.who);
+  if (v === "4") { el("rect", { x: X(o.start), y, width: X(o.arrive) - X(o.start), height: 8, fill: "none", stroke: c, "stroke-width": 1.5 }, tl);
+    el("rect", { x: X(o.start), y, width: X(NOW) - X(o.start), height: 8, fill: c }, tl);
+    const t = el("text", { x: X(o.start) - 6, y: y + 8, "text-anchor": "end", "font-family": "Bahnschrift", "font-weight": 600, "font-size": 12, fill: "#f2c230" }, tl); t.textContent = INIT[o.who]; return; }
+  el("rect", { x: X(o.start), y, width: X(o.arrive) - X(o.start), height: 8, rx: 4, fill: c, opacity: .9 }, tl);
+  el("circle", { cx: X(o.start), cy: y + 4, r: 6, fill: v === "2" ? "#0c0e10" : "#fff", stroke: c, "stroke-width": 2.5 }, tl); });
+const px = X(NOW);
+el("line", { x1: px, x2: px, y1: 4, y2: H_ - 2, stroke: TLST.head, "stroke-width": 2 }, tl);
+el("path", { d: `M${px - 7},2 L${px + 7},2 L${px},11 Z`, fill: TLST.head }, tl);
+if (v === "1" || v === "3") document.querySelectorAll(".top,#crumb,.chip,#clock").forEach((n) => (n.style.textShadow = "0 1px 3px #000"));
+document.body.dataset.ready = "1"; await new Promise((r) => { const i = new Image(); i.onload = r; i.onerror = r; i.src = "../proto/tiles/" + LV.file; }); setTimeout(() => (window.__ready = true), 600);
+</script>
+</body></html>

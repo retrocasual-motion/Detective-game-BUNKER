@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-OUT = Path("E:/Projects/bunker-media/places/experiment/op")
+OUT = Path(__import__("os").environ.get("SHOOT_OUT", "E:/Projects/bunker-media/places/experiment/op"))
 OUT.mkdir(parents=True, exist_ok=True)
 names = sys.argv[1:] or ["op_a", "op_b", "op_c", "op_d"]
 with sync_playwright() as p:
