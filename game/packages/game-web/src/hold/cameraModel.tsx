@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react';
 import type { Group } from 'three';
 import { useCamera } from '../camera/camera.ts';
 import { reducedMotion } from '../motion.ts';
+import { FONT_OS } from '../theme/fonts.ts';
 import { SETTLED, useAnimate } from './animate.ts';
 import type { Focus } from './Held3D.tsx';
 import { rounded, Screen, Tag, useActive, useTexture } from './shapes.tsx';
@@ -254,7 +255,7 @@ function Btn({
       paintTexture(w, h, '#2b2d31', ({ ctx, w: pw, h: ph }) => {
         ctx.fillStyle = '#e9eaec';
         const small = glyph.length > 1;
-        ctx.font = `700 ${Math.round(ph * (small ? 0.42 : 0.6))}px Tahoma, "Segoe UI Symbol", sans-serif`;
+        ctx.font = `700 ${Math.round(ph * (small ? 0.42 : 0.6))}px ${FONT_OS}`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(glyph, pw / 2, ph * 0.54, pw * 0.9);

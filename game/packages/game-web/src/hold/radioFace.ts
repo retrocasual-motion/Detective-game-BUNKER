@@ -1,4 +1,5 @@
 import { clock, parseRecord, soundStarts, windows } from '../radio/record.ts';
+import { FONT_MONO, FONT_OS } from '../theme/fonts.ts';
 import type { Painter } from './texture.ts';
 
 /**
@@ -17,7 +18,7 @@ export function paintRecorderScreen(body50: string, pos: number) {
     ctx.fillStyle = '#7cff8a';
     ctx.shadowColor = 'rgb(124 255 138 / 60%)';
     ctx.shadowBlur = 8;
-    ctx.font = `700 ${Math.round(h * 0.3)}px "Lucida Console", monospace`;
+    ctx.font = `700 ${Math.round(h * 0.3)}px ${FONT_MONO}`;
     ctx.fillText(clock(pos), w * 0.04, h * 0.08);
     ctx.shadowBlur = 0;
     // Шкала отрезка: полосы там, где что-то слышно, и точка перемотки.
@@ -58,9 +59,9 @@ export function paintReceiverDial() {
       ctx.lineTo(w * 0.96, y);
       ctx.stroke();
       ctx.fillStyle = '#2a2620';
-      ctx.font = `700 ${Math.round(rowH * 0.3)}px Tahoma, sans-serif`;
+      ctx.font = `700 ${Math.round(rowH * 0.3)}px ${FONT_OS}`;
       ctx.fillText(r.band, w * 0.015, y);
-      ctx.font = `${Math.round(rowH * 0.22)}px Tahoma, sans-serif`;
+      ctx.font = `${Math.round(rowH * 0.22)}px ${FONT_OS}`;
       for (let k = 0; k <= 6; k++) {
         const xx = w * 0.1 + (k / 6) * w * 0.86;
         ctx.beginPath();

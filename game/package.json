@@ -16,7 +16,8 @@
     "e2e": "pnpm -F game-web e2e",
     "e2e:build": "pnpm -F game-web e2e:build",
     "content:build": "pnpm -F content build",
-    "dev:app": "pnpm content:build && pnpm --parallel -F api -F game-web serve"
+    "dev:app": "pnpm content:build && pnpm --parallel -F api -F game-web serve",
+    "release:check": "pnpm -F game-web release:check"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.5",

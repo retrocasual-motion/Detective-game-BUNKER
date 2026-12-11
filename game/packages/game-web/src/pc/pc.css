@@ -235,10 +235,7 @@
   height: 100%;
   background: #c3c3be;
   color: #141414;
-  font:
-    12px / 1.35 "Lucida Console",
-    "Courier New",
-    monospace;
+  font: 12px / 1.35 var(--font-mono);
 }
 .srv-head {
   flex: none;

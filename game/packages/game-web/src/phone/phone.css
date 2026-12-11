@@ -8,10 +8,7 @@
   overflow: hidden;
   background: #000;
   color: #111;
-  font:
-    15px / 1.3 Helvetica,
-    Arial,
-    sans-serif;
+  font: 15px / 1.3 var(--font-os);
   user-select: none;
 }
 .ph-screen [data-material],
@@ -195,10 +192,7 @@
   border: 0;
   background: linear-gradient(#f4f5f7, #c9cdd3);
   color: #111;
-  font:
-    700 24px Helvetica,
-    Arial,
-    sans-serif;
+  font: 700 24px var(--font-os);
 }
 .ph-key:active {
   background: linear-gradient(#5d8fd8, #2d5fa8);
@@ -348,10 +342,7 @@
   border-radius: 6px 8px 8px 6px;
   background: linear-gradient(#7d93b2, #4f6688);
   color: #fff;
-  font:
-    700 12px Helvetica,
-    Arial,
-    sans-serif;
+  font: 700 12px var(--font-os);
 }
 .ph-content {
   flex: 1;
@@ -556,10 +547,7 @@
   border: 0;
   background: none;
   color: #999;
-  font:
-    700 10px Helvetica,
-    Arial,
-    sans-serif;
+  font: 700 10px var(--font-os);
 }
 .ph-tabs .ph-tab-on {
   margin: 2px;

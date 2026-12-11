@@ -1536,9 +1536,7 @@ button {
   width: 62%;
   background: #f1ead6;
   color: #2b2925;
-  font:
-    700 26px system-ui,
-    sans-serif;
+  font: 700 26px var(--font-ui);
 }
 .paper-folder .card-title {
   margin-top: auto;
@@ -1702,9 +1700,7 @@ button {
   background: var(--color-surface-raised);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
-  font:
-    13px ui-monospace,
-    monospace;
+  font: 13px var(--font-mono);
 }
 .dev-line-tools {
   display: flex;
@@ -1735,7 +1731,7 @@ button {
   border-top: 1px solid var(--color-border);
 }
 .dev-line-cmd {
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-mono);
   color: var(--color-text-muted);
 }
 .dev-line-reply {

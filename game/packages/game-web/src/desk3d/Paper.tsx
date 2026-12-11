@@ -13,6 +13,7 @@ import {
 } from 'three';
 import { paintTexture } from '../hold/texture.ts';
 import { reducedMotion } from '../motion.ts';
+import { FONT_UI } from '../theme/fonts.ts';
 import { DRAPE_NX, DRAPE_NY, type Piece } from './world.ts';
 
 /**
@@ -144,7 +145,7 @@ function paintFace(piece: Piece, title: string, body: string): CanvasTexture {
         ctx.fillStyle = FOLDER_EDGE;
         ctx.fillRect(0, 0, w * 0.065, h);
         ctx.fillStyle = 'rgb(0 0 0 / 0.55)';
-        text(title, w * 0.1, h * 0.012, w * 0.86, '600 26px system-ui, sans-serif', 30);
+        text(title, w * 0.1, h * 0.012, w * 0.86, `600 26px ${FONT_UI}`, 30);
         return;
       }
       ctx.fillStyle = '#1d1d1d';
@@ -224,21 +225,14 @@ function paintFace(piece: Piece, title: string, body: string): CanvasTexture {
         ctx.arc(w / 2, h * 0.56, w * 0.05, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = '#1d1d1d';
-        text(
-          `${piece.id} · ${title}`,
-          m,
-          h * 0.06,
-          w - 2 * m,
-          '600 34px system-ui, sans-serif',
-          40,
-        );
+        text(`${piece.id} · ${title}`, m, h * 0.06, w - 2 * m, `600 34px ${FONT_UI}`, 40);
         return;
       }
       if (photo) {
         ctx.fillStyle = '#3d3f42';
         ctx.fillRect(m * 0.6, m * 0.6, w - m * 1.2, h - m * 2.4);
         ctx.fillStyle = '#1d1d1d';
-        text(piece.id, m, h - m * 1.5, w, '600 40px system-ui, sans-serif', 44);
+        text(piece.id, m, h - m * 1.5, w, `600 40px ${FONT_UI}`, 44);
         return;
       }
       if (piece.kind === 'clipboard') {

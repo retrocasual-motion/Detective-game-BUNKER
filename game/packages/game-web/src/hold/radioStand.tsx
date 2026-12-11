@@ -4,6 +4,7 @@ import { type Group, Vector3 } from 'three';
 import { reducedMotion } from '../motion.ts';
 import { captionNow, useRecorder } from '../radio/recorder.ts';
 import { useGame } from '../store.ts';
+import { FONT_OS, FONT_UI } from '../theme/fonts.ts';
 import { SETTLED, useAnimate } from './animate.ts';
 import { type Focus, holdPart, onClickPart, useScreenAnchor } from './Held3D.tsx';
 import { paintReceiverDial, paintRecorderScreen } from './radioFace.ts';
@@ -166,7 +167,7 @@ function Receiver({ on, busy, onFocus }: UnitProps) {
     () =>
       paintTexture(0.76, 0.1, null, ({ ctx, w, h }) => {
         ctx.fillStyle = '#eceee8';
-        ctx.font = `700 ${Math.round(h * 0.5)}px Tahoma, sans-serif`;
+        ctx.font = `700 ${Math.round(h * 0.5)}px ${FONT_OS}`;
         ctx.textBaseline = 'middle';
         ctx.fillText('РУЧН.', w * 0.02, h * 0.5);
         ctx.textAlign = 'right';
@@ -358,7 +359,7 @@ function Recorder({ on, busy, onFocus }: UnitProps) {
     () =>
       paintTexture(0.9, 0.16, '#d8dadc', ({ ctx, w, h }) => {
         ctx.fillStyle = '#2a2c2f';
-        ctx.font = `700 ${Math.round(h * 0.34)}px Tahoma, sans-serif`;
+        ctx.font = `700 ${Math.round(h * 0.34)}px ${FONT_OS}`;
         ctx.fillText('RADIO SOLUTIONS · RL-2', w * 0.04, h * 0.3, w * 0.92);
       }),
     [],
@@ -367,7 +368,7 @@ function Recorder({ on, busy, onFocus }: UnitProps) {
     () =>
       paintTexture(0.4, 0.4, null, ({ ctx, w, h }) => {
         ctx.fillStyle = '#25272a';
-        ctx.font = `700 ${Math.round(h * 0.06)}px Tahoma, sans-serif`;
+        ctx.font = `700 ${Math.round(h * 0.06)}px ${FONT_OS}`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         // Под клавишами (их центры: x 0.75 / 0.87 / 0.99 и 0.87 внизу; поле — от x 0.67).
@@ -383,7 +384,7 @@ function Recorder({ on, busy, onFocus }: UnitProps) {
     () =>
       paintTexture(0.62, 0.09, '#f0eedf', ({ ctx, w, h }) => {
         ctx.fillStyle = '#3a3a34';
-        ctx.font = `${Math.round(h * 0.42)}px Tahoma, sans-serif`;
+        ctx.font = `${Math.round(h * 0.42)}px ${FONT_OS}`;
         ctx.textBaseline = 'middle';
         ctx.fillText('непрерывная запись · без стирания', w * 0.04, h * 0.52, w * 0.92);
       }),
@@ -393,7 +394,7 @@ function Recorder({ on, busy, onFocus }: UnitProps) {
     () =>
       paintTexture(0.36, 0.1, null, ({ ctx, w, h }) => {
         ctx.fillStyle = '#25272a';
-        ctx.font = `700 ${Math.round(h * 0.5)}px Tahoma, sans-serif`;
+        ctx.font = `700 ${Math.round(h * 0.5)}px ${FONT_OS}`;
         ctx.textBaseline = 'middle';
         // Индикаторы стоят на x 0.78 и 0.92; поле — от x 0.7.
         ctx.fillText('1', ((0.83 - 0.7) / 0.36) * w, h * 0.5);
@@ -511,7 +512,7 @@ function Key({
     () =>
       paintTexture(0.1, 0.08, color, ({ ctx, w, h }) => {
         ctx.fillStyle = '#eef0f2';
-        ctx.font = `700 ${Math.round(h * 0.5)}px "Segoe UI Symbol", system-ui, sans-serif`;
+        ctx.font = `700 ${Math.round(h * 0.5)}px ${FONT_UI}`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(glyph, w / 2, h * 0.54);

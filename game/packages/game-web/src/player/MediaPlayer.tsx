@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { MediaFrame } from '../media/MediaFrame.tsx';
 import { NO_LINKS } from '../paperLinks.tsx';
 import { FileProps } from './FileProps.tsx';
 import { type Media, mmss, parseMedia, rowAt } from './media.ts';
@@ -14,6 +15,15 @@ import './player.css';
  */
 /** Записи дела со свойствами файла (A-251, F3); фильм на сайте HEXON — без свойств. */
 const PROPS_FILES = new Set(['13', '14', '21', '49']);
+
+/**
+ * Кадр видеозаписи (ART-117): настоящих роликов ещё нет — на месте кадра заглушка Z-B того же
+ * размера (1344 × 756). Шкала и описание по месту работают как раньше: в них содержание записи (T-24).
+ */
+const FRAMES: Readonly<Record<string, { name: string; alt: string }>> = {
+  '13': { name: 'V13_hale_still.stub', alt: 'Кадр фильма' },
+  '14': { name: 'V14_cole_meet01.stub', alt: 'Кадр ролика' },
+};
 
 export function MediaPlayer({
   materialId,
@@ -83,6 +93,15 @@ export function MediaPlayer({
             </li>
           ))}
         </ol>
+      )}
+      {!pen && FRAMES[materialId] && (
+        <MediaFrame
+          className="mp-frame"
+          name={FRAMES[materialId].name}
+          alt={FRAMES[materialId].alt}
+          width={1344}
+          height={756}
+        />
       )}
       <div className="mp-ctl">
         <button type="button" aria-label="Назад" data-testid="media-back" onClick={back}>

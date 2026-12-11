@@ -4,6 +4,7 @@ import { gameNow, hhmm } from '../clock.ts';
 import { reducedMotion } from '../motion.ts';
 import { phoneHome } from '../phone/phoneHome.ts';
 import { useGame } from '../store.ts';
+import { FONT_UI } from '../theme/fonts.ts';
 import { SETTLED, useAnimate } from './animate.ts';
 import { onClickPart, setPartCursor, useScreenAnchor, useSpot } from './Held3D.tsx';
 import { paintLaptopFace } from './laptopFace.ts';
@@ -66,7 +67,7 @@ export function Plate({
 function paintList(p: Painter, items: Item[], top: number) {
   const { ctx, w, text } = p;
   ctx.fillStyle = INK;
-  text('Внутри (по описи):', w * 0.06, top, w * 0.9, '700 54px system-ui, sans-serif', 64);
+  text('Внутри (по описи):', w * 0.06, top, w * 0.9, `700 54px ${FONT_UI}`, 64);
   const half = Math.ceil(items.length / 2);
   const colW = w * 0.43;
   items.forEach((it, k) => {
@@ -77,7 +78,7 @@ function paintList(p: Painter, items: Item[], top: number) {
       w * 0.06 + col * (colW + w * 0.04),
       top + 90 + row * 66,
       colW,
-      '44px system-ui, sans-serif',
+      `44px ${FONT_UI}`,
       52,
     );
   });
@@ -517,7 +518,7 @@ export function Tag({ text: label, at }: { text: string; at: [number, number, nu
     () =>
       paintTexture(0.7, 0.24, '#ece6d2', ({ ctx, w, h, text }) => {
         ctx.fillStyle = INK;
-        text(label, w * 0.08, h * 0.26, w * 0.9, '52px system-ui, sans-serif', 60);
+        text(label, w * 0.08, h * 0.26, w * 0.9, `52px ${FONT_UI}`, 60);
       }),
     [label],
   );

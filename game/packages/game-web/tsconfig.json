@@ -11,9 +11,12 @@
     "src",
     "e2e",
     "e2e-build",
+    "e2e-probe",
+    "scripts",
     "vite.config.ts",
     "vitest.config.ts",
     "playwright.config.ts",
-    "playwright.build.config.ts"
+    "playwright.build.config.ts",
+    "playwright.probe.config.ts"
   ]
 }

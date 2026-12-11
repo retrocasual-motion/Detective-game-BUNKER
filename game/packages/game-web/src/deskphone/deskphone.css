@@ -21,7 +21,7 @@
   box-sizing: border-box;
   padding: 4px 10px;
   color: var(--color-dp-lcd-ink);
-  font-family: ui-monospace, Consolas, monospace;
+  font-family: var(--font-mono);
   cursor: default;
 }
 .dp-lcd-top {
@@ -132,7 +132,7 @@
 }
 .dp-heard-keys {
   color: var(--color-dp-heard-dim);
-  font-family: ui-monospace, Consolas, monospace;
+  font-family: var(--font-mono);
 }
 .dp-heard-note,
 .dp-hint {

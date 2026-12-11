@@ -8,10 +8,7 @@
   box-sizing: border-box;
   background: #000;
   color: #fff;
-  font:
-    600 16px / 1.2 Tahoma,
-    Verdana,
-    sans-serif;
+  font: 600 16px / 1.2 var(--font-os);
   user-select: none;
 }
 .cm-ico {
@@ -183,10 +180,7 @@
   background: #f4f1e6;
   box-shadow: 0 6px 16px rgb(0 0 0 / 40%);
   color: #1d1f21;
-  font:
-    14px / 1.4 Tahoma,
-    Verdana,
-    sans-serif;
+  font: 14px / 1.4 var(--font-ui);
   cursor: default;
 }
 .cm-sheet p {

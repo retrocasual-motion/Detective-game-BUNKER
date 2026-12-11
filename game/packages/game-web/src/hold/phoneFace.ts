@@ -1,4 +1,5 @@
 import { lockContent } from '../phone/content.ts';
+import { FONT_OS } from '../theme/fonts.ts';
 import type { Painter } from './texture.ts';
 
 /**
@@ -24,14 +25,7 @@ export function paintPhoneFace(unlocked: boolean, body48: string, time: string) 
     ctx.fillRect(0, 0, w, h * 0.2);
     ctx.textAlign = 'center';
     ctx.fillStyle = '#fff';
-    text(
-      time,
-      w / 2,
-      h * 0.03,
-      w,
-      `300 ${Math.round(h * 0.08)}px Helvetica, Arial, sans-serif`,
-      h * 0.09,
-    );
+    text(time, w / 2, h * 0.03, w, `300 ${Math.round(h * 0.08)}px ${FONT_OS}`, h * 0.09);
     let y = h * 0.24;
     for (const n of notes) {
       ctx.fillStyle = 'rgb(0 0 0 / 55%)';
@@ -42,7 +36,7 @@ export function paintPhoneFace(unlocked: boolean, body48: string, time: string) 
         w / 2,
         y + h * 0.015,
         w * 0.84,
-        `600 ${Math.round(h * 0.026)}px Helvetica, Arial, sans-serif`,
+        `600 ${Math.round(h * 0.026)}px ${FONT_OS}`,
         h * 0.03,
       );
       y += h * 0.085;
@@ -55,7 +49,7 @@ export function paintPhoneFace(unlocked: boolean, body48: string, time: string) 
       w / 2,
       h * 0.9,
       w,
-      `${Math.round(h * 0.032)}px Helvetica, Arial, sans-serif`,
+      `${Math.round(h * 0.032)}px ${FONT_OS}`,
       h * 0.04,
     );
     ctx.textAlign = 'start';

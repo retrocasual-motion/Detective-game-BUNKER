@@ -15,7 +15,43 @@ export const MEDIA: Readonly<Record<string, { path: string; type: string; materi
     type: 'image/png',
     material: '47',
   },
+  ...stubs(),
 };
+
+/**
+ * Заглушки медиа (ART-117, Z-B; `vscode-tasks/FONTS_STUBS_TASK.md`): настоящего кадра ещё нет — на
+ * его месте картинка с лентой «ЗАГЛУШКА» и подписью «код · что будет · заменить на настоящий». Файл
+ * подключается как настоящий, в имени остаётся `.stub`: по нему сборка выпуска находит оставшееся
+ * (`stubNames`). Пришёл настоящий файл — строку отсюда убрать, в `MEDIA` внести его.
+ */
+function stubs(): Record<string, { path: string; type: string; material: string }> {
+  const png = (dir: string, file: string, material: string) => ({
+    [file]: { path: `design_ui/stubs/${dir}/${file}.png`, type: 'image/png', material },
+  });
+  return {
+    // V13 — кадр фильма 13; V14 — кадр роликов 14.
+    ...png('Z-B', 'V13_hale_still.stub', '13'),
+    ...png('Z-B', 'V14_cole_meet01.stub', '14'),
+    // L949 — обои телефона 48.
+    ...png('Z-B', 'PH_wall_woman_yellow.stub', '48'),
+    // K8 · 1 — снимок 1 фотоаппарата 24; снимки 2–11 — карточки Z-A (временных картинок у них нет).
+    ...png('Z-B', 'CAM_frame1_generator_panel.stub', '24'),
+    ...Object.assign(
+      {},
+      ...Array.from({ length: 10 }, (_, k) => png('Z-A', `CAM_frame${k + 2}.stub`, '24')),
+    ),
+  };
+}
+
+/** Заглушка ли это: по имени в списке или по имени файла. */
+export const isStub = (name: string) =>
+  name.includes('.stub') || (Object.hasOwn(MEDIA, name) && MEDIA[name]?.path.includes('.stub.'));
+
+/** Оставшиеся заглушки: «имя → файл» (для проверки перед выпуском и предупреждения в разработке). */
+export const stubNames = (): string[] =>
+  Object.keys(MEDIA)
+    .filter(isStub)
+    .map((n) => `${n} → ${MEDIA[n]?.path}`);
 
 /** Адрес файла медиа для игры. */
 export const mediaUrl = (name: keyof typeof MEDIA & string) => `/api/media/${name}`;

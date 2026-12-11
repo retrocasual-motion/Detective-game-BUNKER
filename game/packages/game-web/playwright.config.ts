@@ -52,8 +52,10 @@ export default defineConfig({
       },
     },
     {
-      command: 'npx vite',
-      url: `http://localhost:${E2E.WEB_PORT}/`,
+      // Адрес IPv4 явно (T-23): Vite по умолчанию слушает только `localhost` = ::1, а где IPv6 на
+      // своём же компьютере закрыт (VPN, брандмауэр), до него не достучаться — прогон висит.
+      command: 'npx vite --host 127.0.0.1',
+      url: `http://127.0.0.1:${E2E.WEB_PORT}/`,
       reuseExistingServer: false,
       timeout: 120_000,
       env: { API_PORT: E2E.API_PORT, WEB_PORT: E2E.WEB_PORT },

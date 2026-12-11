@@ -1,0 +1,16 @@
+/* Кадр из медиа (T-19) и его место без файла. */
+.media-frame {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #0c0d0f;
+  object-fit: cover;
+  user-select: none;
+}
+.media-frame-missing {
+  display: grid;
+  place-items: center;
+  color: #8b8f96;
+  font: 12px / 1.3 var(--font-mono);
+  text-align: center;
+}

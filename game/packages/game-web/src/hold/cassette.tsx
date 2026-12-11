@@ -7,6 +7,7 @@ import { reducedMotion } from '../motion.ts';
 import { NO_LINKS } from '../paperLinks.tsx';
 import { type Media, mmss, parseMedia, rowAt } from '../player/media.ts';
 import { useGame } from '../store.ts';
+import { FONT_MONO, FONT_UI } from '../theme/fonts.ts';
 import { SETTLED, useAnimate } from './animate.ts';
 import Held3D, { type Focus } from './Held3D.tsx';
 import { Tag, useActive, useTexture } from './shapes.tsx';
@@ -118,7 +119,7 @@ function Player({ on, onUse }: { on: boolean; onUse: () => void }) {
     () =>
       paintTexture(0.34, 0.13, '#15171a', ({ ctx, w, h }) => {
         ctx.fillStyle = '#e8e2c8';
-        ctx.font = `700 ${Math.round(h * 0.62)}px "Courier New", monospace`;
+        ctx.font = `700 ${Math.round(h * 0.62)}px ${FONT_MONO}`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(mmss(t), w / 2, h * 0.55);
@@ -254,7 +255,7 @@ function Key({
     () =>
       paintTexture(0.2, 0.14, color, ({ ctx, w, h }) => {
         ctx.fillStyle = '#eef0f2';
-        ctx.font = `700 ${Math.round(h * 0.46)}px "Segoe UI Symbol", system-ui, sans-serif`;
+        ctx.font = `700 ${Math.round(h * 0.46)}px ${FONT_UI}`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(glyph, w / 2, h * 0.54);

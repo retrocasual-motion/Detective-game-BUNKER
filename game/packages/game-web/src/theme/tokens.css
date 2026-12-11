@@ -3,7 +3,13 @@
  * Серый прототип (M0). На этапе дизайна меняется этот файл, а не компоненты.
  */
 :root {
-  --font-ui: system-ui, "Segoe UI", Roboto, sans-serif;
+  /* Три роли шрифтов (ART-116, F-A), файлы — theme/fonts.css; запасной — без шрифтов Windows. */
+  /* Интерфейс игры: меню, кнопки, подписи стола. */
+  --font-ui: "Roboto Condensed", sans-serif;
+  /* ОС компьютера, ноутбука, телефона, камеры; сайты дела в их браузере. */
+  --font-os: "PT Sans", sans-serif;
+  /* Терминал, экранчики приборов, моноширинные строки. */
+  --font-mono: "PT Mono", monospace;
   --font-paper: Georgia, "Times New Roman", serif;
   /* Почерк игрока на записках (этап дизайна подберёт рукописный шрифт). */
   --font-hand: "Segoe Print", "Comic Sans MS", cursive;

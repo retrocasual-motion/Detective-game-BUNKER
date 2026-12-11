@@ -1,3 +1,4 @@
+import { FONT_OS } from '../theme/fonts.ts';
 import type { Painter } from './texture.ts';
 
 /**
@@ -32,14 +33,7 @@ export function paintLaptopFace(unlocked: boolean) {
       ctx.stroke();
       ctx.fillStyle = '#dfe6ef';
       ctx.textAlign = 'center';
-      text(
-        'a.cole',
-        cx,
-        cy + r * 1.5,
-        w,
-        `${Math.round(h * 0.035)}px Tahoma, sans-serif`,
-        h * 0.04,
-      );
+      text('a.cole', cx, cy + r * 1.5, w, `${Math.round(h * 0.035)}px ${FONT_OS}`, h * 0.04);
       // Сетка 3×3.
       const step = h * 0.12;
       for (let i = 0; i < 9; i++) {
@@ -50,21 +44,14 @@ export function paintLaptopFace(unlocked: boolean) {
         ctx.fillStyle = '#c9d3df';
         ctx.fill();
       }
-      text(
-        'Нарисуйте ключ',
-        cx,
-        h * 0.66,
-        w,
-        `${Math.round(h * 0.03)}px Tahoma, sans-serif`,
-        h * 0.04,
-      );
+      text('Нарисуйте ключ', cx, h * 0.66, w, `${Math.round(h * 0.03)}px ${FONT_OS}`, h * 0.04);
       ctx.fillStyle = '#8b97a8';
       text(
         'VAULTLINE · рабочее место руководителя программы',
         cx,
         h * 0.92,
         w,
-        `${Math.round(h * 0.022)}px Tahoma, sans-serif`,
+        `${Math.round(h * 0.022)}px ${FONT_OS}`,
         h * 0.03,
       );
       ctx.textAlign = 'start';
@@ -94,7 +81,7 @@ export function paintLaptopFace(unlocked: boolean) {
     ctx.stroke();
     ctx.textAlign = 'center';
     ctx.fillStyle = '#dfe6ef';
-    text('a.cole', cx, cy + r * 1.3, w, `${Math.round(h * 0.04)}px Tahoma, sans-serif`, h * 0.05);
+    text('a.cole', cx, cy + r * 1.3, w, `${Math.round(h * 0.04)}px ${FONT_OS}`, h * 0.05);
     // Кнопка «Войти».
     const bw = w * 0.14;
     const bh = h * 0.07;
@@ -106,7 +93,7 @@ export function paintLaptopFace(unlocked: boolean) {
       cx,
       h * 0.6 + bh * 0.18,
       w,
-      `700 ${Math.round(h * 0.035)}px Tahoma, sans-serif`,
+      `700 ${Math.round(h * 0.035)}px ${FONT_OS}`,
       h * 0.04,
     );
     ctx.fillStyle = '#8b97a8';
@@ -115,7 +102,7 @@ export function paintLaptopFace(unlocked: boolean) {
       cx,
       h * 0.92,
       w,
-      `${Math.round(h * 0.022)}px Tahoma, sans-serif`,
+      `${Math.round(h * 0.022)}px ${FONT_OS}`,
       h * 0.03,
     );
     ctx.textAlign = 'start';

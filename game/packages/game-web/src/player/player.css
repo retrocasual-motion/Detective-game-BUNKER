@@ -3,10 +3,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  font:
-    14px / 1.45 Tahoma,
-    Verdana,
-    sans-serif;
+  font: 14px / 1.45 var(--font-os);
   color: #1d1f21;
 }
 .mp-intro {
@@ -54,9 +51,7 @@
   border-radius: 4px;
   background: linear-gradient(#5e6268, #45494e);
   color: #f2f3f4;
-  font:
-    700 14px Tahoma,
-    sans-serif;
+  font: 700 14px var(--font-os);
 }
 .mp-ctl .mp-play {
   min-width: 52px;
@@ -78,7 +73,7 @@
 }
 .mp-time {
   min-width: 80px;
-  font-family: "Lucida Console", monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   text-align: right;
 }
@@ -97,7 +92,7 @@
 }
 .mp-caption-head {
   margin: 4px 0;
-  font-family: "Lucida Console", monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   color: #444;
 }
@@ -179,4 +174,11 @@
   padding: 2px 8px;
   text-align: left;
   border-bottom: 1px solid rgb(127 127 127 / 30%);
+}
+/* Кадр видеозаписи (ART-117): целиком над шкалой, не выше половины окна. */
+.mp-frame {
+  width: auto;
+  max-width: 100%;
+  max-height: 46vh;
+  margin: 0 auto;
 }
