@@ -354,3 +354,11 @@ Opaque, без поиска, аккаунт ULTRA в профиле Chrome Beta.
 - Автор 13.12: «Принимаю». Итог — `receipt_final.py r19_torn_w1.png 19/final`: **`19/final/r19.png`** (прозрачный фон,
   ворсинки разрыва целы, пиксели листа как у принятого кадра; 80 мм = 999 px), `_height`, `_normal`, `_lit`. Рельеф нарочно
   слабый: складки уже в цвете; сильный делал бумагу гипсовой, интегрирование тени давало косые полосы.
+
+## E46 — конверт Кейт (46), 13.12.2026
+
+Порядок, итог и брак — `design/documents/voice/drafts/46_kate_envelope.md`. Что сработало: лицо — чистая генерация с
+запретом «no inner frame, no rectangle, no border lines»; оборот — лицо картинкой 1 и плоская схема картинкой 2
+(«only a flat layout scheme: use it for the exact outline and proportions, not for the look»). Без схемы модель делает
+корпус ниже лица. «Pressed step / rectangle inside» модель рисует вложенной карточкой — след внутри ставит
+`compose46.py`.
