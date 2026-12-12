@@ -1,4 +1,4 @@
-"""Лист 20: лента принтера узла связи. Бумага — NB3 (W20-2), печать — наша, бумажка Коннора — NB3 (W20-3 + рука HW-C2).
+"""Лист 20: распечатка вызовов узла связи (матричный принтер бюро, A-317). Бумага — NB3 (W20-2), печать — наша, бумажка Коннора — NB3 (W20-3 + рука HW-C3).
 
   python sheet20_final.py <медиа/probes/doc_aging>   (строки — из вёрстки layouts/20_node_formats.html, #A1 pre)
 
@@ -74,7 +74,7 @@ INK = np.array([.20, .17, .18], np.float32)
 put = lambda img, d, c: img * (1 - d[..., None] * (1 - c))
 sheet = put(im, .93 * np.clip(ink, 0, 1), INK)
 
-# 5. бумажка: вырезка с тенью из W20-3, уменьшена и чуть довёрнута; рука — HW-C2, верхний блок
+# 5. бумажка: вырезка с тенью из W20-3, уменьшена и чуть довёрнута; рука — HW-C3, верхний блок
 q = cv2.imread(P('20', 'nb3_W20-3.jpg')).astype(np.float32) / 255; X0, Y0, X1, Y1 = 3240, 1620, 4560, 2760; q = q[Y0:Y1, X0:X1]
 gq = cv2.cvtColor(q, cv2.COLOR_BGR2GRAY)                                    # контур бумажки — вручную по кадру: тень под углом жёлтая
 EDGE = [(127, 273), (400, 238), (750, 185), (1127, 127), (1139, 250), (1156, 430), (1166, 520), (1173, 620), (1185, 770), (1190, 815),
@@ -87,8 +87,8 @@ dist = cv2.distanceTransform(1 - m, cv2.DIST_L2, 5)
 ring = ((dist > 5) & (far == 0)).astype(np.float32); s0 = np.clip(gq / np.maximum(bg, .3), .35, 1)
 shade = blur(s0 * ring + (1 - ring) * 0, 5) / np.maximum(blur(ring, 5), 1e-2); shade[blur(ring, 5) < .02] = 1
 fade = np.clip(1.5 - dist / 62, 0, 1); shade = 1 - (1 - np.clip(shade, 0, 1)) * fade * fade * (3 - 2 * fade)
-h = cv2.imread(P('hand', 'nb3_HW-C2.jpg'), 0).astype(np.float32) / 255; h = h[60:800, 90:1330]; pen = np.clip((.80 - h) / .62, 0, 1)
-(cx, cy), _, _ = box; hw = 850; hs = hw / pen.shape[1]
+h = cv2.imread(P('hand', 'nb3_HW-C3.jpg'), 0).astype(np.float32) / 255; h = h[36:800, 130:1560]; pen = np.clip((.80 - h) / .62, 0, 1)
+(cx, cy), _, _ = box; hw = 900; hs = hw / pen.shape[1]
 M = cv2.getRotationMatrix2D((pen.shape[1] / 2, pen.shape[0] / 2), 3.2, hs); M[:, 2] += (cx - pen.shape[1] / 2 + 2, cy - pen.shape[0] / 2 + 34)
 pen = cv2.warpAffine(pen, M, (q.shape[1], q.shape[0]), flags=cv2.INTER_AREA)
 pen = np.clip(pen * 1.12, 0, 1) * np.clip(1 + .05 * rng.normal(0, 1, pen.shape), .8, 1)
