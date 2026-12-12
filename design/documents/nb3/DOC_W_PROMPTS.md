@@ -328,3 +328,29 @@ DOC-W10. Image 1 is a scanned form document. Keep every letter, number, line, ta
 `nb3_hybrid.py recipes/18.json r18_c … f18_w1.png` (лишних штрихов 2 px) → **`18/final/f18.png`**. Отверстий нет: лист
 блока не подшивали.
 - Автор 12.12: «принимается» — лист 18 принят в виде `18/final/f18.png`.
+
+## R19 — чек такси из кармана (лист 19), 12.12.2026
+
+Вход — `layouts/19_taxi_receipt.html` → `receipt_dotify.py` (плоский чек, вид принят автором 12.12). NB3, 2K, Images only,
+Opaque, без поиска, аккаунт ULTRA в профиле Chrome Beta. Образцы вида — `references/docs/19_taxi/` (в NB3 не давались).
+
+- **R19-2** → `19/nb3_R19-2_1.jpg`. Смят и расправлен, мелкие складки. Текст цел, но строки ровные, печать выглядит
+  наложенной поверх складок.
+- **R19-3** → `19/nb3_R19-3_1.jpg`. Суть промпта: «squeezed into a tight ball, then unfolded and roughly smoothed; hundreds
+  of fine sharp creases, flat facets, one hard fold across the middle and one lengthwise (folded in four); edges wavy, one
+  corner bent; **the print is physically part of the paper** — lines bend and shift at every crease, header block cracked
+  with pale lines where the coating rubbed off; keep the wording EXACTLY…; soft low side light from the upper left».
+  Печать ломается на сгибах, шапка потёрта на рёбрах. Текст сверен глазами в 100 %: все строки совпадают.
+- Автор 13.12: берём R19-3, но края сверху и снизу — рваные («сейчас как будто супер ровно вырезанный»).
+- **R19-4** → `19/nb3_R19-4_1.jpg` (правка R19-3, 2K). Брак: оторван кусок чёрной шапки и «О» в «ОПЛАТА», внизу справа
+  дорисованы лишние знаки, волокна толстые, как у картона. Взят только верх справа (потёртые зубцы).
+- **R19-5** → `19/nb3_R19-5_1.jpg`. Суть промпта: менять только контур короткого края; разрыв идёт по пустому полю под
+  двойной линией — слева выше, в середине провис, один надрыв вверх, уголок справа загнут; «very thin thermal till paper,
+  thin as tissue: crisp torn edge, hair-thin whitish line, NOT a thick fluffy cardboard tear». Низ и верх слева хорошие;
+  верх справа — дырки, как от блокнотной пружины (брак).
+- Сборка: `design/tools/doc_aging/receipt_edges.py` → **`19/r19_torn_w1.png`** (1792×2390): середина — R19-3 без изменений,
+  низ и верх слева — R19-5, верх справа — R19-4. Образец края — `references/docs/19_taxi/ref19_torn_bottom_edge.jpg`.
+  Текст сверен в 100 %.
+- Автор 13.12: «Принимаю». Итог — `receipt_final.py r19_torn_w1.png 19/final`: **`19/final/r19.png`** (прозрачный фон,
+  ворсинки разрыва целы, пиксели листа как у принятого кадра; 80 мм = 999 px), `_height`, `_normal`, `_lit`. Рельеф нарочно
+  слабый: складки уже в цвете; сильный делал бумагу гипсовой, интегрирование тени давало косые полосы.
