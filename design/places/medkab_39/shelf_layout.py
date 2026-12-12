@@ -43,7 +43,7 @@ def quad(tex, Q, s, name=None):
     b = cv2.warpPerspective(a, M, (CW, CH), flags=cv2.INTER_AREA, borderMode=cv2.BORDER_REPLICATE)
     v = m & (t > 0) & (t < zb - 1e-3)
     cv[v] = (b * s)[v]; zb[v] = t[v]
-    faces.append(dict(name=name or f"_{len(faces)}", quad=q.tolist())); ids[v] = len(faces)  # карта видимости граней
+    faces.append(dict(name=name or f"_{len(faces)}", quad=q.tolist(), mirror=[pr(p * [1, 1, -1]) for p in Q])); ids[v] = len(faces)  # карта видимости граней
 
 
 def box(i, pos, rot, side, end, pose="up", lid=None):

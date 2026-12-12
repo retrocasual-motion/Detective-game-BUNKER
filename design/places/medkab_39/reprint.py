@@ -152,7 +152,20 @@ def frame_39_2():
     Image.fromarray(im.clip(0, 255).astype(np.uint8)).save(BM + "PENDING/39/39-2_v1.png")
 
 
-def frame_39_2_shelf(src=BM + "nb3/mk4_out/39-2s.png", out=BM + "PENDING/39/39-2_v2.png"):
+def reflect(img, quad, art, vis, region, alpha=.5, blur=1.8, k=50, seed=3):
+    """Отражение грани в стекле полки: старые буквы стёрты, новые — слабее и мягче."""
+    S, sd = shade(img, quad, k, vis)
+    a, m = warp((art / 252.).clip(0, 1) ** 1.3, quad, img.shape)
+    a = cv2.GaussianBlur(a, (0, 0), blur)
+    g = cv2.GaussianBlur(np.random.default_rng(seed).normal(0, 1, img.shape[:2]).astype(np.float32), (0, 0), .8)
+    new = S * (1 - alpha * (1 - a)) + (g / g.std())[..., None] * sd
+    h, w = art.shape[:2]; r = np.zeros((h, w), np.float32)
+    r[int(region[1] * h):int(region[3] * h), int(region[0] * w):int(region[2] * w)] = 1
+    rm = cv2.GaussianBlur(warp(r, quad, img.shape)[0] * (m > .5) * vis, (0, 0), 2)[..., None]
+    return img * (1 - rm) + new * rm
+
+
+def frame_39_2_shelf(src=BM + "nb3/mk4_out/39-2s.png", out=BM + "PENDING/39/39-2_v3.png"):
     """39-2 на полке шкафа: углы граней — из shelf_layout.py (MK4_layout.json), снимок повторяет схему до 2–3 px."""
     import json
     im = load(src)
@@ -160,36 +173,62 @@ def frame_39_2_shelf(src=BM + "nb3/mk4_out/39-2s.png", out=BM + "PENDING/39/39-2
     q = {f["name"]: [(x * 1.78, y * 1.78) for x, y in f["quad"]] for f in F}
     ids = np.asarray(Image.open(ART + "MK4_layout_ids.png"))
     num = {f["name"]: i + 1 for i, f in enumerate(F)}
-    a = {n: load(ART + f"art_{n}.png") for n in ("back", "front", "real", "fake")}
+    a = {n: load(ART + f"art2_{n}.png") for n in ("back", "front", "real", "fake")}
     R = (.05, .035, .97, .84); LG = (.05, .035, .62, .16)
+    # клапан пустой коробки на снимке шире, чем на схеме
+    flap = np.zeros(im.shape[:2], np.uint8)
+    cv2.fillPoly(flap, [np.int32([(2440 + x / 2, 920 + y / 2) for x, y in (
+        (-600, 1196), (0, 1112), (430, 1076), (545, 1042), (560, 1028), (655, 1014), (692, 1078), (696, 1130), (668, 1200), (610, 1236), (548, 1242), (440, 1445), (-600, 1700))])], 1)
+    flap2 = np.zeros(im.shape[:2], np.uint8)  # правый клапан, под ним отражение
+    cv2.fillPoly(flap2, [np.int32([(1860 + x * 1.0266, 420 + y * 1.0266) for x, y in ((752, 1190), (928, 1288), (911, 1616), (790, 1608), (700, 1608), (700, 1190))])], 1)
+    up = lambda m: cv2.resize(m.astype(np.uint8), (im.shape[1], im.shape[0]), interpolation=cv2.INTER_NEAREST)
+    shelf = cv2.erode(up(ids == 2) * (1 - flap) * (1 - flap2), np.ones((7, 7))).astype(np.float32)
+    mir = {f["name"]: [(x * 1.78, y * 1.78) for x, y in f["mirror"]] for f in F}
+    for f, art in (("18c:end", "real"), ("17a:side", "back"), ("18a:side", "back")):
+        im = reflect(im, mir[f], a[art], shelf, (.05, .2, .97, .84) if art == "real" else (.07, .3, .97, .80), alpha=.42 if art == "real" else .26)
     for i, (f, art, r, k) in enumerate((
             ("17a:side", "back", R, 60), ("17a:end", "fake", LG, 50), ("18a:side", "back", (.05, .185, .97, .84), 60),
-            ("18a:side", "back", (.05, .06, .475, .165), 60), ("18a:end", "real", R, 50), ("18c:end", "real", (.05, .035, .97, .42), 50), ("18c:end", "real", (0.324, 0.634, 0.476, 0.665), 50),
-            ("18c:side", "back", (.05, .035, .97, .66), 70), ("18d:end", "real", R, 50), ("18d:side", "front", R, 30), ("18b:side", "front", (.35, .22, .62, .285), 40),
+            ("18a:side", "back", (.05, .06, .475, .165), 60), ("18a:end", "real", R, 50), ("18c:end", "real", R, 50),
+            ("18c:side", "back", R, 70), ("18d:end", "real", R, 50), ("18d:side", "front", R, 30), ("18b:side", "front", (.35, .22, .62, .285), 40),
             ("17b:end", "fake", LG, 40), ("17c:end", "fake", LG, 40), ("17c:far", "back", R, 25), ("18e:far", "front", (.05, .6, .97, .84), 30))):
-        v = cv2.resize((ids == num[f]).astype(np.uint8), (im.shape[1], im.shape[0]), interpolation=cv2.INTER_NEAREST)
-        v = cv2.erode(v, np.ones((15, 15)), borderValue=1).astype(np.float32)
-        im = reprint(im, q[f], a[art], r, seed=20 + i, soft=2, blur=.9, k=k, vis=v)
+        lid = [i + 1 for i, g in enumerate(F) if g["name"][0] == "_" and i > 4]  # клапан схемы: его место берёт flap
+        v = cv2.resize(((ids == num[f]) | (np.isin(ids, lid) if f[:3] in ("18c", "18e") else False)).astype(np.uint8), (im.shape[1], im.shape[0]), interpolation=cv2.INTER_NEAREST) * (1 - flap)
+        v = cv2.erode(v, np.ones((7, 7) if f in ("18c:end", "18e:far") else (15, 15)), borderValue=1).astype(np.float32)
+        if f == "18c:end":  # видимая часть торца — по снимку: клапан снизу, соседняя коробка справа
+            z = lambda P: np.int32([(2620 + x / 2.8, 1240 + (y - 820) / 2.8) for x, y in P])
+            v = cv2.fillPoly(np.zeros(im.shape[:2], np.uint8), [np.int32(q[f])], 1)
+            cv2.fillPoly(v, [z([(-300, 1440), (0, 1420), (256, 1397), (261, 1387), (419, 1355), (426, 1378), (441, 1396), (456, 1438), (459, 1500), (440, 2300), (-300, 2300)])], 0)
+            cv2.fillPoly(v, [z([(1168, 780), (1140, 1200), (1119, 1492), (1090, 1860), (1700, 1860), (1700, 780)])], 0)
+            v = v.astype(np.float32)
+        im = reprint(im, q[f], a[art], r, seed=20 + i, soft=.8 if f == "18c:end" else 2, blur=.9, k=k, vis=v)
     Image.fromarray(im.clip(0, 255).astype(np.uint8)).save(out)
 
 
 
-def frame_39_1_shelf(src=BM + "nb3/MK-5_39-1_cab.jpg", out=BM + "PENDING/39/39-1_v3.png"):
+def frame_39_1_shelf(src=BM + "nb3/MK-5_39-1_cab.jpg", out=BM + "PENDING/39/39-1_v4.png"):
     """39-1: полка с восемью коробками из MK-5 в вырезку (2540,1290,1200×900) кадра 39-1_v2."""
     import json
     im = load(src); old = load(ART + "MK5_room.jpg"); k = 2336 / 2212
     F = json.load(open(ART + "MK5_raw.json")); ids = np.asarray(Image.open(ART + "MK5_raw_ids.png"))
     q = {f["name"]: f["quad"] for f in F}; num = {f["name"]: i + 1 for i, f in enumerate(F)}
     poly = lambda P: cv2.fillPoly(np.zeros(im.shape[:2], np.uint8), [np.int32(np.array(P) * k)], 1)
-    post = poly([(1000, 700), (1185, 700), (1120, 1659), (945, 1659)]) | poly([(672, 700), (722, 700), (705, 1659), (612, 1659)])
-    a = {n: load(ART + f"art_{n}.png") for n in ("back", "front", "real", "fake")}
+    post = poly([(1008, 700), (1182, 700), (1117, 1659), (948, 1659), (965, 1240), (990, 960)]) | poly([(672, 700), (722, 700), (705, 1659), (612, 1659)])
+    a = {n: load(ART + f"art2_{n}.png") for n in ("back", "front", "real", "fake")}
     R = (.05, .035, .97, .84)
+    shelf = cv2.erode(poly([(1165, 780), (1700, 1180), (1840, 1350), (1780, 1510), (1120, 1510)]) * (ids == 0) * (post == 0), np.ones((5, 5))).astype(np.float32)
+    mir = {f["name"]: f["mirror"] for f in F}
+    for f, art in (("18c:far", "front"), ("18c:end", "real"), ("18a:far", "front")):
+        im = reflect(im, mir[f], a[art], shelf, (.05, .035, .97, .80), k=35, alpha=.42)
     for i, (f, art, r) in enumerate((
             ("18c:far", "front", R), ("18c:end", "real", R), ("18a:far", "front", R), ("18d:end", "real", R), ("18d:side", "front", R),
-            ("17a:end", "fake", (.05, .035, .62, .16)), ("17a:far", "front", R), ("17c:side", "back", R), ("17b:side", "back", R), ("17b:end", "fake", (.05, .035, .62, .16)),
+            ("17a:end", "fake", (.05, .035, .62, .16)), ("17a:far", "front", R), ("17c:far", "back", R), ("17b:far", "back", R), ("18a:end", "real", R), ("17b:end", "fake", (.05, .035, .62, .16)),
             ("17c:end", "fake", R), ("18b:side", "front", R))):
         if f not in q: print("нет грани", f); continue
-        v = ((ids == num[f]) & (post == 0)).astype(np.uint8); v = cv2.erode(v, np.ones((7, 7))).astype(np.float32)
+        v = (ids == num[f]).astype(np.uint8)
+        low = cv2.dilate(v, np.ones((11, 1))); low[:1110] = 0  # низ у крышки передней коробки: схема мельче снимка
+        v = cv2.erode(v, np.ones((3, 3)))
+        if f in ("17c:far", "18b:side"): v = np.maximum(v, low)
+        v = (v * (post == 0)).astype(np.float32)
         if v.sum() < 400: continue
         im = reprint(im, q[f], a[art], r, seed=40 + i, soft=1.5, blur=.9, k=35, vis=v)
     z = np.maximum(poly([(722, 740), (1010, 740), (1000, 1000), (960, 1410), (705, 1180)]),
