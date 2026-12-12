@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>Интерфейс карты эксперимента · UI</title>
+<!-- Макет интерфейса (11.12) в принятом стиле «схема бюро, цветное фото, лицо в кольце» (ST-4, фишка 2).
+     Группы вариантов — каждая меняет одну вещь, остальное по варианту 1:
+       ls=1..3  переключатель ярусов     tl=1..3  шкала времени      cd=1..3  карточка фишки      pt=1..3  вид пути
+     lvl=up|low — какой ярус открыт; n — цифра в углу снимка.
+     Сцена: 08:44:46; Эмма выбрана; Ник идёт к общей лестнице и уйдёт вниз; Дэн на нижнем ярусе. Пути — примеры, не версия дела. -->
+<style>
+  html,body{margin:0;width:1600px;height:900px;overflow:hidden;background:#17191b}
+  body{font-family:Bahnschrift;font-weight:300;font-stretch:75%;letter-spacing:2px;color:#ecebe6}
+  .abs{position:absolute}
+  .top{position:absolute;top:20px;font-size:24px}
+  .br{border:1.5px solid currentColor;border-top:none;border-bottom:none;padding:4px 12px}
+  #crumb{position:absolute;top:66px;left:28px;font-size:18px;display:flex;gap:12px;align-items:center}
+  .esc{border:1px solid currentColor;border-radius:4px;font-size:11px;padding:1px 5px;letter-spacing:1px;opacity:.75}
+  #frame{position:absolute;left:176px;top:100px;width:1396px;height:560px}
+  #roster{position:absolute;left:22px;top:104px;width:140px}
+  .chip{display:flex;align-items:center;gap:12px;height:58px;font-size:15px}
+  .chip.on{opacity:.3}
+  .face{position:relative;flex:none}
+  .face img{width:40px;height:40px;border-radius:50%;border:3px solid;display:block}
+  .face i{position:absolute;right:-9px;top:-8px;width:17px;height:17px;border-radius:2px;background:#f2c230;border:1px solid #111;color:#111;
+          font:600 12.5px/17px Bahnschrift;text-align:center;font-style:normal;letter-spacing:0}
+  #bottom{position:absolute;left:28px;right:28px;top:676px;bottom:22px;display:flex;gap:18px}
+  #ctl{width:168px;flex:none;display:flex;flex-direction:column;gap:10px}
+  #play{width:64px;height:64px;border:1.5px solid #ecebe6;border-radius:4px;display:grid;place-items:center;background:#0f1011}
+  #clock{font:400 30px/1 Consolas,monospace;letter-spacing:0}
+  #speed{display:flex;gap:5px;font-size:15px}
+  #speed span{padding:2px 7px;border:1px solid #ecebe655;background:#0f1011}
+  #speed .on{border-color:#f2c230;color:#f2c230}
+  #tlbox{flex:1;position:relative;background:#0f1011;border:1px solid #ecebe6}
+  #tl{position:absolute;inset:0;width:100%;height:100%}
+  #hint{position:absolute;right:28px;bottom:3px;font-size:12px;letter-spacing:1.5px;opacity:.6}
+  #num{position:absolute;right:0;top:0;width:64px;height:64px;background:#fff;color:#000;font:bold 44px/64px Arial;text-align:center;letter-spacing:0;z-index:99}
+  .card{position:absolute;background:rgba(12,13,14,.93);border:1px solid #ecebe6;color:#ecebe6;font-size:14px;letter-spacing:1.5px;z-index:5}
+  .card .hd{display:flex;align-items:center;gap:10px;padding:8px 10px 7px;border-bottom:1px solid #ecebe633}
+  .card .hd .x{margin-left:auto;font-size:18px;opacity:.7;width:24px;height:24px;display:grid;place-items:center;border:1px solid #ecebe655}
+  .card .row{display:flex;align-items:center;gap:8px;padding:7px 10px}
+  .lbl{opacity:.6;font-size:12.5px;width:64px}
+  .tm{font:400 17px Consolas,monospace;letter-spacing:0;min-width:78px;text-align:center}
+  .btn{height:26px;min-width:26px;padding:0 8px;border:1px solid #ecebe677;display:grid;place-items:center;font-size:13px;background:#17191b;box-sizing:border-box}
+  .btn.y{border-color:#f2c230;color:#f2c230}
+  .mono{font-family:Consolas,monospace;letter-spacing:0}
+</style></head>
+<body>
+<div class="abs" style="inset:0;background:#17191b"></div>
+<div id="frame"><svg id="map" width="100%" height="100%"></svg></div>
+<div id="ov" class="abs" style="inset:0;pointer-events:none"></div>
+<div class="top" style="left:28px">МЕНЮ</div>
+<div class="top br" style="left:130px;border-color:#c4473a">РЕШИТЬ ДЕЛО</div>
+<div class="top br" style="right:96px">ПОИСК</div>
+<div id="crumb"><span class="esc">ESC</span><span>СТОЛ&nbsp;&nbsp;/&nbsp;&nbsp;СХЕМА ПЕРЕМЕЩЕНИЙ</span></div>
+<div id="roster"></div>
+<div id="bottom">
+  <div id="ctl">
+    <div style="display:flex;gap:12px;align-items:center"><div id="play"><svg width="24" height="26"><path d="M5,2 L22,13 L5,24 Z" fill="none" stroke="#ecebe6" stroke-width="1.8"/></svg></div>
+      <div id="speed" style="flex-direction:column;gap:4px"><span>1×</span><span class="on">3×</span><span>10×</span></div></div>
+    <div id="clock"></div>
+  </div>
+  <div id="tlbox"><svg id="tl"></svg></div>
+</div>
+<div id="hint"></div>
+<div id="num"></div>
+<script type="module">
+import { load, route, PEOPLE, ORDER, el, hms } from "./mapdraw.js";
+import { pointAt } from "../proto/core.js";
+const Q = new URLSearchParams(location.search);
+const LS = Q.get("ls") || "1", TL = Q.get("tl") || "1", CD = Q.get("cd") || "1", PT = Q.get("pt") || "1", LVL = Q.get("lvl") || "up";
+document.getElementById("num").textContent = Q.get("n") || "";
+const { data, g } = await load();
+const TJ = await (await fetch("../proto/tiles/tiles.json")).json();
+const LEV = { up: TJ.levels.find((l) => l.lvl === "up"), low: TJ.levels.find((l) => l.lvl === "low") };
+const INIT = { emma: "Э", kate: "К", nik: "Н", adam: "А", dan: "Д", lea: "Л", mika: "М", gabriel: "Г" };
+const COL = { emma: "#5aa7e0", kate: "#a58be6", nik: "#a9c25a", adam: "#c8c8cc", dan: "#e0a24a", lea: "#4cc7c2", mika: "#e58cc0", gabriel: "#c99a76" };
+const Y = "#f2c230";
+const sec = (t) => hms(t).padStart(8, "0");
+const dur = (s) => `${s.toFixed(1).replace(".", ",")} с`;
+
+// ---------------------------------------------------------------- сцена
+const T0 = 8 * 3600 + 44 * 60, NOW = T0 + 46, SP = 3, TA = T0 + 20, TB = T0 + 80;
+const SCENE = [
+  { who: "emma", a: "co_in", b: "hall_c", start: T0 + 43 },
+  { who: "kate", a: "med_desk", b: "r_2", start: T0 + 43 },
+  { who: "nik", a: "r_6", b: "kit_term", start: T0 + 36 },
+  { who: "dan", a: "rad_desk", b: "com_in", start: T0 + 30 },
+].map((o) => { const poly = route(g, o.a, o.b), len = poly.cum.at(-1);
+  const zs = poly.pts.map((q) => q[2]); const iDown = zs.findIndex((z) => z < 3.9);
+  const sDown = iDown > 0 ? poly.cum[iDown - 1] : null;
+  const s = Math.max(0, Math.min(len, (NOW - o.start) * SP)); const p = pointAt(poly, s);
+  return { ...o, poly, len, d: len / SP, arrive: o.start + len / SP, s, lvl: p.z > 2 ? "up" : "low", sDown,
+           tDown: sDown != null ? o.start + sDown / SP : null, lvA: zs[0] > 2 ? "up" : "low" }; });
+const SEL = "emma";
+const ON = new Set(SCENE.map((o) => o.who));
+
+// ---------------------------------------------------------------- карта
+const FW = 1396, FH = 560, S = 23;
+const VIEW = LVL === "up" ? [-3.0, -8.0] : (() => { const q = data.spaces.filter((s) => s.lvl === "low").flatMap((s) => s.polys.flat());
+  return [(Math.min(...q.map((p) => p[0])) + Math.max(...q.map((p) => p[0]))) / 2, (Math.min(...q.map((p) => p[1])) + Math.max(...q.map((p) => p[1]))) / 2]; })();
+const P = (x, y) => [FW / 2 + (x - VIEW[0]) * S, FH / 2 - (y - VIEW[1]) * S];
+const pts = (pl) => pl.map((q) => P(q[0], q[1]).join(",")).join(" ");
+const svg = document.getElementById("map");
+const defs = el("defs", {}, svg);
+defs.innerHTML = `<filter id="dim" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values=".92"/>
+  <feComponentTransfer><feFuncR type="linear" slope=".86"/><feFuncG type="linear" slope=".86"/><feFuncB type="linear" slope=".88"/></feComponentTransfer></filter>
+  <clipPath id="fc"><rect width="${FW}" height="${FH}"/></clipPath>
+  <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="none"/><line x1="0" y1="0" x2="0" y2="6" stroke="#000" stroke-width="2.4" opacity=".5"/></pattern>`;
+const root = el("g", { "clip-path": "url(#fc)" }, svg);
+el("rect", { width: FW, height: FH, fill: "#1b1c1d" }, root);
+const L = LEV[LVL]; const [IX, IY] = P(L.x0, L.y1);
+el("image", { href: "../proto/tiles/" + L.file, x: IX, y: IY, width: L.w_m * S, height: L.h_m * S, preserveAspectRatio: "none", filter: "url(#dim)" }, root);
+const NAMES = { "Общая зона": "ОБЩАЯ ЗОНА", "Медкабинет": "МЕДКАБИНЕТ", "Склад мед.": "СКЛАД МЕД.", "Кабинет координатора": "КООРДИНАТОР",
+  "Душевая": "ДУШ", "Санузлы": "С/У", "Шлюз": "ШЛЮЗ", "Общая лестница (верх)": "ЛЕСТНИЦА", "Общая лестница (низ)": "ЛЕСТНИЦА",
+  "Кухня": "КУХНЯ", "Склад": "СКЛАД", "Снаряжение": "СНАРЯЖЕНИЕ", "Техническая": "ТЕХНИЧЕСКАЯ", "Холодный склад": "ХОЛОД. СКЛАД",
+  "Машинный зал (агрегаты)": "МАШИННЫЙ ЗАЛ", "Кладовая": "КЛАДОВАЯ", "Узел связи": "УЗЕЛ СВЯЗИ", "Радиопост": "РАДИОПОСТ" };
+const POS = { "Общая зона": [-10.6, -6.0], "Медкабинет": [-17.4, -15.6], "Кабинет координатора": [-20.4, 1.3] };
+const lab = el("g", {}, root);
+for (const s of data.spaces.filter((s) => s.lvl === LVL)) for (const pl of s.polys)
+  el("polygon", { points: pts(pl), fill: "none", stroke: "rgba(255,255,255,.5)", "stroke-width": 1.1 }, lab);
+for (const s of data.spaces.filter((s) => s.lvl === LVL)) {
+  let n = NAMES[s.name]; if (n === undefined && s.name.startsWith("Жилая")) n = s.name.split(" ")[1]; if (!n) continue;
+  let [cx, cy] = POS[s.name] || (() => { const pl = s.polys[0]; let a = 0, b = 0; pl.forEach((q) => { a += q[0]; b += q[1]; }); return [a / pl.length, b / pl.length]; })();
+  const [X, Y_] = P(cx, cy), w = n.length * 8.6 + 14;
+  el("rect", { x: X - w / 2, y: Y_ - 11, width: w, height: 21, fill: "rgba(10,10,10,.72)" }, lab);
+  const t = el("text", { x: X, y: Y_ + 5, "text-anchor": "middle", "font-family": "Bahnschrift", "font-size": 13, fill: "#f1efe8", "letter-spacing": 1.6 }, lab); t.textContent = n;
+}
+{ const sb = el("g", {}, root), bx = 30, by = FH - 30;
+  for (let i = 0; i < 4; i++) el("rect", { x: bx + i * 2.5 * S, y: by, width: 2.5 * S, height: 6, fill: i % 2 ? "#111" : "#f1efe8", stroke: "#f1efe8", "stroke-width": 1 }, sb);
+  [["0", 0], ["5", 2], ["10 м", 4]].forEach(([s_, k]) => { const t = el("text", { x: bx + k * 2.5 * S, y: by - 6, "font-family": "Bahnschrift", "font-size": 12, fill: "#f1efe8", "text-anchor": "middle" }, sb); t.textContent = s_; }); }
+
+// ---------------------------------------------------------------- пути
+const onL = (z) => (LVL === "up" ? z > 2 : z <= 2);
+const seg = (poly, a, b) => { const out = []; const { pts: q, cum } = poly;
+  const add = (p) => { if (onL(p.z ?? p[2])) out.push(P(p.x ?? p[0], p.y ?? p[1])); };
+  add(pointAt(poly, a)); for (let i = 0; i < q.length; i++) if (cum[i] > a && cum[i] < b) add(q[i]); add(pointAt(poly, b)); return out; };
+const line = (par, arr, at) => arr.length > 1 && el("polyline", { points: arr.map((p) => p.join(",")).join(" "), fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round", ...at }, par);
+const tag = (par, X, Y_, txt, c, side = "r") => { const w = txt.length * 7.4 + 12, x = side === "r" ? X + 10 : X - 10 - w;
+  el("rect", { x, y: Y_ - 9, width: w, height: 18, fill: "#0b0b0b", stroke: c, "stroke-width": 1 }, par);
+  const t = el("text", { x: x + w / 2, y: Y_ + 4.5, "text-anchor": "middle", "font-family": "Consolas", "font-size": 12.5, fill: "#f1efe8" }, par); t.textContent = txt; };
+const R = el("g", {}, svg);
+const at = (o, s) => { const p = pointAt(o.poly, s); return { X: P(p.x, p.y)[0], Y: P(p.x, p.y)[1], z: p.z }; };
+for (const o of SCENE) {
+  const c = COL[o.who], sel = o.who === SEL, fade = sel ? 1 : PT === "3" ? .5 : .85;
+  const past = seg(o.poly, 0, o.s), fut = seg(o.poly, o.s, o.len), all = seg(o.poly, 0, o.len);
+  const g_ = el("g", { opacity: fade }, R);
+  if (PT === "1") {   // пунктир со стрелками: прошло — штрих, впереди — точки; время выхода и прихода
+    line(g_, past, { stroke: "#000", "stroke-width": 5, opacity: .5 }); line(g_, past, { stroke: c, "stroke-width": sel ? 3 : 2.4, "stroke-dasharray": "10 5" });
+    line(g_, fut, { stroke: c, "stroke-width": 1.8, "stroke-dasharray": "3 6" });
+    for (let m = 6; m < o.s; m += 9) { const a = at(o, m), b = at(o, m + .5); if (!onL(a.z)) continue;
+      el("path", { d: "M-6,-5 L5,0 L-6,5 Z", fill: c, stroke: "#000", "stroke-width": .8, transform: `translate(${a.X},${a.Y}) rotate(${Math.atan2(b.Y - a.Y, b.X - a.X) * 57.3})` }, g_); }
+  } else if (PT === "2") {   // сплошная линия с метками времени: точка каждую секунду, крупная и с подписью — каждые 5 с
+    line(g_, all, { stroke: "#000", "stroke-width": 6, opacity: .5 }); line(g_, all, { stroke: c, "stroke-width": sel ? 3.4 : 2.6 });
+    for (let t = Math.ceil(o.start); t <= o.arrive; t += 1) { const a = at(o, (t - o.start) * SP); if (!onL(a.z)) continue;
+      el("circle", { cx: a.X, cy: a.Y, r: t % 5 ? 2.4 : 4.2, fill: t <= NOW ? c : "#0b0b0b", stroke: t <= NOW ? "#000" : c, "stroke-width": 1.4 }, g_);
+      if (sel && t % 5 === 0) { const tx = el("text", { x: a.X + 7, y: a.Y - 7, "font-family": "Consolas", "font-size": 11.5, fill: "#f1efe8", stroke: "#000", "stroke-width": 3, "paint-order": "stroke" }, g_); tx.textContent = sec(t).slice(3); } }
+  } else {   // выбранный путь — широкий с белой обводкой и «ручками» точек, прочие — тихие; след прошлого — гаснущими точками
+    if (sel) { line(g_, all, { stroke: "#fff", "stroke-width": 9, opacity: .9 }); line(g_, all, { stroke: c, "stroke-width": 5 }); }
+    else { line(g_, past, { stroke: c, "stroke-width": 2 }); line(g_, fut, { stroke: c, "stroke-width": 2, "stroke-dasharray": "4 5" }); }
+    for (let k = 1; k <= 4; k++) { const a = at(o, Math.max(0, o.s - k * 2.2)); if (onL(a.z)) el("circle", { cx: a.X, cy: a.Y, r: 5 - k * .7, fill: c, opacity: .7 - k * .14 }, g_); }
+    if (sel) { const turnsAt = []; const q = o.poly.pts; for (let i = 1; i < q.length - 1; i++) { const a1 = Math.atan2(q[i][1] - q[i - 1][1], q[i][0] - q[i - 1][0]), b1 = Math.atan2(q[i + 1][1] - q[i][1], q[i + 1][0] - q[i][0]); let d = Math.abs(b1 - a1); if (d > Math.PI) d = 2 * Math.PI - d; if (d > .5) turnsAt.push(P(q[i][0], q[i][1])); }
+      for (const [X, Y_] of turnsAt.slice(0, 2)) el("rect", { x: X - 5, y: Y_ - 5, width: 10, height: 10, fill: "#fff", stroke: c, "stroke-width": 2 }, g_); }
+  }
+  // начало и конец — одинаково во всех: время выхода у начала, время прихода у конца
+  const A = at(o, 0), B = at(o, o.len);
+  if (onL(A.z)) { el("circle", { cx: A.X, cy: A.Y, r: 3.5, fill: c, stroke: "#000" }, g_); if (sel || PT !== "3") tag(g_, A.X, A.Y, sec(o.start), c, o.who === "kate" ? "l" : "r"); }
+  if (onL(B.z)) { el("circle", { cx: B.X, cy: B.Y, r: 6, fill: "#0b0b0b", stroke: c, "stroke-width": 2.4 }, g_); if (sel || PT !== "3") tag(g_, B.X, B.Y, "→ " + sec(o.arrive), c, "r"); }
+  // переход на другой ярус — табличка у лестницы, щелчок открывает тот ярус
+  if (o.sDown != null) { const D = at(o, o.sDown); if (onL(D.z)) {
+    el("rect", { x: D.X + 8, y: D.Y - 14, width: 120, height: 28, fill: "#0b0b0b", stroke: Y, "stroke-width": 1.2 }, g_);
+    const t = el("text", { x: D.X + 68, y: D.Y + 5, "text-anchor": "middle", "font-family": "Bahnschrift", "font-size": 13, fill: Y, "letter-spacing": 1.5 }, g_); t.textContent = "↓ НИЖНИЙ " + sec(o.tDown).slice(3);
+    el("circle", { cx: D.X, cy: D.Y, r: 5, fill: Y, stroke: "#000" }, g_); } }
+}
+
+// ---------------------------------------------------------------- фишки
+const TK = el("g", {}, svg);
+const face = (par, X, Y_, who, r = 20) => { const id = "f" + who + Math.round(X); const cp = el("clipPath", { id }, defs); el("circle", { cx: X, cy: Y_, r }, cp);
+  el("circle", { cx: X + 2, cy: Y_ + 3, r: r + 3, fill: "#000", opacity: .55 }, par);
+  el("image", { href: `assets/p_${who}.jpg`, x: X - r, y: Y_ - r, width: 2 * r, height: 2 * r, "clip-path": `url(#${id})`, preserveAspectRatio: "xMidYMid slice" }, par);
+  el("circle", { cx: X, cy: Y_, r, fill: "none", stroke: COL[who], "stroke-width": 3.2 }, par);
+  el("circle", { cx: X, cy: Y_, r: r + 2.2, fill: "none", stroke: "#111", "stroke-width": 1.2 }, par);
+  el("rect", { x: X + r * .5, y: Y_ - r * 1.4, width: 18, height: 18, rx: 2, fill: Y, stroke: "#111", "stroke-width": 1.2 }, par);
+  const t = el("text", { x: X + r * .5 + 9, y: Y_ - r * 1.4 + 14, "text-anchor": "middle", "font-family": "Bahnschrift", "font-weight": 600, "font-size": 13.5, fill: "#111", "letter-spacing": 0 }, par); t.textContent = INIT[who]; };
+const TOKXY = {};
+for (const o of SCENE) { const p = at(o, o.s); if (!onL(p.z)) continue; const sel = o.who === SEL;
+  const gg = el("g", { opacity: sel || PT !== "3" ? 1 : .6 }, TK);
+  if (sel) el("circle", { cx: p.X, cy: p.Y, r: 28, fill: "none", stroke: Y, "stroke-width": 2, "stroke-dasharray": "5 4" }, gg);
+  face(gg, p.X, p.Y, o.who); TOKXY[o.who] = [p.X, p.Y]; }
+
+// ---------------------------------------------------------------- запас фишек слева
+const RO = document.getElementById("roster");
+ORDER.forEach((who) => { const d = document.createElement("div"); d.className = "chip" + (ON.has(who) ? " on" : "");
+  d.innerHTML = `<div class="face"><img src="assets/p_${who}.jpg" style="border-color:${COL[who]}"><i>${INIT[who]}</i></div><span>${PEOPLE[who].n.toUpperCase()}</span>`; RO.appendChild(d); });
+
+// ---------------------------------------------------------------- переключатель ярусов
+const OV = document.getElementById("ov");
+const FX = 176, FY = 100;
+const who_on = (lvl) => SCENE.filter((o) => o.lvl === lvl).map((o) => o.who);
+const mini = (w, size = 22) => `<span style="position:relative;display:inline-block;width:${size}px;height:${size}px;margin-left:-5px"><img src="assets/p_${w}.jpg" style="width:${size}px;height:${size}px;border-radius:50%;border:2px solid ${COL[w]};box-sizing:border-box;display:block"></span>`;
+if (LS === "1") {   // две вкладки вместе, у верхнего левого края плана; открытая — жёлтая; в каждой — кто сейчас на ярусе
+  const tab = (lvl, name) => { const on = lvl === LVL;
+    return `<div style="display:flex;align-items:center;gap:10px;height:40px;padding:0 14px;background:${on ? Y : "rgba(12,13,14,.9)"};color:${on ? "#111" : "#ecebe6"};font-size:16px;font-weight:${on ? 600 : 300}">
+      ${name}<span style="display:flex;padding-left:6px">${who_on(lvl).map((w) => mini(w)).join("")}</span></div>`; };
+  OV.insertAdjacentHTML("beforeend", `<div class="abs" style="left:50%;transform:translateX(-50%);top:14px;display:flex;border:1px solid #ecebe6">${tab("up", "▲ ВЕРХНИЙ ЯРУС")}<div style="width:1px;background:#ecebe6"></div>${tab("low", "▼ НИЖНИЙ ЯРУС")}</div>`);
+} else if (LS === "2") {   // разрез здания у правого края: верхняя плита над нижней, открытая — жёлтая; отметки высоты; на плитах — лица
+  const plate = (lvl, name, mark) => { const on = lvl === LVL;
+    return `<div style="position:relative;height:66px;display:flex;flex-direction:column;justify-content:center;padding:0 12px;background:${on ? "rgba(242,194,48,.14)" : "rgba(12,13,14,.9)"};border:1px solid ${on ? Y : "#ecebe666"}">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:15px;color:${on ? Y : "#ecebe6"};font-weight:${on ? 600 : 300}">${name}</span><span class="mono" style="font-size:12px;opacity:.7">${mark}</span></div>
+      <div style="height:7px;margin:5px 0 4px;background:${on ? Y : "#ecebe6"};opacity:${on ? 1 : .35}"></div>
+      <div style="display:flex;padding-left:5px;height:22px">${who_on(lvl).map((w) => mini(w)).join("")}</div></div>`; };
+  OV.insertAdjacentHTML("beforeend", `<div class="abs" style="right:42px;top:${FY + 16}px;width:178px;display:flex;flex-direction:column;gap:6px">
+    <div style="text-align:center;font-size:18px;opacity:.85">▲</div>${plate("up", "ВЕРХНИЙ", "+4,0 м")}${plate("low", "НИЖНИЙ", "±0,0 м")}
+    <div style="height:3px;background:repeating-linear-gradient(90deg,#ecebe6 0 6px,transparent 6px 10px);opacity:.5"></div>
+    <div style="text-align:center;font-size:18px;opacity:.85">▼</div></div>`);
+} else {   // мини-карты ярусов настоящей формой, друг над другом, у правого нижнего края; на мини-карте — точки людей
+  const mm = (lvl, name) => { const on = lvl === LVL, sp = data.spaces.filter((s) => s.lvl === lvl);
+    const xs = sp.flatMap((s) => s.polys.flat()), mx = Math.min(...xs.map((p) => p[0])), Mx = Math.max(...xs.map((p) => p[0])), my = Math.min(...xs.map((p) => p[1])), My = Math.max(...xs.map((p) => p[1]));
+    const W = 200, H = 120, k = Math.min((W - 16) / (Mx - mx), (H - 16) / (My - my)), ox = (W - (Mx - mx) * k) / 2, oy = (H - (My - my) * k) / 2;
+    const m = (x, y) => [ox + (x - mx) * k, oy + (My - y) * k];
+    const polys = sp.map((s) => s.polys.map((pl) => `<polygon points="${pl.map((q) => m(q[0], q[1]).join(",")).join(" ")}" fill="${on ? "#5a5248" : "#3a3836"}" stroke="${on ? "#d9d4c8" : "#77736c"}" stroke-width=".8"/>`).join("")).join("");
+    const dots = SCENE.filter((o) => o.lvl === lvl).map((o) => { const p = pointAt(o.poly, o.s), [X, Y_] = m(p.x, p.y); return `<circle cx="${X}" cy="${Y_}" r="5" fill="${COL[o.who]}" stroke="#000"/>`; }).join("");
+    let vr = ""; if (on) { const [a, b] = m(VIEW[0] - FW / 2 / S, VIEW[1] + FH / 2 / S), [c, d] = m(VIEW[0] + FW / 2 / S, VIEW[1] - FH / 2 / S); vr = `<rect x="${a}" y="${b}" width="${c - a}" height="${d - b}" fill="none" stroke="${Y}" stroke-width="1.5" stroke-dasharray="4 3"/>`; }
+    return `<div style="background:rgba(12,13,14,.92);border:1px solid ${on ? Y : "#ecebe666"};width:${W}px">
+      <div style="display:flex;justify-content:space-between;padding:4px 8px;font-size:13px;color:${on ? Y : "#ecebe6"};font-weight:${on ? 600 : 300}"><span>${name}</span><span class="mono" style="opacity:.7">${who_on(lvl).length} чел.</span></div>
+      <svg width="${W}" height="${H}">${polys}${vr}${dots}</svg></div>`; };
+  OV.insertAdjacentHTML("beforeend", `<div class="abs" style="right:42px;top:${FY + 14}px;display:flex;flex-direction:column;gap:8px">${mm("up", "ВЕРХНИЙ ЯРУС")}${mm("low", "НИЖНИЙ ЯРУС")}</div>`);
+}
+
+// ---------------------------------------------------------------- карточка выбранной фишки
+const E = SCENE.find((o) => o.who === SEL), [TXp, TYp] = TOKXY[SEL] || [600, 300];
+const CX = FX + TXp - 40 - (CD === "3" ? 320 : 330), CY = FY + TYp - 40;
+const hd = `<div class="hd"><div class="face"><img src="assets/p_${SEL}.jpg" style="width:30px;height:30px;border-color:${COL[SEL]}"></div><span style="font-size:16px">${PEOPLE[SEL].n.toUpperCase()}</span><span class="x">×</span></div>`;
+if (!TOKXY[SEL]) {} else if (CD === "1") {   // карточка у фишки: выход ± и «по ползунку», путь с цифрами, изменить / сбросить
+  OV.insertAdjacentHTML("beforeend", `<div class="card" style="left:${CX}px;top:${CY}px;width:330px">${hd}
+    <div class="row"><span class="lbl">ВЫХОД</span><span class="btn">−</span><span class="tm">${sec(E.start)}</span><span class="btn">+</span><span class="btn" style="margin-left:auto" title="по ползунку">⟵ ${sec(NOW).slice(3)}</span></div>
+    <div class="row"><span class="lbl">ПРИХОД</span><span class="tm" style="text-align:left">${sec(E.arrive)}</span><span style="opacity:.75" class="mono">${E.len.toFixed(1).replace(".", ",")} м · ${dur(E.d)}</span></div>
+    <div class="row" style="border-top:1px solid #ecebe633;padding-top:8px"><span class="btn y" style="flex:1">ИЗМЕНИТЬ ПУТЬ</span><span class="btn" style="flex:1">СБРОСИТЬ ПУТЬ</span></div></div>`);
+} else if (CD === "2") {   // полоска прямо под фишкой: время ± и два значка; цифры пути — на табличке прихода у конца пути
+  OV.insertAdjacentHTML("beforeend", `<div class="card" style="left:${FX + TXp - 118}px;top:${FY + TYp + 30}px;display:flex;align-items:center;gap:6px;padding:6px 8px">
+    <span class="btn">−</span><span class="tm">${sec(E.start)}</span><span class="btn">+</span>
+    <span style="width:1px;height:22px;background:#ecebe655;margin:0 2px"></span>
+    <span class="btn y" title="изменить путь"><svg width="14" height="14"><path d="M2,12 L4,7 L10,1 L13,4 L7,10 Z M4,7 L7,10" fill="none" stroke="${Y}" stroke-width="1.4"/></svg></span>
+    <span class="btn" title="убрать с плана">×</span></div>`);
+} else {   // карточка с маленькой шкалой: выход и приход — флажки на своей шкале ±20 с; ниже — через какие точки
+  const W = 300, t0 = E.start - 12, t1 = E.arrive + 12, x = (t) => 10 + (t - t0) / (t1 - t0) * (W - 20);
+  let ticks = ""; for (let t = Math.ceil(t0); t <= t1; t++) ticks += `<line x1="${x(t)}" x2="${x(t)}" y1="${t % 5 ? 30 : 25}" y2="34" stroke="#ecebe6" stroke-opacity="${t % 5 ? .35 : .8}"/>`;
+  OV.insertAdjacentHTML("beforeend", `<div class="card" style="left:${CX}px;top:${CY - 30}px;width:${W + 20}px">${hd}
+    <div style="padding:8px 10px 2px"><svg width="${W}" height="58">${ticks}
+      <line x1="${x(E.start)}" x2="${x(E.arrive)}" y1="34" y2="34" stroke="${COL[SEL]}" stroke-width="5"/>
+      <line x1="${x(NOW)}" x2="${x(NOW)}" y1="20" y2="40" stroke="${Y}" stroke-width="1.5"/>
+      <path d="M${x(E.start) - 7},4 h14 v14 h-14 z" fill="${COL[SEL]}" stroke="#111"/><line x1="${x(E.start)}" x2="${x(E.start)}" y1="18" y2="40" stroke="${COL[SEL]}" stroke-width="2"/>
+      <circle cx="${x(E.arrive)}" cy="34" r="6" fill="#0b0b0b" stroke="${COL[SEL]}" stroke-width="2.4"/>
+      <text x="${x(E.start) + 4}" y="54" text-anchor="end" font-family="Consolas" font-size="12" fill="#ecebe6">${sec(E.start)}</text>
+      <text x="${x(E.arrive) - 4}" y="54" text-anchor="start" font-family="Consolas" font-size="12" fill="#ecebe6">${sec(E.arrive)}</text></svg></div>
+    <div class="row" style="padding-top:2px"><span class="lbl">В ПУТИ</span><span class="mono">${E.len.toFixed(1).replace(".", ",")} м · ${dur(E.d)}</span></div>
+    <div class="row"><span class="lbl">ЧЕРЕЗ</span><span style="display:flex;gap:6px;flex-wrap:wrap"><span class="btn">ОБЩАЯ ЗОНА ×</span><span class="btn y">+ ТОЧКА</span></span></div></div>`);
+}
+
+// ---------------------------------------------------------------- шкала времени
+document.getElementById("clock").textContent = sec(NOW);
+const tl = document.getElementById("tl"), TBX = document.getElementById("tlbox"), W_ = TBX.clientWidth, H_ = TBX.clientHeight;
+tl.setAttribute("viewBox", `0 0 ${W_} ${H_}`);
+const LEFT = TL === "3" ? 372 : 64, RGT = W_ - 20, X = (t) => LEFT + (t - TA) / (TB - TA) * (RGT - LEFT), RUL = 30;
+const txt = (x, y, s, o = {}) => { const t = el("text", { x, y, "font-family": o.f || "Consolas", "font-size": o.s || 12.5, fill: o.c || "#ecebe6", "text-anchor": o.a || "start", "letter-spacing": o.ls ?? 0, "font-weight": o.w || 400 }, tl); t.textContent = s; return t; };
+for (let t = TA; t <= TB; t++) { const big = t % 10 === 0, mid = t % 5 === 0;
+  el("line", { x1: X(t), x2: X(t), y1: RUL - (big ? 12 : mid ? 7 : 3), y2: RUL, stroke: "#ecebe6", "stroke-opacity": big ? 1 : mid ? .6 : .3 }, tl);
+  if (big) txt(X(t) + 3, RUL - 14, sec(t).slice(3)); }
+el("line", { x1: LEFT, x2: RGT, y1: RUL, y2: RUL, stroke: "#ecebe6", "stroke-opacity": .5 }, tl);
+const faceT = (x, y, w, r = 11) => { const id = "tf" + w + Math.round(y); el("clipPath", { id }, defs).appendChild(Object.assign(document.createElementNS("http://www.w3.org/2000/svg", "circle"), {})).setAttribute("r", r);
+  const cpp = defs.querySelector("#" + id + " circle"); cpp.setAttribute("cx", x); cpp.setAttribute("cy", y);
+  el("image", { href: `assets/p_${w}.jpg`, x: x - r, y: y - r, width: 2 * r, height: 2 * r, "clip-path": `url(#${id})`, preserveAspectRatio: "xMidYMid slice" }, tl);
+  el("circle", { cx: x, cy: y, r, fill: "none", stroke: COL[w], "stroke-width": 2.2 }, tl);
+  el("rect", { x: x + r - 3, y: y - r - 5, width: 13, height: 13, rx: 1.5, fill: Y, stroke: "#111" }, tl);
+  txt(x + r + 3.5, y - r + 5.5, INIT[w], { f: "Bahnschrift", s: 10.5, c: "#111", a: "middle", w: 600 }); };
+// чтобы клип-пути работали в <svg id="tl">, defs шкалы — свои
+const tdefs = el("defs", {}, tl); const _d = defs;
+const lanes = TL === "2" ? null : SCENE;
+if (TL === "1") {   // строка на человека: лицо, полоса от выхода до прихода, подпись «выход → приход · в пути»; флажок выхода тянется
+  SCENE.forEach((o, i) => { const y = RUL + 22 + i * 36, c = COL[o.who];
+    faceT(26, y, o.who);
+    el("rect", { x: X(o.start), y: y - 6, width: X(o.arrive) - X(o.start), height: 12, fill: c, opacity: .9 }, tl);
+    if (o.tDown) { el("rect", { x: X(o.tDown), y: y - 6, width: X(o.arrive) - X(o.tDown), height: 12, fill: "url(#hatch)" }, tl); }
+    el("rect", { x: X(o.start) - 5, y: y - 11, width: 10, height: 22, fill: c, stroke: "#111", "stroke-width": 1.2 }, tl);
+    txt(X(o.arrive) + 8, y + 4.5, `${sec(o.start).slice(3)} → ${sec(o.arrive).slice(3)}  ·  ${dur(o.d)}`, { c: o.who === SEL ? "#fff" : "#ecebe6cc" });
+    if (o.who === SEL) el("rect", { x: 4, y: y - 17, width: W_ - 10, height: 34, fill: "none", stroke: Y, "stroke-opacity": .5 }, tl); });
+} else if (TL === "2") {   // две полосы ярусов: верхний и нижний; путь человека идёт в полосе того яруса, где он сейчас; переход — наклонная
+  const band = { up: [RUL + 10, 96], low: [RUL + 112, 70] };
+  for (const [lvl, [y0, h]] of Object.entries(band)) { el("rect", { x: LEFT, y: y0, width: RGT - LEFT, height: h, fill: "#ffffff", opacity: .04 }, tl);
+    txt(8, y0 + 15, lvl === "up" ? "ВЕРХ" : "НИЗ", { f: "Bahnschrift", s: 12.5, ls: 1.5, c: lvl === LVL ? Y : "#ecebe6aa" }); }
+  const slot = { up: {}, low: {} }; let nu = 0, nl = 0;
+  SCENE.forEach((o) => { if (o.lvA === "up") slot.up[o.who] = nu++; else slot.low[o.who] = nl++; if (o.tDown) slot.low[o.who] = nl++; });
+  SCENE.forEach((o) => { const c = COL[o.who];
+    const yU = slot.up[o.who] != null ? band.up[0] + 22 + slot.up[o.who] * 22 : null, yL = slot.low[o.who] != null ? band.low[0] + 22 + slot.low[o.who] * 22 : null;
+    const y0 = o.lvA === "up" ? yU : yL, tEnd = o.tDown ?? o.arrive;
+    el("rect", { x: X(o.start), y: y0 - 5, width: X(tEnd) - X(o.start), height: 10, fill: c }, tl);
+    faceT(X(o.start) - 16, y0, o.who, 9);
+    if (o.tDown) { el("line", { x1: X(o.tDown), y1: y0 + 5, x2: X(o.tDown) + 8, y2: yL - 5, stroke: c, "stroke-width": 2.5 }, tl);
+      el("rect", { x: X(o.tDown) + 8, y: yL - 5, width: X(o.arrive) - X(o.tDown) - 8, height: 10, fill: c }, tl);
+      txt(X(o.tDown) + 12, (y0 + yL) / 2 + 4, "↓ " + sec(o.tDown).slice(3), { c: Y, s: 11.5 }); }
+    const yE = o.tDown ? yL : y0; txt(X(o.arrive) + 6, yE + 4.5, `→ ${sec(o.arrive).slice(3)} · ${dur(o.d)}`, { c: "#ecebe6cc", s: 12 }); });
+} else {   // таблица бюро: лицо | ВЫХОД | ПРИХОД | В ПУТИ — числами, справа короткая полоса на общей шкале
+  const COLX = [40, 120, 210, 300];
+  ["", "ВЫХОД", "ПРИХОД", "В ПУТИ"].forEach((h, k) => k && txt(COLX[k], RUL - 2, h, { f: "Bahnschrift", s: 12, ls: 1.5, c: "#ecebe6aa" }));
+  el("line", { x1: 8, x2: W_ - 8, y1: RUL + 4, y2: RUL + 4, stroke: "#ecebe6", "stroke-opacity": .3 }, tl);
+  SCENE.forEach((o, i) => { const y = RUL + 24 + i * 34, c = COL[o.who];
+    if (o.who === SEL) el("rect", { x: 4, y: y - 15, width: W_ - 10, height: 30, fill: Y, opacity: .08 }, tl);
+    faceT(22, y, o.who, 11);
+    txt(COLX[1], y + 4.5, sec(o.start), { s: 14, c: o.who === SEL ? Y : "#ecebe6" });
+    txt(COLX[2], y + 4.5, sec(o.arrive), { s: 14 });
+    txt(COLX[3], y + 4.5, dur(o.d), { s: 14 });
+    el("line", { x1: 8, x2: W_ - 8, y1: y + 17, y2: y + 17, stroke: "#ecebe6", "stroke-opacity": .12 }, tl);
+    el("rect", { x: X(o.start), y: y - 5, width: X(o.arrive) - X(o.start), height: 10, fill: c }, tl);
+    if (o.tDown) el("rect", { x: X(o.tDown), y: y - 5, width: X(o.arrive) - X(o.tDown), height: 10, fill: "url(#hatch)" }, tl);
+    el("rect", { x: X(o.start) - 4, y: y - 9, width: 8, height: 18, fill: c, stroke: "#111" }, tl); });
+  el("line", { x1: LEFT - 14, x2: LEFT - 14, y1: 6, y2: H_ - 6, stroke: "#ecebe6", "stroke-opacity": .3 }, tl);
+}
+// «штриховка» нужна и в шкале
+tdefs.innerHTML = `<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#000" stroke-width="2.4" opacity=".55"/></pattern>`;
+for (const cp of [...defs.querySelectorAll("clipPath[id^=tf]")]) tdefs.appendChild(cp);
+const px = X(NOW); el("line", { x1: px, x2: px, y1: 4, y2: H_ - 2, stroke: Y, "stroke-width": 2 }, tl); el("path", { d: `M${px - 7},2 L${px + 7},2 L${px},11 Z`, fill: Y }, tl);
+document.getElementById("hint").textContent = "ЛКМ — ФИШКА · ТЯНУТЬ — ПУТЬ · ПКМ — ОТМЕНИТЬ ТОЧКУ · PGUP / PGDN — ЯРУС · ПРОБЕЛ — ПУСК";
+await new Promise((r) => { const i = new Image(); i.onload = r; i.onerror = r; i.src = "../proto/tiles/" + L.file; });
+setTimeout(() => (window.__ready = true), 700);
+</script>
+</body></html>
