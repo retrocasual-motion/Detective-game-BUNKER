@@ -331,4 +331,13 @@ Opaque, без поиска, аккаунт ULTRA в профиле Chrome Beta.
   corner bent; **the print is physically part of the paper** — lines bend and shift at every crease, header block cracked
   with pale lines where the coating rubbed off; keep the wording EXACTLY…; soft low side light from the upper left».
   Печать ломается на сгибах, шапка потёрта на рёбрах. Текст сверен глазами в 100 %: все строки совпадают.
-- Выбор автора — ждём.
+- Автор 13.12: берём R19-3, но края сверху и снизу — рваные («сейчас как будто супер ровно вырезанный»).
+- **R19-4** → `19/nb3_R19-4_1.jpg` (правка R19-3, 2K). Брак: оторван кусок чёрной шапки и «О» в «ОПЛАТА», внизу справа
+  дорисованы лишние знаки, волокна толстые, как у картона. Взят только верх справа (потёртые зубцы).
+- **R19-5** → `19/nb3_R19-5_1.jpg`. Суть промпта: менять только контур короткого края; разрыв идёт по пустому полю под
+  двойной линией — слева выше, в середине провис, один надрыв вверх, уголок справа загнут; «very thin thermal till paper,
+  thin as tissue: crisp torn edge, hair-thin whitish line, NOT a thick fluffy cardboard tear». Низ и верх слева хорошие;
+  верх справа — дырки, как от блокнотной пружины (брак).
+- Сборка: `design/tools/doc_aging/receipt_edges.py` → **`19/r19_torn_w1.png`** (1792×2390): середина — R19-3 без изменений,
+  низ и верх слева — R19-5, верх справа — R19-4. Образец края — `references/docs/19_taxi/ref19_torn_bottom_edge.jpg`.
+  Текст сверен в 100 %. Выбор автора — ждём.
