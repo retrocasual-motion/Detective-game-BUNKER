@@ -362,3 +362,12 @@ Opaque, без поиска, аккаунт ULTRA в профиле Chrome Beta.
 («only a flat layout scheme: use it for the exact outline and proportions, not for the look»). Без схемы модель делает
 корпус ниже лица. «Pressed step / rectangle inside» модель рисует вложенной карточкой — след внутри ставит
 `compose46.py`.
+
+### EV — выбор вида конверта (13.12, белый A2 отклонён)
+
+NB3, 2K, новый чат на каждый, без образцов. Общая рамка: `Photo from straight above, flat lay on a plain dark warm-grey
+matte surface, landscape 4:3 frame: two views of one and the same real envelope, side by side, same size … moderate wear
+only. Soft daylight from the upper left, natural camera photo, real paper texture, sharp all over.` Внутри — сам конверт:
+EV-A1 ирландская авиапочта C5; EV-A2 кремовый с подкладкой в синий цветок; EV-B1 крафт, two round fibre paper discs, brass
+eyelet, waxed cotton string in a figure of eight; EV-B2 крафт 6 × 9, two-prong tin clasp; EV-C1 больничный бланк «ЛИЧНЫЕ
+ВЕЩИ ПАЦИЕНТА / Пациент / Палата / Дата / Принял». Все пять — с первого раза. Дата — HW-KE1 поверх (`env46_variants.py`).
