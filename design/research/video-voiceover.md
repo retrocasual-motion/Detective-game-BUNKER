@@ -217,3 +217,13 @@ a neutral American or British accent». Первая попытка — «I enco
   Убрано; грусть описана приметами (тяжёлые веки, внутренние концы бровей вверх, углы рта вниз, без улыбки, руки на колене).
   Две степени ×2 = 96 кредитов, `r05/p4_sad/`: S1_b — тихая, S2_b — заметнее (складка на лбу, влажные глаза). Брак: S1_a
   (лишний звук в паузе), S2_a (рот искажён на слове). Ждёт выбора автора; у S1_b пауза до ответа 3,15 с — при сборке дотянуть до 4.
+- 12.12: **принят вариант 3 (S2_b): «очень сильный и эмоциональный, очень нравится… очень человечная она»** — эталон чувства
+  для других персонажей (правило — `claude/RULES_FROM_MEMORY.md` §6). Пауза там — о Томе (канон: Лея — его вдова). Середина
+  промпта: «Then the question touches a sore place. For about three seconds she says nothing: her eyes slowly lower, her
+  head stays turned to the camera, her lips press together, she swallows once. She raises her eyes back to the lens.
+  Quietly, in a low voice, without dragging the words, Lea says: … She is clearly sad and trying not to show it: her eyes
+  are moist and shine a little, but no tear falls; the inner ends of her eyebrows are drawn up, her eyelids are heavy, her
+  chin is tense, the corners of her mouth are turned down. Her voice almost fails on the word mother. There is no smile at
+  any moment, her eyebrows do not jump, her teeth barely show. After the last word she breathes out softly through her nose
+  and the sadness stays on her face until the end. Both hands stay still on her knee; only the fingers of one hand close
+  slightly.» В шапке: «She never laughs, grins or smiles.» (без «half-smile»). Текст ответа («мама» / «никто») — решает автор.
