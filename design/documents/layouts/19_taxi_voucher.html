@@ -1,0 +1,78 @@
+<!doctype html>
+<!--
+  Материал 19 «Офис: заказ транспорта» — жёлтая копия заказчика из книжки талонов такси Denver Express
+  (корпоративный счёт VAULTLINE), DOC-A, черновик TECH 12.12. Текст — design/documents/tech/19_taxi_voucher.md.
+  Образец вида — настоящий талон такси с корешком (WA TUSS, bunker-media/references/docs/19_taxi/ref19_wa_tuss_voucher.jpg):
+  номер талона крупно, графы «откуда / куда / время», поля водителя; книжка самокопирующая: белый лист — водителю,
+  жёлтый остаётся в книжке у заказчика. Всё, что написано ручкой, на копии — синий оттиск (CSS-размытие в черновике).
+  Рука Р. Хейла пока шрифтом; в чистовом — NB3 (новая рука, проба HW-R1), подпись — SIG-R1-5.
+  Слои: #layer=print | hale | all
+-->
+<html lang="ru"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Neucha&display=block" rel="stylesheet">
+<style>
+  html,body{margin:0;background:#fff}
+  .page{position:relative;width:794px;height:1123px;box-sizing:border-box;padding:70px 66px 60px 70px;
+        font-family:"Arial Narrow",Arial,sans-serif;color:#2c2a26;background:#fff}
+  .hdr{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #2c2a26;padding-bottom:10px}
+  .logo{font-family:Arial Black,Arial,sans-serif;font-weight:900;font-size:34px;letter-spacing:1px;font-style:italic}
+  .logo small{display:block;font-family:Arial,sans-serif;font-style:normal;font-weight:400;font-size:13px;letter-spacing:2px;margin-top:2px}
+  .no{font-family:"Courier New",monospace;font-size:34px;color:#b3261e;letter-spacing:2px;font-weight:700;margin-top:4px}
+  h1{font-size:24px;letter-spacing:3px;margin:22px 0 4px;font-weight:700}
+  .sub{font-size:14px;letter-spacing:.5px;margin-bottom:16px}
+  .f{position:relative;border-bottom:1.5px solid #2c2a26;height:62px;margin-top:6px}
+  .row{display:flex;gap:22px}
+  .row .f{flex:1}
+  .lbl{position:absolute;left:0;top:2px;font-size:12px;text-transform:uppercase;letter-spacing:1.2px}
+  .opt{display:flex;gap:34px;align-items:center;font-size:17px;margin:22px 0 6px}
+  .bx{display:inline-block;width:22px;height:22px;border:1.6px solid #2c2a26;vertical-align:middle;margin-right:8px;position:relative}
+  .drv{margin-top:26px;border:1.6px solid #2c2a26;display:grid;grid-template-columns:repeat(4,1fr)}
+  .drv .c{border-right:1px solid #2c2a26;height:66px;position:relative}
+  .drv .c:last-child{border-right:0}
+  .drv .h{grid-column:1/5;background:#2c2a26;color:#fbf3c4;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;padding:5px 10px}
+  .foot{position:absolute;left:70px;right:66px;bottom:52px;font-size:12px;letter-spacing:.5px;display:flex;justify-content:space-between;
+        border-top:1.5px solid #2c2a26;padding-top:7px}
+  .foot b{letter-spacing:3px}
+  .hand{position:absolute;white-space:nowrap;font-family:"Neucha",cursive;color:#2446c8;font-size:30px;filter:blur(.55px);opacity:.85}
+  body:not([data-layer="all"]) .L-print, body:not([data-layer="all"]) .L-hale{visibility:hidden}
+  body[data-layer="print"] .L-print, body[data-layer="hale"] .L-hale{visibility:visible}
+</style></head>
+<body>
+<div class="page" id="page">
+  <div class="L-print">
+    <div class="hdr"><div class="logo">DENVER EXPRESS<small>ТАКСИ · ЗАКАЗ МАШИН КРУГЛОСУТОЧНО</small></div><div class="no">№ 77013</div></div>
+    <h1>ТАЛОН ЗАКАЗА</h1><div class="sub">Корпоративный счёт · оплата по счёту в конце месяца</div>
+    <div class="f" id="fAcc"><span class="lbl">Счёт</span></div>
+    <div class="row"><div class="f" id="fDate"><span class="lbl">Дата</span></div><div class="f" id="fTime"><span class="lbl">Время заказа</span></div></div>
+    <div class="f" id="fPax"><span class="lbl">Пассажир</span></div>
+    <div class="f" id="fFrom"><span class="lbl">Откуда</span></div>
+    <div class="f" id="fTo"><span class="lbl">Куда</span></div>
+    <div class="opt"><span>Подача:</span><span><span class="bx" id="bNow"></span>немедленно</span><span><span class="bx"></span>к ______</span></div>
+    <div class="f" id="fNote" style="height:52px"><span class="lbl">Отметки</span></div>
+    <div class="drv"><div class="h">Заполняет водитель</div>
+      <div class="c"><span class="lbl" style="left:8px">Машина</span></div><div class="c"><span class="lbl" style="left:8px">Посадка</span></div>
+      <div class="c"><span class="lbl" style="left:8px">Км</span></div><div class="c"><span class="lbl" style="left:8px">Сумма</span></div></div>
+    <div class="row" style="margin-top:20px"><div class="f" id="fSig" style="height:72px"><span class="lbl">Подпись заказчика</span></div><div style="flex:.35"></div></div>
+    <div class="foot"><span>Белый лист — водителю · жёлтый — заказчику</span><b>КОПИЯ ЗАКАЗЧИКА</b></div>
+  </div>
+  <div id="H" class="L-hale"></div>
+</div>
+<script>
+  const P=Object.fromEntries(location.hash.slice(1).split('&').filter(Boolean).map(s=>s.split('=')));
+  document.body.dataset.layer=P.layer||'all';
+  const pg=document.getElementById('page').getBoundingClientRect();
+  const R=id=>{const r=document.getElementById(id).getBoundingClientRect();return {x:r.left-pg.left,y:r.top-pg.top,w:r.width,h:r.height};};
+  const H=document.getElementById('H');
+  const put=(id,txt,dx,rot)=>{const r=R(id),e=document.createElement('div');e.className='hand';e.textContent=txt;H.appendChild(e);
+    e.style.left=(r.x+dx)+'px';e.style.top=(r.y+r.h-e.offsetHeight+1)+'px';e.style.transform=`rotate(${rot}deg)`;e.style.transformOrigin='0 100%';};
+  put('fAcc','VAULTLINE, офис',70,-.5); put('fDate','13.10.09',70,-.4); put('fTime','09:34',130,-.6);
+  put('fPax','Р. Хейл',100,-.7); put('fFrom','1400 Бродвей (офис)',90,-.5); put('fTo','аэропорт',70,-.8);
+  put('fNote','диспетчер: подача 09:50',100,-1.2);
+  {const r=R('bNow');const e=document.createElement('div');e.className='hand';e.textContent='✓';e.style.fontSize='40px';H.appendChild(e);
+   e.style.left=(r.x-2)+'px';e.style.top=(r.y-22)+'px';}
+  {const r=R('fSig');const e=document.createElement('img');e.src='file:///E:/Projects/bunker-media/probes/doc_aging/signatures/hale_sig_R1-5.png';
+   e.style.cssText='position:absolute;width:190px;filter:brightness(0) invert(22%) sepia(90%) saturate(2600%) hue-rotate(218deg) blur(.6px);opacity:.82';H.appendChild(e);
+   e.style.left=(r.x+150)+'px';e.style.top=(r.y+2)+'px';}
+  document.fonts.ready.then(()=>document.body.dataset.ready='1');
+</script>
+</body></html>
