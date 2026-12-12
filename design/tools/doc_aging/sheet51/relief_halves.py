@@ -4,9 +4,14 @@
 У обгоревшей 42 сверху: коробление у горелой кромки (край приподнят), волна прогретой бумаги
 по карте обугливания (burn_t_sheet), трещины угля — по тёмным тонким линиям самого кадра.
 
+Зерно бумаги ×GRAIN (автор 10.12, проверка в 3D: «текстура бумаги еле видна — поднять на 40 %»): у цвета — мелкая
+полоса (σ < 6 px, перепады до ±6 %) только по чистой бумаге (без текста, подписей, угля и нагара), у рельефа — волокно
+(σ < 6 px) дальше 1 мм от края. Цвет до правки — в final/_src/ (копируется один раз), скрипт читает оттуда.
+
 python -P -X utf8 sheet51/relief_halves.py <папка 51> <папка карты обгорания 42>
-Выход в <папка 51>/final: 51_half_{51,42_burnt}_{height,normal,lit}.png
+Выход в <папка 51>/final: 51_half_{51,42_burnt}.png (зерно), _{height,normal,lit}.png
 """
+import shutil
 import os
 import sys
 
@@ -18,6 +23,7 @@ from assemble import normal_map  # noqa: E402
 
 K = 7.5619          # px/мм
 STRENGTH = 6.0      # relief_strength рецепта 51
+GRAIN = 1.4         # зерно бумаги (автор 10.12: +40 %)
 L = np.array([-0.55, -0.55, 0.63], np.float32); L /= np.linalg.norm(L)
 
 
@@ -55,6 +61,30 @@ def burn_relief(rgba, tmap):
     return curl + wave + crack + rough
 
 
+def grain_colour(bgr, alpha, tmap=None):
+    """мелкое зерно чистой бумаги ×GRAIN; текст, подписи, уголь и нагар — как были"""
+    x = bgr.astype(np.float32) / 255
+    g = cv2.cvtColor(x, cv2.COLOR_BGR2GRAY)
+    keep = (g < 0.75).astype(np.uint8)                                        # буквы, линии, подписи, уголь
+    if tmap is not None:
+        hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV)
+        keep |= ((tmap > 0.6) | (hsv[..., 1] > 60)).astype(np.uint8)           # уголь, нагар и бурый переход
+    paper = (alpha > 250) & (cv2.dilate(keep, np.ones((9, 9), np.uint8)) == 0)
+    paper = (cv2.distanceTransform((alpha > 250).astype(np.uint8), cv2.DIST_L2, 5) > K) & paper
+    w = cv2.GaussianBlur(paper.astype(np.float32), (0, 0), 2)[..., None]
+    lo = cv2.GaussianBlur(x, (0, 0), 6); rel = x / np.maximum(lo, 1e-3) - 1
+    small = np.clip(rel, -0.06, 0.06)
+    y = np.clip(lo * (1 + small * GRAIN + (rel - small)), 0, 1)
+    return ((x * (1 - w) + y * w) * 255 + 0.5).astype(np.uint8)
+
+
+def grain_height(h, alpha):
+    inside = cv2.distanceTransform((alpha > 0).astype(np.uint8), cv2.DIST_L2, 5) > K
+    w = cv2.GaussianBlur(inside.astype(np.float32), (0, 0), 2)
+    fib = h - cv2.GaussianBlur(h, (0, 0), 6)
+    return h + fib * (GRAIN - 1) * w
+
+
 def save(base, doc_bgr, alpha, h):
     cv2.imwrite(base + '_height.png', (np.clip(0.5 + h * 0.5, 0, 1) * 65535).astype(np.uint16))
     n = normal_map(h, STRENGTH)
@@ -67,10 +97,17 @@ def save(base, doc_bgr, alpha, h):
 def main(d51, dburn):
     fin = os.path.join(d51, 'final')
     for half, src, hsrc in (('51', '51_half_51.png', 't1f_51_height.png'), ('42', '51_half_42_burnt.png', 't1f_42_height.png')):
-        rgba = cv2.imread(os.path.join(fin, src), cv2.IMREAD_UNCHANGED)
-        h = rd16(os.path.join(d51, hsrc)) * 2 - 1
+        os.makedirs(os.path.join(fin, '_src'), exist_ok=True)
+        if not os.path.exists(os.path.join(fin, '_src', src)):                 # цвет до правки зерна — один раз
+            shutil.copy2(os.path.join(fin, src), os.path.join(fin, '_src', src))
+        rgba = cv2.imread(os.path.join(fin, '_src', src), cv2.IMREAD_UNCHANGED)
+        h = grain_height(rd16(os.path.join(d51, hsrc)) * 2 - 1, rgba[..., 3])
+        tmap = None
         if half == '42':
-            h = h + burn_relief(rgba, rd16(os.path.join(dburn, 'burn_t_sheet.png')))
+            tmap = rd16(os.path.join(dburn, 'burn_t_sheet.png'))
+            h = h + burn_relief(rgba, tmap)
+        rgba[..., :3] = grain_colour(rgba[..., :3], rgba[..., 3], tmap)
+        cv2.imwrite(os.path.join(fin, src), rgba)
         h = np.where(rgba[..., 3] > 0, h, 0).astype(np.float32)
         save(os.path.join(fin, src[:-4]), rgba[..., :3], rgba[..., 3], h)
         print(half, 'высота', round(float(h.min()), 3), round(float(h.max()), 3))

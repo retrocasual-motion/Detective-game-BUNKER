@@ -43,6 +43,8 @@
   .xm{position:absolute;overflow:visible}
   /* рукопись */
   .hand{position:absolute;left:8px;white-space:nowrap;line-height:28px}
+  .sig{position:absolute;display:block}
+  body:not(.font) .hand.font{display:none} body.font .hw{display:none}
   .cole{font-family:"Marck Script",cursive;color:#1f2f7c;font-size:27px;-webkit-text-stroke:.45px #1f2f7c}
   .miller{font-family:"Neucha",cursive;color:#2a3050;font-size:21px;-webkit-text-stroke:.3px #2a3050}
   .miller2{font-family:"Neucha",cursive;color:#141414;font-size:21.5px;-webkit-text-stroke:.6px #141414}  /* другая ручка: чёрная гелевая, жирнее */
@@ -75,25 +77,35 @@
   <div class="box" id="res"><span class="lbl L-print">Решение руководителя</span>
     <div class="lines L-print" style="--h:84px"></div>
     <!-- резолюция рукой А. Коула (нажим) — канон A-192, слово в слово -->
-    <div class="hand cole L-cole" data-keep="resolution" style="top:19px;transform:rotate(-1.4deg);transform-origin:0 50%">Отклонено. Маршрут эвакуации не менять.</div>
-    <div class="hand cole L-cole" data-keep="resolution2" style="top:48px;left:14px;transform:rotate(-1deg)">Укрепить.</div>
+    <!-- проба HW-A2 (NB3, рука Адама по его подписи; design/documents/nb3/HAND_PROMPTS.md); ?font=1 — прежний шрифт -->
+    <img class="sig L-cole hw" data-keep="resolution" src="file:///E:/Projects/bunker-media/probes/doc_aging/hand/adam_res_A2-1_1.png" style="top:18px;left:4px;width:390px">
+    <img class="sig L-cole hw" data-keep="resolution2" src="file:///E:/Projects/bunker-media/probes/doc_aging/hand/adam_res_A2-1_2.png" style="top:47px;left:12px;width:87px">
+    <div class="hand cole L-cole font" data-fkeep="resolution" style="top:19px;transform:rotate(-1.4deg);transform-origin:0 50%">Отклонено. Маршрут эвакуации не менять.</div>
+    <div class="hand cole L-cole font" data-fkeep="resolution2" style="top:48px;left:14px;transform:rotate(-1deg)">Укрепить.</div>
     <div class="row L-print" style="margin:10px 0 0"><div class="f"><span class="lbl">Подпись</span></div>
       <div class="f" style="flex:.7"><span class="lbl">Дата</span></div></div>
-    <div class="hand cole L-cole" data-keep="sign" style="top:114px;left:92px;font-size:31px;transform:rotate(-4deg)">А. Коул</div>
-    <div class="hand cole L-cole" style="top:120px;left:420px;font-size:24px;letter-spacing:1.5px;transform:rotate(-1deg)">03.10</div>
+    <!-- подпись А. Коула — SIG-A2, ряд 3 (выбор автора 10.12, VOICE: signatures/adam_full_A2-3.png, паста #1f2f7c) -->
+    <img class="sig L-cole" data-keep="sign" src="file:///E:/Projects/bunker-media/probes/doc_aging/signatures/adam_full_A2-3.png" style="top:103px;left:86px;width:156px;transform:rotate(-3deg)">
+    <img class="sig L-cole hw" src="file:///E:/Projects/bunker-media/probes/doc_aging/hand/adam_date_A3-1_1.png" style="top:132.5px;left:425px;width:56px">
+    <div class="hand cole L-cole font" style="top:120px;left:420px;font-size:24px;letter-spacing:1.5px;transform:rotate(-1deg)">03.10</div>
   </div>
   <!-- крестик «немедленно» рукой Миллера: два штриха, второй короче и с хвостиком, выходит за клетку -->
   <svg class="xm L-miller" id="xmark" data-keep="urgent" width="30" height="30" viewBox="-7 -7 30 30"></svg>
   <div class="box"><span class="lbl L-print">Что сделано</span><div class="lines L-print" style="--h:112px"></div>
     <!-- рукой Д. Миллера; строка о заказе — 04.10 (A-278) -->
-    <div class="hand miller L-miller" data-keep="done1" style="top:20px;transform:rotate(.5deg)">Укрепил временной стяжкой.</div>
-    <div class="hand miller L-miller" data-keep="done2" style="top:48px;transform:rotate(.3deg)">Держит, но только до замены.</div>
-    <div class="hand miller2 L-miller2" id="mesa" data-keep="mesa" style="top:76px;transform:rotate(1.3deg) translateX(6px)">Деталь заказана — Mesa Supply, 04.10. Д. М.</div>
+    <!-- рука Дэна — NB3 HW-D1 по его подписям SIG-D (design/documents/nb3/HAND_PROMPTS.md) -->
+    <img class="sig L-miller hw" data-keep="done1" src="file:///E:/Projects/bunker-media/probes/doc_aging/hand/dan_done_D1-1_1.png" style="top:25px;left:6px;width:226px">
+    <img class="sig L-miller hw" data-keep="done2" src="file:///E:/Projects/bunker-media/probes/doc_aging/hand/dan_done_D1-1_2.png" style="top:52px;left:2px;width:250px">
+    <div class="hand miller L-miller font" data-fkeep="done1" style="top:20px;transform:rotate(.5deg)">Укрепил временной стяжкой.</div>
+    <div class="hand miller L-miller font" data-fkeep="done2" style="top:48px;transform:rotate(.3deg)">Держит, но только до замены.</div>
+    <img class="sig L-miller2 hw" data-keep="mesa" src="file:///E:/Projects/bunker-media/probes/doc_aging/hand/dan_mesa_D2-1_1.png" style="top:80px;left:4px;width:319px">
+    <div class="hand miller2 L-miller2 font" id="mesa" data-fkeep="mesa" style="top:76px;transform:rotate(1.3deg) translateX(6px)">Деталь заказана — Mesa Supply, 04.10. Д. М.</div>
   </div>
 </div>
 <script>
   const P=Object.fromEntries(location.hash.slice(1).split('&').filter(Boolean).map(s=>s.split('=')));
   document.body.dataset.layer=P.layer||'all';
+  if(P.font==='1'){document.body.classList.add('font');document.querySelectorAll('.hw').forEach(e=>e.removeAttribute('data-keep'));document.querySelectorAll('[data-fkeep]').forEach(e=>e.dataset.keep=e.dataset.fkeep)}
   if(P.mesa==='1'){const m=document.getElementById('mesa');m.classList.replace('miller2','miller');m.classList.replace('L-miller2','L-miller');
     m.style.transform='rotate(.8deg)';}
   let s=(+P.seed||1)*2654435761%4294967296;

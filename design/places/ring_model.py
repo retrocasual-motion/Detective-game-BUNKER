@@ -175,6 +175,135 @@ class Door:
                 add(add(c, mul(u, d)), mul(v, hw)), add(add(c, mul(u, -d)), mul(v, hw))]
 
 
+# ---------------------------------------------------------------- стены впритык (автор 09.12, карта SM-B)
+# Комнаты-секторы у прямых узлов и у дуг другого радиуса стояли с клином или полосой породы до соседа (на карте —
+# чёрный зазор). Каждая перечисленная комната растёт в своих направлениях (p± — по дуге, r± — по радиусу) до стены
+# WALL_T до ближайшего помещения; где соседа нет в пределах FLUSH_MAX — контур прежний. Исходный контур — s.polys0,
+# сдвиги точек стены — s.flush (для мебели у этой стены).
+WALL_T, FLUSH_MAX = 0.30, 1.5
+FLUSH_MAX_ROOM = {"Техническая": 2.6}           # серп до марша общей лестницы — до 2,2 м
+FLUSH = {
+    "Техническая": ("p+", "r-"), "Кухня": ("p+",), "Холодный склад": ("p-",), "Склад": ("p+",),
+    "Снаряжение": ("p+",), "Узел связи": ("r-",), "Кладовая": ("r-",),
+    "Хоз. помещение": ("p-",), "Комната анкет": ("r-",), "Кабинет руководителя": ("r+", "p-"),
+    "Общая зона": ("r-",), "Медкабинет": ("p+",), "Склад мед.": ("p+", "p-"),
+    # Медкабинет без «p-» (автор 10.12): рост к Жилой 2 шёл только на части стены — ниша у входа; стена прямая, как на 39-1
+}
+
+
+MC_RECT = ("Кабинет руководителя", "Комната анкет", "Хоз. помещение")
+
+
+def _densify(poly, step=0.1):
+    out = []
+    for i in range(len(poly)):
+        a, b = poly[i], poly[(i + 1) % len(poly)]
+        n = max(1, int(math.hypot(b[0] - a[0], b[1] - a[1]) / step))
+        out += [(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n) for k in range(n)]
+    return out
+
+
+def _rdp(pts, tol=0.01):
+    """Упрощение ломаной (Рамер — Дуглас — Пекер), концы сохраняются."""
+    if len(pts) < 3: return list(pts)
+    (ax, ay), (bx, by) = pts[0], pts[-1]
+    dx, dy = bx - ax, by - ay; L = math.hypot(dx, dy) or 1e-12
+    dm, im = -1, 0
+    for i in range(1, len(pts) - 1):
+        d = abs((pts[i][0] - ax) * dy - (pts[i][1] - ay) * dx) / L
+        if d > dm: dm, im = d, i
+    if dm <= tol: return [pts[0], pts[-1]]
+    return _rdp(pts[:im + 1], tol)[:-1] + _rdp(pts[im:], tol)
+
+
+def _simplify_ring(pl, tol=0.01):
+    k = max(range(len(pl)), key=lambda i: math.hypot(pl[i][0] - pl[0][0], pl[i][1] - pl[0][1]))
+    a = _rdp(pl[:k + 1] if k else pl, tol); b = _rdp(pl[k:] + [pl[0]], tol)
+    return a[:-1] + b[:-1]
+
+
+def _seg_d(px, py, E):
+    """Расстояние от точки до набора отрезков E (N×4)."""
+    import numpy as np
+    ax, ay, bx, by = E[:, 0], E[:, 1], E[:, 2], E[:, 3]
+    dx, dy = bx - ax, by - ay; L = dx * dx + dy * dy
+    t = np.clip(((px - ax) * dx + (py - ay) * dy) / np.maximum(L, 1e-12), 0, 1)
+    return float(np.min(np.hypot(px - ax - t * dx, py - ay - t * dy))) if len(E) else 1e9
+
+
+def _sweep(pt, d, s):
+    phi, r = polar(pt)
+    if d[0] == "p": return W(phi + (1 if d[1] == "+" else -1) * s / r, r)
+    return W(phi, r + (1 if d[1] == "+" else -1) * s)
+
+
+def flush_walls(md, names=None):
+    import numpy as np
+    M = md["M"]
+    for name in (names or FLUSH):
+        sp_ = M.get(name)
+        if sp_ is None: continue
+        if md["p"].get("map_clean") and name in MC_RECT: continue    # MC: прямоугольник как есть (рост к нише давал «червя»)
+        others = [o for o in M.values() if o.lvl == sp_.lvl and o.name != name]
+        E = np.array([(*pl[i], *pl[(i + 1) % len(pl)]) for o in others for pl in o.polys for i in range(len(pl))])
+        sp_.polys0 = [list(pl) for pl in sp_.polys]; sp_.flush = []
+        new_polys = []
+        for pl in sp_.polys:
+            cur = pl
+            for d in FLUSH[name]:                                  # направления по очереди, каждое — от текущего контура
+                q = _densify(cur); moved = list(q)
+                for i, v in enumerate(q):
+                    a, b = _sweep(v, d, 0.04), _sweep(v, d, -0.04)
+                    if pip(a, q) or not pip(b, q): continue          # не на стороне, смотрящей в направлении d
+                    if _seg_d(*v, E) <= WALL_T + 0.005: continue
+                    s, hit = 0.0, None
+                    while s < FLUSH_MAX_ROOM.get(name, FLUSH_MAX):
+                        s += 0.01; w = _sweep(v, d, s)
+                        if _seg_d(*w, E) <= WALL_T: hit = _sweep(v, d, s - 0.01); break
+                    if hit: moved[i] = hit
+                sp_.flush.append((q, moved))
+                cur = moved
+            new_polys.append(_simplify_ring(cur) if cur is not pl else pl)
+        sp_.polys = new_polys
+    return md
+
+
+def flush_furn(md, room, fp, near=0.25):
+    """Мебель у сдвинутой стены едет со стеной: если ближайшая к вещи стена комнаты сдвинулась, каждая точка следа
+    смещается как ближайшая сдвинутая точка этой стены (у клина вещь встаёт вдоль новой стены)."""
+    s = md["M"][room]
+    for q, moved in getattr(s, "flush", None) or []:
+        cx = sum(x for x, _ in fp) / len(fp); cy = sum(y for _, y in fp) / len(fp)
+        dv = [math.hypot(b[0] - a[0], b[1] - a[1]) > 0.02 for a, b in zip(q, moved)]
+        if not any(dv): continue
+        i = min(range(len(q)), key=lambda k: math.hypot(cx - q[k][0], cy - q[k][1]))
+        if not dv[i]: continue                                   # ближе всего — несдвинутая стена
+        mv = [k for k in range(len(q)) if dv[k]]
+        if min(math.hypot(x - q[k][0], y - q[k][1]) for x, y in fp for k in mv) > near: continue
+        # все точки следа у стены должны прилегать к сдвинутой её части (у края клина вещь не трогаем)
+        near_k = [min(range(len(q)), key=lambda k: math.hypot(x - q[k][0], y - q[k][1])) for x, y in fp]
+        touch = [(x, y, k) for (x, y), k in zip(fp, near_k) if math.hypot(x - q[k][0], y - q[k][1]) <= near]
+        # точка у угла (рядом с несдвинутой стеной, но в пределах near от сдвинутой части) не мешает: стеллаж
+        # вдоль сдвинутой стены упирается торцом в соседнюю (Склад, 09.12 — стоял в 0,85 м от стены)
+        far = [k for x, y, k in touch if not dv[k] and
+               min(math.hypot(x - q[m][0], y - q[m][1]) for m in mv) > near]
+        if far and len(far) * 2 >= len(touch): continue
+        out = []
+        for x, y in fp:
+            k = min(mv, key=lambda k: math.hypot(x - q[k][0], y - q[k][1]))
+            nx, ny = x + moved[k][0] - q[k][0], y + moved[k][1] - q[k][1]
+            if far or not pip((nx, ny), moved):              # у угла не заходить в соседнюю стену: назад до контура
+                lo, hi = 0.0, 1.0
+                for _ in range(20):
+                    t = (lo + hi) / 2
+                    if pip((x + (nx - x) * t, y + (ny - y) * t), moved): lo = t
+                    else: hi = t
+                if not pip((nx, ny), moved): nx, ny = x + (nx - x) * lo, y + (ny - y) * lo
+            out.append((nx, ny))
+        fp = out
+    return fp
+
+
 # ---------------------------------------------------------------- маршруты v2.1 (ломаные из Blender, как в эскизе дуг)
 OLD = {
  "R1": ("кабинет → площадка", [[20.5,0,4],[26.7,0,4]], None),
@@ -213,6 +342,12 @@ P = dict(
                                  # служебные малые, жилые небольшие, зал на 9 человек; двери на месте (см. SMALL ниже)
     stair_arc=True,              # ST-B (автор 06.12): общая лестница по дуге R 11,45 м; False — хордой, как в v2.1
     shaft_arc=True,              # ST-C (автор 06.12, «сначала сломанную по дуге»): шахта и восточная лестница по дуге R 20,2
+    rp_cut=True,                 # RP-B (автор 09.12, «бессмысленный пустой угол»): без выступа поста за торцом шахты
+    map_clean=False,             # MC (10.12, только карта эксперимента): кабинет, анкеты, хоз. — прямоугольники (у сектора стены
+                                 # сходятся клином — «рандомные углы»), стена служебного коридора огибает ниши одним контуром
+    wing_n=5,                    # WN (автор 11.12, принято): пар жилых в блоке; 5 — восемь жилых (сотрудники 1–4, добровольцы 5–8),
+                                 # душевая и санузлы — последней парой, шлюз дальше по дуге, конец тоннеля на месте
+    us_fill=True,                # US-D (автор 09.12, «много пустого места»): кросс, вторая стойка и шкаф в узле связи
 )
 
 
@@ -236,10 +371,15 @@ SMALL = dict(
     us_w=2.0, us_e=30.5,        # узел связи: сектор у двери 2 м, у шахты — до x 30,5
     kl=(3.4, 3.4),              # кладовая
     rp_len=4.6,                 # радиопост вдоль внутренней стены (было 6,8)
+    us_d=0.6,                   # US-D (09.12): узел связи на сколько мельче (дальняя стена ближе к шахте), м
     kit_pt=(-4.6, 5.6),         # где Габриэль на кухне (дальний угол)
     tech_pt=(-0.9, -2.0),       # Дэн у панели отметки
     med_pt=(-21.6, -2.45),      # Кейт у терминала медкабинета (стул у стола)
 )
+# пробы вариантов без правки файла: RING_VARIANT='{"P": {...}, "SMALL": {...}}' (макет и проверки читают те же значения)
+import os as _os, json as _json
+_RV = _json.loads(_os.environ.get("RING_VARIANT", "{}"))
+P.update(_RV.get("P", {})); SMALL.update(_RV.get("SMALL", {}))
 
 
 def build(p=None):
@@ -278,6 +418,9 @@ def build(p=None):
     # ================= НИЖНИЙ
     sp("Узел переходов", "low", "serv", "corr", [rect(mF, 1.8, 3.9, -9.4, 5.0)], mF, (1.8, 3.9, -9.4, 5.0),
        vaults=[("line", mF.P(2.85, -9.4), mF.P(2.85, 5.0), 2.1)])
+    # AX-C2 (автор 09.12): аварийный выход — за торцевой стеной узла переходов (0,3 м), той же ширины, 3,0 м вглубь;
+    # шахта с трапом — в дальнем конце, трап поднимается от узла наружу (на карте — в сторону пустоты)
+    sp("Аварийный выход", "low", "serv", "room", [rect(mF, 1.8, 3.9, 5.3, 8.3)], mF, (1.8, 3.9, 5.3, 8.3))
     fe = lambda r: math.asin(1.0 / r)                            # восточная стена F (x = 3,9) в угле
     fw = lambda r: -math.asin(1.1 / r)                           # западная (x = 1,8)
     e0 = (4.2 - XF) / RS
@@ -299,8 +442,11 @@ def build(p=None):
         wall = lambda ph: 18.4 / math.cos(ph - phiS)             # прямая стена шахты
         ph_c = phiS + math.acos(18.4 / rp_cap)
     poly = [W(rp_a + (gEnd - rp_a) * i / 30, rp_in) for i in range(31)]
-    poly += [W(gEnd, rp_cap)] + [W(gEnd - (gEnd - ph_c) * i / 6, rp_cap) for i in range(1, 7)]
-    poly += [W(ph_c - (ph_c - rp_a) * i / 40, wall(ph_c - (ph_c - rp_a) * i / 40)) for i in range(0 if p["shaft_arc"] else 1, 41)]
+    if p.get("rp_cut"):                                          # без выступа: внешняя стена — по линии стены шахты до торца G
+        poly += [W(gEnd - (gEnd - rp_a) * i / 40, wall(gEnd - (gEnd - rp_a) * i / 40)) for i in range(41)]
+    else:
+        poly += [W(gEnd, rp_cap)] + [W(gEnd - (gEnd - ph_c) * i / 6, rp_cap) for i in range(1, 7)]
+        poly += [W(ph_c - (ph_c - rp_a) * i / 40, wall(ph_c - (ph_c - rp_a) * i / 40)) for i in range(0 if p["shaft_arc"] else 1, 41)]
     sp("Радиопост", "low", "work", "room", [poly], None, (26.3, 33.5, -7.5, -1.8))
     M["Радиопост"].geo = dict(a=rp_a, b=gEnd, r_in=rp_in, cap=rp_cap, ph_c=ph_c, phiS=phiS)
     # машинный зал и холодный склад — между G и E
@@ -320,10 +466,11 @@ def build(p=None):
     u0 = phiS - uw / 23.8; ul = ue - SX_OLD
     poly = [W(u0 + (phiS - u0) * i / 30, 22.0) for i in range(31)]
     poly += [mSh.P(SX_OLD + ul * i / 10, 1.8) for i in range(1, 11)]
-    poly += [mSh.P(ue, 5.4)] + [mSh.P(ue - ul * i / 10, 5.4) for i in range(1, 11)]
-    poly += [W(phiS - (phiS - u0) * i / 30, 25.6) for i in range(1, 31)]
+    ud = SMALL["us_d"] if p["small"] else 0.0; uy, ur = 5.4 - ud, 25.6 - ud
+    poly += [mSh.P(ue, uy)] + [mSh.P(ue - ul * i / 10, uy) for i in range(1, 11)]
+    poly += [W(phiS - (phiS - u0) * i / 30, ur) for i in range(1, 31)]
     sp("Узел связи", "low", "work", "room", [poly],
-       Split(SX_OLD, Room((SX_OLD - uw, 26.0, 1.8, 5.4), (u0, phiS), (22.0, 25.6)), mSh), (SX_OLD - uw, ue, 1.8, 5.4))
+       Split(SX_OLD, Room((SX_OLD - uw, 26.0, 1.8, uy), (u0, phiS), (22.0, ur)), mSh), (SX_OLD - uw, ue, 1.8, uy))
     kd = (13.6 - XF) / RS
     if p["small"]:
         hw, kr1, kold = SMALL["kl"][0] / 2, 21.6 + SMALL["kl"][1], (13.6 - SMALL["kl"][0] / 2, 13.6 + SMALL["kl"][0] / 2, 1.4, 1.4 + SMALL["kl"][1])
@@ -365,27 +512,48 @@ def build(p=None):
     # ================= ВЕРХНИЙ
     sp("Площадка", "up", "stair", "void", [rect(mSh, SX_OLD, 33.5, -1.5, 1.5)], mSh, (26.0, 33.5, -1.5, 1.5))
     c0, c1 = (15.5 - XF) / RS, (25.7 - XF) / RS
-    sp("Восточный служебный коридор", "up", "work", "corr", [sector(c0, c1, 19.2, 21.2)], mE, (15.5, 25.7, -1.0, 1.0),
-       vaults=[("arc", RS, c0, c1, 2.0)])
-    sp("ниша С", "up", "work", "room", [sector((19 - XF) / RS, (22 - XF) / RS, 21.1, 21.9)], mE, (19.0, 22.0, 1.0, 1.7))
-    sp("ниша Ю", "up", "work", "room", [sector((19 - XF) / RS, (22 - XF) / RS, 18.5, 19.3)], mE, (19.0, 22.0, -1.7, -1.0))
+    if p["map_clean"]:          # MC: один контур — стена коридора заходит в ниши (19…22, глубина до r 18,5 и 21,9)
+        n0, n1 = (19 - XF) / RS, (22 - XF) / RS
+        def arc(a, b, r): k = max(2, int(abs(b - a) * r / 0.25) + 1); return [W(a + (b - a) * i / k, r) for i in range(k + 1)]
+        outer = arc(c0, n0, 21.2) + arc(n0, n1, 21.9) + arc(n1, c1, 21.2)
+        inner = arc(c1, n1, 19.2) + arc(n1, n0, 18.5) + arc(n0, c0, 19.2)
+        sp("Восточный служебный коридор", "up", "work", "corr", [outer + inner], mE, (15.5, 25.7, -1.0, 1.0),
+           vaults=[("arc", RS, c0, c1, 2.0)])
+    else:
+        sp("Восточный служебный коридор", "up", "work", "corr", [sector(c0, c1, 19.2, 21.2)], mE, (15.5, 25.7, -1.0, 1.0),
+           vaults=[("arc", RS, c0, c1, 2.0)])
+    if not p["map_clean"]:      # MC: ниши — часть контура коридора, своих помещений нет
+        sp("ниша С", "up", "work", "room", [sector((19 - XF) / RS, (22 - XF) / RS, 21.1, 21.9)], mE, (19.0, 22.0, 1.0, 1.7))
+        sp("ниша Ю", "up", "work", "room", [sector((19 - XF) / RS, (22 - XF) / RS, 18.5, 19.3)], mE, (19.0, 22.0, -1.7, -1.0))
     sp("Поворот", "up", "work", "corr", [rect(mT, 14.0, 16.0, -4.0, 1.0)], mT, (14.0, 16.0, -4.0, 1.0),
        vaults=[("line", mT.P(15.0, -4.0), mT.P(15.0, 1.0), 2.0)])
     pk = (20.5 - XF) / RS
     cw, cd = SMALL["boss"] if p["small"] else (4.6, 7.2)
     kab = (pk - cw / 2 / (18.2 - cd / 2), pk + cw / 2 / (18.2 - cd / 2))
     cold = (20.5 - cw / 2, 20.5 + cw / 2, -2.0 - cd, -2.0)
-    sp("Кабинет руководителя", "up", "work", "room", [sector(*kab, 18.2 - cd, 18.2)],
-       Room(cold, kab, (18.2 - cd, 18.2)), cold)
+    if p["map_clean"]:
+        mK = rigid_at(20.5, -2.0, pk, 18.2)
+        sp("Кабинет руководителя", "up", "work", "room", [rect(mK, *cold)], mK, cold)
+    else:
+        sp("Кабинет руководителя", "up", "work", "room", [sector(*kab, 18.2 - cd, 18.2)],
+           Room(cold, kab, (18.2 - cd, 18.2)), cold)
     aw, ad = SMALL["ank"] if p["small"] else (4.0, 4.0)
     ank = (pk - aw / 2 / (22.2 + ad / 2), pk + aw / 2 / (22.2 + ad / 2))
     aold = (20.5 - aw / 2, 20.5 + aw / 2, 2.0, 2.0 + ad)
-    sp("Комната анкет", "up", "work", "room", [sector(*ank, 22.2, 22.2 + ad)],
-       Room(aold, ank, (22.2, 22.2 + ad)), aold)
+    if p["map_clean"]:
+        mA = rigid_at(20.5, 2.0, pk, 22.2)
+        sp("Комната анкет", "up", "work", "room", [rect(mA, *aold)], mA, aold)
+    else:
+        sp("Комната анкет", "up", "work", "room", [sector(*ank, 22.2, 22.2 + ad)],
+           Room(aold, ank, (22.2, 22.2 + ad)), aold)
     ph_hz = (24.25 - XF) / RS                                   # дверь хоз. — посередине его стены, как в v2.1
     hz = (ph_hz - 1.45 / 23.85, ph_hz + 1.45 / 23.85)
-    sp("Хоз. помещение", "up", "serv", "room", [sector(*hz, 21.5, 26.2)],
-       Room((22.8, 25.7, 1.3, 6.0), hz, (21.5, 26.2)), (22.8, 25.7, 1.3, 6.0))
+    if p["map_clean"]:
+        mH = rigid_at(24.25, 1.3, ph_hz, 21.5)
+        sp("Хоз. помещение", "up", "serv", "room", [rect(mH, 22.8, 25.7, 1.3, 6.0)], mH, (22.8, 25.7, 1.3, 6.0))
+    else:
+        sp("Хоз. помещение", "up", "serv", "room", [sector(*hz, 21.5, 26.2)],
+           Room((22.8, 25.7, 1.3, 6.0), hz, (21.5, 26.2)), (22.8, 25.7, 1.3, 6.0))
     # общая лестница наверху: площадка и проём марша (жёстко)
     sp("Общая лестница (верх)", "up", "stair", "room", [rect(mSt, -7.7, -5.9, -9.6, -7.4)], mSt, (-7.7, -5.9, -9.6, -7.4))
     sp("Проём общей лестницы", "up", "stair", "void", [rect(mSt, -6.0, 1.9, -9.6, -7.9)], mSt, (-6.0, 1.9, -9.6, -7.9))
@@ -442,15 +610,17 @@ def build(p=None):
     rim = ri0                                                    # ширина жилой задаётся у дальней (узкой) стены
     pitch = (rw + p["gap_in"]) / rim
     start = H0 - 0.5 / rim
-    names_in = ["Жилая 1", "Жилая 3", "Жилая 5", "Душевая"]        # старые западные → внутрь
-    names_out = ["Жилая 2", "Жилая 4", "Жилая 6", "Санузлы"]       # старые восточные → наружу
+    NW = p.get("wing_n", 4)
+    names_in = [f"Жилая {2 * k + 1}" for k in range(NW - 1)] + ["Душевая"]   # старые западные → внутрь
+    names_out = [f"Жилая {2 * k + 2}" for k in range(NW - 1)] + ["Санузлы"]  # старые восточные → наружу
     OLDR = {"Жилая 1": (-18.2, -14.3, 0.3, 3.7), "Жилая 3": (-18.2, -14.3, 4.0, 7.4), "Жилая 5": (-18.2, -14.3, 7.7, 11.1),
             "Душевая": (-18.2, -14.3, 11.4, 14.8), "Жилая 2": (-11.7, -7.8, 0.3, 3.7), "Жилая 4": (-11.7, -7.8, 4.0, 7.4),
-            "Жилая 6": (-11.7, -7.8, 7.7, 11.1), "Санузлы": (-11.7, -7.8, 11.4, 14.8)}
+            "Жилая 6": (-11.7, -7.8, 7.7, 11.1), "Санузлы": (-11.7, -7.8, 11.4, 14.8),
+            "Жилая 7": (-18.2, -14.3, 11.4, 14.8), "Жилая 8": (-11.7, -7.8, 11.4, 14.8)}   # WN: свои карты комнат
     centers = []
     wing = p.get("wing", "gaps")
     if wing == "gaps":
-        for i in range(4):
+        for i in range(NW):
             pcen = start - rw / 2 / rim - i * pitch
             centers.append(pcen)
             for nm, (r0_, r1_) in ((names_in[i], (ri0, ri1)), (names_out[i], (ro0, ro1))):
@@ -471,7 +641,7 @@ def build(p=None):
         st0 = H0 - 0.5 / ri1
         off = pa / 2 if wing == "stagger" else 0.0
         WROOMS[:] = []
-        for i in range(4):
+        for i in range(NW):
             for nm, (r0_, r1_), o in ((names_in[i], (ri0, ri1), 0.0), (names_out[i], (ro0, ro1), off)):
                 b1 = st0 - i * pa - o; b0 = b1 - pa + WT / r0_
                 sp(nm, "up", "live", "room", [sector(b0, b1, r0_, r1_)],
@@ -479,15 +649,15 @@ def build(p=None):
                 WROOMS.append((nm, b0, b1, r0_, r1_))
             centers.append(st0 - (i + 0.5) * pa)
         endA = min(w[1] for w in WROOMS) - 0.3 / rA
+    endA4 = endA + (NW - 4) * (pa if wing != "gaps" else pitch)     # WN: где был шлюз при 4 парах — конец тоннеля держим там
     # шлюз, аварийный выход, тоннель — дальше по дуге
     sl1 = endA; sl0 = sl1 - 3.7 / rA
     aw0, aw1 = rA - 2.0 - 0.3 - 2.9, rA - 2.0 - 0.3
     av1 = sl1; av0 = av1 - 2.3 / ((aw0 + aw1) / 2)
-    tn1 = sl0 - 0.3 / rA; tn0 = tn1 - 11.7 / rA
+    tn1 = sl0 - 0.3 / rA; tn0 = (endA4 - 3.7 / rA) - 0.3 / rA - 11.7 / rA
     sp("Шлюз", "up", "serv", "room", [sector(sl0, sl1, rA - 2.0, rA + 2.0)],
        Room((-15.0, -11.0, 15.3, 19.0), (sl0, sl1), (rA - 2.0, rA + 2.0), ax_phi="y", sg_phi=-1), (-15.0, -11.0, 15.3, 19.0))
-    sp("Аварийный выход", "up", "serv", "room", [sector(av0, av1, aw0, aw1)],
-       Room((-18.2, -15.3, 15.3, 17.6), (av0, av1), (aw0, aw1), ax_phi="y", sg_phi=-1), (-18.2, -15.3, 15.3, 17.6))
+    # аварийный выход (BP2-B у шлюза) перенесён в торец узла переходов, нижний уровень (AX-C2, автор 09.12)
     a0_ = H0 + 0.25 / rA; a1_ = sl1 + 0.3 / rA                 # A заходит в зал (открытый стык)
     LA = (a0_ - a1_) * rA
     mA = Lin("y", 0.0, H0, rA, sg=-1, sc=-13.0, kr=wA / 2.0, ka=((H0 - a1_) * rA) / 15.0)
@@ -504,16 +674,16 @@ def build(p=None):
         u = m.axis(x, y, "y" if ax == "x" else "x")            # направление прохода
         D.append(Door(lvl, pt, math.atan2(u[1], u[0]), w, zone, between, depth=depth, name=f"{between[0]}|{between[1]}"))
 
-    for i in range(4):
+    for i in range(NW):
         for nm, xd in ((names_in[i], -14.15), (names_out[i], -11.85)):
             yd = (OLDR[nm][2] + OLDR[nm][3]) / 2
             door("up", nm, xd, yd, "y", 0.9, "live", (nm, "Коридор жилого блока"))
     door("up", "Шлюз", -13.0, 15.15, "x", 1.2, "serv", ("Шлюз", "Коридор жилого блока"))
     door("up", "Шлюз", -13.0, 19.15, "x", 1.6, "serv", ("Шлюз", "Тоннель к порталу (BP1)"))
-    door("up", "Аварийный выход", -15.15, 16.45, "y", 0.9, "serv", ("Аварийный выход", "Шлюз"))
     door("up", None, -8.3, -8.5, "y", 1.4, "stair", ("Общая лестница (верх)", "Общая зона"), mp=mSt, depth=2.4)
-    door("up", None, 20.5, -1.85, "x", 1.0, "work", ("Кабинет руководителя", "ниша Ю"), mp=mE)
-    door("up", None, 20.5, 1.85, "x", 1.0, "work", ("Комната анкет", "ниша С"), mp=mE)
+    nS, nJ = ("Восточный служебный коридор",) * 2 if p["map_clean"] else ("ниша С", "ниша Ю")
+    door("up", None, 20.5, -1.85, "x", 1.0, "work", ("Кабинет руководителя", nJ), mp=mE)
+    door("up", None, 20.5, 1.85, "x", 1.0, "work", ("Комната анкет", nS), mp=mE)
     door("up", None, 25.85, 0.0, "y", 1.0, "stair", ("Восточный служебный коридор", "Площадка"), mp=mE)
     door("up", "Медкабинет", -18.15, -3.2, "y", 1.0, "work", ("Медкабинет", "Общая зона"))
     door("up", "Склад мед.", -18.15, -8.3, "y", 1.0, "work", ("Склад мед.", "Общая зона"))
@@ -534,6 +704,7 @@ def build(p=None):
     door("low", None, 25.0, 1.4, "x", 1.0, "work", ("Нижний коридор", "Узел связи"), mp=mE)
     door("low", None, 4.05, 0.0, "y", 1.6, "serv", ("Узел переходов", "Нижний коридор"), mp=mF)
     door("low", None, 4.05, -6.0, "y", 1.6, "serv", ("Узел переходов", "Западная галерея"), mp=mF)
+    door("low", None, 2.85, 5.15, "x", 0.9, "serv", ("Узел переходов", "Аварийный выход"), mp=mF)
 
     maps = dict(F=mF, St=mSt, Sh=mSh, T=mT, E=mE, G=mG, B=mB, A=mA, K=mK, MK=mMK)
     model = dict(M=M, D=D, maps=maps, phiT=phiT, phiS=phiS, gD=gD, gEnd=gEnd, p=p)
@@ -585,7 +756,9 @@ def routes(md):
      "R10": RADIO + [F0] + RING[1:],
      "R11": RADIO + EAST + UPST,
      "R12": [LAND, C_S, ARC(RS), C0, TB, ARC(17.2), E1, MDOOR, MED],
-     "R13": [MED, MDOOR, DS, TOP, FOOT, F0, P3(mp["F"], 2.9, 3.5, 0), P3(mp["F"], 1.75, 3.5, 0), KIT[0]],
+     # R13 — 11.12 (автор принял 46,1 м): зал в обход обеденного стола через середину, на кухне — между шкафом и столом
+     "R13": [MED, MDOOR] + ([("p", (-14.4, -7.85, 4))] if md["p"]["small"] else []) + [DS, TOP, FOOT, F0, P3(mp["F"], 2.9, 3.5, 0),
+             P3(mp["F"], 1.75, 3.5, 0)] + ([("p", (-22.0, 10.9, 0))] if md["p"]["small"] else []) + [KIT[0]],
      "R14": [P3(mp["E"], 25, 1.4, 0), P3(mp["E"], 25, 0, 0), ARC(RS), A3(phiS, RS, 0), P3(mp["Sh"], 32.3, -0.3, 0)],
      "R15": [TOP, DS, KN, E1, ARC(17.2), TB],
      "R16": [P3(M["Кабинет координатора"].map, -5, 0, 4), P3(mp["B"], -5, -3, 4), ARC(17.2), TB, C0, ARC(RS), C_S, LAND],
@@ -779,6 +952,18 @@ FURN_FIX = {
     ("Машинный зал (агрегаты)", "фильтровентиляция", 14.0): (15.43, 17.03, -2.4, -1.3),
     ("Машинный зал (агрегаты)", "резервуар", 23.5): (23.5, 25.3, -3.4, -1.4),   # к внешней стене: зал короче у шахты, дверь G рядом
     ("Шлюз", "скамья", -15.0): (-15.0, -14.6, 17.6, 18.95),
+    # Медкабинет — как на принятом кадре 39-1 (автор 10.12: «сверху повтори его»): стол по центру дальней стены,
+    # копир на тумбе — в дальнем правом углу отдельно (0,55 м до стола), шкаф справа у двери, кушетка вдоль левой стены
+    # головой к дальней, щит ключей — левая стена у двери; раковины на 39-1 нет
+    ("Медкабинет", "стол медика", -22.7): (-22.7, -21.95, -4.0, -2.4),
+    ("Медкабинет", "стул", -21.77): (-21.77, -21.33, -3.42, -2.98),
+    ("Медкабинет", "спинка", -21.39): (-21.39, -21.33, -3.42, -2.98),
+    ("Медкабинет", "кушетка", -22.7): (-22.6, -20.7, -5.2, -4.55),
+    ("Медкабинет", "тумба копира", -21.85): (-22.7, -22.1, -1.85, -1.25),
+    ("Медкабинет", "копир", -21.8): (-22.65, -22.15, -1.8, -1.3),
+    ("Медкабинет", "стеклянный шкаф", -21.0): (-20.2, -18.9, -1.7, -1.25),
+    ("Медкабинет", "щит ключей", -19.3): (-19.7, -19.1, -5.25, -5.21),
+    ("Медкабинет", "раковина", -19.9): None,
 }
 # SZ-B: мебель уменьшенных комнат расставлена заново (старые координаты новых прямоугольников, см. build()).
 # (помещение, имя, x0, x1, y0, y1, z0, z1); цвет берётся у вещи с тем же именем из FURN v2.1.
@@ -814,7 +999,7 @@ def _small_furn():
     f(M, "тумба копира", -21.85, -21.25, -1.85, -1.25, 0.0, 0.6)
     f(M, "копир", -21.8, -21.3, -1.8, -1.3, 0.6, 0.95)
     f(M, "стеклянный шкаф", -21.0, -19.7, -1.7, -1.25, 0.0, 1.9)
-    f(M, "щит ключей", -19.3, -18.8, -1.29, -1.25, 1.3, 1.75)
+    f(M, "щит ключей", -21.15, -20.65, -5.25, -5.21, 1.33, 1.78)   # 09.12, FINAL 39-1: левая от двери (южная) стена, центр ≈ 1,55 м; ближе к двери выходит из угла 18 мм
     f(M, "раковина", -19.9, -19.4, -5.25, -4.8, 0.0, 0.85)
     S = "Склад мед."                      # −22,7…−18,3 × −9,8…−6,8; дверь у −18,3, y −8,3
     f(S, "стеллаж", -22.7, -22.2, -9.6, -7.0, 0.0, 2.0)
@@ -878,8 +1063,13 @@ def _small_furn():
     f(Mz, "генератор", 12.5, 16.0, -3.6, -2.0, 0.0, 1.6)
     f(Mz, "фильтровентиляция", 16.4, 17.8, -2.4, -1.3, 0.0, 2.2)
     U = "Узел связи"                      # 24,0…30,5 × 1,8…5,4; дверь — юг, x 25,0; стена шахты — y 1,8 при x > 26
-    f(U, "стойка аппаратуры", 26.6, 28.0, 4.8, 5.4, 0.0, 2.0)
-    f(U, "стол", 28.4, 30.0, 4.7, 5.4, 0.0, 0.75); ch(U, 29.2, 4.3, "N")
+    d = SMALL["us_d"]                     # мельче — вещи у дальней стены едут вместе с ней
+    f(U, "стойка аппаратуры", 26.6, 28.0, 4.8 - d, 5.4 - d, 0.0, 2.0)
+    f(U, "стол", 28.4, 30.0, 4.7 - d, 5.4 - d, 0.0, 0.75); ch(U, 29.2, 4.3 - d, "N")
+    if P.get("us_fill"):                  # US-B: кросс у западного торца, вторая стойка в ряд, шкаф у восточного торца
+        f(U, "кросс", 24.0, 24.45, 2.7, 5.2 - d, 0.0, 2.0)
+        f(U, "стойка аппаратуры", 25.0, 26.4, 4.8 - d, 5.4 - d, 0.0, 2.0)
+        f(U, "шкаф", 29.9, 30.5, 2.2, 3.3, 0.0, 2.0)
     f(U, "заслонка кабельного ввода", 26.4, 27.2, 1.8, 1.9, 0.5, 1.2)
     f(U, "заслонка вентиляции", 28.4, 29.4, 1.8, 1.9, 1.6, 2.3)
     return F
@@ -926,7 +1116,7 @@ def _wing_furn():
         f(room, "стул", x - 0.22, x + 0.22, y - 0.22, y + 0.22, 0.0, 0.46)
         bx = {"E": (x - 0.22, x - 0.16, y - 0.22, y + 0.22), "W": (x + 0.16, x + 0.22, y - 0.22, y + 0.22)}[face]
         f(room, "спинка", *bx, 0.46, 0.92)
-    Y = {1: 0.3, 3: 4.0, 5: 7.7, 2: 0.3, 4: 4.0, 6: 7.7}
+    Y = {1: 0.3, 3: 4.0, 5: 7.7, 2: 0.3, 4: 4.0, 6: 7.7, 7: 11.4, 8: 11.4}   # 7, 8 — WN (при wing_n=5)
     for n, y0 in Y.items():
         nm = f"Жилая {n}"; y1 = y0 + 3.4; yc = (y0 + y1) / 2
         if n % 2:                                   # внутренняя
@@ -934,6 +1124,23 @@ def _wing_furn():
         else:                                       # внешняя
             far, s = -7.8, -1; near = -11.7
         bx = lambda a, b: (min(far + s * a, far + s * b), max(far + s * a, far + s * b))
+        if True:                                    # автор 10.12 (и жилая 1 — 11.12, у каждого своя комната): одна односпальная кровать (~0,9 м), как простой номер отеля
+            if n % 2:                               # внутренняя (клин): кровать по центру изголовьем к дальней
+                f(nm, "кровать", *bx(0.0, 2.0), yc - 0.45, yc + 0.45, 0.0, 0.45)
+                f(nm, "изголовье", *bx(0.0, 0.06), yc - 0.45, yc + 0.45, 0.45, 1.0)
+                f(nm, "тумбочка", *bx(0.0, 0.42), yc + 0.55, yc + 0.97, 0.0, 0.55)
+                f(nm, "шкаф", near - 0.85, near - 0.25, y0 + 0.5, y0 + 1.4, 0.0, 2.0)   # автор 11.12: шкаф врезался в стену — от стен
+                f(nm, "столик", near - 0.8, near - 0.2, y1 - 1.25, y1 - 0.5, 0.0, 0.74)
+                ch(nm, near - 1.15, y1 - 0.87, "E")
+            else:                                   # внешняя (широкая, неглубокая): изголовьем к боковой стене
+                f(nm, "кровать", *bx(0.0, 0.82), y0, y0 + 2.0, 0.0, 0.45)
+                f(nm, "изголовье", *bx(0.0, 0.82), y0, y0 + 0.06, 0.45, 1.0)
+                f(nm, "тумбочка", *bx(1.8, 2.25), y0, y0 + 0.45, 0.0, 0.55)   # у изголовья со стороны двери
+                f(nm, "столик", *bx(0.0, 0.6), yc + 0.4, yc + 1.0, 0.0, 0.74)
+                f(nm, "шкаф", *bx(0.0, 1.0), y1 - 0.6, y1, 0.0, 2.0)
+                ch(nm, far - 0.95, yc + 0.7, "E")
+                f(nm, "кресло", *bx(3.05, 3.8), y1 - 0.95, y1 - 0.2, 0.0, 0.8)   # автор 11.12: пустой угол у двери — кресло
+            continue
         for yb in ((y0, y0 + 0.9), (y1 - 0.9, y1)):
             f(nm, "кровать", *bx(0.0, 2.0), *yb, 0.0, 0.45)
             f(nm, "изголовье", *bx(0.0, 0.06), *yb, 0.45, 0.95)
@@ -968,7 +1175,7 @@ def furn_world(md, FURN):
         for it in FURN: cols.setdefault((it[0], it[1]), it[8]); cols.setdefault(it[1], it[8])
         FURN = [it for it in FURN if it[0] not in WING_ROOMS] +                [(r, n, *c, cols.get((r, n), cols.get(n, (0.5, 0.5, 0.5, 1)))) for r, n, *c in WING_FURN]
     for room, name, x0, x1, y0, y1, z0, z1, col in FURN:
-        if room == "Радиопост": continue
+        if room == "Радиопост" or room not in M: continue   # жилые 7, 8 — только при wing_n=5
         key = (room, name, round(x0, 2))
         if key in FURN_FIX:
             if FURN_FIX[key] is None: continue
@@ -979,6 +1186,7 @@ def furn_world(md, FURN):
             fp = bent_poly(m, x0, x1, y0, y1)
         else:
             fp = obb(m.P(cx, cy), m.ang(cx, cy), x1 - x0, y1 - y0)
+        fp = flush_furn(md, room, fp)
         out.append((room, name, fp, z0, z1, col))
     for name, c, a, L, d, z0, z1 in rp_furniture(md):
         out.append(("Радиопост", name, obb(c, a, L, d), z0, z1, (0.3, 0.3, 0.3, 1)))
@@ -1119,7 +1327,7 @@ def model():
             t = {r[0]: r for r in route_table(build(dict(phi_H1=h1, phi_m=pm, g_short=mid, small=False)))}
             if t["R3"][4] > 0: lo = mid
             else: hi = mid
-        _CACHE["m"] = build(dict(phi_H1=h1, phi_m=pm, g_short=(lo + hi) / 2))
+        _CACHE["m"] = flush_walls(build(dict(phi_H1=h1, phi_m=pm, g_short=(lo + hi) / 2)))
     return _CACHE["m"]
 
 
