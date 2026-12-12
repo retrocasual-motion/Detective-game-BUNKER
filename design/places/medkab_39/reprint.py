@@ -26,10 +26,11 @@ def warp(art, quad, shape, ss=3):
     return f(a), f(m)
 
 
-def shade(img, quad, k=41):
+def shade(img, quad, k=41, vis=None):
     """Освещённость белого картона: размытие только по светлым нейтральным точкам грани."""
     m = np.zeros(img.shape[:2], np.uint8)
     cv2.fillConvexPoly(m, np.int32(quad), 1)
+    if vis is not None: m = m * (vis > 0).astype(np.uint8)  # только видимая часть грани
     inner = cv2.erode(m, np.ones((5, 5)))
     L = img.mean(2)
     sat = img.max(2) - img.min(2)
@@ -48,8 +49,8 @@ def shade(img, quad, k=41):
     return S, sd
 
 
-def reprint(img, quad, art, region=None, soft=1.0, blur=.7, grain=1.0, seed=3, k=41):
-    S, sd = shade(img, quad, k)
+def reprint(img, quad, art, region=None, soft=1.0, blur=.7, grain=1.0, seed=3, k=41, vis=None):
+    S, sd = shade(img, quad, k, vis)
     a, m = warp((art / 252.).clip(0, 1) ** 1.3, quad, img.shape)
     a = cv2.GaussianBlur(a, (0, 0), blur)
     rng = np.random.default_rng(seed)
@@ -61,6 +62,7 @@ def reprint(img, quad, art, region=None, soft=1.0, blur=.7, grain=1.0, seed=3, k
     r = np.zeros((h, w), np.float32)
     r[int(region[1] * h):int(region[3] * h), int(region[0] * w):int(region[2] * w)] = 1
     rm, _ = warp(r, quad, img.shape)
+    if vis is not None: rm = rm * vis
     rm = cv2.GaussianBlur(rm * (m > .5), (0, 0), soft)[..., None]
     return img * (1 - rm) + new * rm
 
@@ -150,8 +152,65 @@ def frame_39_2():
     Image.fromarray(im.clip(0, 255).astype(np.uint8)).save(BM + "PENDING/39/39-2_v1.png")
 
 
+def frame_39_2_shelf(src=BM + "nb3/mk4_out/39-2s.png", out=BM + "PENDING/39/39-2_v2.png"):
+    """39-2 на полке шкафа: углы граней — из shelf_layout.py (MK4_layout.json), снимок повторяет схему до 2–3 px."""
+    import json
+    im = load(src)
+    F = json.load(open(ART + "MK4_layout.json"))
+    q = {f["name"]: [(x * 1.78, y * 1.78) for x, y in f["quad"]] for f in F}
+    ids = np.asarray(Image.open(ART + "MK4_layout_ids.png"))
+    num = {f["name"]: i + 1 for i, f in enumerate(F)}
+    a = {n: load(ART + f"art_{n}.png") for n in ("back", "front", "real", "fake")}
+    R = (.05, .035, .97, .84); LG = (.05, .035, .62, .16)
+    for i, (f, art, r, k) in enumerate((
+            ("17a:side", "back", R, 60), ("17a:end", "fake", LG, 50), ("18a:side", "back", (.05, .185, .97, .84), 60),
+            ("18a:side", "back", (.05, .06, .475, .165), 60), ("18a:end", "real", R, 50), ("18c:end", "real", (.05, .035, .97, .42), 50), ("18c:end", "real", (0.324, 0.634, 0.476, 0.665), 50),
+            ("18c:side", "back", (.05, .035, .97, .66), 70), ("18d:end", "real", R, 50), ("18d:side", "front", R, 30), ("18b:side", "front", (.35, .22, .62, .285), 40),
+            ("17b:end", "fake", LG, 40), ("17c:end", "fake", LG, 40), ("17c:far", "back", R, 25), ("18e:far", "front", (.05, .6, .97, .84), 30))):
+        v = cv2.resize((ids == num[f]).astype(np.uint8), (im.shape[1], im.shape[0]), interpolation=cv2.INTER_NEAREST)
+        v = cv2.erode(v, np.ones((15, 15)), borderValue=1).astype(np.float32)
+        im = reprint(im, q[f], a[art], r, seed=20 + i, soft=2, blur=.9, k=k, vis=v)
+    Image.fromarray(im.clip(0, 255).astype(np.uint8)).save(out)
+
+
+
+def frame_39_1_shelf(src=BM + "nb3/MK-5_39-1_cab.jpg", out=BM + "PENDING/39/39-1_v3.png"):
+    """39-1: полка с восемью коробками из MK-5 в вырезку (2540,1290,1200×900) кадра 39-1_v2."""
+    import json
+    im = load(src); old = load(ART + "MK5_room.jpg"); k = 2336 / 2212
+    F = json.load(open(ART + "MK5_raw.json")); ids = np.asarray(Image.open(ART + "MK5_raw_ids.png"))
+    q = {f["name"]: f["quad"] for f in F}; num = {f["name"]: i + 1 for i, f in enumerate(F)}
+    poly = lambda P: cv2.fillPoly(np.zeros(im.shape[:2], np.uint8), [np.int32(np.array(P) * k)], 1)
+    post = poly([(1000, 700), (1185, 700), (1120, 1659), (945, 1659)]) | poly([(672, 700), (722, 700), (705, 1659), (612, 1659)])
+    a = {n: load(ART + f"art_{n}.png") for n in ("back", "front", "real", "fake")}
+    R = (.05, .035, .97, .84)
+    for i, (f, art, r) in enumerate((
+            ("18c:far", "front", R), ("18c:end", "real", R), ("18a:far", "front", R), ("18d:end", "real", R), ("18d:side", "front", R),
+            ("17a:end", "fake", (.05, .035, .62, .16)), ("17a:far", "front", R), ("17c:side", "back", R), ("17b:side", "back", R), ("17b:end", "fake", (.05, .035, .62, .16)),
+            ("17c:end", "fake", R), ("18b:side", "front", R))):
+        if f not in q: print("нет грани", f); continue
+        v = ((ids == num[f]) & (post == 0)).astype(np.uint8); v = cv2.erode(v, np.ones((7, 7))).astype(np.float32)
+        if v.sum() < 400: continue
+        im = reprint(im, q[f], a[art], r, seed=40 + i, soft=1.5, blur=.9, k=35, vis=v)
+    z = np.maximum(poly([(722, 740), (1010, 740), (1000, 1000), (960, 1410), (705, 1180)]),
+                   poly([(1165, 780), (1700, 780), (1840, 1350), (1780, 1508), (1125, 1508)]))
+    z = cv2.GaussianBlur(cv2.erode(z, np.ones((5, 5))).astype(np.float32), (0, 0), 2.5)[..., None]
+    print("вне зоны:", np.abs(cv2.GaussianBlur(im - old, (0, 0), 3))[z[..., 0] < .01].mean())
+    new = old * (1 - z) + im * z
+    full = load(BM + "PENDING/39/39-1_v2.png"); d = cv2.resize(new, (1200, 900), interpolation=cv2.INTER_AREA)
+    zz = cv2.resize(z, (1200, 900), interpolation=cv2.INTER_AREA)[..., None]
+    c = full[1290:2190, 2540:3740]; rng = np.random.default_rng(5)
+    d = d + cv2.GaussianBlur(rng.normal(0, 1, (900, 1200)).astype(np.float32), (0, 0), .6)[..., None] * 3.0
+    full[1290:2190, 2540:3740] = c * (1 - zz) + d * zz
+    Image.fromarray(full.clip(0, 255).astype(np.uint8)).save(out)
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "39-1":
         frame_39_1()
     if sys.argv[1] == "39-2":
         frame_39_2()
+    if sys.argv[1] == "39-2s":
+        frame_39_2_shelf()
+    if sys.argv[1] == "39-1s":
+        frame_39_1_shelf()
