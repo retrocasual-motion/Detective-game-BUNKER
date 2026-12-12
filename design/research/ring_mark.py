@@ -2,7 +2,7 @@
 
 python ring_mark.py <вход.mp4> <выход.mp4> <кусок> [сила]   — кусок: P1 P2 P3a P3b P4 P5
 Полоска: кожа светлее и менее розовая, по краям — узкая вмятина. Пока рука в жесте (смаз, ладонь к зрителю),
-полоска гаснет и возвращается, когда рука легла обратно.
+полоски нет; как только рука опустилась — она уже на пальце (GESTURE: палец ведётся покадрово назад от спокойной позы).
 """
 import subprocess, sys
 import cv2, numpy as np
@@ -14,6 +14,8 @@ ARC = {"P1": (1.0, (1264, 755), (1276, 750), (1286.5, 757)),
        "P3b": (5.0, (1264.5, 752), (1275, 747.5), (1287, 755)),
        "P4": (1.0, (1262.5, 752), (1273, 748), (1285, 756)),
        "P5": (0.5, (1263.5, 753), (1275, 749), (1286.5, 756))}
+# жест: (последний спокойный кадр, кадр смаза при подъёме, первый кадр опустившейся руки, первый спокойный кадр)
+GESTURE = {"P2": (32, 35, 50, 71), "P5": (23, 26, 41, 62)}
 X0, Y0, X1, Y1 = 1180, 710, 1310, 830          # зона руки, по которой ищем движение
 CC0, CC1 = .86, .93                            # сходство пальца с опорным: ниже CC0 полоски нет
 K = 4                                          # полоску рисуем крупнее и уменьшаем
@@ -37,6 +39,22 @@ def masks(arc):
     core = 1 / (1 + np.exp(np.clip((d - 2.2) / .55, -30, 30)))  # сама полоска, ~4,4 px, мягкий край
     edge = np.exp(-((d - 3.3) / .9) ** 2)                # едва заметная вмятина по краям
     return core.astype(np.float32), edge.astype(np.float32)
+
+
+def follow(f0, f1, M, arc):
+    """Сдвиг-поворот-масштаб пальца у полоски от кадра f0 к f1 (плотный поток по коже вокруг дуги)."""
+    P = 40; S = 3
+    c = [cv2.resize(cv2.cvtColor(f[Y0 - P:Y1 + P, X0 - P:X1 + P], cv2.COLOR_BGR2GRAY), None, fx=S, fy=S,
+                    interpolation=cv2.INTER_CUBIC) for f in (f0, f1)]
+    dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); fl = dis.calc(c[0], c[1], None)
+    mid = np.mean(np.float32(arc[1:]), 0) - [X0, Y0] + [0, 4]
+    gx, gy = np.meshgrid(np.linspace(-10, 10, 15), np.linspace(-7, 14, 15))
+    p = np.stack([gx.ravel(), gy.ravel()], 1) + mid; p = p @ M[:, :2].T + M[:, 2]
+    q = np.round((p + P) * S).astype(int); q = np.clip(q, 0, [fl.shape[1] - 1, fl.shape[0] - 1])
+    d = fl[q[:, 1], q[:, 0]] / S
+    A, _ = cv2.estimateAffinePartial2D(np.float32(p), np.float32(p + d), method=cv2.RANSAC, ransacReprojThreshold=.6)
+    A = np.vstack([A, [0, 0, 1]]) @ np.vstack([M, [0, 0, 1]])
+    return np.float32(A[:2])
 
 
 def main(src, dst, piece, power=1.0):
@@ -67,13 +85,15 @@ def main(src, dst, piece, power=1.0):
         if cc > .8 and abs(np.linalg.det(M[:, :2]) - 1) < .35:
             A = M[:, :2]; t = M[:, 2] - A @ [fx0, fy0] - PAD
             Ms[i] = np.float32(np.column_stack([A, t])); al[i] = float(np.clip((cc - CC0) / (CC1 - CC0), 0, 1))
-    on = np.float32(al) > .5; i = 0                       # вспышки короче полусекунды среди жеста — убрать
-    while i < len(on):
-        j = i
-        while j < len(on) and on[j] == on[i]: j += 1
-        if on[i] and j - i < fps / 2 and i > 0 and j < len(on): al[i:j] = [0.0] * (j - i)
-        i = j
-    al = cv2.GaussianBlur(cv2.erode(np.float32(al)[:, None], np.ones((5, 1))), (1, 7), 1.5)[:, 0]
+    al = np.float32(al)
+    if piece in GESTURE:
+        up0, up1, dn0, dn1 = GESTURE[piece]
+        al[up1:dn0] = 0
+        for start, stop in ((up0, up1 - 1), (dn1, dn0)):   # вперёд до смаза и назад до опускания
+            st = 1 if stop > start else -1
+            for i in range(start, stop, st):
+                Ms[i + st] = follow(fr[i], fr[i + st], Ms[i], arc); al[i + st] = 1
+        al[up1 - 1] = .6; al[dn0] = .6                    # крайние кадры смазаны движением
     if len(sys.argv) > 5: print(np.round(al[::6], 2).tolist())
     h, w = fr[0].shape[:2]
     pr = subprocess.Popen([FF, "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{w}x{h}", "-r", "24",
@@ -85,6 +105,9 @@ def main(src, dst, piece, power=1.0):
             wh = (X1 - X0, Y1 - Y0)
             c = cv2.warpAffine(core, M, wh, flags=cv2.INTER_CUBIC) * a * power
             e = cv2.warpAffine(edge, M, wh, flags=cv2.INTER_CUBIC) * a * power
+            lab = cv2.cvtColor(f[Y0:Y1, X0:X1], cv2.COLOR_BGR2LAB)
+            sk = ((lab[..., 0] > 145) & (lab[..., 1] > 132)).astype(np.float32)
+            sk = cv2.GaussianBlur(cv2.erode(sk, np.ones((2, 2))), (0, 0), .7); c *= sk; e *= sk
             z = cv2.cvtColor(f[Y0:Y1, X0:X1].astype(np.float32) / 255, cv2.COLOR_BGR2LAB)
             z[..., 0] += 3.0 * c - 1.6 * e
             z[..., 1] += -4.5 * c + 1.0 * e
