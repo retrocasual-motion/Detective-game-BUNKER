@@ -39,6 +39,7 @@ tone=a[1880:1915,2350:2370].mean((0,1))/b[900:1000,500:540].mean((0,1)); tone=to
 sh=cv2.warpAffine(G(la,3.5),np.float32([[1,0,4],[0,1,4]]),(W,H)); a*=(1-.45*sh*wall)[...,None]
 m=(la*wall)[...,None]; a=a*(1-m)+lamp*tone*m; sv(a,'22-12_lamp.png')
 
+RL=.42  # RL-B (автор 13.12): обычный свет остаётся, красная лампа только добавляет
 def red(a,parts,tint=(1.02,.36,.30),dim=.82):
     """красный свет коридора: часть = (многоугольник, сила вверху, сила внизу, мягкость края); тихо, как на 24-05"""
     H,W=a.shape[:2]; t=np.zeros((H,W),np.float32); yy=np.mgrid[:H,:W][0].astype(np.float32)
@@ -47,7 +48,7 @@ def red(a,parts,tint=(1.02,.36,.30),dim=.82):
         u=np.clip((yy-max(p[:,1].min(),0))/np.ptp(np.clip(p[:,1],0,H)),0,1); t=np.maximum(t,G(z.astype(np.float32)/255,f)*(k0+(k1-k0)*u))
     lum=(a@np.float32([.35,.5,.15]))[...,None]; t=t[...,None]
     r=.6*a*np.float32([1.08,.5,.45])+.4*lum*np.float32(tint)
-    return a*(1-t)+r*dim*t
+    t=t*RL; return a*(1-t)+r*dim*t
 K=lambda pts,s,x,y:[(x+p[0]*s,y+p[1]*s) for p in pts]
 a=L(f'{F}/24/24-07.png'); s=3100/1500
 a=red(a,[(K([(205,-5),(398,-5),(392,108),(372,420),(347,775),(345,790),(156,812),(160,700),(183,340)],s,900,0),.92,.62,2.2),

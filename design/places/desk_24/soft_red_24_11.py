@@ -5,7 +5,8 @@ L=lambda p:np.asarray(Image.open(p).convert('RGB')).astype(np.float32)
 a=L(sys.argv[1]); ref=L(sys.argv[3]); H,W=a.shape[:2]; G=lambda v,s:cv2.GaussianBlur(v,(0,0),s)
 yy,xx=np.mgrid[:H,:W].astype(np.float32)
 up=ref[700:900,2900:3200].mean((0,1)); dn=ref[1650:1800,2950:3300].mean((0,1))       # стена и панель при обычном свете, 22-01
-door=(xx>1232)&(xx<2765)&(yy>128)
+hull=np.int32([(1236,142),(1900,131),(2762,135),(2745,1000),(2704,1800),(2650,2800),(2636,2962),(2530,2958),(2506,2862),(1440,2815),(1412,2850),(1394,2896),(1296,2894),(1266,2000),(1246,1129)])   # дверь с наличником
+dm=np.zeros((H,W),np.uint8); cv2.fillPoly(dm,[hull],1); door=dm>0
 sub=6; b=cv2.resize(a,(W//sub,H//sub),interpolation=cv2.INTER_AREA); z=lambda m:cv2.resize(m.astype(np.float32),(W//sub,H//sub),interpolation=cv2.INTER_AREA)
 call=(xx>1010)&(xx<1190)&(yy>1100)&(yy<1300); sat=a[...,2]>a[...,0]                   # пожарная кнопка и бирюзовые полосы — не мерить
 field=[]
