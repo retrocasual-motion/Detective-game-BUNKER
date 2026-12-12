@@ -1,0 +1,64 @@
+<!doctype html>
+<!-- Лист 20, пробы формата вместо справки (13.12, ждёт автора). Быстрые болванки: #A1 лента принтера узла, #B1 распечатка журнала
+     с пометками Коннора (рука — временный шрифт, чистовая будет NB3), #C1 фото экрана терминала. Строки сверены с L214.
+     Снимает design/tools/doc_aging/node_formats.py. -->
+<html lang="ru"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&display=block" rel="stylesheet">
+<style>
+body{margin:0;background:#888}
+#A1{position:relative;width:911px;height:529px;background:#fff;color:#000;overflow:hidden}
+#A1 pre{position:absolute;left:74px;top:44px;margin:0;font:700 15.4px/24px "Courier New",monospace;white-space:pre}
+#L1 i{font-style:normal;float:right}
+#L1{width:290px;height:112px;background:#fdfdfa;color:#1C346E;font:12.5px/17px "Bahnschrift Condensed","Arial Narrow",sans-serif;padding:8px 12px;box-sizing:border-box;border:1.5px solid #1C346E}
+#L1 b{display:block;font-size:13px;border-bottom:1px solid #1C346E;padding-bottom:3px;margin-bottom:5px}
+#L1 span{color:#151515;font:12px/16px "Courier New",monospace;display:block}
+#B1{position:relative;width:816px;height:560px;background:#fdfdfb;color:#161616;overflow:hidden;font:13px/18px Arial,sans-serif}
+#B1 .t{position:absolute;left:64px;right:56px;top:44px}
+#B1 h2{font:700 17px/22px Arial;margin:0 0 2px}
+#B1 .s{font-size:11.5px;color:#444}
+#B1 table{width:100%;border-collapse:collapse;margin-top:18px;font-size:12.5px}
+#B1 th{background:#e4e4e4;text-align:left;font-weight:700;font-size:11px;padding:5px 7px;border:1px solid #aaa}
+#B1 td{padding:8px 7px;border:1px solid #bbb;vertical-align:top}
+#B1 .u{position:absolute;left:64px;right:56px;bottom:26px;font-size:9.5px;color:#666;display:flex;justify-content:space-between}
+#B1 .h{position:absolute;font:500 27px/27px Caveat;color:#1b1b22}
+#B1 .ln{position:absolute;border-bottom:1.8px solid #1b1b22;transform:rotate(-.6deg)}
+#C1{position:relative;width:960px;height:640px;background:#17181a;overflow:hidden}
+#C1 .m{position:absolute;left:52px;top:30px;width:868px;height:640px;background:#23252a;border-radius:16px;transform:perspective(1600px) rotateY(-5deg) rotateX(2deg) rotate(-.8deg)}
+#C1 .scr{position:absolute;left:34px;top:32px;right:34px;bottom:78px;background:#3d4a55;font:14px/20px Tahoma,sans-serif;color:#1a1a1a}
+#C1 .w{position:absolute;left:54px;top:44px;right:54px;bottom:44px;background:#ece9d8;border:2px solid #7c8794}
+#C1 .tt{background:#6d7c2c;color:#fff;padding:7px 12px;font-weight:700}
+#C1 .b{padding:18px 22px}
+#C1 .b div{display:flex;padding:6px 0;border-bottom:1px solid #cfcbb8}
+#C1 .b i{font-style:normal;color:#5d5d52;flex:0 0 150px}
+#C1 .g{position:absolute;inset:0;background:radial-gradient(closest-side at 72% 22%,rgba(255,255,255,.30),transparent),linear-gradient(115deg,transparent 45%,rgba(255,255,255,.07) 46%,transparent 62%)}
+#C1 .d{position:absolute;right:26px;bottom:18px;font:700 21px Consolas,monospace;color:#ffb040}
+</style></head><body>
+<div id="A1"><pre>УЗЕЛ СВЯЗИ  VL-31                                   13.10.2009   Л. 1
+
+                  * * *  ЖУРНАЛ СОЕДИНЕНИЙ  * * *
+
+ВРЕМЯ     КТО            КУДА                   РЕЗУЛЬТАТ        ДЛИТ.
+----------------------------------------------------------------------
+07:35:02  АДМИНИСТРАТОР  ПРЯМАЯ ЛИНИЯ Р.ХЕЙЛ    НЕТ ОТВЕТА        0:41
+                                                ГОЛОСОВАЯ ПОЧТА
+07:36:15  АДМИНИСТРАТОР  ОФИС  ЗАПРОС СВЯЗИ     ОЖИДАЕТ
+09:10:05  03             ОФИС  ДЕЖУРНАЯ ЛИНИЯ   СОЕДИНЕНО         2:25
+09:14:02  ОФИС           ЗАПРОС ОТ 07:36:15     ПРОСМОТРЕН
+----------------------------------------------------------------------</pre></div>
+<div id="L1"><b>Окружное бюро расследований<i>Дело №&nbsp;09-1128</i></b><span>Лента принтера узла связи</span><span>изъята 28.10.2009</span><span>администратор — А. Коул</span><span>журнал за весь день — прил. 7, диск</span></div>
+<div id="B1"><div class="t"><h2>Сервер объекта VL-31 — журнал событий</h2>
+<div class="s">Отбор: 13.10.2009 · учётная запись «администратор» · внешние вызовы и запросы · записей: 2</div>
+<table><tr><th>Время</th><th>Терминал</th><th>Событие</th><th style="width:34%">Результат</th></tr>
+<tr><td>07:35:02</td><td>узел связи, телефон</td><td>внешний вызов: прямая линия Р.&nbsp;Хейла</td><td>нет ответа; голосовая почта; 0:41</td></tr>
+<tr><td>07:36:15</td><td>узел связи</td><td>запрос связи, маршрут 01 (офис)</td><td>просмотрен офисом 09:14:02; ответа нет</td></tr></table></div>
+<span class="ln" style="left:531px;top:157px;width:184px"></span>
+<span class="h" style="left:470px;top:246px;transform:rotate(-2deg)">запись — у оператора, ф. 21</span>
+<span class="h" style="left:66px;top:330px;transform:rotate(-1.5deg)">«администратор» — Коул</span>
+<span class="h" style="left:66px;top:372px;transform:rotate(-1deg)">журнал за весь день — прил. 7, диск</span>
+<span class="h" style="left:560px;top:404px;transform:rotate(-2deg)">02.11 &nbsp;Б. Коннор</span>
+<div class="u"><span>Распечатано 02.11.2009 14:22</span><span>Страница 1 из 1</span></div></div>
+<div id="C1"><div class="m"><div class="scr"><div class="w"><div class="tt">Узел связи — запрос в офис</div><div class="b">
+<div><i>Создан</i>13.10.2009 07:36:15</div><div><i>Кем</i>администратор</div><div><i>Кому</i>офис, маршрут 01</div>
+<div><i>Запрос</i>связаться с узлом</div><div><i>Перед запросом</i>07:35:02 вызов: прямая линия Р. Хейла — нет ответа</div>
+<div><i>Статус</i>просмотрен офисом 13.10.2009 09:14:02</div><div><i>Ответ</i>нет</div></div></div></div></div><div class="g"></div><div class="d">28.10.2009 15:37</div></div>
+</body></html>
