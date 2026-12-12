@@ -8,19 +8,19 @@ const data = JSON.parse(readFileSync(new URL("../bunker_graph_v3.json", import.m
 const g = buildGraph(data);
 const lens = (a, b) => routeVariants(g, a, b).map((v) => [v.name, v.len]);
 
-test("варианты до площадки — числа канона v3 (A-302)", () => {
-  assert.deepEqual(lens("rad_desk", "land"), [["через общую лестницу", 88.1], ["через восточную лестницу", 72.7]]);
-  assert.deepEqual(lens("kit_term", "land"), [["через общую лестницу", 77.3], ["через восточную лестницу", 50.0]]);
-  assert.deepEqual(lens("tech_panel", "land"), [["через общую лестницу", 66.2], ["через восточную лестницу", 46.8]]);
+test("варианты до площадки — числа канона v3 (A-302; RP-B, AX-C2 — граф 11.12)", () => {
+  assert.deepEqual(lens("rad_desk", "land"), [["через общую лестницу", 85.9], ["через восточную лестницу", 70.5]]);
+  assert.deepEqual(lens("kit_term", "land"), [["через общую лестницу", 76.6], ["через восточную лестницу", 49.2]]);
+  assert.deepEqual(lens("tech_panel", "land"), [["через общую лестницу", 65.8], ["через восточную лестницу", 46.4]]);
   assert.deepEqual(lens("co_in", "land"), [["по своему уровню", 37.7]]);
 });
 
 test("до подножия и прочие отрезки канона", () => {
-  assert.equal(shortestPath(g, "rad_desk", "foot").len, 64.6);
-  assert.equal(shortestPath(g, "kit_term", "foot").len, 41.8);
-  assert.equal(shortestPath(g, "tech_panel", "foot").len, 38.7);
+  assert.equal(shortestPath(g, "rad_desk", "foot").len, 62.4);
+  assert.equal(shortestPath(g, "kit_term", "foot").len, 41.1);
+  assert.equal(shortestPath(g, "tech_panel", "foot").len, 38.3);
   assert.equal(shortestPath(g, "land", "med_desk").len, 52.7);
-  assert.equal(shortestPath(g, "med_desk", "kit_term").len, 47.9);
+  assert.equal(shortestPath(g, "med_desk", "kit_term").len, 46.1);   // 11.12: зал в обход обеденного стола (канон R13 принят автором: 46,1)
   assert.equal(shortestPath(g, "com_door", "foot").len, 8.6);
 });
 
@@ -29,14 +29,14 @@ test("щелчок по точке перестраивает путь чере�
   const via = routeVia(g, "kit_term", ["st_top"], "land");
   assert.ok(via.nodes.includes("st_top"));
   assert.ok(via.len > direct.len);
-  assert.equal(via.len, 77.3);
+  assert.equal(via.len, 76.6);   // 11.12: кухня — проход между шкафом и столом
 });
 
 test("время прихода и положение фишки", () => {
   const start = parseTime("8:44:00");
   const p = planToken(g, { from: "rad_desk", to: "land", start, variant: 0, vias: [] });
-  assert.equal(p.len, 88.1);
-  assert.equal(fmt(p.arrive), fmt(start + 88.1 / SPEED));
+  assert.equal(p.len, 85.9);
+  assert.equal(fmt(p.arrive), fmt(start + 85.9 / SPEED));
   assert.equal(positionAt(p, start - 10).state, "before");
   assert.equal(positionAt(p, start + 10).state, "moving");
   assert.ok(Math.abs(positionAt(p, start + 10).s - 30) < 1e-9);
@@ -57,10 +57,10 @@ const at = (id) => { const n = g.nodes.get(id); return { lvl: n.lvl, x: n.x, y: 
 
 test("точки в любом месте: в узлах — те же метры канона", () => {
   const r = planRoute(g, { start: 0, pts: [at("rad_desk"), at("land")] });
-  assert.equal(r.len, 72.7);
+  assert.equal(r.len, 70.5);
   const viaCommon = planRoute(g, { start: 0, pts: [at("rad_desk"), at("st_top"), at("land")] });
-  assert.equal(viaCommon.len, 88.1);
-  assert.equal(planRoute(g, { start: 0, pts: [at("kit_term"), at("foot")] }).len, 41.8);
+  assert.equal(viaCommon.len, 85.9);
+  assert.equal(planRoute(g, { start: 0, pts: [at("kit_term"), at("foot")] }).len, 41.1);
 });
 
 test("точка посреди коридора режет ось, а не срезает угол", () => {
@@ -84,4 +84,34 @@ test("точка на площадке остаётся наверху, не н�
   const cx = pl.reduce((a, p) => a + p[0], 0) / pl.length, cy = pl.reduce((a, p) => a + p[1], 0) / pl.length;
   const L = locate(g, "up", cx, cy);
   assert.ok(L && L.z > g.zTop - 0.3, `z=${L && L.z}`);
+});
+
+test("несколько остановок: стоит до своего выхода, дальше идёт", async () => {
+  const { planTrip, tripAt } = await import("./core.js");
+  const at = (id) => { const n = g.nodes.get(id); return { lvl: n.lvl, x: n.x, y: n.y }; };
+  const a = at("rad_desk"), b = { ...at("land"), stop: true }, c = at("kit_term");
+  const one = planRoute(g, { start: 100, pts: [a, at("land")] });
+  b.dep = 100 + 60;
+  const tr = planTrip(g, { start: 100, pts: [a, b, c] });
+  assert.equal(tr.segs.length, 2);
+  assert.equal(tr.segs[0].len, one.len);
+  assert.equal(tr.segs[1].start, 160);
+  assert.equal(tripAt(tr, 150).state, "stop");
+  assert.ok(Math.hypot(tripAt(tr, 150).x - b.x, tripAt(tr, 150).y - b.y) < 0.6);
+  assert.equal(tripAt(tr, 161).state, "moving");
+  // выход раньше прихода — выходит сразу по приходу, на целой секунде
+  b.dep = 0;
+  const tr2 = planTrip(g, { start: 100, pts: [a, b, c] });
+  assert.equal(tr2.segs[1].start, Math.ceil(one.arrive));
+  // без остановок — как прежде один ход
+  const tr3 = planTrip(g, { start: 100, pts: [a, at("land")] });
+  assert.equal(tr3.segs.length, 1); assert.equal(tr3.arrive, one.arrive);
+  // точка «через» — свой участок (риска на шкале), но без остановки: приход как у одного хода
+  const whole = planRoute(g, { start: 100, pts: [a, at("land"), c] });
+  const tr4 = planTrip(g, { start: 100, pts: [a, at("land"), c] });
+  assert.equal(tr4.segs.length, 2); assert.ok(tr4.segs[1].pass);
+  assert.ok(Math.abs(tr4.arrive - whole.arrive) < 0.1, `${tr4.arrive} vs ${whole.arrive}`);
+  // точку «через» потянули позже — стоит там
+  const tr5 = planTrip(g, { start: 100, pts: [a, { ...at("land"), dep: 170 }, c] });
+  assert.equal(tr5.segs[1].start, 170); assert.ok(!tr5.segs[1].pass);
 });

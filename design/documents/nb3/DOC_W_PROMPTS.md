@@ -261,3 +261,70 @@ DOC-W30-2. Image 1 is page 2 of a scanned two-page police interview transcript. 
 ```
 - Итог (11.12): текст сохранён (extra_ink 28 и 29, text_ok), скоба на стр. 1, на стр. 2 — две прорези с металлом в
   них; угол стр. 1 загнут. Отверстия — `punch_holes.py --seed 3` (обе страницы одинаково). Итог — `30/final/tr30_p1|p2.png`.
+
+## DOC-W31…W36 — протоколы 31–36, по две страницы (картинка 1 — `3X/p1_clean.png`, `p2_clean.png`; /u/0/, 11.12)
+
+Основа — промпты DOC-W30-1 и DOC-W30-2 слово в слово, без загнутого угла (он только у 30). У стр. 2 подпись —
+«the handwritten signature» (у 31 — «the pencil signature»). Вместо угла — своя мелочь (WEAR: по одной на протокол):
+
+| Протокол | Стр. | Добавка в промпт |
+|---|---|---|
+| 31 Моро (снято автором 11.12, FIX-31-2) | 2 | «The woman who signed it in soft pencil left one faint grey graphite fingerprint on the paper just to the right of the signature line: a light, partly transparent smudge about 12 mm across showing a few fingerprint ridges, not touching any text.» |
+| 32 Пирс | 1 | «Before they were stapled, the pages were held by a paperclip: at the top edge, about 7 cm from the left edge, leave the faint pressed mark of that paperclip — a slim rounded loop shape about 3 cm long going down from the top edge, slightly embossed and catching the scanner light, no colour, no rust, the paperclip itself is gone.» |
+| 33 Сато | 1 | «One small tear in the right edge of the sheet, about halfway down: a short nick about 4 mm deep going into the blank margin, its torn paper fibres a little lifted and catching the light, not reaching any text.» |
+| 34 Силва | 1 и 2 | «The office laser printer left a defect: one very pale grey toner streak running straight down the whole height of the page in the blank left margin, about 17 mm from the left edge, about 2 mm wide, slightly uneven and broken in places, very faint, never touching any text.» |
+| 35 Уолш | 1 | «The paper around the staple is slightly torn, as if the pages were once pulled apart: a short tear about 3 mm long from one staple leg towards the corner, the paper there a little lifted and wrinkled.» (скоба — без «pressing the paper») |
+| 36 Харт | 1 | «The sheet was once slid across a desk: along the bottom edge, in the left half, a soft faint grey scuff — a rubbed band about 8 mm high and 8 cm long, lighter towards its ends, only in the blank bottom margin, not touching any text.» |
+
+Опыт прогона: четыре вкладки разом — часть ответов пустые («Called a connector», без картинки) или «Model isn't
+available»; две вкладки — без сбоев. Картинка в фоновой вкладке грузится, только когда вкладку показать (снимок экрана).
+Итог — `3X/final/tr3X_p1|p2.png` (+ `_lit`, `_height`, `_normal`, `_on_desk.jpg`); отверстия `punch_holes.py --seed 3`.
+Проверка текста: extra_ink у 34-1 — 181 (полоса тонера и скоба, текст наш), у остальных ≤ 84.
+
+**FIX-31-2 (11.12).** Автор: Лея подписывает ручкой, не карандашом, отпечаток графита лишний. Отпечаток убран красной
+рамкой (`nb_region_edit.py`, рамка 890,360,1080,580 на `31/nb3_DOC-W31-2_1.jpg` → `31/nb3_DOC-W31-2_2.png`; вне рамки
+средн. 1,7 из 255). Промпт: «FIX-31-2. Image 1 is a scanned page with one red rectangle drawn on it. Only inside the red
+rectangle: remove the grey fingerprint completely, so that area is plain blank white office paper with the same faint paper
+texture, tone and soft scanner shading as the paper right around it. Remove the red rectangle itself. Outside the red
+rectangle change nothing at all: every letter, line, signature and every bit of paper stays exactly as it is, same framing,
+same size.» У протокола 31 своей мелочи теперь нет.
+
+## DOC-W10 — акт приёмки 10 (картинка 1 — чистый лист `10/act10_clean.png`, картинка 2 — референс износа ref_doc_07; 11.12)
+
+Автор 11.12: «ближе к износу референса ref_doc_07, просто не так сильно». Из референса — неровный тон, края темнее,
+мягко загнутый угол, лёгкие потёртости; круг от кружки, планшет, скрепку и ручку — не брать (лист в папке инженера,
+на стол в технической не попадал, ART-150).
+
+```
+DOC-W10. Image 1 is a scanned form document. Keep every letter, number, line, table border, tick mark and signature exactly as it is — do not redraw, retype, move or sharpen any text. Change only the paper. Image 2 is a reference for the kind of paper ageing only — take from it the uneven, slightly greyed paper tone, the softly darker edges and the gently curled corner, but about half as strong: this sheet is two weeks old, it lay at the bottom of a cardboard office folder and was taken out with other sheets several times. Add: soft waviness that catches the scanner light as broad shading, faintly uneven greyish tone across the sheet, edges a little darker and greyer from hands (more along the right edge), the top right corner softly curled up a little, a few faint scuffs and one or two very soft creases (not sharp fold lines). Do not take anything else from image 2: no clipboard, no clip, no pen, no coffee ring, no stains, no handwriting, no stamp. No tears, no holes, no new marks, no extra text. Same framing as image 1: the full sheet, flat scan, seen exactly from above.
+```
+- Итог DOC-W10 (11.12, /u/1/): кадр `10/nb3_DOC-W10_1.jpg` 1696 × 2398 — серый неровный тон, загнутый верхний правый
+  угол, мягкая волна; круга, планшета, пятен нет. Гибрид `nb3_hybrid.py recipes/10.json r10_c …` → `10/act10_w1.png`:
+  «лишние штрихи» 926 px — только нижняя линия бланка стала толще на затемнённом крае (полоски по 1 px), новых знаков
+  нет. Отверстия — `punch_holes.py --seed 1` → `10/final/act10.png`. Вариант 2 ближе к референсу — кодом поверх:
+  края темнее (справа сильнее, −10 %), мягкие пятна тона (±3,5 %), чуть теплее → `10/final/act10_v2_tone.png`.
+  Сравнение 1 / 2 / референс — `.preview/docs-tech-psych/act10_wear_1_2_ref3.jpg`. Ждёт выбора автора.
+- Правка по автору (11.12): «шум общий делает бумагу грязной и тёмной — убрать; загиб мельче».
+  Загиб — красной рамкой (`nb_region_edit.py`, рамка 1400,0,1695,300 в кадре NB3; промпт DOC-W10c: «curl much
+  smaller, about 1.5 cm, soft shadow under it») → `10/nb3_DOC-W10c_paste.png`. Гибрид по нему → `10/act10_w2.png`.
+  Тон и пятна — `design/tools/doc_aging/paper_clean.py act10_w2.png act10_clean.png act10_w2c.png --keep
+  1400,0,1588,260`: пятна σ 2–60 px ×0,25, крупный тон σ 150 ×0,3, волокно как было; в зоне загиба — только сам загиб
+  и тень. Средний тон пустой бумаги 225 → 240. Отверстия → `10/final/act10_c.png`.
+- Автор (11.12): «первый вариант нравится» — бумага как дал NB3, без чистки тона (paper_clean не применяем).
+  Предложен тот же вид с мелким загибом: `10/act10_w2.png` → отверстия → `10/final/act10_s.png`. Ждёт подтверждения.
+- Автор 11.12: «2, маленький загиб» → бумага варианта 1 (NB3 без чистки) с мелким загибом. Пересборка с рукой
+  Дэна («нет», «30.09», HW-D3b): `nb3_hybrid.py recipes/10.json r10_d … act10_w3.png --nb3 nb3_DOC-W10c_paste.png
+  --src r10_c` → отверстия → **`10/final/act10.png`**. Прежние: `final/_prev_bigcurl/` (большой загиб, шрифт),
+  `final/_prev_font/` (маленький загиб, шрифт), пробы чистки — `final/_probes/`. «Лишние штрихи» 925 px — те же
+  утолщения линий бланка в кадре NB3, что в варианте 1; новых знаков и следов шрифта нет (проверено крупно).
+- Автор 11.12: «Принимаю» — акт 10 принят в виде `10/final/act10.png`.
+
+## DOC-W18 — лист 18, отрывной блок офиса (12.12, /u/0/)
+
+Картинка 1 — чистая вёрстка `f18_clean.jpg` (печать тёмно-серая, рука HW-O1). Промпт: все печатные и рукописные
+знаки оставить как есть; поменять только бумагу — тонкая дешёвая бумага блока, чуть тёплая; **верхний край — отрыв от
+клеевого края блока** (неровный, тонкая полоска засохшего клея, волокна), остальные края ровные; лёгкая волна, угол
+справа внизу чуть серее; без пятен, сгибов, отверстий, скоб. Кадр `18/nb3_DOC-W18_1.jpg` → гибрид
+`nb3_hybrid.py recipes/18.json r18_c … f18_w1.png` (лишних штрихов 2 px) → **`18/final/f18.png`**. Отверстий нет: лист
+блока не подшивали.
+- Автор 12.12: «принимается» — лист 18 принят в виде `18/final/f18.png`.

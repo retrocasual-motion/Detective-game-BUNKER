@@ -1,5 +1,6 @@
 """Коды дел на наклейках корешков (кабинет руководителя, 24-08) — наложение после апскейла, не генерация.
-python spine_codes.py SRC OUT   (наклейки ищет сам в области средней полки; коды — опись 25 п. 2)
+python spine_codes.py SRC OUT [x0,y0,x1,y1]   (наклейки ищет сам в области средней полки; коды — опись 25 п. 2;
+ область — в пикселях при ширине 2336; по умолчанию — полка 24-08, для 24-09 — 490,720,1240,975)
 Печатный код сверху наклейки + тонкая линия под ним; наклон по верхнему краю наклейки."""
 import sys, numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -11,6 +12,7 @@ INK = np.array([24, 24, 30], float)
 REG = (205, 700, 345, 820)                     # средняя полка, координаты для ширины 2336
 
 src, out = sys.argv[1], sys.argv[2]
+if len(sys.argv) > 3: REG = tuple(int(v) for v in sys.argv[3].split(','))
 im = Image.open(src).convert("RGB"); a = np.asarray(im).astype(float)
 K = im.size[0] / 2336
 x0, y0, x1, y1 = (int(v * K) for v in REG)

@@ -36,7 +36,7 @@ E:\Projects\
 | Память проектов Studio (подкаст, AE, C4D) | `C:\Users\USER\.claude\projects\E--Projects\memory\`; копия — `E:\Projects\claude-sessions\<дата>\memory-E-Projects-Studio\` |
 | Полные переписки сессий | `E:\Projects\claude-sessions\<дата>\raw-projects\` — копия папок `C:\Users\USER\.claude\projects\…` (jsonl), вне git |
 | Локальные модели картинок | ComfyUI portable `D:\AI\ComfyUI_windows_portable\` (H3-Image, Qwen-Image, SeedVR2 7B), сервер `http://127.0.0.1:8188`, запускать с `PYTHONUTF8=1`; скрипты — `design/tools/comfy/` |
-| Nano Banana 3 (NB3) | Google AI Studio в **Chrome Beta** (`C:\Program Files\Google\Chrome Beta\Application\chrome.exe`) с расширением Claude in Chrome; второй аккаунт автора — адрес `https://aistudio.google.com/u/1/…` (с 09.12); входит в аккаунт только автор |
+| Nano Banana 3 (NB3) | Google AI Studio в **Chrome Beta** (`C:\Program Files\Google\Chrome Beta\Application\chrome.exe`) с расширением Claude in Chrome. **С 12.12 — отдельный профиль Chrome Beta, только под второй аккаунт автора** (тот, что раньше был `/u/1/`); все сессии работают с AI Studio там. В этом профиле аккаунт может стоять под другим номером в адресе (`/u/0/`) — аккаунт сверять по кнопке «Google Account» / метке ULTRA, не по номеру. Если Claude in Chrome видит несколько браузеров — выбрать этот профиль (`list_connected_browsers` / `select_browser`). Первый аккаунт (запас при лимите) — в прежнем профиле. Входит в аккаунт только автор |
 
 Без `bunker-media` Claude видит только тексты: в облаке или на другом компьютере картинок, моделей и карт не будет.
 
