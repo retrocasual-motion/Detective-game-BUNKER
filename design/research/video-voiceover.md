@@ -227,3 +227,6 @@ a neutral American or British accent». Первая попытка — «I enco
   any moment, her eyebrows do not jump, her teeth barely show. After the last word she breathes out softly through her nose
   and the sadness stays on her face until the end. Both hands stay still on her knee; only the fingers of one hand close
   slightly.» В шапке: «She never laughs, grins or smiles.» (без «half-smile»). Текст ответа («мама» / «никто») — решает автор.
+- 12.12: **автор: текст ответа оставить — «Мама, наверное. Она во Франции» (LN-A).** Не выбрано: LN-B «Здесь… никто. Мама
+  во Франции», LN-C «Никто» (повтор «Прочерка» Ника и ответа Мики, слишком прямо о потере), LN-D молчание. Текущий ролик —
+  `r05/R05_LEA_v4_1080_subs.mp4` (и `_nosub`), 50,3 с. Осталось: логотип (LG-A), голос интервьюера и русский дубляж — автор.
