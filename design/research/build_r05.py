@@ -1,27 +1,32 @@
 """Сборка ролика 05 Леи: куски 1080p, каты по концу речи + 1 с, русские субтитры (ASS, жёлто-оранжевые, без фона)."""
 import subprocess, os, sys
+import cv2, numpy as np
 FF = "C:/Program Files/Shutter Encoder/app/Library/ffmpeg.exe"
-D = "E:/Projects/bunker-media/references/locations/interview_set/flow/r05/1080_v2"
+D = "E:/Projects/bunker-media/references/locations/interview_set/flow/r05/1080_v3"
 OUT = sys.argv[1]
 
-# (файл, длина куска, [(начало, конец, текст)]) — время внутри куска
+# (файл, длина куска, [(начало, конец, текст)], [(a, b, k)]) — время внутри исходного куска.
+# Последнее — паузы под вопрос интервьюера: тихий участок a..b доигрывается назад и снова вперёд
+# с замедлением k (Лея просто молчит и смотрит), пауза растёт на 2·(b−a)·k секунд.
 PIECES = [
     ("P1.mp4", 8.9, [(2.2, 4.1, "Мне смотреть в камеру или на вас?"),
                      (5.3, 6.3, "Хорошо."),
-                     (7.2, 8.4, "Лея Моро.")]),
-    ("P2.mp4", 11.5, [(2.5, 5.9, "Из Франции. В Америке живу уже несколько лет."),
-                      (7.95, 9.2, "Преподаю рисование."),
-                      (9.45, 10.9, "В основном взрослым.")]),
-    ("P3a.mp4", 10.25, [(2.35, 5.95, "Хочу понять, каково это — месяц без внешнего мира."),
-                        (7.1, 9.6, "Без новостей, без телефона.")]),
-    ("P3b.mp4", 10.4, [(1.05, 2.55, "И порисовать, наверное."),
-                       (2.6, 5.7, "Сама давно не рисовала."),
-                       (7.6, 9.7, "Может, там получится.")]),
-    ("P4.mp4", 8.15, [(3.4, 5.25, "Мама, наверное."),
-                      (6.05, 7.5, "Она во Франции.")]),
-    ("P5.mp4", 7.7, [(2.15, 4.3, "Не нужно. Всё хорошо."),
-                     (6.15, 7.2, "Merci.")]),
+                     (7.2, 8.4, "Лея Моро.")], []),
+    ("P2.mp4", 8.0, [(1.5, 4.55, "Из Франции. В Америке живу уже несколько лет."),
+                     (5.2, 6.4, "Преподаю рисование."),
+                     (6.5, 7.85, "В основном взрослым.")], [(0.3, 0.8, 1.0), (4.6, 5.04, 1.5)]),
+    ("P3a.mp4", 7.0, [(1.25, 5.25, "Хочу понять, каково это — месяц без внешнего мира."),
+                      (5.3, 6.95, "Без новостей, без телефона.")], [(0.02, 0.28, 1.5), (0.6, 0.9, 1.0)]),
+    ("P3b.mp4", 7.0, [(1.1, 2.75, "И порисовать, наверное."),
+                      (2.8, 5.4, "Сама давно не рисовала."),
+                      (5.45, 6.95, "Может, там получится.")], []),
+    ("P4.mp4", 7.7, [(3.9, 5.3, "Мама, наверное."),
+                     (5.35, 6.9, "Она во Франции.")], []),
+    ("P5.mp4", 7.0, [(1.3, 3.4, "Не нужно. Всё хорошо."),
+                     (5.1, 6.1, "Merci.")], [(0.2, 0.7, 1.0)]),
 ]
+# после какого куска и за сколько кадров закрыть рот перед катом
+EASE = {1: 8, 2: 6}
 
 
 def ts(t):
@@ -40,15 +45,65 @@ ass = ["[Script Info]", "ScriptType: v4.00+", "PlayResX: 1920", "PlayResY: 1080"
 parts = []
 t0 = 0.0
 tmp = os.path.join(D, "_tmp"); os.makedirs(tmp, exist_ok=True)
-for i, (f, cut, cues) in enumerate(PIECES):
+for i, (f, cut, cues, holds) in enumerate(PIECES):
+    shift = lambda t: t + sum(2 * (y - x) * k for x, y, k in holds if t >= y)
     for a, b, text in cues:
-        ass.append(f"Dialogue: 0,{ts(t0 + a)},{ts(t0 + min(b, cut))},Sub,,0,0,0,,{text}")
+        ass.append(f"Dialogue: 0,{ts(t0 + shift(a))},{ts(t0 + shift(min(b, cut)))},Sub,,0,0,0,,{text}")
     p = os.path.join(tmp, f"p{i}.mp4")
-    subprocess.run([FF, "-v", "error", "-y", "-i", os.path.join(D, f), "-t", f"{cut:.2f}",
+    segs = []  # (a, b, k, задом наперёд)
+    pos = 0.0
+    for x, y, k in holds:
+        segs += [(pos, y, 1, False), (x, y, k, True), (x, y, k, False)]
+        pos = y
+    segs.append((pos, cut, 1, False))
+    fc = []
+    for n, (x, y, k, rev) in enumerate(segs):
+        slow = f",setpts={k}*PTS,minterpolate=fps=24:mi_mode=mci" if k != 1 else ""
+        fc.append(f"[0:v]trim={x}:{y},setpts=PTS-STARTPTS{',reverse' if rev else ''}{slow},fps=24[v{n}]")
+        fc.append(f"[0:a]atrim={x}:{y},asetpts=PTS-STARTPTS{',areverse' if rev else ''}"
+                  f"{f',atempo={1 / k:.4f}' if k != 1 else ''}[a{n}]")
+    fc.append("".join(f"[v{n}][a{n}]" for n in range(len(segs))) + f"concat=n={len(segs)}:v=1:a=1[v][a]")
+    subprocess.run([FF, "-v", "error", "-y", "-i", os.path.join(D, f), "-filter_complex", ";".join(fc),
+                    "-map", "[v]", "-map", "[a]",
                     "-c:v", "libx264", "-crf", "16", "-preset", "medium", "-pix_fmt", "yuv420p",
                     "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", p], check=True)
     parts.append(p)
-    t0 += cut
+    t0 += shift(cut)
+
+
+def ease_into_next(p, nxt, n):
+    """Последние n кадров куска (уже без речи) плавно подводим к первому кадру следующего: рот успевает закрыться."""
+    b = cv2.VideoCapture(nxt).read()[1]; gb = cv2.cvtColor(b, cv2.COLOR_BGR2GRAY)
+    c = cv2.VideoCapture(p); fr = []
+    while True:
+        ok, f = c.read()
+        if not ok:
+            break
+        fr.append(f)
+    h, w = gb.shape; yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
+    for i in range(n):
+        k = (i + 1) / (n + 1); k = k * k * (3 - 2 * k)
+        a = fr[-n + i]; ga = cv2.cvtColor(a, cv2.COLOR_BGR2GRAY)
+        fab = dis.calc(ga, gb, None); fba = dis.calc(gb, ga, None)
+        wa = cv2.remap(a, xx - k * fab[..., 0], yy - k * fab[..., 1], cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+        wb = cv2.remap(b, xx - (1 - k) * fba[..., 0], yy - (1 - k) * fba[..., 1], cv2.INTER_CUBIC,
+                       borderMode=cv2.BORDER_REPLICATE)
+        fr[-n + i] = cv2.addWeighted(wa, 1 - k, wb, k, 0)
+    out = p.replace(".mp4", "e.mp4")
+    pr = subprocess.Popen([FF, "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{w}x{h}", "-r", "24",
+                           "-i", "-", "-i", p, "-map", "0:v", "-map", "1:a",
+                           # без accurate_rnd кадр темнеет на ~1 % — на кате мигнёт яркость
+                           "-vf", "scale=flags=accurate_rnd+full_chroma_int+bicubic", "-c:v", "libx264", "-crf", "15",
+                           "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "copy", out], stdin=subprocess.PIPE)
+    for f in fr:
+        pr.stdin.write(f.tobytes())
+    pr.stdin.close(); pr.wait()
+    return out
+
+
+for i, n in EASE.items():
+    parts[i] = ease_into_next(parts[i], parts[i + 1], n)
 assf = os.path.join(tmp, "subs.ass")
 open(assf, "w", encoding="utf-8").write("\n".join(ass) + "\n")
 lst = os.path.join(tmp, "list.txt")
