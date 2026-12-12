@@ -1,0 +1,38 @@
+{
+ "dir": "E:/Projects/bunker-media/probes/doc_aging/hand/",
+ "cap": 16,
+ "cap_from": "name",
+ "lift": 5,
+ "lines": {
+  "date": {
+   "file": "gabA_V3_date_even.png",
+   "left": 18,
+   "line": 40
+  },
+  "day": {
+   "file": "gabA_V3_day_even.png",
+   "left": 26,
+   "line": 40
+  },
+  "name": {
+   "file": "gabA_V3_1_even.png",
+   "left": 8,
+   "line": 45
+  },
+  "amount": {
+   "file": "gabA_V3_2_even.png",
+   "left": 8,
+   "line": 45
+  },
+  "reason1": {
+   "file": "gabA_V3_3_even.png",
+   "left": 8,
+   "line": 45
+  },
+  "reason2": {
+   "file": "gabA_V3_4_even.png",
+   "left": 10,
+   "line": 73
+  }
+ }
+}

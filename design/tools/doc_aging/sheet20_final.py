@@ -3,6 +3,7 @@
   python sheet20_final.py <медиа/probes/doc_aging>   (строки — из вёрстки layouts/20_node_formats.html, #A1 pre)
 
 Пишет 20/w20_sheet.png (без бумажки), 20/w20_note.png (с бумажкой) — RGBA, 18,2 px/мм.
+Принятый вид (автор 13.12 — с бумажкой) — 20/final/r20.png, _height, _normal, _lit, .json: вещь для 3D-стола.
 Отпечатки пальцев из кадра NB3 убраны: рисунок линий — ложная улика (P-1). Отверстия — опора печати: точка ставится
 по сетке отверстий, поэтому строки идут вместе с листом, а не поверх него."""
 import os, re, sys
@@ -91,7 +92,7 @@ h = cv2.imread(P('hand', 'nb3_HW-C2.jpg'), 0).astype(np.float32) / 255; h = h[60
 M = cv2.getRotationMatrix2D((pen.shape[1] / 2, pen.shape[0] / 2), 3.2, hs); M[:, 2] += (cx - pen.shape[1] / 2 + 2, cy - pen.shape[0] / 2 + 34)
 pen = cv2.warpAffine(pen, M, (q.shape[1], q.shape[0]), flags=cv2.INTER_AREA)
 pen = np.clip(pen * 1.12, 0, 1) * np.clip(1 + .05 * rng.normal(0, 1, pen.shape), .8, 1)
-q = put(q, .93 * pen, np.array([.13, .105, .105], np.float32))
+q0 = q.copy(); q = put(q, .93 * pen, np.array([.13, .105, .105], np.float32))
 SC, ANG, TX, TY = .78, -5.0, 3960, 2490
 M = cv2.getRotationMatrix2D((cx, cy), ANG, SC); M[:, 2] += (TX - cx, TY - cy)
 w = lambda x, bv: cv2.warpAffine(x, M, (W, H), flags=cv2.INTER_AREA, borderValue=bv)
@@ -103,3 +104,24 @@ note = (sheet * blur(w(shade, 1), 1)[..., None]) * (1 - ma) + w(q, (0, 0, 0)) * 
 ys, xs = np.nonzero(hard); y0, y1, x0, x1 = ys.min() - 40, ys.max() + 40, xs.min() - 20, xs.max() + 20
 for name, c in (('w20_sheet', sheet), ('w20_note', note)):
     cv2.imwrite(P('20', name + '.png'), (np.dstack([np.clip(c, 0, 1), alpha])[y0:y1, x0:x1] * 255 + .5).astype(np.uint8))
+# 7. вещь для стола: рельеф с чистой бумаги (без печати и руки) — волна, сгиб, край бумажки; слабый, как у листов 19 и 37
+import json
+from assemble import normal_map  # noqa: E402
+OUT = P('20', 'final'); os.makedirs(OUT, exist_ok=True); S = 18.24 / 7.05; RELIEF = 1.8 * S
+inside = hard.astype(np.float32); core = blur(cv2.erode(hard, np.ones((15, 15), np.uint8)).astype(np.float32), 10)
+def band(x, k, a, b, dead):
+    small_ = lambda z: cv2.resize(z, None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA)
+    loc = lambda s_: blur(small_(x * k), s_ / 4) / np.maximum(blur(small_(k), s_ / 4), 1e-3)
+    h_ = blur(cv2.resize(loc(a) - loc(b), (W, H), interpolation=cv2.INTER_CUBIC), 5)      # без ступенек увеличения
+    return np.clip(h_ / np.percentile(np.abs(h_[dead]), 99.7), -1, 1)
+hn = band(g, inside, 22, 200, cv2.erode(hard, np.ones((61, 61), np.uint8)) > 0) * .9 * core
+ms = ma[..., 0]; flat = 1 - blur(np.clip(cv2.dilate(ms, np.ones((5, 5), np.uint8)), 0, 1), 6)
+hn = hn * flat + .25 * blur(ms, 2.5)                                        # бумажка лежит сверху ровной ступенькой
+hn += np.clip((g - blur(g, 3)) / .012, -2, 2) * .0012 * inside * (1 - ms)
+nrm = normal_map(hn, RELIEF); L = np.array([-.55, -.55, .63], np.float32); L /= np.linalg.norm(L); lit = np.clip(nrm @ L, 0, 1) / L[2]
+u8 = lambda x: (np.clip(x, 0, 1) * 255 + .5).astype(np.uint8); cut = lambda x: x[y0:y1, x0:x1]; wr = lambda n_, x: cv2.imwrite(os.path.join(OUT, n_), x)
+wr('r20.png', np.dstack([u8(cut(note)), u8(cut(alpha))])); wr('r20_lit.png', np.dstack([u8(cut(note * lit[..., None])), u8(cut(alpha))]))
+wr('r20_height.png', (np.clip(.5 + cut(hn) * .5, 0, 1) * 65535).astype(np.uint16)); wr('r20_normal.png', cv2.cvtColor(u8(cut(nrm) * .5 + .5), cv2.COLOR_RGB2BGR))
+meta = {'size': [int(x1 - x0), int(y1 - y0)], 'px_per_mm': 18.24, 'relief': round(RELIEF, 2), 'holes': len(holes),
+        'lamp_shade_std': round(float(lit[cv2.erode(hard, np.ones((61, 61), np.uint8)) > 0].std()), 3)}
+json.dump(meta, open(os.path.join(OUT, 'r20.json'), 'w'), indent=1); print(meta)
