@@ -318,3 +318,17 @@ DOC-W10. Image 1 is a scanned form document. Keep every letter, number, line, ta
   `final/_prev_font/` (маленький загиб, шрифт), пробы чистки — `final/_probes/`. «Лишние штрихи» 925 px — те же
   утолщения линий бланка в кадре NB3, что в варианте 1; новых знаков и следов шрифта нет (проверено крупно).
 - Автор 11.12: «Принимаю» — акт 10 принят в виде `10/final/act10.png`.
+
+## R19 — чек такси из кармана (лист 19), 12.12.2026
+
+Вход — `layouts/19_taxi_receipt.html` → `receipt_dotify.py` (плоский чек, вид принят автором 12.12). NB3, 2K, Images only,
+Opaque, без поиска, аккаунт ULTRA в профиле Chrome Beta. Образцы вида — `references/docs/19_taxi/` (в NB3 не давались).
+
+- **R19-2** → `19/nb3_R19-2_1.jpg`. Смят и расправлен, мелкие складки. Текст цел, но строки ровные, печать выглядит
+  наложенной поверх складок.
+- **R19-3** → `19/nb3_R19-3_1.jpg`. Суть промпта: «squeezed into a tight ball, then unfolded and roughly smoothed; hundreds
+  of fine sharp creases, flat facets, one hard fold across the middle and one lengthwise (folded in four); edges wavy, one
+  corner bent; **the print is physically part of the paper** — lines bend and shift at every crease, header block cracked
+  with pale lines where the coating rubbed off; keep the wording EXACTLY…; soft low side light from the upper left».
+  Печать ломается на сгибах, шапка потёрта на рёбрах. Текст сверен глазами в 100 %: все строки совпадают.
+- Выбор автора — ждём.
