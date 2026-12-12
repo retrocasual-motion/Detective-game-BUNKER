@@ -2,7 +2,8 @@
 import subprocess, os, sys
 import cv2, numpy as np
 FF = "C:/Program Files/Shutter Encoder/app/Library/ffmpeg.exe"
-D = "E:/Projects/bunker-media/references/locations/interview_set/flow/r05/1080_v3"
+# куски со следом от кольца: ring_mark.py <1080_v3/PN.mp4> <ring/PN.mp4> PN
+D = "E:/Projects/bunker-media/references/locations/interview_set/flow/r05/ring"
 OUT = sys.argv[1]
 
 # (файл, длина куска, [(начало, конец, текст)], [(a, b, k)]) — время внутри исходного куска.
