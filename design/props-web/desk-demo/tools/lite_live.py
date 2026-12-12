@@ -1,5 +1,6 @@
 # lite_live.py — выгрузка живых частей стола для лёгкой страницы (lite.html): цепочка лампы, лоток дисковода, лампа вызова телефона.
 # Запуск (после lite_export.py, тот же размер окна): python tools/lite_live.py <base_url> <папка lite> [WxH окна, 1920x1080] [N — шагов хода лотка, 20]
+# После него — tools/lite_phone.py (телефон): этот сценарий пишет live.json заново, без раздела phone.
 # Полная страница (index.html) отдаёт кадр до плёнки в заданном виде (window.__liteLive): здесь из кадров режутся участки, которые меняются.
 # В папку ложится (всё — на оба состояния лампы, on/off):
 #   tray_<on|off>_<d0|d1>.webp — лист кадров лотка: N шагов выезда (огонёк горит), без диска и с диском; led_<on|off>.webp — огонёк у закрытого лотка;
@@ -14,6 +15,7 @@ from PIL import Image, ImageFilter
 import numpy as np
 base, out = sys.argv[1], sys.argv[2]; W, H = (int(v) for v in (sys.argv[3] if len(sys.argv) > 3 else '1920x1080').split('x')); N = int(sys.argv[4]) if len(sys.argv) > 4 else 20
 man0 = json.load(open(os.path.join(out, 'lite.json'), encoding='utf-8')); K = man0['path']['K'] if 'path' in man0 else 0; FW, FH = man0['size']
+OV = man0.get('over', [1, 1]); MST = OV[0] > 1 or OV[1] > 1; VW, VH = int(round(W * OV[0])), int(round(H * OV[1]))      # запас кадра — тот же, что у lite_export.py (lite.json: over)
 png = lambda u: Image.open(io.BytesIO(base64.b64decode(u.split(',', 1)[1]))).convert('RGB')
 total = 0
 def save(im, name, q=90):
@@ -32,9 +34,9 @@ for old in os.listdir(out):
     if old.startswith(('tray_', 'led_', 'ring_', 'chain_', 'lp_', 'disc_')) or old == 'live.json': os.remove(os.path.join(out, old))
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'])
-    pg = b.new_page(viewport={'width': W, 'height': H}, device_scale_factor=1); msgs = []
+    pg = b.new_page(viewport={'width': VW, 'height': VH}, device_scale_factor=1); msgs = []
     pg.on('console', lambda m: msgs.append(m.type + ': ' + m.text) if m.type in ('error', 'warning') else None); pg.on('pageerror', lambda e: msgs.append('pageerror: ' + str(e)))
-    pg.goto(base + 'index.html?clean=1&view=desk'); pg.wait_for_function('window.__ready === true', timeout=180000); pg.wait_for_timeout(4000)
+    pg.goto(base + 'index.html?clean=1&view=desk' + ('&mst=%s,%s' % (OV[0], OV[1]) if MST else '')); pg.wait_for_function('window.__ready === true', timeout=180000); pg.wait_for_timeout(4000)
     def shot(lamp, o, i=0):
         im = png(pg.evaluate('([l, o, i, K]) => window.__liteLive(l, o, i, K)', [lamp, o, i, K]))
         return im.resize((im.width // 2, im.height // 2), Image.LANCZOS) if i else im

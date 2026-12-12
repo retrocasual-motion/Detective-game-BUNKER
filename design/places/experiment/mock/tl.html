@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>Шкала времени карты эксперимента</title>
+<!-- Макет шкалы (11.12), после ui2: «имена слева, а не фото; как показывать время, чтобы удобно проверять и считать,
+     кто когда где был; риски не только по 10 с — ещё по 5 с и по секундам».
+     r=1|2 — риски: 1 только на линейке, 2 — ещё тонкая сетка через все строки;
+     v=1..3 — как показано время и место: 1 числа у концов полосы, 2 полоса поделена по комнатам, 3 у ползунка — где каждый сейчас.
+     Снимается вырезкой нижней полосы экрана в 2× (shoot_tl.py). -->
+<style>
+  html,body{margin:0;width:1600px;height:900px;overflow:hidden;background:#17191b}
+  body{font-family:Bahnschrift;font-weight:300;font-stretch:75%;letter-spacing:2px;color:#ecebe6}
+  .abs{position:absolute}
+  .tile{position:absolute;display:grid;place-items:center;background:#0f1011;border:1px solid #ecebe666;box-sizing:border-box;font-size:15px}
+  .mono{font-family:Consolas,monospace;letter-spacing:0}
+</style></head>
+<body>
+<svg id="tl" class="abs" style="left:112px;top:704px" width="1376" height="180"></svg>
+<div id="ov" class="abs" style="inset:0"></div>
+<script type="module">
+import { load, route, PEOPLE, el, hms } from "./mapdraw.js";
+import { pointAt } from "../proto/core.js";
+const Q = new URLSearchParams(location.search);
+const V = Q.get("v") || "1", RK = Q.get("r") || "2";   // выбрано автором 11.12: A2 (сетка) и B1 (числа у концов)
+const { data, g } = await load();
+const COL = { emma: "#5aa7e0", kate: "#a58be6", nik: "#a9c25a", adam: "#c8c8cc", dan: "#e0a24a", lea: "#4cc7c2", mika: "#e58cc0", gabriel: "#c99a76" };
+const Y = "#f2c230";
+const sec = (t) => hms(t).padStart(8, "0"), ms = (t) => sec(t).slice(3);
+const dur = (s) => `${s.toFixed(1).replace(".", ",")} с`;
+const T0 = 8 * 3600 + 44 * 60, NOW = T0 + 46, SP = 3, TA = T0 + 25, TB = T0 + 60;
+const SCENE = [
+  { who: "emma", a: "co_in", b: "hall_c", start: T0 + 43 },
+  { who: "kate", a: "med_desk", b: "r_2", start: T0 + 43 },
+  { who: "nik", a: "r_6", b: "kit_term", start: T0 + 36 },
+  { who: "dan", a: "rad_desk", b: "com_in", start: T0 + 30 },
+].map((o) => { const poly = route(g, o.a, o.b), len = poly.cum.at(-1); return { ...o, poly, len, d: len / SP, arrive: o.start + len / SP }; });
+const SEL = "emma";
+
+// где человек в момент t — по многоугольникам помещений
+const SHORT = { "Кабинет координатора": "КООРДИНАТОР", "Общая зона": "ОБЩАЯ ЗОНА", "Медкабинет": "МЕДКАБИНЕТ", "Коридор жилого блока": "КОРИДОР ЖИЛ.",
+  "Общая лестница (верх)": "ЛЕСТНИЦА", "Проём общей лестницы": "ЛЕСТНИЦА", "Общая лестница (низ)": "ЛЕСТНИЦА", "Верхний коридор": "ВЕРХН. КОРИДОР",
+  "Нижний коридор": "НИЖН. КОРИДОР", "Радиопост": "РАДИОПОСТ", "Узел связи": "УЗЕЛ СВЯЗИ", "Кухня": "КУХНЯ", "Западная галерея": "ГАЛЕРЕЯ",
+  "Узел переходов": "УЗЕЛ ПЕРЕХОДОВ", "Склад": "СКЛАД", "Площадка": "ПЛОЩАДКА" };
+const pip = (x, y, pl) => { let c = false; for (let i = 0, j = pl.length - 1; i < pl.length; j = i++) { const [xi, yi] = pl[i], [xj, yj] = pl[j];
+  if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; };
+const placeAt = (o, t) => { const p = pointAt(o.poly, Math.max(0, Math.min(o.len, (t - o.start) * SP))); const lvl = p.z > 2 ? "up" : "low";
+  const s = data.spaces.find((s) => s.lvl === lvl && s.polys.some((pl) => pip(p.x, p.y, pl)));
+  if (!s) return "—"; if (s.name.startsWith("Жилая")) return "ЖИЛАЯ " + s.name.split(" ")[1]; return SHORT[s.name] || s.name.toUpperCase(); };
+const segs = (o) => { const out = []; let cur = null; for (let t = o.start; t <= o.arrive + 1e-6; t += 0.1) { const n = placeAt(o, t);
+  if (n === "—") continue; if (!cur || cur.n !== n) { if (cur) cur.t1 = t; cur = { n, t0: t }; out.push(cur); } } cur.t1 = o.arrive;
+  // проёмы дверей и обрезки короче 0,4 с — к соседу
+  const m = []; for (const q of out) { if (m.length && (q.t1 - q.t0 < .4 || m.at(-1).n === q.n)) m.at(-1).t1 = q.t1; else m.push(q); }
+  m[0].t0 = o.start; return m; };
+
+// ---------------- рамка, кнопки по сторонам (как в ui2)
+const OV = document.getElementById("ov"), html = (s) => OV.insertAdjacentHTML("beforeend", s);
+html(`<div class="tile" style="left:30px;top:720px;width:64px;height:64px"><svg width="22" height="24"><path d="M4,2 L20,12 L4,22 Z" fill="none" stroke="#ecebe6" stroke-width="1.8"/></svg></div>
+  <div class="abs mono" style="left:18px;top:800px;width:88px;text-align:center;font-size:19px">${sec(NOW)}</div>
+  <div class="tile" style="left:1506px;top:720px;width:70px;height:64px;font-size:20px">3×</div>
+  <div class="abs" style="left:1506px;top:800px;width:70px;text-align:center;font-size:12px;opacity:.6">СКОРОСТЬ</div>`);
+const tl = document.getElementById("tl"), W_ = 1376, H_ = 180, NAMEW = V === "3" ? 210 : 128, LEFT = NAMEW + 18, RGT = W_ - 70, RUL = 40, LANE = 34;
+const X = (t) => LEFT + (t - TA) / (TB - TA) * (RGT - LEFT);
+const txt = (x, y, s, o = {}) => { const t = el("text", { x, y, "font-family": o.f || "Consolas", "font-size": o.s || 13, fill: o.c || "#ecebe6", "text-anchor": o.a || "start", "font-weight": o.w || 400, "letter-spacing": o.ls ?? 0, opacity: o.o ?? 1 }, tl); t.textContent = s; return t; };
+el("rect", { x: .5, y: .5, width: W_ - 1, height: H_ - 1, fill: "#0f1011", stroke: "#ecebe6", "stroke-opacity": .5 }, tl);
+el("line", { x1: NAMEW, x2: NAMEW, y1: 0, y2: H_, stroke: "#ecebe6", "stroke-opacity": .25 }, tl);
+
+// риски: 1 с — короткая, 5 с — средняя с мелкой подписью, 10 с — длинная с крупной подписью
+for (let t = TA; t <= TB; t++) { const ten = t % 10 === 0, five = t % 5 === 0;
+  el("line", { x1: X(t), x2: X(t), y1: RUL - (ten ? 14 : five ? 9 : 4), y2: RUL, stroke: "#ecebe6", "stroke-opacity": ten ? 1 : five ? .75 : .45 }, tl);
+  if (ten) txt(X(t), RUL - 18, ms(t), { a: "middle", s: 13.5 });
+  else if (five) txt(X(t), RUL - 13, String(t % 60).padStart(2, "0"), { a: "middle", s: 11, c: "#ecebe6", o: .6 });
+  if (RK === "2") el("line", { x1: X(t), x2: X(t), y1: RUL + 2, y2: H_ - 4, stroke: "#ecebe6", "stroke-opacity": ten ? .22 : five ? .13 : .05 }, tl); }
+el("line", { x1: LEFT, x2: RGT, y1: RUL, y2: RUL, stroke: "#ecebe6", "stroke-opacity": .5 }, tl);
+
+// строки
+SCENE.forEach((o, i) => { const y = RUL + 22 + i * LANE, c = COL[o.who], sel = o.who === SEL, gg = el("g", { opacity: sel ? 1 : .55 }, tl);
+  const put = (x, y_, s, opt = {}) => { const t = el("text", { x, y: y_, "font-family": opt.f || "Consolas", "font-size": opt.s || 13, fill: opt.c || "#ecebe6", "text-anchor": opt.a || "start", "letter-spacing": opt.ls ?? 0 }, gg); t.textContent = s; return t; };
+  el("rect", { x: 14, y: y - 6, width: 4, height: 12, fill: c }, gg);
+  if (V === "3") { put(26, y - 2, PEOPLE[o.who].n.toUpperCase(), { f: "Bahnschrift", s: 14, ls: 1.8 });
+    put(26, y + 13, placeAt(o, Math.max(NOW, o.start)), { f: "Bahnschrift", s: 12, ls: 1, c: c }); }
+  else put(26, y + 5, PEOPLE[o.who].n.toUpperCase(), { f: "Bahnschrift", s: 15, ls: 1.8 });
+  const x0 = X(o.start), x1 = X(o.arrive);
+  if (V === "2") {   // полоса по комнатам: где был каждую секунду пути
+    for (const s of segs(o)) { const a = X(s.t0), b = X(s.t1), k = segs(o).indexOf(s);
+      el("rect", { x: a, y: y - 10, width: b - a, height: 20, fill: c, opacity: k % 2 ? .55 : .9 }, gg);
+      if (b - a > s.n.length * 6.4 + 8) put((a + b) / 2, y + 4.5, s.n, { f: "Bahnschrift", s: 11.5, c: "#0b0b0b", a: "middle", ls: .8 });
+      if (k) el("line", { x1: a, x2: a, y1: y - 13, y2: y + 13, stroke: "#0b0b0b", "stroke-width": 1.5 }, gg); }
+  } else el("rect", { x: x0, y: y - 5, width: x1 - x0, height: 10, fill: c }, gg);
+  el("rect", { x: x0 - 3, y: y - 12, width: 6, height: 24, fill: c, stroke: "#111" }, gg);   // флажок выхода
+  if (V !== "3" || true) { put(x0 - 8, y + 4.5, ms(o.start), { a: "end" }); put(x1 + 8, y + 4.5, `${ms(o.arrive)} · ${dur(o.d)}`); }
+});
+
+// ползунок «сейчас»
+const px = X(NOW); el("line", { x1: px, x2: px, y1: RUL - 2, y2: H_ - 4, stroke: Y, "stroke-width": 2 }, tl);
+el("path", { d: `M${px - 7},${RUL - 2} L${px + 7},${RUL - 2} L${px},${RUL + 7} Z`, fill: Y }, tl);
+if (V === "3") {   // у ползунка — где каждый в эту секунду
+  const w = 58; el("rect", { x: px - w / 2, y: 3, width: w, height: 17, fill: Y }, tl); txt(px, 15.5, ms(NOW), { a: "middle", c: "#111", s: 12.5, w: 700 });
+  txt(26, 24, "СЕЙЧАС:", { f: "Bahnschrift", s: 11.5, ls: 1.5, o: .6 });
+}
+setTimeout(() => (window.__ready = true), 300);
+</script>
+</body></html>

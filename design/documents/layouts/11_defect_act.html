@@ -1,13 +1,16 @@
 <!doctype html>
 <!--
-  Материал 11 «Акт о дефекте» (день 3) — вёрстка для сборки DOC-A (design/tools/doc_aging/).
-  Текст — строго из пакета игрока v3.4: playtest/packs/v3.4-2026-11-18/player/11__акт_о_дефекте_день_3.md.
-  Носитель (WEAR.md): оригинал, бланк объекта + рукопись. Бланк отпечатан заранее (тёмно-серый),
-  поля заполнены на принтере объекта (чёрный тонер, лист подан чуть криво — смещение заполнения
-  относительно граф). Резолюция — рукой А. Коула, отметка — рукой Д. Миллера (ART-38: черновые
+  Материал 11 «Акт о неисправности» (день 3) — вёрстка для сборки DOC-A (design/tools/doc_aging/).
+  Текст — канон A-307 (утверждён автором 09.12.2026): design/documents/voice/texts/11-12_dan_acts.md, раздел «11».
+  Прежний текст (пакет v3.4, «Акт о дефекте») — в истории git.
+  Носитель (WEAR.md, PAPER_PASSPORT §1): оригинал, бланк объекта + рукопись. Бланк отпечатан заранее
+  (тёмно-серый), поля заполнены на принтере объекта (чёрный тонер, лист подан чуть криво — смещение заполнения
+  относительно граф, как у 10). Решение — рукой А. Коула, «Что сделано» — рукой Д. Миллера (ART-38: черновые
   шрифты, у каждого свой; финал пишут живые люди).
-  Шапка «VAULTLINE» — простая надпись-заглушка до раздела 16 (знак в каноне есть — фильм 13; одна шапка на 10, 11, 12 — аудит AUD-6, AUD-7).
-  Слои для сборки: #layer=print | cole | miller | all ; #seed=N — дрожание почерка по словам.
+  Слои для сборки: #layer=print | cole | miller | miller2 | all ; #seed=N — дрожание почерка по словам;
+  Строка о заказе (написана 04.10, на следующий день, A-278) — другой ручкой, чёрной гелевой: слой miller2
+  (автор 10.12, вариант 2); #mesa=1 — прежняя проба, всё одной ручкой.
+  Крестик срочности — рукой Миллера (автор 10.12: «от руки более естественный»), синей ручкой первых строк.
   data-keep — строки, по которым делают вывод: следы на них не ложатся, контраст проверяется.
 -->
 <html lang="ru"><head><meta charset="utf-8">
@@ -28,57 +31,83 @@
   .box{position:relative;border:1px solid #6a6a6a;margin-top:14px;padding:18px 10px 8px}
   .box .lbl{left:8px;top:5px}
   .lines{position:relative;height:var(--h);background:repeating-linear-gradient(#fff 0 27px,#9a9a9a 27px 28px)}
+  /* срочность: три клетки бланка */
+  .urg{display:flex;gap:44px;padding:4px 0 2px 4px;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:#444}
+  .urg span{position:relative;padding-left:24px}
+  .urg span::before{content:"";position:absolute;left:0;top:-2px;width:14px;height:14px;border:1.2px solid #5a5a5a}
   /* заполнение на принтере объекта (чёрный тонер); лист подан чуть криво — сдвиг относительно граф */
   .v,.t{font-family:"Times New Roman","Liberation Serif",serif;color:#111;font-size:15.5px;
         transform:translate(3px,-2px) rotate(.12deg);transform-origin:0 0}
   .v{position:absolute;left:4px;bottom:3px}
   .t{position:absolute;left:4px;right:0;top:4px;line-height:28px}
+  .xm{position:absolute;overflow:visible}
   /* рукопись */
   .hand{position:absolute;left:8px;white-space:nowrap;line-height:28px}
+  .sig{position:absolute;display:block}
+  body:not(.font) .hand.font{display:none} body.font .hw{display:none}
   .cole{font-family:"Marck Script",cursive;color:#1f2f7c;font-size:27px;-webkit-text-stroke:.45px #1f2f7c}
   .miller{font-family:"Neucha",cursive;color:#2a3050;font-size:21px;-webkit-text-stroke:.3px #2a3050}
+  .miller2{font-family:"Neucha",cursive;color:#141414;font-size:21.5px;-webkit-text-stroke:.6px #141414}  /* другая ручка: чёрная гелевая, жирнее */
   .hand span{display:inline-block}
-  body[data-layer="cole"] .box, body[data-layer="miller"] .box{border-color:transparent}
-  body[data-layer="print"] .L-cole, body[data-layer="print"] .L-miller,
-  body[data-layer="cole"] .L-print, body[data-layer="cole"] .L-miller,
-  body[data-layer="miller"] .L-print, body[data-layer="miller"] .L-cole{visibility:hidden}
+  body[data-layer="cole"] .box, body[data-layer="miller"] .box, body[data-layer="miller2"] .box{border-color:transparent}
+  body:not([data-layer="all"]) .L-print, body:not([data-layer="all"]) .L-cole,
+  body:not([data-layer="all"]) .L-miller, body:not([data-layer="all"]) .L-miller2{visibility:hidden}
+  body[data-layer="print"] .L-print, body[data-layer="cole"] .L-cole,
+  body[data-layer="miller"] .L-miller, body[data-layer="miller2"] .L-miller2{visibility:visible}
 </style></head>
 <body>
 <div class="page" id="page">
   <div class="L-print">
-    <div class="hdr"><div class="brand">VAULTLINE</div></div>
-    <h1>АКТ О ДЕФЕКТЕ</h1>
-    <div class="row"><div class="f" style="flex:1.1"><span class="lbl">Программа</span><span class="v">VL-31</span></div>
+    <div class="hdr"><div class="brand">VAULTLINE</div><div class="brand-sub">объект VL-31</div></div>
+    <h1>АКТ О НЕИСПРАВНОСТИ</h1>
+    <div class="row"><div class="f" style="flex:1.1"><span class="lbl">Объект</span><span class="v">VL-31</span></div>
       <div class="f"><span class="lbl">Дата</span><span class="v">03.10.2009</span></div>
       <div class="f" style="flex:.6"><span class="lbl">День</span><span class="v">3</span></div></div>
-    <div class="row"><div class="f"><span class="lbl">Составил</span><span class="v">инженер объекта Д. Миллер</span></div></div>
-    <div class="box"><span class="lbl">Место</span><div class="lines" style="--h:56px">
-      <div class="t">восточная служебная лестница, верхняя площадка, угловая стойка ограждения над проёмом.</div></div></div>
-    <div class="box"><span class="lbl">Дефект</span><div class="lines" style="--h:84px">
-      <div class="t">трещина плиты крепления угловой стойки; стойка шатается. Обнаружено при учебной тревоге (день 3), при спуске группы.</div></div></div>
-    <div class="box"><span class="lbl">Предложение инженера</span><div class="lines" style="--h:56px">
-      <div class="t">закрыть восточную лестницу до замены плиты. Заказать переходную плиту у поставщика.</div></div></div>
+    <div class="row"><div class="f"><span class="lbl">Составил</span><span class="v">инженер Д. Миллер</span></div></div>
+    <div class="box"><span class="lbl">Где</span><div class="lines" style="--h:56px">
+      <div class="t" data-keep="where">восточная лестница, верхняя площадка — угловая стойка перил над проёмом.</div></div></div>
+    <div class="box"><span class="lbl">Что не так</span><div class="lines" style="--h:84px">
+      <div class="t" data-keep="what">треснуло крепление стойки, стойка шатается. Заметил на учебной тревоге, когда группа бежала вниз.</div></div></div>
+    <div class="box"><span class="lbl">Срочность</span>
+      <div class="urg"><span>плановый</span><span>срочный</span><span id="now">немедленно</span></div>
+    </div>
+    <div class="box"><span class="lbl">Что предлагаю</span><div class="lines" style="--h:56px">
+      <div class="t" data-keep="propose">закрыть восточную лестницу, пока не заменят крепление. Деталь заказать.</div></div></div>
   </div>
   <div class="box" id="res"><span class="lbl L-print">Решение руководителя</span>
     <div class="lines L-print" style="--h:84px"></div>
-    <!-- резолюция рукой А. Коула (нажим) -->
-    <div class="hand cole L-cole" data-keep="resolution" style="top:19px;transform:rotate(-1.4deg);transform-origin:0 50%">Отклонено. Маршрут эвакуации не менять.</div>
-    <div class="hand cole L-cole" data-keep="resolution2" style="top:48px;left:14px;transform:rotate(-1deg)">Укрепить.</div>
+    <!-- резолюция рукой А. Коула (нажим) — канон A-192, слово в слово -->
+    <!-- проба HW-A2 (NB3, рука Адама по его подписи; design/documents/nb3/HAND_PROMPTS.md); ?font=1 — прежний шрифт -->
+    <img class="sig L-cole hw" data-keep="resolution" src="file:///E:/Projects/bunker-media/probes/doc_aging/hand/adam_res_A2-1_1.png" style="top:18px;left:4px;width:390px">
+    <img class="sig L-cole hw" data-keep="resolution2" src="file:///E:/Projects/bunker-media/probes/doc_aging/hand/adam_res_A2-1_2.png" style="top:47px;left:12px;width:87px">
+    <div class="hand cole L-cole font" data-fkeep="resolution" style="top:19px;transform:rotate(-1.4deg);transform-origin:0 50%">Отклонено. Маршрут эвакуации не менять.</div>
+    <div class="hand cole L-cole font" data-fkeep="resolution2" style="top:48px;left:14px;transform:rotate(-1deg)">Укрепить.</div>
     <div class="row L-print" style="margin:10px 0 0"><div class="f"><span class="lbl">Подпись</span></div>
       <div class="f" style="flex:.7"><span class="lbl">Дата</span></div></div>
-    <div class="hand cole L-cole" data-keep="sign" style="top:114px;left:92px;font-size:31px;transform:rotate(-4deg)">А. Коул</div>
-    <div class="hand cole L-cole" style="top:120px;left:420px;font-size:24px;letter-spacing:1.5px;transform:rotate(-1deg)">03.10.2009</div>
+    <!-- подпись А. Коула — SIG-A2, ряд 3 (выбор автора 10.12, VOICE: signatures/adam_full_A2-3.png, паста #1f2f7c) -->
+    <img class="sig L-cole" data-keep="sign" src="file:///E:/Projects/bunker-media/probes/doc_aging/signatures/adam_full_A2-3.png" style="top:103px;left:86px;width:156px;transform:rotate(-3deg)">
+    <img class="sig L-cole hw" src="file:///E:/Projects/bunker-media/probes/doc_aging/hand/adam_date_A3-1_1.png" style="top:132.5px;left:425px;width:56px">
+    <div class="hand cole L-cole font" style="top:120px;left:420px;font-size:24px;letter-spacing:1.5px;transform:rotate(-1deg)">03.10</div>
   </div>
-  <div class="box"><span class="lbl L-print">Отметка инженера</span><div class="lines L-print" style="--h:112px"></div>
-    <!-- отметка рукой Д. Миллера -->
-    <div class="hand miller L-miller" data-keep="mark1" style="top:20px;transform:rotate(.5deg)">Укреплено: хомут на стойке, полоса к анкеру в полу.</div>
-    <div class="hand miller L-miller" data-keep="mark2" style="top:48px;transform:rotate(.3deg)">Допустимо до замены.</div>
-    <div class="hand miller L-miller" data-keep="mesa" style="top:76px;transform:rotate(.8deg)">Заказ плиты — Mesa Supply. Д. М.</div>
+  <!-- крестик «немедленно» рукой Миллера: два штриха, второй короче и с хвостиком, выходит за клетку -->
+  <svg class="xm L-miller" id="xmark" data-keep="urgent" width="30" height="30" viewBox="-7 -7 30 30"></svg>
+  <div class="box"><span class="lbl L-print">Что сделано</span><div class="lines L-print" style="--h:112px"></div>
+    <!-- рукой Д. Миллера; строка о заказе — 04.10 (A-278) -->
+    <!-- рука Дэна — NB3 HW-D1 по его подписям SIG-D (design/documents/nb3/HAND_PROMPTS.md) -->
+    <img class="sig L-miller hw" data-keep="done1" src="file:///E:/Projects/bunker-media/probes/doc_aging/hand/dan_done_D1-1_1.png" style="top:25px;left:6px;width:226px">
+    <img class="sig L-miller hw" data-keep="done2" src="file:///E:/Projects/bunker-media/probes/doc_aging/hand/dan_done_D1-1_2.png" style="top:52px;left:2px;width:250px">
+    <div class="hand miller L-miller font" data-fkeep="done1" style="top:20px;transform:rotate(.5deg)">Укрепил временной стяжкой.</div>
+    <div class="hand miller L-miller font" data-fkeep="done2" style="top:48px;transform:rotate(.3deg)">Держит, но только до замены.</div>
+    <img class="sig L-miller2 hw" data-keep="mesa" src="file:///E:/Projects/bunker-media/probes/doc_aging/hand/dan_mesa_D2-1_1.png" style="top:80px;left:4px;width:319px">
+    <div class="hand miller2 L-miller2 font" id="mesa" data-fkeep="mesa" style="top:76px;transform:rotate(1.3deg) translateX(6px)">Деталь заказана — Mesa Supply, 04.10. Д. М.</div>
   </div>
 </div>
 <script>
   const P=Object.fromEntries(location.hash.slice(1).split('&').filter(Boolean).map(s=>s.split('=')));
   document.body.dataset.layer=P.layer||'all';
+  if(P.font==='1'){document.body.classList.add('font');document.querySelectorAll('.hw').forEach(e=>e.removeAttribute('data-keep'));document.querySelectorAll('[data-fkeep]').forEach(e=>e.dataset.keep=e.dataset.fkeep)}
+  if(P.mesa==='1'){const m=document.getElementById('mesa');m.classList.replace('miller2','miller');m.classList.replace('L-miller2','L-miller');
+    m.style.transform='rotate(.8deg)';}
   let s=(+P.seed||1)*2654435761%4294967296;
   const rnd=()=>((s=(s*1664525+1013904223)%4294967296)/4294967296);
   // дрожание по словам: внутри слова связи букв не рвутся
@@ -86,6 +115,23 @@
     const words=el.textContent.split(' ');
     el.innerHTML=words.map(w=>`<span style="transform:translateY(${(rnd()-.5)*2.2}px) rotate(${(rnd()-.5)*1.6}deg) scale(${.96+rnd()*.08})">${w}</span>`).join(' ');
   });
+  // крестик — по клетке «немедленно» (клетка 14×14 у левого края подписи, top −2); рука, не принтер.
+  // Штрих — контур по средней линии (кривая Безье) с нажимом: тонкий вход, толще в середине, сход на конце.
+  const now=document.getElementById('now'), pg=document.getElementById('page').getBoundingClientRect(),
+        r=now.getBoundingClientRect(), xm=document.getElementById('xmark');
+  xm.style.left=(r.left-pg.left-7+1.2)+'px'; xm.style.top=(r.top-pg.top-2-7+0.9)+'px'; xm.style.transform='rotate(4deg)';
+  const bz=(p,t)=>{const u=1-t;return [0,1].map(i=>u*u*u*p[0][i]+3*u*u*t*p[1][i]+3*u*t*t*p[2][i]+t*t*t*p[3][i]);};
+  const stroke=(p,w0,prof)=>{const N=40,L=[],R=[];
+    for(let i=0;i<=N;i++){const t=i/N,a=bz(p,Math.max(0,t-.01)),b=bz(p,Math.min(1,t+.01)),c=bz(p,t);
+      let dx=b[0]-a[0],dy=b[1]-a[1];const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;
+      const w=w0*prof(t)*(1+(rnd()-.5)*.12)/2;L.push([c[0]-dy*w,c[1]+dx*w]);R.push([c[0]+dy*w,c[1]-dx*w]);}
+    return 'M'+L.concat(R.reverse()).map(q=>q[0].toFixed(2)+','+q[1].toFixed(2)).join('L')+'Z';};
+  const press=t=>Math.min(1,.35+t*4)*(1-.55*Math.pow(t,3));          // нажим растёт сразу, к концу ослабевает
+  xm.innerHTML=[
+    stroke([[-3.2,-3.6],[2.8,2.2],[9.8,10.6],[17.4,15.2]],1.8,press),    // первый: сверху слева вниз направо, чуть выгнут
+    stroke([[15.8,-4.4],[11.2,2.4],[5.0,10.2],[0.2,16.8]],1.65,press),    // второй: короче, справа сверху вниз налево
+    stroke([[0.2,16.8],[-0.2,17.5],[-1.1,17.7],[-2.0,17.1]],1.0,t=>.75-.5*t)   // хвостик в конце второго
+  ].map(d=>`<path d="${d}" fill="#2a3050"/>`).join('');
   document.fonts.ready.then(()=>document.body.dataset.ready='1');
 </script>
 </body></html>
