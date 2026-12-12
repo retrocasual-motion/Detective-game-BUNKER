@@ -1,12 +1,12 @@
 """Звук ролика из кусков Flow: у каждого куска свой фон (гул 35-70 Гц, тон 228 Гц, местами тишина) — он снимается
-по образцу из пауз этого же куска, под весь ролик ложится один ровный тихий фон комнаты.
+по образцу из пауз этого же куска. Остаётся чистый голос; фон комнаты — отдельно, при озвучке (или ROOM_DB).
 
 clean(x, bounds) — x: моно float32 48 кГц, bounds: границы кусков в секундах [0, ..., конец]."""
 import numpy as np
 from scipy.signal import stft, istft
 from scipy.ndimage import gaussian_filter, gaussian_filter1d
 SR = 48000; N = 4096; HOP = 1024
-ROOM_DB = -66.0                                  # уровень общего фона комнаты
+ROOM_DB = None                                   # фон комнаты, дБ; None — чистый голос (автор 13.12: фон добавим потом)
 
 
 def denoise(x):
@@ -47,4 +47,4 @@ def clean(x, bounds):
         y, q = denoise(x[i:j]); w = np.ones(len(y), np.float32); m = int(.012 * SR)
         w[:m] = np.linspace(0, 1, m); w[-m:] = np.linspace(1, 0, m); out[i:j] = y * w
         print(f"звук {a:5.2f}-{b:5.2f}: пауз под образец {q:.0%}")
-    return np.clip(out + room(len(x)), -1, 1)
+    return np.clip(out if ROOM_DB is None else out + room(len(x)), -1, 1)
