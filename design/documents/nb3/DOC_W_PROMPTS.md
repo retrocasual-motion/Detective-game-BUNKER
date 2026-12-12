@@ -354,3 +354,16 @@ Opaque, без поиска, аккаунт ULTRA в профиле Chrome Beta.
 - Автор 13.12: «Принимаю». Итог — `receipt_final.py r19_torn_w1.png 19/final`: **`19/final/r19.png`** (прозрачный фон,
   ворсинки разрыва целы, пиксели листа как у принятого кадра; 80 мм = 999 px), `_height`, `_normal`, `_lit`. Рельеф нарочно
   слабый: складки уже в цвете; сильный делал бумагу гипсовой, интегрирование тени давало косые полосы.
+
+## W20 / HW-C2 — лента принтера узла связи (лист 20), 13.12.2026
+
+Аккаунт ULTRA. Вход W20 — плоский чертёж пустого листа 241 × 140 мм с отверстиями на сером; текста в кадр не давали.
+
+- **W20-1** (4K) — брак: слова «yellowed», «old box» дали пергамент, «corner curls» — закрученный угол.
+- **W20-2** (4K) → `20/nb3_W20-2.jpg`, взят. Суть: «honest evidence photograph of that real sheet, two weeks old… cheap thin
+  white 60 gsm computer paper, the same tone in the centre and at the edges, NOT yellowed, NOT parchment, NOT vintage prop
+  paper; torn along the factory micro-perforation…; a short tear into one sprocket hole; gently wavy; folded once in half and
+  opened; a few handling creases at the right edge; completely blank». Отпечатки пальцев больше не просить: рисует узор линий.
+- **W20-3** (4K, тот же чат) → `20/nb3_W20-3.jpg`: «add one small blank sticky note 51 x 38 mm, pale muted yellow… lower edge
+  lifts a little, thin soft shadow». Лист при этом чуть поплыл — берётся только бумажка с тенью.
+- **HW-C2** (2K) → `hand/nb3_HW-C2.jpg`: образец — номера кассет HW-K1 и подписи SIG-C1; четыре строки, три блока; взят верхний.
