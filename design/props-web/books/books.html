@@ -1,0 +1,63 @@
+<!doctype html>
+<!-- Две книги дела в руках: роман Кейт (46) и детектив Мики (41). Модуль books3d.js и карты подставляет tools/build.py.
+     Жесты как в игре: тянуть — крутить, щелчок по книге — открыть или закрыть, колесо — ближе к точке, зажатое колесо — сдвиг, правая — как было.
+     Граница приближения — 0,16 мм на точку экрана (ART-121). Кадр считается, только когда что-то меняется. -->
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>БУНКЕР: книги Кейт и Мики</title>
+<meta name="claude:search" content="Реквизит вымышленной детективной игры: две книги в 3D, можно крутить, приближать и открывать.">
+<style>
+:root{--bg:#1b1917;--ink:#e9dfd2;--mut:#a09486;--line:rgba(255,225,190,.2);--acc:#ffc58c}*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;font:15px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;user-select:none;-webkit-user-select:none}
+#v{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline:none;background:radial-gradient(ellipse at 50% 42%,#6d6660 0,#48433f 55%,#2a2725 100%)}
+#ui{position:fixed;left:0;right:0;bottom:0;padding:8px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+#hint{font-size:13px;color:#d9cfc2;text-align:center;text-shadow:0 1px 3px #000}#row{display:flex;gap:8px;width:100%;max-width:560px;pointer-events:auto}
+button{flex:1 1 0;min-width:0;min-height:46px;padding:0 6px;border-radius:10px;border:1px solid var(--line);background:rgba(24,20,17,.86);color:var(--ink);font:inherit;cursor:pointer}button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}button:focus-visible{outline:2px solid var(--acc)}
+body.clean #ui{display:none}
+</style></head><body><canvas id="v" tabindex="0" aria-label="Книга в руках. Тяните, чтобы повернуть; щёлкните, чтобы открыть."></canvas>
+<div id="ui"><div id="hint"></div><div id="row"><button id="bK">Книга Кейт</button><button id="bM">Книга Мики</button><button id="bB">Оборот</button><button id="bL">Свет: белый</button></div></div>
+<script>/*TEX*/</script><script>/*T3*/</script>
+<script>
+const {THREE,book,BOOKS}=B3,$=i=>document.getElementById(i),cv=$('v'),V3=THREE.Vector3;if(/clean/.test(location.hash))document.body.classList.add('clean');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'});R.setClearColor(0,0);R.toneMapping=THREE.NeutralToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(24,1,40,3000);sc.add(cam);
+// окружение — тёмная студия с двумя мягкими панелями: по ним видна плёнка обложки
+const pm=new THREE.PMREMGenerator(R),env=w=>{const s=new THREE.Scene();s.add(new THREE.Mesh(new THREE.SphereGeometry(50,32,16),new THREE.MeshBasicMaterial({color:w?0x2a2019:0x8a8a8a,side:THREE.BackSide})));const pl=(x,y,z,a,b,c)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(a,b),new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);s.add(m)};
+  const c=new THREE.Color(w?0xffcf9a:0xffffff);pl(-22,30,14,26,12,c.clone().multiplyScalar(w?3.2:3.4));pl(34,6,10,7,30,c.clone().multiplyScalar(w?.5:1.5));const t=pm.fromScene(s,.03).texture;return t};
+const key=new THREE.DirectionalLight(0xffffff,2);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.bias=-.0006;key.shadow.normalBias=.25;key.shadow.radius=4;Object.assign(key.shadow.camera,{left:-190,right:190,top:190,bottom:-190,near:100,far:1100});sc.add(key,key.target);key.position.set(-230,420,430);
+const fl=new THREE.DirectionalLight(0xffffff,.4);fl.position.set(300,-40,300);sc.add(fl);const hm=new THREE.HemisphereLight(0xffffff,0xd8d0c8,.5);sc.add(hm);let warm=/warm/.test(location.hash);const EV={};
+const light=()=>{const k=warm?'w':'n';sc.environment=EV[k]||(EV[k]=env(warm));sc.environmentIntensity=warm?.7:.9;key.color.set(warm?0xffd3a0:0xffffff);key.intensity=warm?3.3:2.9;fl.color.set(warm?0x8fa6cc:0xffffff);fl.intensity=warm?.35:.7;hm.intensity=warm?.25:.6;$('bL').textContent=warm?'Свет: лампа':'Свет: белый';dirty=true};
+const X1=new V3(1,0,0),Y1=new V3(0,1,0),q1=new THREE.Quaternion(),q2=new THREE.Quaternion(),LIM=.16;
+let W=1,H=1,dirty=true,cur=null,busy=false;const O={},h0=()=>({yaw:0,pitch:0,z:1,x:0,y:0});let An=[],now=0,man=false,L0=0;
+const io=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,run=(ms,f)=>new Promise(r=>An.push({a:now,ms,f,r}));
+const uih=()=>document.body.classList.contains('clean')?0:92;
+// масштаб: сколько точек экрана на мм, когда вещь «как было»; открытая книга вдвое шире
+const fit=o=>{const b=o.g.userData.size,k=o.k,w=b.w*(1+k*.98)+16,h=b.h+b.top+14;return Math.min((W-24)/w,(H-uih()-24)/h)};
+const zmax=o=>Math.max(1,1/LIM/fit(o));
+function size(){W=innerWidth;H=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();dirty=true}addEventListener('resize',size);
+function draw(){dirty=false;const o=cur;if(!o)return;const h=o.h,m=fit(o)*h.z,d=H/2/Math.tan(cam.fov*Math.PI/360)/m;o.p.position.set(h.x/m,-(h.y-uih()/2)/m,-d);q1.setFromAxisAngle(X1,h.pitch);q2.setFromAxisAngle(Y1,h.yaw);o.p.quaternion.copy(q1).multiply(q2);o.g.position.y=-BOOKS[o.id].top/2;o.g.position.x=o.k*BOOKS[o.id].w*.49;
+  key.target.position.set(o.p.position.x,o.p.position.y,-d);key.position.set(-200,330,520).add(key.target.position);key.target.updateMatrixWorld();R.render(sc,cam)}
+const step=t=>{now=t;for(const a of [...An]){const k=Math.min(1,(now-a.a)/a.ms);a.f(io(k));dirty=true;if(k>=1){An.splice(An.indexOf(a),1);a.r()}}if(dirty)draw()};
+requestAnimationFrame(function f(t){if(!man)step(now+Math.min(50,t-(L0||t)));L0=t;requestAnimationFrame(f)});
+const mix=(a,b,k)=>a+(b-a)*k,T2=2*Math.PI,to=(o,v,ms,f)=>{const a={...o.h},b={...o.h,...v};return run(ms,k=>{for(const i in b)o.h[i]=mix(a[i],b[i],k);f&&f(k)})};
+const go=async f=>{if(busy)return;busy=true;try{await f()}finally{busy=false;ui()}};
+const near=y=>Math.round(y/T2)*T2;
+const toggle=()=>go(async()=>{const o=cur,k0=o.k,k1=k0?0:1;await to(o,{yaw:near(o.h.yaw),pitch:0,z:1,x:0,y:0},820,k=>{o.k=mix(k0,k1,k);o.g.userData.set(o.k)})});
+const reset=()=>go(()=>to(cur,{yaw:near(cur.h.yaw),pitch:0,z:1,x:0,y:0},300));
+const flip=()=>go(async()=>{const o=cur,y=o.h.yaw,s=Math.round(y/Math.PI),n=(s+1)*Math.PI;await to(o,{yaw:n,pitch:0,z:1,x:0,y:0},700,o.k?k=>{const q=1-k;if(o.k0===undefined)o.k0=o.k;o.k=o.k0*q;o.g.userData.set(o.k)}:null);delete o.k0});
+const show=id=>{for(const i in O)O[i].p.visible=i===id;cur=O[id];cur.h=h0();cur.k=0;cur.g.userData.set(0);ui();dirty=true};
+const ui=()=>{$('bK').setAttribute('aria-pressed',cur===O.kate);$('bM').setAttribute('aria-pressed',cur===O.mika);$('hint').textContent=(cur.k?'Щёлкните по книге — закрыть':'Щёлкните по книге — открыть')+' · тянуть — крутить · '+(matchMedia('(pointer:coarse)').matches?'два пальца — ближе и сдвиг':'колесо — ближе · зажатое колесо — сдвиг · правая — как было');const s=Math.round(cur.h.yaw/Math.PI)%2;$('bB').textContent=s?'Лицо':'Оборот'};
+// ---- указатель
+const ray=new THREE.Raycaster(),n2=new THREE.Vector2(),hit=(x,y)=>{n2.set(x/W*2-1,1-y/H*2);ray.setFromCamera(n2,cam);return ray.intersectObject(cur.p,true).length>0},P=new Map();let dn=null,pin=null;
+function zoom(z,cx,cy){const o=cur,h=o.h;z=Math.max(1,Math.min(zmax(o),z));const X=cx-W/2,Y=cy-(H-uih())/2,f=z/h.z;h.x=X-(X-h.x)*f;h.y=Y-(Y-h.y)*f;h.z=z;if(z===1)h.x=h.y=0;lim();dirty=true}
+const lim=()=>{const h=cur.h,b=cur.g.userData.size,m=fit(cur)*h.z;h.x=Math.max(-b.w*m*.9,Math.min(b.w*m*.9,h.x));h.y=Math.max(-b.h*m*.6,Math.min(b.h*m*.6,h.y))};
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);if(e.button===1)e.preventDefault();if(P.size===2){const[a,b]=[...P.values()];pin={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:cur.h.z,c:[(a[0]+b[0])/2,(a[1]+b[1])/2]};dn=null;return}if(P.size===1)dn={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,b:e.button,mv:0,h:hit(e.clientX,e.clientY)}});
+cv.addEventListener('pointermove',e=>{if(P.has(e.pointerId))P.set(e.pointerId,[e.clientX,e.clientY]);if(busy)return;const h=cur.h;if(pin&&P.size===2){const[a,b]=[...P.values()],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];h.x+=m[0]-pin.c[0];h.y+=m[1]-pin.c[1];pin.c=m;zoom(pin.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pin.d,...m);return}
+  if(!dn)return;const dx=e.clientX-dn.lx,dy=e.clientY-dn.ly;dn.lx=e.clientX;dn.ly=e.clientY;dn.mv=Math.max(dn.mv,Math.hypot(e.clientX-dn.x,e.clientY-dn.y));if(dn.mv<=5)return;if(dn.b===1){h.x+=dx;h.y+=dy;lim()}else if(dn.b===0){h.yaw+=dx*.009;h.pitch=Math.max(-1.5,Math.min(1.5,h.pitch+dy*.009));cv.style.cursor='grabbing'}dirty=true});
+cv.addEventListener('pointerup',e=>{P.delete(e.pointerId);cv.style.cursor='grab';if(pin){if(P.size<2){pin=null;dn=null}return}const d=dn;dn=null;if(!d||busy)return;if(d.b===2){reset();return}if(d.b===0&&d.mv<=6&&d.h)toggle();else ui()});
+cv.addEventListener('pointercancel',e=>{P.delete(e.pointerId);dn=pin=null});cv.addEventListener('wheel',e=>{e.preventDefault();if(!busy)zoom(cur.h.z*Math.exp(-e.deltaY*.0012),e.clientX,e.clientY)},{passive:false});cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('keydown',e=>{const h=cur.h,d={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,-.12],ArrowDown:[0,.12]}[e.key];if(d){h.yaw+=d[0];h.pitch=Math.max(-1.5,Math.min(1.5,h.pitch+d[1]));dirty=true}else if(e.key==='Enter'||e.key===' ')toggle()});
+$('bK').onclick=()=>busy||show('kate');$('bM').onclick=()=>busy||show('mika');$('bB').onclick=flip;$('bL').onclick=()=>{warm=!warm;light()};
+(async()=>{const T={},an=Math.min(16,R.capabilities.getMaxAnisotropy());await Promise.all(Object.entries(window.TEX).map(([k,u])=>new Promise((ok,no)=>{const g=new Image();g.onload=()=>{const t=new THREE.Texture(g);t.colorSpace=/_[nr]$/.test(k)?THREE.NoColorSpace:THREE.SRGBColorSpace;t.anisotropy=an;t.needsUpdate=true;R.initTexture(t);T[k]=t;ok()};g.onerror=no;g.src=u})));
+  for(const id of ['kate','mika']){const p=new THREE.Group(),g=book(id,T);p.add(g);sc.add(p);O[id]={id,p,g,k:0,h:h0()}}size();light();show(/mika/.test(location.hash)?'mika':'kate');for(const i in O){O[i].p.visible=true;R.compile(sc,cam);O[i].p.visible=O[i]===cur}draw();window.__ready=true})();
+// проверка по кадрам: __t(мс) двигает время вручную, __set ставит позу
+window.__t=d=>{man=true;step(now+d)};window.__set=(id,h,k)=>{man=true;if(cur!==O[id])show(id);Object.assign(cur.h,h0(),h);cur.k=k||0;cur.g.userData.set(cur.k);draw()};window.__toggle=toggle;window.__st=()=>({id:cur.id,k:cur.k,...cur.h,zm:zmax(cur),tri:R.info.render.triangles,busy});
+</script></body></html>
