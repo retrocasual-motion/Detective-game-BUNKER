@@ -37,30 +37,43 @@ def plate(n):
     return cv2.resize(out, None, fx=S, fy=S, interpolation=cv2.INTER_LANCZOS4).clip(0, 255)
 
 
-def main():
+def paint(im, al, ink, A):
+    m = cv2.warpAffine(al, np.float32(A), (im.shape[1], im.shape[0]), flags=cv2.INTER_LINEAR)[..., None] * .93
+    lum = im.mean(-1, keepdims=True) / 225
+    return im * (1 - m) + ink * np.clip(lum, .55, 1.05) * m
+
+
+def page(pg, L, base, edit=None):
+    """Страница и места её строк: текст → (x, y линии, ширина, наклон). edit(q, al, x) → (al, сдвиг x) — правка строки."""
+    rnd = random.Random(410 + pg); im = base.copy(); rows = []; glue = False; pos = {}
+    for q in [q for q in L if q['page'] == pg]:
+        (rows[-1].append(q) if glue else rows.append([q])); glue = q['text'] in JOIN
+    for r, row in enumerate(rows):
+        idx = ROWS[pg][r] if pg in ROWS else 2 + 2 * r
+        x = (258 + rnd.uniform(-9, 12)) * S; slope = rnd.uniform(-.0085, -.002); k = TILT + slope
+        x0 = x; y0 = (ROW_L[idx] + TILT * (x / S - 270)) * S - rnd.uniform(5, 9)
+        for q in row:
+            a = np.asarray(Image.open(f"{M}lines/{q['file']}")); al = a[..., 3].astype(np.float32) / 255
+            ink = a[0, 0, :3][::-1].astype(np.float32); dx = 0
+            if edit: al, dx = edit(q, al)
+            w = al.shape[1]; x += dx
+            im = paint(im, al, ink, [[1, 0, x], [k, 1, y0 - q['base'] + k * (x - x0)]])
+            pos[q['text']] = (x, y0 + k * (x - x0), w, k); x += w + 34
+        if x - 34 > 1560 * S: print('  стр.', pg, 'строка', r + 1, 'до x =', round((x - 34) / S))
+    return im, pos
+
+
+def save(im, f):
+    cv2.imwrite(f, im.clip(0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 95])
+
+
+def load():
+    return json.load(open(M + 'lines/lines.json', encoding='utf-8')), {1: plate(1), 2: plate(2)}
+
+
+if __name__ == '__main__':
     os.makedirs(M + 'pages', exist_ok=True)
-    L = json.load(open(M + 'lines/lines.json', encoding='utf-8')); P = {1: plate(1), 2: plate(2)}
+    L, P = load()
     for pg in range(1, 15):
-        rnd = random.Random(410 + pg); im = P[PLATE[pg]].copy(); rows = []; glue = False
-        for q in [q for q in L if q['page'] == pg]:
-            (rows[-1].append(q) if glue else rows.append([q])); glue = q['text'] in JOIN
-        for r, row in enumerate(rows):
-            idx = ROWS[pg][r] if pg in ROWS else 2 + 2 * r
-            x = (258 + rnd.uniform(-9, 12)) * S; slope = rnd.uniform(-.0085, -.002)
-            x0 = x; y0 = (ROW_L[idx] + TILT * (x / S - 270)) * S - rnd.uniform(5, 9)
-            for q in row:
-                a = np.asarray(Image.open(f"{M}lines/{q['file']}"))
-                al = a[..., 3].astype(np.float32) / 255; ink = a[0, 0, :3][::-1].astype(np.float32)
-                dy = y0 + (TILT + slope) * 0 - q['base']; h, w = al.shape
-                # место строки + её лёгкий подъём
-                A = np.float32([[1, 0, x], [TILT + slope, 1, dy + (TILT + slope) * (x - x0)]])
-                m = cv2.warpAffine(al, A, (im.shape[1], im.shape[0]), flags=cv2.INTER_LINEAR)[..., None] * .93
-                lum = im.mean(-1, keepdims=True) / 225
-                im = im * (1 - m) + ink * np.clip(lum, .55, 1.05) * m
-                x += w + 34
-            if x - 34 > 1560 * S: print('  стр.', pg, 'строка', r + 1, 'до x =', round((x - 34) / S))
-        cv2.imwrite(f'{M}pages/p{pg:02d}.jpg', im.clip(0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 95])
-    print('готово', im.shape)
-
-
-main()
+        save(page(pg, L, P[PLATE[pg]])[0], f'{M}pages/p{pg:02d}.jpg')
+    print('готово')
