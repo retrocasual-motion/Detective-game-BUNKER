@@ -1,4 +1,4 @@
-﻿# Сохранить Claude перед переустановкой Windows. Всё ложится на D:. Проекты на E: этот скрипт не копирует.
+﻿# Сохранить всё новое перед переустановкой Windows: Claude, остальное с C:, проекты с E:, Meetup C++ с UGREEN. Всё ложится на D:.
 # С диска C: только читает, ничего на нём не меняет и не удаляет.
 param([switch]$Test)
 $ErrorActionPreference = 'Continue'
@@ -15,6 +15,10 @@ if (-not $Test) {
     Write-Host 'Закройте VS Code. Claude: значок у часов -> правая кнопка -> Quit (Выход).'
     Read-Host 'Закрыли? Нажмите Enter'
   }
+}
+if (-not $Test) {
+  $o = Get-Process Resolve, AfterFX, 'Adobe Premiere Pro', 'Adobe Media Encoder', Photoshop, Illustrator, 'Cinema 4D', ChatGPT, Obsidian -ErrorAction SilentlyContinue
+  if ($o) { Write-Host 'Ещё открыты:' (($o | Select-Object -ExpandProperty Name -Unique) -join ', ') -ForegroundColor Yellow; Read-Host 'Сохраните работу, закройте их и нажмите Enter' }
 }
 if (-not (Test-Path 'D:\')) { Write-Host 'Нет диска D: - запустите снова, когда он появится.' -ForegroundColor Red; exit 1 }
 New-Item -ItemType Directory -Force $D | Out-Null
@@ -51,7 +55,21 @@ $s = @(Get-ChildItem "$D\Claude-Data\claude-code-sessions" -Recurse -Filter 'loc
 Write-Host "   файлов переписок и памяти: $n, не совпало: $($lost.Count); сессий в списке: $s"
 if ($lost.Count) { [void]$bad.Add('переписки'); $lost | Select-Object -First 20 | ForEach-Object { Write-Host "   $_" } }
 
-Write-Host "`n3. Что не отправлено на GitHub"
+Write-Host "`n3. Остальное с диска C: (документы, Adobe, Cinema 4D, Resolve, плагины)"
+$py = Get-Command python, py -ErrorAction SilentlyContinue | Select-Object -First 1
+if ($py) {
+  $a = @('-I', '-B', 'D:\Перенос системы\Скрипты\Обновить-копию-C.py'); if ($Test) { $a += '--test' }
+  & $py.Source @a
+  if ($LASTEXITCODE -ne 0) { [void]$bad.Add('файлы с диска C: (список выше)') }
+} else { Write-Host '   не найден Python' -ForegroundColor Yellow; [void]$bad.Add('остальное с C: не обновлено, нет Python') }
+
+Write-Host "`n4. Проекты на D:"
+Copy-Tree 'Все проекты с E:' 'E:\Projects' 'D:\Копия E Projects 2026-12-14\Projects' @('/XD', 'node_modules')
+$meet = '2026.12.03 MEETUP C++'
+if (Test-Path "G:\$meet") { Copy-Tree 'Meetup C++ с UGREEN (только новое)' "G:\$meet" "D:\$meet" @('/XO') }
+else { Write-Host '   UGREEN не подключён или уже очищен, пропускаю' }
+
+Write-Host "`n5. Что не отправлено на GitHub"
 $clean = $true
 & git -C 'E:\Projects\Detective-game-BUNKER' worktree list --porcelain | Select-String '^worktree ' | ForEach-Object {
   $w = $_.Line.Substring(9)
@@ -59,7 +77,7 @@ $clean = $true
   $up = @(& git -C $w log --oneline HEAD --not --remotes 2>$null).Count
   if ($ch -or $up) { $clean = $false; Write-Host "   $w : незакоммиченных файлов $ch, неотправленных коммитов $up" }
 }
-if ($clean) { Write-Host '   всё отправлено' } else { Write-Host '   (эти файлы остаются на диске E: в папке проекта)' }
+if ($clean) { Write-Host '   всё отправлено' } else { Write-Host '   (эти файлы лежат на E: и в копии проектов на D:)' }
 
 $res = if ($bad.Count) { 'ЕСТЬ ЗАМЕЧАНИЯ: ' + ($bad -join '; ') + '. Журнал: ' + "$D\журнал.log" } else { 'ВСЁ СОХРАНЕНО на D:.' }
 "$(Get-Date -Format 'dd.MM.yyyy HH:mm') $res (переписок $n, сессий $s)" | Out-File "$D\ИТОГ.txt" -Encoding utf8
