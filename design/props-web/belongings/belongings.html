@@ -33,7 +33,7 @@ const mix=(a,b,k)=>a+(b-a)*k;
 im(S,'room','full');const at=(n,q)=>({left:q[0]*W+'px',top:q[1]*H+'px',width:q[2]*W+'px',height:q[3]*H+'px'});
 const bagL=el(S,'ab',at('bag',M.scene.bag));im(bagL,'bag','full');
 const boxL=el(S,'ab',at('box',M.scene.box));im(boxL,'box','full');
-const trayL=el(S,'full');const tr=el(trayL,'ab',at('tray',M.scene.tray));im(tr,'tray','full');
+const trayL=el(S,'full');
 const veil=el(S,'');veil.id='veil';
 // ---- 3D: один холст поверх кадра; лоток в покое — снимок с него же (snap), живая только вещь в руках
 const {THREE}=T3,V3=THREE.Vector3,Qt=THREE.Quaternion,CAM=M.cam,F0=CAM.f*W/CAM.w,F1=2600;
@@ -45,17 +45,19 @@ let Rk=0;function size3(){const k=Math.min(2,Math.max(.5,K*Math.min(devicePixelR
 const setF=f=>{cam.fov=2*Math.atan(H/2/f)*180/Math.PI;cam.updateProjectionMatrix()};
 // лоток: начало — центр дна, Y вверх; матрица вида снята с фото (tools/cam_tray.py)
 const TV=new THREE.Matrix4();{const r=CAM.R,C=CAM.C,t=[0,1,2].map(i=>-(r[i][0]*C[0]+r[i][1]*C[1]+r[i][2]*C[2]));TV.set(r[0][0],r[0][1],r[0][2],t[0],-r[1][0],-r[1][1],-r[1][2],-t[1],-r[2][0],-r[2][1],-r[2][2],-t[2],0,0,0,1)}
-const tray3=new THREE.Group();tray3.matrixAutoUpdate=false;tray3.matrix.copy(TV);sc.add(tray3);
+const tray3=new THREE.Group();sc.add(tray3);
+// лоток тоже вещь в руках: крутится вокруг своей оси, наклон — от вида почти сбоку до вида прямо сверху (круче вещи бы высыпались)
+const TP={v:new V3(),q:new Qt(),s:new V3()};TV.decompose(TP.v,TP.q,TP.s);const TR={n:'лоток',h:{yaw:0,pitch:0,z:1,x:0,y:0},c:[F0*TP.v.x/-TP.v.z,-F0*TP.v.y/-TP.v.z],m:F0/-TP.v.z},EL=Math.asin(new V3(0,1,0).applyQuaternion(TP.q).z),TL=[.21-EL,1.53-EL];
+const setTray=()=>{const h=TR.h;_q.copy(_a.setFromAxisAngle(X1,h.pitch)).multiply(TP.q).multiply(_b.setFromAxisAngle(Y1,h.yaw));place(tray3,{x:TR.c[0]+h.x,y:TR.c[1]+h.y,m:TR.m*h.z,q:_q,f:F0});tray3.updateMatrixWorld(true)};
 const LD=new V3(.50,.84,-.12).normalize().transformDirection(TV),O0=new V3().applyMatrix4(TV);   // свет справа сверху, как на фото лотка: тени влево и к нам
 const key=new THREE.DirectionalLight(0xfff1dd,2.5);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.bias=-.0005;key.shadow.normalBias=.35;key.shadow.radius=5;sc.add(key,key.target);
 const fill=new THREE.DirectionalLight(0xdfe6f2,.35);fill.position.set(-300,60,300);sc.add(fill);
 const aim=(p,r)=>{key.target.position.copy(p);key.position.copy(p).addScaledVector(LD,500);const c=key.shadow.camera;if(c.right!==r){c.left=c.bottom=-r;c.right=c.top=r;c.near=100;c.far=1000;c.updateProjectionMatrix()}};
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(CAM.W-14,CAM.D-14),new THREE.ShadowMaterial({color:0x1d120a,opacity:.5}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;tray3.add(floor);
 const dark=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:0,depthWrite:false,depthTest:false}));dark.renderOrder=5;dark.onBeforeRender=()=>R3.clearDepth();dark.visible=false;sc.add(dark);
 // мягкая тень-прижим под вещью: там, где вещь касается дна
 const blob=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,6,64,64,64);g.addColorStop(0,'rgba(20,12,6,.85)');g.addColorStop(.55,'rgba(20,12,6,.42)');g.addColorStop(1,'rgba(20,12,6,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
-let ITEMS=[],W3=null,PH=null,RC=null,dirty=true;const T={};
-const loadT=async()=>{const n=['td_sd','td_sd_n','td_dial','td_wt','td_wt_n','td_we','td_we_n','td_wallet_f','td_wallet_f_n','td_wallet_b','td_wallet_b_n','td_open','td_open_n','photo_f','photo_b','receipt','back'],an=R3.capabilities.getMaxAnisotropy();
+let BOX=null,ITEMS=[],W3=null,PH=null,RC=null,CD=null,dirty=true;const T={};
+const loadT=async()=>{const n=['td_sd','td_sd_n','td_dial','td_wt','td_wt_n','td_we','td_we_n','td_wallet_f','td_wallet_f_n','td_wallet_b','td_wallet_b_n','td_open','td_open_n','photo_f','photo_b','receipt','back','td_tray','td_tray_n','td_card','td_back','td_back_n'],an=R3.capabilities.getMaxAnisotropy();
   await Promise.all(n.map(k=>new Promise((ok,no)=>{const g=new Image();g.onload=()=>{const t=new THREE.Texture(g);t.colorSpace=/_n$/.test(k)?THREE.NoColorSpace:THREE.SRGBColorSpace;t.anisotropy=Math.min(8,an);t.needsUpdate=true;R3.initTexture(t);T[k]=t;ok()};g.onerror=no;g.src=I.tex[k]})))};
 // поза вещи на экране: x,y — точки кадра от центра, m — точек на мм, q — поворот, f — «объектив»: в лотке как на фото, в руках длиннее, чтобы вещь не кривило
 const P0=o=>{const v=new V3(),q=new Qt(),s=new V3();o.updateWorldMatrix(true,false);o.matrixWorld.decompose(v,q,s);return{v,q}};
@@ -66,7 +68,7 @@ const handP=o=>{const h=o.h;_q.copy(_a.setFromAxisAngle(X1,h.pitch)).multiply(_b
 const blend=(a,b,k)=>({x:mix(a.x,b.x,k),y:mix(a.y,b.y,k),m:a.m*Math.pow(b.m/a.m,k),q:a.q.clone().slerp(b.q,k),f:mix(a.f,b.f,k)});
 const held=[];   // что сейчас в руках, от дальней к ближней
 function draw(){dirty=false;size3();const tr=mode==='tray'||mode==='fall'||snapOld;
-  if(tr&&trayL.style.visibility!=='hidden'){tray3.visible=true;for(const h of held)h.g.visible=false;dark.visible=false;setF(F0);aim(O0,230);R3.render(sc,cam);sx2.clearRect(0,0,snap.width,snap.height);sx2.drawImage(gl,0,0);snapOld=false}
+  if(tr&&trayL.style.visibility!=='hidden'){tray3.visible=true;setTray();for(const h of held)h.g.visible=false;dark.visible=false;setF(F0);aim(tray3.position,250);R3.render(sc,cam);sx2.clearRect(0,0,snap.width,snap.height);sx2.drawImage(gl,0,0);snapOld=false}
   tray3.visible=false;if(!held.length){R3.clear();return}let f=F1;for(const h of held){const p=h.fl?blend(h.fl,handP(h),h.k):handP(h);if(h===held[0])f=p.f;else p.f=f;place(h.g,p);h.g.visible=true}
   const t=held[held.length-1];dark.visible=dk>0;dark.material.opacity=dk*.62;dark.position.z=t.g.position.z-40;held.forEach((h,i)=>h.g.traverse(q=>{if(q.isMesh)q.renderOrder=(i===held.length-1&&dk>0?10:0)+(q.userData.ns?3:0)}));
   setF(f);aim(held[0].g.position,130);R3.render(sc,cam)}
@@ -74,14 +76,14 @@ let dk=0,snapOld=false;const _step=step;step=t=>{const b=An.length;_step(t);if(b
 const dim=(k,b=.42)=>{trayL.style.filter=k>0?`brightness(${1-(1-b)*k})`:''};
 const off=(e,y)=>{e.style.transform=`translate(0,${y}px)`;e.style.visibility=y>1150||y<-1150?'hidden':'visible'};
 let mode='box',busy=false,sel=null;off(bagL,1200);trayL.style.visibility='hidden';
-const HT={box:'Проба: в коробе работает пакет с бумажником — щёлкни по нему',bag:'Щёлкни по пакету или потяни красную застёжку',tray:'Щёлкни любую вещь',item:'Тянуть — крутить · колесо или два пальца — ближе · щелчок мимо — назад',wal:'Бумажник тоже крутится. Щёлкни по фото в окошке',ph:'Крути фото как хочешь · щелчок мимо — отложить',sl:'Крути · колесо — ближе · щелчок мимо — сложить и убрать'};
+const HT={box:'Проба: в коробе работает пакет с бумажником — щёлкни по нему',bag:'Щёлкни по пакету или потяни красную застёжку',tray:'Щёлкни любую вещь · тянуть — повернуть лоток · колесо или два пальца — ближе',item:'Тянуть — крутить · колесо или два пальца — ближе · щелчок мимо — назад',wal:'Бумажник тоже крутится. Щёлкни по фото в окошке или по карте справа',cd:'Крути, на обороте тоже есть текст · колесо — ближе · щелчок мимо — убрать на место',ph:'Крути фото как хочешь · щелчок мимо — отложить',sl:'Крути · колесо — ближе · щелчок мимо — сложить и убрать'};
 const ui=()=>{let t=HT[mode]||'';if(mode==='item'&&sel&&sel.n==='wallet')t='Щёлкни по бумажнику — открыть · '+t.toLowerCase();if(mode==='wal'&&PH.out)t=RC.out?'':'За фото что-то лежит: щёлкни по окошку';$('hint').textContent=t;$('back').hidden=mode==='box'};ui();
 const go=async f=>{if(busy)return;busy=true;try{await f()}finally{busy=false;ui();dirty=true}};
 // ---- короб <-> пакет <-> лоток
 const toBag=()=>go(async()=>{mode='bag';await Promise.all([run(640,k=>off(boxL,k*1200),E.i),run(700,k=>{bagL.style.visibility='visible';bagL.style.transform=`translate(${-70*(1-k)}px,${(1-k)*150}px) rotate(${(1-k)*-5}deg) scale(${.5+.5*k})`},E.io,60)])});
 const bagBox=()=>go(async()=>{mode='box';await Promise.all([run(520,k=>{bagL.style.transform=`translate(0,${k*1200}px) rotate(${k*-4}deg)`},E.i),run(640,k=>off(boxL,(1-k)*1200),E.o,120)]);off(bagL,1200)});
 const rest=o=>{const l=o.lift||0,a=Math.min(1,l/260);o.g.position.copy(o.p0);o.g.position.y+=l;o.g.quaternion.copy(o.q0);if(a)o.g.quaternion.premultiply(_a.setFromAxisAngle(o.ax,o.sp*a));o.sh.material.opacity=o.sh0*Math.max(0,1-l/26);o.sh.scale.setScalar(1+Math.min(l,40)/90)};
-const toTray=()=>go(async()=>{mode='fall';for(const o of ITEMS){o.lift=900;rest(o)}trayL.style.visibility='visible';const tm=k=>{trayL.style.transform=`translate(0,${(1-k)*820}px)`};tm(0);
+const toTray=()=>go(async()=>{mode='fall';Object.assign(TR.h,{yaw:0,pitch:0,z:1,x:0,y:0});for(const o of ITEMS){o.lift=900;rest(o)}trayL.style.visibility='visible';const tm=k=>{trayL.style.transform=`translate(0,${(1-k)*820}px)`};tm(0);
   // сначала пакет уходит за край кадра, потом вещи падают по одной: полный пакет и падающие вещи вместе — враньё
   const p=[run(520,k=>{bagL.style.transform=`translate(${-30*k}px,${-1150*k}px) rotate(${8*k}deg)`},E.io),run(560,tm,E.o)];
   ITEMS.forEach((o,i)=>p.push(run(380,k=>{o.lift=430*(1-k);rest(o)},E.fall,330+i*130)));await Promise.all(p);off(bagL,-1200);for(const o of ITEMS){o.lift=0;rest(o)}mode='tray'});
@@ -95,49 +97,50 @@ const fromItem=()=>go(async()=>{const o=sel;sc.remove(o.g);rest(Object.assign(o,
 const openW=()=>go(async()=>{mode='wal';const a=W3.api;await Promise.all([home(W3,300),run(680,k=>{a.set(k);W3.in.position.x=-W3.in.userData.cx;W3.m=mix(7,6.4,k)},E.io,120)])});
 const closeW=()=>go(async()=>{await Promise.all([home(W3,300),run(580,k=>{W3.api.set(1-k);W3.in.position.x=-W3.in.userData.cx;W3.m=mix(6.4,7,k)},E.io,80)]);mode='item'});
 const flat=(o,k)=>{o.in.scale.z=mix(.05,1,k)};   // в кармане бумага прижата, в руках расправляется
-const tuck=o=>{W3.api.In.add(o.g);flat(o,0);o.g.position.copy(o.pk);o.g.position.y+=o.up||0;o.g.quaternion.copy(o.pq);o.g.visible=true};
+const tuck=o=>{(o===CD?W3.api.In2:W3.api.In).add(o.g);flat(o,0);o.g.position.copy(o.pk);o.g.position.y+=o.up||0;o.g.quaternion.copy(o.pq);o.g.visible=true};
 const takeOut=(o,md)=>go(async()=>{await home(W3,W3.h.yaw||W3.h.pitch||W3.h.z!==1?260:1);mode=md;await run(420,k=>{o.up=k*o.rise;o.g.position.y=o.pk.y+o.up},E.io);draw();o.fl=fromWorld(o.g,F1);fresh(o);o.k=0;o.out=true;sc.add(o.g);held.push(o);sel=o;await run(440,k=>{o.k=k;dk=k;flat(o,k)},E.io);o.fl=null;
   if(o===RC){await run(380,k=>{o.b=k;o.in.userData.set(o.b,o.a)},E.io);await run(380,k=>{o.a=k;o.in.userData.set(o.b,o.a)},E.io)}});
 const putIn=o=>go(async()=>{await home(o,220);if(o===RC){await run(280,k=>{o.a=1-k;o.in.userData.set(o.b,o.a)},E.io);await run(280,k=>{o.b=1-k;o.in.userData.set(o.b,o.a)},E.io)}if(W3.h.yaw||W3.h.pitch||W3.h.z!==1)await home(W3,220);
   o.up=o.rise;held.splice(held.indexOf(o),1);tuck(o);W3.g.updateMatrixWorld(true);const b=fromWorld(o.g,F1),a=o.side?{...o.side,q:o.side.q.clone()}:handP(o);sc.add(o.g);held.push(o);o.fl=b;o.k=1;const d0=dk,hp=handP;if(o.side){o.from=a}await run(420,k=>{if(o.side){o.fl=blend(a,b,k);o.k=0}else o.k=1-k;dk=d0*(1-k);flat(o,1-k)},E.io);held.splice(held.indexOf(o),1);o.fl=o.side=null;o.out=false;tuck(o);sel=W3;mode='wal';await run(360,k=>{o.up=o.rise*(1-k);o.g.position.y=o.pk.y+o.up},E.io);o.up=0});
 // фото кладут рядом: окошко свободно, в нём — то, что лежало за фото
 const layPh=()=>go(async()=>{const o=PH;await home(o,200);const a=handP(o),b={x:-690,y:345,m:o.m*.42,f:F1,q:new Qt().setFromEuler(new THREE.Euler(-.25,.12,.12))};o.k=0;await run(440,k=>{o.fl=blend(a,b,k);dk=1-k},E.io);o.side=b;sel=W3;mode='wal'});
-window.__back=()=>{if(busy)return;({bag:bagBox,tray:trayBag,item:fromItem,wal:()=>PH.out?putIn(PH):closeW(),ph:()=>putIn(PH),sl:()=>putIn(RC)}[mode]||(()=>0))()};$('back').onclick=e=>{e.stopPropagation();__back()};
+window.__back=()=>{if(busy)return;({bag:bagBox,tray:trayBag,item:fromItem,wal:()=>PH.out?putIn(PH):closeW(),ph:()=>putIn(PH),sl:()=>putIn(RC),cd:()=>putIn(CD)}[mode]||(()=>0))()};$('back').onclick=e=>{e.stopPropagation();__back()};
 // ---- указатель
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();const pt=e=>{const r=S.getBoundingClientRect();return[(e.clientX-r.left)/K,(e.clientY-r.top)/K]};
 const shoot=(x,y,f,o)=>{setF(f);cam.updateMatrixWorld();ndc.set(x/W*2-1,1-y/H*2);ray.setFromCamera(ndc,cam);return ray.intersectObjects(o,true).filter(q=>!q.object.userData.no)};
 const near=[[0,0],[12,0],[-12,0],[0,12],[0,-12]];
-function pick(x,y){tray3.updateMatrixWorld(true);for(const[a,b]of near){const r=shoot(x+a,y+b,F0,ITEMS.map(o=>o.g));if(r.length){let q=r[0].object;while(q&&!q.userData.it)q=q.parent;if(q)return q.userData.it}}return null}
+const act=()=>mode==='tray'?TR:sel;
+function pick(x,y){setTray();for(const[a,b]of near){const r=shoot(x+a,y+b,F0,ITEMS.map(o=>o.g));if(r.length){let q=r[0].object;while(q&&!q.userData.it)q=q.parent;if(q)return q.userData.it}}return shoot(x,y,F0,[BOX]).length?'held':null}
 const inPoly=(x,y,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,b]=P[i],[d,e]=P[j];if(b>y!==e>y&&x<(d-a)*(y-b)/(e-b)+a)c=!c}return c};
 const BAG5=[[930,540],[1050,340],[1075,370],[1095,470],[1085,655],[985,640]],TAG5=[[845,735],[905,735],[925,885],[850,890]];
 const over=(x,y,r)=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;let dn=null,hv=null;const P=new Map();let pin=null;
 const hover=o=>{if(hv===o)return;const a=hv;hv=o;const mv=(q,t)=>{const s=q.lift||0;run(130,k=>{if(sel!==q&&(hv===q)===(t>0)){q.lift=mix(s,t,k);rest(q)}},E.o)};if(a&&a!==sel)mv(a,0);if(o)mv(o,6)};
 function hit(e){const[x,y]=pt(e);if(mode==='box')return inPoly(x,y,BAG5)||inPoly(x,y,TAG5);if(mode==='bag')return over(e.clientX,e.clientY,bagL.getBoundingClientRect());if(mode==='tray')return pick(x,y);if(!sel)return null;
-  for(const[a,b]of near){const r=shoot(x+a,y+b,F1,[sel.g]);if(r.length){if(mode==='wal'){const v=W3.api.In.worldToLocal(r[0].point.clone()),A=W3.api;if(v.x>A.X(112)&&v.x<A.X(758)&&v.y<A.Y(140)&&v.y>A.Y(692)&&Math.abs(v.z)<4)return'pocket'}return'held'}}return null}
-addEventListener('pointerdown',e=>{if(e.target===$('back'))return;P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===2&&sel&&!busy){const[a,b]=[...P.values()];pin={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:sel.h.z,c:[(a[0]+b[0])/2,(a[1]+b[1])/2]};dn=null;return}
+  for(const[a,b]of near){const r=shoot(x+a,y+b,F1,[sel.g]);if(r.length){if(mode==='wal'){const v=W3.api.In.worldToLocal(r[0].point.clone()),A=W3.api;if(v.x>A.X(112)&&v.x<A.X(758)&&v.y<A.Y(140)&&v.y>A.Y(692)&&Math.abs(v.z)<4)return'pocket';const u=A.In2.worldToLocal(r[0].point.clone());if(u.x>A.X2(1020)&&u.x<A.X2(1740)&&u.y<A.Y2(108)&&u.y>A.Y2(250)&&Math.abs(u.z)<4)return'card'}return'held'}}return null}
+addEventListener('pointerdown',e=>{if(e.target===$('back'))return;P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===2&&act()&&!busy){const[a,b]=[...P.values()];pin={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:act().h.z,c:[(a[0]+b[0])/2,(a[1]+b[1])/2]};dn=null;return}
   if(busy)return;if(e.button===1)e.preventDefault();dn={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,b:e.button,h:hit(e),mv:0}});
 const ZM=2.2;const lim=h=>{h.x=Math.max(-900,Math.min(900,h.x));h.y=Math.max(-600,Math.min(600,h.y))};
-function zoom(o,z,cx,cy){const h=o.h;z=Math.max(1,Math.min(ZM,z));const r=S.getBoundingClientRect(),X=(cx-r.left)/K-W/2,Y=(cy-r.top)/K-H/2,f=z/h.z;h.x=X-(X-h.x)*f;h.y=Y-(Y-h.y)*f;h.z=z;if(z===1){h.x=h.y=0}lim(h);dirty=true}
-addEventListener('pointermove',e=>{if(P.has(e.pointerId))P.set(e.pointerId,[e.clientX,e.clientY]);const ok=sel&&!busy;if(pin&&P.size===2&&ok){const[a,b]=[...P.values()],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];sel.h.x+=(m[0]-pin.c[0])/K;sel.h.y+=(m[1]-pin.c[1])/K;pin.c=m;zoom(sel,pin.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pin.d,m[0],m[1]);return}
-  if(!dn){if(!busy){const h=hit(e);document.body.style.cursor=h?(h==='held'?'grab':'pointer'):'default';if(mode==='tray')hover(h||null)}return}
+function zoom(o,z,cx,cy){const h=o.h;z=Math.max(1,Math.min(ZM,z));const r=S.getBoundingClientRect(),c=o.c||[0,0],X=(cx-r.left)/K-W/2-c[0],Y=(cy-r.top)/K-H/2-c[1],f=z/h.z;h.x=X-(X-h.x)*f;h.y=Y-(Y-h.y)*f;h.z=z;if(z===1){h.x=h.y=0}lim(h);dirty=true}
+addEventListener('pointermove',e=>{if(P.has(e.pointerId))P.set(e.pointerId,[e.clientX,e.clientY]);const A=act(),ok=A&&!busy;if(pin&&P.size===2&&ok){const[a,b]=[...P.values()],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];A.h.x+=(m[0]-pin.c[0])/K;A.h.y+=(m[1]-pin.c[1])/K;pin.c=m;zoom(A,pin.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pin.d,m[0],m[1]);return}
+  if(!dn){if(!busy){const h=hit(e);document.body.style.cursor=h?(h==='held'?'grab':'pointer'):'default';if(mode==='tray')hover(h&&h!=='held'?h:null)}return}
   const dx=e.clientX-dn.lx,dy=e.clientY-dn.ly;dn.lx=e.clientX;dn.ly=e.clientY;dn.mv=Math.max(dn.mv,Math.hypot(e.clientX-dn.x,e.clientY-dn.y));
   if(mode==='bag'&&dn.mv>70*K&&Math.abs(e.clientX-dn.x)>60*K&&dn.h&&!busy){dn=null;toTray();return}
-  if(ok&&dn.mv>5){const h=sel.h;if(dn.b===1){h.x+=dx/K;h.y+=dy/K;lim(h);dirty=true}else if(dn.b===0){h.yaw+=dx*.009;h.pitch=Math.max(-1.5,Math.min(1.5,h.pitch+dy*.009));dirty=true}}});
-addEventListener('pointerup',e=>{P.delete(e.pointerId);if(P.size<2&&pin){pin=null;dn=null;return}const d=dn;dn=null;if(!d||busy)return;if(d.b===2){if(sel)go(()=>home(sel,260));return}if(d.b!==0||d.mv>6)return;
-  if(mode==='box'){if(d.h)toBag();return}if(mode==='bag'){d.h?toTray():__back();return}if(mode==='tray'){if(d.h){hv=null;d.h.lift=0;rest(d.h);toItem(d.h)}else __back();return}
+  if(ok&&dn.mv>5){const h=A.h;if(hv)hover(null);if(dn.b===1){h.x+=dx/K;h.y+=dy/K;lim(h);dirty=true}else if(dn.b===0){h.yaw+=dx*.009;const l=A===TR?TL:[-1.5,1.5];h.pitch=Math.max(l[0],Math.min(l[1],h.pitch+dy*.009));dirty=true}}});
+addEventListener('pointerup',e=>{P.delete(e.pointerId);if(P.size<2&&pin){pin=null;dn=null;return}const d=dn;dn=null;if(!d||busy)return;if(d.b===2){const a=act();if(a)go(()=>home(a,260));return}if(d.b!==0||d.mv>6)return;
+  if(mode==='box'){if(d.h)toBag();return}if(mode==='bag'){d.h?toTray():__back();return}if(mode==='tray'){if(d.h==='held')return;if(d.h){hv=null;d.h.lift=0;rest(d.h);toItem(d.h)}else __back();return}
   if(mode==='item'){if(!d.h)__back();else if(sel===W3)openW();return}
-  if(mode==='wal'){if(d.h==='pocket'){if(!PH.out)takeOut(PH,'ph');else if(!RC.out)takeOut(RC,'sl')}else if(!d.h)__back();return}
-  if(!d.h){if(mode==='ph')layPh();else if(mode==='sl')__back()}});
+  if(mode==='wal'){if(d.h==='card')takeOut(CD,'cd');else if(d.h==='pocket'){if(!PH.out)takeOut(PH,'ph');else if(!RC.out)takeOut(RC,'sl')}else if(!d.h)__back();return}
+  if(!d.h){if(mode==='ph')layPh();else if(mode==='sl'||mode==='cd')__back()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')__back()});
-addEventListener('wheel',e=>{e.preventDefault();if(sel&&!busy)zoom(sel,sel.h.z*Math.exp(-e.deltaY*.0012),e.clientX,e.clientY)},{passive:false});
+addEventListener('wheel',e=>{e.preventDefault();const a=act();if(a&&!busy)zoom(a,a.h.z*Math.exp(-e.deltaY*.0012),e.clientX,e.clientY)},{passive:false});
 addEventListener('contextmenu',e=>e.preventDefault());addEventListener('pointercancel',e=>{P.delete(e.pointerId);dn=pin=null});addEventListener('resize',()=>{snapOld=mode!=='box'&&mode!=='bag';dirty=true});
 // ---- сборка
 (async()=>{await Promise.all([loadT(),...[...document.images].map(i=>i.decode().catch(()=>0))]);const G=M.geo,EU=(x,y,z,o='YXZ')=>new Qt().setFromEuler(new THREE.Euler(x,y,z,o)),HP=Math.PI/2;
   const mk=(n,inn,m,base,o={})=>{const g=new THREE.Group();g.add(inn);const it=Object.assign({n,g,in:inn,m,base,up:0},o);g.userData.it=it;return it};
-  const wl=T3.wallet(T);wl.position.x=-wl.userData.cx;W3=mk('wallet',wl,7,EU(-.12,.16,0),{p0:new V3(-82,10.3,40),q0:EU(0,.20,0).multiply(EU(-HP,0,0)),sh:[128,112,0,0],sp:.5});W3.api=wl.userData.api;
+  BOX=T3.tray(T,G.tray);tray3.add(BOX);const wl=T3.wallet(T);wl.position.x=-wl.userData.cx;W3=mk('wallet',wl,7,EU(-.12,.16,0),{p0:new V3(-82,10.3,40),q0:EU(0,.20,0).multiply(EU(-HP,0,0)),sh:[128,112,0,0],sp:.5});W3.api=wl.userData.api;
   const wt=mk('watch',T3.watch(T,G.wt),8.2,EU(.10,-.42,0),{p0:new V3(-58,20.4,-72),q0:EU(0,.12,0).multiply(EU(0,0,HP)),sh:[84,80,0,0],sp:-.4}),sd=mk('sdA',T3.screwdriver(T,G.sd),5.2,EU(0,0,-1.12),{p0:new V3(66,9.6,8),q0:EU(0,-.42,0).multiply(EU(-HP-.070,0,0)),sh:[44,236,0,0],sp:.35});
   ITEMS=[W3,sd,wt];for(const o of ITEMS){const s=o.sh,q=new THREE.Mesh(new THREE.PlaneGeometry(s[0],s[1]),new THREE.MeshBasicMaterial({map:blob,transparent:true,depthWrite:false}));q.rotation.x=-HP;q.rotation.z=o===sd?-.42:o===W3?.2:.12;q.position.set(o.p0.x-2,.4,o.p0.z+1);q.renderOrder=-1;o.sh=q;o.sh0=o===wt?.5:.62;o.ax=new V3(.6,.2,.77).normalize();tray3.add(q,o.g);o.lift=0;rest(o)}
-  PH=mk('ph',T3.photo(T,M.size),9.4,EU(-.06,.10,0));RC=mk('rc',T3.receipt(T,M.size),7.2,EU(-.05,.08,0),{a:0,b:0});{const A=W3.api,c=(o,x,y,z,q,r)=>{o.pk=new V3(A.X(x),A.Y(y),z);o.pq=q;o.rise=r;o.out=false;tuck(o)};for(const o of[PH,RC])o.g.traverse(q=>{q.castShadow=false});c(PH,435,694-PH.in.userData.h/2/(94/780),.42,new Qt(),62);c(RC,436,676-RC.in.userData.w/2/(94/780),.16,EU(0,0,HP),58)}
+  PH=mk('ph',T3.photo(T,M.size),9.4,EU(-.06,.10,0));RC=mk('rc',T3.receipt(T,M.size),7.2,EU(-.05,.08,0),{a:0,b:0});CD=mk('cd',T3.card(T),9.6,EU(-.06,-.10,0));{W3.api.In2.add(CD.g);const A=W3.api,c=(o,x,y,z,q,r)=>{o.pk=new V3(A.X(x),A.Y(y),z);o.pq=q;o.rise=r;o.out=false;tuck(o)};for(const o of[PH,RC,CD])o.g.traverse(q=>{q.castShadow=false});CD.pk=new V3(A.X2(1378),A.Y2(121)-CD.in.userData.h/2,.34);CD.pq=new Qt();CD.rise=50;CD.out=false;tuck(CD);c(PH,435,694-PH.in.userData.h/2/(94/780),.42,new Qt(),62);c(RC,436,676-RC.in.userData.w/2/(94/780),.16,EU(0,0,HP),58)}
   // прогрев: всё, что появится потом, рисуем один раз сейчас — первый ход такой же плавный, как второй
-  trayL.style.visibility='visible';mode='tray';draw();await new Promise(r=>setTimeout(r));for(const[o,k]of[[W3,1],[sd,0],[wt,0]]){fresh(o);if(o===W3){o.api.set(1);RC.in.userData.set(1,1)}sc.add(o.g);held.push(o);draw();if(o===W3){for(const q of[PH,RC]){fresh(q);sc.add(q.g);held.push(q)}dk=1;draw();dk=0;tuck(PH);tuck(RC)}held.length=0;if(o===W3){o.api.set(0);RC.in.userData.set(0,0)}tray3.add(o.g);rest(o)}trayL.style.visibility='hidden';mode='box';draw();window.__ready=true})();
+  trayL.style.visibility='visible';mode='tray';draw();await new Promise(r=>setTimeout(r));for(const[o,k]of[[W3,1],[sd,0],[wt,0]]){fresh(o);if(o===W3){o.api.set(1);RC.in.userData.set(1,1)}sc.add(o.g);held.push(o);draw();if(o===W3){for(const q of[PH,RC,CD]){fresh(q);sc.add(q.g);held.push(q)}dk=1;draw();dk=0;tuck(PH);tuck(RC);tuck(CD)}held.length=0;if(o===W3){o.api.set(0);RC.in.userData.set(0,0)}tray3.add(o.g);rest(o)}trayL.style.visibility='hidden';mode='box';draw();window.__ready=true})();
 </script></body></html>

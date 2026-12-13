@@ -20,9 +20,12 @@ with sync_playwright() as p:
     shot('0_box'); run('1_bag', k(845, 440), 850, 8); run('2_tray', k(800, 450), 1240, 11)
     def drag(x, y, dx, dy): g.mouse.move(x, y); g.mouse.down(); g.mouse.move(x + dx / 4, y + dy / 4, steps=3); g.mouse.move(x + dx, y + dy, steps=6); g.mouse.up(); g.evaluate('__t(16)')
     g.mouse.move(718, 385); g.evaluate('__t(200)'); shot('2b_hover')
+    drag(800, 250, 230, -90); shot('2c_turn'); drag(800, 450, -420, 160); shot('2d_top'); g.mouse.move(800, 450); g.mouse.wheel(0, -900); g.evaluate('__t(16)'); shot('2e_zoom')  # лоток крутится вместе с вещами
+    q = g.evaluate('(()=>{setTray();const p=fromWorld(W3.g,F0);return[innerWidth/2+p.x*K,innerHeight/2+p.y*K]})()'); print('бумажник в повёрнутом лотке', q); run('2f_take_turned', k(*q), 560, 6); run('2g_back', lambda: g.keyboard.press('Escape'), 520, 6); run('2h_reset', lambda: g.mouse.click(1500, 850, button='right'), 260, 5)
     run('3_watch', k(718, 385), 560, 8); drag(800, 450, 250, 60); shot('3b_drag'); drag(800, 450, 160, -140); shot('3c_back'); g.mouse.move(800, 440); g.mouse.wheel(0, -900); g.evaluate('__t(16)'); shot('3d_zoom'); run('4_back', k(120, 700), 520, 5)
     run('5_sd', k(880, 490), 560, 5); drag(800, 450, 120, 160); shot('5b_drag'); g.mouse.move(700, 500); g.mouse.wheel(0, -900); g.evaluate('__t(16)'); shot('5c_zoom'); run('5d_back', k(120, 700), 520, 5)
     run('6_wallet', k(620, 490), 560, 5); drag(800, 450, 150, 60); shot('6b_drag'); run('7_open', k(800, 450), 800, 8); drag(1000, 450, -90, 70); shot('7b_drag')
+    run('7b2_home', lambda: g.mouse.click(1500, 850, button='right'), 260, 3); run('7c_card', k(1130, 330), 1120, 11); drag(800, 450, 330, -20); shot('7d_cardback'); g.mouse.move(700, 450); g.mouse.wheel(0, -900); g.evaluate('__t(16)'); shot('7e_cardzoom'); run('7f_cardin', k(60, 800), 1000, 8)
     run('8_photo', k(540, 480), 1120, 11); drag(800, 450, 340, 20); shot('8b_drag'); run('8c_lay', k(1500, 130), 640, 5); run('9_slip', k(560, 480), 1880, 14); drag(800, 450, 120, 60); g.mouse.move(800, 300); g.mouse.wheel(0, -500); g.evaluate('__t(16)'); shot('9b_zoom')
     for n, t in (('a1', 1780), ('a2', 1000), ('a3', 660), ('a4', 520), ('a5', 810), ('a6', 800)): run(n, lambda: g.keyboard.press('Escape'), t, 8)
     print(sorted(set(ms))[:8]); b.close()
