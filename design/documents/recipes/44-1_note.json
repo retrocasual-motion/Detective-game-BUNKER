@@ -1,0 +1,39 @@
+{
+ "paper": "E:/Projects/bunker-media/probes/doc_aging/44/nb3_P44-2.jpg",
+ "out": "E:/Projects/bunker-media/probes/doc_aging/44/note44_v1.png",
+ "px_per_mm": 9.8,
+ "cap_mm": 4.6,
+ "stroke_mm": 0.44,
+ "lines": [
+  {
+   "file": "E:/Projects/bunker-media/probes/doc_aging/44/gab44_1.png",
+   "rule_y": 514,
+   "x": 330,
+   "ink": "#2a52b5"
+  },
+  {
+   "file": "E:/Projects/bunker-media/probes/doc_aging/44/gab44_2.png",
+   "rule_y": 593,
+   "x": 326,
+   "ink": "#2a52b5"
+  },
+  {
+   "file": "E:/Projects/bunker-media/probes/doc_aging/44/gab44_3.png",
+   "rule_y": 672,
+   "x": 334,
+   "ink": "#2a52b5"
+  },
+  {
+   "file": "E:/Projects/bunker-media/probes/doc_aging/44/gab44_4.png",
+   "rule_y": 830,
+   "x": 328,
+   "ink": "#1a1a1a"
+  },
+  {
+   "file": "E:/Projects/bunker-media/probes/doc_aging/44/gab44_5.png",
+   "rule_y": 909,
+   "x": 330,
+   "ink": "#1a1a1a"
+  }
+ ]
+}

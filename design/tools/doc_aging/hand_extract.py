@@ -4,7 +4,7 @@
 листа. Строки одного варианта делятся по связным пятнам: пятно идёт в строку, к базовой линии которой ближе его центр,
 поэтому хвосты «р», «у» верхней строки не обрезаются нижней.
 
-python -P -E -X utf8 hand_extract.py <кадр> x0,y0,x1,y1 <y раздела строк ...> <выход-префикс> [--ink #1f2f7c]
+python -P -E -X utf8 hand_extract.py <кадр> x0,y0,x1,y1 <y раздела строк ...> <выход-префикс> [--ink #1f2f7c] [--min-area 40]
 Выход: <префикс>_1.png, _2.png … (+ .json с рамкой источника).
 """
 import argparse, json, os
@@ -17,6 +17,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('src'); ap.add_argument('box'); ap.add_argument('splits'); ap.add_argument('out')
     ap.add_argument('--ink', default='#1f2f7c'); ap.add_argument('--pad', type=int, default=10)
+    ap.add_argument('--min-area', type=int, default=40)   # мельче — пылинка; мелкий почерк: точки «13.10.09» ~20 px
     a = ap.parse_args()
     bx0, by0, bx1, by1 = map(int, a.box.split(','))
     splits = [int(s) - by0 for s in a.splits.split(',') if s]
@@ -28,7 +29,7 @@ def main():
     ink = np.array([int(a.ink[i:i + 2], 16) for i in (1, 3, 5)], np.uint8)
     bounds = [-1e9] + splits + [1e9]
     for k in range(len(bounds) - 1):
-        ids = [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] >= 40 and bounds[k] <= cen[i][1] < bounds[k + 1]]
+        ids = [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] >= a.min_area and bounds[k] <= cen[i][1] < bounds[k + 1]]
         m = np.isin(lab, ids).astype(np.uint8)
         near = cv2.dilate(m, np.ones((9, 9), np.uint8)) > 0
         # тонкие хвосты рядом со своим пятном, но не чужие пятна
