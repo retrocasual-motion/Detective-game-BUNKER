@@ -377,3 +377,7 @@ eyelet, waxed cotton string in a figure of eight; EV-B2 крафт 6 × 9, two-p
 year later, same framing, same two views …`. W2 — слабо, брак (перегиб только на лице). Сработало: «completely different
 paper surface from Image 1», «at the same place on BOTH views», «also shows on the front view at the mirrored places».
 W3 — `short strips of white cotton surgical adhesive tape, hand torn ends, fine woven cloth texture, wrapped around the edge`.
+
+**Открытый оборот (EV-O1, взят).** Образцы: кадр EV-W4 (PHOTO) и схема пропорций (SCHEME). Загрузка двух файлов может
+поменять порядок — называть картинки «PHOTO» и «SCHEME», не номерами. EV-O2 (правка «lifted edge, dark shadow») — брак:
+добавлена рваная полоса; глубина и след листа — кодом (`env46_open.py`).
