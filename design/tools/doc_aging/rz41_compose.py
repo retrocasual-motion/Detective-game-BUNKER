@@ -1,8 +1,8 @@
 """Вещи Мики (41): печать и рука на фотографиях раскрытых книг (NB3, страницы пустые).
 
-Разговорник: 34–35 с её пометками (линии — кадр MK41-1, ручка #24508f, карандаш) и словарь 226–233 без пометок.
+Разговорник: 34–35 с её пометками (линии — кадр MK41-1, ручка #24508f, карандаш) и словарь 90–93 без пометок.
 Книга: первый лист с надписью Фрэнка (HW-FR1b), ширина 66 мм.
-python -X utf8 design/tools/doc_aging/rz41_compose.py [rz|book]   → 41/final/rz_034.jpg, rz_226…232.jpg, book_open.jpg
+python -X utf8 design/tools/doc_aging/rz41_compose.py [rz|book]   → 41/final/rz_034.jpg, rz_090, rz_092.jpg, book_open.jpg
 """
 import json, sys
 import cv2, numpy as np
@@ -15,7 +15,7 @@ def outline(photo, xs):
     g = cv2.GaussianBlur(photo.min(2).astype(np.float32), (0, 0), 2); t, b = [], []
     for x in xs:
         c = np.nonzero(g[:, x] > 150)[0]; t.append(c.min()); b.append(c.max())
-    f = lambda v: np.poly1d(np.polyfit(xs, v, 5))
+    f = lambda v: np.poly1d(np.polyfit(xs, v, 4))
     return f(t), f(b)
 
 
@@ -68,7 +68,7 @@ def lay(ink, a, x, y, w, col, h=None, k=1.):
 
 
 def phrase():
-    P = cv2.imread(T + 'nb3_OP41-1.jpg').astype(np.float32); ink = soft(T + 'print/rz_034.png'); L, pen = strokes()
+    P = cv2.imread(T + 'nb3_TN41-5.jpg').astype(np.float32); ink = soft(T + 'print/rz_034.png'); L, pen = strokes()
     for (t, x0, y0, x1, y1), a, k in zip(json.load(open(T + 'print/marks.json', encoding='utf8')), [L[i] for i in (0, 1, 2, 3, 4)], (3, -4, 2, 6, -2)):
         w = int((x1 - x0) * 2 + 14); m = (a > .2).astype(np.uint8); cols = [x for x in range(a.shape[1]) if m[:, x].any()]
         yc = np.interp(np.arange(a.shape[1]), cols, [np.average(np.arange(a.shape[0]), weights=a[:, x] + 1e-6) for x in cols])
@@ -79,7 +79,7 @@ def phrase():
         lay(ink, a.astype(np.float32), x0 * 2 - 6 + k, y1 * 2 - 12, w, BLUE, a.shape[0])
         if 'dónde' in t:
             lay(ink, pen[0], x0 * 2 + 97, y1 * 2 - 6, 18, LEAD * .75, 24, 2.2); lay(ink, pen[1], x1 * 2 + 290, y0 * 2 + 6, 11, LEAD, 62, 1.5)
-    return put(P, ink)
+    return put(P, ink, clean=420)      # у края серое от пальцев — не чистим
 
 
 def tone(P):
@@ -87,11 +87,11 @@ def tone(P):
     return P * (np.float32([222, 231, 235]) / np.median(P[900:2700, 1200:2200].reshape(-1, 3), 0))
 
 
-def dust(P, x):
+def dust(P, x, c=0):
     """Пылинки на пустых страницах — убрать: игрок примет их за пометки."""
-    g = P.min(2); r = np.zeros_like(g, np.uint8); s = np.s_[720:2880, x[0] + 60:x[2] - 60]
+    g = P.min(2); r = np.zeros_like(g, np.uint8); s = np.s_[720:2880, x[0] + 60 + c:x[2] - 60]
     q = g[s]; d = cv2.morphologyEx(cv2.GaussianBlur(q, (0, 0), 1), cv2.MORPH_CLOSE, np.ones((35, 35), np.uint8)) - q
-    m = (d > 16).astype(np.uint8); m[:, x[1] - x[0] - 130:x[1] - x[0] + 20] = 0
+    m = (d > 16).astype(np.uint8); m[:, x[1] - x[0] - c - 130:x[1] - x[0] - c + 20] = 0
     n, lab, st, _ = cv2.connectedComponentsWithStats(cv2.dilate(m, np.ones((5, 5), np.uint8)), connectivity=8)
     for i in range(1, n):
         if 25 < st[i, 4] < 1500 and d[lab == i].max() > 22: r[s][lab == i] = 1
@@ -100,8 +100,8 @@ def dust(P, x):
     return np.where(r[..., None] > 0, f + np.random.default_rng(1).normal(0, 1.2, g.shape + (1,)), P).astype(np.float32)
 
 
-def put(P, ink, x=(926, 2389, 3868), skip=420):
-    P = dust(tone(P), x); xs = list(range(x[0] + skip, x[1] - 60, 60)); xr = list(range(x[1] + 60, x[2] - 20, 60))
+def put(P, ink, x=(836, 2398, 4010), skip=70, clean=0):
+    P = dust(tone(P), x, clean); xs = list(range(x[0] + skip, x[1] - 60, 60)); xr = list(range(x[1] + 60, x[2] - 20, 60))
     w = ink.shape[1] // 2; warp(P, ink[:, :w].copy(), x[0], x[1], xs, 1); warp(P, ink[:, w:].copy(), x[1], x[2], xr, -1); return P
 
 
@@ -126,6 +126,6 @@ if __name__ == '__main__':
     what = sys.argv[1] if len(sys.argv) > 1 else ''
     if what in ('', 'rz'):
         save(phrase(), 'rz_034', (400, 250, 4400, 3420))
-        for n in (226, 228, 230, 232):
-            save(put(cv2.imread(T + 'nb3_OP41-4.jpg').astype(np.float32), soft(T + f'print/rz_{n}.png'), (928, 2393, 3850), 40), f'rz_{n}', (400, 250, 4400, 3420))
+        for n in ('090', '092'):
+            save(put(cv2.imread(T + 'nb3_TN41-4.jpg').astype(np.float32), soft(T + f'print/rz_{n}.png'), (838, 2397, 4040), 40), f'rz_{n}', (400, 250, 4400, 3420))
     if what in ('', 'book'): save(book(), 'book_open', (400, 120, 4400, 3460))

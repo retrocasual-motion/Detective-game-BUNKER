@@ -1,12 +1,12 @@
-"""Разговорник Мики (41): печатные развороты — 34–35 «Знакомство» и испанско-русский словарик целиком, с. 226–233.
+"""Разговорник Мики (41): печатные развороты — 34–35 «Знакомство» и испанско-русский мини-словарь, с. 90–93.
 
-Слова — design/documents/voice/texts/41_dictionary_es_ru.txt (полный алфавит: показанные страницы ничего не подсказывают выбором).
-python -X utf8 design/tools/doc_aging/rz41_pages.py   → 41/things/print/rz_034.png, rz_226.png … rz_232.png и marks.json
+Слова — design/documents/voice/texts/41_dictionary_es_ru.txt (основные слова и все слова записей Габриэля, вперемешку).
+python -X utf8 design/tools/doc_aging/rz41_pages.py   → 41/things/print/rz_034.png, rz_090.png, rz_092.png и marks.json
 """
 import json, os
 from playwright.sync_api import sync_playwright
 R = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../..')).replace('\\', '/')
-OUT = 'E:/Projects/bunker-media/probes/doc_aging/41/things/print/'; FIRST, PAGES = 226, 8
+OUT = 'E:/Projects/bunker-media/probes/doc_aging/41/things/print/'; FIRST, PAGES = 90, 4
 CSS = '''*{box-sizing:border-box;margin:0}body{background:#fff;width:1800px;color:#1c1c1c;font:400 23px/29px "Segoe UI",Arial,sans-serif}
 .s{position:relative;width:1800px;height:1400px;overflow:hidden}.p{position:absolute;top:0;width:900px;height:1400px;padding:84px 60px 0 84px}
 .p.r{left:900px;padding:84px 84px 0 60px}.h{display:flex;justify-content:space-between;font-size:21px;color:#b23a2c;border-bottom:3px solid #b23a2c;padding-bottom:8px;margin-bottom:18px}
@@ -17,7 +17,7 @@ CSS = '''*{box-sizing:border-box;margin:0}body{background:#fff;width:1800px;colo
 VERBS = '''<div class="v"><h3>Если глагола нет в словаре</h3><p>Ищите его начало: <b>cantaban</b> → <b>cantar</b>.</p>
 <h4>cantar — петь</h4><p><b>canto</b> — я пою<br><b>canté</b> — я спел<br><b>cantó</b> — он спел<br><b>cantaban</b> — они пели<br><b>cantará</b> — он споёт</p>
 <h4>comer — есть</h4><p><b>como</b> — я ем<br><b>comí</b> — я поел<br><b>comió</b> — он поел<br><b>comían</b> — они ели<br><b>comerá</b> — он поест</p>
-<h4>Особые формы</h4><p><b>digo, dijo</b> → decir<br><b>estoy, estuvo</b> → estar<br><b>fui, fue</b> → ir, ser<br><b>hago, hizo</b> → hacer<br><b>hay, hubo</b> → haber<br><b>pido, pidió</b> → pedir<br><b>pierdo, perdió</b> → perder<br><b>puedo, pudo</b> → poder<br><b>quiero, quiso</b> → querer<br><b>sé, supo</b> → saber<br><b>tengo, tuvo</b> → tener<br><b>vuelvo, volvió</b> → volver</p></div>'''
+<h4>Особые формы</h4><p><b>digo, dijo</b> → decir<br><b>fui, fue</b> → ir, ser<br><b>hago, hizo</b> → hacer<br><b>hay</b> → haber<br><b>pido, pidió</b> → pedir<br><b>pierdo</b> → perder<br><b>puedo</b> → poder<br><b>quiero</b> → querer<br><b>sé</b> → saber<br><b>soy, es</b> → ser<br><b>tengo, tiene</b> → tener<br><b>vuelvo</b> → volver</p></div>'''
 JS = '''([W,first,n,V])=>{const b=document.body;let html='';for(let i=0;i<n;i++){const r=i%2;if(!r)html+='<div class="s">';
 html+=`<div class="p ${r?'r':''}"><div class="h"><span>${r?'<b class=gw></b>':'СЛОВАРЬ'}</span><span>${r?'испанско-русский':'<b class=gw></b>'}</span></div><div class="c c1"></div><div class="c c2"></div><div class="n">${first+i}</div></div>`;if(r)html+='</div>'}
 b.innerHTML=html;const C=[...document.querySelectorAll('.c')];let k=0,last='';const key=s=>s[0].normalize('NFD')[0].toUpperCase();
@@ -35,7 +35,7 @@ if __name__ == '__main__':
         b = p.chromium.launch(channel='chrome')
         g = b.new_page(viewport={'width': 1800, 'height': 1400}, device_scale_factor=2)
         g.set_content(f'<meta charset=utf-8><style>{CSS}</style>'); print(len(W), g.evaluate(JS, [W, FIRST, PAGES, VERBS]))
-        for i, e in enumerate(g.query_selector_all('.s')): e.screenshot(path=f'{OUT}rz_{FIRST + 2 * i}.png')
+        for i, e in enumerate(g.query_selector_all('.s')): e.screenshot(path=f'{OUT}rz_{FIRST + 2 * i:03d}.png')
         g.goto(f'file:///{R}/design/documents/layouts/41_phrasebook_spread.html'); g.wait_for_timeout(300); g.screenshot(path=OUT + 'rz_034.png')
         m = g.evaluate("[...document.querySelectorAll('[data-u]')].map(e=>{const q=document.createRange();q.selectNodeContents(e);const t=q.getBoundingClientRect();return [e.textContent,t.left,t.top,t.right,t.bottom]})")
         json.dump(m, open(OUT + 'marks.json', 'w', encoding='utf8'), ensure_ascii=False); print(m); b.close()
