@@ -2,7 +2,8 @@
 
   r26-5 — переписанный лист (папка Адама, клапан): бледно-голубая бумага, синяя паста, два отверстия, замятый левый нижний угол;
   r991-20 — ксерокопия подлинника (пачка П-02): чёрно-белая, сгибы вчетверо с графитной пылью, «МК-02» и «К.У.» чёрной ручкой.
-Бланк размножали на ксероксе: мелкий знак залит тонером в серое пятно — формы не видно ни на бумаге, ни на копии (L915).
+Вид бланка — как на кадрах Дэна 24-03 и 24-04 (A-311). Знак в шаблоне бланка — крошечная картинка: напечатался серым пятном,
+формы не видно ни на бумаге, ни на копии (L915, F107).
 Прежде — hx_form.py и hx_hand.py. Выход: hx/final/<имя>.png (RGBA), _height, _normal, _lit, _on_desk.jpg."""
 import json, os, subprocess, sys
 import cv2, numpy as np
@@ -21,15 +22,12 @@ def noise(seed, s, shape=(H, W)):
 
 
 def form():
-    """плотность тонера бланка 0..1: серые полосы — растром, знак — залитое пятно"""
+    """печать бланка: множитель цвета бумаги (1 — чисто); знак — круглое мутное пятно"""
     g = cv2.resize(cv2.imread(os.path.join(O, 'form.png')), (W, H), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
-    d = np.clip((1 - g.mean(2)) / .66, 0, 1); x, y, w = (int(v * MM) for v in (25, 17.4, 10)); m = (slice(y - 30, y + w + 30), slice(x - 30, x + w + 30))
-    q = (blur(d[m], 11) + .022 * noise(5, 5, d[m].shape) + .012 * noise(4, 1.5, d[m].shape)) > .17            # линии знака сплылись: пятно с рваным краем
-    q = cv2.morphologyEx(q.astype(np.uint8), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (61, 61)))
-    v = noise(3, 1.1, q.shape); z = blur(q.astype(np.float32), 1.0) * np.clip(.66 + .07 * noise(2, 14, q.shape) - .10 * np.clip(v - 1.1, 0, 3) * 3, .12, 1); d[m] = np.clip(z, 0, 1)
-    bar = (d > .03) & (d < .25); bar[m] = False; yy, xx = np.mgrid[:H, :W]
-    dots = ((np.sin((xx + yy) * .74) + np.sin((xx - yy) * .74)) > .95) * .42; d = np.where(bar, blur(dots.astype(np.float32), .6), d)
-    return blur(d * (1 - .10 * np.clip(noise(6, 1.2), 0, 2)) * (1 - .05 * np.clip(noise(7, 60), 0, 2)), .55)
+    x, y, w = (int(v) for v in C['mk'][:3]); yy, xx = np.mgrid[:w, :w] / w - .5; rr = np.hypot(xx, yy)
+    z = np.clip((.47 - rr) / .20, 0, 1); z = z * z * (3 - 2 * z) * .60 * (1 + .10 * noise(2, 12, (w, w)) + .05 * noise(3, 3, (w, w))) * (1 + .09 * noise(4, .9, (w, w)))
+    g[y:y + w, x:x + w] *= 1 - np.clip(z, 0, 1)[..., None] * (1 - np.float32([.36, .35, .33]))
+    n = (1 - .10 * np.clip(noise(6, 1.2), 0, 2)) * (1 - .05 * np.clip(noise(7, 60), 0, 2)); return blur(1 - (1 - g) * n[..., None], .55)
 
 
 def put(a, name, x, y, sc=S, rot=0., width=None, base='o'):
@@ -45,28 +43,22 @@ def put(a, name, x, y, sc=S, rot=0., width=None, base='o'):
 def entries(k):
     """k = o (подлинник) | n (переписанный): плотность чернил руки Кейт"""
     a = np.zeros((H, W), np.float32); f = 'hx/' + k + '_%s.png'; j = np.random.default_rng(3 if k == 'o' else 8); R = lambda s: j.uniform(-s, s)
-    at = lambda c, dx, dy: (C[c][0] + dx * MM + R(14), C[c][1] + dy * MM + R(7))
-    put(a, f % 'no', C['no'][0] + 30 + R(8), C['no'][1] - 7 + R(2), S * .95)
-    for c, dx in (('date', 9), ('size', 9), ('bp', 9), ('temp', 9), ('cmp', 9)): put(a, f % c, *at(c, dx, 15.3), rot=R(.5))
+    V = C['date'][0] + 62 * MM; at = lambda c, dy: (V + 12 + R(14), C[c][1] + dy * MM + R(5))
+    put(a, f % 'no', C['no'][0] + 14 + R(6), C['no'][1] - 7 + R(2), S * .95)
+    for c in ('date', 'size', 'bp', 'temp', 'cmp'): put(a, f % c, *at(c, 6.5 if c == 'cmp' else 7.4), rot=R(.5))
     ck = 'ck1' if k == 'n' else 'ck2'; x, y = C[ck][0] + 2 * MM, C[ck][1] + C[ck][3] / 2; put(a, f % 'x', x - 29 + R(3), y + 29 + R(3), .56, base='b')
-    L = C['al'][1], C['dp'][1]
-    if k == 'n': put(a, f % 'al', C['al'][0] + 9 * MM, L[0] + 20 * MM - 12, rot=.4)
+    if k == 'n': put(a, f % 'al', *at('al', 8.6), rot=.4)
     else:
-        put(a, f % 'al1', C['al'][0] + 5 * MM, L[0] + 20 * MM - 4); put(a, f % 'al2', C['al'][0] + 5.6 * MM, L[0] + 34 * MM - 4)
-        put(a, f % 'dp1', C['dp'][0] + 5 * MM, L[1] + 33 * MM - 4); X, Y, w, h = put(a, f % 'dp2', C['dp'][0] + 6 * MM, L[1] + 47 * MM - 4)
+        put(a, f % 'al1', *at('al', 9.2)); put(a, f % 'al2', V + 14, C['al'][1] + 18.2 * MM)
+        put(a, f % 'dp1', C['dp'][0] + 96 * MM, C['dp'][1] + 18 * MM); X, Y, w, h = put(a, f % 'dp2', V + 10, C['dp'][1] + 28 * MM)
         t = np.linspace(0, 1, 90); px = X + w * (.628 + .345 * t); py = Y + h * .80 + 5 - 9 * t + 2.2 * np.sin(t * 5 + .6)     # черта под «препаратов» — одним ходом
-        u = np.zeros((H * 1, W), np.uint8)
+        u = np.zeros((H, W), np.uint8)
         for i in range(89): cv2.line(u, (int(px[i] * 16), int(py[i] * 16)), (int(px[i + 1] * 16), int(py[i + 1] * 16)), 255, 6 if .08 < t[i] < .86 else 4, cv2.LINE_AA, 4)
         np.maximum(a, blur(u.astype(np.float32) / 255, .7), out=a)
-    sg = C['sg']; put(a, f % 'name', sg[0] + 9 * MM, sg[1] + 17.2 * MM + R(5), width=S * 469 * (1 if k == 'o' else 1.03))
-    put(a, 'signatures/kate_sig_K2-%s.png' % ('2' if k == 'o' else '6'), sg[0] + (70 if k == 'o' else 74) * MM, sg[1] + (22.6 if k == 'o' else 23.2) * MM, width=37 * MM, base='b')
-    return np.clip(a, 0, 1)
-
-
-def even(a, sg):
-    """подпись тоньше строк — тем же стержнем: чуть шире и плотнее"""
-    x, y, w, h = (int(v) for v in sg); s = (slice(y + 4, y + h + 60), slice(x + int(58 * MM), x + w)); p = a[s]
-    a[s] = np.clip(cv2.dilate(p, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))) ** .55, 0, 1); return a
+    sg = C['sg']; put(a, f % 'name', V + 8, sg[1] + 12.4 * MM + R(5), width=S * 469 * (1 if k == 'o' else 1.03))
+    q = a * 0; put(q, 'signatures/kate_sig_K2-%s.png' % ('2' if k == 'o' else '6'), sg[0] + (116 if k == 'o' else 121) * MM, sg[1] + (20.6 if k == 'o' else 21.4) * MM, width=37 * MM, base='b')
+    q = np.clip(cv2.dilate(q, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))) ** .55, 0, 1)                         # подпись — тем же стержнем, что строки
+    return np.clip(np.maximum(a, q), 0, 1)
 
 
 def out(name, col, al, hgt, rep):
@@ -82,7 +74,7 @@ def wear(a, sa, b, sb):
 
 
 def lay(paper, toner, pen, ink):
-    c = paper * (1 - toner[..., None] * (1 - np.float32([.17, .16, .16]))); e = pen[..., None] * (.89 + .07 * np.clip(noise(21, 2.5), -1.5, 1) - .05 * np.clip(noise(22, .8) - 1, 0, 2))[..., None]
+    c = paper * (toner if toner.ndim == 3 else 1 - toner[..., None] * (1 - np.float32([.17, .16, .16]))); e = pen[..., None] * (.89 + .07 * np.clip(noise(21, 2.5), -1.5, 1) - .05 * np.clip(noise(22, .8) - 1, 0, 2))[..., None]
     return c * (1 - e) + np.float32(ink) / 255 * e * (.55 + .45 * paper.mean(2, keepdims=True))
 
 
@@ -91,8 +83,8 @@ def lib(p, rot=False):
 
 
 def rewritten(F):
-    pen = even(entries('n'), C['sg']); wr, g, lo = wear('2r', .70, '4h', .35)
-    paper = np.ones((H, W, 3), np.float32) * np.float32([.935, .917, .880]) * (1 + .006 * noise(31, .8))[..., None]
+    pen = entries('n'); wr, g, lo = wear('2r', .70, '4h', .35)
+    paper = np.ones((H, W, 3), np.float32) * np.float32([.948, .936, .918]) * (1 + .006 * noise(31, .8))[..., None]
     col = lay(paper, F, pen, PEN['blue']) * wr[..., None]
     h = .5 + np.clip((blur(g, 1.9) - blur(g, 14)) / .05, -1.5, 1.5) * .028 + np.clip(blur(lo, 12) - 1, -.1, .1) * .22 - .004 * blur(pen, 1.5)
     # замятый угол: мятая бумага библиотеки, только в углу; сам кончик чуть сбит
@@ -105,13 +97,13 @@ def rewritten(F):
     h[sl] += (cr - 1) * .30 + .035 * np.clip(-dg / 6, 0, 1) - .03 * kn
     al = np.ones((H, W), np.float32); e = np.zeros((H, W), np.uint8); cv2.fillPoly(e, [np.int32([(0, H - 22), (5, H - 13), (13, H - 5), (24, H), (0, H)])], 255); al *= 1 - blur(e.astype(np.float32) / 255, 1.0)
     tmp = os.path.join(O, '_p'); cv2.imwrite(tmp + '.png', u8(col)); cv2.imwrite(tmp + '_height.png', (np.clip(h, 0, 1) * 65535).astype(np.uint16))
-    subprocess.run([sys.executable, '-X', 'utf8', os.path.join(os.path.dirname(HERE), 'punch_holes.py'), tmp + '.png', tmp + 'o.png', '--seed', '9', '--relief', str(REL)], check=True)
+    subprocess.run([sys.executable, '-X', 'utf8', os.path.join(os.path.dirname(HERE), 'punch_holes.py'), tmp + '.png', tmp + 'o.png', '--seed', '9', '--x', '9.2', '--relief', str(REL)], check=True)
     z = cv2.imread(tmp + 'o.png', -1).astype(np.float32) / 255; h = cv2.imread(tmp + 'o_height.png', -1).astype(np.float32) / 65535
-    out('r26-5', z[..., :3], al * z[..., 3], h, dict(лист='26 п. 5, переписанный', бумага='бледно-голубая HEXON', рука='KH1 другими экземплярами, KJ4, K2-6'))
+    out('r26-5', z[..., :3], al * z[..., 3], h, dict(лист='26 п. 5, переписанный', бумага='почти белая, холодный тон (как на 24-03)', рука='KH1 другими экземплярами, KJ4, K2-6'))
 
 
 def copy(F):
-    pen = even(entries('o'), C['sg'])
+    pen = entries('o'); F = np.clip((1 - F.mean(2)) / .80, 0, 1)
     d = np.clip(F * .92 + (1 - F) * pen * .86, 0, 1); d = cv2.GaussianBlur(d, (0, 0), 1.1); d = np.clip((d - .10) * 1.28, 0, 1)   # второе поколение тонера
     M = cv2.getRotationMatrix2D((W / 2, H / 2), -.45, .992); M[:, 2] += (9, -14); d = cv2.warpAffine(d, M, (W, H), flags=cv2.INTER_CUBIC)
     d = np.clip(d, 0, 1) * (1 - .16 * np.clip(noise(41, 1.0), 0, 2)) * (1 - .07 * np.clip(noise(42, 50), -1, 2))

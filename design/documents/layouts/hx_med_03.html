@@ -1,27 +1,26 @@
 <!doctype html>
-<!-- HEXON BIO 2008, форма HX-MED-03 «Медицинский осмотр участника» — пустой типографский бланк (без руки).
-     Листы: 26 п. 5 (переписанный, скан) и L991 л. 20 (подлинник, ксерокопия); тот же бланк — медлисты П-09 (TECH).
-     Поля — принятый текст voice/texts/L991-46_kate_copy.md; устройство — по настоящим формам осмотра 2004–2005
-     (PPE: вес и давление одной строкой, допуск галочками, ограничение вписывают в ту же строку).
-     #mark=0 — без знака; data-cell — места для руки (mm от края листа пишет hx_form.py). -->
+<!-- HEXON BIO 2008, форма HX-MED-03 «Медицинский осмотр участника» — пустой бланк (без руки).
+     Листы: 26 п. 5 (переписанный) и L991 л. 20 (копия подлинника); тот же бланк — медлисты П-09 (TECH).
+     Шапка, заголовок и столбцы — как на кадрах Дэна 24-03 и 24-04 (A-311; places/folder_24/form70b.py): игрок видит и кадр, и лист.
+     Поля — принятый текст voice/texts/L991-46_kate_copy.md; допуск галочками — по настоящим формам осмотра 2005 года.
+     Знак — место #mk: пятно кладёт hx_make.py. Координаты в мм от края листа. -->
 <html lang="ru"><head><meta charset="utf-8"><style>
-@font-face{font-family:FP;src:url(file:///C:/Windows/Fonts/FuturaPTBook.otf)}@font-face{font-family:FP;font-weight:700;src:url(file:///C:/Windows/Fonts/FuturaPTBold.otf)}
-html,body{margin:0;background:#fff}*{box-sizing:border-box}
-.page{position:relative;width:210mm;height:297mm;padding:17mm 16mm 0 25mm;font:10.5pt/1.25 FP,sans-serif;color:#1F4E5F}
-.hd{display:flex;align-items:flex-start;gap:3.2mm;height:15mm}.hd img{width:10mm;height:10mm;margin-top:.4mm}
-.nm{font-size:15pt;line-height:6mm;letter-spacing:.4mm}.nm b{font-weight:700}.ad{font-size:8.5pt;margin-top:.6mm}
-.fm{margin-left:auto;text-align:right;font-size:10pt;display:flex;align-items:flex-end;gap:1.4mm;height:9mm}.fm i{display:block;width:30mm;border-bottom:.25mm solid}
-hr{border:0;border-top:.5mm solid #1F4E5F;margin:0}h1{font:700 15pt/1.2 FP;margin:7mm 0 1mm}h2{font:10.5pt FP;margin:0 0 6mm}
-.b{border:.25mm solid;border-bottom:0;position:relative;height:19mm;padding:1.4mm 2.2mm}.b.l{border-bottom:.25mm solid}.r{display:flex}.r .b{flex:1}.r .b+.b{border-left:0}
-.t{font-size:8.5pt}.al .t,.dp .t{position:absolute;left:0;right:0;top:0;height:6.4mm;padding:1.1mm 2.2mm;background:#dfe9ec;border-bottom:.25mm solid;font-weight:700}.al{height:42mm}.dp{height:65mm}.ln{position:absolute;left:3mm;right:3mm;border-bottom:.2mm solid #1f4e5f88}
-.ck{position:absolute;left:3mm;display:flex;align-items:center;gap:2mm;font-size:11pt}.ck:before{content:"";width:4mm;height:4mm;border:.3mm solid}
+@font-face{font-family:FP;font-weight:400;src:url(file:///C:/Windows/Fonts/FuturaPTBook.otf)}@font-face{font-family:FP;font-weight:600;src:url(file:///C:/Windows/Fonts/FuturaPTDemi.otf)}@font-face{font-family:FP;font-weight:700;src:url(file:///C:/Windows/Fonts/FuturaPTBold.otf)}
+html,body{margin:0;background:#fff}*{box-sizing:border-box}.page{position:relative;width:210mm;height:297mm;font:400 11pt/1.2 FP,sans-serif;color:#1c1c1e}
+.a{position:absolute;white-space:nowrap;line-height:1}.t{color:#1F4E5F}
+.r{position:absolute;left:14mm;width:184mm;border:.2mm solid #5a5a5c;margin-top:-.1mm}.r:before{content:"";position:absolute;left:58mm;top:0;bottom:0;border-left:.2mm solid #5a5a5c}
+.r>span{position:absolute;left:2.4mm;top:3.1mm;width:53mm;font-size:10.6pt}
+.ln{position:absolute;right:3mm;border-bottom:.15mm solid #8a8a8c}.ck{position:absolute;left:61mm;display:flex;align-items:center;gap:2.2mm;height:4mm;font-size:10.6pt;white-space:nowrap}.ck:before{content:"";width:4mm;height:4mm;border:.25mm solid #3a3a3c}
 </style></head><body><div class="page">
-<div class="hd"><img id="mk" src="file:///E:/Projects/bunker-media/assets/13_brands/hexon_old_2008/concepts/hexon_old_R1A.png"><div><div class="nm"><b>HEXON</b> BIO</div><div class="ad">hexon-bio.com</div></div><div class="fm">Форма HX-MED-03 · №<i data-cell="no"></i></div></div><hr>
-<h1>Медицинский осмотр участника</h1><h2>Программа № VL-31 · Этап A</h2>
-<div class="r"><div class="b" data-cell="date"><span class="t">Дата осмотра</span></div><div class="b" data-cell="size"><span class="t">Рост, вес</span></div></div>
-<div class="r"><div class="b" data-cell="bp"><span class="t">Давление, пульс</span></div><div class="b" data-cell="temp"><span class="t">Температура</span></div></div>
-<div class="b" data-cell="cmp"><span class="t">Жалобы</span></div>
-<div class="b al" data-cell="al"><span class="t">Аллергия (лекарства / пища / другое; реакция)</span><div class="ln" style="top:20mm"></div><div class="ln" style="top:34mm"></div></div>
-<div class="b dp" data-cell="dp"><span class="t">Допуск</span><div class="ck" style="top:10mm" data-ck="1">без ограничений</div><div class="ck" style="top:18.5mm" data-ck="2">с ограничением:</div><div class="ln" style="top:33mm"></div><div class="ln" style="top:47mm"></div><div class="ck" style="top:54.5mm" data-ck="3">не допущен</div></div>
-<div class="b l" data-cell="sg" style="height:24mm"><span class="t">Осмотр провёл(а)</span></div>
-</div><script>if(/mark=0/.test(location.hash))mk.style.visibility='hidden'</script></body></html>
+<div data-cell="mk" style="position:absolute;left:13.4mm;top:10.6mm;width:10.5mm;height:10.5mm"></div>
+<div class="a t" style="left:26.4mm;top:9.6mm;font-size:31pt;font-weight:700">HEXON BIO</div><div class="a t" style="left:27mm;top:22.3mm;font-size:10pt">hexon-bio.com</div>
+<div class="a" style="right:36mm;top:14.2mm;font-size:12pt">Форма HX-MED-03 · №</div><div data-cell="no" style="position:absolute;left:175mm;width:23mm;top:18.4mm;border-bottom:.2mm solid #1c1c1e"></div>
+<div style="position:absolute;left:14mm;width:184mm;top:29mm;height:.7mm;background:#1F4E5F"></div>
+<div class="a" style="left:14mm;top:34mm;font-size:16pt;font-weight:600">Медицинский осмотр участника. Программа № VL-31 · Этап A</div>
+<div class="r" data-cell="date" style="top:49mm;height:10.2mm"><span>Дата осмотра</span></div><div class="r" data-cell="size" style="top:59mm;height:10.2mm"><span>Рост, вес</span></div>
+<div class="r" data-cell="bp" style="top:69mm;height:10.2mm"><span>Давление, пульс</span></div><div class="r" data-cell="temp" style="top:79mm;height:10.2mm"><span>Температура</span></div>
+<div class="r" data-cell="cmp" style="top:89mm;height:10.2mm"><span>Жалобы</span></div>
+<div class="r" data-cell="al" style="top:99mm;height:20.2mm"><span>Аллергия<br>(лекарства / пища / другое; реакция)</span><div class="ln" style="left:61mm;top:10mm"></div></div>
+<div class="r" data-cell="dp" style="top:119mm;height:42.2mm"><span>Допуск</span><div class="ck" data-ck="1" style="top:3.4mm">без ограничений</div><div class="ck" data-ck="2" style="top:13.4mm">с ограничением:</div><div class="ln" style="left:94mm;top:18.6mm"></div><div class="ln" style="left:61mm;top:28.6mm"></div><div class="ck" data-ck="3" style="top:35.6mm">не допущен</div></div>
+<div class="r" data-cell="sg" style="top:161mm;height:20mm"><span>Осмотр провёл(а)</span></div>
+</div></body></html>
