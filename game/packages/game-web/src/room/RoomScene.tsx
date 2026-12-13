@@ -1,10 +1,12 @@
 import { boardCamera, type ContainerId, type View, WALL_BOUNDS } from '@bunker/shared';
 import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { DeskLayer } from '../desk3d/DeskLayer.tsx';
+import { onDeskLight, setDeskLamp, setDeskRoom } from '../desk3d/deskLight.ts';
 import { deskTookPress } from '../desk3d/took.ts';
 import { useCall } from '../deskphone/call.ts';
 import { closePhone } from '../deskphone/DeskPhone.tsx';
 import { PhoneFace } from '../deskphone/PhoneFace.tsx';
+import { useDiscMaps } from '../hold/disc/useDisc.ts';
 import { reducedMotion } from '../motion.ts';
 import { useGame } from '../store.ts';
 import {
@@ -40,6 +42,8 @@ import { BOARD_UNITS } from './frames/math.ts';
 import { RoomFrames } from './frames/RoomFrames.ts';
 import { lampLightAt, useLamp } from './lamp.ts';
 import { NavArrows } from './NavArrows.tsx';
+import { markRoomShown } from './shown.ts';
+import { stubShade } from './stubLight.ts';
 import { useViewport } from './useViewport.ts';
 import { VIEW_LABELS } from './views.ts';
 import { onWallCamera, wallCameraShown } from './wallCam.ts';
@@ -73,6 +77,7 @@ let lampForce: number | null = null;
 if (import.meta.env.DEV)
   (window as unknown as { __roomLamp?: (k: number | null) => void }).__roomLamp = (k) => {
     lampForce = k;
+    if (k != null) setDeskLamp(k);
     liveRedraw?.();
   };
 if (import.meta.env.DEV)
@@ -209,6 +214,8 @@ export function RoomScene({
     liveSeen = { ...liveNow.current, on: frames.current?.liveOn ?? false };
   /** Догрузились кадры — пора проверить, не ждёт ли переход. */
   const [loaded, setLoaded] = useState(0);
+  /** Карты диска на столе: есть — диск рисует слой вещей моделью, плоский не нужен (T-38). */
+  const discMaps = useDiscMaps(disc === 'out');
   /** Переход ждёт кадры пути: куда, с какого момента и таймер конца ожидания. */
   const pathWait = useRef<{ to: CameraSpot; at: number; timer: number } | null>(null);
   /** Свет лампы в кадре: 0…1 (разгорается и гаснет плавно). */
@@ -263,10 +270,28 @@ export function RoomScene({
         folders,
         absent,
         f?.state === 'on',
+        f?.state === 'on' ? stubShade(room, lampForce ?? lampK.current) : undefined,
+        !!discMaps,
       );
   };
   const applyNow = useRef(apply);
   applyNow.current = apply;
+
+  // Комната показана (или кадров нет) — можно грузить второстепенное: карты вещей на столе. Кадров
+  // нет — вещи стола идут ровным светом, как серая комната.
+  useEffect(() => {
+    if (fs !== 'wait') markRoomShown();
+    setDeskRoom(fs !== 'off');
+  }, [fs]);
+
+  // Карта света стола загрузилась — болванки на столе перекрасить её светом.
+  useEffect(
+    () =>
+      onDeskLight((what) => {
+        if (what === 'map') setLoaded((n) => n + 1);
+      }),
+    [],
+  );
 
   useEffect(() => {
     liveRedraw = () => setLoaded((n) => n + 1);
@@ -324,10 +349,13 @@ export function RoomScene({
     const to = lampOn ? 1 : 0;
     const show = () => {
       sceneEl.current?.style.setProperty('--lamp-k', lampK.current.toFixed(3));
+      // У кадра комнаты и у вещей стола свет лампы один (T-38).
+      setDeskLamp(lampForce ?? lampK.current);
       if (!moving.current) applyNow.current(rest.current);
     };
     frames.current?.want('wall', lampOn ? 'on' : 'off');
     frames.current?.want('phone', lampOn ? 'on' : 'off');
+    setDeskLamp(lampForce ?? lampK.current);
     if (lampK.current === to) return;
     if (reducedMotion()) {
       lampK.current = to;

@@ -970,7 +970,7 @@ export function clipNear(pts: Vec3[], zMax: number): Vec3[] {
 }
 
 /** Видимые грани коробки (выпуклой) — те, что смотрят на глаз; экран монитора — на передней. */
-export function boxPolys(b: Box, eye: Vec3, shade: (c: string, k: number) => string): Poly[] {
+export function boxPolys(b: Box, eye: Vec3, shade: Shade): Poly[] {
   const [x0, y0, z0] = b.min;
   const [x1, y1, z1] = b.max;
   // Грани в своих осях коробки; видна та, к которой глаз с её внешней стороны (нормаль — после
@@ -1031,7 +1031,10 @@ export function boxPolys(b: Box, eye: Vec3, shade: (c: string, k: number) => str
           [x0, y0, z1],
         ] as Vec3[]
       ).map((pt) => turned(b, pt)),
-      color: shade(b.color, 1.15),
+      color: shade(b.color, 1.15, {
+        n: [0, 1, 0],
+        at: turned(b, [(x0 + x1) / 2, y0, (z0 + z1) / 2]),
+      }),
     });
   for (const f of faces) {
     const pts = f.pts.map((pt) => turned(b, pt));
@@ -1039,7 +1042,11 @@ export function boxPolys(b: Box, eye: Vec3, shade: (c: string, k: number) => str
     const nz = -f.n[0] * sn + f.n[1] * c;
     const p0 = pts[0] as Vec3;
     if ((eye[0] - p0[0]) * nx + (eye[2] - p0[2]) * nz <= 0) continue;
-    out.push({ pts, color: shade(b.color, f.k) });
+    const mid = (i: 0 | 1 | 2) => pts.reduce((s, pt) => s + pt[i], 0) / pts.length;
+    out.push({
+      pts,
+      color: shade(b.color, f.k, { n: [nx, 0, nz], at: [mid(0), mid(1), mid(2)] }),
+    });
     if (f.front && b.screen) {
       // Рамка ЖК-монитора: по бокам и сверху ~2 см, снизу ~3.
       const ix = (x1 - x0) * 0.045;
@@ -1074,6 +1081,14 @@ export function boxPolys(b: Box, eye: Vec3, shade: (c: string, k: number) => str
   }
   return out;
 }
+
+/** Грань коробки: куда смотрит (y вверх, z к игроку) и где её середина (мир комнаты, px). */
+export interface FaceAt {
+  n: readonly [number, number, number];
+  at: Vec3;
+}
+/** Цвет грани: `k` — условная светлота грани (ровный свет); `face` — для света с карты стола. */
+export type Shade = (color: string, k: number, face?: FaceAt) => string;
 
 /** Светлее или темнее цвета #rrggbb (или #rrggbbaa — прозрачный пластик) в k раз. */
 export function shade(color: string, k: number): string {
@@ -1214,6 +1229,10 @@ export function drawObjects(
    * вырезают собой то, что стоит за ними (болванка за монитором не ложится поверх монитора кадра).
    */
   frames = false,
+  /** Свет граней с карты света стола (T-38); нет карты — прежний ровный свет. */
+  light: Shade = shade,
+  /** Диск на столе показан моделью (T-38) — кругом здесь не рисуется. */
+  discModel = false,
 ): void {
   const ctx = prepare(canvas, r);
   if (!ctx) return;
@@ -1228,8 +1247,10 @@ export function drawObjects(
     const boxes = o.ordered
       ? o.boxes
       : [...o.boxes].sort((a, b) => dist(center(b), pose.eye) - dist(center(a), pose.eye));
-    for (const b of boxes) for (const poly of boxPolys(b, pose.eye, shade)) paint(poly);
-    for (const d of o.discs ?? []) for (const poly of discPolys(d)) paint(poly);
+    for (const b of boxes)
+      for (const poly of boxPolys(b, pose.eye, cut ? shade : light)) paint(poly);
+    if (!(discModel && o.key === 'server-disc'))
+      for (const d of o.discs ?? []) for (const poly of discPolys(d)) paint(poly);
   }
   ctx.globalCompositeOperation = 'source-over';
 }

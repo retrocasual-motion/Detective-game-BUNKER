@@ -1,5 +1,5 @@
 import { useThree } from '@react-three/fiber';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AgXToneMapping,
   AmbientLight,
@@ -117,6 +117,66 @@ function cubeOf(data: Uint16Array, n: number): { cube: CubeTexture; dispose(): v
   };
 }
 
+/**
+ * Окружение сцены: снимок комнаты при этой лампе (в нём отражаются металл, лак и стекло); нет его —
+ * запасное, собранное кодом. Одно и то же у вещи в руках и у вещей на столе.
+ */
+export function useRoomEnv(room: RoomLight | null | undefined, lamp: Lamp): void {
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const invalidate = useThree((s) => s.invalidate);
+  // Снимки обоих состояний лампы держатся до конца сцены: переключение — подмена готового. Прежний
+  // снимок остаётся, пока не готов новый: кадр без окружения заставил бы каждую вещь собрать программу
+  // материала заново, дважды (с 3D-устройствами на столе — секунды, T-38).
+  const made = useRef(new Map<string, Texture>());
+  useEffect(() => {
+    const all = made.current;
+    return () => {
+      if (scene.environment && [...all.values()].includes(scene.environment))
+        scene.environment = null;
+      for (const t of all.values()) t.dispose();
+      all.clear();
+    };
+  }, [scene]);
+  useEffect(() => {
+    if (room === undefined) return;
+    let live = true;
+    const n = room?.states[lamp].env ?? 0;
+    const key = room && n ? `${lamp}:${n}` : `tent:${lamp}`;
+    const put = (tex: Texture) => {
+      scene.environmentIntensity =
+        room && n ? (room.states[lamp].envInt ?? 1) : lamp === 'on' ? 0.3 : 0.12;
+      scene.environment = tex;
+      invalidate();
+    };
+    const ready = made.current.get(key);
+    if (ready) {
+      put(ready);
+      return;
+    }
+    void (room && n ? roomEnv(lamp, n) : Promise.resolve(null)).then((data) => {
+      if (!live) return;
+      const pm = new PMREMGenerator(gl);
+      let tex: Texture;
+      if (data) {
+        const c = cubeOf(data, n);
+        tex = pm.fromCubemap(c.cube).texture;
+        c.dispose();
+      } else {
+        const t = tentScene();
+        tex = pm.fromScene(t.scene, 0.02).texture;
+        t.dispose();
+      }
+      pm.dispose();
+      made.current.set(key, tex);
+      put(tex);
+    });
+    return () => {
+      live = false;
+    };
+  }, [gl, scene, room, lamp, invalidate]);
+}
+
 export function HandLight({ frame }: { frame: PropFrame }) {
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
@@ -148,36 +208,7 @@ export function HandLight({ frame }: { frame: PropFrame }) {
     };
   }, [gl, room, lamp, invalidate]);
 
-  // Окружение: снимок комнаты при этой лампе; нет его — запасное, собранное кодом.
-  useEffect(() => {
-    if (room === undefined) return;
-    let live = true;
-    let tex: Texture | null = null;
-    const n = room?.states[lamp].env ?? 0;
-    void (room && n ? roomEnv(lamp, n) : Promise.resolve(null)).then((data) => {
-      if (!live) return;
-      const pm = new PMREMGenerator(gl);
-      if (data) {
-        const c = cubeOf(data, n);
-        tex = pm.fromCubemap(c.cube).texture;
-        c.dispose();
-        scene.environmentIntensity = room?.states[lamp].envInt ?? 1;
-      } else {
-        const t = tentScene();
-        tex = pm.fromScene(t.scene, 0.02).texture;
-        t.dispose();
-        scene.environmentIntensity = lamp === 'on' ? 0.3 : 0.12;
-      }
-      pm.dispose();
-      scene.environment = tex;
-      invalidate();
-    });
-    return () => {
-      live = false;
-      if (tex && scene.environment === tex) scene.environment = null;
-      tex?.dispose();
-    };
-  }, [gl, scene, room, lamp, invalidate]);
+  useRoomEnv(room, lamp);
 
   // Источники: свои у рук и источники комнаты, переведённые к вещи перед камерой комнаты.
   const rig = useMemo(() => {

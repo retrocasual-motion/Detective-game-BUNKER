@@ -2,6 +2,7 @@ import { type PropName, propBase } from '@bunker/shared';
 import { useThree } from '@react-three/fiber';
 import { useEffect, useState } from 'react';
 import * as THREE from 'three';
+import { handCap } from './handCap.ts';
 
 /**
  * Вещь-модель из `design/props-web/<вещь>` в сцене рук (T-37): модуль строит группу three.js в
@@ -89,6 +90,13 @@ export function useProp<G extends PropGroup>(
           if (live) invalidate();
         },
         ...opts,
+      });
+      // Свет рук без пересвета — на каждый материал вещи со светом сцены.
+      made.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (!m.isMesh) return;
+        for (const mat of [m.material].flat() as THREE.Material[])
+          if ((mat as THREE.MeshStandardMaterial | undefined)?.isMeshStandardMaterial) handCap(mat);
       });
       setDev(made);
       const ud = made.userData;
