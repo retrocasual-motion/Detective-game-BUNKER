@@ -461,3 +461,20 @@ NW41-W3b. Keep everything in this photo exactly as it is, change only the remain
 ```
 NW41-W3c. Keep everything in this photo exactly as it is, change only two things. First, remove all the notches: the side edges of the black cover and the side edges of the open pages are straight and whole, with no cuts, no bites and no gaps anywhere. Second, the knot on the elastic band: not a bow and no loops, only one small hard double knot of the flat elastic, with two short frayed ends about five millimetres long; the band is flat, the same width on both sides of the knot, pulled tight across the cover and wrapping over both side edges to the back. Keep the long pen-shaped dent on the right side of the cover and the few short blue ballpoint nicks.
 ```
+
+## NF41 — блокнот Мики (41): чистовой вид и чистые страницы, 13.12.2026
+
+ULTRA, 2K, Images only, Opaque. Image 1 — W3, Image 2 — уголки W2; P1 и P2 — следующими репликами в том же чате. В кадрах страниц
+модель вставила лишний узкий ряд клеток (34 px) — вырезан в `nb41_pages.py`, там же смягчены чёрные штрихи в загнутом углу.
+
+```
+NF41-1. Image 1 is the photo to keep: the closed black notebook on the left with the peeled sticker, the pen dent, the blue pen nicks and the knotted elastic stays exactly as it is, same framing, same light. Change only the open notebook on the right: give its lower page block the worn bottom corners shown in Image 2 (a close-up of the bottom edge of another copy): both bottom corners of the first fifteen sheets are crumpled, dog-eared and folded over in layers, soft and slightly grey from fingers, the sheets under them fan out a little at the bottom edge and the left edge, the block is slightly swollen. The grid lines follow the folded paper. The upper page and the cover boards stay as in Image 1. The pages stay blank. No lettering, no pen, no hands. Real camera photograph, sharp all over, full real detail of oilcloth, paper fibre and elastic at high resolution.
+```
+
+```
+NF41-P1. Now move the camera close to the open notebook on the right of this photo, straight above, portrait 3:4 frame. The lower page fills the frame: the whole page with its four edges is visible, above it the fold and only a narrow strip of the upper page, around it a narrow border of black cover and the dark grey surface. Same notebook, same light, same worn bottom corners: dog-eared, crumpled, folded over in layers, the sheets underneath fanning out. Real cream paper seen close: fine fibre, slight waviness, very light grey finger marks near the bottom corners only. The printed pale grey-blue 5 mm grid is perfectly regular and straight: exactly 18 squares across the width of the page. The page is blank: no writing, no marks, no lettering, no pen, no hands. Real camera photograph, sharp all over.
+```
+
+```
+NF41-P2. The same camera position, same framing, same light, same notebook, but now several sheets further on: another page is on top. Its bottom corners are worn differently: the left corner has one larger soft dog-ear that was folded and smoothed back flat again, leaving a clear diagonal crease; the right corner is only curled and rounded with two short creases. Other small waves in the paper. The printed grid is perfectly regular: every row and every column has the same height and width over the whole page, no extra lines, no double lines, no narrow rows. On the folded corners the grid lines stay thin and pale, no black scribbles. The page is blank: no writing, no marks, no pen, no hands. Real camera photograph, sharp all over.
+```
