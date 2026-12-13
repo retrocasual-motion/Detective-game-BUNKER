@@ -355,6 +355,33 @@ Opaque, без поиска, аккаунт ULTRA в профиле Chrome Beta.
   ворсинки разрыва целы, пиксели листа как у принятого кадра; 80 мм = 999 px), `_height`, `_normal`, `_lit`. Рельеф нарочно
   слабый: складки уже в цвете; сильный делал бумагу гипсовой, интегрирование тени давало косые полосы.
 
+## E46 — конверт Кейт (46), 13.12.2026
+
+Порядок, итог и брак — `design/documents/voice/drafts/46_kate_envelope.md`. Что сработало: лицо — чистая генерация с
+запретом «no inner frame, no rectangle, no border lines»; оборот — лицо картинкой 1 и плоская схема картинкой 2
+(«only a flat layout scheme: use it for the exact outline and proportions, not for the look»). Без схемы модель делает
+корпус ниже лица. «Pressed step / rectangle inside» модель рисует вложенной карточкой — след внутри ставит
+`compose46.py`.
+
+### EV — выбор вида конверта (13.12, белый A2 отклонён)
+
+NB3, 2K, новый чат на каждый, без образцов. Общая рамка: `Photo from straight above, flat lay on a plain dark warm-grey
+matte surface, landscape 4:3 frame: two views of one and the same real envelope, side by side, same size … moderate wear
+only. Soft daylight from the upper left, natural camera photo, real paper texture, sharp all over.` Внутри — сам конверт:
+EV-A1 ирландская авиапочта C5; EV-A2 кремовый с подкладкой в синий цветок; EV-B1 крафт, two round fibre paper discs, brass
+eyelet, waxed cotton string in a figure of eight; EV-B2 крафт 6 × 9, two-prong tin clasp; EV-C1 больничный бланк «ЛИЧНЫЕ
+ВЕЩИ ПАЦИЕНТА / Пациент / Палата / Дата / Принял». Все пять — с первого раза. Дата — HW-KE1 поверх (`env46_variants.py`).
+
+**Износ B1 (EV-W1…W4).** Образец — `EV-B1_clean.jpg` (лишний верхний хвостик шнурка убран `env46_string.py`: модель его
+копировала). Рамка: `Image 1 shows a kraft string-and-button envelope when it was new … Photograph the very same envelope a
+year later, same framing, same two views …`. W2 — слабо, брак (перегиб только на лице). Сработало: «completely different
+paper surface from Image 1», «at the same place on BOTH views», «also shows on the front view at the mirrored places».
+W3 — `short strips of white cotton surgical adhesive tape, hand torn ends, fine woven cloth texture, wrapped around the edge`.
+
+**Открытый оборот (EV-O1, взят).** Образцы: кадр EV-W4 (PHOTO) и схема пропорций (SCHEME). Загрузка двух файлов может
+поменять порядок — называть картинки «PHOTO» и «SCHEME», не номерами. EV-O2 (правка «lifted edge, dark shadow») — брак:
+добавлена рваная полоса; глубина и след листа — кодом (`env46_open.py`).
+
 ## W20 / HW-C2 — лента принтера узла связи (лист 20), 13.12.2026
 
 Аккаунт ULTRA. Вход W20 — плоский чертёж пустого листа 241 × 140 мм с отверстиями на сером; текста в кадр не давали.
@@ -369,3 +396,5 @@ Opaque, без поиска, аккаунт ULTRA в профиле Chrome Beta.
 - **HW-C2** (2K) → `hand/nb3_HW-C2.jpg`: образец — номера кассет HW-K1 и подписи SIG-C1; четыре строки, три блока; взят верхний.
 - **HW-C3** (2K) → `hand/nb3_HW-C3.jpg`: образец — блок HW-C2, вторая строка «Весь журнал — на диске,»; взят верхний блок (в нижнем
   выцвело «на диске»).
+- **HW-C4, C5, C6** (4K) → `hand/nb3_HW-C4.jpg` … `C6`: строки протокола 28 рукой Коннора. Больше шести коротких строк в одном
+  кадре — модель смазывает слова (C4: «Техническая», «Радиопост»); по 5–6 строк с большими промежутками — чисто.
