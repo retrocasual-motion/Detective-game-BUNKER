@@ -1,6 +1,6 @@
 # Настройка среды Claude для БУНКЕРА
 
-Снято 03.12.2026 с компьютера автора. Нужно, чтобы на новом компьютере или в новом аккаунте повторить среду: что
+Снято 03.12.2026, дополнено 14.12.2026 с компьютера автора. Нужно, чтобы на новом компьютере или в новом аккаунте повторить среду: что
 поставить, куда вставить, где что лежит. Ключи и токены здесь не пишутся: только где они должны быть.
 
 ## Где идёт работа
@@ -65,7 +65,7 @@ $env:KIE_API_KEY = [Environment]::GetEnvironmentVariable('KIE_API_KEY','User')
 
 ```json
 {
-  "model": "opus",
+  "model": "fable",
   "modelSettings": {
     "claude-opus-5-5": { "effortLevel": "high" },
     "claude-fable-5-2": { "effortLevel": "high" }
@@ -132,6 +132,32 @@ $env:KIE_API_KEY = [Environment]::GetEnvironmentVariable('KIE_API_KEY','User')
 | Режим разрешений по умолчанию | не задан (Auto разрешён) |
 | Уведомления | баннеры, системный звук |
 | Сжатие контекста | `/autocompact auto all`: автоматически, около 400k для моделей с 1M |
+
+## Программы для Claude и игры (14.12.2026)
+
+| Программа | Версия | Зачем |
+|---|---|---|
+| Git, GitHub CLI | 2.56, 2.103 | ветки и PR; вход `gh auth login`, хранится в Windows |
+| Node.js, pnpm | 26.13, 12.18.0 (`npm install -g pnpm`) | игра; браузеры Playwright ставятся отдельно в `%LOCALAPPDATA%\ms-playwright` |
+| Python 3.12 | `%LOCALAPPDATA%\Programs\Python\Python312` | скрипты `design/tools/`; пакеты — `claude/restore/python-packages.txt`; на эту папку ссылаются `venv` в `D:\AI` |
+| VS Code | расширение `anthropic.claude-code` | код игры |
+| Chrome Beta | два профиля: ULTRA и PRO | AI Studio |
+
+Навыки Cinema 4D (`c4d`, `c4d-core`, `c4d-plan`, `c4d-windows-maxon`) лежат в `C:\Users\USER\.claude\skills\`, не в
+репозитории; источник — `C:\Users\USER\c4d-skills`. MCP `aftereffects` (`npx @kumoproductions/mcp-aftereffects`) записан в
+`claude_desktop_config.json` приложения, `DaVinci Resolve Studio` — расширение приложения.
+
+## Чистая Windows
+
+Порядок для автора — `claude/restore/ИНСТРУКЦИЯ_ВОССТАНОВЛЕНИЕ.md`. Что важно помнить Claude:
+
+- Имя пользователя Windows — `USER`, буквы дисков D:, E:, G: прежние: на этих путях держатся переписки, память, MCP и
+  рабочие копии git.
+- Список сессий приложения — `%LOCALAPPDATA%\Claude-Data\claude_pzs8sxrjxfjjc\claude-code-sessions\`, сами переписки —
+  `~/.claude/projects/`. Возвращать нужно оба. Файлы входа (`.credentials.json`, `config.json`, `Local State`, `Cookies`, `*.enc`)
+  не переносить: на новой Windows войти заново.
+- Временные папки сессий — `%LOCALAPPDATA%\Temp\claude\`: там бывают рабочие скрипты.
+- Диски с прежней Windows принадлежат старому пользователю: нужен `git config --global --add safe.directory "E:/Projects/*"`.
 
 ## Чистый старт: что сделать
 
