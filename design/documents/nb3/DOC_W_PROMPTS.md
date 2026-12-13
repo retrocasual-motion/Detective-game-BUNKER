@@ -398,3 +398,28 @@ W3 — `short strips of white cotton surgical adhesive tape, hand torn ends, fin
   выцвело «на диске»).
 - **HW-C4, C5, C6** (4K) → `hand/nb3_HW-C4.jpg` … `C6`: строки протокола 28 рукой Коннора. Больше шести коротких строк в одном
   кадре — модель смазывает слова (C4: «Техническая», «Радиопост»); по 5–6 строк с большими промежутками — чисто.
+
+## NB41 — блокнот Мики (41), выбор вида, 13.12.2026
+
+ULTRA, 2K, Images only, Opaque, без поиска, новый чат на каждый, без образцов; с первого раза (A1 — со второго). После «same
+scale» в запуске добавлено «filling most of the frame».
+
+```
+NB41-B1. Photo from straight above, flat lay on a plain dark warm-grey matte surface, landscape 4:3 frame: two views of one and the same real pocket notebook, side by side, same scale. Left: the notebook closed, front cover. Right: the same notebook lying open at a blank spread, both pages printed with a fine pale blue-grey 5 mm square grid, no writing on the pages. A slim tall Japanese surveyor's field book, 9.5 x 16 cm portrait, side bound: stiff dark bottle-green cloth-grained board cover with a narrow darker cloth spine, a thin blind-embossed frame line and a tiny gold-foil surveyor's star in the middle. A narrow flat red ribbon marker hangs out from the bottom. Smooth white pages. The notebook is about two weeks in use, carried in a pocket: light wear only, slightly soft corners. The pages are completely blank except for the printed grid. No lettering, no logo, no brand, no numbers anywhere. Nothing else in the frame: no pen, no hands. Soft daylight from the upper left, real camera photograph of 2009, natural colours, real paper and cover texture, sharp all over.
+```
+
+```
+NB41-B2. Photo from straight above, flat lay on a plain dark warm-grey matte surface, landscape 4:3 frame: two views of one and the same real pocket notebook, side by side, same scale. Left: the notebook closed, front cover. Right: the same notebook lying open at a blank spread, both pages printed with a fine pale blue-grey 5 mm square grid, no writing on the pages. A small American composition book, 10.5 x 14.8 cm portrait, side bound: stiff cardboard cover with the classic black-and-white marbled speckle pattern, black cloth tape spine, rounded corners, an empty white label panel in the upper middle of the cover. Over the label and the marbling somebody absent-mindedly drew with a blue ballpoint pen rings on water: several sets of concentric circles, as from stones thrown into a pond, some overlapping, pressed hard, uneven, drawn over many idle minutes. Off-white pages, sewn in the middle. The notebook is about two weeks in use, carried in a pocket: light wear only, slightly soft corners. The pages are completely blank except for the printed grid. No lettering, no logo, no brand, no numbers anywhere. Nothing else in the frame: no pen, no hands. Soft daylight from the upper left, real camera photograph of 2009, natural colours, real paper and cover texture, sharp all over.
+```
+
+```
+NB41-C1. Photo from straight above, flat lay on a plain dark warm-grey matte surface, landscape 4:3 frame: two views of one and the same real pocket notebook, side by side, same scale. Left: the notebook closed, front cover. Right: the same notebook lying open at a blank spread, both pages printed with a fine pale blue-grey 5 mm square grid, no writing on the pages. A French-style top-stapled pad, 10.5 x 14.8 cm portrait: bright orange coated card cover that folds over the top edge, with three crisp parallel score lines at the fold and a single brass staple; a stiff grey cardboard back. The cover has been folded back so many times that the score lines are whitish and cracked. In the open view the orange cover is folded up over the top and one large blank grid page is visible. Pale lavender grid on white paper, thick block of 96 sheets. The notebook is about two weeks in use, carried in a pocket: light wear only, slightly soft corners. The pages are completely blank except for the printed grid. No lettering, no logo, no brand, no numbers anywhere. Nothing else in the frame: no pen, no hands. Soft daylight from the upper left, real camera photograph of 2009, natural colours, real paper and cover texture, sharp all over.
+```
+
+```
+NB41-C2. Photo from straight above, flat lay on a plain dark warm-grey matte surface, landscape 4:3 frame: two views of one and the same real pocket notebook, side by side, same scale. Left: the notebook closed, front cover. Right: the same notebook lying open at a blank spread, both pages printed with a fine pale blue-grey 5 mm square grid, no writing on the pages. A cheap cheerful drugstore notebook for a schoolgirl, 10.5 x 14.8 cm portrait, with a white metal double-ring wire binding along the left side: glossy card cover in mint green with a silly illustrated orange cat in a raincoat sitting under an umbrella, simple flat printed picture, slightly misregistered cheap printing, rounded corners. White pages. The notebook is about two weeks in use, carried in a pocket: light wear only, slightly soft corners. The pages are completely blank except for the printed grid. No lettering, no logo, no brand, no numbers anywhere. Nothing else in the frame: no pen, no hands. Soft daylight from the upper left, real camera photograph of 2009, natural colours, real paper and cover texture, sharp all over.
+```
+
+A1 (файл `nb3_NB41-A2.jpg`) — правка в чате первого кадра: `It was peeled off in a hurry: where a rectangular paper sticker the size of a
+business card used to be, a rough patch remains stuck askew … thin torn layers of white paper fibre, a strip of faded red print at
+one edge with nothing readable, grey grubby glue, fingernail scratches around it`.
