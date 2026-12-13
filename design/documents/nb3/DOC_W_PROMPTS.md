@@ -367,3 +367,5 @@ Opaque, без поиска, аккаунт ULTRA в профиле Chrome Beta.
 - **W20-3** (4K, тот же чат) → `20/nb3_W20-3.jpg`: «add one small blank sticky note 51 x 38 mm, pale muted yellow… lower edge
   lifts a little, thin soft shadow». Лист при этом чуть поплыл — берётся только бумажка с тенью.
 - **HW-C2** (2K) → `hand/nb3_HW-C2.jpg`: образец — номера кассет HW-K1 и подписи SIG-C1; четыре строки, три блока; взят верхний.
+- **HW-C3** (2K) → `hand/nb3_HW-C3.jpg`: образец — блок HW-C2, вторая строка «Весь журнал — на диске,»; взят верхний блок (в нижнем
+  выцвело «на диске»).
