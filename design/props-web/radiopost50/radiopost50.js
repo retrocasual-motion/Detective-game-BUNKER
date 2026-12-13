@@ -35,6 +35,7 @@ export const RADIO50 = {
   // регистратор
   screen: { x0: -195, x1: -45, h: 42 },
   keys: { x: [-3, 27, 57, 87], y: -7, w: 24, h: 15, travel: 0.8, lens: [18.6, 9.6] },
+  recSticker: { x: 42, y: 19.5, w: 88, h: 8.5 },
   jog: { x: 165, y: 0, r: 21, h: 16, ring: 4.5 },
   // блок питания
   slots: { x0: -205, n: 22, pitch: 9, w: 4, h: 34, rows: [24, -24] },
