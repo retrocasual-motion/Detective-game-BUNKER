@@ -48,9 +48,9 @@ W2, почерк H1. Собрано 14 страниц, готовая сборк
 кончился»; опись (41): исписано 14 страниц из 96, после утра 13-го — ничего. Варианты: D1 — поправить ответ в протоколе; D2 — D1 и
 две страницы после 14-й: морской бой сама с собой (без слов о смерти).
 
-Образцы: журналисты обводят и помечают звёздочкой главное ([CUNY](https://hyperlocal.journalism.cuny.edu/?p=27)), каракули на
-страницах обычны ([Pacific Island Times](https://www.pacificislandtimes.com/amp/the-stories-i-haven-t-told)), от скуки рисуют и
-президенты ([NPR](https://www.npr.org/2009/03/12/101727048/bored-try-doodling-to-keep-the-brain-on-task)).
+Образцы (по выдаче поиска, страницы блокнотов с каракулями крупно не нашлись): журналисты обводят и помечают звёздочкой главное ([CUNY](https://hyperlocal.journalism.cuny.edu/?p=27)), каракули на
+страницах обычны ([Pacific Island Times](https://www.pacificislandtimes.com/amp/the-stories-i-haven-t-told)), скука и каракули —
+([NPR](https://www.npr.org/2009/03/12/101727048/bored-try-doodling-to-keep-the-brain-on-task)).
 
 ## Реальные образцы
 
