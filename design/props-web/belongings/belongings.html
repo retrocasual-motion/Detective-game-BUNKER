@@ -1,0 +1,134 @@
+<!doctype html>
+<!-- Проба: личные вещи Дэна (PB-A + LT-A, выбор автора 13.12). Короб -> пакет -> лоток из крышки -> вещь в руках -> бумажник, фото, квитанция.
+     Картинки подставляет tools/build.py (window.IMG). Жесты как в игре: тянуть — перевернуть, колесо — ближе к точке, зажатое колесо — сдвиг,
+     правая — как было, щелчок мимо или Esc — шаг назад. Каждая вещь отзывается одинаково. -->
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>БУНКЕР: вещи Дэна, проба</title>
+<meta name="claude:search" content="Проба механики детективной игры: коробка с пакетами, вещи высыпаются в лоток, каждую можно взять, перевернуть и приблизить; бумажник открывается. Реквизит вымышленной игры.">
+<style>
+html,body{margin:0;height:100%;background:#050403;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font:15px/1.4 system-ui,sans-serif}
+#st{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:#050403;perspective:2600px;perspective-origin:50% 45%}
+#st img{display:block;-webkit-user-drag:none;pointer-events:none}
+.full{position:absolute;inset:0;width:100%;height:100%}.ab{position:absolute}.p3{transform-style:preserve-3d}.bf{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#veil{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+#hint{position:fixed;left:0;right:0;bottom:10px;text-align:center;color:#b9ab97;opacity:.85;pointer-events:none;text-shadow:0 1px 3px #000}
+#back{position:fixed;left:12px;top:12px;border:1px solid #6b5d4b;background:#1a1511cc;color:#d9cbb6;border-radius:8px;padding:9px 15px;font:inherit;cursor:pointer}
+.grab{cursor:grab}.pt{cursor:pointer}
+#rot{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#0d0a08;color:#d9cbb6;font-size:18px;text-align:center;z-index:9}@media(orientation:portrait) and (max-width:700px){#rot{display:flex}}
+</style></head><body><div id="st"></div><button id="back" hidden>← Назад</button><div id="hint"></div><div id="rot">Поверни телефон боком:<br>игра идёт в ширину</div>
+<script>/*IMG*/</script>
+<script>
+const $=i=>document.getElementById(i),S=$('st'),W=1920,H=1080,I=window.IMG,M=I.meta;
+const el=(p,c,css)=>{const d=document.createElement('div');d.className=c||'';if(css)Object.assign(d.style,css);p.appendChild(d);return d};
+const im=(p,n,c,css)=>{const d=document.createElement('img');d.src=I.tex[n];d.className=c||'';d.draggable=false;if(css)Object.assign(d.style,css);p.appendChild(d);return d};
+let K=1;function fit(){K=Math.min(innerWidth/W,innerHeight/H);S.style.transform=`scale(${K}) translate(-50%,-50%)`}addEventListener('resize',fit);fit();
+// ---- ход времени: все движения — из одного тикера; __t(мс) двигает его вручную (проверка по кадрам)
+let now=0,man=false,An=[];const E={io:k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,o:k=>1-Math.pow(1-k,3),i:k=>k*k,l:k=>k,fall:k=>k<.82?Math.pow(k/.82,2):1-.035*Math.sin((k-.82)/.18*Math.PI)};
+function run(ms,f,e=E.io,dl=0){return new Promise(r=>{An.push({a:now+dl,ms,f,e,r});})}
+function step(t){now=t;for(const a of [...An]){const k=Math.min(1,(now-a.a)/a.ms);if(k<0)continue;a.f(a.e(k),k);if(k>=1){An.splice(An.indexOf(a),1);a.r()}}}
+let L0=0;function tick(t){if(!man){const d=Math.min(50,t-(L0||t));step(now+d)}L0=t;requestAnimationFrame(tick)}requestAnimationFrame(tick);
+window.__t=d=>{man=true;step(now+d)};window.__st=()=>({mode,busy,sel:sel&&sel.n,an:An.length});
+const mix=(a,b,k)=>a+(b-a)*k;
+// ---- кадр
+im(S,'room','full');const at=(n,q)=>({left:q[0]*W+'px',top:q[1]*H+'px',width:q[2]*W+'px',height:q[3]*H+'px'});
+const bagL=el(S,'ab',at('bag',M.scene.bag));im(bagL,'bag','full');
+const boxL=el(S,'ab',at('box',M.scene.box));im(boxL,'box','full');
+const trayL=el(S,'full');const tr=el(trayL,'ab',at('tray',M.scene.tray));im(tr,'tray','full');
+const ITEMS=['bp','watch','sdA','sdB','wallet','torch','pills'].map(n=>{const s=im(trayL,'s_'+n,'ab',at(n,M.tray[n]));return{n,s}});
+for(const o of ITEMS){o.t=im(trayL,'t_'+o.n,'ab',at(o.n,M.tray[o.n]));o.q=M.tray[o.n];o.h=0;o.y=0}
+const veil=el(S,'');veil.id='veil';const hold=el(S,'full p3');hold.style.pointerEvents='none';
+const ROT={wallet:14,watch:26,sdA:7,sdB:-7,torch:-22,bp:16,pills:38};
+function lay(o){const h=o.h,y=o.y;o.t.style.transform=`translate(0,${-h*13-y}px) scale(${1+h*.035}) rotate(${(o.r||0)*Math.min(1,y/300)}deg)`;o.s.style.transform=`translate(${-h*7}px,${h*9}px) scale(${1+h*.05})`;o.s.style.opacity=o.gone?0:Math.max(0,1-y/170)*(1-h*.22);o.s.style.filter=h>.02?`blur(${h*5}px)`:'';o.t.style.opacity=o.gone||o.hid?0:1}
+const dim=(k,b=.42)=>{trayL.style.filter=k>0?`brightness(${1-(1-b)*k})`:''};
+const off=(e,y)=>{e.style.transform=`translate(0,${y}px)`;e.style.visibility=y>1150||y<-1150?'hidden':'visible'};
+let mode='box',busy=false,sel=null,W1=null;
+off(bagL,1200);trayL.style.visibility='hidden';
+const HT={box:'Проба: в коробе работает пакет с бумажником — щёлкни по нему',bag:'Щёлкни по пакету или потяни красную застёжку',tray:'Щёлкни любую вещь',item:'Тянуть — перевернуть · колесо или два пальца — ближе · щелчок мимо — назад',wal:'Щёлкни то, что видно в бумажнике'};
+const ui=()=>{$('hint').textContent=HT[mode]||'';$('back').hidden=mode==='box'};ui();
+const go=async f=>{if(busy)return;busy=true;try{await f()}finally{busy=false;ui()}};
+// ---- короб <-> пакет <-> лоток
+const toBag=()=>go(async()=>{mode='bag';await Promise.all([run(640,k=>off(boxL,k*1200),E.i),run(700,k=>{bagL.style.visibility='visible';bagL.style.transform=`translate(${-70*(1-k)}px,${(1-k)*150}px) rotate(${(1-k)*-5}deg) scale(${.5+.5*k})`},E.io,60)])});
+const bagBox=()=>go(async()=>{mode='box';await Promise.all([run(520,k=>{bagL.style.transform=`translate(0,${k*1200}px) rotate(${k*-4}deg)`},E.i),run(640,k=>off(boxL,(1-k)*1200),E.o,120)]);off(bagL,1200)});
+const toTray=()=>go(async()=>{mode='tray';for(const o of ITEMS){o.y=1200;o.h=0;o.hid=o.gone=false;o.r={wallet:-9,watch:14,sdA:-12,sdB:10,torch:16,bp:-6,pills:-18}[o.n];lay(o)}
+  trayL.style.visibility='visible';const tm=k=>{const v=(1-k)*820;trayL.style.transform=`translate(0,${v}px)`};tm(0);
+  // пакет поднимается и наклоняется, лоток подходит снизу; вещи падают сверху по одной (пакет уже за краем кадра: полный пакет и падающие вещи вместе — враньё)
+  const p=[run(520,k=>{bagL.style.transform=`translate(${-30*k}px,${-1150*k}px) rotate(${8*k}deg)`},E.io),run(560,tm,E.o)];
+  const ord=['bp','wallet','sdA','watch','sdB','torch','pills'];ord.forEach((n,i)=>{const o=ITEMS.find(v=>v.n===n);const y0=(o.q[1]+o.q[3])*H+30;p.push(run(330,k=>{o.y=y0*(1-k);lay(o)},E.fall,400+i*85))});
+  await Promise.all(p);off(bagL,-1200)});
+const trayBag=()=>go(async()=>{mode='bag';await Promise.all([run(560,k=>{trayL.style.transform=`translate(0,${k*1150}px)`},E.i),run(660,k=>{bagL.style.visibility='visible';bagL.style.transform=`translate(0,${-1000*(1-k)}px) rotate(${4*(1-k)}deg)`},E.o,150)]);trayL.style.visibility='hidden';trayL.style.transform=''});
+// ---- вещь в руках: карточка из двух сторон
+function card(n,f,b,h){const s=M.size[f],r=s[0]/s[1];let hh=h,w=h*r;if(w>1250){w=1250;hh=w/r}const root=el(hold,'ab p3',{left:W/2-w/2+'px',top:H/2-hh/2+'px',width:w+'px',height:hh+'px',pointerEvents:'auto'});root.classList.add('grab');
+  const c=el(root,'full p3');const A=im(c,f,'full bf'),B=b&&im(c,b,'full bf',{transform:'rotateY(180deg)'});
+  return{n,root,c,A,B,w,h:hh,ry:0,z:1,x:0,y:0,fl:null}}
+function pose(o){const f=o.fl||{k:1};const k=f.k,e=1-k;o.root.style.transform=`translate3d(${o.x*k+(f.x||0)*e}px,${o.y*k+(f.y||0)*e}px,0) rotateX(${(f.rx||0)*e}deg) rotateZ(${(f.rz||0)*e}deg) scale(${mix(f.s||1,o.z,k)})`;
+  o.c.style.transform=`perspective(${o.h*3}px) rotateY(${o.ry}deg)`;const q=Math.abs(Math.cos(o.ry*Math.PI/180));o.root.style.filter=`brightness(${.72+.28*q}) drop-shadow(0 ${18+14*k}px ${16+14*k}px rgba(0,0,0,.55))`}
+const toItem=o=>go(async()=>{mode='item';const n=o.n,c=card(n,n+'_f',n+'_b',{sdA:860,sdB:860,torch:760,watch:800,pills:640,bp:700,wallet:660}[n]);sel=c;c.src=o;
+  const q=o.q,cx=(q[0]+q[2]/2)*W,cy=(q[1]+q[3]/2)*H;const area=Math.max(q[2]*W,q[3]*H)/Math.max(c.w,c.h);c.fl={k:0,x:cx-W/2,y:cy-H/2-13,rx:38,rz:ROT[n],s:area*({bp:1,wallet:1.02,pills:1.06,watch:1.12}[n]||1.08)};pose(c);c.root.style.opacity=0;
+  o.h=1;lay(o);await Promise.all([run(110,k=>{c.root.style.opacity=k},E.l),run(90,k=>{o.s.style.opacity=.78*(1-k)},E.l,60).then(()=>{}),run(120,()=>{},E.l).then(()=>{o.gone=true;lay(o)}),run(520,k=>{c.fl.k=k;pose(c);dim(k)},E.io)])});
+const fromItem=()=>go(async()=>{const c=sel,o=c.src;mode='tray';const a={ry:c.ry,z:c.z,x:c.x,y:c.y},R=Math.round(c.ry/360)*360;await Promise.all([run(460,k=>{c.ry=mix(a.ry,R,k);c.z=a.z;c.x=a.x;c.y=a.y;c.fl.k=1-k;pose(c);dim(1-k)},E.io),run(1,()=>{},E.l,370).then(()=>{o.gone=false;o.h=1;lay(o)}),run(90,k=>{c.root.style.opacity=1-k},E.l,380)]);c.root.remove();sel=null;await run(150,k=>{o.h=1-k;lay(o)},E.o);dim(0)});
+const snap=c=>{const a=c.ry,b=Math.round((c.ry+Math.sign(c.v||0)*35)/180)*180;return run(260,k=>{c.ry=mix(a,b,k);pose(c)},E.o)};
+const reset=c=>go(()=>{const a=[c.z,c.x,c.y,c.ry],R=Math.round(c.ry/360)*360;return run(260,k=>{c.z=mix(a[0],1,k);c.x=mix(a[1],0,k);c.y=mix(a[2],0,k);c.ry=mix(a[3],R,k);pose(c)},E.o)});
+// ---- бумажник: обложка открывается на корешке, в кармашке — фото, за ним квитанция
+const ow=1800,oh=797,hx=910,rs=ow-hx;
+function wallet(){const u=.92,w=el(hold,'ab p3',{left:W/2-hx*u+'px',top:H/2-oh*u/2+'px',width:ow*u+'px',height:oh*u+'px'}),z=el(w,'ab p3',{width:ow+'px',height:oh+'px',transformOrigin:'0 0',transform:`scale(${u})`,pointerEvents:'auto'});
+  const R=el(z,'ab',{left:hx+'px',top:0,width:rs+'px',height:oh+'px',overflow:'hidden'});im(R,'open','ab',{left:-hx+'px',top:0,width:ow+'px'});
+  const C=el(z,'ab p3',{left:0,top:0,width:hx+'px',height:oh+'px',transformOrigin:hx+'px 50%'});const Lf=el(C,'full bf',{overflow:'hidden'});im(Lf,'open','ab',{left:0,top:0,width:ow+'px'});
+  const win=el(Lf,'ab',{left:'112px',top:'248px',width:'646px',height:'442px',overflow:'hidden',borderRadius:'24px'}),top=el(C,'ab bf',{left:'112px',top:'-900px',width:'646px',height:'1068px',overflow:'hidden'});
+  const pk=(n,ww,x,bot)=>{const s=M.size[n],h=ww*s[1]/s[0];return{n,h,a:im(win,n,'ab',{left:x+'px',top:bot-h+'px',width:ww+'px'}),b:im(top,n,'ab',{left:x+'px',top:bot-h+1148+'px',width:ww+'px'}),up:0,bot,x,ww}};
+  const slip=pk('slip',560,44,426),ph=pk('photo_f',652,-3,446);
+  const film=el(win,'full',{opacity:.2});im(film,'open','ab',{left:'-112px',top:'-248px',width:ow+'px'});const sh=el(win,'full',{background:'linear-gradient(118deg,rgba(255,255,255,.17) 0 13%,rgba(255,255,255,.02) 24% 55%,rgba(255,255,255,.1) 68%,rgba(255,255,255,0) 82%)',boxShadow:'inset 0 3px 9px rgba(0,0,0,.6)'});
+  const O=el(C,'full bf',{transform:'rotateY(180deg)'});im(O,'wallet_f','ab',{left:'0px',top:0,width:rs+'px',height:oh+'px'});
+  const o={w,z,C,R,win,ph,slip,k:0,u,d:0};o.set=()=>{o.C.style.transform=`perspective(2600px) rotateY(${180*(1-o.k)}deg)`;const sc=mix(660/oh/u,1,o.k)*(o.z1||1);w.style.transformOrigin=hx*u+'px 50%';w.style.transform=`translate(${mix(-rs*u/2*sc,(hx-ow/2)*u*sc,o.k)}px,0) scale(${sc})`;w.style.filter=`brightness(${(1-.1*Math.sin(o.k*Math.PI))*(1-.55*o.d)}) drop-shadow(0 26px 26px rgba(0,0,0,.55))`};
+  o.up=p=>{p.a.style.transform=p.b.style.transform=`translateY(${-p.up}px)`;p.a.style.opacity=p.b.style.opacity=p.out?0:1};o.set();return o}
+const openW=()=>go(async()=>{const c=sel;mode='wal';const a=[c.z,c.x,c.y,c.ry],Rr=Math.round(c.ry/360)*360;if(c.z!==1||c.x||c.y||c.ry!==Rr)await run(200,k=>{c.z=mix(a[0],1,k);c.x=mix(a[1],0,k);c.y=mix(a[2],0,k);c.ry=mix(a[3],Rr,k);pose(c)},E.o);
+  W1=wallet();c.root.style.visibility='hidden';await run(640,k=>{W1.k=k;W1.set()},E.io)});
+const closeW=()=>go(async()=>{mode='item';await run(560,k=>{W1.k=1-k;W1.set()},E.io);sel.root.style.visibility='';W1.w.remove();W1=null});
+// фото и квитанция: выходят из кармашка вверх и ложатся в руки поверх бумажника
+function pkRect(p){const b=W1.z.getBoundingClientRect(),s=S.getBoundingClientRect(),k=b.width/ow;return{x:(b.left+(112+p.x+p.ww/2)*k-s.left)/K,y:(b.top+(248+p.bot-p.h/2-p.up)*k-s.top)/K,w:p.ww*k/K}}
+const takePh=()=>go(async()=>{const p=W1.ph;mode='ph';await run(420,k=>{p.up=k*540;W1.up(p)},E.io);const r=pkRect(p),c=card('ph','photo_f','photo_b',720);c.par=sel;sel=c;c.fl={k:0,x:r.x-W/2,y:r.y-H/2,s:r.w/c.w};pose(c);p.out=true;W1.up(p);await run(420,k=>{c.fl.k=k;pose(c);W1.d=k;W1.set()},E.io)});
+const putPh=()=>go(async()=>{const c=sel,p=W1.ph,a=[c.ry,Math.round(c.ry/360)*360];mode='wal';await run(400,k=>{c.ry=mix(a[0],a[1],k);c.fl.k=1-k;pose(c);W1.d=1-k;W1.set()},E.io);p.out=false;W1.up(p);c.root.remove();sel=c.par;await run(380,k=>{p.up=540*(1-k);W1.up(p)},E.io)});
+function sheet(){const s=M.size.receipt,h=980,w=h*s[0]/s[1],qw=w/2,qh=h/2;const root=el(hold,'ab p3',{left:W/2-w/2+'px',top:H/2-h/2+'px',width:w+'px',height:h+'px',pointerEvents:'auto'});root.classList.add('grab');const c=el(root,'full p3');
+  const quad=(p,x,y,css)=>{const q=el(p,'ab p3',Object.assign({width:qw+'px',height:qh+'px'},css));const f=el(q,'full bf',{overflow:'hidden'});im(f,'receipt','ab',{left:-x*qw+'px',top:-y*qh+'px',width:w+'px'});const b=el(q,'full bf',{overflow:'hidden',transform:'rotateY(180deg)'});im(b,'back','full',{transform:`scale(${x?-1:1},${y?-1:1})`});const sd=el(f,'full',{background:'#000',opacity:0}),sb=el(b,'full',{background:'#000',opacity:0});return{q,sd,sb}};
+  const T=quad(c,0,0,{left:0,top:0}),TR=quad(c,1,0,{left:qw+'px',top:0,transformOrigin:'0 100%'}),Bt=el(c,'ab p3',{left:0,top:qh+'px',width:w+'px',height:qh+'px',transformOrigin:'50% 0'}),BL=quad(Bt,0,1,{left:0,top:0}),BR=quad(Bt,1,1,{left:qw+'px',top:0,transformOrigin:'0 0'});
+  const o={n:'sheet',root,c,w,h,ry:0,z:1,x:0,y:0,a:0,b:0};o.un=()=>{const A=-179.2*(1-o.a),B=179.4*(1-o.b);Bt.style.transform=`perspective(2200px) rotateX(${B}deg)`;TR.q.style.transform=BR.q.style.transform=`perspective(2200px) rotateY(${A}deg)`;const s1=.35*Math.sin(Math.PI*o.b),s2=.35*Math.sin(Math.PI*o.a);BL.sd.style.opacity=BL.sb.style.opacity=BR.sb.style.opacity=s1;TR.sd.style.opacity=TR.sb.style.opacity=BR.sd.style.opacity=s2;c.style.transform=`translate(${qw/2*(1-o.a)}px,${qh/2*(1-o.b)}px)`};o.un();return o}
+const takeSl=()=>go(async()=>{const p=W1.slip;mode='sl';await run(420,k=>{p.up=k*480;W1.up(p)},E.io);const r=pkRect(p),c=sheet();c.par=sel;sel=c;c.fl={k:0,x:r.x-W/2,y:r.y-H/2,s:r.w/(c.h/2),rz:-90};const ps=()=>{const e=1-c.fl.k;c.root.style.transform=`translate(${c.fl.x*e+c.x*c.fl.k}px,${c.fl.y*e+c.y*c.fl.k}px) rotateZ(${c.fl.rz*e}deg) scale(${mix(c.fl.s,c.z,c.fl.k)})`;c.root.style.filter='drop-shadow(0 24px 24px rgba(0,0,0,.5))'};c.pose=ps;ps();p.out=true;W1.up(p);
+  await run(420,k=>{c.fl.k=k;ps();W1.d=k;W1.set()},E.io);await run(380,k=>{c.b=k;c.un()},E.io);await run(380,k=>{c.a=k;c.un()},E.io)});
+const putSl=()=>go(async()=>{const c=sel,p=W1.slip,a=[c.z,c.x,c.y];mode='wal';await run(280,k=>{c.a=1-k;c.un();c.z=mix(a[0],1,k);c.x=mix(a[1],0,k);c.y=mix(a[2],0,k);c.pose()},E.io);await run(280,k=>{c.b=1-k;c.un()},E.io);await run(380,k=>{c.fl.k=1-k;c.pose();W1.d=1-k;W1.set()},E.io);p.out=false;W1.up(p);c.root.remove();sel=c.par;await run(340,k=>{p.up=480*(1-k);W1.up(p)},E.io)});
+const back=()=>({bag:bagBox,tray:trayBag,item:fromItem,wal:()=>W1.ph.up?0:closeW(),ph:putPh,sl:putSl}[mode]||(()=>0))();
+$('back').onclick=e=>{e.stopPropagation();back()};
+// ---- указатель
+const al={};for(const o of ITEMS){const g=new Image();g.onload=()=>{const c=document.createElement('canvas');c.width=g.width;c.height=g.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(g,0,0);al[o.n]={w:g.width,h:g.height,d:x.getImageData(0,0,g.width,g.height).data}};g.src=I.tex['t_'+o.n]}
+const pt=e=>{const r=S.getBoundingClientRect();return[(e.clientX-r.left)/K,(e.clientY-r.top)/K]};
+function pick(x,y){let best=null;for(const o of [...ITEMS].reverse()){const a=al[o.n];if(!a||o.gone)continue;const u=(x/W-o.q[0])/o.q[2],v=(y/H-o.q[1])/o.q[3];if(u<-.04||v<-.04||u>1.04||v>1.04)continue;for(const[dx,dy]of[[0,0],[9,0],[-9,0],[0,9],[0,-9]]){const X=Math.round(u*a.w+dx),Y=Math.round(v*a.h+dy);if(X>=0&&Y>=0&&X<a.w&&Y<a.h&&a.d[(Y*a.w+X)*4+3]>90)return o}}return best}
+const inPoly=(x,y,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,b]=P[i],[d,e]=P[j];if(b>y!==e>y&&x<(d-a)*(y-b)/(e-b)+a)c=!c}return c};
+const BAG5=[[930,540],[1050,340],[1075,370],[1095,470],[1085,655],[985,640]],TAG5=[[845,735],[905,735],[925,885],[850,890]];      // пакет с бумажником в коробе и его бирка
+const over=(x,y,r)=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;let dn=null,hv=null;const P=new Map();let pin=null;
+const hover=o=>{if(hv===o)return;const a=hv;hv=o;if(a&&!a.gone)run(130,k=>{if(hv!==a&&!a.gone){a.h=Math.min(a.h,1-k);lay(a)}},E.o);if(o)run(130,k=>{if(hv===o){o.h=Math.max(o.h,k);lay(o)}},E.o)};
+function hit(e){const[x,y]=pt(e);if(mode==='box')return inPoly(x,y,BAG5)||inPoly(x,y,TAG5);if(mode==='bag')return over(e.clientX,e.clientY,bagL.getBoundingClientRect());if(mode==='tray')return pick(x,y);
+  if(mode==='wal'&&W1){const b=W1.z.getBoundingClientRect(),k=b.width/ow,u=(e.clientX-b.left)/k,v=(e.clientY-b.top)/k;if(u>112&&u<758&&v>130&&v<690)return phTaken?(W1.slip.out?null:'pocket'):'pocket';return u>0&&u<ow&&v>0&&v<oh?'wallet':null}
+  if(sel){const r=sel.root.getBoundingClientRect();return over(e.clientX,e.clientY,r)?'held':null}return null}
+addEventListener('pointerdown',e=>{if(e.target===$('back'))return;P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===2&&sel&&!busy){const[a,b]=[...P.values()];pin={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:sel.z,c:[(a[0]+b[0])/2,(a[1]+b[1])/2],x:sel.x,y:sel.y};dn=null;return}
+  if(busy)return;if(e.button===1)e.preventDefault();dn={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,b:e.button,h:hit(e),mv:0}});
+const Z=2.6,ps=c=>c.pose?c.pose():pose(c);function zoom(c,z,cx,cy){z=Math.max(1,Math.min(Z,z));const r=S.getBoundingClientRect(),X=(cx-r.left)/K-W/2,Y=(cy-r.top)/K-H/2,f=z/c.z;c.x=X-(X-c.x)*f;c.y=Y-(Y-c.y)*f;c.z=z;if(z===1){c.x=c.y=0}const lx=c.w*z/2,ly=c.h*z/2;c.x=Math.max(-lx,Math.min(lx,c.x));c.y=Math.max(-ly,Math.min(ly,c.y));ps(c)}
+addEventListener('pointermove',e=>{if(P.has(e.pointerId))P.set(e.pointerId,[e.clientX,e.clientY]);const ok=sel&&!busy&&(mode==='item'||mode==='ph'||mode==='sl');if(pin&&P.size===2&&ok){const[a,b]=[...P.values()],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];zoom(sel,pin.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pin.d,m[0],m[1]);return}
+  if(!dn){if(!busy){const h=hit(e);document.body.style.cursor=h?(h==='held'?'grab':h==='wallet'?'default':'pointer'):'default';if(mode==='tray')hover(h||null)}return}
+  const dx=e.clientX-dn.lx,dy=e.clientY-dn.ly;dn.lx=e.clientX;dn.ly=e.clientY;dn.mv=Math.max(dn.mv,Math.hypot(e.clientX-dn.x,e.clientY-dn.y));
+  if(mode==='bag'&&dn.mv>70*K&&Math.abs(e.clientX-dn.x)>60*K&&dn.h&&!busy){dn=null;toTray();return}
+  if(ok&&dn.h&&dn.mv>5){if(dn.b===1||mode==='sl'){sel.x+=dx/K;sel.y+=dy/K;ps(sel)}else if(dn.b===0){sel.v=dx;sel.ry+=dx/K*.36;pose(sel)}}});
+addEventListener('pointerup',e=>{P.delete(e.pointerId);if(P.size<2&&pin){pin=null;dn=null;return}const d=dn;dn=null;if(!d||busy)return;
+  if(d.b===2){if(sel&&mode!=='wal'){if(sel.pose){sel.z=1;sel.x=sel.y=0;sel.pose()}else reset(sel)}return}if(d.b!==0)return;
+  if(d.mv>6){if(d.h&&sel&&(mode==='item'||mode==='ph'))go(()=>snap(sel));return}
+  if(mode==='box'){if(d.h)toBag();return}if(mode==='bag'){d.h?toTray():back();return}if(mode==='tray'){if(d.h){hover(null);toItem(d.h)}else back();return}
+  if(mode==='item'){if(!d.h)__back();else if(sel.n==='wallet')openW();else go(()=>{sel.v=0;const a=sel.ry,b=Math.round(a/180)*180+180;return run(420,k=>{sel.ry=mix(a,b,k);pose(sel)},E.io)});return}
+  if(mode==='wal'){if(d.h==='pocket')phTaken?takeSl():takePh();else if(!d.h)__back();return}
+  if(mode==='ph'){if(!d.h){layPh()}else go(()=>{const a=sel.ry,b=Math.round(a/180)*180+180;return run(420,k=>{sel.ry=mix(a,b,k);pose(sel)},E.io)});return}
+  if(mode==='sl'&&!d.h)back()});
+// фото, вынутое из бумажника, кладут рядом: кармашек остаётся открытым, в нём — то, что лежало за фото
+let phTaken=null;const layPh=()=>go(async()=>{const c=sel,a=[c.ry,Math.round(c.ry/360)*360,c.z,c.x,c.y];mode='wal';await run(460,k=>{c.ry=mix(a[0],a[1],k);c.z=mix(a[2],.46,k);c.x=mix(a[3],-640,k);c.y=mix(a[4],322,k);c.fl.rz=0;pose(c);c.c.style.transform=`perspective(${c.h*3}px) rotateY(${c.ry}deg) rotateZ(${-6*k}deg)`;W1.d=1-k;W1.set()},E.io);c.root.style.pointerEvents='none';phTaken=c;sel=c.par});
+const _cw=closeW;back.wal=0;
+const putBack=()=>go(async()=>{const c=phTaken,p=W1.ph,a=[c.z,c.x,c.y];await run(380,k=>{c.z=mix(a[0],c.fl.s,k);c.x=mix(a[1],c.fl.x,k);c.y=mix(a[2],c.fl.y,k);pose(c);c.c.style.transform=`rotateZ(${-6*(1-k)}deg)`},E.io);p.out=false;W1.up(p);c.root.remove();phTaken=null;await run(340,k=>{p.up=540*(1-k);W1.up(p)},E.io)});
+const back0=back;window.__back=async()=>{if(mode==='wal'&&phTaken){await putBack();return}back0()};
+addEventListener('keydown',e=>{if(e.key==='Escape')__back()});$('back').onclick=e=>{e.stopPropagation();__back()};
+addEventListener('wheel',e=>{e.preventDefault();if(sel&&!busy&&(mode==='item'||mode==='ph'||mode==='sl'))zoom(sel,sel.z*Math.exp(-e.deltaY*.0012),e.clientX,e.clientY)},{passive:false});
+addEventListener('contextmenu',e=>e.preventDefault());addEventListener('pointercancel',e=>{P.delete(e.pointerId);dn=pin=null});
+Promise.all([...document.images].map(i=>i.decode().catch(()=>0))).then(()=>{window.__ready=true});
+</script></body></html>
