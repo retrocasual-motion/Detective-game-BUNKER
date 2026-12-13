@@ -1,7 +1,8 @@
 # 41, п. 2 и 3 — книга и разговорник Мики: вид (13.12.2026)
 
-**Статус (13.12): приняты почерк C1 (перьевая ручка) и разговорник B1 (красный). Книга A1–A3 отклонена («Дворецкий» в названии звучит
-глупо) — новые A4–A6, настоящие романы Кристи, ждут выбора. Словарь D1/D2 не решён.** Канон: E28, A-155, A-184, пакет v3.6 файл 41. Надпись, подчёркнутые фразы и «словарь без
+**Статус (13.12): выбраны A4, C1, B1, D2 (A-325); чистовые кадры собраны (ART-159), ждут приёмки.** Кадры —
+`bunker-media/probes/doc_aging/41/final/`: `book_cover`, `book_open`, `rz_cover`, `rz_034`, `rz_226…232`. Словарь — `texts/41_dictionary_es_ru.txt`
+(556 слов). Канон: E28, A-155, A-184, пакет v3.6 файл 41. Надпись, подчёркнутые фразы и «словарь без
 пометок» — канон, не менялись. Новое (только после «да»): название и автор книги, рисунок обложек, остальные фразы разворота.
 
 **Что игрок забирает.**
@@ -57,7 +58,7 @@
 A4: `lone house on a small island, stone causeway, exactly eight people, gouache`; A5: `three white mice in a row like patients, blindfolds, silhouette
 of a man in a hat, screenprint on tomato red`; A6: `art-deco travel poster, sleeping-car train stuck in snow, one amber window`.
 
-## Дыра, найденная при сборке (решить отдельно)
+## Дыра, найденная при сборке (решено: D2)
 
 Разговорник назван инструментом для голосовых Габриэля (A-155), но в пакете нет ни одной страницы словаря: слов `armario`, `grabación`,
 `simulacro`, `médico`, `ingeniero`, `adelanto` игроку взять негде, кроме интернета. Варианты:
@@ -95,3 +96,14 @@ upright, half printed; blunt soft blue copy-editing pencil`. C3: `small, cramped
 Первые кадры C вышли прописью; показаны правки в том же чате (FR1b, FR2c, FR3b): `this looks like a school copybook … real scrawl of a man who
 signs fifty pages a day`; у карандаша отдельно — `every stroke is made ONCE, no doubled lines` (FR2b — обводка, брак). Надписи примерены на
 страницу A3, ширина 66 мм. Черновик разворота с пометками — `41/things/rz_spread_draft.jpg`; пометки пока нарисованы кодом, чистовые — рукой NB3.
+
+## Чистовая сборка (NB3, ULTRA, 4K, 13.12)
+
+Раскрытые книги — пустые страницы, печать кладётся кодом. Основа: `Photo from exactly straight above, no perspective … COMPLETELY EMPTY white offset
+paper … the gutter vertical and exactly in the middle … dark warm-grey matte surface`.
+- `nb3_OB41-1` — книга на первом листе; `nb3_OP41-1` — разговорник на стр. 34 (слева тонкая мятая стопка, справа чистый блок).
+- `nb3_OP41-4` — он же у словаря: `Exactly the same book, same camera … opened near its END`, второй правкой — `this end has never been read:
+  no bend, no grey` (первый кадр повторил замятый угол).
+- `nb3_RZ41-B1f` — принятая обложка B1 крупно (образец — кадр B1). `nb3_MK41-1` — линии ручкой: взят ход руки, нажим и цвет — кодом.
+- Отказ: `nb3_OP41-2` — книга стоит углом, страницы трапецией.
+Сборка: `design/tools/doc_aging/rz41_pages.py` → `rz41_compose.py`; обложка — `bk41_cover.py`.
