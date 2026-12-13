@@ -27,14 +27,14 @@ def tube(n, pts, r, m):
     cu.materials.append(m); sc.collection.objects.link(bpy.data.objects.new(n, cu))
 steel, olive, wood = mat("s", (.30, .31, .30), .4), mat("ol", (.13, .13, .07), .5), mat("w", (.36, .24, .13), .5)
 black, grey, card, chrome = mat("bk", (.03, .03, .03), .5), mat("g", (.45, .45, .43)), mat("cb", (.42, .31, .19)), mat("ch", (.8, .8, .8), .2)
-def rack(c, f, z):                                               # c — центр задней грани
+def rack(c, f, z, k=1):                                             # c — центр задней грани
     f = f.normalized(); right = f.cross(Z) * -1                  # справа для зрителя перед стойкой
-    box("стойка", c, f, .478, .298, z, .39, olive); g = c + f * .301
-    me = bpy.data.meshes.new("лицо"); me.from_pydata([g - right * .239 + Z * z, g + right * .239 + Z * z, g + right * .239 + Z * (z + .39), g - right * .239 + Z * (z + .39)], [], [(0, 1, 2, 3)])
+    box("стойка", c, f, .478 * k, .298 * k, z, .39 * k, olive); g = c + f * (.298 * k + .003)
+    me = bpy.data.meshes.new("лицо"); me.from_pydata([g - right * .239 * k + Z * z, g + right * .239 * k + Z * z, g + right * .239 * k + Z * (z + .39 * k), g - right * .239 * k + Z * (z + .39 * k)], [], [(0, 1, 2, 3)])
     uv = me.uv_layers.new(); [setattr(uv.data[i], "uv", p) for i, p in enumerate(((0, 0), (1, 0), (1, 1), (0, 1)))]
     me.materials.append(mat("face", (1, 1, 1), .5, D + "/face.png", .7)); sc.collection.objects.link(bpy.data.objects.new("лицо", me))
-    t = c + f * .04 + Z * (z + .39); tube("штырь", [t + right * .19, t - right * .34 + Z * .30], .004, chrome)
-    return c + right * .12 + Z * (z + .30)                       # гнездо антенны сзади
+    t = c + f * .04 * k + Z * (z + .39 * k); tube("штырь", [t + right * .19 * k, t - right * .34 * k + Z * .30 * k], .004, chrome)
+    return c + right * .12 * k + Z * (z + .30 * k)                       # гнездо антенны сзади
 def table(c, f, w, d):
     box("стол", c, f, w, d, .70, .035, steel); box("полка", c, f, w - .06, d - .04, .20, .02, steel); r = f.normalized().cross(Z)
     for a in (-1, 1):
