@@ -1,6 +1,8 @@
-"""Блокнот Мики (41): пометки и рисунки (кадры NB3 DK41-1, DK41-2) поверх страниц.
+"""Блокнот Мики (41): чистовые страницы — строки её рукой + рабочие пометки и пустой крючок (автор, 13.12).
 
-python -X utf8 design/tools/doc_aging/nb41_marks.py   → 41/marks/pNN.jpg
+Пометки — кадр NB3 DK41-2, крючок — DK41-3. Стр. 6 — «две партии» обведено; 8 — «офис» → «кто??»; 12 — вопросы 1–3, третий
+пустой; 13 — «Капец.» без обводки; 14 — крючок. Остальные страницы — без пометок.
+python -X utf8 design/tools/doc_aging/nb41_marks.py   → 41/final/p01…p14.jpg
 """
 import os, sys
 import cv2
@@ -11,12 +13,9 @@ from nb41_pages import M, PLATE, load, page, paint, save
 
 INK = np.float32([0x8f, 0x50, 0x24])
 BOX = {  # кадр, x0, y0, x1, y1
- 'hook': (1, 300, 150, 560, 760), 'fish': (1, 920, 150, 1480, 860), 'bare': (1, 1650, 150, 2080, 830),
- 'radio': (1, 170, 980, 700, 1560), 'door': (1, 910, 1030, 1390, 1540), 'smile': (1, 1560, 1130, 2140, 1450),
- 'under': (2, 120, 370, 890, 530), 'ring': (2, 990, 280, 1650, 540), 'arrow': (2, 1750, 300, 2090, 500),
- 'who': (2, 130, 640, 520, 880), 'n1': (2, 620, 640, 755, 880), 'n2': (2, 790, 640, 960, 880), 'n3': (2, 1000, 640, 1160, 880),
- 'tick': (2, 1205, 640, 1395, 880), 'd6': (2, 1430, 640, 1755, 880), 'score': (2, 1825, 640, 2260, 880),
- 'cal': (2, 130, 985, 815, 1545), 'dots': (2, 1140, 965, 1850, 1545)}
+ 'ring': (2, 990, 280, 1650, 540), 'arrow': (2, 1750, 300, 2090, 500), 'who': (2, 130, 640, 520, 880),
+ 'n1': (2, 620, 640, 755, 880), 'n2': (2, 790, 640, 960, 880), 'n3': (2, 1000, 640, 1160, 880),
+ 'hook': (3, 900, 540, 1330, 1190)}
 
 
 def ink_alpha(p):
@@ -25,11 +24,17 @@ def ink_alpha(p):
     return np.clip((np.clip((bg - g) / np.maximum(bg - .15, 1e-3), 0, 1) - .10) / .55, 0, 1)
 
 
-def marks():
-    F = {n: ink_alpha(f'{M}marks/nb3_DK41-{n}.jpg') for n in (1, 2)}; out = {}
+def marks(L):
+    F = {n: ink_alpha(f'{M}marks/nb3_DK41-{n}.jpg') for n in (2, 3)}; out = {}
     for k, (f, x0, y0, x1, y1) in BOX.items():
         a = F[f][y0:y1, x0:x1]; yy, xx = np.nonzero(a > .3)
         out[k] = a[max(yy.min() - 3, 0):yy.max() + 4, max(xx.min() - 3, 0):xx.max() + 4]
+    # «?» — из её же строки «Организатор — медик?»
+    q = next(q for q in L if q['text'].endswith('медик?'))
+    a = np.asarray(Image.open(f"{M}lines/{q['file']}"))[..., 3].astype(np.float32) / 255
+    col = (a > .3).any(0); e = int(np.nonzero(col)[0].max()); s = e
+    while col[max(s - 5, 0):s].any(): s -= 1
+    out['q'] = a[:, s - 2:e + 3]; out['q_base'] = q['base']
     return out
 
 
@@ -54,7 +59,6 @@ def noring(q, al):
     if 'Капец' in q['text']:
         n, lab, st, _ = cv2.connectedComponentsWithStats((al > .2).astype(np.uint8), connectivity=8)
         big = [i for i in range(1, n) if st[i, 2] > 250]
-        print('  кольцо:', [tuple(int(v) for v in st[i]) for i in big])
         al = al * (cv2.dilate(np.isin(lab, big).astype(np.uint8), np.ones((5, 5), np.uint8)) == 0)
     return al, 0
 
@@ -64,38 +68,26 @@ def shift12(q, al):
 
 
 def main():
-    L, P = load(); D = marks()
-    for pg in (1, 4, 5, 6, 8, 11, 12, 13, 14):
+    L, P = load(); D = marks(L); os.makedirs(M + 'final', exist_ok=True)
+    for pg in range(1, 15):
         im, pos = page(pg, L, P[PLATE[pg]], {13: noring, 12: shift12}.get(pg))
-        if pg == 1:
-            a, b, y = at(pos, 'п.3. Главное. Источник: нет.', 'Источник: нет.')
-            im = put(im, D, 'under', a - 10, y + 12, b - a + 30, 34)
-            im0 = im; im = put(im0, D, 'cal', 1130, 1900, 560, fat=2); save(im, f'{M}marks/p01_cal.jpg')
-            save(put(im0, D, 'hook', 1560, 1180, 150, fat=2), f'{M}marks/p01_hook.jpg')
-            im = put(im, D, 'hook', 1560, 1180, 150, fat=2)
-        if pg == 4:
-            im = put(im, D, 'radio', 1270, 1230, 440, fat=2)
-        if pg == 5:
-            im = put(im, D, 'dots', 420, 1130, 620, fat=2); im = put(im, D, 'score', 1180, 1500, 330)
         if pg == 6:
             a, b, y = at(pos, 'д.5. Выдача. Таблица — две партии,', 'две партии,')
-            im = put(im, D, 'ring', a - 45, y - 105, b - a + 80, 165)
+            im = put(im, D, 'ring', a - 22, y - 108, b - a + 58, 168)
         if pg == 8:
             a, b, y = at(pos, 'Версия: главный не он — «офис».', '«офис».')
             im = put(im, D, 'ring', a - 35, y - 105, b - a + 60, 165)
-            im = put(im, D, 'arrow', b + 5, y - 150, 150, rot=10); im = put(im, D, 'who', b + 110, y - 260, 250)
-        if pg == 11:
-            x, y, w, _ = pos['Знает.']; im = put(im, D, 'under', x - 5, y + 14, w + 20, 34)
-            im = put(im, D, 'fish', 1270, 1080, 440, fat=2)
+            im = put(im, D, 'arrow', b + 5, y - 145, 120, rot=14); im = put(im, D, 'who', b + 62, y - 262, 250)
         if pg == 12:
-            for k, t, w in (('n1', 'Дата рождения — ?', 46), ('n2', 'Девичья фамилия матери — ?', 62)):
-                x, y, _, _ = pos[t]; h = w * D[k].shape[0] / D[k].shape[1]; im = put(im, D, k, x - 85, y - h, w)
-            x, y, _, _ = pos['Девичья фамилия матери — ?']; y += 208
-            h = 60 * D['n3'].shape[0] / D['n3'].shape[1]; im = put(im, D, 'n3', x - 85, y - h, 60)
-            im = put(im, D, 'tick', x + 5, y - 92, 85); im = put(im, D, 'd6', x + 130, y - 88, 185)
+            for k, t, w in (('n1', 'Дата рождения — ?', 50), ('n2', 'Девичья фамилия матери — ?', 66)):
+                x, y, _, _ = pos[t]; h = w * D[k].shape[0] / D[k].shape[1]; im = put(im, D, k, x - 88, y - h, w)
+            x, y, _, _ = pos['Девичья фамилия матери — ?']; y += 209
+            h = 64 * D['n3'].shape[0] / D['n3'].shape[1]; im = put(im, D, 'n3', x - 88, y - h, 64)
+            im = paint(im, D['q'], INK, [[1, 0, x + 12], [0, 1, y - D['q_base']]])
         if pg == 14:
-            im = put(im, D, 'bare', 1290, 560, 330, fat=2)
-        save(im, f'{M}marks/p{pg:02d}.jpg')
+            im = put(im, D, 'hook', 1330, 585, 330, fat=2)
+        save(im, f'{M}final/p{pg:02d}.jpg')
+    print('готово')
 
 
 main()
