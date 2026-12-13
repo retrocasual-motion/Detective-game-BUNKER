@@ -151,7 +151,7 @@ $env:KIE_API_KEY = [Environment]::GetEnvironmentVariable('KIE_API_KEY','User')
 
 Порядок для автора — `claude/restore/ИНСТРУКЦИЯ_ВОССТАНОВЛЕНИЕ.md`. Что важно помнить Claude:
 
-- Имя пользователя Windows — `USER`, буквы дисков D:, E:, G: прежние: на этих путях держатся переписки, память, MCP и
+- Имя пользователя Windows — `USER`, буквы дисков D:, E: прежние: на этих путях держатся переписки, память, MCP и
   рабочие копии git.
 - Список сессий приложения — `%LOCALAPPDATA%\Claude-Data\claude_pzs8sxrjxfjjc\claude-code-sessions\`, сами переписки —
   `~/.claude/projects/`. Возвращать нужно оба. Файлы входа (`.credentials.json`, `config.json`, `Local State`, `Cookies`, `*.enc`)

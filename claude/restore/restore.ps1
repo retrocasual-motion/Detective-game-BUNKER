@@ -2,7 +2,6 @@
 param([string]$Home2 = $env:USERPROFILE, [switch]$Test)
 $ErrorActionPreference = 'Continue'
 $src = 'D:\Перенос системы\Claude последняя копия'
-if (-not (Test-Path "$src\.claude")) { $src = 'G:\Перенос системы\Claude последняя копия' }
 $old = Split-Path $src | Join-Path -ChildPath 'Копия C\Users\USER'
 $keys = Split-Path $src | Join-Path -ChildPath 'Ключи и лицензии'
 $app = "$Home2\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc"
@@ -20,7 +19,7 @@ if (-not $Test) {
     Read-Host '   Закрыли? Нажмите Enter'
   }
 }
-if (-not (Test-Path "$src\.claude")) { Stop-Here 'не найдена копия Claude ни на D:, ни на G:.' }
+if (-not (Test-Path "$src\.claude")) { Stop-Here 'нет папки D:\Перенос системы\Claude последняя копия. Верните букву D: диску WORK.' }
 Write-Host "   копия: $src"
 
 function Copy-Tree($name, $from, $to, $extra) {

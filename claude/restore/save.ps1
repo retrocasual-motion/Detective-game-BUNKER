@@ -1,11 +1,10 @@
-﻿# Сохранить Claude и проекты перед переустановкой Windows.
+﻿# Сохранить Claude перед переустановкой Windows. Всё ложится на D:. Проекты на E: этот скрипт не копирует.
 # С диска C: только читает, ничего на нём не меняет и не удаляет.
 param([switch]$Test)
 $ErrorActionPreference = 'Continue'
 $user = $env:USERPROFILE
 $app  = "$env:LOCALAPPDATA\Claude-Data\claude_pzs8sxrjxfjjc"
 $D    = 'D:\Перенос системы\Claude последняя копия'
-$G    = 'G:\Перенос системы\Claude последняя копия'
 $old  = 'D:\Перенос системы\Копия C\Users\USER'
 $bad  = New-Object System.Collections.ArrayList
 
@@ -17,8 +16,8 @@ if (-not $Test) {
     Read-Host 'Закрыли? Нажмите Enter'
   }
 }
-foreach ($r in 'D:\', 'G:\') { if (-not (Test-Path $r)) { Write-Host "Нет диска $r - подключите и запустите снова." -ForegroundColor Red; exit 1 } }
-New-Item -ItemType Directory -Force $D, $G | Out-Null
+if (-not (Test-Path 'D:\')) { Write-Host 'Нет диска D: - запустите снова, когда он появится.' -ForegroundColor Red; exit 1 }
+New-Item -ItemType Directory -Force $D | Out-Null
 
 function Copy-Tree($name, $from, $to, $extra) {
   Write-Host ('{0,-46}' -f $name) -NoNewline
@@ -52,11 +51,7 @@ $s = @(Get-ChildItem "$D\Claude-Data\claude-code-sessions" -Recurse -Filter 'loc
 Write-Host "   файлов переписок и памяти: $n, не совпало: $($lost.Count); сессий в списке: $s"
 if ($lost.Count) { [void]$bad.Add('переписки'); $lost | Select-Object -First 20 | ForEach-Object { Write-Host "   $_" } }
 
-Write-Host "`n3. Вторая копия на G:"
-Copy-Tree 'Claude' $D $G @('/XF', 'журнал.log')
-Copy-Tree 'Все проекты с E:' 'E:\Projects' 'G:\Копия E Projects 2026-12-14\Projects' @('/XD', 'node_modules')
-
-Write-Host "`n4. Что не отправлено на GitHub"
+Write-Host "`n3. Что не отправлено на GitHub"
 $clean = $true
 & git -C 'E:\Projects\Detective-game-BUNKER' worktree list --porcelain | Select-String '^worktree ' | ForEach-Object {
   $w = $_.Line.Substring(9)
@@ -64,10 +59,9 @@ $clean = $true
   $up = @(& git -C $w log --oneline HEAD --not --remotes 2>$null).Count
   if ($ch -or $up) { $clean = $false; Write-Host "   $w : незакоммиченных файлов $ch, неотправленных коммитов $up" }
 }
-if ($clean) { Write-Host '   всё отправлено' } else { Write-Host '   (эти файлы всё равно скопированы на G: вместе с проектами)' }
+if ($clean) { Write-Host '   всё отправлено' } else { Write-Host '   (эти файлы остаются на диске E: в папке проекта)' }
 
-$res = if ($bad.Count) { 'ЕСТЬ ЗАМЕЧАНИЯ: ' + ($bad -join '; ') + '. Журнал: ' + "$D\журнал.log" } else { 'ВСЁ СОХРАНЕНО. Компьютер можно выключать и менять диск.' }
+$res = if ($bad.Count) { 'ЕСТЬ ЗАМЕЧАНИЯ: ' + ($bad -join '; ') + '. Журнал: ' + "$D\журнал.log" } else { 'ВСЁ СОХРАНЕНО на D:.' }
 "$(Get-Date -Format 'dd.MM.yyyy HH:mm') $res (переписок $n, сессий $s)" | Out-File "$D\ИТОГ.txt" -Encoding utf8
-Copy-Item "$D\ИТОГ.txt" "$G\ИТОГ.txt" -Force
 $col = if ($bad.Count) { 'Yellow' } else { 'Green' }
 Write-Host "`n$res`n" -ForegroundColor $col
