@@ -70,8 +70,9 @@ d.text((80, 1070), "30 стиков", font=F(T, 52), fill=TX)
 
 r = Image.open(D + "art_real.png").convert("RGB"); holo = r.crop((520, 690, 730, 900)); d = ImageDraw.Draw(r)
 d.rectangle([0, 300, 800, 1185], fill=BG)
-X, Y, S, P, LH = 250, 372, 45, 28, 66
-d.text((80, Y + 4), "Партия", font=F(T, 36), fill=TX); d.text((80, Y + 4 + 2 * LH), "годен до", font=F(T, 36), fill=TX)
+X, Y, S, P, LH = 272, 372, 45, 28, 66
+B = Y + 4 + F(T, 36).getmetrics()[0]  # базовая линия прежняя; подписи +15 % (автор, 13.12)
+for i, t in ((0, "Партия"), (2, "годен до")): d.text((80, B + i * LH), t, font=F(T, 41.4), fill=TX, anchor="ls")
 upc(d, 98, 760, "041800093113", 4, 170)
 r.paste(holo.resize((170, 170), 3), (550, 766))
 for i, t in enumerate(("0418", "HW-09", "03.2011")): r = jet(r, X + 1.5 * i, Y + i * LH, t, S, P)
