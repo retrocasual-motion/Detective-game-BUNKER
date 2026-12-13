@@ -35,23 +35,8 @@ from scipy.ndimage import gaussian_filter1d as g1  # торец воротник
 q = g1(t, 34, axis=1, mode='wrap'); e = np.clip(1 - (np.arange(TH) - hs - .022 * TH) / (.022 * TH), 0, 1)[:, None, None] * (np.arange(TH) >= hs)[:, None, None]; e = e * .78; t = t * (1 - e) + q * e
 wr('td_sd', t); wr('td_sd_n', normal(t, .014), 80); st = list(range(0, Hh, 8)) + [Hh - 1]; R = A.max()
 G['sd'] = dict(L=215, hs=hs / TH, v=[round(i / (Hh - 1), 5) for i in st], a=[round(A[i] / Hh * 215, 3) for i in st], b=[round(B[i] / Hh * 215, 3) for i in st])
-# ---------- часы: лист частей остаётся одной картой, фон залит сталью, у полированного и шлифованного снят запечённый свет
-a = rd(f'{D}/3d/TD-C1_parts.jpg')[..., :3].astype(np.float32); m = bg_mask(a, 16); H, W = m.shape; s = W / 2352; P = dict(front=(490, 418), back=(1176, 425), side=(1868, 425)); k = 48 / 586     # мм в точке листа (в точках 2352)
-b = spread(a, m, 3); lo = cv2.GaussianBlur(b, (0, 0), 34); tg = np.array([180, 180, 181], np.float32); de = np.clip(b * (tg / np.maximum(lo, 12)) ** .72, 0, 238); yy, xx = np.mgrid[0:H, 0:W] / s
-def ring(c, r0, r1, f=2.): d = np.hypot(xx - c[0], yy - c[1]); return (np.clip((d - r0) / f, 0, 1) * np.clip((r1 - d) / f, 0, 1))[..., None]
-R1 = 205; dial = ring(P['front'], -5, R1, 1.5); bez = ring(P['front'], 211, 247); de = de * (1 - bez) + (de * .25 + tg * 1.1 * .75) * bez
-bk = ring(P['back'], -5, 252); de = de * (1 - bk * .5) + tg * bk * .5 * (1 + .5 * (b / np.maximum(cv2.GaussianBlur(b, (0, 0), 6), 12) - 1)); t = de * (1 - dial) + b * dial
-# циферблат без стрелок: места под стрелками берём из чистых секторов того же циферблата
-cxp, cyp = P['front'][0] * s, P['front'][1] * s; N = 560; q = R1 * 2 * s / N; Y, X = np.mgrid[0:N, 0:N]; dl = cv2.remap(b, ((X - N / 2) * q + cxp).astype(np.float32), ((Y - N / 2) * q + cyp).astype(np.float32), cv2.INTER_CUBIC)
-def turn(deg): return cv2.warpAffine(dl, cv2.getRotationMatrix2D((N / 2, N / 2), -deg, 1), (N, N), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
-ang = np.degrees(np.arctan2(X - N / 2, N / 2 - Y)) % 360; rr = np.hypot(X - N / 2, Y - N / 2) / (N / 2)
-def put(dst, src, a0, a1, r0=0, r1=1.1): w = np.clip(np.minimum((ang - a0) % 360, (a1 - ang) % 360) / 2.5, 0, 1) * (((ang - a0) % 360) < ((a1 - a0) % 360)) * np.clip((rr - r0) / .02, 0, 1) * np.clip((r1 - rr) / .02, 0, 1); return dst * (1 - w[..., None]) + src * w[..., None]
-cl = dl.copy(); cl = put(cl, turn(30), 46, 75); cl = put(cl, turn(-30 * 1), 196, 226); cl = put(cl, turn(30), 280, 318, 0, .64)
-plain = turn(105); cl = put(cl, plain, 12, 46, 0, .42); cl = put(cl, plain, 196, 226, 0, .42)
-gr = cl.copy(); mid = cl[(rr > .50) & (rr < .56)].reshape(-1, 3); med = np.median(mid, 0); w = np.clip((.57 - rr) / .05, 0, 1)[..., None]; nz = np.random.default_rng(3).normal(0, 1.2, (N, N, 1)); gr = cl * (1 - w) + (med + 4 * np.cos(np.radians(2 * (ang - 40)))[..., None] + nz) * w
-# марка (автор 13.12: сразу видно, что дорогие): окошко даты убрано — на его место метка с девятки; под двенадцатью имя, внизу тип и страна
+# ---------- часы: три отдельных снимка (TD-C2 циферблат, TD-C3 крышка, TD-C4 шлифовка); форма — кодом, с листа частей больше ничего не берём
 from PIL import Image, ImageDraw, ImageFont
-gr = put(gr, cv2.warpAffine(cl, cv2.getRotationMatrix2D((N / 2, N / 2), 180, 1), (N, N), flags=cv2.INTER_CUBIC), 76, 104, .50)
 F = lambda n, z: ImageFont.truetype(f'C:/Windows/Fonts/{n}', z)
 def line(d, x, y, t, f, sp, c):  # строка с разрядкой, по центру
     w = [d.textlength(q, font=f) for q in t]; x -= (sum(w) + sp * (len(t) - 1)) / 2
@@ -60,19 +45,33 @@ def ring_text(im, t, f, r, a0, sp=0., c=255):  # надпись по кругу,
     d = ImageDraw.Draw(im); w = [d.textlength(q, font=f) + sp for q in t]; n = im.width; a = np.radians(a0) - sum(w) / r / 2
     for q, k1 in zip(t, w):
         m1 = a + k1 / r / 2; g = Image.new('L', (int(f.size * 2.4),) * 2); ImageDraw.Draw(g).text((g.width / 2, g.width / 2), q, font=f, fill=c, anchor='ms'); g = g.rotate(-np.degrees(m1), Image.BICUBIC); im.paste(c, (int(n / 2 + r * np.sin(m1) - g.width / 2), int(n / 2 - r * np.cos(m1) - g.width / 2)), g); a += k1 / r
-Q = 2048; di = Image.new('L', (Q, Q)); d = ImageDraw.Draw(di); line(d, Q / 2, 590, 'VALMORET', F('constan.ttf', 104), 15, 255); line(d, Q / 2, 660, 'GENÈVE', F('constan.ttf', 50), 14, 235); line(d, Q / 2, 1420, 'AUTOMATIC', F('constan.ttf', 46), 12, 225)
-di = np.asarray(di.resize((1024, 1024), Image.LANCZOS)).astype(np.float32)[..., None] / 255; gd = cv2.resize(gr, (1024, 1024), interpolation=cv2.INTER_CUBIC); wr('td_dial', gd * (1 - di) + np.array([205, 212, 214], np.float32) * di, 88)
-# крышка: гравировка по кругу и знак в середине; диаметр карты 40 мм
-n1 = 1024; q = 40 / k * s / n1; Y1, X1 = np.mgrid[0:n1, 0:n1]; bc = cv2.remap(de, ((X1 - n1 / 2) * q + P['back'][0] * s).astype(np.float32), ((Y1 - n1 / 2) * q + P['back'][1] * s).astype(np.float32), cv2.INTER_CUBIC)
+def disc(a, mk):  # центр и радиус круга по маске
+    c, _ = cv2.findContours(mk.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); c = max(c, key=cv2.contourArea); (x, y), (p, q), _ = cv2.fitEllipse(c); return x, y, p / 2, q / 2
+def cut(a, c, n, half):  # квадрат n×n вокруг круга; half — половина стороны в радиусах круга
+    Y, X = np.mgrid[0:n, 0:n]; u = (X + .5) / n * 2 - 1; v = (Y + .5) / n * 2 - 1; r = (c[2] + c[3]) / 2 * half; return cv2.remap(a, (c[0] + u * r).astype(np.float32), (c[1] + v * r).astype(np.float32), cv2.INTER_AREA if r * 2 > n else cv2.INTER_CUBIC)
+def rim(a, k, dark=None):  # круг по самому дальнему краю на каждом градусе
+    e = cv2.Canny(cv2.GaussianBlur(cv2.cvtColor(a, cv2.COLOR_BGR2GRAY), (7, 7), 0), 40, 90); ys, xs = np.where(e > 0); cx, cy = a.shape[1] / 2, a.shape[0] / 2; t1 = np.round(np.degrees(np.arctan2(ys - cy, xs - cx))).astype(int); r1 = np.hypot(xs - cx, ys - cy); P1 = []
+    for t2 in range(-180, 180):
+        i = np.where((t1 == t2) & (r1 < a.shape[0] * k[1]) & (r1 > a.shape[0] * k[0]))[0]
+        if len(i): q = i[np.argmax(r1[i])]; P1.append([xs[q], ys[q]])
+    P1 = np.array(P1, np.float32)
+    for _ in range(4): (x, y), (p, q), _a = cv2.fitEllipse(P1); d1 = np.hypot(P1[:, 0] - x, P1[:, 1] - y) - (p + q) / 4; P1 = P1[np.abs(d1) < max(3, 2 * np.std(d1))]
+    return x, y, p / 2, q / 2
+a = rd(f'{D}/3d/TD-C2_dial.jpg')[..., :3]; c = rim(a, (.38, .43)); print('циферблат', [round(q, 1) for q in c]); n = 1536; dl = cut(a, c, n, .985).astype(np.float32)
+Y, X = np.mgrid[0:n, 0:n]; rr = np.hypot(X - n / 2 + .5, Y - n / 2 + .5) / (n / 2); an = np.arctan2(Y - n / 2, X - n / 2)
+hl = rr < .098; src = cv2.remap(dl, (n / 2 + .13 * n / 2 * np.cos(an)).astype(np.float32), (n / 2 + .13 * n / 2 * np.sin(an)).astype(np.float32), cv2.INTER_LINEAR); w = np.clip((.098 - rr) / .006, 0, 1)[..., None]; dl = dl * (1 - w) + src * w   # отверстие под ось
+Q = 3072; di = Image.new('L', (Q, Q)); d = ImageDraw.Draw(di); line(d, Q / 2, 915, 'VALMORET', F('constan.ttf', 150), 22, 255); line(d, Q / 2, 1015, 'GENÈVE', F('constan.ttf', 74), 20, 235); line(d, Q / 2, 2130, 'AUTOMATIC', F('constan.ttf', 66), 17, 225)
+di = np.asarray(di.resize((n, n), Image.LANCZOS)).astype(np.float32)[..., None] / 255; wr('td_dial', dl * (1 - di) + np.array([205, 212, 214], np.float32) * di, 90)
+# крышка: световой конус снят по углам, гравировка по кругу и знак; сторона карты 40 мм, радиус крышки 19,35
+a = rd(f'{D}/3d/TD-C3_back.jpg')[..., :3]; c = rim(a, (.40, .47)); print('крышка', [round(v1, 1) for v1 in c])
+n1 = 1536; bc = cut(a, c, n1, 20 / 19.35).astype(np.float32); pl = cv2.warpPolar(bc, (n1 // 2, 2048), (n1 / 2, n1 / 2), n1 / 2, cv2.INTER_LINEAR); lo = cv2.GaussianBlur(np.concatenate([pl] * 3), (0, 0), sigmaX=26, sigmaY=36)[2048:4096]; pl = np.clip(212 + (pl - lo) * .8, 60, 250); bc = cv2.warpPolar(pl, (n1, n1), (n1 / 2, n1 / 2), n1 / 2, cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP); Y, X = np.mgrid[0:n1, 0:n1]; rr = np.hypot(X - n1 / 2, Y - n1 / 2) / (n1 / 2); bc[rr > .965] = 188
+w = np.clip((.02 - rr) / .01, 0, 1)[..., None]; bc = bc * (1 - w) + 188 * w
 e = Image.new('L', (2048, 2048)); f1 = F('constan.ttf', 84); ring_text(e, 'VALMORET  ·  GENÈVE', f1, 690, 0, 14); ring_text(e, 'STAINLESS STEEL  ·  SAPPHIRE CRYSTAL  ·  SWISS MADE', F('constan.ttf', 58), 690, 180, 9)
 d = ImageDraw.Draw(e); d.ellipse((814, 814, 1234, 1234), outline=255, width=9); d.ellipse((838, 838, 1210, 1210), outline=255, width=4); d.text((1024, 1030), 'V', font=F('constan.ttf', 270), fill=255, anchor='mm'); line(d, 1024, 1330, '208 4417', F('constan.ttf', 56), 8, 255)
-e = np.asarray(e.resize((n1, n1), Image.LANCZOS)).astype(np.float32) / 255; h = cv2.GaussianBlur(e, (0, 0), .8); gx = cv2.Sobel(h, cv2.CV_32F, 1, 0) / 4; gy = cv2.Sobel(h, cv2.CV_32F, 0, 1) / 4
-wr('td_back', bc * (1 - .60 * e[..., None]) + 46 * np.clip(-(gx - gy), 0, 1)[..., None], 86); nn = np.dstack([np.ones_like(h), -gy * 1.6, gx * 1.6]); nn /= np.linalg.norm(nn, axis=2, keepdims=True); wr('td_back_n', nn * 127.5 + 127.5, 88)
-S = 2048 / W; t = cv2.resize(t, (2048, round(H * S)), interpolation=cv2.INTER_AREA); wr('td_wt', t, 82); wr('td_wt_n', normal(t, .022, .7, 6), 78)
-# контур корпуса с ушками (без заводной головки), мм
-sub = m[:int(760 * s), :int(738 * s)].astype(np.uint8); c, _ = cv2.findContours(sub, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); c = max(c, key=cv2.contourArea)[:, 0].astype(float); c = np.c_[(c[:, 0] / s - P['front'][0]) * k, -(c[:, 1] / s - P['front'][1]) * k]
-K = np.hanning(13); K /= K.sum(); cc = np.c_[[np.convolve(np.r_[c[-6:, i], c[:, i], c[:6, i]], K, 'valid') for i in (0, 1)]].T; cc = cv2.approxPolyDP(cc.astype(np.float32)[:, None], .06, True)[:, 0]; cc = cc[::-1] if cv2.contourArea(cc, True) < 0 else cc
-G['wt'] = dict(k=k, P=P, sw=2352, sh=1568, case=np.round(cc, 3).tolist())
+e = np.asarray(e.resize((n1, n1), Image.LANCZOS)).astype(np.float32) / 255; h = cv2.GaussianBlur(e, (0, 0), 1.0); gx = cv2.Sobel(h, cv2.CV_32F, 1, 0) / 4; gy = cv2.Sobel(h, cv2.CV_32F, 0, 1) / 4
+wr('td_back', bc * (1 - .60 * e[..., None]) + 46 * np.clip(-(gx - gy), 0, 1)[..., None], 88); nn = np.dstack([np.ones_like(h), -gy * 2.2, gx * 2.2]); nn /= np.linalg.norm(nn, axis=2, keepdims=True); wr('td_back_n', cv2.resize(nn, (1024, 1024), interpolation=cv2.INTER_AREA) * 127.5 + 127.5, 88)
+# шлифовка: кадр 30 мм, крупные пятна света сняты, повтор — зеркальный
+a = rd(f'{D}/3d/TD-C4_steel.jpg')[..., :3].astype(np.float32); a = 222 + (a - cv2.GaussianBlur(a, (0, 0), 60)) * .42; g = a.mean(2, keepdims=True); a = g + (a - g) * .3; wr('td_steel', cv2.resize(a, (1024, 1024), interpolation=cv2.INTER_AREA), 84); wr('td_steel_n', normal(a, .03, .6, 5), 80)
 # ---------- бумажник: торцы полосами, стороны
 a = rd(f'{D}/3d/TD-W1_edges.jpg')[..., :3].astype(np.float32); m = bg_mask(a, 18); n, l, st, _ = cv2.connectedComponentsWithStats(m.astype(np.uint8)); bs = sorted([st[i] for i in range(1, n) if st[i, 4] > 40000], key=lambda b: b[1]); assert len(bs) == 4, len(bs); b = spread(a, m, 9); o = np.zeros((640, 1024, 3), np.float32)
 for i, q in enumerate(bs): o[i * 160:(i + 1) * 160] = cv2.resize(b[q[1] + 3:q[1] + q[3] - 3, q[0] + 2:q[0] + q[2] - 2], (1024, 160), interpolation=cv2.INTER_AREA)
@@ -85,13 +84,14 @@ for n, q in (('wallet_f', 1024), ('wallet_b', 1024), ('open', 1800)):
         x0, x1, y0, y1 = 1022, 1734, 114, 168; pt = cv2.resize(z[182:240, x0:x1], (x1 - x0, y1 - y0)); w = np.zeros(z.shape[:2], np.float32); w[y0 + 4:y1, x0 + 6:x1 - 6] = 1; w[:y1] = cv2.GaussianBlur(w[:y1], (0, 0), 2.2, borderType=cv2.BORDER_REPLICATE); w = w[y0:y1, x0:x1, None]
         sh = (1 - .45 * np.linspace(0, 1, y1 - y0) ** 2)[:, None, None]; z[y0:y1, x0:x1] = z[y0:y1, x0:x1] * (1 - w) + pt * sh * w
     wr('td_' + n, z, 84); wr('td_' + n + '_n', normal(z, .016), 78)
-# ---------- карта CD-A2: лицо над оборотом; картон плотный, край ламината прозрачный; два лишних ударения над именем сняты
-a = rd(f'{D}/card/CD_A2.jpg')[..., :3].astype(np.uint8); q = a.shape[1] / 1438; o = []; mk = np.zeros(a.shape[:2], np.uint8)
-for x0, y0, x1, y1 in ((600, 307, 619, 324), (834, 307, 854, 324)): mk[int(y0 * q):int(y1 * q), int(x0 * q):int(x1 * q)] = 255
-a = cv2.inpaint(a, mk, 5, cv2.INPAINT_TELEA)
-for b, i in (((78, 21, 1363, 853), (106, 48, 1334, 823)), ((78, 867, 1362, 1696), (106, 891, 1334, 1664))):
-    z = a[int(b[1] * q):int(b[3] * q), int(b[0] * q):int(b[2] * q)]; al = np.full(z.shape[:2], .34, np.float32); r = int(42 * q); X0, Y0, X1, Y1 = [int((i[j] - b[j % 2]) * q) for j in range(4)]; cv2.rectangle(al, (X0 + r, Y0), (X1 - r, Y1), 1, -1); cv2.rectangle(al, (X0, Y0 + r), (X1, Y1 - r), 1, -1)
-    for cx1, cy1 in ((X0 + r, Y0 + r), (X1 - r, Y0 + r), (X0 + r, Y1 - r), (X1 - r, Y1 - r)): cv2.circle(al, (cx1, cy1), r, 1, -1)
-    o.append(cv2.resize(np.dstack([z.astype(np.float32), cv2.GaussianBlur(al, (0, 0), 1.2) * 255]), (1400, 906), interpolation=cv2.INTER_AREA))
-wr('td_card', np.vstack(o), 86)
-json.dump(G, open(f'{O}/geo.json', 'w')); print('контур корпуса', len(cc), 'профиль', len(G['sd']['v']), 'ручка с', round(hs / TH, 3))
+# ---------- абонемент CD-B (выбор автора 13.12): лицо над оборотом. На кадре отверстия оборота стояли не там — перенесены туда, где они на просвет
+a = rd(f'{D}/card/CD_B.jpg')[..., :3].astype(np.float32); q = a.shape[1] / 1400; FB, BB = (103.5, 47.5, 1298.5, 800.5), (102.5, 867, 1298, 1618); HU, HV = ((295.5 - 103.5) / 1195, (517.5 - 103.5) / 1195), (506 - 47.5) / 753
+Y, X = np.mgrid[0:a.shape[0], 0:a.shape[1]].astype(np.float32); P = lambda x, y, r: (slice(int((y - r) * q), int((y - r) * q) + int(2 * r * q)), slice(int((x - r) * q), int((x - r) * q) + int(2 * r * q)))
+def lay(dst, src, rr, ft):  # круглая заплата с мягким краем, тон — по месту
+    n = src.shape[0]; yy, xx = np.mgrid[0:n, 0:n]; d = np.hypot(xx - n / 2, yy - n / 2); w = np.clip((rr * q - d) / (ft * q), 0, 1)[..., None]; e = (d > (rr - ft) * q) & (d < rr * q); src = src + (np.median(a[dst][e], 0) - np.median(src[e], 0)); a[dst] = a[dst] * (1 - w) + src * w
+hole = [a[P(783, 1081, 56)].copy(), a[P(1092, 1080, 56)].copy()]
+lay(P(783, 1081, 56), a[P(880, 1400, 56)].copy(), 55, 8); lay(P(1092, 1080, 66), a[P(1080, 1440, 66)].copy(), 65, 10)
+for u, h1 in zip(HU, hole): lay(P(BB[2] - u * (BB[2] - BB[0]), BB[1] + HV * (BB[3] - BB[1]), 56), h1, 52, 9)
+o = [cv2.resize(a[int(b[1] * q):int(b[3] * q), int(b[0] * q):int(b[2] * q)], (1400, 882), interpolation=cv2.INTER_AREA) for b in (FB, BB)]; z = np.vstack(o); wr('td_card', z, 86); hs1 = cv2.cvtColor(np.clip(z, 0, 255).astype(np.uint8), cv2.COLOR_BGR2HSV)[..., 1]; ink = cv2.morphologyEx((hs1 > 62).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((15, 15))); ink[:270] = 1; ink = cv2.GaussianBlur(cv2.dilate(ink, np.ones((9, 9))).astype(np.float32), (0, 0), 2)[..., None]  # краска — не рельеф
+m1 = 1 - ink; m1[m1 < .98] = 0; G1 = lambda q1: cv2.GaussianBlur(q1, (0, 0), 30); zb = G1(z * m1) / np.maximum(G1(np.repeat(m1, 3, 2)), 1e-3); d1 = (z - zb) * m1; zn = 190 + d1; wr('td_card_n', cv2.resize(normal(zn, .02), (1050, 1323), interpolation=cv2.INTER_AREA), 78); G['card'] = dict(u=HU, v=HV)
+json.dump(G, open(f'{O}/geo.json', 'w')); print('профиль', len(G['sd']['v']), 'ручка с', round(hs / TH, 3))
