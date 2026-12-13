@@ -40,7 +40,7 @@ T = lambda s, x, y, e='': f'<div class="tw L-type" style="left:{x}px;top:{y}px;{
 H = lambda y: f'<i class="hl L-print" style="left:{L}px;width:{W}px;top:{y}px"></i>'
 V = lambda x, y, h: f'<i class="vl L-print" style="left:{x}px;top:{y}px;height:{h}px"></i>'
 INK = '#2b3f93'
-RECT = f'''<svg class="L-stamp" style="left:392px;top:%dpx;transform:rotate(-4.2deg);opacity:.86" width="318" height="112" viewBox="0 0 318 112"><g filter="url(#rub)" fill="{INK}" stroke="none" font-family="Arial Narrow,Arial" font-weight="700" text-anchor="middle"><path fill-rule="evenodd" d="M4 4h310v104h-310zM9 9v94h300v-94z"/><text x="159" y="55" font-size="36" textLength="276" lengthAdjust="spacingAndGlyphs">ПРИОСТАНОВЛЕНО</text><text x="159" y="90" font-size="24" letter-spacing="3">6 НОЯ 2009</text></g></svg>'''
+RECT = f'''<svg class="L-stamp" style="left:500px;top:%dpx;transform:rotate(-3.4deg);opacity:.86" width="200" height="70.4" viewBox="0 0 318 112"><g filter="url(#rub)" fill="{INK}" stroke="none" font-family="Arial Narrow,Arial" font-weight="700" text-anchor="middle"><path fill-rule="evenodd" d="M4 4h310v104h-310zM9 9v94h300v-94z"/><text x="159" y="55" font-size="36" textLength="276" lengthAdjust="spacingAndGlyphs">ПРИОСТАНОВЛЕНО</text><text x="159" y="90" font-size="24" letter-spacing="3">6 НОЯ 2009</text></g></svg>'''
 
 
 def page(inner, note):
@@ -59,10 +59,10 @@ xs = [L + 10, L + 129, L + 289, L + 410, L + 507]; box = ''
 for x, s in zip(xs, MANNER):
     box += f'<i class="cb L-print" style="left:{x}px;top:{y+151}px"></i><span class="opt L-print" style="left:{x+21}px;top:{y+148}px">{s}</span>'
     if s.startswith('Несч'): box += T('X', x + 1.6, y + 144, 'font-size:21px;line-height:1.35')
-A = f'''<div class="bx L-print" style="left:{L}px;top:{y}px;width:{W}px;height:640px"></div>
+A = f'''<div class="bx L-print" style="left:{L}px;top:{y}px;width:{W}px;height:610px"></div>
 {P('Погибший', L+9, y+7)}{T(WHO, L+12, y+22)}{V(L+508, y, 60)}{P('Дата', L+517, y+7)}{T(DAY, L+518, y+22)}{H(y+60)}
 {P('Где', L+9, y+67)}{T(WHERE, L+12, y+82, 'font-size:14.8px;line-height:1.95')}{V(L+437, y+60, 60)}{P('Когда', L+446, y+67)}{T(WHEN.replace(', около', ', ок.'), L+447, y+82, 'font-size:14.8px;line-height:1.95')}{H(y+120)}
 {P('Причина смерти', L+9, y+127)}{box}{H(y+186)}
 {P('Основание', L+9, y+194)}{T(chr(10).join(BODY), L+12, y+222, 'line-height:1.86')}{H(y+500)}
-{P('Следователь', L+9, y+508)}<img class="L-connor" style="left:{L+26}px;top:{y+536}px;width:210px" src="{SIG}">{RECT % (y+516)}'''
+{P('Следователь', L+9, y+508)}<img class="L-connor" style="left:{L+30}px;top:{y+527}px;width:136px" src="{SIG}">{RECT % (y+520)}'''
 open(OUT, 'w', encoding='utf8').write(page(A, 'D03-A — форма с отметками'))
