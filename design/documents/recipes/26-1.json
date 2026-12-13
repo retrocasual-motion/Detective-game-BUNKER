@@ -12,10 +12,10 @@
    0.957,
    0.94
   ],
-  "contrast": 0.43,
+  "contrast": 0.5,
   "why": "бланк объекта, как акт 11 (P11-B): плотная кремовая с зерном",
-  "fibre_relief": 0.28,
-  "why_fibre": "как акт 11 (TECH 10.12: 0,55 → 0,33, nb3.grain 0,6), и ещё на 15 % слабее по просьбе автора 10.12 (заявка Габриэля: «всё ещё сильно, снизить на 10–15 %»): fibre 0,28, grain 0,52, contrast 0,5 → 0,43"
+  "fibre_relief": 0.55,
+  "why_fibre": "прежняя бумага, как акты 10–12: ослабление зерна отменено автором 10.12 после проверки в 3D (ART-152)"
  },
  "hands": {
   "silva": {
@@ -44,12 +44,7 @@
    "why_sig": "подпись «А. К.» — NB3 SIG-A2, ряд 3, инициалы (выбор автора 10.12), signatures/adam_init_A2-3.png; полная «А. Коул» того же ряда — adam_full_A2-3.png (акт 11, TECH)"
   }
  },
- "traces": [
-  {
-   "kind": "proc:punch",
-   "why": "подшит в папку-скоросшиватель Адама (опись 26: «папка-скоросшиватель синяя»)"
-  }
- ],
+ "traces": [],
  "profile": "scan_bureau",
  "relief_strength": 6,
  "nb3": {
@@ -62,7 +57,17 @@
   },
   "relief": 6.0,
   "image": "E:/Projects/bunker-media/probes/doc_aging/26-1/nb3_Z014-2.jpg",
-  "grain": 0.52,
+  "grain": 1.0,
   "src": "E:/Projects/bunker-media/probes/doc_aging/26-1/req6"
+ },
+ "punch": {
+  "tool": "design/tools/doc_aging/punch_holes.py",
+  "seed": 2,
+  "why": "подшит в синюю папку-скоросшиватель Адама (опись 26); дырокол другой, чем у папки инженера 10–12 (seed 1) и бюро (seed 3)"
+ },
+ "final": {
+  "tool": "design/tools/doc_aging/sheets_hand_final.py",
+  "out": "26-1/final/r26-1.png",
+  "why": "лёгкий износ бумаги (ART-157)"
  }
 }

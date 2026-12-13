@@ -279,6 +279,8 @@ DOC-W30-2. Image 1 is page 2 of a scanned two-page police interview transcript. 
 Опыт прогона: четыре вкладки разом — часть ответов пустые («Called a connector», без картинки) или «Model isn't
 available»; две вкладки — без сбоев. Картинка в фоновой вкладке грузится, только когда вкладку показать (снимок экрана).
 Итог — `3X/final/tr3X_p1|p2.png` (+ `_lit`, `_height`, `_normal`, `_on_desk.jpg`); отверстия `punch_holes.py --seed 3`.
+13.12 (A-323): у 33 стр. 2 сменилась одна реплика — `nb3_hybrid.py … --src` по тому же кадру NB3, в принятый лист вклеена только эта
+полоса, затем `wear_add.py … 33_p2`; прежнее — `33/old_A306/`.
 Проверка текста: extra_ink у 34-1 — 181 (полоса тонера и скоба, текст наш), у остальных ≤ 84.
 
 **FIX-31-2 (11.12).** Автор: Лея подписывает ручкой, не карандашом, отпечаток графита лишний. Отпечаток убран красной
@@ -418,3 +420,91 @@ Image 1 — `nb3_W23-1.jpg`: тот же лист, края, волна и уг�
 рамку по периметру, «rub marks» — тёмные волоски, тон местами розовый. **W23-3** (тот же чат) ✅: «there must be no band and no frame at all…
 gradually and irregularly duller towards the edges, in soft broken patches; two or three long, faint, soft handling creases… seen only as light
 and shade, not as dark lines; a very faint dusty grey rubbed look». Розовый оттенок остался — в сборку берётся только яркость.
+
+## W30-1…4 (13.12.2026, AI Studio ULTRA, 4K) — износ бумаги протоколов 30–36
+
+Image 1 — `nb3_W23-3.jpg` в сером, как мера силы износа; просьба — другой чистый лист 80 г из того же дела, тот же свет и место в кадре,
+заломы свои («NOT copied from image 1»), запреты прежние (рамка, пятна, волоски, розовый, жёлтый). W30-1 — угол справа вверху и
+длинный залом снизу справа ✅; W30-2 — изогнутый залом в правой трети, две вмятины ✅; W30-3 — длинный залом через левый верхний угол ✅,
+❌ приметная серповидная вмятина у середины (убрана кодом); W30-4 — два залома веером от нижнего края ✅ (лист вышел белее — тон берётся не из кадра).
+Файлы — `bunker-media/probes/doc_aging/paper_worn/`. В лист идут по два кадра: главный (степень 0,8) и тихий (0,35), со своими поворотами.
+
+## NB41 — блокнот Мики (41), выбор вида, 13.12.2026
+
+ULTRA, 2K, Images only, Opaque, без поиска, новый чат на каждый, без образцов; с первого раза (A1 — со второго). После «same
+scale» в запуске добавлено «filling most of the frame».
+
+```
+NB41-B1. Photo from straight above, flat lay on a plain dark warm-grey matte surface, landscape 4:3 frame: two views of one and the same real pocket notebook, side by side, same scale. Left: the notebook closed, front cover. Right: the same notebook lying open at a blank spread, both pages printed with a fine pale blue-grey 5 mm square grid, no writing on the pages. A slim tall Japanese surveyor's field book, 9.5 x 16 cm portrait, side bound: stiff dark bottle-green cloth-grained board cover with a narrow darker cloth spine, a thin blind-embossed frame line and a tiny gold-foil surveyor's star in the middle. A narrow flat red ribbon marker hangs out from the bottom. Smooth white pages. The notebook is about two weeks in use, carried in a pocket: light wear only, slightly soft corners. The pages are completely blank except for the printed grid. No lettering, no logo, no brand, no numbers anywhere. Nothing else in the frame: no pen, no hands. Soft daylight from the upper left, real camera photograph of 2009, natural colours, real paper and cover texture, sharp all over.
+```
+
+```
+NB41-B2. Photo from straight above, flat lay on a plain dark warm-grey matte surface, landscape 4:3 frame: two views of one and the same real pocket notebook, side by side, same scale. Left: the notebook closed, front cover. Right: the same notebook lying open at a blank spread, both pages printed with a fine pale blue-grey 5 mm square grid, no writing on the pages. A small American composition book, 10.5 x 14.8 cm portrait, side bound: stiff cardboard cover with the classic black-and-white marbled speckle pattern, black cloth tape spine, rounded corners, an empty white label panel in the upper middle of the cover. Over the label and the marbling somebody absent-mindedly drew with a blue ballpoint pen rings on water: several sets of concentric circles, as from stones thrown into a pond, some overlapping, pressed hard, uneven, drawn over many idle minutes. Off-white pages, sewn in the middle. The notebook is about two weeks in use, carried in a pocket: light wear only, slightly soft corners. The pages are completely blank except for the printed grid. No lettering, no logo, no brand, no numbers anywhere. Nothing else in the frame: no pen, no hands. Soft daylight from the upper left, real camera photograph of 2009, natural colours, real paper and cover texture, sharp all over.
+```
+
+```
+NB41-C1. Photo from straight above, flat lay on a plain dark warm-grey matte surface, landscape 4:3 frame: two views of one and the same real pocket notebook, side by side, same scale. Left: the notebook closed, front cover. Right: the same notebook lying open at a blank spread, both pages printed with a fine pale blue-grey 5 mm square grid, no writing on the pages. A French-style top-stapled pad, 10.5 x 14.8 cm portrait: bright orange coated card cover that folds over the top edge, with three crisp parallel score lines at the fold and a single brass staple; a stiff grey cardboard back. The cover has been folded back so many times that the score lines are whitish and cracked. In the open view the orange cover is folded up over the top and one large blank grid page is visible. Pale lavender grid on white paper, thick block of 96 sheets. The notebook is about two weeks in use, carried in a pocket: light wear only, slightly soft corners. The pages are completely blank except for the printed grid. No lettering, no logo, no brand, no numbers anywhere. Nothing else in the frame: no pen, no hands. Soft daylight from the upper left, real camera photograph of 2009, natural colours, real paper and cover texture, sharp all over.
+```
+
+```
+NB41-C2. Photo from straight above, flat lay on a plain dark warm-grey matte surface, landscape 4:3 frame: two views of one and the same real pocket notebook, side by side, same scale. Left: the notebook closed, front cover. Right: the same notebook lying open at a blank spread, both pages printed with a fine pale blue-grey 5 mm square grid, no writing on the pages. A cheap cheerful drugstore notebook for a schoolgirl, 10.5 x 14.8 cm portrait, with a white metal double-ring wire binding along the left side: glossy card cover in mint green with a silly illustrated orange cat in a raincoat sitting under an umbrella, simple flat printed picture, slightly misregistered cheap printing, rounded corners. White pages. The notebook is about two weeks in use, carried in a pocket: light wear only, slightly soft corners. The pages are completely blank except for the printed grid. No lettering, no logo, no brand, no numbers anywhere. Nothing else in the frame: no pen, no hands. Soft daylight from the upper left, real camera photograph of 2009, natural colours, real paper and cover texture, sharp all over.
+```
+
+A1 (файл `nb3_NB41-A2.jpg`) — правка в чате первого кадра: `It was peeled off in a hurry: where a rectangular paper sticker the size of a
+business card used to be, a rough patch remains stuck askew … thin torn layers of white paper fibre, a strip of faded red print at
+one edge with nothing readable, grey grubby glue, fingernail scratches around it`.
+
+## NW41 — блокнот Мики (41), три износа дизайна A1, 13.12.2026
+
+ULTRA, 2K, Images only, Opaque, без поиска; Image 1 — `nb3_NB41-A2.jpg` (дизайн A1), новый чат на каждый, правки — в том же чате.
+Первый заход оставил от наклейки серый «туман»; помогло назвать остатки отдельными островками бумаги. Резинку пришлось
+описывать как кольцо вокруг всего блокнота: иначе концы «выходят» из обложки. Вырезы от резинки (W3) — брак, убраны.
+
+```
+NW41-W1. Image 1 shows a small black top-opening reporter's notebook with a peeled-off sticker on the cover. Photograph the very same notebook again: same framing from straight above, same two views (closed on the left, open flipped upward on the right), same size and place, same dark warm-grey surface, same soft daylight from the upper left. This is how it looks after a few weeks of calm daily use: the oilcloth cover is polished shiny where the thumb holds it, the four corners and the edges are rubbed to dull grey, fine hairline scratches, the elastic band a little slack. The page block: the first fifteen sheets are handled, their lower corners slightly rounded, darker and lifted, the rest of the block clean and tight. The old sticker patch: only thin torn layers of white paper fibre and a narrow strip of faded red print with nothing readable, flattened and greyed at the edges by rubbing, clean real torn paper, no black smears or brushed paint over it. The open pages are blank cream grid paper. No lettering, no numbers, no logo, no pen, no hands, no stains. Real camera photograph of 2009, sharp all over, real material texture.
+```
+
+```
+NW41-W1b. Keep everything in this photo exactly as it is, change only the remains of the sticker on the cover. Remove the whole grey-white cloudy smear. The sticker tore when it was peeled off with fingernails, so what is left are three or four separate thin islands of white paper with crisp ragged torn edges: one along the left side still carrying a narrow strip of faded red print, one small corner piece at the upper left, one long sliver at the lower right. Between the islands the black oilcloth is bare, only a little duller, with a thin dried yellowish glue film and a few fingernail scratches. No smears, no fog, no chalk, no paint, no readable print.
+```
+
+```
+NW41-W2. Image 1 shows a small black top-opening reporter's notebook with a peeled-off sticker on the cover. Photograph the very same notebook again: same framing from straight above, same two views (closed on the left, open flipped upward on the right), same size and place, same dark warm-grey surface, same soft daylight from the upper left. Now it has lived for weeks in the front pouch pocket of a hoodie, slept on and sat on: completely different condition from Image 1. The cover is warped and bowed, with one long soft diagonal crease across the lower right part where it was bent, the oilcloth cracked to a thin pale line along the crease; the corners are crushed, bent and delaminated so that grey board layers show; the elastic band is stretched out, wavy and loose, hanging past the edge; the page block is swollen, its edges uneven and wavy, the first fifteen sheets with curled, dog-eared lower corners. The same bend continues through the open pages on the right as a soft crease. Bits of grey-black cotton lint cling to the glue of the old sticker patch. The old sticker patch: thin torn layers of white paper fibre and a narrow strip of faded red print with nothing readable, rubbed and greyed, real torn paper, no brushed paint. The open pages are blank cream grid paper. No lettering, no numbers, no logo, no pen, no hands, no liquid stains. Real camera photograph of 2009, sharp all over, real material texture.
+```
+
+```
+NW41-W2b. Keep everything in this photo exactly as it is, change only two things on the closed notebook. First, the elastic band: it is one closed loop fixed to the back cover, so it must come round the left edge, cross the cover and go round the right edge to the back; it is overstretched and lies slack in a lazy wave, but no end of it lies on the cover and nothing comes out of the cover. Second, the remains of the sticker: remove the whole grey-white cloudy smear. The sticker tore when it was peeled off with fingernails, so what is left are three or four separate thin islands of white paper with crisp ragged torn edges: one along the left side still carrying a narrow strip of faded red print, one small corner piece at the upper left, one long sliver at the lower right. Between the islands the black oilcloth is bare, only a little duller, with a thin dried yellowish glue film holding a few bits of grey lint, and a few fingernail scratches. No smears, no fog, no chalk, no paint, no readable print.
+```
+
+```
+NW41-W2c. Keep everything in this photo exactly as it is, change only the elastic band on the closed notebook. Now it looks as if it were threaded through slots in the cover, which is wrong. The band goes around the whole notebook like in Image 1: it crosses the full width of the cover from the left outer edge to the right outer edge, wraps over both side edges and disappears behind the notebook, slightly overlapping the grey background on both sides. There are no slots and no ends on the cover. It is old and overstretched, so between the two edges it sags downward a little in the middle and is slightly twisted once. The diagonal crease of the cover continues under the band.
+```
+
+```
+NW41-W3. Image 1 shows a small black top-opening reporter's notebook with a peeled-off sticker on the cover. Photograph the very same notebook again: same framing from straight above, same two views (closed on the left, open flipped upward on the right), same size and place, same dark warm-grey surface, same soft daylight from the upper left. It shows how its owner, a nervous fast writer, treats it. The elastic band has snapped once and is tied together again with a small tight double knot near the right edge, its two frayed ends sticking out; because it is shorter now, it bites into the cover and has cut a small notch into each side edge of the page block. A ballpoint pen was always pushed under the band, so a long narrow pen-shaped dent is pressed into the oilcloth lengthwise along the right side of the cover, with a few short blue ballpoint nicks at its end where the pen was pushed in without looking. Corners rubbed grey, the lower corners of the first fifteen sheets rounded and lifted from fast flipping. The two notches from the band are also visible on the side edges of the open pages. The old sticker patch: thin torn layers of white paper fibre and a narrow strip of faded red print with nothing readable, real torn paper, no brushed paint. The open pages are blank cream grid paper. No pen in the picture, no lettering, no numbers, no logo, no hands, no stains. Real camera photograph of 2009, sharp all over, real material texture.
+```
+
+```
+NW41-W3b. Keep everything in this photo exactly as it is, change only the remains of the sticker on the cover. Remove the whole grey-white cloudy smear. The sticker tore when it was peeled off with fingernails, so what is left are three or four separate thin islands of white paper with crisp ragged torn edges: one along the left side still carrying a narrow strip of faded red print, one small corner piece at the upper left, one long sliver at the lower right. Between the islands the black oilcloth is bare, only a little duller, with a thin dried yellowish glue film and a few fingernail scratches. No smears, no fog, no chalk, no paint, no readable print.
+```
+
+```
+NW41-W3c. Keep everything in this photo exactly as it is, change only two things. First, remove all the notches: the side edges of the black cover and the side edges of the open pages are straight and whole, with no cuts, no bites and no gaps anywhere. Second, the knot on the elastic band: not a bow and no loops, only one small hard double knot of the flat elastic, with two short frayed ends about five millimetres long; the band is flat, the same width on both sides of the knot, pulled tight across the cover and wrapping over both side edges to the back. Keep the long pen-shaped dent on the right side of the cover and the few short blue ballpoint nicks.
+```
+
+## NF41 — блокнот Мики (41): чистовой вид и чистые страницы, 13.12.2026
+
+ULTRA, 2K, Images only, Opaque. Image 1 — W3, Image 2 — уголки W2; P1 и P2 — следующими репликами в том же чате. В кадрах страниц
+модель вставила лишний узкий ряд клеток (34 px) — вырезан в `nb41_pages.py`, там же смягчены чёрные штрихи в загнутом углу.
+
+```
+NF41-1. Image 1 is the photo to keep: the closed black notebook on the left with the peeled sticker, the pen dent, the blue pen nicks and the knotted elastic stays exactly as it is, same framing, same light. Change only the open notebook on the right: give its lower page block the worn bottom corners shown in Image 2 (a close-up of the bottom edge of another copy): both bottom corners of the first fifteen sheets are crumpled, dog-eared and folded over in layers, soft and slightly grey from fingers, the sheets under them fan out a little at the bottom edge and the left edge, the block is slightly swollen. The grid lines follow the folded paper. The upper page and the cover boards stay as in Image 1. The pages stay blank. No lettering, no pen, no hands. Real camera photograph, sharp all over, full real detail of oilcloth, paper fibre and elastic at high resolution.
+```
+
+```
+NF41-P1. Now move the camera close to the open notebook on the right of this photo, straight above, portrait 3:4 frame. The lower page fills the frame: the whole page with its four edges is visible, above it the fold and only a narrow strip of the upper page, around it a narrow border of black cover and the dark grey surface. Same notebook, same light, same worn bottom corners: dog-eared, crumpled, folded over in layers, the sheets underneath fanning out. Real cream paper seen close: fine fibre, slight waviness, very light grey finger marks near the bottom corners only. The printed pale grey-blue 5 mm grid is perfectly regular and straight: exactly 18 squares across the width of the page. The page is blank: no writing, no marks, no lettering, no pen, no hands. Real camera photograph, sharp all over.
+```
+
+```
+NF41-P2. The same camera position, same framing, same light, same notebook, but now several sheets further on: another page is on top. Its bottom corners are worn differently: the left corner has one larger soft dog-ear that was folded and smoothed back flat again, leaving a clear diagonal crease; the right corner is only curled and rounded with two short creases. Other small waves in the paper. The printed grid is perfectly regular: every row and every column has the same height and width over the whole page, no extra lines, no double lines, no narrow rows. On the folded corners the grid lines stay thin and pale, no black scribbles. The page is blank: no writing, no marks, no pen, no hands. Real camera photograph, sharp all over.
+```
