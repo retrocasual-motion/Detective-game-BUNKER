@@ -381,3 +381,18 @@ W3 — `short strips of white cotton surgical adhesive tape, hand torn ends, fin
 **Открытый оборот (EV-O1, взят).** Образцы: кадр EV-W4 (PHOTO) и схема пропорций (SCHEME). Загрузка двух файлов может
 поменять порядок — называть картинки «PHOTO» и «SCHEME», не номерами. EV-O2 (правка «lifted edge, dark shadow») — брак:
 добавлена рваная полоса; глубина и след листа — кодом (`env46_open.py`).
+
+## W20 / HW-C2 — лента принтера узла связи (лист 20), 13.12.2026
+
+Аккаунт ULTRA. Вход W20 — плоский чертёж пустого листа 241 × 140 мм с отверстиями на сером; текста в кадр не давали.
+
+- **W20-1** (4K) — брак: слова «yellowed», «old box» дали пергамент, «corner curls» — закрученный угол.
+- **W20-2** (4K) → `20/nb3_W20-2.jpg`, взят. Суть: «honest evidence photograph of that real sheet, two weeks old… cheap thin
+  white 60 gsm computer paper, the same tone in the centre and at the edges, NOT yellowed, NOT parchment, NOT vintage prop
+  paper; torn along the factory micro-perforation…; a short tear into one sprocket hole; gently wavy; folded once in half and
+  opened; a few handling creases at the right edge; completely blank». Отпечатки пальцев больше не просить: рисует узор линий.
+- **W20-3** (4K, тот же чат) → `20/nb3_W20-3.jpg`: «add one small blank sticky note 51 x 38 mm, pale muted yellow… lower edge
+  lifts a little, thin soft shadow». Лист при этом чуть поплыл — берётся только бумажка с тенью.
+- **HW-C2** (2K) → `hand/nb3_HW-C2.jpg`: образец — номера кассет HW-K1 и подписи SIG-C1; четыре строки, три блока; взят верхний.
+- **HW-C3** (2K) → `hand/nb3_HW-C3.jpg`: образец — блок HW-C2, вторая строка «Весь журнал — на диске,»; взят верхний блок (в нижнем
+  выцвело «на диске»).
