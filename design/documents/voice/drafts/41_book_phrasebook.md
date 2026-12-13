@@ -1,0 +1,77 @@
+# 41, п. 2 и 3 — книга и разговорник Мики: вид (13.12.2026)
+
+**Статус: предложено, ждёт выбора автора.** Канон: E28, A-155, A-184, пакет v3.6 файл 41. Надпись, подчёркнутые фразы и «словарь без
+пометок» — канон, не менялись. Новое (только после «да»): название и автор книги, рисунок обложек, остальные фразы разворота.
+
+**Что игрок забирает.**
+- Книга: кто-то по имени Фрэнк зовёт Мику «С.» и учит «проверяй источники» → она не та, за кого себя выдаёт.
+- Разговорник: «переводчица» учила «Как тебя зовут?» и «Не понимаю» → испанского не знает. И это же инструмент для телефона Габриэля.
+
+## Текст надписи (канон)
+
+> С. — проверяй источники. Фрэнк
+
+## Разворот 34–35 «Знакомство» (черновик, вёрстка — `layouts/41_phrasebook_spread.html`)
+
+Подчёркнуто синей ручкой (канон): ¿Cómo te llamas? · ¿De dónde eres? · No entiendo · Más despacio, por favor · ¿Cómo se dice…?
+Карандаш: ударение над «донде» и чёрточка на полях. Остальные фразы — обычный набор разговорника, без пометок; в стартовой переписке
+Габриэля встречаются `hermana`, `cuídate` — обе есть на развороте (не выделены).
+
+## Следы по логике вещи
+
+- Книга: досталась от Фрэнка уже читаной, Мика перечитала её «раза три» (протокол 33, A-323) → заломы у корешка, мягкие углы.
+- Разговорник: куплен ради легенды, читаны только первые главы → тонкая мятая и посеревшая от пальцев стопка в начале, дальше блок чистый и
+  ровный. Вывод «учила наспех» игрок делает сам.
+
+## Варианты
+
+| Метка | Файл `41/things/` | Что это | За | Против |
+|---|---|---|---|---|
+| A1 | `nb3_BK41-A1.jpg` | «Дворецкий знал всё»: кремовая, рука в перчатке с колокольчиком | изящная | «знал всё» тянет к реальным людям дела |
+| A2 | `nb3_BK41-A2.jpg` | «Дворецкий берёт выходной»: дом в сумерках, фрак на скамейке | самая живописная, шутка мягкая | темнее, мельче читается на столе |
+| **A3** | `nb3_BK41-A3.jpg` | «Это не дворецкий»: жёлтая, чёрный силуэт | шутка с протоколом 33 складывается сама: «Убийца всё ещё дворецкий» | самая громкая вещь в вещах Мики |
+| B1 | `nb3_RZ41-B1.jpg` | красный, двое за столиком | ближе всего к настоящим 2002–2006 годов | тон как у газетной и бюро-красной гаммы |
+| **B2** | `nb3_RZ41-B2.jpg` | мексиканская плитка и «облачко» речи | красивая, узнаётся с края стола, место — Мексика | чуть наряднее обычной |
+| B3 | `nb3_RZ41-B3.jpg` | жёлто-синий с пиктограммами | самый обычный дорожный | похож на инструкцию; рядом с A3 — две жёлтые |
+| C1 | `hand/nb3_HW-FR1b.jpg` | перьевая ручка, быстрый наклон | солидно | похоже на Адама: синяя пропись с наклоном |
+| **C2** | `hand/nb3_HW-FR2c.jpg` | синий правочный карандаш, полупечатные буквы | ремесло редактора видно без слов; такого карандаша нет ни у кого в деле | ярче остального на странице |
+| C3 | `hand/nb3_HW-FR3b.jpg` | чёрный фломастер, длинные хвосты | характерный | чёрная линия — как у Эммы и Коннора |
+
+## Дыра, найденная при сборке (решить отдельно)
+
+Разговорник назван инструментом для голосовых Габриэля (A-155), но в пакете нет ни одной страницы словаря: слов `armario`, `grabación`,
+`simulacro`, `médico`, `ingeniero`, `adelanto` игроку взять негде, кроме интернета. Варианты:
+- **D1** — оставить: игрок переводит в интернете сам. Дёшево, но «инструмент» не работает, A-155 не выполняется.
+- **D2** — добавить 3–4 разворота словаря (обычные столбцы «исп. → рус.»), где нужные слова стоят среди других и ничем не выделены.
+
+## Реальные образцы
+
+- [Lonely Planet Latin American Spanish, страницы](https://media.lonelyplanet.com/shop/pdfs/latin-american-spanish-phrasebook-9-preview.pdf) —
+  две колонки: фраза жирным слева, испанский и цветное произношение справа, пунктир, цветной колонтитул раздела.
+- [Издание 2008 года, 14 × 9,2 см, 260 страниц](https://jasonbooks.co.nz/p/reference-latin-american-spanish-phrasebook); обложки 2000-х —
+  плоская цветная иллюстрация, строка «with 2000-word two-way dictionary» — ровно «около 2000 слов» канона.
+- [Надписи в подержанных книгах](https://bookriot.com/forgotten-notes-inscriptions-found-used-books) — ручкой на обороте обложки, косо, без линеек.
+
+## Промпты (NB3, ULTRA, 2K, новый чат, без образцов; B — 1K, был включён поиск)
+
+Основа A: `Photo from straight above, flat lay on a plain dark warm-grey matte surface, landscape 4:3 … two views of one and the same real
+second-hand paperback detective novel … Left: closed, front cover. Right: opened at the very beginning … page completely empty. A small
+mass-market paperback, 10.5 x 17 cm, about 250 pages … read three or four times … pale vertical creases along the spine edge, soft rounded
+corners … No stains, no tears, no stickers, no handwriting … real camera photograph of 2009`.
+A1: `matte ivory-cream card; fine engraved-style drawing of a white-gloved hand holding up a tiny silver hand bell, thin dark-green frame`.
+A2: `full-bleed gouache painting, American pocket mysteries of the 1980s: an old country house at dusk, one window lit, butler's black
+tailcoat hanging on a garden bench; worn gold foil title`. A3: `bold witty two-colour graphic cover, mustard-yellow, flat black paper-cut
+silhouette of a stiff butler with an empty tray; heavy hand-cut sans-serif`.
+
+Основа B: `… real pocket phrasebook … Right: lying open by itself at a spread in its first quarter, both pages empty: a thin soft
+much-thumbed stack on the left, a thick crisp untouched block on the right. 9 x 14 cm, about 260 pages, published around 2006 … one strong
+pale crease across the spine near the front …`. B1: `warm red matte card, flat screenprint-style two people over a cafe table`. B2: `Mexican
+Talavera tiles in cobalt blue, white and yellow, plain white speech bubble with the title`. B3: `saturated yellow with a dark-blue lower
+third, five tiny pictograms`.
+
+Основа C: `Flat scan of plain white paper with a real handwritten gift inscription, exactly three lines in Russian … The writer is an old
+newspaper editor, about sixty, dry sense of humour …`. C1: `large, fast, joined, leaning right; black-blue fountain pen`. C2: `broad,
+upright, half printed; blunt soft blue copy-editing pencil`. C3: `small, cramped, backward leaning; thin black felt-tip`.
+Первые кадры C вышли прописью; показаны правки в том же чате (FR1b, FR2c, FR3b): `this looks like a school copybook … real scrawl of a man who
+signs fifty pages a day`; у карандаша отдельно — `every stroke is made ONCE, no doubled lines` (FR2b — обводка, брак). Надписи примерены на
+страницу A3, ширина 66 мм. Черновик разворота с пометками — `41/things/rz_spread_draft.jpg`; пометки пока нарисованы кодом, чистовые — рукой NB3.
