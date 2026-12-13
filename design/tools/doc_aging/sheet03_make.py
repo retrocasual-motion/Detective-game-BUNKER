@@ -1,5 +1,5 @@
-"""Лист 03 «Постановление о приостановлении»: вёрстка двух видов.
-python -X utf8 sheet03_make.py <media>/probes/doc_aging <папка вывода>  → 03_A.html (форма с отметками), 03_B.html (текстом)
+"""Лист 03 «Постановление о приостановлении»: вёрстка (D03-A, принят автором 13.12.2026; D03-B — в истории git).
+python -X utf8 sheet03_make.py <media>/probes/doc_aging <выход.html>
 Текст — design/documents/tech/03_suspension.md, правки — сначала там. Слои: print (бланк) | type (машинка) | connor (ручка) | stamp.
 """
 import random, sys
@@ -13,10 +13,6 @@ MANNER = ['Естественная', 'Несчастный случай', 'Са
 BODY = ['Упал с верхней площадки, с высоты около 4 м: сломалось', 'ограждение. Опрошены все семеро, кто был на объекте.',
         'Падения никто не видел.', '',
         'С того же дня дверь объекта была закрыта. Группа', 'вышла 27 октября, со спасателями. Удержание группы', 'проверяется отдельно.']
-BODY_B = ['13 октября 2009 года, около 8:45, Адам Коул, руководитель', 'программы VAULTLINE, упал с верхней площадки восточной',
-          'лестницы подземного объекта, с высоты около 4 м:', 'сломалось ограждение. Опрошены все семеро, кто был', 'на объекте. Падения никто не видел.', '',
-          'С того же дня дверь объекта была закрыта. Группа', 'вышла 27 октября, со спасателями. Удержание группы', 'проверяется отдельно.', '',
-          'Смерть — несчастный случай. Дело приостановить.']
 FIX = {'а': (0, .5), 'е': (0, -.6), 'р': (.5, .3), 'т': (-.4, 0), 'о': (0, .4), 'л': (.5, -.3), 'н': (0, .6), 'в': (-.5, 0), '0': (0, -.6), '9': (.4, .5)}
 
 
@@ -45,7 +41,6 @@ H = lambda y: f'<i class="hl L-print" style="left:{L}px;width:{W}px;top:{y}px"><
 V = lambda x, y, h: f'<i class="vl L-print" style="left:{x}px;top:{y}px;height:{h}px"></i>'
 INK = '#2b3f93'
 RECT = f'''<svg class="L-stamp" style="left:392px;top:%dpx;transform:rotate(-4.2deg);opacity:.86" width="318" height="112" viewBox="0 0 318 112"><g filter="url(#rub)" fill="{INK}" stroke="none" font-family="Arial Narrow,Arial" font-weight="700" text-anchor="middle"><path fill-rule="evenodd" d="M4 4h310v104h-310zM9 9v94h300v-94z"/><text x="159" y="55" font-size="36" textLength="276" lengthAdjust="spacingAndGlyphs">ПРИОСТАНОВЛЕНО</text><text x="159" y="90" font-size="24" letter-spacing="3">6 НОЯ 2009</text></g></svg>'''
-SEAL = f'''<svg class="L-stamp" style="left:300px;top:%dpx;transform:rotate(-9deg);opacity:.8" width="160" height="160" viewBox="0 0 160 160"><defs><path id="up" d="M80 80m-56 0a56 56 0 0 1 112 0"/><path id="dn" d="M80 80m-66 0a66 66 0 0 0 132 0"/></defs><g filter="url(#rub)" fill="{INK}" font-family="Arial Narrow,Arial" font-weight="700" font-size="12.6"><circle cx="80" cy="80" r="76" fill="none" stroke="{INK}" stroke-width="2.6"/><circle cx="80" cy="80" r="48" fill="none" stroke="{INK}" stroke-width="1.5"/><text textLength="172" lengthAdjust="spacingAndGlyphs"><textPath href="#up">ОКРУЖНОЕ БЮРО РАССЛЕДОВАНИЙ</textPath></text><text textLength="104" lengthAdjust="spacingAndGlyphs"><textPath href="#dn" startOffset="51">ОКРУГ БЛЭКВУД</textPath></text><image href="{M}" x="50" y="49" width="60" height="62"/></g></svg>'''
 
 
 def page(inner, note):
@@ -70,8 +65,4 @@ A = f'''<div class="bx L-print" style="left:{L}px;top:{y}px;width:{W}px;height:6
 {P('Причина смерти', L+9, y+127)}{box}{H(y+186)}
 {P('Основание', L+9, y+194)}{T(chr(10).join(BODY), L+12, y+222, 'line-height:1.86')}{H(y+500)}
 {P('Следователь', L+9, y+508)}<img class="L-connor" style="left:{L+26}px;top:{y+536}px;width:210px" src="{SIG}">{RECT % (y+516)}'''
-open(f'{OUT}/03_A.html', 'w', encoding='utf8').write(page(A, 'вид A — форма с отметками'))
-random.seed(5)
-Bv = f'''{T(DAY, L, 190)}{T(chr(10).join(BODY_B), L, 250, 'line-height:1.95')}
-<img class="L-connor" style="left:{L+6}px;top:722px;width:210px" src="{SIG}"><i class="hl L-print" style="left:{L}px;width:270px;top:800px"></i>{P('Следователь Б. Коннор', L, 806)}{SEAL % 690}'''
-open(f'{OUT}/03_B.html', 'w', encoding='utf8').write(page(Bv, 'вид B — текстом'))
+open(OUT, 'w', encoding='utf8').write(page(A, 'D03-A — форма с отметками'))

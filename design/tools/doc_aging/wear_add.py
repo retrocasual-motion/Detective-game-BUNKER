@@ -11,7 +11,7 @@ import os, shutil, sys
 import cv2, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from assemble import normal_map  # noqa: E402
-D = sys.argv[1]; RELIEF = 6.0
+D = sys.argv[1] if __name__ == '__main__' else ''; RELIEF = 6.0   # импорт: D задаёт вызывающий (sheet03_final.py)
 TONE = np.float32([.914, .938, .950])      # BGR: полежавшая белая, без желтизны (лист 23 чуть темнее: там другая бумага)
 A, B, WAVE = .80, .35, .62
 FRAMES = {'1': 'paper_worn/nb3_W30-1.jpg', '2': 'paper_worn/nb3_W30-2.jpg', '3': 'paper_worn/nb3_W30-3.jpg',
@@ -80,4 +80,5 @@ def run(pg):
     print(pg, PAGES[pg], f'тон {np.median(g0[pm]):.0f}→{np.median(gg[pm]):.0f}  разброс {g0[pm].std():.2f}→{gg[pm].std():.2f}  чернила: лишних {ex}, пропало {ls}; нормали базы ±{err:.2f}')
 
 
-for pg in sys.argv[2:] or PAGES: run(pg)
+if __name__ == '__main__':
+    for pg in sys.argv[2:] or PAGES: run(pg)
