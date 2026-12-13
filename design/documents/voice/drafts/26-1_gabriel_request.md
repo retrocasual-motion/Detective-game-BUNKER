@@ -177,7 +177,7 @@ grain 0,52, contrast 0,43). Сборка `req_final5.png`: кадр NB3 Z014-2 �
 Итог — `26-1/req_final.png` (+ `_lit`, `_height`, `_normal`) = `req_final11_B.png`; прежний первый `req_final.png`
 перезаписан, его вид — в `.preview/voice/26-1_itog_*.png`.
 
-## Чистовой лист, 13.12 (ждёт приёмки)
+## Чистовой лист — принят автором 13.12 (ART-158)
 
 `26-1/final/r26-1.png` (+ `_height`, `_normal`, `_lit`), `design/tools/doc_aging/sheets_hand_final.py`:
 - зерно бумаги — прежнее, как у актов 10–12 (ослабление отменено автором 10.12, ART-152);
