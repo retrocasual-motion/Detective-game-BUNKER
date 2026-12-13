@@ -204,7 +204,7 @@ P.hole(dsl, 0.5); P.dust = np.maximum(P.dust, 0.4 * np.exp(-np.clip(dsl, 0, 99) 
 P.part(P.d_rect(Mp['x'] - Mp['w'] / 2 - 4, Mp['x'] + Mp['w'] / 2 + 4, Mp['y'] - Mp['h'] / 2 - 4, Mp['y'] + Mp['h'] / 2 + 4, 3, yP), shadow=1.8, depth=0.5)
 P.part(P.d_circle(Lp['x'], Lp['y'], yP) - (Lp['r'] + 1.6), shadow=1.2, depth=0.45)
 for yc_, hh_ in ((yR, L['rec']), (yP, L['psu'])): P.stripe(P.d_rect(-L['W'] / 2 - 5, L['W'] / 2 + 5, -hh_ / 2 + ST[0], -hh_ / 2 + ST[1], 0, yc_), OLIVE)
-P.corner_screws(L['W'], L['rec'], yR); P.corner_screws(L['W'], L['psu'], yP); P.printed('print_low.png'); P.save('low')
+P.corner_screws(L['W'], L['rec'], yR); P.corner_screws(L['W'], L['psu'], yP); P.printed('print_low.png'); P.sticker('stk_low.png'); P.save('low')
 
 # ---------------- боковина (обе стороны — одна карта, вторая зеркальна) ----------------
 C = L['cheek']
