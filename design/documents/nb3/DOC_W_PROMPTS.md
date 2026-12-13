@@ -411,3 +411,10 @@ W23-1 (4K): чистый лист плотной гладкой бумаги 100
 угол; без текста, отверстий, пятен и желтизны ✅ (волна ослаблена кодом до 0,85). S23-1 (2K): Image 1 — чертёж `seal_art.png`; слепое тиснение
 без краски на белой бумаге, геометрия и буквы точно по чертежу, справа внизу прижато слабее, свет слева сверху ✅ — буквы верные, в лист
 взято отношением яркости, высота — с чертежа.
+
+## W23-2, W23-3 (13.12.2026, AI Studio ULTRA, 4K) — лист 23, лёгкий износ бумаги
+
+Image 1 — `nb3_W23-1.jpg`: тот же лист, края, волна и угол, меняется только поверхность. **W23-2** — брак: «outer 1–2 cm greyer» дало ровную
+рамку по периметру, «rub marks» — тёмные волоски, тон местами розовый. **W23-3** (тот же чат) ✅: «there must be no band and no frame at all…
+gradually and irregularly duller towards the edges, in soft broken patches; two or three long, faint, soft handling creases… seen only as light
+and shade, not as dark lines; a very faint dusty grey rubbed look». Розовый оттенок остался — в сборку берётся только яркость.

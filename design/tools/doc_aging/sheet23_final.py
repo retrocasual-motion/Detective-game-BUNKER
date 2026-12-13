@@ -1,4 +1,4 @@
-"""Лист 23: бумага NB3 (W23-1) + тиснение NB3 (S23-1) + наша вёрстка по слоям → вещь для стола, 13 px/мм.
+"""Лист 23: бумага NB3 (W23-1 + износ W23-3) + тиснение NB3 (S23-1) + наша вёрстка по слоям → вещь для стола, 13 px/мм.
 
   python -X utf8 sheet23_make.py <media>/probes/doc_aging ../../documents/layouts/23_expert_report.html
   node render.js <вёрстка> <media>/probes/doc_aging/23/r23 1 3.4383
@@ -12,10 +12,12 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from assemble import normal_map  # noqa: E402
 D = os.path.join(sys.argv[1], '23'); OUT = os.path.join(D, 'final'); os.makedirs(OUT, exist_ok=True); P = lambda n: os.path.join(D, n)
 PPM, W, H, RELIEF = 13.0, 2730, 3861, 3.3
-WAVE, SEAL = .85, (452, 904, 36.0, -5.0)             # сила волн листа; печать: центр в css px, Ø мм, поворот
+WAVE, WORN, SEAL = .85, .8, (452, 904, 36.0, -5.0)             # сила волн листа; доля износа W23-3; печать: центр в css px, Ø мм, поворот
 blur = lambda x, s: cv2.GaussianBlur(x, (0, 0), s)
 # 1. бумага: четыре угла кадра → лист A4, контур с его лёгкой волной остаётся
-raw = cv2.imread(P('nb3_W23-1.jpg')).astype(np.float32) / 255; sat = raw.min(2)
+raw, wrn = (cv2.imread(P(f'nb3_{n}.jpg')).astype(np.float32) / 255 for n in ('W23-1', 'W23-3')); sat = raw.min(2)
+gw = lambda i: np.maximum(cv2.cvtColor(i, cv2.COLOR_BGR2GRAY), .05)        # износ — только светом и тенью: розовый тон кадра не берём
+lum = gw(raw) ** (1 - WORN) * gw(wrn) ** WORN; raw = np.where(sat[..., None] > .6, lum[..., None], raw)
 hard = (blur(sat, 1.5) > .68).astype(np.uint8)
 n, lab, st, _ = cv2.connectedComponentsWithStats(hard); hard = (lab == 1 + np.argmax(st[1:, 4])).astype(np.uint8)
 c = cv2.findContours(hard, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0][0][:, 0].astype(np.float32)
@@ -30,10 +32,12 @@ def side(M, lo_, hi_):                                # край по строк
     t = np.arange(M.shape[1], dtype=np.float32)[None]
     return np.clip(t - f_(a) - 1, 0, 1) * np.clip(f_(b) - t - 1.5, 0, 1)
 alpha = side(m, 40, H - 40) * side(m.T, 40, W - 40).T; m = alpha
-core = cv2.erode((m > .5).astype(np.uint8), np.ones((21, 21), np.uint8), borderValue=0); k = blur(core.astype(np.float32), 8)
-pap = np.where(core[..., None] > 0, pap, blur(pap * core[..., None], 8) / np.maximum(k, 1e-3)[..., None])       # край без каймы стола
+core = cv2.erode((m > .5).astype(np.uint8), np.ones((17, 17), np.uint8), borderValue=0)
+_, lb = cv2.distanceTransformWithLabels(1 - core, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)      # край без каймы стола: бумага
+cy, cx_ = np.nonzero(core); near = np.zeros(lb.max() + 1, np.int64); near[lb[cy, cx_]] = cy * W + cx_    # продолжена от ближайшей точки листа
+pap = pap.reshape(-1, 3)[near[lb]]
 g = cv2.cvtColor(pap, cv2.COLOR_BGR2GRAY); lo = np.maximum(blur(g, 45), .3); med = np.median(g)
-tone = np.float32([.928, .938, .942])                 # белая бюро, чуть тёплая, как у расшифровок
+tone = np.float32([.893, .920, .934])                 # белая, но полежавшая: чуть тёплая, без желтизны
 paper = (g / lo * (lo / med) ** WAVE)[..., None] * tone
 # 2. слои вёрстки; у машинки и ручки краска ложится на ворс
 lay = lambda n: 1 - cv2.resize(cv2.imread(P(f'r23_{n}.png')), (W, H), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
@@ -55,7 +59,8 @@ img *= (1 + 1.3 * emb)[..., None]
 raised = put(art, 1.1 / f)
 # 4. рельеф: волна и уголок из бумаги, удары литер, нажим ручки, тиснение
 band = lo / med - blur(lo / med, 260); hn = blur(band, 12) / np.percentile(np.abs(band[core > 0]), 99.7) * .55
-hn = np.clip(hn, -1, 1) * blur(core.astype(np.float32), 8)
+hn = np.clip(hn, -1, 1)                                # бумага за кромкой уже продолжена, к нулю не гасить: иначе каёмка
+mid = blur(g, 1.6) - blur(g, 14); hn += np.clip(mid / .05, -1.5, 1.5) * .05     # заломы
 hn += np.clip((g - blur(g, 2.5)) / .012, -2, 2) * .0012
 hn -= blur(ty.max(2), 1.0) * .030 + blur(pen.max(2), 1.0) * .022
 hn += blur(raised, 1.0) * .085
@@ -71,6 +76,6 @@ for x in ('_t.png', '_t_height.png', 'r23_on_desk.jpg'): os.remove(os.path.join(
 # 6. проверка: чернила только там, где вёрстка
 want = cv2.dilate(((pr + ty + pen).max(2) > .12).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
 extra = int(((cv2.cvtColor(u8(img), cv2.COLOR_BGR2GRAY) < 130) & ~want & (alpha > .5)).sum())
-meta = {'size': [W, H], 'px_per_mm': PPM, 'relief': RELIEF, 'seal_css_mm_deg': SEAL, 'wave': WAVE, 'extra_ink_px': extra,
+meta = {'size': [W, H], 'px_per_mm': PPM, 'relief': RELIEF, 'seal_css_mm_deg': SEAL, 'wave': WAVE, 'worn': WORN, 'extra_ink_px': extra,
         'lamp_shade_std': round(float(lit[core > 0].std()), 3)}
 json.dump(meta, open(os.path.join(OUT, 'r23.json'), 'w'), indent=1); print(meta)
