@@ -20,8 +20,8 @@ for n in F:
     f, b = F[n][2], B[n][2]; W, H = max(f.width, b.width), max(f.height, b.height)
     for t, i in (('f', f), ('b', b)):
         p = Image.new('RGBA', (W, H)); p.paste(i, ((W - i.width) // 2, (H - i.height) // 2)); save(f'{n}_{t}', p, SZ[n])
-w = sorted(comps(8), key=lambda v: v[0]); op = w[0][2]; ph = min(w[1:], key=lambda v: v[1])[2]; save('open', op, 1800); save('photo_f', ph, 900)
-s = sorted(comps(10), key=lambda v: v[0]); sheet = s[-1][2]; l = sorted(s[:-1], key=lambda v: v[1]); save('photo_b', l[0][2].resize((ph.width, ph.height), Image.LANCZOS), 900); save('slip', l[-1][2], 700)
+w = sorted(comps(8), key=lambda v: v[0]); op = w[0][2]; ph = min(w[1:], key=lambda v: v[1])[2]; save('open', op, 1800); [save(f'photo_{k}', Image.open(f'{D}/../../../case_frames/FINAL/45/45-1_{v}.png').convert('RGBA'), 1280, 86) for k, v in (('f', 'front'), ('b', 'back'))]  # принятая карточка 6×9 (ART-162), а не проба PB-8
+s = sorted(comps(10), key=lambda v: v[0]); sheet = s[-1][2]; l = sorted(s[:-1], key=lambda v: v[1]); save('slip', l[-1][2], 700)
 q = sheet.crop((round(sheet.width * .54), round(sheet.height * .54), round(sheet.width * .95), round(sheet.height * .95))).convert('RGB'); save('back', q, 700)      # изнанка сложенного листа
 with sync_playwright() as p:
     b = p.chromium.launch(); g = b.new_page(viewport=dict(width=900, height=1200), device_scale_factor=2); g.goto('file:///' + os.path.abspath(O + '/receipt_print.html').replace('\\', '/')); g.wait_for_timeout(600); g.screenshot(path=O + '/print.png'); b.close()
