@@ -371,3 +371,9 @@ only. Soft daylight from the upper left, natural camera photo, real paper textur
 EV-A1 ирландская авиапочта C5; EV-A2 кремовый с подкладкой в синий цветок; EV-B1 крафт, two round fibre paper discs, brass
 eyelet, waxed cotton string in a figure of eight; EV-B2 крафт 6 × 9, two-prong tin clasp; EV-C1 больничный бланк «ЛИЧНЫЕ
 ВЕЩИ ПАЦИЕНТА / Пациент / Палата / Дата / Принял». Все пять — с первого раза. Дата — HW-KE1 поверх (`env46_variants.py`).
+
+**Износ B1 (EV-W1…W4).** Образец — `EV-B1_clean.jpg` (лишний верхний хвостик шнурка убран `env46_string.py`: модель его
+копировала). Рамка: `Image 1 shows a kraft string-and-button envelope when it was new … Photograph the very same envelope a
+year later, same framing, same two views …`. W2 — слабо, брак (перегиб только на лице). Сработало: «completely different
+paper surface from Image 1», «at the same place on BOTH views», «also shows on the front view at the mirrored places».
+W3 — `short strips of white cotton surgical adhesive tape, hand torn ends, fine woven cloth texture, wrapped around the edge`.
