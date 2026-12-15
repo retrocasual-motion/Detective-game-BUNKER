@@ -1,6 +1,6 @@
 ---
 name: nb3-author-runs-in-ai-studio
-description: NB3 по умолчанию гоняю сам через Claude in Chrome (Chrome Beta, AI Studio /u/1/); руками автора — только если расширение не подключено
+description: NB3 по умолчанию гоняю сам через Claude in Chrome (Chrome Beta, профиль Felix, AI Studio /u/0/ ULTRA); руками автора — только если расширение не подключено
 metadata:
   type: feedback
 ---
@@ -16,7 +16,7 @@ metadata:
 **How to apply:** сложную геометрию сначала собрать в Blender и дать макет картинкой 1; стиль — принятые плитки. Связано: [[chat-paste-numbering]], [[remote-control-no-local-files]], [[map-tiles-by-kitchen-gallery-refs]].
 
 **Через Claude in Chrome (09.12, работает):** когда автор подключил расширение, Claude сам гоняет NB3 в AI Studio:
-`aistudio.google.com/prompts/new_chat` → загрузка файла в скрытый file-input (файл должен лежать в рабочей папке
+адрес и аккаунт — [[ai-studio-second-account]] → загрузка файла в скрытый file-input (файл должен лежать в рабочей папке
 сессии — копировать в `.preview/` worktree, путь вне неё не пускает) → промпт в поле → Ctrl+Enter → ждать ~1–2 мин →
 кнопка Download у картинки → файл в `C:/Users/USER/Downloads/` (JPEG 2336 × 1752 при 2K 4:3). Застрял в чате — новый чат.
 Без расширения — как раньше, руками автора.
