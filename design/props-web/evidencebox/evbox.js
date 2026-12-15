@@ -3,6 +3,8 @@
 // одним файлом evbox.json. Геометрия: картон с толщиной и скруглёнными сгибами, нутро из крафта, прорези-ручки насквозь,
 // лента отдельной деталью (на крышке, мостики через стык, концы на стенках), ярлык — наклейка с отошедшим углом.
 // o.pack — уже загруженный evbox.json; иначе берётся o.url или файл рядом с модулем.
+// Остальные короба бюро — тот же короб с другим ярлыком: o.label = 'label_personal' | 'label_papers' | 'label_bank' (тексты — канон, см. make_maps.py);
+// o.swap — передняя и задняя стенки меняются фактурой, чтобы пятна у двух коробов рядом не совпадали. Размер задаёт страница (масштаб группы).
 // userData: ready, lid (крышка — своя группа, начало в середине её верха), lidH, dims, setOpen(k), open, OPEN, setSealed(v).
 // Вскрытие OPN-B (выбор автора 12.12) — одно движение в три приёма, k = 0…1: лента отходит от стенки снизу вверх до стыка (к зрителю — раньше, сзади — следом),
 // крышка поднимается прямо вверх, уходит назад по дуге и встаёт на ребро за коробом. Концы ленты остаются на крышке: сначала вытянуты наружу (за них тянут),
@@ -45,7 +47,7 @@ export function buildEvBox(THREE, o = {}) {
     const k = P.meta.kraft_rgb, edgeM = new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(k[0] / 255 * 0.8, k[1] / 255 * 0.8, k[2] / 255 * 0.8, THREE.SRGBColorSpace), roughness: 0.97, metalness: 0 });      /* срез картона */
     // --- короб: стенки со сгибом у дна и завёрнутой кромкой сверху
     const vB = (y) => y / H, profB = [...arc(R, R, -90, 0, vB), ...arc(H - R, R, 0, 90, vB), { off: T, y: H, nh: 0, ny: 1, v: 1 }];
-    const mF = mat('wall_front_a', 'wall_n', 'wall_r'), mBk = mat('wall_back_a', 'wall_n', 'wall_r'), mS = mat('side_a', 'side_n', 'side_r', { alphaTest: 0.5 });
+    const wf = o.swap ? 'wall_back_a' : 'wall_front_a', wb = o.swap ? 'wall_front_a' : 'wall_back_a', mF = mat(wf, 'wall_n', 'wall_r'), mBk = mat(wb, 'wall_n', 'wall_r'), mS = mat('side_a', 'side_n', 'side_r', { alphaTest: 0.5 });
     [mF, mS, mBk, mS].forEach((m, i) => add(g, face(i, W, D, R, profB), m));
     add(g, flat(W - 2 * R, D - 2 * R, 0, false, W, D), mat('bottom_a', 'bottom_n', null, { roughness: 0.92 }));
     const profI = [{ off: T, y: T, nh: 1, ny: 0, v: T / H }, { off: T, y: H, nh: 1, ny: 0, v: 1 }];
@@ -58,7 +60,7 @@ export function buildEvBox(THREE, o = {}) {
       const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setIndex(idx); G.computeVertexNormals(); const m = edgeM.clone(); m.side = THREE.DoubleSide; add(g, G, m, false); }
     // --- крышка: борта, сгиб на верх, верх; изнутри крафт
     const vL = (y) => (y + LH) / LH, profL = [{ off: 0.0034, y: -LH, nh: 0, ny: -1, v: 0 }, { off: 0, y: -LH, nh: 0, ny: -1, v: 0 }, { off: 0, y: -LH, nh: 1, ny: 0, v: 0 }, ...arc(-R, R, 0, 90, vL)];
-    const mRF = mat('rim_front_a', 'rim_long_n', 'rim_long_r'), mRB = mat('rim_back_a', 'rim_long_n', 'rim_long_r'), mRS = mat('rim_side_a', 'rim_short_n', 'rim_short_r');
+    const mRF = mat(o.swap ? 'rim_back_a' : 'rim_front_a', 'rim_long_n', 'rim_long_r'), mRB = mat(o.swap ? 'rim_front_a' : 'rim_back_a', 'rim_long_n', 'rim_long_r'), mRS = mat('rim_side_a', 'rim_short_n', 'rim_short_r');
     [mRF, mRS, mRB, mRS].forEach((m, i) => add(lid, face(i, LW, LD, R, profL), m));
     add(lid, flat(LW - 2 * R, LD - 2 * R, 0, true, LW, LD), mat('top_a', 'top_n', 'top_r', { shadowSide: THREE.DoubleSide }));      /* снятая крышка даёт сплошную тень, а не контур бортов */
     const TL = 0.0034, profLI = [{ off: TL, y: -LH, nh: 1, ny: 0, v: 0 }, { off: TL, y: -TL, nh: 1, ny: 0, v: 1 }];      /* картон крышки тоньше свеса: изнанка борта не входит в стенку короба */
@@ -96,7 +98,7 @@ export function buildEvBox(THREE, o = {}) {
     // --- ярлык бюро: наклейка на крышке, ближний правый угол отошёл
     const [lx, lz, lw, ld] = P.meta.label_cm.map((v) => v * 0.01), LG = new THREE.PlaneGeometry(lw, ld, 34, 18).rotateX(-Math.PI / 2), lp = LG.attributes.position;
     for (let i = 0; i < lp.count; i += 1) { const dx = lw / 2 - lp.getX(i), dz = ld / 2 - lp.getZ(i), dd = (dx + dz) / 0.03; if (dd < 1) lp.setY(i, (1 - dd) * (1 - dd) * 0.0032); }
-    LG.computeVertexNormals(); LG.translate(lx + lw / 2, E * 0.7, lz + ld / 2); add(lid, LG, mat('label_a', 'label_n', null, { roughness: 0.6, alphaTest: 0.5, side: THREE.DoubleSide, normalScale: new THREE.Vector2(0.3, 0.3) }), false);
+    LG.computeVertexNormals(); LG.translate(lx + lw / 2, E * 0.7, lz + ld / 2); add(lid, LG, mat((o.label && P[o.label + '_a'] ? o.label : 'label') + '_a', 'label_n', null, { roughness: 0.6, alphaTest: 0.5, side: THREE.DoubleSide, normalScale: new THREE.Vector2(0.3, 0.3) }), false);
     fin();
   };
   if (o.pack) init(o.pack); else fetch(o.url || new URL('./evbox.json', import.meta.url).href).then((r) => r.json()).then(init).catch((e) => { console.warn('короб вещдоков: карты не загрузились', e); done(); });

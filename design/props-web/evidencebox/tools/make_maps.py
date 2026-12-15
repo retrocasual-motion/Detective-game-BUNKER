@@ -20,6 +20,12 @@ T_S1 = T_WALL + T_BRIDGE + T_RIM + T_ARC; T_LEN = 2 * T_S1 + T_TOP
 FONT = 'C:/Windows/Fonts/bahnschrift.ttf'; MARK = 'E:/Projects/bunker-media/assets/13_brands/bureau/bureau_blackwood_mark.png'
 BLUE, INK, PEN, PRINT = (28, 52, 110), (38, 36, 34), (26, 30, 60), (232, 230, 222)
 ROWS = [('Дело №', '09-1128', 0), ('Содержимое:', 'Изъятое при осмотре места · 5 предметов', 0), ('Дата изъятия:', '28.10.2009', 0), ('Изъял:', '', 1)]
+# ярлыки остальных коробов бюро (тот же бланк Ф. ВД-1): тексты — из канона, новых нет. personal — файлы 40–46 пакета («28.10.2009 · изъяты…») и
+# восемь пакетов (семеро и А. Коул, design/documents/tech/40-46_belongings_mechanic.md); papers — A-319 (отметка рукой «Не разбирали.» — рукой NB3, здесь её нет);
+# bank — подпись короба в игре (hold/HeldScene.tsx: «Ячейка № 845 · вскрыта 17.11.2009»). Число — зерно росчерка-заглушки: подписывал один человек, росчерк один.
+LABELS = {'label': (ROWS, 5), 'label_personal': ([('Дело №', '09-1128', 0), ('Содержимое:', 'Личные вещи · 8 пакетов', 0), ('Дата изъятия:', '28.10.2009', 0), ('Изъял:', '', 1)], 5),
+          'label_papers': ([('Дело №', '09-1128', 0), ('Содержимое:', 'Бумаги объекта VL-31 · 9 пачек', 0), ('Дата изъятия:', '28–29.10.2009', 0), ('Изъял:', '', 1)], 5),
+          'label_bank': ([('Дело №', '09-1128', 0), ('Содержимое:', 'Aspen Bank · ячейка № 845', 0), ('Дата вскрытия:', '17.11.2009', 0), ('Изъял:', '', 1)], 5)}
 cm = lambda v, p=PX: int(round(v * p))
 
 
@@ -229,18 +235,20 @@ print('ярлык')
 rgb = read('EBF-6b.jpg'); (pm, pb), bg = parts(rgb)[0][0], parts(rgb)[1]; rb = rbox(pm, pb); lb = rectify(rgb, rb, LBW, LBH, bg, PXL, 1.0, 'ярлык'); x0, y0, x1, y1 = rb
 la = cv2.warpAffine(pm.astype(np.float32), cv2.getAffineTransform(np.float32([[x0 + 1, y0 + 1], [x1 - 1, y0 + 1], [x0 + 1, y1 - 1]]), np.float32([[0, 0], [lb.shape[1], 0], [0, lb.shape[0]]])), (lb.shape[1], lb.shape[0]), flags=cv2.INTER_AREA)
 la = np.clip((cv2.GaussianBlur(la, (0, 0), 1.0) - 0.35) / 0.3, 0, 1); c = lambda v: cm(v, PXL)
-L = Image.new('RGBA', (lb.shape[1], lb.shape[0]), (0, 0, 0, 0)); d = ImageDraw.Draw(L); x = c(0.6); y = c(0.45)
-mk = Image.open(MARK).convert('RGBA'); hmk = c(1.5); mk = mk.resize((int(mk.width * hmk / mk.height), hmk), Image.LANCZOS); L.alpha_composite(mk, (x, y)); tx = x + mk.width + c(0.35)
-d.text((tx, y + c(0.05)), 'ОКРУЖНОЕ БЮРО РАССЛЕДОВАНИЙ', font=bahn(c(0.48), 'SemiBold Condensed'), fill=BLUE + (255,)); d.text((tx, y + c(0.68)), 'ВЕЩЕСТВЕННЫЕ ДОКАЗАТЕЛЬСТВА', font=bahn(c(0.82), 'Bold Condensed'), fill=INK + (255,)); y += c(1.95)
-d.line((x, y, c(LBW) - x, y), fill=BLUE + (255,), width=max(3, c(0.05))); y += c(0.3); hand = None
-for k_, v_, hnd in ROWS:
-    d.text((x, y), k_, font=bahn(c(0.46)), fill=(96, 92, 88, 255)); kx = x + d.textlength(k_ + '  ', font=bahn(c(0.46)))
-    if hnd: hand = [(kx / PXL + a, (y - c(0.15)) / PXL + b) for a, b in scribble_pts(0, 0, 3.2, 0.8, 5)]
-    else: d.text((kx, y - c(0.1)), v_, font=bahn(c(0.62), 'SemiBold Condensed'), fill=INK + (255,))
-    y += c(0.92); d.line((x, y - c(0.14), c(LBW) - x, y - c(0.14)), fill=(150, 146, 136, 255), width=max(1, c(0.02)))
-d.text((c(LBW) - x - d.textlength('Ф. ВД-1', font=bahn(c(0.34))), c(LBH) - c(0.6)), 'Ф. ВД-1', font=bahn(c(0.34)), fill=(120, 116, 110, 255))
-lba = ink(lb, L, 0.9); lba = ink(lba, stroke((lb.shape[1], lb.shape[0]), [(a * PXL, b * PXL) for a, b in hand], 0.06 * PXL), 0.9)
-far = cv2.dilate((la > 0.5).astype(np.uint8), np.ones((9, 9), np.uint8)); lba[far == 0] = med(lb, la > 0.9); save(lba, 'label_a', 92, alpha=la); save(normal_of(height_of(lb), 1.2), 'label_n', 90); print('   цвет', med(lb, la > 0.9))
+for name_, (rows_, seed_) in LABELS.items():
+    L = Image.new('RGBA', (lb.shape[1], lb.shape[0]), (0, 0, 0, 0)); d = ImageDraw.Draw(L); x = c(0.6); y = c(0.45)
+    mk = Image.open(MARK).convert('RGBA'); hmk = c(1.5); mk = mk.resize((int(mk.width * hmk / mk.height), hmk), Image.LANCZOS); L.alpha_composite(mk, (x, y)); tx = x + mk.width + c(0.35)
+    d.text((tx, y + c(0.05)), 'ОКРУЖНОЕ БЮРО РАССЛЕДОВАНИЙ', font=bahn(c(0.48), 'SemiBold Condensed'), fill=BLUE + (255,)); d.text((tx, y + c(0.68)), 'ВЕЩЕСТВЕННЫЕ ДОКАЗАТЕЛЬСТВА', font=bahn(c(0.82), 'Bold Condensed'), fill=INK + (255,)); y += c(1.95)
+    d.line((x, y, c(LBW) - x, y), fill=BLUE + (255,), width=max(3, c(0.05))); y += c(0.3); hand = None
+    for k_, v_, hnd in rows_:
+        d.text((x, y), k_, font=bahn(c(0.46)), fill=(96, 92, 88, 255)); kx = x + d.textlength(k_ + '  ', font=bahn(c(0.46)))
+        if hnd: hand = [(kx / PXL + a, (y - c(0.15)) / PXL + b) for a, b in scribble_pts(0, 0, 3.2, 0.8, seed_)]
+        else: d.text((kx, y - c(0.1)), v_, font=bahn(c(0.62), 'SemiBold Condensed'), fill=INK + (255,))
+        y += c(0.92); d.line((x, y - c(0.14), c(LBW) - x, y - c(0.14)), fill=(150, 146, 136, 255), width=max(1, c(0.02)))
+    d.text((c(LBW) - x - d.textlength('Ф. ВД-1', font=bahn(c(0.34))), c(LBH) - c(0.6)), 'Ф. ВД-1', font=bahn(c(0.34)), fill=(120, 116, 110, 255))
+    lba = ink(lb, L, 0.9); lba = ink(lba, stroke((lb.shape[1], lb.shape[0]), [(a * PXL, b * PXL) for a, b in hand], 0.06 * PXL), 0.9)
+    far = cv2.dilate((la > 0.5).astype(np.uint8), np.ones((9, 9), np.uint8)); lba[far == 0] = med(lb, la > 0.9); save(lba, name_ + '_a', 92, alpha=la)
+save(normal_of(height_of(lb), 1.2), 'label_n', 90); print('   цвет', med(lb, la > 0.9))
 # ---------------------------------------------------------------- нутро (EBF-7): дно изнутри; стенки и испод крышки — участки того же крафта
 print('нутро и дно')
 rgb = read('EBF-7b.jpg'); (pm, pb), bg = parts(rgb)[0][0], parts(rgb)[1]; ins = rectify(rgb, rbox(pm, pb), W, D, bg, name='нутро')

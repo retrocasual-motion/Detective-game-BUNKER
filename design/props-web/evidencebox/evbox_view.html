@@ -18,7 +18,7 @@ const key = new THREE.DirectionalLight(0xffffff, 2.3); key.position.set(-0.7, 1.
 const fill = new THREE.DirectionalLight(0xffffff, 0.45); fill.position.set(1.0, 0.5, 1.2); scene.add(fill);
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(6, 6).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.28 })); floor.receiveShadow = true; scene.add(floor);
 const st = { yaw: num('yaw', 32), pitch: num('pitch', 24), dist: num('dist', 1.25), look: (q.get('look') || '0,0.11,0').split(',').map(Number) };
-const box = buildEvBox(THREE, { url: q.get('pack') || './evbox.json', onChange: () => draw() }); scene.add(box);
+const box = buildEvBox(THREE, { url: q.get('pack') || './evbox.json', label: q.get('label') || '', swap: q.get('swap') === '1', onChange: () => draw() }); scene.add(box);
 if (q.get('open') === '1') box.userData.ready.then(() => { const l = box.userData.lid; box.userData.setOpen(1); l.position.set(0.5, 0.075, 0.02); l.rotation.set(0, -0.25, 0); });
 if (q.get('open') === '2') box.userData.ready.then(() => { const l = box.userData.lid; box.userData.setOpen(1); l.position.set(0.5, 0.21, 0); l.rotation.set(Math.PI, 0.3, 0); });
 if (q.get('k') != null) box.userData.ready.then(() => box.userData.setOpen(num('k', 0)));      /* k = 0…1 — доля вскрытия */
