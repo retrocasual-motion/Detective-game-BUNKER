@@ -59,12 +59,14 @@ const PERSONS = [
   'Р. Хейл',
 ];
 
-test('всё открыто: на стене все персонажи и 43 материала (газета и устройства — на столе, сайт — в закладках); групп описи нет', async ({
+// Переписан на этапе 10 прогона: записей 13, 14 и 21 на стене нет — они на компьютере следователя
+// (ART-96, ART-97), поэтому материалов 40, а не 43.
+test('всё открыто: на стене все персонажи и 40 материалов (газета и устройства — на столе, записи — на компьютере, сайт — в закладках); групп описи нет', async ({
   page,
 }) => {
   for (const name of PERSONS)
     await expect(page.locator('.paper-person', { hasText: name })).toHaveCount(1);
-  await expect(page.locator('[data-wall-item]')).toHaveCount(43 + PERSONS.length);
+  await expect(page.locator('[data-wall-item]')).toHaveCount(40 + PERSONS.length);
   for (const id of ['24', '47', '48', '49', '50']) await expect(sheet(page, id)).toHaveCount(0);
   await expect(sheet(page, '15')).toHaveCount(0);
   await expect(page.locator('.column-label')).toHaveCount(0);
