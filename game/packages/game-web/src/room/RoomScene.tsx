@@ -6,6 +6,7 @@ import { deskTookPress } from '../desk3d/took.ts';
 import { useCall } from '../deskphone/call.ts';
 import { closePhone } from '../deskphone/DeskPhone.tsx';
 import { PhoneFace } from '../deskphone/PhoneFace.tsx';
+import { usePileLook } from '../hold/casefolder/pileLook.ts';
 import { useDiscMaps } from '../hold/disc/useDisc.ts';
 import { reducedMotion } from '../motion.ts';
 import { useGame } from '../store.ts';
@@ -216,6 +217,8 @@ export function RoomScene({
   const [loaded, setLoaded] = useState(0);
   /** Карты диска на столе: есть — диск рисует слой вещей моделью, плоский не нужен (T-38). */
   const discMaps = useDiscMaps(disc === 'out');
+  // Закрытые папки дела: моделями на 3D-столе (T-39) или, если моделей нет, нарисованы здесь.
+  const pile = usePileLook();
   /** Переход ждёт кадры пути: куда, с какого момента и таймер конца ожидания. */
   const pathWait = useRef<{ to: CameraSpot; at: number; timer: number } | null>(null);
   /** Свет лампы в кадре: 0…1 (разгорается и гаснет плавно). */
@@ -272,6 +275,7 @@ export function RoomScene({
         f?.state === 'on',
         f?.state === 'on' ? stubShade(room, lampForce ?? lampK.current) : undefined,
         !!discMaps,
+        pile !== 'code',
       );
   };
   const applyNow = useRef(apply);

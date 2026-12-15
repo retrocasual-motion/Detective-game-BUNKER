@@ -106,13 +106,21 @@ test('щелчок по папке — она в руках: протянуть 
   await expect(held).toHaveAttribute('aria-label', 'Папка «Протоколы опроса»');
   await expect(held).toHaveAttribute('data-side', 'front');
   await expect(page.getByTestId('envelope-open')).toBeVisible();
-  await drag(page, 260);
+  // Папка — модель (прогон, этап 7; T-39): вертится свободно, как устройства, — видны корешок и
+  // торцы. Нет карт (CI) — прежняя нарисованная: ложится лицом или оборотом. Полоборота — оборот у обеих
+  // (тест переписан: прежний тянул на 260 px и ждал, что папка сама доляжет оборотом).
+  const maps = (await page.request.get('/api/prop/casefolder/low/back_a.webp')).status() === 200;
+  const prop = page.locator('.held canvas');
+  if (maps) await expect(prop).toHaveAttribute('data-prop', /^casefolder:/, { timeout: 60_000 });
+  else await expect(prop).not.toHaveAttribute('data-prop', /casefolder/);
+  await drag(page, 349);
   await expect(held).toHaveAttribute('data-side', 'back');
   // Обложка — на лице: с оборота её не открыть.
   await expect(page.getByTestId('envelope-open')).toBeHidden();
-  // Немного протянуть и отпустить — ложится обратно оборотом, не боком.
+  // Немного протянуть и отпустить — папка остаётся оборотом (нарисованная — ложится обратно, не боком).
   await drag(page, 60);
   await expect(held).toHaveAttribute('data-side', 'back');
+  await expect(page.getByTestId('envelope-open')).toBeHidden();
   // Правая кнопка — как было (лицом), вещь остаётся в руках (правка автора 10.11).
   await page.mouse.click(683, 384, { button: 'right' });
   await expect(held).toHaveAttribute('data-side', 'front');

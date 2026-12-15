@@ -11,6 +11,13 @@ export interface Rect {
   w: number;
   d: number;
   rot: number;
+  /**
+   * У раскрытой папки-«книги» (T-39c): ширина края обложки слева, м, который может лежать под закрытой
+   * папкой стопки (`tuck`) — остальное, как у любой вещи, на преграду не заходит.
+   */
+  cover?: number;
+  /** Преграда — закрытая папка стопки: под её свес заходит край обложки «книги» (`cover`). */
+  tuck?: boolean;
 }
 
 export interface Piece extends Rect {
@@ -49,10 +56,34 @@ const SIZE: Record<string, [number, number, number]> = {
   // Ноутбук руководителя (47) — закрытый; стойка радиопоста (50) — 55 % настоящего размера (RK-2).
   laptop: [0.335, 0.238, 0.0327],
   radio: [0.2675, 0.2037, 0.2218],
-  // Открытая папка дела (автор 27.11 — вещь стола: тянут — едут листы на ней): 25 × 31 см на столе
-  // (делим на ITEM_SCALE — размер как у прежней нарисованной папки).
-  folder: [0.25, 0.31, 0.002],
+  // Открытая папка дела (автор 27.11 — вещь стола: тянут — едут листы на ней), раскрыта «книгой»
+  // (T-39; `casefolder/VSCODE_TASK.md`): обложка слева изнанкой вверх, задняя обложка с листами справа,
+  // между ними лента корешка — 48,7 × 30,5 см; высота — один картон с лентой (пачки у модели нет:
+  // листы — отдельные вещи).
+  folder: [0.4872, 0.305, 0.0012],
 };
+/** Открытая папка дела на столе — вещь стола с id `folder:<папка>` (автор 27.11). */
+export const FOLDER_PREFIX = 'folder:';
+export const isFolderPiece = (id: string) => id.startsWith(FOLDER_PREFIX);
+/**
+ * Середина задней обложки раскрытой папки — правее середины «книги» на столько, м: там лежит стопка
+ * её листов, и это место хранит сохранение (`folderAt` — как у прежней папки в одну обложку).
+ */
+export const BOOK_BACK = 0.1236;
+/**
+ * На столько, м, обложка «книги» может зайти под закрытую папку стопки: шире «книге» на столе негде
+ * лечь рядом со стопкой — без этого, отпущенная у стопки, она перескакивала через неё к левому краю.
+ */
+export const BOOK_TUCK = 0.085;
+/** Место «книги» по месту её стопки (задней обложки) и обратно; поворот — как у вещей стола. */
+export const bookAt = (stack: { x: number; z: number }, rot: number) => ({
+  x: stack.x - BOOK_BACK * Math.cos(rot),
+  z: stack.z + BOOK_BACK * Math.sin(rot),
+});
+export const bookStack = (book: { x: number; z: number }, rot: number) => ({
+  x: book.x + BOOK_BACK * Math.cos(rot),
+  z: book.z - BOOK_BACK * Math.sin(rot),
+});
 /**
  * Листы и устройства на столе — в настоящих размерах, как стол и вещи следователя в кадре комнаты
  * (T-34; прежде ×0,89 — автор 25.11, как DESK_SCALE).
@@ -165,7 +196,16 @@ export interface Zone {
 
 export function allowed(r: Rect, zone: Zone): boolean {
   for (const [x, z] of cornersOf(r)) if (!zone.inside(x, z)) return false;
-  return !zone.blocked.some((b) => overlap(r, b));
+  if (!r.cover) return !zone.blocked.some((b) => overlap(r, b));
+  // «Книга» без края обложки — эта часть под закрытую папку не заходит.
+  const c = r.cover;
+  const rest: Rect = {
+    ...r,
+    w: r.w - c,
+    x: r.x + (c / 2) * Math.cos(r.rot),
+    z: r.z - (c / 2) * Math.sin(r.rot),
+  };
+  return !zone.blocked.some((b) => overlap(b.tuck ? rest : r, b));
 }
 
 /** Псевдослучайность с зерном: раскладка одна и та же при каждом запуске. */
@@ -315,7 +355,12 @@ export function pileOf(pieces: readonly Piece[], id: string): Piece[] {
   if (!base) return [];
   const pile = [base];
   const rest = pieces.filter((p) => p.layer > base.layer).sort((a, b) => a.layer - b.layer);
-  const onTop = (p: Piece, q: Piece) => contains({ ...q, w: q.w * 0.5, d: q.d * 0.5 }, p.x, p.z);
+  // С раскрытой папкой едет всё, что лежит на ней серединой: и стопка на задней обложке, и лист на
+  // развороте обложки (T-39).
+  const onTop = (p: Piece, q: Piece) => {
+    const k = q.kind === 'folder' ? 1 : 0.5;
+    return contains({ ...q, w: q.w * k, d: q.d * k }, p.x, p.z);
+  };
   for (const p of rest) if (pile.some((q) => onTop(p, q))) pile.push(p);
   return pile;
 }

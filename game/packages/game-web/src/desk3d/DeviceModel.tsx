@@ -111,7 +111,7 @@ const UPLOAD_MS = 6;
  * (`compileAsync`), оба вида — «лежит» и «в руке»; карты — по нескольку за кадр. Возвращает состав
  * источников сцены, для которого всё собрано.
  */
-async function warmUp(
+export async function warmUp(
   gl: THREE.WebGLRenderer,
   scene: THREE.Scene,
   camera: THREE.Camera,

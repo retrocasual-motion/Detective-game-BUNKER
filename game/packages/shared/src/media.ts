@@ -224,12 +224,32 @@ const PROP_FILE = /^[a-z0-9]+(?:_[a-z0-9]+)*\.(?:jpg|png)$/;
 /** Наклейка HEXON на дне ноутбука и её шероховатость (v4) лежат рядом с папкой карт. */
 const LAPTOP_STICKER = /^sticker_47_v4_(?:rgba|rough)(?:_low)?\.png$/;
 
-/** Файл карты вещи: путь в папке медиа, тип и материал, по которому он открыт; чужое имя — null. */
+/**
+ * Папка дела бюро (прогон, этап 7; T-39): модель `design/props-web/casefolder`, карты — WebP, наборы
+ * `full` (в руках) и `low` (на столе). Папки лежат на столе с первой минуты дела, а перечень на
+ * изнанке обложки повторяет опись, выданную сразу, — карты открыты каждому игроку (`material: null`).
+ */
+export const CASEFOLDER = 'casefolder';
+const CASEFOLDER_DIR = 'probes/3d/casefolder/textures';
+const CASEFOLDER_SET = /^(?:full|low)$/;
+const CASEFOLDER_FILE =
+  /^(?:front[123]_[anr]|inside[123]_a|inside_[nr]|back_[anr]|spine_[an]|kraft_a|edge_(?:board|paper)_a)\.webp$/;
+/** Папка карт папки дела для модуля (`pbrBase`): внутри неё `full/` и `low/`. */
+export const CASEFOLDER_BASE = `/api/prop/${CASEFOLDER}/`;
+
+/**
+ * Файл карты вещи: путь в папке медиа, тип и материал, по которому он открыт (null — открыт всем
+ * игрокам); чужое имя — null.
+ */
 export function propFile(
   thing: string,
   set: string,
   file: string,
-): { path: string; type: string; material: string } | null {
+): { path: string; type: string; material: string | null } | null {
+  if (thing === CASEFOLDER)
+    return CASEFOLDER_SET.test(set) && CASEFOLDER_FILE.test(file)
+      ? { path: `${CASEFOLDER_DIR}/${set}/${file}`, type: 'image/webp', material: null }
+      : null;
   if (!Object.hasOwn(PROPS, thing)) return null;
   const p = PROPS[thing as PropName];
   const type = file.endsWith('.png') ? 'image/png' : 'image/jpeg';

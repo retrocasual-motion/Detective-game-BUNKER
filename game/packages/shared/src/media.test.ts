@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { isStub, MEDIA, pieceMedia, sheetMedia, stubNames } from './media.ts';
+import {
+  CASEFOLDER_BASE,
+  isStub,
+  MEDIA,
+  pieceMedia,
+  propFile,
+  sheetMedia,
+  stubNames,
+} from './media.ts';
 import { PIECES } from './pieces.ts';
 
 describe('заглушки медиа (ART-117)', () => {
@@ -34,6 +42,29 @@ describe('заглушки медиа (ART-117)', () => {
   it('каждая заглушка привязана к материалу, без которого её не отдают (P-10)', () => {
     for (const [name, m] of Object.entries(MEDIA))
       if (isStub(name)) expect(m.material).toMatch(/^\d\d$/);
+  });
+});
+
+describe('карты папки дела (T-39)', () => {
+  it('только свои наборы и имена карт; открыты каждому игроку', () => {
+    expect(propFile('casefolder', 'low', 'inside3_a.webp')).toEqual({
+      path: 'probes/3d/casefolder/textures/low/inside3_a.webp',
+      type: 'image/webp',
+      material: null,
+    });
+    expect(propFile('casefolder', 'full', 'edge_paper_a.webp')?.material).toBeNull();
+    for (const [set, file] of [
+      ['pack', 'front1_a.webp'],
+      ['low', 'front4_a.webp'],
+      ['low', 'inside1_n.webp'],
+      ['low', 'front1_a.jpg'],
+      ['low', '../maps.json'],
+      ['..', 'maps.json'],
+    ] as const)
+      expect(propFile('casefolder', set, file), `${set}/${file}`).toBeNull();
+    // Вещи со своим материалом открываются по-прежнему только им.
+    expect(propFile('laptop-47', 'pack', 'lid_a.jpg')?.material).toBe('47');
+    expect(CASEFOLDER_BASE).toBe('/api/prop/casefolder/');
   });
 });
 

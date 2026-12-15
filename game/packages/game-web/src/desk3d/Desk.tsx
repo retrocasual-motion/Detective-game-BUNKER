@@ -27,9 +27,14 @@ import {
 import { markDeskTook } from './took.ts';
 import {
   allowed,
+  BOOK_TUCK,
+  bookAt,
+  bookStack,
   cornersOf,
   drapes,
+  FOLDER_PREFIX,
   heights,
+  isFolderPiece,
   nearestFree,
   overlap,
   type Piece,
@@ -144,10 +149,11 @@ interface Drag {
   cacheKey: string;
 }
 
-/** Открытая папка дела на столе — вещь стола с id `folder:<папка>` (автор 27.11). */
-export const FOLDER_PREFIX = 'folder:';
-export const isFolderPiece = (id: string) => id.startsWith(FOLDER_PREFIX);
-/** Папка на столе: где лежит (сохранение `folderAt` или своё место в ряду). */
+export { FOLDER_PREFIX, isFolderPiece };
+/**
+ * Папка на столе: где лежит стопка её листов — середина задней обложки (сохранение `folderAt` или
+ * своё место); сама «книга» — левее на `BOOK_BACK` (T-39).
+ */
 export interface FolderOnDesk {
   id: string;
   label: string;
@@ -289,7 +295,7 @@ export function Desk({
           .filter((q) => isFolderPiece(q.id))
           .map((q) => [
             q.id.slice(FOLDER_PREFIX.length),
-            { x: q.x, z: q.z, rot: q.rot, layer: q.layer },
+            { ...bookStack(q, q.rot), rot: q.rot, layer: q.layer },
           ]),
       ),
     );
@@ -307,6 +313,9 @@ export function Desk({
     const still = (q: Piece) => isFolderPiece(q.id) || here.has(q.id) || flying.current.has(q.id);
     const next = ps.current.filter(still).map((q) => {
       if (d?.ids.includes(q.id) || flying.current.has(q.id)) return q;
+      // Раскрытая папка — «книга» шириной в полстола (T-39): её место выбрано заранее, сама с него она
+      // не сходит (без листов, что на ней лежат, ей уходить нельзя).
+      if (isFolderPiece(q.id)) return q;
       if (!blocked.some((b) => overlap(q, b))) return q;
       const fix = nearestFree([q], zone, 1.2, 0.01);
       if (!fix) return q;
@@ -388,9 +397,9 @@ export function Desk({
         w,
         d: dd,
         t,
-        x: f.x,
-        z: f.z,
+        ...bookAt(f, f.rot),
         rot: f.rot,
+        cover: BOOK_TUCK,
         layer: f.layer,
         stack: f.id,
       });
@@ -682,7 +691,8 @@ export function Desk({
         const b = d.base.get(q.id) ?? q;
         return { ...q, x: b.x + d.off.x, z: b.z + d.off.z };
       });
-    const carries = [...d.base.keys()].some((id) => DEVICE_KIND[id]);
+    // Папка — жёсткая вещь (модель, T-39): на устройство, как и устройство, не ложится.
+    const carries = [...d.base.keys()].some((id) => DEVICE_KIND[id] || isFolderPiece(id));
     const devices = all.filter(
       (q) => DEVICE_KIND[q.id] && !d.base.has(q.id) && (carries || !DRAPE || tall(q.id)),
     );
@@ -821,7 +831,7 @@ export function Desk({
       folders: () =>
         ps.current
           .filter((q) => isFolderPiece(q.id))
-          .map((q) => ({ id: q.id, x: q.x, z: q.z, layer: q.layer })),
+          .map((q) => ({ id: q.id, x: q.x, z: q.z, w: q.w, d: q.d, layer: q.layer })),
       blocked: () => blocked,
       lastDown: () => lastDown.current,
       board: (bx: number, by: number) => {
@@ -847,11 +857,11 @@ export function Desk({
       hc.drag = dragKey;
       const list = d ? all.filter((q) => !d.ids.includes(q.id)) : all;
       // DV-H: лист над устройством лежит на своей высоте (по бумагам), а по устройству прогибается.
-      const over = DRAPE
-        ? (up: Piece, low: Piece) => !DEVICE_KIND[up.id] && !!DEVICE_KIND[low.id]
-        : undefined;
+      // Папка — жёсткая (T-39): по устройству не прогибается, а лежит на нём целиком.
+      const soft = (q: Piece) => !DEVICE_KIND[q.id] && !isFolderPiece(q.id);
+      const over = DRAPE ? (up: Piece, low: Piece) => soft(up) && !!DEVICE_KIND[low.id] : undefined;
       hc.h = heights(list, over);
-      hc.d = DRAPE ? drapes(list, hc.h, (q) => !DEVICE_KIND[q.id]) : new Map();
+      hc.d = DRAPE ? drapes(list, hc.h, soft) : new Map();
     }
 
     // Протяжка: вещь идёт за мышью, но только по зоне — упёрлась, скользит вдоль.

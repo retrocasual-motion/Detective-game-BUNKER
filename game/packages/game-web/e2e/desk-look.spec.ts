@@ -141,3 +141,96 @@ test.describe('листы', () => {
     });
   });
 });
+
+test.describe('папки дела (прогон, этап 7; T-39)', () => {
+  // Новое дело, как у игрока: три папки закрыты, лежат стопкой.
+  test.use({ sealed: true });
+  const FOLDERS = ['protocols', 'scene', 'bunker'];
+  type Book = { id: string; x: number; z: number; w: number; d: number };
+  const books = (page: Page) =>
+    page.evaluate(
+      () => (window as unknown as { __desk?: { folders(): Book[] } }).__desk?.folders() ?? [],
+    );
+  const sheets = (page: Page) =>
+    page.evaluate(
+      () =>
+        (
+          window as unknown as { __desk?: { pieces(): { id: string; x: number; z: number }[] } }
+        ).__desk?.pieces() ?? [],
+    );
+
+  test('закрытые — моделями на столе (нет карт или видеокарты — как раньше); в руках — модель; открыли — «книга» на столе, листы на правой половине; после перезагрузки так же', async ({
+    page,
+  }) => {
+    test.setTimeout(300_000);
+    const maps = await has(page, '/api/prop/casefolder/low/back_a.webp');
+    // Без видеокарты (так идут эти проверки) папки на столе рисует игра, как раньше.
+    await expect(canvas(page)).toHaveAttribute('data-folders', 'code', { timeout: 60_000 });
+    // Модели на столе — настройкой разработки; места, бирки и щелчок по папке — прежние.
+    await page.evaluate(() => localStorage.setItem('bunker.deskModels', '1'));
+    await page.reload();
+    await roomShown(page);
+    await deskSettled(page);
+    await expect(canvas(page)).toHaveAttribute('data-folders', maps ? 'model' : 'code', {
+      timeout: 120_000,
+    });
+    for (const id of FOLDERS) await expect(spotTag(page, id)).toBeVisible();
+
+    // В руки — щелчком по бирке: модель папки (нет карт — прежняя, нарисованная кодом).
+    await spotTag(page, 'scene').click();
+    const held = page.getByTestId('held');
+    await expect(held).toHaveAttribute('aria-label', 'Папка «Осмотр места происшествия»');
+    const prop = page.locator('.held canvas');
+    if (maps)
+      await expect(prop).toHaveAttribute('data-prop', /^casefolder:(low|full)$/, {
+        timeout: 60_000,
+      });
+    else await expect(prop).not.toHaveAttribute('data-prop', /casefolder/);
+    // Открыли — сразу первый лист раздела (A-293).
+    const saved = savedPut(page);
+    await page.getByTestId('envelope-open').dispatchEvent('click');
+    await expect(page.getByTestId('viewer')).toHaveAttribute('data-material', '22', {
+      timeout: 15_000,
+    });
+    await saved;
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('viewer')).toBeHidden();
+    await expect(held).toBeHidden();
+    await deskSettled(page);
+
+    // На столе — «книга»: 49 × 30,5 см, моделью или (нет карт) картоном.
+    await expect(canvas(page)).toHaveAttribute('data-bookscene', maps ? 'model' : 'code', {
+      timeout: 120_000,
+    });
+    const check = async () => {
+      const book = (await books(page)).find((f) => f.id === 'folder:scene');
+      if (!book) throw new Error('раскрытой папки нет на столе');
+      expect(book.w).toBeCloseTo(0.487, 2);
+      expect(book.d).toBeCloseTo(0.305, 3);
+      // Листы раздела — на правой половине (на задней обложке), обложка слева свободна.
+      const on = (await sheets(page)).filter((q) => /^2[2-9]$/.test(q.id));
+      expect(on.length).toBeGreaterThan(3);
+      for (const q of on) {
+        expect(q.x, `лист ${q.id}`).toBeGreaterThan(book.x + 0.02);
+        expect(q.x, `лист ${q.id}`).toBeLessThan(book.x + book.w / 2);
+        expect(Math.abs(q.z - book.z), `лист ${q.id}`).toBeLessThan(0.06);
+      }
+      return book;
+    };
+    const before = await check();
+    // Закрытых осталось две — и они по-прежнему берутся.
+    await expect(page.getByTestId('container-scene')).toHaveCount(0);
+    await expect(spotTag(page, 'protocols')).toBeVisible();
+    await expect(spotTag(page, 'bunker')).toBeVisible();
+
+    await page.reload();
+    await roomShown(page);
+    await deskSettled(page);
+    await expect(canvas(page)).toHaveAttribute('data-bookscene', maps ? 'model' : 'code', {
+      timeout: 120_000,
+    });
+    const after = await check();
+    expect(after.x).toBeCloseTo(before.x, 4);
+    expect(after.z).toBeCloseTo(before.z, 4);
+  });
+});

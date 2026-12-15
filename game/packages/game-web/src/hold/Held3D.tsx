@@ -458,12 +458,12 @@ function Rig({
       (q && q.angleTo(target) > SETTLED)
     )
       redraw();
-    if (mode === 'flip') {
-      const back = Math.cos(yaw.current) < 0;
-      if (back !== side.current) {
-        side.current = back;
-        onSide(back);
-      }
+    // Какой стороной вещь к игроку: у листа — лицо или оборот, у вещи-модели — по повороту вокруг
+    // своей оси (папка дела — модель, T-39: обложку открывают только с лица).
+    const back = Math.cos(yaw.current) < 0;
+    if (back !== side.current) {
+      side.current = back;
+      onSide(back);
     }
     // Живой экран — по проекции плоскости, когда она встала лицом к камере.
     const el = screen.current;

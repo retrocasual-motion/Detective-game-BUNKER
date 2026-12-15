@@ -16,6 +16,7 @@ import { Canvas, events, invalidate } from '@react-three/fiber';
 import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import { screenToWorld } from '../canvas/math.ts';
 import { watchGl } from '../glLost.tsx';
+import { usePileLook } from '../hold/casefolder/pileLook.ts';
 import type { Pose, Room } from '../room/camera.ts';
 import { type DeskObject, envelopeSpot, stackSpot } from '../room/decor.ts';
 import { shownCamera, useGame } from '../store.ts';
@@ -29,9 +30,13 @@ import {
   type WallFit,
 } from './Desk.tsx';
 import { DeskDisc } from './DeskDisc.tsx';
+import { DeskFolders } from './DeskFolder.tsx';
 import { Occluders } from './Occluders.tsx';
 
 const NONE: readonly DeskItem[] = [];
+/** Закрытая папка дела среди вещей следователя (`envelope-<папка>`). */
+const isPileFolder = (key: string) =>
+  key.startsWith('envelope-') && FOLDER_IDS.has(key.slice('envelope-'.length) as ContainerId);
 
 /**
  * Цель щелчка — кнопка или поле страницы (стрелка, меню): 3D-стол её не берёт. Кнопки вещей
@@ -69,6 +74,8 @@ export function DeskLayer({
   visible: boolean;
 }) {
   const items = useGame((g) => g.state?.desk ?? NONE);
+  // Закрытые папки стопкой показывает 3D-стол моделями (T-39) — их нарисованный объём глубину не пишет.
+  const pile = usePileLook();
   // Открытые папки, где ещё лежат листы (UNP-A), — вещи стола (автор 27.11): где лежат — `folderAt`,
   // иначе своё место в ряду.
   const foldersKey = useGame((g) => {
@@ -241,8 +248,13 @@ export function DeskLayer({
           };
         }}
       >
-        <Occluders room={room} objects={objects} />
+        <Occluders
+          room={room}
+          objects={objects}
+          ghost={pile === 'code' ? undefined : isPileFolder}
+        />
         <DeskDisc room={room} objects={objects} />
+        <DeskFolders room={room} objects={objects} />
         <Desk
           room={room}
           pose={live}

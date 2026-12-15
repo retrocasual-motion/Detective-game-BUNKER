@@ -46,6 +46,12 @@ writeFileSync(join(dir, laptop, 'src', 'lid_a.jpg'), 'утечка');
 writeFileSync(join(dir, laptop, '_maps_report.json'), 'утечка');
 writeFileSync(join(dir, laptop, '../../sticker_47_v4_rgba_low.png'), 'PNG-sticker');
 writeFileSync(join(dir, laptop, '../../shot_final.png'), 'утечка');
+// Карты папки дела (T-39): два набора и описание рядом, которое отдавать нельзя.
+for (const set of ['full', 'low']) {
+  mkdirSync(join(dir, 'probes/3d/casefolder/textures', set), { recursive: true });
+  writeFileSync(join(dir, 'probes/3d/casefolder/textures', set, 'front2_a.webp'), `WEBP-${set}`);
+}
+writeFileSync(join(dir, 'probes/3d/casefolder/textures/maps.json'), '{}');
 mkdirSync(join(dir, PROPS['recorder-462'].dir, 'pack'), { recursive: true });
 writeFileSync(join(dir, PROPS['recorder-462'].dir, 'pack', 'cass_a.jpg'), 'JPG-cassette');
 
@@ -225,5 +231,26 @@ describe('карты вещей в руках (T-37)', () => {
   it('нет папки медиа (CI) — 404, модель рисует себя сама', async () => {
     const a = await withLaptop(app(join(dir, 'нет')));
     expect((await a.request('/api/prop/laptop-47/pack/lid_a.jpg')).status).toBe(404);
+  });
+
+  it('карты папки дела (T-39) — каждому игроку: папки на столе с первой минуты', async () => {
+    for (const set of ['full', 'low']) {
+      const res = await app().request(`/api/prop/casefolder/${set}/front2_a.webp`);
+      expect(res.status, set).toBe(200);
+      expect(res.headers.get('content-type')).toBe('image/webp');
+      expect(await res.text()).toBe(`WEBP-${set}`);
+    }
+    for (const p of [
+      '/api/prop/casefolder/low/front4_a.webp',
+      '/api/prop/casefolder/low/maps.json',
+      '/api/prop/casefolder/src/front2_a.webp',
+      '/api/prop/casefolder/low/..%2Fmaps.json',
+      '/api/prop/casefolder/low/front2_a.png',
+      '/api/prop/casefolder/pack/front2_a.webp',
+    ])
+      expect((await app().request(p)).status, p).toBe(404);
+    expect(
+      (await app(join(dir, 'нет')).request('/api/prop/casefolder/low/front2_a.webp')).status,
+    ).toBe(404);
   });
 });

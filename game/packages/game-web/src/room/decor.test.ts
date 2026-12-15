@@ -1,7 +1,8 @@
 import type { ContainerId } from '@bunker/shared';
 import { describe, expect, it } from 'vitest';
 import { footprints } from '../desk3d/Occluders.tsx';
-import { overlap, sizeOf } from '../desk3d/world.ts';
+import { allowed, BOOK_BACK, BOOK_TUCK, bookAt, overlap, sizeOf } from '../desk3d/world.ts';
+import { BOOK_W, BOOK_BACK as MODEL_BOOK_BACK } from '../hold/casefolder/folderLook.ts';
 import { roomFor } from './camera.ts';
 import { clipNear, deskObjects, screenRect, stackSpot } from './decor.ts';
 
@@ -174,21 +175,51 @@ describe('стопки игры — на свободном месте стол�
       }
     });
 
-  // Раскрытая папка со стопкой ложится на своё место — оно тоже свободно: и когда остальные папки
-  // ещё закрыты, и когда раскрыты все (у первой папки рядом встаёт короб пачек 29).
+  // Раскрытая папка со стопкой ложится на своё место: и когда остальные папки ещё закрыты, и когда
+  // раскрыты все (у первой папки рядом встаёт короб пачек 29). Папка раскрыта «книгой» (T-39; тест
+  // переписан под неё, прежний мерил одну обложку 25 см): половина со стопкой листов — на свободном
+  // месте; вся «книга» не задевает вещей следователя; под закрытую папку, что лежит в стопке выше,
+  // уходит только край обложки — не дальше 7,5 см, и перечень на изнанке остаётся виден.
   for (const id of all)
     for (const opened of [[id], all])
       it(`раскрытая папка ${id}: ${opened.length === 1 ? 'остальные закрыты' : 'раскрыты все'}`, () => {
-        const busy = footprints(r, deskObjects(r, col, [], opened, 'none', 'envelope', 'none'));
+        const objects = deskObjects(r, col, [], opened, 'none', 'envelope', 'none');
+        const pile = (o: (typeof objects)[number]) =>
+          /^envelope-(protocols|scene|bunker)$/.test(o.key);
+        const things = footprints(
+          r,
+          objects.filter((o) => !pile(o)),
+        );
+        const closed = footprints(r, objects.filter(pile));
+        const busy = [...things, ...closed];
         const at = stackSpot(id);
         if (!at) throw new Error(`нет места: ${id}`);
         const [w, d] = sizeOf('folder');
-        const rect = { x: at[0], z: at[1], w, d, rot: 0 };
-        expect(busy.filter((b) => overlap(rect, b))).toEqual([]);
+        const book = { ...bookAt({ x: at[0], z: at[1] }, 0), w, d, rot: 0 };
+        expect(things.filter((b) => overlap(book, b))).toEqual([]);
+        // Задняя обложка (правая половина «книги») и стопка на ней — свободны целиком.
+        const back = { x: at[0], z: at[1], w: 0.24, d, rot: 0 };
+        expect(busy.filter((b) => overlap(back, b))).toEqual([]);
         const [sw, sd] = sizeOf('sheet');
         const stack = { x: at[0] + 0.018, z: at[1] + 0.006, w: sw + 0.01, d: sd + 0.01, rot: 0 };
         expect(busy.filter((b) => overlap(stack, b))).toEqual([]);
+        // Край обложки под закрытой папкой — не шире `BOOK_TUCK` (8,5 см из 24, считая запас следа
+        // в 1 см): по тому же правилу стол разрешает положить «книгу» (`allowed`) — отпущенная на
+        // своём месте, она с него не съезжает.
+        expect(allowed({ ...book, cover: BOOK_TUCK }, { inside: () => true, blocked: busy })).toBe(
+          true,
+        );
+        const left = book.x - w / 2;
+        for (const b of closed.filter((q) => overlap(book, q)))
+          expect(b.x + b.w / 2 - left).toBeLessThanOrEqual(BOOK_TUCK);
+        // Когда раскрыты все — закрытых папок нет, «книга» свободна целиком.
+        if (opened.length > 1) expect(busy.filter((b) => overlap(book, b))).toEqual([]);
       });
+
+  it('«книга» на столе — та же, что у модели: ширина и место задней обложки', () => {
+    expect(sizeOf('folder')[0]).toBeCloseTo(BOOK_W, 3);
+    expect(BOOK_BACK).toBeCloseTo(MODEL_BOOK_BACK, 4);
+  });
 });
 
 describe('закрытые папки стопкой: до каждой можно дотянуться', () => {

@@ -12,7 +12,9 @@ import { holdPart, setPartCursor, useSpot } from './Held3D.tsx';
  * вскрыть (тачпад, запасной путь). Пока клапан держат, вещь не вращается (`holdPart`); протяжка
  * мимо клапана, как прежде, крутит вещь.
  *
- * `apply(t)` ставит часть по доле открытия 0…1; `onOpen` — когда открыто до конца.
+ * `apply(t)` ставит часть по доле открытия 0…1; `onOpen` — когда открыто до конца. `run` — свой ход
+ * вскрытия (папка дела: ход обложки принадлежит её модели, T-39): вместо общего доезда часть
+ * доводит он, с того места, где она сейчас; вскрыто — когда он закончился.
  */
 
 /** Наведение: насколько клапан приподнимается. */
@@ -41,21 +43,40 @@ export function usePull({
   testId,
   onOpen,
   apply,
+  run,
 }: {
   id: string;
   label: string;
   testId: string;
   onOpen: () => void;
   apply: (t: number) => void;
+  run?: () => Promise<unknown>;
 }): Pull {
   const invalidate = useThree((s) => s.invalidate);
   const anchor = useRef<Group>(null);
   const [hover, setHover] = useState(false);
-  const st = useRef({ now: 0, to: 0, dragging: false, opening: false, done: false });
+  const st = useRef({
+    now: 0,
+    to: 0,
+    dragging: false,
+    opening: false,
+    done: false,
+    running: false,
+  });
   const open = useRef(onOpen);
   open.current = onOpen;
   const put = useRef(apply);
   put.current = apply;
+  const own = useRef(run);
+  own.current = run;
+  // Вещь убрали из рук посреди своего хода — вскрытие не засчитывается.
+  const live = useRef(true);
+  useEffect(
+    () => () => {
+      live.current = false;
+    },
+    [],
+  );
 
   const fire = () => {
     if (st.current.done) return;
@@ -75,6 +96,15 @@ export function usePull({
       fire();
       return;
     }
+    if (own.current) {
+      s.running = true;
+      void own.current().then(() => {
+        if (!live.current) return;
+        s.now = 1;
+        fire();
+      });
+      return;
+    }
     invalidate();
   };
 
@@ -84,6 +114,8 @@ export function usePull({
 
   useAnimate((dt) => {
     const s = st.current;
+    // Свой ход вскрытия: часть ведёт он.
+    if (s.running) return false;
     const target = s.opening ? 1 : s.dragging ? s.to : hover ? HOVER_T : 0;
     // За мышью — почти сразу, сам — плавно.
     const k = 1 - Math.exp(-dt * (s.dragging ? 30 : s.opening ? 9 : 14));

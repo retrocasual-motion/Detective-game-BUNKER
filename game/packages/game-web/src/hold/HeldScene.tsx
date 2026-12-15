@@ -31,6 +31,7 @@ import {
   sheetPages,
 } from '../viewer/bundles.ts';
 import { CAMERA_FOCUS, CAMERA_FRAME, CameraDevice } from './cameraModel.tsx';
+import { CaseFolderModel, FOLDER_FRAME, useFolderMedia } from './caseFolderHeld.tsx';
 import { CASSETTE_ID, CassetteHeld } from './cassette.tsx';
 import Held3D, { afterLeaving, type Focus } from './Held3D.tsx';
 import { LAPTOP_FRAME, LaptopModel } from './laptop.tsx';
@@ -57,6 +58,7 @@ export default function HeldThing({ held }: { held: Held }) {
   const openedIds = useGame((g) => (g.state ? openedOf(g.state) : NONE));
   const close = () => useGame.getState().hold(null);
   const titles = new Map(materials.map((m) => [m.id, m.title]));
+  const folderMaps = useFolderMedia();
 
   if (held.type === 'bag') return <BagHeld id={held.id} inBox={!!held.inBox} />;
   if (held.type === 'piece') return <PieceHeld id={held.id} />;
@@ -121,11 +123,15 @@ export default function HeldThing({ held }: { held: Held }) {
       }
       afterLeaving(() => useGame.getState().openContainer(held.id));
     };
+    // Папка дела — модель (T-39): вертят со всех сторон; нет карт (CI) — прежняя, нарисованная кодом.
+    if (folder && folderMaps === undefined) return null;
+    const model = folder && folderMaps === true;
     return (
       <Held3D
         key={`sealed-${held.id}`}
-        mode={box ? 'free' : 'flip'}
+        mode={box || model ? 'free' : 'flip'}
         half={[1.6, 1.2]}
+        {...(model ? { prop: FOLDER_FRAME } : {})}
         label={
           held.id === 'seized'
             ? `Короб вещдоков «${c.label}»`
@@ -150,6 +156,8 @@ export default function HeldThing({ held }: { held: Held }) {
           <Box items={items} onOpen={open} title="Изъятое" note="При осмотре места · 5 предметов" />
         ) : box ? (
           <Box items={items} onOpen={open} />
+        ) : model ? (
+          <CaseFolderModel id={held.id} onOpen={open} />
         ) : folder ? (
           <CaseFolder title={c.label} items={items} onOpen={open} />
         ) : (

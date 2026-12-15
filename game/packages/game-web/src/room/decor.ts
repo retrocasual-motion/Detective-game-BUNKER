@@ -3,6 +3,7 @@ import {
   CONTAINERS,
   type ContainerId,
   EPILOGUE_ID,
+  FOLDER_IDS,
   NEWSPAPER_ID,
 } from '@bunker/shared';
 import { type PartColor, PHONE_IDLE, type PhoneLook, phoneParts } from '../deskphone/model.ts';
@@ -288,12 +289,15 @@ type EnvelopeId = Exclude<ContainerId, 'personal' | 'bank'>;
 /** Папки дела (FM-B, вместо конвертов A-260). */
 const ENVELOPE_ORDER = ['bunker', 'scene', 'protocols'] as const;
 const ENVELOPE_AT: Record<EnvelopeId, [number, number]> = {
-  // Где ложится раскрытая папка со своей стопкой (VZ-A): свободное место перед игроком, правее
-  // стопки закрытых папок, — каждая чуть в стороне от другой (стол кадра комнаты 1,88 × 0,92 м,
-  // T-34g). Закрытые папки лежат стопкой — FOLDER_PILE_AT.
-  bunker: [0.27, 0.69],
-  scene: [0.4, 0.72],
-  protocols: [0.33, 0.655],
+  // Где ложится стопка листов раскрытой папки (VZ-A) — середина её задней обложки: свободное место
+  // перед игроком, правее стопки закрытых папок (стол кадра комнаты 1,88 × 0,92 м, T-34g). Папка
+  // раскрыта «книгой» (T-39): обложка уходит влево ещё на 25 см — между стопкой закрытых папок и
+  // телефоном место одно, поэтому папки ложатся друг на друга со сдвигом к игроку, а не вбок, а край
+  // обложки заходит под свес закрытой папки, лежащей выше в стопке (на 2–6 см; `decor.test.ts`).
+  // Закрытые папки лежат стопкой — FOLDER_PILE_AT.
+  bunker: [0.432, 0.7575],
+  scene: [0.426, 0.7175],
+  protocols: [0.42, 0.6775],
   // Короб вещдоков «Изъятое» (автор 25.11: устройства в тонком конверте — «невозможно физически»)
   // — у стены между лампой и компьютером; вскрыли — устройства ложатся тут же.
   seized: [-0.13, 0.175],
@@ -332,6 +336,8 @@ const INVENTORY_AT: [number, number] = [-0.62, 0.585];
  * закладка с названием у дальнего края.
  */
 const FOLDER: [number, number] = [0.24, 0.305];
+/** Закладка папки: вылет вбок, начало и конец от дальнего края, м (`casefolder.js`, `TAB`). */
+const FOLDER_TAB: [number, number, number] = [0.0125, 0.0304, 0.1097];
 /** Короб вещдоков 42 × 32 × 20 см: в нём ноутбук, радиопост, камера, телефон, ручка. */
 const SEIZED_BOX: [number, number, number] = [0.42, 0.32, 0.2];
 
@@ -609,7 +615,16 @@ export function deskObjects(
         label: `Папка «${c?.label ?? id}» — открыть`,
         boxes: [
           box(x, z, FOLDER[0], FOLDER[1], 0.006, col('--color-case-folder'), lift),
-          box(x - FOLDER[0] / 3, far - 0.008, 0.09, 0.018, 0.006, col('--color-case-folder'), lift),
+          // Закладка — сбоку у дальнего края, как у модели папки (T-39).
+          box(
+            x + FOLDER[0] / 2 + FOLDER_TAB[0] / 2,
+            far + (FOLDER_TAB[1] + FOLDER_TAB[2]) / 2,
+            FOLDER_TAB[0],
+            FOLDER_TAB[2] - FOLDER_TAB[1],
+            0.001,
+            col('--color-case-folder'),
+            lift,
+          ),
           // Обрез стопки листов внутри — чуть светлее картона.
           box(
             x,
@@ -1233,6 +1248,8 @@ export function drawObjects(
   light: Shade = shade,
   /** Диск на столе показан моделью (T-38) — кругом здесь не рисуется. */
   discModel = false,
+  /** Закрытые папки дела показаны моделями на 3D-столе (T-39) — здесь не рисуются. */
+  folderModel = false,
 ): void {
   const ctx = prepare(canvas, r);
   if (!ctx) return;
@@ -1241,6 +1258,8 @@ export function drawObjects(
     deskObjects(r, col, inbox, opened, epilogue, disc, bank, drive, phone, lamp, folders, absent),
     pose.eye,
   )) {
+    // Закрытая папка дела — моделью на 3D-столе: здесь остаются её место, щелчок и бирка.
+    if (folderModel && FOLDER_IDS.has(o.key.replace(/^envelope-/, '') as ContainerId)) continue;
     const cut = frames && !!o.photo;
     ctx.globalCompositeOperation = cut ? 'destination-out' : 'source-over';
     const paint = (poly: Poly) => fill(ctx, cut ? { ...poly, color: '#000000' } : poly, pose, r);

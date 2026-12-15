@@ -313,7 +313,10 @@ export function createApp({
   app.get('/api/prop/:thing/:set/:file', async (c) => {
     const m = propFile(c.req.param('thing'), c.req.param('set'), c.req.param('file'));
     if (!m || !mediaDir) return c.notFound();
-    if (!(await mine(c.get('player'))).some((x) => x.id === m.material)) return c.notFound();
+    // Материал null — вещь у каждого игрока с первой минуты (папки дела, T-39).
+    const need = m.material;
+    if (need !== null && !(await mine(c.get('player'))).some((x) => x.id === need))
+      return c.notFound();
     const file = join(mediaDir, m.path);
     const size = (await stat(file).catch(() => null))?.size;
     if (size === undefined) return c.notFound();

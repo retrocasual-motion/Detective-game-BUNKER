@@ -24,17 +24,20 @@ import type { Rect } from './world.ts';
  */
 
 type Box = DeskObject['boxes'][number];
+const PILE_FOLDER = /^envelope-(?:protocols|scene|bunker)$/;
 
 /** Следы вещей следователя на столе (м, с поворотом) — запретная часть зоны улик. */
 export function footprints(room: Room, objs: DeskObject[], margin = 0.01): Rect[] {
   const { p } = room;
   // Плоское (открытая папка, VZ-A) — не преграда: на нём лежит стопка.
   return objs.flatMap((o) =>
-    (o.flat ? [] : o.boxes).map((b) => {
+    (o.flat ? [] : o.boxes).map((b): Rect => {
       const w = (b.max[0] - b.min[0]) / p + margin * 2;
       const d = (b.max[2] - b.min[2]) / p + margin * 2;
       const cx = (b.min[0] + b.max[0]) / 2;
       const cz = (b.min[2] + b.max[2]) / 2;
+      // Закрытая папка стопки: под её свес заходит край обложки раскрытой «книги» (T-39c).
+      if (PILE_FOLDER.test(o.key)) return { x: cx / p, z: cz / p, w, d, rot: 0, tuck: true };
       if (!b.yaw || !b.pivot) return { x: cx / p, z: cz / p, w, d, rot: 0 };
       const [px, pz] = b.pivot;
       const c = Math.cos(b.yaw);
@@ -46,7 +49,7 @@ export function footprints(room: Room, objs: DeskObject[], margin = 0.01): Rect[
   );
 }
 
-function DepthBox({ b }: { b: Box }) {
+function DepthBox({ b, ghost = false }: { b: Box; ghost?: boolean }) {
   const w = b.max[0] - b.min[0];
   const h = b.max[1] - b.min[1];
   const d = b.max[2] - b.min[2];
@@ -63,7 +66,9 @@ function DepthBox({ b }: { b: Box }) {
         onPointerOver={(e) => e.stopPropagation()}
       >
         <boxGeometry args={[w, h, d]} />
-        <meshBasicMaterial colorWrite={false} />
+        {/* «Призрак» — вещь показана моделью на этом же холсте (закрытые папки, T-39): глубину пишет
+            сама модель, а объём остаётся для мыши. */}
+        <meshBasicMaterial colorWrite={false} depthWrite={!ghost} depthTest={!ghost} />
       </mesh>
     </group>
   );
@@ -119,7 +124,16 @@ function RoomLamps({ room, meta }: { room: Room; meta: RoomLight }) {
  * Свет вещей стола (T-38): с карты света стола (`deskLight.ts`) — лист у лампы светлее листа в тени
  * монитора, как в кадре комнаты. Нет карты (CI, чужая машина) — прежний ровный свет прототипа.
  */
-export function Occluders({ room, objects }: { room: Room; objects: DeskObject[] }) {
+export function Occluders({
+  room,
+  objects,
+  ghost,
+}: {
+  room: Room;
+  objects: DeskObject[];
+  /** Вещи, которые 3D-стол показывает моделью сам: их объём глубину не пишет. */
+  ghost?: (key: string) => boolean;
+}) {
   // Абажур — четвёртая коробка лампы (основание, ступенька, стойка, абажур).
   const lamp = objects.find((o) => o.key === 'lamp')?.boxes[3];
   const lampOn = useLamp((l) => l.on);
@@ -189,7 +203,7 @@ export function Occluders({ room, objects }: { room: Room; objects: DeskObject[]
         // Плоское под листами не заслоняет их: рисуется столом, листы — поверх.
         (o.flat ? [] : o.boxes).map((b, k) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: коробки предмета постоянны
-          <DepthBox key={`${o.key}-${k}`} b={b} />
+          <DepthBox key={`${o.key}-${k}`} b={b} ghost={ghost?.(o.key)} />
         )),
       )}
     </group>

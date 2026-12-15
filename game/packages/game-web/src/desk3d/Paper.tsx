@@ -11,17 +11,19 @@ import {
   Quaternion,
   Vector3,
 } from 'three';
+import { folderSection } from '../hold/casefolder/folderLook.ts';
 import { paintTexture } from '../hold/texture.ts';
 import { reducedMotion } from '../motion.ts';
 import { ROOM_M } from '../room/camera.ts';
 import { FONT_UI } from '../theme/fonts.ts';
+import { FOLDER_BLOB, useDeskFolder } from './DeskFolder.tsx';
 import { DeviceBox } from './DeviceBox.tsx';
 import { DESK_MODELS, DeviceModel } from './DeviceModel.tsx';
 import { blobShadow, deskLampK, deskLight, deskPatch, sceneKey, thingLight } from './deskLight.ts';
 import { lampShadow, SHADOW_K, sheetShadowShift } from './deskMap.ts';
 import { hasSheetMaps, type SheetLook, sheetLook } from './sheetMaps.ts';
 import { softDesk } from './soft.ts';
-import { DRAPE_NX, DRAPE_NY, type Piece } from './world.ts';
+import { BOOK_BACK, DRAPE_NX, DRAPE_NY, FOLDER_PREFIX, type Piece } from './world.ts';
 
 /**
  * 3D-стол: лист (вещь из конверта) на столе. Куда ему встать, говорит `target`
@@ -128,12 +130,13 @@ function paintFace(piece: Piece, title: string, body: string): CanvasTexture {
     ({ ctx, w, h, text }) => {
       const m = w * 0.08;
       if (folder) {
-        // Раскрытая папка дела (автор 27.11 — вещь стола): картон, корешок слева темнее, название у
-        // дальнего края — чья стопка, видно, даже когда листы лежат сверху.
+        // Раскрытая папка дела без модели (нет карт, нет видеокарты): картон «книгой» — обложка слева,
+        // корешок посередине темнее, название у дальнего края правой половины — чья стопка, видно,
+        // даже когда листы лежат сверху.
         ctx.fillStyle = FOLDER_EDGE;
-        ctx.fillRect(0, 0, w * 0.065, h);
+        ctx.fillRect(w * 0.485, 0, w * 0.03, h);
         ctx.fillStyle = 'rgb(0 0 0 / 0.55)';
-        text(title, w * 0.1, h * 0.012, w * 0.86, `600 26px ${FONT_UI}`, 30);
+        text(title, w * 0.54, h * 0.012, w * 0.44, `600 26px ${FONT_UI}`, 30);
         return;
       }
       ctx.fillStyle = '#1d1d1d';
@@ -260,7 +263,7 @@ const BLOB: Record<string, { cr: number; soft: number; touch: number }> = {
   radio: { cr: 0.004, soft: 0.03, touch: 0.62 },
   clipboard: { cr: 0.012, soft: 0.006, touch: 0.42 },
   notebook: { cr: 0.006, soft: 0.008, touch: 0.5 },
-  folder: { cr: 0.008, soft: 0.006, touch: 0.42 },
+  folder: FOLDER_BLOB,
 };
 const BLOB_FLAT = { cr: 0.003, soft: 0.008, touch: 0.32 };
 /** Вещь в руке (приподнята на `LIFT`): тень мягче и заметнее — видно, что взята. */
@@ -342,17 +345,32 @@ export function Paper({
       delete gl.domElement.dataset[`sheet${piece.id}`];
     };
   }, [piece.id, isDevice, gl]);
-  const painted = !isDevice && look === null;
+  const group = useRef<Group>(null);
+  const shadow = useRef<Mesh>(null);
+  // Свет стола с карты (T-38): числа вещи — общие для её материалов; тень — пятно касания и полоса от лампы.
+  const light = useMemo(thingLight, []);
+  // Раскрытая папка дела — модель «книгой» (T-39): undefined — строится (папка пока не показана),
+  // null — модели не будет: картон рисуется кодом.
+  const fold = useDeskFolder(
+    piece.kind === 'folder' ? folderSection(piece.id.slice(FOLDER_PREFIX.length)) : null,
+    light,
+    true,
+  );
+  useEffect(() => {
+    if (piece.kind !== 'folder' || fold === undefined) return;
+    // Отметка для проверок: папка легла моделью или (нет карт, нет видеокарты) картоном.
+    gl.domElement.dataset[`book${piece.id.slice(FOLDER_PREFIX.length)}`] = fold ? 'model' : 'code';
+    return () => {
+      delete gl.domElement.dataset[`book${piece.id.slice(FOLDER_PREFIX.length)}`];
+    };
+  }, [piece.kind, piece.id, fold, gl]);
+  const painted = !isDevice && look === null && !fold && fold !== undefined;
   // biome-ignore lint/correctness/useExhaustiveDependencies: зависит только от вида и размера
   const face = useMemo(
     () => (painted ? paintFace(piece, title, body) : null),
     [painted, piece.id, piece.kind, title, body],
   );
   useEffect(() => () => face?.dispose(), [face]);
-  const group = useRef<Group>(null);
-  const shadow = useRef<Mesh>(null);
-  // Свет стола с карты (T-38): числа вещи — общие для её материалов; тень — пятно касания и полоса от лампы.
-  const light = useMemo(thingLight, []);
   const lit = useMemo(
     () => (m: Material | null) => {
       if (m) deskPatch(m, light);
@@ -390,6 +408,8 @@ export function Paper({
   const shape = useRef<Mesh>(null);
   /** Для каких источников сцены собраны программы материалов «в руке» (`sceneRev`). */
   const warm = useRef(-1);
+  // Программы обоих видов модель папки собрала сама, в фоне.
+  if (fold && warm.current < 0) warm.current = fold.rev;
   // Бумага картинки может быть короче места листа (оторванная половина): ложится дальним краем к краю.
   const PW = look ? W * (look.w / piece.w) : W;
   const PD = look ? W * (look.d / piece.w) : D;
@@ -404,7 +424,7 @@ export function Paper({
   // Показать или спрятать — кадр сразу (холст рисует по требованию).
   const redraw = useThree((st) => st.invalidate);
   // biome-ignore lint/correctness/useExhaustiveDependencies: кадр — именно когда сменилось `hidden`
-  useEffect(() => redraw(), [hidden, look, redraw]);
+  useEffect(() => redraw(), [hidden, look, fold, redraw]);
   // В руке — рисуется после всего и поверх (автор 24.11: лист, вытянутый из-под камеры, на подъёме
   // проходил сквозь неё — поднимается он плавно, а сверху оказывается сразу). Перед первой своей
   // частью очищает глубину: соседние вещи её не заслоняют, свои части — по глубине между собой.
@@ -609,6 +629,7 @@ export function Paper({
       !hidden &&
       (!isDevice || boxed || modelReady.current) &&
       look !== undefined &&
+      fold !== undefined &&
       !(!start && performance.now() - born.current < 500 && pos.distanceToSquared(target.pos) > 1);
     // Холст рисует по требованию (D3-12): пока вещь движется — следующий кадр.
     if (
@@ -749,6 +770,16 @@ export function Paper({
                 warm.current = rev;
               }}
             />
+          </>
+        ) : fold ? (
+          <>
+            {/* Объём для мыши и первая часть вещи (очистка глубины в руке): сам ничего не рисует. */}
+            <mesh {...handlers}>
+              <boxGeometry args={[W, T, D]} />
+              <meshBasicMaterial colorWrite={false} depthWrite={false} />
+            </mesh>
+            {/* Модуль отсчитывает от середины задней обложки, низ — на столе. */}
+            <primitive object={fold.g} scale={p} position={[BOOK_BACK * p, -T / 2, 0]} />
           </>
         ) : (
           // Лист — одна гнущаяся плоскость (бумага тонкая: торец не нужен).

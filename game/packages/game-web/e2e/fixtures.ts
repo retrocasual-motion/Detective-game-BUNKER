@@ -160,6 +160,8 @@ export async function deskSettled(page: Page) {
  * дождаться, пока оно легло (точка на экране перестала меняться), и щёлкнуть по нему.
  */
 export async function takeDevice(page: Page, id: string) {
+  // После `page.reload()` комната ещё может быть не показана — мышь её не берёт (см. `roomShown`).
+  await roomShown(page);
   await deskSettled(page);
   const at = () =>
     page.evaluate((i) => (window as unknown as { __desk?: DeskHook }).__desk?.grab(i) ?? null, id);

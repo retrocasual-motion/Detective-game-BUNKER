@@ -313,7 +313,10 @@ test('папка — вещь стола (автор 27.11): тянут папк
 }) => {
   // Три протяжки и перезагрузка: на машине CI (программная графика) дольше 30 с.
   test.slow();
-  // Соседняя папка открыта — на её месте больше нет закрытой папки (она преграда), есть куда тянуть.
+  // Соседние папки открыты — закрытых на столе больше нет (они преграда), есть куда тянуть. Папка
+  // раскрыта «книгой» 49 см (прогон, этап 7; T-39c): рядом с закрытой ей двигаться некуда — тест
+  // переписан: прежде хватало открыть одну соседнюю.
+  await spill(page, 'bunker');
   await spill(page, 'scene');
   await spill(page, 'protocols');
   await page.waitForTimeout(1200);
@@ -328,7 +331,7 @@ test('папка — вещь стола (автор 27.11): тянут папк
   const moved = savedPut(page);
   await page.mouse.move(g.x, g.y);
   await page.mouse.down();
-  // К середине стола (слева — соседняя закрытая папка, сквозь неё не пройти).
+  // К середине стола.
   await page.mouse.move(g.x - 260, g.y - 60, { steps: 25 });
   await page.waitForTimeout(400);
   await page.mouse.up();
@@ -349,7 +352,9 @@ test('папка — вещь стола (автор 27.11): тянут папк
   const one = savedPut(page);
   await page.mouse.move(s.x, s.y);
   await page.mouse.down();
-  await page.mouse.move(s.x + 120, s.y - 60, { steps: 15 });
+  // Вправо и к игроку: дальше от игрока — короба у стены, лист встал бы рядом с ними, почти где был
+  // («книга» шире прежней папки и после протяжки лежит ближе к коробам).
+  await page.mouse.move(s.x + 120, s.y + 80, { steps: 15 });
   await page.waitForTimeout(400);
   await page.mouse.up();
   await one;
@@ -368,7 +373,7 @@ test('папка — вещь стола (автор 27.11): тянут папк
   await page.waitForTimeout(400);
   await page.mouse.up();
   await page.waitForTimeout(800);
-  await expect.poll(async () => (await folders(page)).length).toBe(2);
+  await expect.poll(async () => (await folders(page)).length).toBe(3);
   await toWall(page);
   await expect(sheet(page, '33')).toHaveCount(0);
   await page.keyboard.press('ArrowDown');

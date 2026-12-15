@@ -118,6 +118,9 @@ test('«звук ⏭ / ⏮» — по видимым полосам: крупн�
 test('пуск идёт по записи; метка сохраняется; снимки стойки; Esc — снова в руках', async ({
   page,
 }) => {
+  // Перезагрузка и стойка-модель в руках дважды: на программной графике (CI, автотесты) — 25–31 с,
+  // впритык к 30 (прогон, этапы 5–6); как у теста стола с перезагрузкой (`desk3d.spec`).
+  test.slow();
   await radioUp(page);
   const before = (await page.getByTestId('radio-counter').textContent()) ?? '';
   await pressKey(page, 'radio-play');
