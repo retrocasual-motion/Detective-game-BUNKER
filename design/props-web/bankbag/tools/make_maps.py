@@ -1,7 +1,7 @@
 # make_maps.py — карты пакета банка «Aspen Bank · содержимое сейфовой ячейки» (вид BB-1, выбор автора 15.12.2026).
 # Запуск:  python -E -P -X utf8 make_maps.py <gen> <out> [<label.webp>] [<logo.png>]
 #   gen — папка исходников NB3: BF-1_front_blank.jpg (лицо без печати), BF-2_back_blank.jpg (оборот), BF-3_hand.jpg (записи рукой и подписи),
-#         BF-4_count.jpg (тот же лист, в последней строке «3» вместо «2»; пока файла нет — графа «Вложений» остаётся пустой: в пакете три вещи)
+#         (BF-4_count.jpg — тот же лист с «3» в последней строке — не используется с 16.12: кассета стоит в диктофоне, вложений два, «2» берётся из BF-3)
 #   out — куда писать карты и bankbag.json (всё одним файлом: у артефакта предел по числу файлов)
 # Печать формы и знак — вёрстка кодом по фото (точный текст по канону L460); рука — фото NB3, наложена умножением; полоса вскрытия —
 # цвет и свет из фото, микротекст генератора (псевдоанглийский) заменён повтором названия банка.
@@ -160,12 +160,7 @@ def put(box, slot, capmm, widthmm=None, dy=0.0, cx=None):
 REF = left[1][3] - left[1][1] - 29                                    # высота слова «Денвер» с выносными — мера письма
 SZ = {}
 for name, b in zip(('box', 'branch', 'renter', 'date'), left): SZ[name] = put(b, name, 9.5, dy=1.0)
-f4 = os.path.join(gen, 'BF-4_count.jpg')                             # число вложений — 3 (лист, диктофон, кассета): цифра той же рукой отдельным кадром NB3
-if os.path.exists(f4):
-    hand = rd(f4); hl = lum(hand); paper = blur(cv2.dilate(hl, np.ones((25, 25), np.uint8)), 12)
-    dark = ((paper - hl) > 26).astype(np.uint8); dark[:, :int(hand.shape[1] * 0.06)] = 0; dark[:, int(hand.shape[1] * 0.94):] = 0; dark[:int(hand.shape[0] * 0.08)] = 0; dark[int(hand.shape[0] * 0.93):] = 0
-    SZ['count'] = put(pieces(0, int(hand.shape[1] * 0.58))[-1], 'count', 9.5, dy=1.0)
-else: print('BF-4_count.jpg нет — графа «Вложений» пустая')
+SZ['count'] = put(left[4], 'count', 9.5, dy=1.0)                      # число вложений — 2 (лист и диктофон с кассетой; K2, выбор автора 16.12): пятая запись того же листа BF-3
 SZ['sig_bank'] = put(right[0], 'sig_bank', 0, widthmm=36.0, dy=3.5, cx=(SLOT['sig_bank'][0] + SLOT['sig_bank'][2]) / 2)
 SZ['sig_bureau'] = put(right[1], 'sig_bureau', 0, widthmm=38.0, dy=4.0, cx=(SLOT['sig_bureau'][0] + SLOT['sig_bureau'][2]) / 2)
 META['hand_mm'] = SZ; print('рука, мм', SZ)
