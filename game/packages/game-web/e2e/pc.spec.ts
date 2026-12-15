@@ -81,9 +81,9 @@ test('папка «Материалы программы» (ART-96): плитк�
   await closeFilm(page);
   await icon(page, 'Материалы программы').dblclick();
   const folder = page.getByTestId('pc-folder');
-  await expect(page.getByTestId('pc-folder-path')).toHaveText(
-    'C:\\Дело 09-1128\\Материалы программы',
-  );
+  // Путь — «крошками» (ART-103): строки-адреса больше нет.
+  await expect(page.getByTestId('os-crumbs')).toHaveText('Рабочий стол › Материалы программы');
+  await expect(win(page, 'Проводник — Материалы программы')).toBeVisible();
   await expect(page.getByTestId('pc-folder-count')).toHaveText('Объектов: 9');
   // Плитка: кадр, имя, длительность.
   await expect(folder).toHaveAttribute('data-view', 'tiles');
@@ -136,6 +136,52 @@ test('папка «Материалы программы» (ART-96): плитк�
   await page.keyboard.press('Escape');
   await expect(sheet(page, 'L970')).toHaveCount(0);
   await expect(page.getByTestId('inbox-L970')).toHaveCount(0);
+});
+
+test('проводник компьютера (ART-103): дерево, «крошки», «▲» и «◀»; почта и сервер из дерева открываются своими окнами', async ({
+  page,
+}) => {
+  await grant(page, DISC);
+  await pcUp(page);
+  await closeFilm(page);
+  await icon(page, 'Материалы программы').dblclick();
+  const folder = page.getByTestId('pc-folder');
+  const tree = page.getByTestId('os-tree');
+  await expect(tree.locator('button')).toHaveText([
+    'Рабочий стол',
+    'Материалы программы',
+    'Почта',
+    'Прил. 7 · Сервер VL-31 (D:)',
+  ]);
+  await expect(page.getByTestId('os-tree-folder')).toHaveAttribute('data-on', 'true');
+  await expect(page.getByTestId('os-back')).toBeDisabled();
+  // «▲» — на рабочий стол: в списке его значки, переключателя вида нет.
+  await page.getByTestId('os-up').click();
+  await expect(folder).toHaveAttribute('data-place', 'desk');
+  await expect(win(page, 'Проводник — Рабочий стол')).toBeVisible();
+  await expect(page.getByTestId('os-crumbs')).toHaveText('Рабочий стол');
+  await expect(page.getByTestId('os-up')).toBeDisabled();
+  await expect(page.getByTestId('pc-view-table')).toHaveCount(0);
+  await expect(page.getByTestId('pc-desk-list').locator('tbody tr')).toHaveCount(4);
+  await expect(page.getByTestId('pc-folder-count')).toHaveText('Объектов: 4');
+  // Двойной щелчок по папке в списке — внутрь; «◀» — назад на рабочий стол; «крошка» — тоже переход.
+  await page.getByTestId('pc-desk-folder').dblclick();
+  await expect(folder).toHaveAttribute('data-place', 'folder');
+  await page.getByTestId('os-back').click();
+  await expect(folder).toHaveAttribute('data-place', 'desk');
+  await page.getByTestId('os-tree-folder').click();
+  await page.getByTestId('os-crumb-Рабочий стол').click();
+  await expect(folder).toHaveAttribute('data-place', 'desk');
+  // Место проводника сохраняется: отошли, вернулись — рабочий стол.
+  await page.keyboard.press('Escape');
+  await pcUp(page);
+  await expect(folder).toHaveAttribute('data-place', 'desk');
+  // «Почта» и сервер в дереве — свои окна, не папки.
+  await page.getByTestId('os-tree-mail').click();
+  await expect(page.getByTestId('pc-mail')).toBeVisible();
+  await page.getByTestId('pc-task-folder').click();
+  await page.getByTestId('os-tree-terminal').click();
+  await expect(win(page, SERVER)).toBeVisible();
 });
 
 test('проигрыватель (ART-96 п. 3): шкала, время, «в начало · стоп · пуск», громкость; расшифровки нет — субтитры', async ({

@@ -5,6 +5,7 @@ import {
   MEDIA,
   pieceMedia,
   propFile,
+  roomFile,
   sheetMedia,
   stubNames,
 } from './media.ts';
@@ -95,5 +96,15 @@ describe('картинки листов, обрывка и диска (T-38)', (
   it('диск — по конверту с диском (52)', () => {
     expect(MEDIA['disc-top']?.material).toBe('52');
     expect(MEDIA['disc-wear']?.material).toBe('52');
+  });
+
+  it('картинки экранов (знак бюро, фон входа ноутбука) — по своим именам; чужое имя — нет', () => {
+    expect(roomFile('bureau_mark.png')?.path).toBe('design_ui/letter/mark.png');
+    expect(roomFile('laptop_lock_bg.png')).toEqual({
+      path: 'design_ui/pc/gen/LG_bg_mountains_dusk.png',
+      type: 'image/png',
+    });
+    expect(roomFile('LG_bg_mountains_dusk.png')).toBeNull();
+    expect(roomFile('toString')).toBeNull();
   });
 });

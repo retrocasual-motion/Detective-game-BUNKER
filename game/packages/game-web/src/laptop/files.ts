@@ -26,6 +26,8 @@ export interface LapFile {
   material: string;
   /** Текст файла (Markdown). */
   body: string;
+  /** Сохранённая страница: название из её шапки — для вкладки браузера. */
+  title?: string;
   children?: LapFile[];
 }
 
@@ -145,12 +147,19 @@ export function buildLaptop(materials: readonly Mat[]): Laptop | null {
   });
 
   const savedName = /Файл `([^`]+)`/.exec(l564)?.[1] ?? 'the-signal_03-11-2008.htm';
-  const savedPage =
+  const savedText =
     l564
       .split(/\n---\n/)
       .slice(1)
       .join('\n---\n')
       .trim() || afterTitle(l564);
+  // Шапка страницы (L564: «Шапка страницы: **The Signal** · the-signal-news.com · независимые
+  // новости.») — на самой странице, как в образце `S31_BR.png`: название и строка под ним.
+  const head = /Шапка страницы:\s*\*\*([^*]+)\*\*\s*·\s*([^\n]+?)\.?\s*$/m.exec(
+    l564.split(/\n---\n/)[0] ?? '',
+  );
+  const savedTitle = head?.[1]?.trim();
+  const savedPage = head ? `# ${savedTitle}\n\n${head[2]}\n\n${savedText}` : savedText;
 
   const folder = (name: string, children: LapFile[], modified?: string): LapFile => ({
     path: name,
@@ -211,6 +220,7 @@ export function buildLaptop(materials: readonly Mat[]): Laptop | null {
           modified: date('Сохранённое'),
           material: 'L564',
           body: savedPage,
+          title: savedTitle,
         },
       ],
       date('Сохранённое'),

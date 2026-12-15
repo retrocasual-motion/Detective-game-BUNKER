@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { LAPTOP_OPTS, PEN_OPTS } from '../hold/props/opts.ts';
 import { roomLight } from '../hold/props/roomLight.ts';
 import { type PropGroup, type PropOpts, propMedia } from '../hold/props/useProp.ts';
+import { warmLockBg } from '../laptop/lockBg.ts';
 import { roomShownOnce } from '../room/shown.ts';
 import { deskPatch, deskPatchFlat, loadDeskLight, sceneKey, type ThingLight } from './deskLight.ts';
 
@@ -38,7 +39,11 @@ const RAD = Math.PI / 180;
 export const DESK_MODELS: Record<string, Look> = {
   '47': {
     thing: 'laptop-47',
-    load: () => import('../hold/laptop47/laptop47.js').then((m) => m.buildLaptop47 as Build),
+    load: () => {
+      // Фото экрана входа — заранее, вместе с моделью: в руках экран сразу с фоном.
+      warmLockBg();
+      return import('../hold/laptop47/laptop47.js').then((m) => m.buildLaptop47 as Build);
+    },
     opts: LAPTOP_OPTS,
     rot: [0, 0, 0],
   },

@@ -3,7 +3,10 @@ import { expect, lookAtSticker, must, sheet, takeDevice, test, toWall } from './
 
 /**
  * Ноутбук руководителя (этап 4c-1; решения автора 10.11 — SCR-C, UI-A, PL-A, CL-D, LW-A, PT-A):
- * экраном к игроку, графический ключ, мини-ОС эпохи; файлы остаются на ноутбуке.
+ * экраном к игроку, графический ключ, мини-ОС эпохи; файлы остаются на ноутбуке. Вид экранов —
+ * ART-101…ART-104 (прогон, этап 11): экран 1024 × 640, вход с фото за сеткой, обои с арками,
+ * проводник с деревом, браузер со вкладками; тесты входа, проводника, сетки значков и браузера
+ * переписаны под него.
  */
 
 const KEY = [2, 4, 8, 6]; // A-283
@@ -52,19 +55,51 @@ async function unlock(page: Page) {
   await expect(page.getByTestId('laptop-desktop')).toBeVisible();
 }
 
-test('экран входа: a.cole, подсказка «наш первый знак»; короткий и неверный ключ — ничего не стирается', async ({
+const icon = (page: Page, name: string) => page.getByTestId(`lap-icon-${name}`);
+/** Окно по началу заголовка. */
+const win = (page: Page, title: string) => page.locator(`[data-testid^="lap-win-${title}"]`);
+const box = async (page: Page, sel: string) => must(await page.locator(sel).boundingBox(), sel);
+
+// Переписан на этапе 11 прогона (ART-101): подсказка сменяет слово «Подсказка» на том же месте,
+// ключ из 2–3 точек молча сбрасывается (строки «не меньше четырёх» больше нет).
+test('экран входа (ART-101): a.cole, «Подсказка» ↔ «наш первый знак» без сдвига; короткий ключ сбрасывается молча, неверный — «Неверный ключ»', async ({
   page,
 }) => {
   await laptopUp(page);
   const lock = page.getByTestId('laptop-lock');
   await expect(lock).toContainText('a.cole');
   await expect(lock).toContainText('VAULTLINE · рабочее место руководителя программы');
-  await page.getByTestId('laptop-hint').click();
+  const msg = page.getByTestId('laptop-lock-msg');
+  await expect(msg).toHaveText('Нарисуйте ключ');
+  // Подсказка — на месте слова «Подсказка»: ни сетка, ни строка под ней не сдвигаются.
+  const hint = page.getByTestId('laptop-hint');
+  await expect(hint).toHaveText('Подсказка');
+  const before = {
+    hint: must(await hint.boundingBox(), 'hint'),
+    grid: must(await page.getByTestId('laptop-pattern').boundingBox(), 'grid'),
+    foot: await box(page, '.lap-lock-foot'),
+  };
+  await hint.click();
   await expect(page.getByTestId('laptop-hint-text')).toHaveText('наш первый знак');
+  await expect(hint).not.toContainText('Подсказка');
+  const after = {
+    hint: must(await hint.boundingBox(), 'hint'),
+    grid: must(await page.getByTestId('laptop-pattern').boundingBox(), 'grid'),
+    foot: await box(page, '.lap-lock-foot'),
+  };
+  expect(Math.abs(after.hint.y - before.hint.y)).toBeLessThan(0.5);
+  expect(Math.abs(after.hint.height - before.hint.height)).toBeLessThan(0.5);
+  expect(after.grid).toEqual(before.grid);
+  expect(after.foot).toEqual(before.foot);
+  // Ещё щелчок — снова слово «Подсказка».
+  await hint.click();
+  await expect(hint).toHaveText('Подсказка');
+  // Две точки — не ключ: сетка очищается, сообщение то же, попытка не тратится.
   await draw(page, [1, 2]);
-  await expect(page.getByTestId('laptop-lock-msg')).toContainText('не меньше четырёх');
+  await expect(msg).toHaveText('Нарисуйте ключ');
+  await expect(page.locator('.lap-pattern [data-on]')).toHaveCount(0);
   await draw(page, [1, 2, 3, 6, 9]);
-  await expect(page.getByTestId('laptop-lock-msg')).toHaveText('Неверный ключ');
+  await expect(msg).toHaveText('Неверный ключ');
   // Отвёл взгляд — ноутбук снова в руках.
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('laptop-view')).toHaveCount(0);
@@ -113,17 +148,23 @@ test('наклейка на дне (A-283, Z-A): перевернуть дном
   await expect.poll(() => has(page, 'L947'), { timeout: 10_000 }).toBe(true);
 });
 
-test('пять неверных ключей — поле молчит 2 минуты, отсчёт на экране (LK-A)', async ({ page }) => {
+// Переписан на этапе 11 прогона: предел сервера — три неверных ключа (`access.json`), а не пять;
+// прежний тест рисовал пять и принимал любую из двух строк.
+test('три неверных ключа — поле молчит 2 минуты, отсчёт на экране (LK-A)', async ({ page }) => {
   await laptopUp(page);
-  for (let k = 0; k < 5; k++) {
+  const msg = page.getByTestId('laptop-lock-msg');
+  for (let k = 0; k < 2; k++) {
     await draw(page, [1, 2, 3, 6]);
-    await expect(page.getByTestId('laptop-lock-msg')).not.toHaveText('Нарисуйте ключ');
-    await expect(page.getByTestId('laptop-lock-msg')).toHaveText(/Нарисуйте ключ|Повторите через/);
+    await expect(msg).toHaveText('Неверный ключ');
+    // Сетка очистилась — можно рисовать снова.
+    await expect(msg).toHaveText('Нарисуйте ключ');
   }
-  await expect(page.getByTestId('laptop-lock-msg')).toContainText('Повторите через 1:5');
+  await draw(page, [1, 2, 3, 6]);
+  await expect(msg).toContainText('Повторите через 1:5');
   // Верный ключ во время паузы не принимается.
   await draw(page, KEY);
   await expect(page.getByTestId('laptop-desktop')).toHaveCount(0);
+  await expect(msg).toContainText('Повторите через');
 });
 
 test('верный ключ — рабочий стол из канона, часы — время игрока и 16.11.2009; вход сохраняется', async ({
@@ -164,32 +205,216 @@ test('верный ключ — рабочий стол из канона, ча�
   await expect(page.getByTestId('laptop-desktop')).toBeVisible();
 });
 
-test('проводник: «Тревога» — записи, «Свойства» у звука; корзина — откуда и когда удалено; таблица расходов', async ({
+// Переписаны на этапе 11 прогона (ART-103): одно окно «Проводник» с деревом и «крошками» вместо окна
+// на папку со строкой адреса; проигрыватель — как на компьютере, реплики субтитром.
+test('проводник (ART-103): дерево, «крошки», «▲», «◀», сортировка; «Свойства» — только у записи', async ({
   page,
 }) => {
   await laptopUp(page);
   await unlock(page);
-  await page.getByTestId('lap-icon-Тревога').dblclick();
-  await expect(page.getByTestId('lap-address')).toHaveText('Рабочий стол › Тревога');
+  await icon(page, 'Тревога').dblclick();
+  const exp = page.getByTestId('lap-explorer');
+  await expect(exp).toHaveAttribute('data-path', 'Тревога');
+  await expect(win(page, 'Проводник — Тревога')).toBeVisible();
+  await expect(page.getByTestId('os-crumbs')).toHaveText('Рабочий стол › Тревога');
+  await expect(page.getByTestId('os-tree').locator('button')).toHaveText([
+    'Рабочий стол',
+    'Отчёты',
+    'Тревога',
+    'Сохранённое',
+    'Личные дела VL-31',
+    'Корзина',
+  ]);
+  await expect(page.getByTestId('os-tree-Тревога')).toHaveAttribute('data-on', 'true');
+  await expect(page.getByTestId('lap-count')).toHaveText('Объектов: 3');
+  // Колонки папки записей; щелчок по заголовку сортирует.
+  const files = page.getByTestId('lap-files');
+  await expect(files.locator('thead th')).toHaveText(['Имя', 'Длительность', 'Изменён']);
+  const durs = () => files.locator('tbody tr td:nth-child(2)').allTextContents();
+  expect(await durs()).toEqual(['0:22', '0:31', '0:26']);
+  await page.getByTestId('os-sort-dur').click();
+  expect(await durs()).toEqual(['0:22', '0:26', '0:31']);
+  await page.getByTestId('os-sort-dur').click();
+  expect(await durs()).toEqual(['0:31', '0:26', '0:22']);
+  // Правый щелчок по записи → «Открыть / Свойства»; «Свойства» — окно с «ОК».
   const take1 = page.getByTestId('lap-file-vneshnee_take1.wav');
   await take1.click({ button: 'right' });
+  await expect(page.getByTestId('lap-menu-open')).toBeVisible();
   await page.getByTestId('lap-props').click();
   const props = page.getByTestId('lap-properties');
+  await expect(props).toContainText('Звук (WAV)');
+  await expect(props).toContainText('C:\\Рабочий стол\\Тревога');
   await expect(props).toContainText('0:22');
   await expect(props).toContainText('15.09.2009');
-  await take1.dblclick();
-  await expect(page.getByTestId('lap-player')).toContainText('Внешнее сообщение');
-  // Корзина.
-  await page.getByTestId('lap-icon-Корзина').dblclick();
-  const files = page.getByTestId('lap-files').last();
-  await expect(files).toContainText('Исходное расположение');
+  await page.getByTestId('lap-props-ok').click();
+  await expect(props).toHaveCount(0);
+  // «▲» — на уровень выше: рабочий стол списком; «◀» — назад в «Тревогу»; «крошка» — тоже переход.
+  await page.getByTestId('os-up').click();
+  await expect(exp).toHaveAttribute('data-path', '');
+  await expect(win(page, 'Проводник — Рабочий стол')).toBeVisible();
+  await expect(page.getByTestId('os-up')).toBeDisabled();
+  await expect(page.getByTestId('lap-file-Доклад_Р.txt')).toBeVisible();
+  await page.getByTestId('os-back').click();
+  await expect(exp).toHaveAttribute('data-path', 'Тревога');
+  await page.getByTestId('os-crumb-Рабочий стол').click();
+  await expect(exp).toHaveAttribute('data-path', '');
+  // Папка в списке — двойным щелчком внутрь, в том же окне.
+  await page.getByTestId('lap-file-Личные дела VL-31').dblclick();
+  await expect(exp).toHaveAttribute('data-path', 'Личные дела VL-31');
+  await expect(page.locator('[data-testid^="lap-win-Проводник"]')).toHaveCount(1);
+  // У документа «Свойств» нет (A-251): в меню — только «Открыть».
+  await page.locator('[data-testid^="lap-file-"]').first().click({ button: 'right' });
+  await expect(page.getByTestId('lap-menu-open')).toBeVisible();
+  await expect(page.getByTestId('lap-props')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('os-menu')).toHaveCount(0);
+  await expect(page.getByTestId('laptop-desktop')).toBeVisible();
+});
+
+test('проигрыватель записи (ART-103 п. 1): двойной щелчок — запись идёт, реплики субтитром; пауза, стоп, шкала', async ({
+  page,
+}) => {
+  await laptopUp(page);
+  await unlock(page);
+  await icon(page, 'Тревога').dblclick();
+  await page.getByTestId('lap-file-vneshnee_take1.wav').dblclick();
+  await expect(win(page, 'vneshnee_take1.wav — Проигрыватель')).toBeVisible();
+  const player = page.getByTestId('lap-player');
+  await expect(page.getByTestId('os-state')).toHaveText('Воспроизведение');
+  await expect(page.getByTestId('os-time')).toContainText('/ 00:22');
+  // Звука в сборке нет (K8): то, что звучит, — субтитром, всегда.
+  const sub = page.getByTestId('lap-sub');
+  await expect(sub).toHaveAttribute('data-material', 'L561');
+  await expect(sub).toContainText('Внимание');
+  await expect(page.getByTestId('os-time')).not.toHaveText('00:00 / 00:22');
+  // Пауза — кнопкой; щелчок по полю записи — снова пуск; стоп — в начало.
+  await page.getByTestId('os-play').click();
+  await expect(page.getByTestId('os-state')).toHaveText('Пауза');
+  await player.locator('.lap-player-screen').click({ position: { x: 40, y: 40 } });
+  await expect(page.getByTestId('os-state')).toHaveText('Воспроизведение');
+  await page.getByTestId('os-stop').click();
+  await expect(page.getByTestId('os-time')).toHaveText('00:00 / 00:22');
+  // Шкала: щелчок дальше — другая фраза той же записи; второй голос — со своей пометкой.
+  const seek = must(await page.getByTestId('os-seek').boundingBox(), 'seek');
+  await page.mouse.click(seek.x + seek.width * 0.13, seek.y + seek.height / 2);
+  await expect(page.getByTestId('os-time')).not.toHaveText('00:00 / 00:22');
+  await expect(sub).toContainText('Внешнее сообщение');
+  await page.mouse.click(seek.x + seek.width * 0.8, seek.y + seek.height / 2);
+  await expect(sub).toContainText('Мужской голос, басовитый: Медленнее.');
+  await expect(sub).not.toContainText('Внешнее сообщение');
+  await expect(player).toContainText('Женский голос');
+});
+
+test('окна (ART-103): блокнот со строкой «Изменён», таблица с листами и «$», корзина с четырьмя колонками; меню без действий нет', async ({
+  page,
+}) => {
+  await laptopUp(page);
+  await unlock(page);
+  // Блокнот.
+  await icon(page, 'Доклад_Р.txt').dblclick();
+  await expect(win(page, 'Доклад_Р.txt — Блокнот')).toBeVisible();
+  await expect(page.getByTestId('lap-notepad-status')).toHaveText('Изменён 13.10.2009 08:12');
+  // Корзина — из дерева проводника: откуда и когда удалено; двойной щелчок открывает файл.
+  await page.getByTestId('lap-pin-explorer').click();
+  await page.getByTestId('os-tree-Корзина').click();
+  await expect(win(page, 'Проводник — Корзина')).toBeVisible();
+  const files = page.getByTestId('lap-files');
+  await expect(files.locator('thead th')).toHaveText([
+    'Имя',
+    'Исходное расположение',
+    'Изменён',
+    'Удалён',
+  ]);
   await expect(files).toContainText('25.09.2009');
+  await expect(page.getByTestId('lap-explorer')).not.toContainText('Восстановить');
   await page.getByTestId('lap-file-Хейлу_заявление.doc').dblclick();
-  await expect(page.getByTestId('lap-doc').last()).toContainText('Причина:');
-  // Отчёт о расходах — таблицей.
-  await page.getByTestId('lap-icon-Отчёты').dblclick();
+  await expect(page.getByTestId('lap-doc')).toContainText('Причина:');
+  await win(page, 'Хейлу_заявление.doc').locator('.lap-x').click();
+  await expect(page.getByTestId('lap-doc')).toHaveCount(0);
+  // Отчёт о расходах — таблицей: буквы столбцов, номера строк, листы вкладками, «Составил».
+  await page.getByTestId('os-tree-Отчёты').click();
   await page.getByTestId('lap-file-расходы_объект_2008-2009.xls').dblclick();
-  await expect(page.getByTestId('lap-sheet')).toContainText('Aspen Bank');
+  const sheet = page.getByTestId('lap-sheet');
+  await expect(sheet).toContainText('Aspen Bank');
+  await expect(sheet).toContainText('Сумма, $');
+  await expect(sheet).toContainText('$3 000');
+  await expect(sheet.locator('thead th')).toHaveText(['', 'A', 'B', 'C', 'D', 'E']);
+  await expect(sheet.locator('tbody tr').first().locator('th')).toHaveText('1');
+  await expect(page.getByTestId('lap-sheet-foot')).toHaveText('Составил: А. Коул');
+  await expect(page.getByTestId('lap-sheettab-Наличные')).toHaveAttribute('aria-selected', 'true');
+  await page.getByTestId('lap-sheettab-Перевод').click();
+  await expect(sheet).not.toContainText('$3 000');
+  await expect(sheet).toContainText('перевод');
+  // Ни одного меню без действия (ART-94): строк «Файл / Правка / Вид…» нет ни в одном окне.
+  await expect(page.locator('.lap-menubar')).toHaveCount(0);
+  await expect(page.getByTestId('laptop-desktop')).not.toContainText('Правка');
+});
+
+test('рабочий стол (ART-102): обои с арками, значки двумя столбцами слева, «Корзина» — в правом нижнем углу; панель — «Меню», Проводник, Браузер, окна значками', async ({
+  page,
+}) => {
+  await laptopUp(page);
+  await unlock(page);
+  // Обои: шесть тонких арок и три дуги знака — одним рисунком.
+  await expect(page.getByTestId('lap-wallpaper').locator('path')).toHaveCount(9);
+  // Значки по умолчанию: два столбца слева, корзина — последняя клетка сетки.
+  const at = async (name: string) => must(await icon(page, name).boundingBox(), name);
+  const col1 = ['Браузер', 'Принтер', 'Отчёты', 'Тревога', 'Сохранённое'];
+  const col2 = ['Личные дела VL-31', 'Доклад_Р.txt', 'Регламент_2009.doc', 'Распорядок.doc'];
+  const first = await at('Браузер');
+  for (const [k, name] of col1.entries()) {
+    const b = await at(name);
+    expect(Math.abs(b.x - first.x), name).toBeLessThan(1);
+    if (k) expect(b.y, name).toBeGreaterThan((await at(col1[k - 1] ?? '')).y);
+  }
+  for (const [k, name] of col2.entries()) {
+    const b = await at(name);
+    expect(b.x - first.x, name).toBeGreaterThan(80);
+    expect(Math.abs(b.y - (await at(col1[k] ?? '')).y), name).toBeLessThan(1);
+  }
+  const screen = await box(page, '.lap-screen');
+  const bar = await box(page, '.lap-taskbar');
+  const trash = await at('Корзина');
+  const k = screen.width / 1024;
+  // Поля у корзины справа и снизу — те же, что у первого значка слева и сверху.
+  expect(
+    Math.abs(first.x - screen.x - (screen.x + screen.width - (trash.x + trash.width))),
+  ).toBeLessThan(2);
+  expect(Math.abs(first.y - screen.y - (bar.y - (trash.y + 76 * k)))).toBeLessThan(2);
+  // Панель задач: «Меню» с отступом от края, закреплённые Проводник и Браузер.
+  const start = must(await page.getByTestId('lap-startbtn').boundingBox(), 'start');
+  expect(start.x - screen.x).toBeGreaterThan(8 * k);
+  await page.getByTestId('lap-pin-explorer').click();
+  await expect(page.getByTestId('lap-explorer')).toHaveAttribute('data-path', '');
+  await page.getByTestId('lap-pin-browser').click();
+  await expect(page.getByTestId('lap-browser')).toBeVisible();
+  // Открытые окна — значками: названия на кнопке нет, оно в подсказке.
+  const task = page.getByTestId('lap-task-explorer');
+  await expect(task).toHaveText('');
+  await expect(task).toHaveAttribute('title', 'Проводник — Рабочий стол');
+  await task.click();
+  await expect(win(page, 'Проводник')).toBeVisible();
+  // Кнопки окна не касаются линии под заголовком (ART-104 п. 2): заголовок 28, кнопки 17 × 15.
+  const title = must(await win(page, 'Проводник').locator('.lap-title').boundingBox(), 'title');
+  const x = must(await win(page, 'Проводник').locator('.lap-x').boundingBox(), 'x');
+  expect(Math.round(title.height / k)).toBe(28);
+  expect(Math.round(x.width / k)).toBe(17);
+  expect(Math.round(x.height / k)).toBe(15);
+  expect(title.y + title.height - (x.y + x.height)).toBeGreaterThan(4 * k);
+  // «Меню» — только работающие пункты; «Завершить сеанс» — экран приветствия.
+  await page.getByTestId('lap-startbtn').click();
+  await expect(page.getByTestId('lap-start').locator('button')).toHaveText([
+    'Браузер',
+    'Принтер',
+    'Рабочий стол',
+    'Корзина',
+    'Завершить сеанс',
+  ]);
+  await page.getByTestId('lap-start-trash').click();
+  await expect(page.getByTestId('lap-explorer')).toHaveAttribute('data-path', 'Корзина');
+  await page.getByTestId('lap-startbtn').click();
+  await page.getByTestId('lap-logout').click();
+  await expect(page.getByTestId('laptop-welcome')).toContainText('a.cole');
 });
 
 test('неверный ключ и сразу новый — новый не обрывается (правка автора 10.11)', async ({
@@ -246,42 +471,48 @@ test('значки — по невидимой сетке: отпустили н
   await page.mouse.up();
   const b = await moving.boundingBox();
   if (!b) throw new Error('нет значка');
-  // Не на «Отчётах» и ровно в клетке сетки (12 × 9 по всему экрану).
+  // Не на «Отчётах» и ровно в клетке сетки ноутбука (10 × 6 на экране 1024 × 640, поля 12).
   const screen = await page.locator('.lap-screen').boundingBox();
   if (!screen) throw new Error('нет экрана');
-  const k = screen.width / 1280;
-  const kx = (b.x - target.x) / (((1280 - 12) / 12) * k);
-  const ky = (b.y - target.y) / (((766 - 12) / 9) * k);
+  const k = screen.width / 1024;
+  const kx = (b.x - target.x) / (((1024 - 24) / 10) * k);
+  const ky = (b.y - target.y) / (((606 - 24) / 6) * k);
   expect(Math.abs(kx) + Math.abs(ky)).toBeGreaterThan(0.9);
   expect(Math.abs(kx - Math.round(kx))).toBeLessThan(0.05);
   expect(Math.abs(ky - Math.round(ky))).toBeLessThan(0.05);
 });
 
-test('сетка равномерная: в правом нижнем углу значок стоит так же, как в левом верхнем', async ({
+// Переписан на этапе 11 прогона: правый нижний угол занят «Корзиной» (ART-102) — значок ведут в
+// правый верхний; первый значок стола теперь «Браузер».
+test('сетка равномерная: в правом верхнем углу значок стоит так же, как в левом верхнем; занятый угол не занять', async ({
   page,
 }) => {
   await laptopUp(page);
   await unlock(page);
   const screen = await page.locator('.lap-screen').boundingBox();
   const bar = await page.locator('.lap-taskbar').boundingBox();
-  const first = await page.getByTestId('lap-icon-Отчёты').boundingBox();
-  const icon = page.getByTestId('lap-icon-Распорядок.doc');
-  const a = await icon.boundingBox();
+  const first = await page.getByTestId('lap-icon-Браузер').boundingBox();
+  const moving = page.getByTestId('lap-icon-Распорядок.doc');
+  const a = await moving.boundingBox();
   if (!screen || !bar || !first || !a) throw new Error('нет экрана');
   await page.mouse.move(a.x + a.width / 2, a.y + 20);
   await page.mouse.down();
-  await page.mouse.move(screen.x + screen.width - 5, bar.y - 5, { steps: 12 });
+  await page.mouse.move(screen.x + screen.width - 5, screen.y + 5, { steps: 12 });
   await page.mouse.up();
-  const b = await icon.boundingBox();
-  if (!b) throw new Error('нет значка');
+  const b = must(await moving.boundingBox(), 'b');
   const left = first.x - screen.x;
   const right = screen.x + screen.width - (b.x + b.width);
   expect(Math.abs(left - right)).toBeLessThan(2);
-  // По вертикали так же: поле под нижней строкой (до панели задач) = полю над верхней.
-  const k = screen.width / 1280;
-  const top = first.y - screen.y;
-  const bottom = bar.y - (b.y + 76 * k);
-  expect(Math.abs(top - bottom)).toBeLessThan(2);
+  expect(Math.abs(b.y - first.y)).toBeLessThan(2);
+  // В правый нижний угол, где стоит «Корзина», — значок встаёт в соседнюю клетку, не поверх.
+  const trash = must(await page.getByTestId('lap-icon-Корзина').boundingBox(), 'trash');
+  await page.mouse.move(b.x + b.width / 2, b.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(screen.x + screen.width - 5, bar.y - 5, { steps: 12 });
+  await page.mouse.up();
+  const c = must(await moving.boundingBox(), 'c');
+  expect(Math.abs(c.x - trash.x) + Math.abs(c.y - trash.y)).toBeGreaterThan(60);
+  expect(must(await page.getByTestId('lap-icon-Корзина').boundingBox(), 'trash')).toEqual(trash);
 });
 
 test('вплотную — та же вещь (WM-B): правая кнопка на экране — его; мимо ноутбука — снова в руках', async ({
@@ -379,7 +610,8 @@ test('RV-32: ключ щелчками по точкам и «Войти» — �
   await expect(page.getByTestId('laptop-desktop')).toBeVisible();
 });
 
-test('браузер ноутбука (A-288 п. 9): четыре закладки — четыре страницы здесь же, вкладки нет; выписка — сразу на стене', async ({
+// Переписан на этапе 11 прогона (ART-103 п. 5): у браузера ноутбука свои вкладки, как на компьютере.
+test('браузер ноутбука (A-288 п. 9): четыре закладки — четыре страницы здесь же, новой вкладки обозревателя нет; выписка — сразу на стене', async ({
   page,
 }) => {
   await laptopUp(page);
@@ -396,6 +628,13 @@ test('браузер ноутбука (A-288 п. 9): четыре закладк
   await expect(web.getByTestId('site')).toHaveCount(0);
   await expect(web).not.toBeEmpty();
   expect(page.context().pages().length).toBe(tabs);
+  // Каждая закладка — своей вкладкой браузера ноутбука (как на компьютере, ART-98); уже открытая —
+  // переход на её вкладку, а не ещё одна.
+  const ownTabs = page.getByTestId('lap-browser').locator('.pc-tab');
+  await expect(ownTabs).toHaveCount(4);
+  await fav('aspen-bank.com').click();
+  await expect(ownTabs).toHaveCount(4);
+  await expect(page.getByTestId('lap-tab-2')).toHaveAttribute('data-on', 'true');
   // Выписка со страницы сайта на ноутбуке — сразу на стене, источник — сайт.
   await fav('vaultline-program.com').click();
   await web.locator('.site-main').evaluate((root) => {
@@ -432,7 +671,9 @@ test('браузер ноутбука (A-288 п. 9): четыре закладк
   );
 });
 
-test('браузер ноутбука: адрес вручную — сайт дела; чужой адрес — страница не открылась; «Назад» — к сайту (RV-84)', async ({
+// Переписан на этапе 11 прогона (ART-103 п. 5): адрес из строки открывается новой вкладкой, как на
+// компьютере; прежняя страница остаётся на своей вкладке, «назад» — у каждой вкладки свой.
+test('браузер ноутбука: адрес вручную — сайт дела; чужой адрес — страница не открылась, сайт остался на своей вкладке (RV-84); «назад» — по ссылкам внутри вкладки', async ({
   page,
 }) => {
   await laptopUp(page);
@@ -446,9 +687,84 @@ test('браузер ноутбука: адрес вручную — сайт д
   };
   await go('vaultline-program.com');
   await expect(web.getByTestId('site')).toHaveAttribute('data-domain', 'vaultline-program.com');
+  await expect(browser.locator('.pc-tab')).toHaveCount(1);
   await go('google.com');
   await expect(web.getByTestId('site')).toHaveCount(0);
   await expect(web).not.toBeEmpty();
-  await browser.getByRole('button', { name: 'Назад' }).click();
+  // Чужой адрес — новой вкладкой; у неё «назад» некуда, сайт — на первой вкладке, как был.
+  await expect(browser.locator('.pc-tab')).toHaveCount(2);
+  await expect(page.getByTestId('lap-web-back')).toBeDisabled();
+  await page.getByTestId('lap-tab-1').locator('.pc-tab-name').click();
   await expect(web.getByTestId('site')).toHaveAttribute('data-domain', 'vaultline-program.com');
+  await expect(page.getByTestId('lap-url')).toHaveValue('vaultline-program.com');
+});
+
+test('браузер ноутбука (ART-103 п. 5): вкладки с короткими названиями, короткие закладки, сохранённая страница — вкладкой; вкладки на месте после перезагрузки', async ({
+  page,
+}) => {
+  await laptopUp(page);
+  await unlock(page);
+  await page.getByTestId('lap-pin-browser').click();
+  const browser = page.getByTestId('lap-browser');
+  const tab = (n: number) => page.getByTestId(`lap-tab-${n}`);
+  // Закладки — короткими подписями; полное название и адрес — в подсказке.
+  const fav = page.getByTestId('lap-fav-aspen-bank.com');
+  await expect(browser.locator('.lap-favbar')).toContainText('Закладки:');
+  expect(((await fav.textContent()) ?? '').length).toBeLessThan(40);
+  await expect(fav).toHaveAttribute('title', /aspen-bank\.com/);
+  // Первая вкладка — пустая; закладка — в ней; «＋» — новая пустая вкладка.
+  await expect(browser.locator('.pc-tab')).toHaveCount(1);
+  await page.getByTestId('lap-fav-vaultline-program.com').click();
+  await expect(page.getByTestId('lap-web').getByTestId('site')).toHaveAttribute(
+    'data-domain',
+    'vaultline-program.com',
+  );
+  await page.getByTestId('lap-tab-add').click();
+  await expect(browser.locator('.pc-tab')).toHaveCount(2);
+  await expect(tab(2)).toHaveAttribute('data-on', 'true');
+  await expect(page.getByTestId('lap-url')).toHaveValue('');
+  await fav.click();
+  await expect(page.getByTestId('lap-web').getByTestId('site')).toHaveAttribute(
+    'data-domain',
+    'aspen-bank.com',
+  );
+  // Название вкладки — коротко, не шире ≈150 px; длинное обрезано многоточием.
+  const k = (await box(page, '.lap-screen')).width / 1024;
+  for (const n of [1, 2]) {
+    const b = must(await tab(n).boundingBox(), `tab ${n}`);
+    expect(b.width / k).toBeLessThanOrEqual(151);
+  }
+  await expect(tab(1).locator('.pc-tab-name')).toHaveText('VAULTLINE');
+  // Вкладки независимы: вернулись на первую — там сайт программы, со своим «назад».
+  await tab(1).locator('.pc-tab-name').click();
+  await expect(page.getByTestId('lap-web').getByTestId('site')).toHaveAttribute(
+    'data-domain',
+    'vaultline-program.com',
+  );
+  await expect(page.getByTestId('lap-url')).toHaveValue('vaultline-program.com');
+  // Сохранённая страница из папки — новой вкладкой браузера, с шапкой издания (L564).
+  await page.getByTestId('lap-pin-explorer').click();
+  await page.getByTestId('os-tree-Сохранённое').click();
+  await page.locator('[data-testid^="lap-file-"]').first().dblclick();
+  await expect(browser.locator('.pc-tab')).toHaveCount(3);
+  await expect(tab(3).locator('.pc-tab-name')).toHaveText('The Signal');
+  await expect(page.getByTestId('lap-url')).toHaveValue(/^C:\\Рабочий стол\\Сохранённое\\.+\.htm$/);
+  const saved = page.getByTestId('lap-web');
+  await expect(saved).toHaveAttribute('data-material', 'L564');
+  await expect(saved).toContainText('независимые новости');
+  await expect(saved).toContainText('Месяц под землёй');
+  // «×» закрывает вкладку.
+  await page.getByTestId('lap-tab-close-2').click();
+  await expect(browser.locator('.pc-tab')).toHaveCount(2);
+  // Вкладки сохраняются вместе с окнами: перезагрузка — те же две, открыта сохранённая страница.
+  await page.waitForTimeout(700);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await page.reload();
+  await expect(page.getByTestId('room')).toBeVisible();
+  await laptopUp(page);
+  await page.getByTestId('laptop-enter').click();
+  await expect(page.getByTestId('lap-browser').locator('.pc-tab')).toHaveCount(2);
+  await expect(page.getByTestId('lap-tab-2').locator('.pc-tab-name')).toHaveText('The Signal');
+  await expect(page.getByTestId('lap-web')).toContainText('Месяц под землёй');
 });

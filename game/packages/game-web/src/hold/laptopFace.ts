@@ -3,117 +3,113 @@ import type { Painter } from './texture.ts';
 
 /**
  * Что горит на экране ноутбука, пока его вертят в руках (правка автора 10.11): экран уже включён —
- * экран входа (a.cole, сетка 3×3, «Нарисуйте ключ»); после первого входа — экран приветствия
- * (профиль, a.cole, «Войти»). Тот же вид, что на живом экране, — щелчок по нему продолжает.
+ * экран входа (a.cole, сетка 3×3, «Нарисуйте ключ», «Подсказка»); после первого входа — экран
+ * приветствия (профиль, a.cole, «Войти»). Тот же вид и те же места, что на живом экране (`LockScreen`,
+ * ART-101): фото гор в сумерках с затемнением, нет медиа — тёмный градиент. Щелчок по экрану продолжает.
+ * Размеры — в точках живого экрана 1024 × 640, на холсте — в масштабе.
  */
-export function paintLaptopFace(unlocked: boolean) {
+export function paintLaptopFace(unlocked: boolean, bg: HTMLImageElement | null = null) {
   return ({ ctx, w, h, text }: Painter) => {
+    const s = w / 1024;
+    const cx = w / 2;
+    backdrop(ctx, w, h, bg);
+    const label = (
+      str: string,
+      y: number,
+      px: number,
+      color: string,
+      weight = '',
+      shadow = true,
+    ) => {
+      ctx.fillStyle = color;
+      ctx.shadowColor = shadow ? '#000' : 'transparent';
+      ctx.shadowBlur = shadow ? 3 * s : 0;
+      ctx.shadowOffsetY = shadow ? s : 0;
+      text(str, cx, y * s, w, `${weight}${Math.round(px * s)}px ${FONT_OS}`, px * 1.35 * s);
+      ctx.shadowColor = 'transparent';
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+    };
+    ctx.textAlign = 'center';
     if (!unlocked) {
-      const g = ctx.createRadialGradient(w / 2, h * 0.3, 0, w / 2, h * 0.3, w * 0.7);
-      g.addColorStop(0, '#1b2b45');
-      g.addColorStop(1, '#070c16');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, w, h);
-      // Картинка учётной записи: круг, в нём — стандартный силуэт (A-283: знака нет).
-      const r = h * 0.045;
-      const cx = w / 2;
-      const cy = h * 0.2;
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.fillStyle = '#0d1522';
-      ctx.fill();
-      ctx.clip();
-      userSilhouette(ctx, cx, cy, r);
-      ctx.restore();
-      ctx.strokeStyle = '#8fa3bd';
-      ctx.lineWidth = r * 0.08;
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.fillStyle = '#dfe6ef';
-      ctx.textAlign = 'center';
-      text('a.cole', cx, cy + r * 1.5, w, `${Math.round(h * 0.035)}px ${FONT_OS}`, h * 0.04);
-      // Сетка 3×3.
-      const step = h * 0.12;
+      avatar(ctx, cx, 111.5 * s, 36 * s, 2 * s);
+      label('a.cole', 169, 20, '#e6ecf4');
+      // Сетка 3×3: шаг 100, как у живой.
+      ctx.fillStyle = '#c9d3df';
       for (let i = 0; i < 9; i++) {
-        const x = cx + ((i % 3) - 1) * step;
-        const y = h * 0.47 + (Math.floor(i / 3) - 1) * step;
         ctx.beginPath();
-        ctx.arc(x, y, h * 0.011, 0, Math.PI * 2);
-        ctx.fillStyle = '#c9d3df';
+        ctx.arc(
+          cx + ((i % 3) - 1) * 100 * s,
+          (348.5 + (Math.floor(i / 3) - 1) * 100) * s,
+          7 * s,
+          0,
+          Math.PI * 2,
+        );
         ctx.fill();
       }
-      text('Нарисуйте ключ', cx, h * 0.66, w, `${Math.round(h * 0.03)}px ${FONT_OS}`, h * 0.04);
-      ctx.fillStyle = '#8b97a8';
-      text(
-        'VAULTLINE · рабочее место руководителя программы',
-        cx,
-        h * 0.92,
-        w,
-        `${Math.round(h * 0.022)}px ${FONT_OS}`,
-        h * 0.03,
-      );
-      ctx.textAlign = 'start';
-      return;
+      label('Нарисуйте ключ', 507, 16, '#c9d3df');
+      label('Подсказка', 548, 14, '#8fb4ff');
+      const tw = ctx.measureText('Подсказка').width;
+      ctx.fillRect(cx - tw / 2, 564 * s, tw, Math.max(1, s));
+    } else {
+      // Ключ уже введён: экран приветствия — профиль, a.cole и «Войти» (правка автора 10.11).
+      avatar(ctx, cx, 271 * s, 66 * s, 2 * s);
+      label('a.cole', 358, 20, '#e6ecf4');
+      const bw = 140 * s;
+      const bh = 33 * s;
+      const by = 404 * s;
+      const g = ctx.createLinearGradient(0, by, 0, by + bh);
+      g.addColorStop(0, '#4b4f56');
+      g.addColorStop(1, '#32353a');
+      ctx.fillStyle = g;
+      ctx.fillRect(cx - bw / 2, by, bw, bh);
+      ctx.strokeStyle = '#8a8f98';
+      ctx.lineWidth = Math.max(1, s);
+      ctx.strokeRect(cx - bw / 2, by, bw, bh);
+      label('Войти', 412, 14, '#fff', '700 ', false);
     }
-    // Ключ уже введён: экран приветствия — профиль, a.cole и «Войти» (правка автора 10.11).
-    const g = ctx.createRadialGradient(w / 2, h * 0.45, 0, w / 2, h * 0.45, w * 0.7);
-    g.addColorStop(0, '#1b2b45');
-    g.addColorStop(1, '#070c16');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, w, h);
-    const r = h * 0.11;
-    const cx = w / 2;
-    const cy = h * 0.36;
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.fillStyle = '#0d1522';
-    ctx.fill();
-    ctx.clip();
-    userSilhouette(ctx, cx, cy, r);
-    ctx.restore();
-    ctx.strokeStyle = '#8fa3bd';
-    ctx.lineWidth = r * 0.05;
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#dfe6ef';
-    text('a.cole', cx, cy + r * 1.3, w, `${Math.round(h * 0.04)}px ${FONT_OS}`, h * 0.05);
-    // Кнопка «Войти».
-    const bw = w * 0.14;
-    const bh = h * 0.07;
-    ctx.fillStyle = '#2a62b6';
-    ctx.fillRect(cx - bw / 2, h * 0.6, bw, bh);
-    ctx.fillStyle = '#fff';
-    text(
-      'Войти',
-      cx,
-      h * 0.6 + bh * 0.18,
-      w,
-      `700 ${Math.round(h * 0.035)}px ${FONT_OS}`,
-      h * 0.04,
-    );
-    ctx.fillStyle = '#8b97a8';
-    text(
-      'VAULTLINE · рабочее место руководителя программы',
-      cx,
-      h * 0.92,
-      w,
-      `${Math.round(h * 0.022)}px ${FONT_OS}`,
-      h * 0.03,
-    );
+    label('VAULTLINE · рабочее место руководителя программы', 609, 12, '#8a95a5', '', false);
     ctx.textAlign = 'start';
   };
 }
 
+/** Фон: фото (вписано с обрезкой, как `cover`) или градиент; поверх — затемнение сверху вниз. */
+function backdrop(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  bg: HTMLImageElement | null,
+) {
+  if (bg?.naturalWidth) {
+    const k = Math.max(w / bg.naturalWidth, h / bg.naturalHeight);
+    const dw = bg.naturalWidth * k;
+    const dh = bg.naturalHeight * k;
+    ctx.drawImage(bg, (w - dw) / 2, (h - dh) / 2, dw, dh);
+  } else {
+    const g = ctx.createRadialGradient(w / 2, h * 0.34, 0, w / 2, h * 0.34, w * 0.74);
+    g.addColorStop(0, '#24364f');
+    g.addColorStop(1, '#070b12');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+  }
+  const dim = ctx.createLinearGradient(0, 0, 0, h);
+  dim.addColorStop(0, 'rgba(5, 9, 15, 0.35)');
+  dim.addColorStop(1, 'rgba(5, 9, 15, 0.65)');
+  ctx.fillStyle = dim;
+  ctx.fillRect(0, 0, w, h);
+}
+
 /**
- * Стандартная картинка учётной записи (A-283): силуэт человека — голова и плечи, как на экране входа
- * (`LockScreen`, `UserPicture`). Рисуется в круге радиуса r с центром (cx, cy); круг уже обрезан.
+ * Стандартная картинка учётной записи (A-283): круг, в нём силуэт человека — голова и плечи, как на
+ * экране входа (`LockScreen`, `UserPicture`); знака нет.
  */
-function userSilhouette(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number) {
+function avatar(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, line: number) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fillStyle = '#1b2a40';
+  ctx.fill();
+  ctx.clip();
   ctx.fillStyle = '#8fa3bd';
   ctx.beginPath();
   ctx.arc(cx, cy - r * 0.24, r * 0.34, 0, Math.PI * 2);
@@ -124,4 +120,10 @@ function userSilhouette(ctx: CanvasRenderingContext2D, cx: number, cy: number, r
   ctx.bezierCurveTo(cx + r * 0.4, cy + r * 0.2, cx + r * 0.72, cy + r * 0.4, cx + r * 0.72, cy + r);
   ctx.closePath();
   ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle = '#8fa3bd';
+  ctx.lineWidth = line;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r + line / 2, 0, Math.PI * 2);
+  ctx.stroke();
 }

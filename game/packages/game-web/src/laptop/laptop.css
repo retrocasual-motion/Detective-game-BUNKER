@@ -25,6 +25,11 @@
   animation: none;
 }
 
+/* Курсор над экраном ноутбука — пиксельная стрелка (ART-93); у краёв окна — свои стрелки размера.
+   Правило без веса — раньше прочих. */
+:where(.lap-os) * {
+  cursor: inherit;
+}
 /* Содержимое окна тянется на всё окно (правило — раньше прочих: специфичность). */
 .lap-win-body > * {
   flex: 1;
@@ -40,31 +45,53 @@
   cursor: default;
   user-select: none;
 }
+.lap-screen.lap-os {
+  cursor: var(--pc-cursor, default);
+}
 .lap-screen [data-material],
 .lap-screen [data-material] * {
   user-select: text;
 }
 
-/* ── Экран входа ─────────────────────────────────────────────── */
+/* ── Экран входа (ART-101; образцы — S22_BG-3, S22_hint, S22_wrong) ───────────── */
 .lap-lock {
   position: absolute;
   inset: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-top: 96px;
-  background: radial-gradient(circle at 50% 30%, #1b2b45, #070c16 70%);
-  color: #dfe6ef;
+  justify-content: center;
+  color: #e6ecf4;
+}
+/* Фото гор в сумерках (картинку ставит LockBackdrop); нет медиа — тёмный градиент. */
+.lap-lock-bg {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 34%, #24364f, #070b12 74%) center / cover no-repeat;
+}
+.lap-lock-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgb(5 9 15 / 35%), rgb(5 9 15 / 65%));
+}
+.lap-lock-col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
 }
 .lap-avatar {
   display: block;
-  width: 64px;
-  height: 64px;
+  flex: none;
+  width: 72px;
+  height: 72px;
   padding: 0;
   border: 2px solid #8fa3bd;
   border-radius: 50%;
   overflow: hidden;
-  background: #0d1522;
+  background: #1b2a40;
 }
 .lap-avatar svg {
   width: 100%;
@@ -72,19 +99,23 @@
   display: block;
 }
 .lap-avatar-welcome {
-  width: 160px;
-  height: 160px;
+  width: 132px;
+  height: 132px;
+}
+.lap-avatar-small {
+  width: 30px;
+  height: 30px;
+  border-width: 1px;
 }
 .lap-user {
-  margin: 10px 0 18px;
-  font-size: 18px;
-  letter-spacing: 0.04em;
+  margin-top: 10px;
+  font-size: 20px;
+  text-shadow: 0 1px 3px #000;
 }
 .lap-pattern {
-  width: 272px;
-  height: 272px;
+  width: 300px;
+  height: 300px;
   touch-action: none;
-  cursor: pointer;
 }
 .lap-pattern-wrong {
   animation: lap-shake 0.35s;
@@ -97,32 +128,83 @@
     translate: 6px 0;
   }
 }
-.lap-lock-msg {
-  min-height: 20px;
-  margin-top: 10px;
-  font-size: 15px;
+:root[data-motion="reduce"] .lap-pattern-wrong {
+  animation: none;
 }
+/* Строка под сеткой: «Нарисуйте ключ», «Неверный ключ», отсчёт паузы — своей высоты. */
+.lap-lock-msg {
+  height: 22px;
+  color: #c9d3df;
+  font-size: 16px;
+  line-height: 22px;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px #000;
+}
+/* «Подсказка» ↔ «наш первый знак» — на одном месте, высота строки не меняется. */
 .lap-hint {
+  height: 20px;
   margin-top: 14px;
+  padding: 0 6px;
   border: 0;
   background: none;
+  color: #c9d3df;
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  text-shadow: 0 1px 3px #000;
+}
+.lap-hint-link {
   color: #8fb4ff;
   text-decoration: underline;
-  font: inherit;
-  cursor: pointer;
 }
-.lap-hint-text {
-  margin-top: 6px;
-  padding: 6px 12px;
+.lap-hint:focus-visible {
+  outline: 1px dotted #c9d3df;
+}
+/* Ключ щелчками (RV-32): «Войти» и «Сбросить» — под подсказкой, поверх; остальное не двигают. */
+.lap-lock-row {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  translate: -50% 0;
+}
+.lap-lock-row button,
+.lap-enter {
+  min-width: 96px;
+  padding: 5px 16px;
+  border: 1px solid #8a8f98;
   border-radius: 3px;
-  background: rgb(255 255 255 / 10%);
-  font-style: italic;
+  background: linear-gradient(#4b4f56, #32353a);
+  color: #fff;
+  font: 700 13px var(--font-os);
+}
+.lap-lock-row button:hover,
+.lap-enter:hover {
+  background: linear-gradient(#5a5f67, #3b3e44);
 }
 .lap-lock-foot {
   position: absolute;
-  bottom: 18px;
-  color: #8b97a8;
+  inset: auto 0 16px;
+  color: #8a95a5;
   font-size: 12px;
+  letter-spacing: 0.05em;
+  text-align: center;
+}
+/* Экран приветствия: ключ уже введён — профиль и «Войти». */
+.lap-welcome-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.lap-enter {
+  min-width: 140px;
+  margin-top: 16px;
+  padding: 7px 22px;
+  font-size: 14px;
 }
 
 /* ── Рабочий стол ─────────────────────────────────────────────── */
@@ -136,19 +218,6 @@
   display: grid;
   place-items: center;
   background: linear-gradient(160deg, #23476e, #0f2440 60%, #0a1a30);
-}
-.lap-wall-mark {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 18px;
-  color: rgb(255 255 255 / 13%);
-  font: 700 72px / 1 var(--font-os);
-  letter-spacing: 0.18em;
-}
-.lap-wall-mark svg {
-  width: 220px;
-  height: 220px;
 }
 .lap-icons {
   position: absolute;
@@ -351,14 +420,6 @@
   );
 }
 
-.lap-menubar {
-  flex: none;
-  display: flex;
-  gap: 14px;
-  padding: 3px 8px;
-  border-bottom: 1px solid #c9c4b8;
-  background: #f1efe9;
-}
 .lap-toolbar {
   flex: none;
   display: flex;
@@ -369,7 +430,6 @@
   background: #f4f2ec;
 }
 .lap-toolbar button,
-.lap-player-ctl button,
 .lap-favbar button {
   padding: 2px 8px;
   border: 1px solid #a9a39a;
@@ -395,32 +455,6 @@
   display: flex;
   flex-direction: column;
   background: #fff;
-}
-.lap-files {
-  border-collapse: collapse;
-  width: 100%;
-}
-.lap-files th {
-  position: sticky;
-  top: 0;
-  padding: 3px 8px;
-  border-right: 1px solid #ddd;
-  border-bottom: 1px solid #ccc;
-  background: #f4f2ec;
-  font-weight: 400;
-  text-align: left;
-}
-.lap-files td {
-  padding: 2px 8px;
-  white-space: nowrap;
-}
-.lap-files tbody tr:hover {
-  background: #eef3fb;
-}
-.lap-files .lap-row-sel,
-.lap-files .lap-row-sel:hover {
-  background: #316ac5;
-  color: #fff;
 }
 .lap-status {
   margin-top: auto;
@@ -511,81 +545,94 @@
   padding: 12px;
   background: #fff;
 }
+/* Таблица (образец — S31_SHEET): буквы столбцов, номера строк, листы вкладками внизу. */
 .lap-sheet-scroll {
   background: #fff;
 }
 .lap-grid {
+  width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 13px;
 }
 .lap-grid th {
   min-width: 28px;
-  padding: 1px 4px;
-  border: 1px solid #b9b9b9;
-  background: #e9e9e9;
+  padding: 3px 6px;
+  border: 1px solid #c9ced6;
+  background: #e8eaee;
+  color: #666;
   font-weight: 400;
-  color: #333;
+  text-align: center;
+}
+.lap-grid tbody th {
+  width: 28px;
 }
 .lap-grid td {
-  min-width: 90px;
-  max-width: 260px;
-  padding: 1px 4px;
-  border: 1px solid #d4d4d4;
+  max-width: 320px;
+  padding: 4px 9px;
+  border: 1px solid #e1e4ea;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.lap-grid .lap-grid-head td {
+  border-color: #d3d7de;
+  font-weight: 700;
+}
+.lap-grid .lap-cell-num {
+  text-align: right;
+}
 .lap-grid .lap-cell-wide {
   max-width: none;
   overflow: visible;
+  white-space: normal;
+}
+.lap-sheettabs {
+  flex: none;
+  display: flex;
+  gap: 2px;
+  padding: 0 8px;
+  border-top: 1px solid #c9c6bd;
+  background: #ece9e2;
+}
+.lap-sheettab {
+  padding: 2px 12px;
+  border: 1px solid transparent;
+  border-top: 0;
+  background: none;
+  color: #444;
+  font: inherit;
+}
+.lap-sheettab:hover {
+  background: #f4f2ec;
+}
+.lap-sheettab.lap-sheettab-on {
+  border-color: #c9c6bd;
+  background: #fff;
+  color: #111;
 }
 
-/* Проигрыватель */
+/* Проигрыватель записи (образец — S29_W1): вместо кадра — значок записи, субтитр внизу поля. */
 .lap-player {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 10px;
-  background: linear-gradient(#2a2f38, #1a1d23);
-  color: #e6e9ee;
+  background: #ece9e2;
 }
 .lap-player-screen {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px;
-  border-radius: 4px;
-  background: #0c0f14;
-}
-.lap-seek {
-  width: 100%;
-}
-.lap-player-ctl {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.lap-time {
-  margin-left: auto;
-  font-family: var(--font-mono);
-}
-.lap-transcript {
+  position: relative;
   flex: 1;
-  overflow: auto;
-  padding: 8px 10px;
-  border-radius: 3px;
-  background: #f4f2ec;
-  color: #222;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  background: #1b2433;
 }
-.lap-transcript-note {
-  color: #777;
-  font-size: 12px;
+.lap-player-ico {
+  opacity: 0.35;
 }
 
 /* Свойства */
 .lap-props {
-  padding: 12px;
-  background: #ece9e2;
+  padding: 12px 16px;
+  background: #fff;
 }
 .lap-props-head {
   display: flex;
@@ -661,6 +708,31 @@
 }
 .lap-startbtn-on {
   background: linear-gradient(#2e6640, #4a8a5a);
+}
+/* Черта — только слева от закреплённых. */
+.lap-pins {
+  flex: none;
+  display: flex;
+  gap: 6px;
+  margin-left: 10px;
+  padding: 0 10px 0 14px;
+  border-left: 1px solid #4b4f56;
+}
+.lap-pins button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+}
+.lap-pins button:hover {
+  background: rgb(255 255 255 / 12%);
+}
+.lap-pins button:active {
+  background: rgb(0 0 0 / 30%);
 }
 .lap-tasks {
   flex: 1;
@@ -746,131 +818,6 @@
   border-top: 1px solid #ccc;
 }
 
-/* ── По референсам 2007–2008 (проводник, таблица, документ, браузер, меню) ── */
-.lap-explorer-main {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-}
-.lap-taskpane {
-  flex: none;
-  width: 190px;
-  padding: 10px;
-  overflow: auto;
-  background: linear-gradient(90deg, #7ba2e7, #6375d6);
-}
-.lap-taskpane section {
-  margin-bottom: 12px;
-  border-radius: 4px 4px 0 0;
-  background: #d6dff7;
-  overflow: hidden;
-}
-.lap-taskpane h4 {
-  margin: 0;
-  padding: 4px 8px;
-  background: linear-gradient(90deg, #fff, #c6d3f7);
-  color: #215dc6;
-  font-size: 12px;
-}
-.lap-taskpane button {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  width: 100%;
-  padding: 3px 8px;
-  border: 0;
-  background: none;
-  color: #215dc6;
-  font: inherit;
-  font-size: 12px;
-  text-align: left;
-}
-.lap-taskpane button:hover {
-  text-decoration: underline;
-}
-.lap-detail {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 6px 8px;
-  font-size: 11px;
-  word-break: break-word;
-}
-.lap-files-wrap {
-  position: relative;
-  flex: 1;
-  overflow: auto;
-  background: #fff;
-}
-.lap-ruler {
-  flex: none;
-  height: 16px;
-  border-bottom: 1px solid #c9c4b8;
-  background:
-    repeating-linear-gradient(90deg, transparent 0 9px, #8a8a8a 9px 10px) center / 600px 5px
-    no-repeat,
-    linear-gradient(
-      90deg,
-      #d9d6cf 0 calc(50% - 300px),
-      #fff calc(50% - 300px) calc(50% + 300px),
-      #d9d6cf calc(50% + 300px)
-    );
-}
-.lap-formula {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 6px;
-  border-bottom: 1px solid #c9c4b8;
-  background: #f4f2ec;
-}
-.lap-namebox {
-  width: 60px;
-  padding: 1px 4px;
-  border: 1px solid #7f9db9;
-  background: #fff;
-}
-.lap-fx {
-  color: #555;
-  font-style: italic;
-}
-.lap-formula-text {
-  flex: 1;
-  min-height: 18px;
-  padding: 1px 4px;
-  border: 1px solid #7f9db9;
-  background: #fff;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.lap-grid .lap-head-on {
-  background: #f9d78a;
-}
-.lap-grid .lap-cell-on {
-  outline: 2px solid #111;
-  outline-offset: -2px;
-}
-.lap-sheettabs {
-  flex: none;
-  display: flex;
-  gap: 2px;
-  padding: 0 0 2px 40px;
-  border-top: 1px solid #999;
-  background: #e9e6df;
-  font-size: 12px;
-}
-.lap-sheettab {
-  padding: 1px 12px;
-  border: 1px solid #999;
-  border-top: 0;
-  background: #d4d0c8;
-}
-.lap-sheettab.lap-sheettab-on {
-  background: #fff;
-  font-weight: 700;
-}
 .lap-navbar {
   background: linear-gradient(#dfe9f5, #c4d3e6);
 }
@@ -886,25 +833,6 @@
 .lap-navbar .lap-round:disabled {
   background: radial-gradient(circle at 40% 35%, #e7ecf2, #a8b3c1);
 }
-.lap-tabs {
-  flex: none;
-  display: flex;
-  padding: 3px 6px 0;
-  border-bottom: 1px solid #a9b7c9;
-  background: #dfe6ef;
-}
-.lap-tab-on {
-  max-width: 260px;
-  padding: 3px 12px;
-  border: 1px solid #a9b7c9;
-  border-bottom: 0;
-  border-radius: 4px 4px 0 0;
-  background: #fff;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font-size: 12px;
-}
 .lap-start {
   width: 380px;
 }
@@ -913,19 +841,6 @@
   align-items: center;
   gap: 10px;
   font-size: 15px;
-}
-.lap-start-pic {
-  width: 40px;
-  height: 40px;
-  border: 2px solid #fff;
-  border-radius: 4px;
-  overflow: hidden;
-  background: #0d1522;
-}
-.lap-start-pic svg {
-  display: block;
-  width: 100%;
-  height: 100%;
 }
 .lap-start-cols {
   display: flex;
@@ -951,45 +866,188 @@
   color: #fff;
 }
 
-/* Экран приветствия: ключ уже введён — профиль и «Войти». */
-.lap-welcome {
-  justify-content: center;
-  padding-top: 0;
+/* ── Ноутбук руководителя: цветовая схема C1-m1 (ART-102; образец — S34_C1-m1) ─────────────
+   Та же ОС, что у компьютера следователя, свои цвета: тёмно-серые заголовки, горчичная линия под
+   заголовком и над панелью задач, горчичное выделение файла; шкалы проигрывателя — обычный серый.
+   Правила — под корнем `.lap-os` (экран ноутбука): у компьютера свои, под `.pc-desktop`. */
+.lap-os {
+  --os-sel: #9c7f2a;
+  --os-sel-soft: #efe8cf;
+  --os-sel-ink: #3d3210;
+  --os-sel-tint: rgb(156 127 42 / 7%);
+  --os-hover: #f4f0e3;
+  --os-fill: #6f747c;
+  background: #0c0d10;
 }
-.lap-welcome-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+.lap-os input {
+  cursor: text;
 }
-.lap-welcome .lap-avatar {
-  display: block;
-}
-.lap-enter {
-  min-width: 140px;
-  padding: 7px 22px;
-  border: 1px solid #8fb4ff;
-  border-radius: 4px;
-  background: linear-gradient(#3d79c9, #1f53a3);
-  color: #fff;
-  font: 700 15px var(--font-os);
-  cursor: pointer;
-}
-.lap-enter:hover {
-  background: linear-gradient(#4b88da, #2a62b6);
+/* Сетка пикселей экрана (SC-B, как у монитора): шаг — три точки экрана игрока, сила — по размеру. */
+.lap-os > .pc-scb {
+  --pc-px: calc(3px / var(--screen-scale, 1));
+  --pc-grid: clamp(0.55, 0.55 + (var(--screen-scale, 1) - 0.77) * 1.96, 1);
 }
 
-/* Ключ щелчками (RV-32): «Войти» и «Сбросить» под сеткой. */
-.lap-lock-row {
-  display: flex;
-  gap: 8px;
-  justify-content: center;
-  margin-top: 6px;
+/* Обои: знак VAULTLINE в арках (ART-102 п. 1). */
+.lap-os .lap-wall {
+  display: block;
+  background: radial-gradient(ellipse at 59% 47%, #26252a, #0c0d10 78%);
 }
-.lap-lock-row button {
-  padding: 4px 14px;
-  border: 1px solid #8aa0bd;
-  border-radius: 4px;
-  background: #2b3a52;
-  color: #e9eef6;
-  font: inherit;
+.lap-wall-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.lap-os .lap-icon {
+  font-size: 12.5px;
+  cursor: inherit;
+  /* Имя файла целиком: длинное выходит за ширину значка в обе стороны (S28_IC-C2). */
+  overflow-wrap: normal;
+}
+.lap-os .lap-icon-sel span {
+  background: #9c7f2a;
+}
+
+/* Окна. */
+.lap-os .lap-win {
+  border: 1px solid #17181b;
+  border-radius: 6px;
+  background: linear-gradient(#7a7d83, #5f6268);
+  box-shadow: 0 8px 30px rgb(0 0 0 / 50%);
+}
+.lap-os .lap-win-active {
+  background: linear-gradient(#3b3e44, #25272b);
+}
+.lap-os .lap-win-max {
+  inset: 0 0 34px;
+  border-radius: 0;
+}
+.lap-os .lap-title {
+  /* Кнопки окна 17 × 15 с зазором 5 px не касаются линии под заголовком (ART-104 п. 2). */
+  gap: 5px;
+  height: 28px;
+  padding: 0 7px 0 8px;
+  border-radius: 5px 5px 0 0;
+  background: linear-gradient(#7a7d83, #5f6268);
+  box-shadow: inset 0 -2px #c9a026;
+  color: #eef2f7;
+  font-size: 12.5px;
+}
+.lap-os .lap-win-active .lap-title {
+  background: linear-gradient(#3b3e44, #25272b);
+  color: #fff;
+}
+.lap-os .lap-title button {
+  width: 17px;
+  height: 15px;
+  border: 1px solid rgb(255 255 255 / 88%);
+  border-radius: 3px;
+  background: linear-gradient(#4b4f56, #32353a);
+  font: 700 9px / 1 var(--font-os);
+}
+.lap-os .lap-title .lap-x {
+  background: linear-gradient(#9b3b33, #7a2620);
+}
+.lap-os .lap-win-body {
+  margin: 0 3px 3px;
+  background: #fff;
+}
+.lap-os .lap-win-max .lap-win-body {
+  margin: 0;
+}
+.lap-os .lap-menu button:hover,
+.lap-os .lap-start button:hover {
+  background: #9c7f2a;
+  color: #fff;
+}
+.lap-os .lap-text {
+  padding: 10px 12px;
+  font: 14px / 1.55 var(--font-mono);
+}
+.lap-os .lap-printlog {
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+  overflow: auto;
+}
+
+/* Панель задач: «Меню» с отступом от края, закреплённые программы, окна — значками. */
+.lap-os .lap-taskbar {
+  gap: 0;
+  padding: 0 0 0 12px;
+  background: linear-gradient(#2c2e33, #1b1c1f);
+  border-top: 1px solid #c9a026;
+}
+.lap-os .lap-startbtn {
+  height: 28px;
+  padding: 0 14px 0 10px;
+  border: 1px solid #575b62;
+  border-radius: 3px;
+  background: linear-gradient(#383b41, #26282c);
+  color: #fff;
+  font: 700 12px var(--font-os);
+}
+.lap-os .lap-startbtn-on {
+  background: linear-gradient(#26282c, #383b41);
+}
+.lap-os .lap-tasks {
+  gap: 4px;
+}
+.lap-os .lap-tasks button {
+  justify-content: center;
+  flex: none;
+  width: 40px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid #4b4f56;
+  border-radius: 3px;
+  background: linear-gradient(#383b41, #2b2d31);
+}
+.lap-os .lap-tasks .lap-task-on {
+  background: linear-gradient(#1b1c1f, #2b2d31);
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 45%);
+}
+.lap-os .lap-tray {
+  align-items: flex-end;
+  justify-content: center;
+  height: 100%;
+  border-left: 1px solid #111214;
+  font-size: 11px;
+  line-height: 1.2;
+}
+.lap-os .lap-start {
+  left: 12px;
+  width: 300px;
+  padding-bottom: 0;
+  border-color: #17181b;
+  border-radius: 6px 6px 0 0;
+}
+.lap-os .lap-start-user,
+.lap-os .lap-start-foot {
+  background: linear-gradient(#3b3e44, #25272b);
+  color: #fff;
+}
+.lap-os .lap-start-user {
+  padding: 8px 12px;
+  box-shadow: inset 0 -2px #c9a026;
+  font-size: 13px;
+}
+.lap-os .lap-start-right {
+  border-left: 1px solid #d9d6cd;
+  background: #f4f2ec;
+}
+
+/* Браузер: вкладки не шире ≈150 px (ART-103 п. 5), закладки — короткими подписями. */
+.lap-os .pc-tab {
+  max-width: 150px;
+}
+.lap-os .pc-browser .lap-favbar button {
+  color: #2b2d31;
+}
+.lap-os .pc-browser .lap-favbar .lap-fav-on {
+  text-decoration: underline;
+}
+.lap-os .pc-browser .lap-favbar button:hover {
+  background: #efe8cf;
 }

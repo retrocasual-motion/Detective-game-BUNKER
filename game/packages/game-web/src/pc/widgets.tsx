@@ -441,3 +441,124 @@ export function ContextMenu({
     </div>
   );
 }
+
+// ── Лёгкий проводник (ART-103, блок E): дерево, «◀», «▲», путь «крошками» ─────
+
+export interface TreeNode {
+  key: string;
+  name: string;
+  /** Значок (`FileIcon`), рисует хозяин окна. */
+  icon: ReactNode;
+  /** 0 — корень («Рабочий стол», «Корзина», диск), 1 — папка в нём. */
+  depth: 0 | 1;
+  on?: boolean;
+  go: () => void;
+}
+
+export interface Crumb {
+  name: string;
+  /** Нет перехода — это открытая папка. */
+  go?: () => void;
+}
+
+/**
+ * Каркас окна «Проводник» у обеих машин (образцы — `S31_LAP.png`, `S31_PC.png`): сверху «◀» (назад),
+ * «▲» (на уровень выше) и путь, каждая часть которого — переход; слева дерево папок; справа — список
+ * (`children`), под ним строка состояния.
+ */
+export function ExplorerFrame({
+  onBack,
+  onUp,
+  crumbs,
+  tree,
+  tools,
+  status,
+  children,
+}: {
+  /** Нет — кнопка неактивна. */
+  onBack?: () => void;
+  onUp?: () => void;
+  crumbs: Crumb[];
+  tree: TreeNode[];
+  /** Справа от пути: переключатель вида. */
+  tools?: ReactNode;
+  status: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <>
+      <div className="os-exp-bar">
+        <button
+          type="button"
+          title="Назад"
+          aria-label="Назад"
+          data-testid="os-back"
+          disabled={!onBack}
+          onClick={onBack}
+        >
+          ◀
+        </button>
+        <button
+          type="button"
+          title="На уровень выше"
+          aria-label="На уровень выше"
+          data-testid="os-up"
+          disabled={!onUp}
+          onClick={onUp}
+        >
+          ▲
+        </button>
+        <div className="os-crumbs" data-testid="os-crumbs">
+          {crumbs.map((c, k) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: части пути — по порядку
+            <span key={k} className="os-crumb-part">
+              {k > 0 && <span className="os-crumb-sep"> › </span>}
+              {c.go ? (
+                <button type="button" data-testid={`os-crumb-${c.name}`} onClick={c.go}>
+                  {c.name}
+                </button>
+              ) : (
+                <span className="os-crumb-on">{c.name}</span>
+              )}
+            </span>
+          ))}
+        </div>
+        {tools}
+      </div>
+      <div className="os-exp-main">
+        <nav className="os-tree" aria-label="Папки" data-testid="os-tree">
+          {tree.map((n) => (
+            <button
+              key={n.key}
+              type="button"
+              className={`os-tree-node${n.depth ? ' os-tree-in' : ''}`}
+              data-on={n.on || undefined}
+              data-testid={`os-tree-${n.key}`}
+              onClick={n.go}
+            >
+              {n.icon}
+              <span>{n.name}</span>
+            </button>
+          ))}
+        </nav>
+        <div className="os-exp-side">
+          <div className="os-exp-list">{children}</div>
+          <div className="lap-status os-exp-status">{status}</div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+/** «15.09.2009» и «13.10.2009 08:12» — числом для сортировки; не дата — 0. */
+export function dateNum(s: string | undefined): number {
+  const m = /(\d{2})\.(\d{2})\.(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/.exec(s ?? '');
+  if (!m) return 0;
+  return (
+    Number(m[3]) * 1e8 +
+    Number(m[2]) * 1e6 +
+    Number(m[1]) * 1e4 +
+    Number(m[4] ?? 0) * 100 +
+    Number(m[5] ?? 0)
+  );
+}

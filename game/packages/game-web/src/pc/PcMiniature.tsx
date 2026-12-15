@@ -1,7 +1,7 @@
 import { mediaUrl, SERVER_LOG_ID } from '@bunker/shared';
 import { useMemo } from 'react';
 import { FileIcon } from '../laptop/apps.tsx';
-import { gridAt, settle, snapToGrid } from '../laptop/Desktop.tsx';
+import { PC_GRID } from '../laptop/grid.ts';
 import type { Viewport } from '../room/camera.ts';
 import { frameToScreen } from '../room/frame.ts';
 import { useGame } from '../store.ts';
@@ -62,6 +62,8 @@ function Body({ kind, frame, idle }: { kind: Kind; frame: string | undefined; id
     );
   return <div className={`pcm-body pcm-${kind}`} />;
 }
+
+const { gridAt, settle, snapToGrid } = PC_GRID;
 
 export function PcMiniature({ vp }: { vp: Viewport }) {
   const saved = useGame((g) => g.state?.pc);

@@ -190,6 +190,9 @@ const ALIAS: Record<string, string> = {
   mov: 'video',
   doc: 'doc',
   txt: 'doc',
+  // Таблица и сохранённая страница — как в образцах ART-103 (свои значки не рисуем).
+  xls: 'doc',
+  htm: 'browser',
   audio: 'audio',
   wav: 'audio',
   printer: 'printer',

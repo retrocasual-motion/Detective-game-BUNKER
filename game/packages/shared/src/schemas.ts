@@ -168,10 +168,23 @@ export const LapWindowSchema = z.object({
 });
 export type LapWindow = z.infer<typeof LapWindowSchema>;
 
+/** Вкладка браузера компьютера и ноутбука (ART-98, ART-103): адрес и свои «назад» и «вперёд». */
+export const PcTabSchema = z.object({
+  url: z.string().max(400),
+  back: z.array(z.string().max(400)).max(30).optional(),
+  fwd: z.array(z.string().max(400)).max(30).optional(),
+  /** Письмо веб-почты, открытое по выписке. */
+  letter: z.number().int().min(1).max(99).optional(),
+});
+export type PcTab = z.infer<typeof PcTabSchema>;
+
 export const LaptopDeskSchema = z.object({
   /** Значки, которые игрок передвинул: имя → место (px экрана ноутбука). */
   icons: z.record(z.string().max(120), z.object({ x: z.number(), y: z.number() })).optional(),
   windows: z.array(LapWindowSchema).max(30).optional(),
+  /** Вкладки браузера ноутбука и номер открытой (ART-103 п. 5; прогон, этап 11). */
+  tabs: z.array(PcTabSchema).max(12).optional(),
+  tab: z.number().int().min(0).max(11).optional(),
 });
 export type LaptopDesk = z.infer<typeof LaptopDeskSchema>;
 
@@ -197,15 +210,6 @@ export const PcWindowSchema = LapWindowSchema.extend({
   ]),
 });
 export type PcWindow = z.infer<typeof PcWindowSchema>;
-/** Вкладка браузера компьютера (ART-98): адрес и свои «назад» и «вперёд». */
-export const PcTabSchema = z.object({
-  url: z.string().max(400),
-  back: z.array(z.string().max(400)).max(30).optional(),
-  fwd: z.array(z.string().max(400)).max(30).optional(),
-  /** Письмо веб-почты, открытое по выписке. */
-  letter: z.number().int().min(1).max(99).optional(),
-});
-export type PcTab = z.infer<typeof PcTabSchema>;
 export const PcDeskSchema = z.object({
   icons: z.record(z.string().max(120), z.object({ x: z.number(), y: z.number() })).optional(),
   windows: z.array(PcWindowSchema).max(30).optional(),

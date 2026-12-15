@@ -470,6 +470,7 @@ function Rig({
     if (el) {
       const a = screenNow;
       let place = '';
+      let scale = '';
       if (focus && a) {
         const q = a.obj.getWorldQuaternion(new Quaternion());
         const n = new Vector3(0, 0, 1).applyQuaternion(q);
@@ -481,12 +482,16 @@ function Rig({
           const top = ((1 - tl.y) / 2) * size.height;
           // Сдвиг и масштаб одним transform (без left/top — без раскладки); округление — чтобы
           // камера, подъехавшая почти до места, не двигала экран на доли пикселя каждый кадр.
-          place = `translate(${left.toFixed(1)}px, ${top.toFixed(1)}px) scale(${((right - left) / screenW).toFixed(4)})`;
+          const k = ((right - left) / screenW).toFixed(4);
+          place = `translate(${left.toFixed(1)}px, ${top.toFixed(1)}px) scale(${k})`;
+          scale = k;
         }
       }
       if (written.current.get(el) !== place) {
         written.current.set(el, place);
         if (place) el.style.transform = place;
+        // Масштаб — и разметке экрана: сетка пикселей ноутбука идёт в точках экрана игрока.
+        if (scale) el.style.setProperty('--screen-scale', scale);
         el.style.visibility = place ? 'visible' : 'hidden';
       }
     }

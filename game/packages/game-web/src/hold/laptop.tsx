@@ -2,6 +2,7 @@ import { useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import { type Group, type Mesh, Object3D } from 'three';
 import { LAPTOP_PX } from '../laptop/LaptopView.tsx';
+import { useLockBg } from '../laptop/lockBg.ts';
 import { reducedMotion } from '../motion.ts';
 import { useGame } from '../store.ts';
 import { SETTLED, useAnimate } from './animate.ts';
@@ -90,16 +91,17 @@ export function LaptopModel({
     };
   }, [dev, canvas]);
 
-  // Экран горит: вход или приветствие — та же картинка, что у живого экрана. Экран модели —
-  // 306 × 192 мм, разметка — 1280 × 800: картинка ложится от верхнего края, полоска в полмиллиметра
-  // под ней — чёрная.
+  // Экран горит: вход или приветствие — та же картинка, что у живого экрана (фон — фото гор, как
+  // загрузится). Экран модели — 306 × 192 мм, разметка — 1024 × 640: картинка ложится от верхнего
+  // края, полоска в полмиллиметра под ней — чёрная.
   const unlocked = useGame((g) => g.materials.some((m) => m.id === 'L560'));
+  const bg = useLockBg();
   const face = useTexture(
     () =>
       paintTexture(2.5, (2.5 * 192) / 306, '#000000', (p) =>
-        paintLaptopFace(unlocked)({ ...p, h: (p.w * LAPTOP_PX[1]) / LAPTOP_PX[0] }),
+        paintLaptopFace(unlocked, bg)({ ...p, h: (p.w * LAPTOP_PX[1]) / LAPTOP_PX[0] }),
       ),
-    [unlocked],
+    [unlocked, bg],
   );
   const invalidate = useThree((s) => s.invalidate);
   useEffect(() => {

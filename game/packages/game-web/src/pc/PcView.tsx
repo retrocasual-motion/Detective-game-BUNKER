@@ -4,13 +4,15 @@ import { ddmmyyyy, gameNow, hhmm } from '../clock.ts';
 import { useFindOnScreen, useFreeArea, useSelectionCard } from '../device/deviceView.tsx';
 import { useEscLayer } from '../esc.ts';
 import { FileIcon } from '../laptop/apps.tsx';
-import { DesktopIcon, gridAt, settle, snapToGrid, Window } from '../laptop/Desktop.tsx';
+import { DesktopIcon, Window } from '../laptop/Desktop.tsx';
+import { PC_GRID } from '../laptop/grid.ts';
 import { PIXEL_CURSOR } from '../laptop/pixelIcons.ts';
 import '../laptop/laptop.css';
 import { useGame } from '../store.ts';
 import { DocWindow, PcBrowser } from './apps.tsx';
 import { type Clip, clipByKey, clipsOf, clipWith, closeUps, propsRow } from './clips.ts';
 import {
+  DESK,
   FOLDER_PATH,
   FolderApp,
   type FolderView,
@@ -22,6 +24,8 @@ import { inbox, type Letter } from './mail.ts';
 import { ServerApp } from './ServerApp.tsx';
 import { VideoPlayer } from './VideoPlayer.tsx';
 import './pc.css';
+
+const { gridAt, settle, snapToGrid } = PC_GRID;
 
 /** Экран монитора, логические px. */
 export const SCREEN_W = 1280;
@@ -300,10 +304,12 @@ function PcDesktop({ material }: { material: string | null }) {
   const inserting = useGame((g) => g.discInserting);
   const disc = materials.some((m) => m.id === SERVER_LOG_ID) && !inserting;
   const icons = useMemo(() => PC_ICONS.filter((i) => i !== SERVER || disc), [disc]);
-  // Значки, которые игрок не двигал, — в свободные клетки сетки по порядку.
+  // Значки, которые игрок не двигал, — в свободные клетки сетки по порядку. Значок, который сейчас
+  // тащат, места не занимает: стоящие значки ему не уступают (прогон, этап 11).
+  const [dragging, setDragging] = useState<string | null>(null);
   const auto = useMemo(() => {
     const placed = icons.flatMap((i) =>
-      iconPos[i.key] ? [iconPos[i.key] as { x: number; y: number }] : [],
+      iconPos[i.key] && i.key !== dragging ? [iconPos[i.key] as { x: number; y: number }] : [],
     );
     const out: Record<string, { x: number; y: number }> = {};
     icons.forEach((i, k) => {
@@ -313,7 +319,7 @@ function PcDesktop({ material }: { material: string | null }) {
       placed.push(p);
     });
     return out;
-  }, [icons, iconPos]);
+  }, [icons, iconPos, dragging]);
   const at = (key: string) => iconPos[key] ?? auto[key] ?? gridAt(0);
   const [selIcon, setSelIcon] = useState<string | null>(null);
   const [startOpen, setStartOpen] = useState(false);
@@ -458,7 +464,8 @@ function PcDesktop({ material }: { material: string | null }) {
     if (w.kind === 'terminal') return disc ? { title: SERVER.name, icon: 'server' } : null;
     if (w.kind === 'browser')
       return { title: webTitle ? `Браузер — ${webTitle}` : 'Браузер', icon: 'browser' };
-    if (w.kind === 'folder') return { title: FOLDER.name, icon: 'folder' };
+    if (w.kind === 'folder')
+      return { title: `Проводник — ${w.ref === 'desk' ? DESK : FOLDER.name}`, icon: 'folder' };
     if (w.kind === 'mail') return { title: 'Почта — Входящие', icon: 'mail' };
     if (w.kind === 'video') {
       const c = clipByKey(clips, w.ref ?? '');
@@ -498,6 +505,21 @@ function PcDesktop({ material }: { material: string | null }) {
           onView={setView}
           onOpen={(c) => openClip(c, { play: true })}
           onProps={(c) => openProps(`v:${c.key}`)}
+          place={w.ref === 'desk' ? 'desk' : 'folder'}
+          go={(to) =>
+            setWins((list) =>
+              list.map((p) =>
+                p.win.id === w.id
+                  ? { ...p, win: { ...p.win, ref: to === 'desk' ? 'desk' : undefined } }
+                  : p,
+              ),
+            )
+          }
+          desk={icons}
+          onItem={(k) => {
+            const i = icons.find((o) => o.key === k);
+            if (i) openWin(i.win);
+          }}
         />
       );
     if (w.kind === 'mail')
@@ -558,15 +580,19 @@ function PcDesktop({ material }: { material: string | null }) {
             selected={selIcon === i.key}
             onSelect={() => setSelIcon(i.key)}
             onOpen={() => openWin(i.win)}
-            onMove={(at) => setIconPos((m) => ({ ...m, [i.key]: at }))}
-            onDrop={() =>
+            onMove={(at) => {
+              setDragging(i.key);
+              setIconPos((m) => ({ ...m, [i.key]: at }));
+            }}
+            onDrop={() => {
+              setDragging(null);
               setIconPos((m) => {
                 const taken = icons
                   .filter((o) => o.key !== i.key)
                   .map((o) => m[o.key] ?? auto[o.key] ?? gridAt(0));
                 return { ...m, [i.key]: snapToGrid(m[i.key] ?? at(i.key), taken) };
-              })
-            }
+              });
+            }}
           />
         ))}
       </div>

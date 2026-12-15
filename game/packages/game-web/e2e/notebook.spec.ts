@@ -380,9 +380,8 @@ test('поверх ноутбука: цифры и Enter в блокноте н�
   await text(page).pressSequentially('5123');
   await page.keyboard.press('Enter');
   await page.waitForTimeout(400);
-  await expect(page.getByTestId('laptop-lock-msg')).toHaveText(
-    'Нарисуйте ключ или щёлкайте по точкам',
-  );
+  // Строка экрана входа — как в образце ART-101 (прогон, этап 11): «Нарисуйте ключ».
+  await expect(page.getByTestId('laptop-lock-msg')).toHaveText('Нарисуйте ключ');
   await expect(page.getByTestId('laptop-view')).toBeVisible();
   const after = await frame.boundingBox();
   const pad = await book(page).boundingBox();

@@ -201,12 +201,24 @@ const BUREAU_MARKS: Readonly<Record<string, string>> = {
   'bureau_mark_small.png': 'design_ui/letter/mark_240_white.png',
 };
 
+/**
+ * Фон экрана входа ноутбука руководителя (ART-101): фото гор в сумерках. Не материал дела — отдаётся
+ * вместе с кадрами комнаты. Нет файла — экран входа на тёмном градиенте.
+ */
+const SCREEN_PHOTOS: Readonly<Record<string, string>> = {
+  'laptop_lock_bg.png': 'design_ui/pc/gen/LG_bg_mountains_dusk.png',
+};
+
 /** Файл кадров комнаты по имени: путь в папке медиа и тип; чужое имя — null. */
 export function roomFile(name: string): { path: string; type: string } | null {
   // Фактура пробки вблизи — общая карта демо, лежит рядом с папкой кадров.
   if (name === ROOM_CORK) return { path: 'probes/3d/desk_demo/tex/cork_d.jpg', type: 'image/jpeg' };
   if (NOTEBOOK_FILE.test(name)) return { path: `${NOTEBOOK_MEDIA_DIR}/${name}`, type: 'image/png' };
-  const mark = Object.hasOwn(BUREAU_MARKS, name) ? BUREAU_MARKS[name] : undefined;
+  const mark = Object.hasOwn(BUREAU_MARKS, name)
+    ? BUREAU_MARKS[name]
+    : Object.hasOwn(SCREEN_PHOTOS, name)
+      ? SCREEN_PHOTOS[name]
+      : undefined;
   if (mark) return { path: mark, type: 'image/png' };
   if (!ROOM_FILE.test(name) && !ROOM_LIVE_FILE.test(name)) return null;
   return {

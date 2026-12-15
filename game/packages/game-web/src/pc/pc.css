@@ -210,7 +210,9 @@
   background: #3b2c0a;
 }
 
-/* ── Общее у окон ОС: таблицы, подсказки, проигрыватель ────── */
+/* ── Общее у окон ОС: таблицы, подсказки, проигрыватель ──────
+   Цвет выделения и шкал — переменными: у компьютера следователя синий (OS-A1), у ноутбука —
+   горчичное выделение и серые шкалы (C1-m1, `laptop.css`). */
 .os-table {
   width: 100%;
   border-collapse: collapse;
@@ -245,8 +247,8 @@
 }
 /* Колонка, по которой отсортировано, подсвечена (ART-96 п. 1). */
 .os-th-on {
-  background: #e4e9f3;
-  color: #16294a;
+  background: var(--os-sel-soft, #e4e9f3);
+  color: var(--os-sel-ink, #16294a);
 }
 .os-th-dir {
   font-size: 9px;
@@ -256,21 +258,21 @@
   white-space: nowrap;
 }
 .os-table .os-td-on {
-  background: rgb(44 79 134 / 5%);
+  background: var(--os-sel-tint, rgb(44 79 134 / 5%));
 }
 .os-table tbody tr:hover {
-  background: #eef2f9;
+  background: var(--os-hover, #eef2f9);
 }
 .os-table tbody tr[data-sel],
 .os-table tbody tr[data-sel]:hover {
-  background: #2c4f86;
+  background: var(--os-sel, #2c4f86);
   color: #fff;
 }
 .os-table tbody tr[data-sel] .os-td-on {
   background: none;
 }
 .os-table tbody tr:focus-visible {
-  outline: 1px dotted #16294a;
+  outline: 1px dotted var(--os-sel-ink, #16294a);
   outline-offset: -1px;
 }
 .os-table td .lap-ico {
@@ -355,7 +357,7 @@
 }
 .os-seek-fill {
   height: 100%;
-  background: #2c4f86;
+  background: var(--os-fill, #2c4f86);
 }
 .os-seek-knob {
   position: absolute;
@@ -367,7 +369,7 @@
 }
 .os-seek:focus-visible,
 .os-vol-bar:focus-visible {
-  outline: 1px dotted #16294a;
+  outline: 1px dotted var(--os-sel-ink, #16294a);
   outline-offset: 2px;
 }
 .os-time {
@@ -431,12 +433,139 @@
 }
 .os-vol-bar div {
   height: 100%;
-  background: #2c4f86;
+  background: var(--os-fill, #2c4f86);
 }
 .os-vol-num {
   min-width: 34px;
   font-size: 13px;
   text-align: right;
+}
+
+/* Лёгкий проводник (ART-103, блок E): «◀», «▲», путь «крошками», дерево слева. */
+.os-exp-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-bottom: 1px solid #c9c6bd;
+  background: #ece9e2;
+  color: #222;
+}
+.os-exp-bar > button {
+  flex: none;
+  width: 28px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid #8b96a6;
+  background: #fff;
+  color: #222;
+  font: 11px / 1 var(--font-os);
+}
+.os-exp-bar > button:hover:enabled {
+  background: var(--os-hover, #eef2f9);
+}
+.os-exp-bar > button:disabled {
+  border-color: #c4c8cf;
+  color: #a9a79f;
+}
+.os-crumbs {
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  padding: 1px 6px;
+  border: 1px solid #c9c6bd;
+  background: #fff;
+  line-height: 18px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.os-crumbs button {
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: #9aa6b6;
+  text-underline-offset: 2px;
+}
+.os-crumbs button:hover {
+  background: var(--os-hover, #eef2f9);
+}
+.os-crumb-on {
+  display: inline-block;
+  padding: 0 6px;
+  background: #dfe5ee;
+}
+.os-crumb-sep {
+  color: #888;
+}
+.os-exp-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.os-tree {
+  flex: none;
+  width: 200px;
+  padding: 6px 0;
+  border-right: 1px solid #c9c6bd;
+  background: #f4f5f7;
+  overflow: auto;
+}
+.os-tree-node {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 3px 8px;
+  border: 0;
+  background: none;
+  color: #111;
+  font: inherit;
+  font-size: 12.5px;
+  text-align: left;
+}
+.os-tree-node span:last-child {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.os-tree-in {
+  padding-left: 24px;
+}
+.os-tree-node:hover {
+  background: var(--os-hover, #eef2f9);
+}
+.os-tree-node[data-on],
+.os-tree-node[data-on]:hover {
+  background: var(--os-sel, #2c4f86);
+  color: #fff;
+}
+.os-exp-side {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.os-exp-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.os-exp-status {
+  flex: none;
+  display: flex;
+  align-items: center;
+  margin-top: 0;
+  padding: 0 0 0 8px;
+  border-top: 1px solid #c9c6bd;
+  background: #ece9e2;
+}
+.os-exp-status .os-hints {
+  flex: 1;
 }
 
 /* ── Папка «Материалы программы» (ART-96) ──────────────────── */
@@ -445,23 +574,6 @@
   display: flex;
   flex-direction: column;
   background: #fff;
-}
-.pc-folder-bar {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 5px 8px;
-  border-bottom: 1px solid #c9c6bd;
-  background: #ece9e2;
-  color: #222;
-}
-/* Путь — простой строкой, не поле ввода (ART-94). */
-.pc-folder-path {
-  flex: 1;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 .pc-seg {
   display: flex;
@@ -483,13 +595,8 @@
   border-left: 1px solid #8b96a6;
 }
 .pc-seg button[aria-pressed="true"] {
-  background: #2c4f86;
+  background: var(--os-sel, #2c4f86);
   color: #fff;
-}
-.pc-folder-list {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
 }
 .pc-tiles {
   display: flex;
@@ -541,17 +648,6 @@
   color: #666;
   font-size: 11.5px;
 }
-.pc-folder-status {
-  display: flex;
-  align-items: center;
-  margin-top: 0;
-  padding: 0 0 0 8px;
-  border-top: 1px solid #c9c6bd;
-  background: #ece9e2;
-}
-.pc-folder-status .os-hints {
-  flex: 1;
-}
 
 /* Окно «Свойства». */
 .pc-props {
@@ -570,10 +666,14 @@
   margin: 0;
   color: #555;
 }
+/* «ОК» — на полосе внизу окна, как в образцах S31_LAP и S31_PC. */
 .pc-props-foot {
   display: flex;
   justify-content: flex-end;
-  margin-top: auto;
+  margin: auto -16px -12px;
+  padding: 8px 12px;
+  border-top: 1px solid #d9d5cb;
+  background: #ece9e2;
 }
 .pc-props-foot button {
   min-width: 74px;
@@ -1302,7 +1402,10 @@ input.srv-code-box:focus {
   border-radius: 0;
 }
 .pc-desktop .lap-title {
+  /* Кнопки окна 17 × 15 с зазором 5 px не касаются линии под заголовком (ART-104 п. 2). */
+  gap: 5px;
   height: 28px;
+  padding: 0 7px 0 8px;
   border-radius: 5px 5px 0 0;
   background: linear-gradient(#7e8ea6, #5e6f88);
   box-shadow: inset 0 -1px #c9a94f;

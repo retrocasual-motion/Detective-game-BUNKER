@@ -2,22 +2,25 @@ import { type PointerEvent, useEffect, useRef, useState } from 'react';
 import { postAction } from '../api.ts';
 import { formatWait, OFFLINE, useFieldWait } from '../lock.ts';
 import { useGame } from '../store.ts';
+import { useLockBg } from './lockBg.ts';
 
 /**
- * Экран входа ноутбука (канон 47; 4c-1, PL-A): аватар, a.cole, сетка 3×3 — ключ рисуют мышью
- * через точки (как в жизни: прошли над точкой между двумя — она тоже в ключе), «Подсказка» —
- * «наш первый знак». Неверно — линия краснеет, ничего не стирается (P-4); пять неверных — поле
- * молчит 2 минуты, отсчёт на экране (LK-A). С клавиатуры — цифры 1–9 и Enter.
+ * Экран входа ноутбука (канон 47; 4c-1, PL-A; вид — ART-101, прогон, этап 11): фото гор в сумерках
+ * за сеткой, аватар, a.cole, сетка 3×3 — ключ рисуют мышью через точки (как в жизни: прошли над точкой
+ * между двумя — она тоже в ключе). «Подсказка» — на том же месте «наш первый знак», повторный щелчок —
+ * обратно; строка своей высоты — ничего не сдвигается. Неверно — линия краснеет, ничего не стирается
+ * (P-4); две-три точки молча не засчитываются; три неверных подряд — поле молчит 2 минуты, отсчёт —
+ * строкой на месте «Нарисуйте ключ» (LK-A, `attempt_limit`). С клавиатуры — цифры 1–9 и Enter.
  */
 
 const FIELD = 'ноутбук';
 /** Печатают в поле (адрес в папке запроса): клавиши — не ключу ноутбука. */
 const typing = (t: EventTarget | null) =>
   t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement;
-const STEP = 96;
-const PAD = 40;
+const STEP = 100;
+const PAD = 50;
 const SIZE = PAD * 2 + STEP * 2;
-const HIT = 30;
+const HIT = 32;
 
 const at = (n: number) => ({
   x: PAD + ((n - 1) % 3) * STEP,
@@ -38,7 +41,7 @@ function between(a: number, b: number): number | null {
 export function LockScreen({ onUnlock }: { onUnlock: () => void }) {
   const [path, setPath] = useState<number[]>([]);
   const [pen, setPen] = useState<{ x: number; y: number } | null>(null);
-  const [state, setState] = useState<'idle' | 'wrong' | 'short' | 'check' | 'offline'>('idle');
+  const [state, setState] = useState<'idle' | 'wrong' | 'check' | 'offline'>('idle');
   const [hint, setHint] = useState(false);
   /**
    * Ключ щелчками (RV-32): щелчок по точке без протяжки — точка в ключ; дальше — щелчки по точкам и
@@ -74,14 +77,9 @@ export function LockScreen({ onUnlock }: { onUnlock: () => void }) {
 
   const submit = async (p: number[]) => {
     if (wait > 0) return;
-    // Случайный щелчок по точке — не попытка; две-три точки — «не меньше четырёх».
-    if (p.length < 2) {
-      setPath([]);
-      return;
-    }
+    // Случайный щелчок по точке и две-три точки — не попытка: молча не засчитываются (ART-101).
     if (p.length < 4) {
-      setState('short');
-      reset(1100);
+      setPath([]);
       return;
     }
     setState('check');
@@ -187,82 +185,101 @@ export function LockScreen({ onUnlock }: { onUnlock: () => void }) {
 
   const line = path.map((n) => at(n));
   const color = state === 'wrong' ? '#e0574f' : '#9fc4ff';
+  const bg = useLockBg();
 
   return (
-    <div className="lap-lock" data-testid="laptop-lock">
-      <UserPicture testId="laptop-avatar" />
-      <div className="lap-user">a.cole</div>
-      <svg
-        ref={svg}
-        className={`lap-pattern${state === 'wrong' ? ' lap-pattern-wrong' : ''}`}
-        data-testid="laptop-pattern"
-        viewBox={`0 0 ${SIZE} ${SIZE}`}
-        onPointerDown={down}
-        onPointerMove={move}
-        onPointerUp={up}
-        onPointerCancel={up}
-      >
-        <title>Сетка графического ключа</title>
-        {line.length > 0 && (
-          <polyline
-            points={[...line, ...(pen ? [pen] : [])].map((p) => `${p.x},${p.y}`).join(' ')}
-            fill="none"
-            stroke={color}
-            strokeWidth="6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            opacity="0.8"
-          />
-        )}
-        {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => {
-          const d = at(n);
-          const on = path.includes(n);
-          return (
-            <g key={n} data-testid={`laptop-dot-${n}`}>
-              <circle cx={d.x} cy={d.y} r={HIT} fill="transparent" />
-              <circle cx={d.x} cy={d.y} r={on ? 11 : 7} fill={on ? color : '#c9d3df'} />
-            </g>
-          );
-        })}
-      </svg>
-      <div className="lap-lock-msg" data-testid="laptop-lock-msg" role="status">
-        {wait > 0
-          ? `Слишком много попыток. Повторите через ${formatWait(wait)}`
-          : state === 'offline'
-            ? OFFLINE
-            : state === 'wrong'
-              ? 'Неверный ключ'
-              : state === 'short'
-                ? 'Соедините не меньше четырёх точек'
+    <div className="lap-lock" data-testid="laptop-lock" data-bg={bg ? 'photo' : 'plain'}>
+      <LockBackdrop />
+      <div className="lap-lock-col">
+        <UserPicture testId="laptop-avatar" />
+        <div className="lap-user">a.cole</div>
+        <svg
+          ref={svg}
+          className={`lap-pattern${state === 'wrong' ? ' lap-pattern-wrong' : ''}`}
+          data-testid="laptop-pattern"
+          viewBox={`0 0 ${SIZE} ${SIZE}`}
+          onPointerDown={down}
+          onPointerMove={move}
+          onPointerUp={up}
+          onPointerCancel={up}
+        >
+          <title>Сетка графического ключа</title>
+          {line.length > 0 && (
+            <polyline
+              points={[...line, ...(pen ? [pen] : [])].map((p) => `${p.x},${p.y}`).join(' ')}
+              fill="none"
+              stroke={color}
+              strokeWidth="7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              opacity="0.8"
+            />
+          )}
+          {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => {
+            const d = at(n);
+            const on = path.includes(n);
+            return (
+              <g key={n} data-testid={`laptop-dot-${n}`}>
+                <circle cx={d.x} cy={d.y} r={HIT} fill="transparent" />
+                <circle cx={d.x} cy={d.y} r={on ? 11 : 7} fill={on ? color : '#c9d3df'} />
+              </g>
+            );
+          })}
+        </svg>
+        <div className="lap-lock-msg" data-testid="laptop-lock-msg" role="status">
+          {wait > 0
+            ? `Слишком много попыток. Повторите через ${formatWait(wait)}`
+            : state === 'offline'
+              ? OFFLINE
+              : state === 'wrong'
+                ? 'Неверный ключ'
                 : clicks
                   ? 'Щёлкайте по точкам, затем «Войти»'
-                  : 'Нарисуйте ключ или щёлкайте по точкам'}
+                  : 'Нарисуйте ключ'}
+        </div>
+        {/* «Подсказка» и её текст — на одном месте, строка своей высоты: ничего не сдвигается. */}
+        <button
+          type="button"
+          className="lap-hint"
+          data-testid="laptop-hint"
+          aria-expanded={hint}
+          onClick={() => setHint((h) => !h)}
+        >
+          {hint ? (
+            <i data-testid="laptop-hint-text">наш первый знак</i>
+          ) : (
+            <span className="lap-hint-link">Подсказка</span>
+          )}
+        </button>
+        {/* Ключ щелчками (RV-32): кнопки — под подсказкой, поверх поля; остальное они не двигают. */}
+        {clicks && (
+          <div className="lap-lock-row">
+            <button type="button" data-testid="laptop-enter" onClick={enter}>
+              Войти
+            </button>
+            <button type="button" data-testid="laptop-clear" onClick={clear}>
+              Сбросить
+            </button>
+          </div>
+        )}
       </div>
-      {clicks && (
-        <div className="lap-lock-row">
-          <button type="button" data-testid="laptop-enter" onClick={enter}>
-            Войти
-          </button>
-          <button type="button" data-testid="laptop-clear" onClick={clear}>
-            Сбросить
-          </button>
-        </div>
-      )}
-      <button
-        type="button"
-        className="lap-hint"
-        data-testid="laptop-hint"
-        onClick={() => setHint((h) => !h)}
-      >
-        Подсказка
-      </button>
-      {hint && (
-        <div className="lap-hint-text" data-testid="laptop-hint-text">
-          наш первый знак
-        </div>
-      )}
       <div className="lap-lock-foot">VAULTLINE · рабочее место руководителя программы</div>
     </div>
+  );
+}
+
+/**
+ * Фон экрана входа и приветствия (ART-101 п. 2): фото гор в сумерках и затемнение поверх; нет медиа —
+ * тёмный градиент.
+ */
+function LockBackdrop() {
+  const bg = useLockBg();
+  return (
+    <div
+      className="lap-lock-bg"
+      style={bg ? { backgroundImage: `url("${bg.src}")` } : undefined}
+      aria-hidden
+    />
   );
 }
 
@@ -270,10 +287,19 @@ export function LockScreen({ onUnlock }: { onUnlock: () => void }) {
  * Картинка учётной записи (A-283): стандартная картинка системы — силуэт человека, без марок и
  * знака; не увеличивается. Подсказка к ключу — наклейка на дне ноутбука (L947), не она.
  */
-function UserPicture({ testId, big = false }: { testId?: string; big?: boolean }) {
+export function UserPicture({
+  testId,
+  big = false,
+  small = false,
+}: {
+  testId?: string;
+  big?: boolean;
+  /** В шапке меню «Меню». */
+  small?: boolean;
+}) {
   return (
     <span
-      className={`lap-avatar${big ? ' lap-avatar-welcome' : ''}`}
+      className={`lap-avatar${big ? ' lap-avatar-welcome' : ''}${small ? ' lap-avatar-small' : ''}`}
       data-testid={testId}
       role="img"
       aria-label="Картинка учётной записи"
@@ -300,6 +326,7 @@ export function Welcome({ onEnter }: { onEnter: () => void }) {
   }, [onEnter]);
   return (
     <div className="lap-lock lap-welcome" data-testid="laptop-welcome">
+      <LockBackdrop />
       <div className="lap-welcome-card">
         <UserPicture testId="laptop-welcome-avatar" big />
         <div className="lap-user">a.cole</div>
