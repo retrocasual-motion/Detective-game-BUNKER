@@ -11,6 +11,8 @@ import {
   NEWSPAPER_ID,
   OFF_WALL_IDS,
   openedOf,
+  PC_FOUND_IDS,
+  PC_START_IDS,
   SPILL_CONTAINERS,
   START_STACK,
   sealedIds,
@@ -408,7 +410,16 @@ export function reconcile(state: PlayerState, materials: Material[]): PlayerStat
   const have = new Set(materials.map((m) => m.id));
   const onDesk = new Set<string>();
   const desk = (state.desk ?? []).filter((d) => {
-    if (!have.has(d.id) || seen.has(d.id) || onDesk.has(d.id) || parts.has(d.id)) return false;
+    // Записи компьютера (13, 14, 21) из прежнего сохранения на столе не лежат (ART-96, ART-97).
+    if (
+      !have.has(d.id) ||
+      seen.has(d.id) ||
+      onDesk.has(d.id) ||
+      parts.has(d.id) ||
+      PC_START_IDS.includes(d.id) ||
+      PC_FOUND_IDS.includes(d.id)
+    )
+      return false;
     onDesk.add(d.id);
     return true;
   });
@@ -568,8 +579,22 @@ export const DEVICE_MATERIALS: Readonly<Record<string, readonly string[]>> = {
   // Камера инженера (A-268): время съёмки и крупные детали кадров — на экране самой камеры.
   '24': ['L905', 'L973'],
   // Компьютер следователя (4c-3, DI-A): программа «Сервер объекта VL-31» (диск, A-272) и
-  // выпуски газеты из архива номеров.
-  pc: ['L214', 'L215', 'L387', 'L388', 'L389', 'L390', 'L831', 'L832', 'L833', 'L834'],
+  // выпуски газеты из архива номеров; фильм 13, ролики 14 (папка «Материалы программы», ART-96) и
+  // голосовая почта 21 (вложения письма в почте специалиста, ART-97).
+  pc: [
+    'L214',
+    'L215',
+    'L387',
+    'L388',
+    'L389',
+    'L390',
+    'L831',
+    'L832',
+    'L833',
+    'L834',
+    ...PC_START_IDS,
+    ...PC_FOUND_IDS,
+  ],
   // Настоящие сайты дела (A-272, AC-3): страницы, кабинет, хранилище, веб-почта — в браузере
   // игрока, не в деле: на стол и стену не ложатся, поиск по делу их не находит (S5-A).
   web: WEB_MATERIALS,

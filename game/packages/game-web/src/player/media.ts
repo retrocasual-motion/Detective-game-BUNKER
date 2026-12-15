@@ -21,9 +21,6 @@ export type Media =
   | { kind: 'files'; intro: string; files: MediaFile[] }
   | { kind: 'timed'; intro: string; dur: number; head: string[]; rows: TimedRow[] };
 
-/** Записи, которые в просмотрщике открываются плеером. */
-export const MEDIA_IDS: ReadonlySet<string> = new Set(['13', '14', '21', 'L462']);
-
 /**
  * Записи внутри страницы: материал — страница, а в одном её разделе — запись (старый фильм HEXON на
  * сайте hexon-bio.com, L163). Страница читается как есть, раздел — плеером на своём месте.

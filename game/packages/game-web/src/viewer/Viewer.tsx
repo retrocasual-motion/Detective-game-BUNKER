@@ -20,7 +20,7 @@ import { useMenu } from '../menu/menu-store.ts';
 import { reducedMotion } from '../motion.ts';
 import { NO_LINKS, remarkSites } from '../paperLinks.tsx';
 import { MediaPlayer } from '../player/MediaPlayer.tsx';
-import { EMBEDDED_MEDIA, MEDIA_IDS, splitEmbedded } from '../player/media.ts';
+import { EMBEDDED_MEDIA, splitEmbedded } from '../player/media.ts';
 import { VIEW_LABELS } from '../room/views.ts';
 import { clearFind, highlightFind } from '../search/highlight.ts';
 import { useGame } from '../store.ts';
@@ -359,9 +359,8 @@ export function Viewer({ materialId }: ViewerProps) {
       </Markdown>
     );
     if (!material) return md('');
-    // Записи — плеером там, где лежат (4d, PL-A): фильм, ролики, голосовая почта, кассета.
-    if (MEDIA_IDS.has(material.id) && !excerpt && !piece)
-      return <MediaPlayer materialId={material.id} body={material.body} />;
+    // Записи листом не открываются (пересмотр PL-A, ART-96): фильм и ролики — в папке на компьютере
+    // следователя, голосовая почта — вложениями письма, кассета — на проигрывателе.
     // Запись внутри страницы (L163 — фильм на сайте): страница как есть, раздел — плеером.
     const embedded = EMBEDDED_MEDIA[material.id];
     const parts = embedded && !excerpt && !piece ? splitEmbedded(material.body, embedded) : null;

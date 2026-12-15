@@ -13,6 +13,7 @@ export const test = base.extend<{
   staged: boolean;
   input: 'mouse' | 'trackpad';
   realTimers: boolean;
+  firstEvening: boolean;
 }>({
   sealed: [false, { option: true }],
   // Поэтапная выдача (SD5-A): `staged` — вещдоки ещё в камере хранения, как у нового игрока; иначе
@@ -23,7 +24,15 @@ export const test = base.extend<{
   // Сроки телефона и доставки (звонок 30 с, повтор через 30 с, короба через 3 с) в тестах короче —
   // флаг ускорения версии разработки (`fastTimers.ts`). `realTimers` — как у игрока.
   realTimers: [false, { option: true }],
-  page: async ({ page, sealed, staged, reducedMotion, input, realTimers }, use, testInfo) => {
+  // Первый вход в новое дело — вечер, настольная лампа погашена (ART-100). По умолчанию тест
+  // начинает как игрок, который в дело уже заходил (у дела есть первый день): лампа горит, как при
+  // каждом следующем входе. `firstEvening` — самый первый вход, как у нового игрока.
+  firstEvening: [false, { option: true }],
+  page: async (
+    { page, sealed, staged, reducedMotion, input, realTimers, firstEvening },
+    use,
+    testInfo,
+  ) => {
     // Ошибки страницы, console.error и ответы 5xx роняют тест (RV-75): раньше игра могла сыпать
     // ошибками, а тесты оставались зелёными. Тест, что ломает сервер нарочно, помечает себя
     // `expectErrors(test)`. «Failed to load resource» — эхо ответа сервера, его ловит проверка ответов.
@@ -56,6 +65,7 @@ export const test = base.extend<{
     const res = await page.request.delete('/api/state');
     expect(res.status()).toBe(204);
     if (sealed && !staged) await page.request.post('/api/dev/delivery');
+    if (!firstEvening) await startedBefore(page);
     // `play` — сразу в дело, без главного меню (MM-A); меню проверяет menu.spec.
     await page.goto(sealed ? '/?play' : '/?opened=all&play');
     await expect(page.getByTestId('room')).toBeVisible();
@@ -66,6 +76,20 @@ export const test = base.extend<{
   },
 });
 export { expect };
+
+/** Дело, в которое уже заходили: у него записан первый день (как пишет игра при первом входе). */
+async function startedBefore(page: Page) {
+  const headers = { 'x-state-writer': 'e2e-setup-before' };
+  const got = await page.request.get('/api/state', { headers });
+  expect(got.ok()).toBe(true);
+  const now = new Date();
+  const started = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const put = await page.request.put('/api/state', {
+    headers: { ...headers, 'x-state-seq': '1' },
+    data: { ...(await got.json()), started },
+  });
+  expect(put.status()).toBe(204);
+}
 
 /**
  * Комната показана (T-34f): до первого кадра комнаты сцена скрыта (`data-frames="wait"`) и мышь её

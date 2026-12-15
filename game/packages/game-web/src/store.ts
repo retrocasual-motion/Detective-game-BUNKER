@@ -43,6 +43,7 @@ import { create } from 'zustand';
 import { getMaterials, getState, PAGE_ID, postAction, putState } from './api.ts';
 import { clampToBounds } from './canvas/math.ts';
 import { todayKey } from './clock.ts';
+import { useLamp } from './room/lamp.ts';
 import { createSaver } from './save.ts';
 import { moveItem } from './wall/wall-actions.ts';
 
@@ -1004,7 +1005,12 @@ export const useGame = create<GameStore>((set, get) => {
           const unsent = takeUnsent();
           if (unsent && unsent.writer === lastWriter) get().updateState(() => unsent.state);
           // Первый день дела — для часов устройств (CL-D).
-          if (state && !state.started) get().updateState((s) => ({ ...s, started: todayKey() }));
+          if (state && !state.started) {
+            // Первый вход в новое дело — вечер: настольная лампа погашена (ART-100). Дальше она, как
+            // и раньше, при каждом входе горит.
+            useLamp.setState({ on: false });
+            get().updateState((s) => ({ ...s, started: todayKey() }));
+          }
           // Только в разработке: «?opened=all» — все конверты вскрыты (автотесты и проверки).
           if (
             import.meta.env.DEV &&

@@ -192,10 +192,11 @@ describe('upgradeState', () => {
     const got = upgradeState(v4, starting);
     expect(got?.view).toBe('wall');
     expect(got?.wall.items.find((i) => i.id === '03')).toMatchObject({ x: 2000, y: 1500 });
-    // Все стартовые, кроме конверта с диском (52, A-272) и пяти устройств (на столе, 3D-стол), —
-    // на стене (сохранение до конвертов: газета, как и прежде, тоже на стене).
+    // Все стартовые, кроме конверта с диском (52, A-272), пяти устройств (на столе, 3D-стол) и записей
+    // компьютера (13, 14, 21 — ART-96, ART-97), — на стене (сохранение до конвертов: газета, как и
+    // прежде, тоже на стене).
     expect(got?.desk?.map((d) => d.id).sort()).toEqual(['24', '47', '48', '49', '50']);
-    expect(got?.wall.items).toHaveLength(starting.length - 6 + PERSONS.length);
+    expect(got?.wall.items).toHaveLength(starting.length - 6 - 3 + PERSONS.length);
     expect(got?.wall.threads).toHaveLength(1);
   });
 

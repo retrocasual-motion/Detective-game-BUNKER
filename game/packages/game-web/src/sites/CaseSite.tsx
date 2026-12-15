@@ -41,6 +41,7 @@ export function CaseSite({
   address,
   letter,
   onGo,
+  onTitle,
 }: {
   /** Адрес открытой страницы: `vaultline-program.com/cabinet`. */
   address: string;
@@ -48,8 +49,16 @@ export function CaseSite({
   letter?: number;
   /** Переход по ссылке на странице — в этом же браузере. */
   onGo: (address: string) => void;
+  /** Название страницы — для вкладки браузера (ART-98). */
+  onTitle?: (title: string) => void;
 }) {
   const [page, setPage] = useState<Resp | null>(null);
+  const title = useRef(onTitle);
+  title.current = onTitle;
+  const name = page && !('notFound' in page) ? page.title : page ? 'Страница не найдена' : '';
+  useEffect(() => {
+    if (name) title.current?.(name);
+  }, [name]);
   const reload = useCallback(async () => {
     const r = await getSitePage(address).catch(() => null);
     setPage(r ?? { notFound: 'Нет связи с сервером игры.' });

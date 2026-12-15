@@ -10,6 +10,7 @@ import { useRingLight } from '../deskphone/useRingLight.ts';
 import { usePileLook } from '../hold/casefolder/pileLook.ts';
 import { useDiscMaps } from '../hold/disc/useDisc.ts';
 import { reducedMotion } from '../motion.ts';
+import { PcMiniature } from '../pc/PcMiniature.tsx';
 import { useGame } from '../store.ts';
 import {
   boardOps,
@@ -543,6 +544,8 @@ export function RoomScene({
         hidden={fs !== 'on'}
       />
       <canvas ref={front} className="scene-decor scene-front" hidden={flat} />
+      {/* Экран монитора: что открыто у игрока (ART-100) — пока камера стоит у стола. */}
+      {atDesk && fs === 'on' && <PcMiniature vp={vp} />}
       {atPhone && (
         <button
           type="button"

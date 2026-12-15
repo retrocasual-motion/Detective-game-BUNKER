@@ -175,14 +175,47 @@ export const LaptopDeskSchema = z.object({
 });
 export type LaptopDesk = z.infer<typeof LaptopDeskSchema>;
 
-/** Окно компьютера следователя (4c-3): те же поля; path — материал (документ, вкладка терминала). */
+/**
+ * Окно компьютера следователя (4c-3): те же поля; path — материал (документ, вкладка терминала). С
+ * этапа 10 прогона (ART-95…ART-97): `folder` — папка «Материалы программы», `video` — проигрыватель
+ * (path — «13» или «14#3»), `mail` — почта, `audio` — запись из письма (path — «21#2»), `props` —
+ * свойства файла (path — файл). Прежние `incoming`, `mbx`, `enc` — из сохранений до A-272, не показываются.
+ */
 export const PcWindowSchema = LapWindowSchema.extend({
-  kind: z.enum(['incoming', 'terminal', 'browser', 'doc', 'mbx', 'enc']),
+  kind: z.enum([
+    'incoming',
+    'terminal',
+    'browser',
+    'doc',
+    'mbx',
+    'enc',
+    'folder',
+    'video',
+    'mail',
+    'audio',
+    'props',
+  ]),
 });
 export type PcWindow = z.infer<typeof PcWindowSchema>;
+/** Вкладка браузера компьютера (ART-98): адрес и свои «назад» и «вперёд». */
+export const PcTabSchema = z.object({
+  url: z.string().max(400),
+  back: z.array(z.string().max(400)).max(30).optional(),
+  fwd: z.array(z.string().max(400)).max(30).optional(),
+  /** Письмо веб-почты, открытое по выписке. */
+  letter: z.number().int().min(1).max(99).optional(),
+});
+export type PcTab = z.infer<typeof PcTabSchema>;
 export const PcDeskSchema = z.object({
   icons: z.record(z.string().max(120), z.object({ x: z.number(), y: z.number() })).optional(),
   windows: z.array(PcWindowSchema).max(30).optional(),
+  /** Вид папки «Материалы программы» (ART-96): плитка или таблица — выбор игрока. */
+  view: z.enum(['tiles', 'table']).optional(),
+  /** Вкладки браузера и номер открытой (ART-98). */
+  tabs: z.array(PcTabSchema).max(12).optional(),
+  tab: z.number().int().min(0).max(11).optional(),
+  /** Вводный фильм уже запускался сам при первом подходе к монитору (ART-100). */
+  film: z.boolean().optional(),
 });
 
 /**

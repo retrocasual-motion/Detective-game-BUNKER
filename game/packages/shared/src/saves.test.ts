@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { NEVER_ON_WALL, PC_START_IDS } from './archive.ts';
 import form from './fixtures/saves/v5-form.json' with { type: 'json' };
 import late from './fixtures/saves/v5-late.json' with { type: 'json' };
 import mid from './fixtures/saves/v5-mid.json' with { type: 'json' };
@@ -47,9 +48,11 @@ describe('замороженные сохранения (RV-78)', () => {
       if (!state) throw new Error('не прочиталось');
       expect(state.version).toBe(STATE_VERSION);
       const r = reconcile(state, materials);
-      // Стена, записки и стол — те же.
+      // Стена, записки и стол — те же. Кроме записей 13, 14, 21: с этапа 10 прогона (ART-96, ART-97) они
+      // живут на компьютере следователя, листами не висят — со стены прежних сохранений уходят.
       const ids = (s: PlayerState) => s.wall.items.map((i) => i.id).sort();
-      expect(ids(r)).toEqual(ids(raw));
+      expect(ids(r)).toEqual(ids(raw).filter((id) => !NEVER_ON_WALL.has(id)));
+      expect(ids(raw).filter((id) => PC_START_IDS.includes(id))).toEqual(['13', '14', '21']);
       expect(r.wall.notes).toEqual(raw.wall.notes);
       expect((r.desk ?? []).map((d) => d.id).sort()).toEqual(
         (raw.desk ?? []).map((d) => d.id).sort(),

@@ -9,6 +9,7 @@ import { goToSite } from '../site.ts';
 import { CaseSite } from '../sites/CaseSite.tsx';
 import { useGame } from '../store.ts';
 import type { LapFile, Laptop } from './files.ts';
+import { PIX, pixelIconUrl, pixelSize } from './pixelIcons.ts';
 
 /**
  * Программы ноутбука (4c-1, UI-A): проводник, блокнот, документ, таблица, проигрыватель,
@@ -22,8 +23,23 @@ const md = (text: string) => (
   </Markdown>
 );
 
-/** Значок файла или папки (рисованный, своего вида). */
+/**
+ * Значок файла или папки. Пиксельный (ART-93): сетка 16 × 14 точек, на экране — целое число раз (32 px
+ * на рабочем столе, 16 px в списках), без сглаживания; у типа без пиксельного значка — прежний рисованный.
+ */
 export function FileIcon({ type, size = 32 }: { type: string; size?: number }) {
+  const pix = pixelIconUrl(type);
+  if (pix) {
+    const w = pixelSize(size);
+    return (
+      <span
+        className="lap-ico lap-ico-pix"
+        style={{ width: w, height: (w * PIX.h) / PIX.w, backgroundImage: pix }}
+        data-icon={type}
+        aria-hidden
+      />
+    );
+  }
   return (
     <span className={`lap-ico lap-ico-${type}`} style={{ width: size, height: size }} aria-hidden />
   );
