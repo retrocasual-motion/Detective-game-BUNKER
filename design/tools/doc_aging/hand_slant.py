@@ -8,7 +8,7 @@ from PIL import Image, ImageFilter
 from scipy import ndimage as nd
 src, out, k0, jit = sys.argv[1], sys.argv[2], float(sys.argv[3]), float(sys.argv[6])
 box = tuple(int(v) for v in sys.argv[4].split(','))
-cuts = [int(v) for v in sys.argv[5].split(',')]   # y boundaries between lines
+cuts = [int(v) for v in sys.argv[5].split(',') if v]   # y boundaries between lines
 rng = np.random.default_rng(11)
 im = Image.open(src).convert('L').crop(box)
 a = np.asarray(im).astype(float)
