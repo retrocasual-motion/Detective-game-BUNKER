@@ -10,8 +10,8 @@ import {
 } from '@bunker/shared';
 import { askDelivery, getMaterials } from './api.ts';
 import { useCall } from './deskphone/call.ts';
+import { fastTimers } from './fastTimers.ts';
 import { useMenu } from './menu/menu-store.ts';
-import { reducedMotion } from './motion.ts';
 import { useGame } from './store.ts';
 
 /**
@@ -52,8 +52,9 @@ let asking = false;
  * когда трубку сняли и фразу дослушали, — через `CARRY_MS`. Не взяли трубку или положили раньше —
  * через `RING_AGAIN_MS` звонят снова.
  */
-const CARRY_MS = () => (reducedMotion() ? 300 : 3000);
-const RING_AGAIN_MS = () => (reducedMotion() ? 3000 : 30_000);
+// Сроки не зависят от «Уменьшить движение» (CALL_SIGNAL_TASK, блок D): короче — только в автотестах.
+const CARRY_MS = () => (fastTimers() ? 300 : 3000);
+const RING_AGAIN_MS = () => (fastTimers() ? 3000 : 30_000);
 /** Дослушали — больше не звонят. */
 let heard = false;
 /** Дослушали и прошло `CARRY_MS` — короба можно вносить. */

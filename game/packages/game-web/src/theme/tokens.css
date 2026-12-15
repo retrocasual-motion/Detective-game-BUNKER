@@ -49,6 +49,9 @@
   --color-dp-bezel: #141516;
   --color-dp-lcd: #a9b7a0;
   --color-dp-lcd-ink: #1d2618;
+  /* Лампа вызова: погашена и горит (ART-118); без кадров комнаты — брусок такого цвета. */
+  --color-dp-lamp: #3a1210;
+  --color-dp-lamp-on: #f2452c;
   --color-dp-key: #c9cbc8;
   --color-dp-key-top: #e1e2df;
   --color-dp-key-shadow: #7d7f7c;

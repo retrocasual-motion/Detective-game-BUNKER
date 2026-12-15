@@ -20,6 +20,8 @@ const PHONE_COLOR: Record<PartColor, string> = {
   bezel: '--color-dp-bezel',
   lcd: '--color-dp-lcd',
   cradle: '--color-dp-cradle',
+  lamp: '--color-dp-lamp',
+  lampOn: '--color-dp-lamp-on',
 };
 
 /**

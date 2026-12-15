@@ -6,6 +6,7 @@ import { deskTookPress } from '../desk3d/took.ts';
 import { useCall } from '../deskphone/call.ts';
 import { closePhone } from '../deskphone/DeskPhone.tsx';
 import { PhoneFace } from '../deskphone/PhoneFace.tsx';
+import { useRingLight } from '../deskphone/useRingLight.ts';
 import { usePileLook } from '../hold/casefolder/pileLook.ts';
 import { useDiscMaps } from '../hold/disc/useDisc.ts';
 import { reducedMotion } from '../motion.ts';
@@ -180,8 +181,9 @@ export function RoomScene({
   const lampOn = useLamp((l) => l.on);
   const lampPull = useLamp((l) => l.pull);
   const lampTh = useLamp((l) => l.th);
-  // Живые части кадра (T-36): трубка и кнопки идут своим ходом, лампа вызова горит, пока звонят.
-  const ringing = useCall((c) => c.phase === 'incoming');
+  // Живые части кадра (T-36): трубка и кнопки идут своим ходом; лампа вызова мигает в такт звону,
+  // трубка на рычаге при этом мелко дрожит (ART-118, T-40).
+  const ringLight = useRingLight(true);
   const pressNo = useCall((c) => c.pressNo);
   const hs = useHandset(offHook);
   const press = usePress(pressed, pressNo);
@@ -189,7 +191,8 @@ export function RoomScene({
   liveNow.current = {
     chain: { pull: lampPull, th: lampTh },
     drive,
-    ring: ringing,
+    ring: ringLight.level,
+    shake: ringLight.shake,
     inbox: Math.min(INBOX_SHOWN, inbox.length),
     hs,
     press,
@@ -268,7 +271,7 @@ export function RoomScene({
         disc,
         bank,
         drive,
-        { offHook, pressed },
+        { offHook, pressed, ring: ringLight.level > 0.5 },
         { on: lampOn, pull: lampPull },
         folders,
         absent,

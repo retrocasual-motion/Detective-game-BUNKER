@@ -124,11 +124,43 @@ describe('участки кадра стола', () => {
   });
 
   it('цепочка: участок фона под ней и сама цепочка — последней, поверх всего', () => {
-    const it = deskItems(META, at({ chain: { pull: 0.15, th: 0 }, ring: true }), 'off');
+    const it = deskItems(META, at({ chain: { pull: 0.15, th: 0 }, ring: 1 }), 'off');
     expect(names(it)).toEqual(['ring_off', 'chain_bg_off', 'chain_fg_off']);
     expect(it.at(-1)).toMatchObject({ chain: true, pull: 0.15, th: 0 });
     // Только качается (не вытянута) — тоже рисуется.
     expect(deskActive(META, at({ chain: { pull: 0, th: 0.01 } }))).toBe(true);
+  });
+
+  it('лампа вызова мигает: участок кладётся с её силой; погасла — участка нет (ART-118, T-40)', () => {
+    expect(patch(deskItems(META, at({ ring: 1 }), 'on'), 'ring_on')?.k).toBe(1);
+    expect(patch(deskItems(META, at({ ring: 0.4 }), 'on'), 'ring_on')?.k).toBe(0.4);
+    expect(deskActive(META, at({ ring: 0.4 }))).toBe(true);
+    expect(deskActive(META, at({ ring: 0 }))).toBe(false);
+    // Кадр пересобирается на каждом шаге вспышки.
+    expect(fullKey(META, at({ ring: 0.4 }))).not.toBe(fullKey(META, at({ ring: 0.45 })));
+    // Кнопка, нажатая при слабой лампе, — из обычного листа; при яркой — из листа «лампа горит».
+    const dim = deskItems(META, at({ ring: 0.4, press: { '5': 1 } }), 'on');
+    const lit = deskItems(META, at({ ring: 0.9, press: { '5': 1 } }), 'on');
+    expect(names(dim)).toContain('key_on_h0');
+    expect(names(lit)).toContain('key_on_rg');
+  });
+
+  it('трубка дрожит от звонка: первый кадр её подъёма с силой дрожи, сама она не снята', () => {
+    const P = META.phone;
+    if (!P) throw new Error('в описании нет телефона');
+    const hs = patch(deskItems(META, at({ ring: 1, shake: 0.5 }), 'on'), 'hs_on');
+    expect(hs).toMatchObject({ ca: sheetCell(1, P.hs.cols, P.hs.rows), k: 0.5, al: true });
+    expect(hs?.f).toBe(0);
+    // В паузе звона трубка лежит: участка нет.
+    expect(patch(deskItems(META, at({ ring: 0, shake: 0 }), 'on'), 'hs_on')).toBeUndefined();
+    // Трубку сняли — идёт своим ходом, дрожь не мешает.
+    const up = patch(deskItems(META, at({ hs: 0.5, shake: 1 }), 'on'), 'hs_on');
+    expect(up).toMatchObject(sheetAt(0.5, P.n, P.hs.cols, P.hs.rows));
+    // Клавиши при дрожи — как при лежащей трубке.
+    expect(names(deskItems(META, at({ shake: 1, press: { '1': 1 } }), 'on'))).toContain(
+      'key_on_h0',
+    );
+    expect(fullKey(META, at({ shake: 0.2 }))).not.toBe(fullKey(META, at({ shake: 0.6 })));
   });
 
   it('лоток: лист пустого лотка или лотка с диском; диск ложится — второй проявляется поверх', () => {
@@ -161,7 +193,7 @@ describe('участки кадра стола', () => {
     expect(names(up)).toEqual(['hs_on', 'key_on_h1']);
     expect(patch(up, 'hs_on')).toMatchObject({ al: true, ca: sheetCell(16, 16, 1) });
     expect(patch(up, 'key_on_h1')).toMatchObject({ ca: sheetCell(5, 4, 4), k: 0.5 });
-    expect(names(deskItems(META, at({ ring: true, press: { reset: 1 } }), 'on'))).toEqual([
+    expect(names(deskItems(META, at({ ring: 1, press: { reset: 1 } }), 'on'))).toEqual([
       'ring_on',
       'key_on_rg',
     ]);
@@ -174,7 +206,7 @@ describe('участки кадра стола', () => {
 describe('участки опорных кадров', () => {
   const busy = at({
     drive: { out: 1, disc: true, led: true },
-    ring: true,
+    ring: 1,
     hs: 1,
     inbox: 5,
     chain: { pull: 1, th: 0.1 },
@@ -275,7 +307,7 @@ describe('ячейки кадра стола (T-36)', () => {
       ...LIVE_IDLE,
       chain: { pull: 1, th: 0.14 },
       drive: { out: 1, disc: true, led: true },
-      ring: true,
+      ring: 1,
       inbox: 6,
       hs: 1,
       press: { '5': 1, reset: 1 },

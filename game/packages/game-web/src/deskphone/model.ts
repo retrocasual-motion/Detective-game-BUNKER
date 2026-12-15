@@ -15,10 +15,21 @@ import { DESK_PHONE } from '../room/camera.ts';
 export interface PhoneLook {
   offHook: boolean;
   pressed: string | null;
+  /** Горит ли лампа вызова (входящий звонок, в такт звону; ART-118). */
+  ring?: boolean;
 }
 export const PHONE_IDLE: PhoneLook = { offHook: false, pressed: null };
 
-export type PartColor = 'body' | 'ridge' | 'handset' | 'key' | 'bezel' | 'lcd' | 'cradle';
+export type PartColor =
+  | 'body'
+  | 'ridge'
+  | 'handset'
+  | 'key'
+  | 'bezel'
+  | 'lcd'
+  | 'cradle'
+  | 'lamp'
+  | 'lampOn';
 
 /** Брусок: центр (x, z стола), ширина, глубина, высота, высота низа над столом; поворот корпуса. */
 export interface Part {
@@ -91,6 +102,8 @@ const SOFT = { erase: 0, reset: 1, redial: 2 } as const;
 const LCD = [0.438, 0.08, 0.793, 0.177] as const;
 /** Планка экранчика: наклонена к следователю на 0,2 рад вокруг нижнего края. */
 const DISPLAY = [0.405, 0.045, 0.962, 0.208] as const;
+/** Лампа вызова: линза на планке экранчика справа от него (как в кадре комнаты, `live.ring`). */
+const RING_LAMP = [0.835, 0.092, 0.93, 0.162] as const;
 const KEY_H = 0.0026;
 const KEY_PRESSED = 0.0008;
 /** Трубка: середина, полуширина, полудлина. */
@@ -174,6 +187,12 @@ export function phoneParts(look: PhoneLook = PHONE_IDLE): Part[] {
     ...body,
     part(zone(...DISPLAY), 0.008, 'bezel'),
     part(spots.lcd, 0.002, 'lcd', onDesk(spots.lcd).h + 0.008),
+    part(
+      zone(...RING_LAMP),
+      0.003,
+      look.ring ? 'lampOn' : 'lamp',
+      onDesk(zone(...RING_LAMP)).h + 0.008,
+    ),
     ...Object.values(spots.soft).map((s) => part(s, 0.0018, 'key')),
     ...KEYS.map((k) => part(spots.keys[k], look.pressed === k ? KEY_PRESSED : KEY_H, 'key')),
     // Рычаг под трубкой и сама трубка.

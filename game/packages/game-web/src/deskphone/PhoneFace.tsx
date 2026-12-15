@@ -95,7 +95,7 @@ export function PhoneFace({ room, active }: { room: Room; active: boolean }) {
         style={place(room, spots.body, LOGICAL.body)}
       />
       <div
-        className={cls('dp-lcd')}
+        className={`${cls('dp-lcd')}${c.phase === 'incoming' ? ' dp-lcd-ring' : ''}`}
         data-testid="dp-lcd"
         aria-live="polite"
         style={place(room, spots.lcd, LOGICAL.lcd)}

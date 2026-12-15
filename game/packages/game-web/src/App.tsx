@@ -13,6 +13,7 @@ import { absentBoxes, startDelivery } from './delivery.ts';
 import { ArrivalNote } from './desk/ArrivalNote.tsx';
 import { Notebook } from './desk/Notebook.tsx';
 import { PlacedNote } from './desk/PlacedNote.tsx';
+import { CallGlow } from './deskphone/CallGlow.tsx';
 import { DeskPhone } from './deskphone/DeskPhone.tsx';
 import { DevActionLine } from './dev/DevActionLine.tsx';
 import { GlLost } from './glLost.tsx';
@@ -205,6 +206,8 @@ export function App() {
       />
       <GlLost />
       <div className="h1-shade" aria-hidden="true" />
+      {/* Отсвет звонка — над затемнением краёв, под кнопками (ART-118). */}
+      <CallGlow />
       <SaveStatus />
       {elsewhere && (
         <div

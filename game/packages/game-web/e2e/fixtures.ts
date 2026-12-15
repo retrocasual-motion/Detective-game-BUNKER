@@ -12,6 +12,7 @@ export const test = base.extend<{
   sealed: boolean;
   staged: boolean;
   input: 'mouse' | 'trackpad';
+  realTimers: boolean;
 }>({
   sealed: [false, { option: true }],
   // Поэтапная выдача (SD5-A): `staged` — вещдоки ещё в камере хранения, как у нового игрока; иначе
@@ -19,7 +20,10 @@ export const test = base.extend<{
   staged: [false, { option: true }],
   // Управление (TP-C): по умолчанию — мышь (колесо приближает), на любой системе.
   input: ['mouse', { option: true }],
-  page: async ({ page, sealed, staged, reducedMotion, input }, use, testInfo) => {
+  // Сроки телефона и доставки (звонок 30 с, повтор через 30 с, короба через 3 с) в тестах короче —
+  // флаг ускорения версии разработки (`fastTimers.ts`). `realTimers` — как у игрока.
+  realTimers: [false, { option: true }],
+  page: async ({ page, sealed, staged, reducedMotion, input, realTimers }, use, testInfo) => {
     // Ошибки страницы, console.error и ответы 5xx роняют тест (RV-75): раньше игра могла сыпать
     // ошибками, а тесты оставались зелёными. Тест, что ломает сервер нарочно, помечает себя
     // `expectErrors(test)`. «Failed to load resource» — эхо ответа сервера, его ловит проверка ответов.
@@ -37,6 +41,11 @@ export const test = base.extend<{
     // настройку, когда тест просит без анимаций (по умолчанию в конфиге).
     if (reducedMotion === 'reduce') {
       await page.addInitScript(() => localStorage.setItem('bunker.reduceMotion', '1'));
+    }
+    // Ускорение сроков — своим флагом, а не «Уменьшить движение» (CALL_SIGNAL_TASK, блок D): так же,
+    // как раньше, — в тестах без анимаций; пробы с движением идут в настоящем времени.
+    if (reducedMotion === 'reduce' && !realTimers) {
+      await page.addInitScript(() => localStorage.setItem('bunker.fastTimers', '1'));
     }
     // Сервер слушает сразу, а база готова чуть позже — ждём готовности.
     await expect

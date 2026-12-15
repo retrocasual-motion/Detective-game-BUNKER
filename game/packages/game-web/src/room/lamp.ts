@@ -83,7 +83,10 @@ function run() {
   running = true;
   last = performance.now();
   const tick = (now: number) => {
-    const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
+    // Редкий кадр (слабая машина, догружаются кадры второго состояния лампы) — маятник идёт по
+    // настоящему времени, мелкими шагами (`swingStep`): при прежнем пределе 0,1 с он на таких кадрах
+    // отставал и вставал позже (T-40e). Предел 0,3 с — от долгой паузы (вкладка в фоне).
+    const dt = Math.min(0.3, Math.max(0, (now - last) / 1000));
     last = now;
     if (move?.(now)) move = null;
     const s = useLamp.getState();

@@ -5,6 +5,8 @@
  * 1209/1336/1477 Гц.
  */
 
+import { BELL } from './ringBeat.ts';
+
 let ctx: AudioContext | null = null;
 
 function audio(): AudioContext | null {
@@ -67,8 +69,9 @@ export function startTone(kind: ToneKind): () => void {
       : kind === 'ring'
         ? [440, 480, 2000, 4000]
         : kind === 'bell'
-          ? // Электронный звонок офисного аппарата: две ноты, полторы секунды, пауза.
-            [700, 940, 1500, 2500]
+          ? // Электронный звонок офисного аппарата: две ноты, звон и пауза — такт общий со светом
+            // лампы вызова (`ringBeat.ts`, ART-118).
+            [700, 940, BELL.on, BELL.off]
           : [480, 620, 500, 500];
   // Два непрерывных генератора; гудки и паузы — громкостью (F10: не сотни генераторов вперёд).
   const t0 = a.currentTime;

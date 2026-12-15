@@ -129,9 +129,14 @@ export function useRoomEnv(room: RoomLight | null | undefined, lamp: Lamp): void
   // снимок остаётся, пока не готов новый: кадр без окружения заставил бы каждую вещь собрать программу
   // материала заново, дважды (с 3D-устройствами на столе — секунды, T-38).
   const made = useRef(new Map<string, Texture>());
+  /** Снимки, которые сейчас собираются, и «сцена ушла» (собранное после этого — сразу освободить). */
+  const making = useRef(new Map<string, Promise<Texture | null>>());
+  const gone = useRef(false);
   useEffect(() => {
     const all = made.current;
+    gone.current = false;
     return () => {
+      gone.current = true;
       if (scene.environment && [...all.values()].includes(scene.environment))
         scene.environment = null;
       for (const t of all.values()) t.dispose();
@@ -141,35 +146,59 @@ export function useRoomEnv(room: RoomLight | null | undefined, lamp: Lamp): void
   useEffect(() => {
     if (room === undefined) return;
     let live = true;
-    const n = room?.states[lamp].env ?? 0;
-    const key = room && n ? `${lamp}:${n}` : `tent:${lamp}`;
+    const size = (l: Lamp) => room?.states[l].env ?? 0;
+    // Запасное окружение (снимка комнаты нет) от лампы не зависит — одно на оба состояния.
+    const keyOf = (l: Lamp) => (room && size(l) ? `${l}:${size(l)}` : 'tent');
     const put = (tex: Texture) => {
+      const n = size(lamp);
       scene.environmentIntensity =
         room && n ? (room.states[lamp].envInt ?? 1) : lamp === 'on' ? 0.3 : 0.12;
       scene.environment = tex;
       invalidate();
     };
-    const ready = made.current.get(key);
+    /** Собрать снимок для лампы `l` (один раз; второй вызов ждёт первого). */
+    const build = (l: Lamp): Promise<Texture | null> => {
+      const key = keyOf(l);
+      const have = made.current.get(key);
+      if (have) return Promise.resolve(have);
+      const going = making.current.get(key);
+      if (going) return going;
+      const n = size(l);
+      const job = (room && n ? roomEnv(l, n) : Promise.resolve(null))
+        .then((data) => {
+          if (gone.current) return null;
+          const pm = new PMREMGenerator(gl);
+          let tex: Texture;
+          if (data) {
+            const c = cubeOf(data, n);
+            tex = pm.fromCubemap(c.cube).texture;
+            c.dispose();
+          } else {
+            const t = tentScene();
+            tex = pm.fromScene(t.scene, 0.02).texture;
+            t.dispose();
+          }
+          pm.dispose();
+          made.current.set(key, tex);
+          return tex;
+        })
+        .finally(() => making.current.delete(key));
+      making.current.set(key, job);
+      return job;
+    };
+    // Снимок второго состояния лампы собирается заранее, следом за первым (T-40e): иначе первый
+    // щелчок по цепочке лампы замирал на сборке снимка (без видеокарты — на полсекунды).
+    const warmOther = () => void build(lamp === 'on' ? 'off' : 'on').catch(() => null);
+    const ready = made.current.get(keyOf(lamp));
     if (ready) {
       put(ready);
+      warmOther();
       return;
     }
-    void (room && n ? roomEnv(lamp, n) : Promise.resolve(null)).then((data) => {
-      if (!live) return;
-      const pm = new PMREMGenerator(gl);
-      let tex: Texture;
-      if (data) {
-        const c = cubeOf(data, n);
-        tex = pm.fromCubemap(c.cube).texture;
-        c.dispose();
-      } else {
-        const t = tentScene();
-        tex = pm.fromScene(t.scene, 0.02).texture;
-        t.dispose();
-      }
-      pm.dispose();
-      made.current.set(key, tex);
+    void build(lamp).then((tex) => {
+      if (!live || !tex) return;
       put(tex);
+      warmOther();
     });
     return () => {
       live = false;

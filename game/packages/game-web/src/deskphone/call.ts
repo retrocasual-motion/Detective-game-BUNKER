@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { phoneCall } from '../api.ts';
-import { reducedMotion } from '../motion.ts';
+import { fastTimers } from '../fastTimers.ts';
 import { dtmf, startTone, type ToneKind } from './tones.ts';
 
 /**
@@ -35,6 +35,11 @@ interface CallState {
   pressNo: number;
   /** Игрок уже нажимал кнопки или трубку — подсказка «как звонить» больше не нужна (UX-12). */
   used: boolean;
+  /**
+   * Когда начал звенеть входящий звонок (`performance.now()`; 0 — не звонили): от него считают такт
+   * и звук, и свет лампы вызова (`ringBeat.ts`, ART-118).
+   */
+  ringFrom: number;
   press(k: string): void;
   handset(): void;
   redial(): void;
@@ -55,15 +60,19 @@ const MAX = 16;
 /** Номер не короче — набор идёт сам через паузу; короче — после долгой паузы (UX-5). */
 const MIN = 7;
 
+/**
+ * Сроки телефона. «Уменьшить движение» их не меняет (CALL_SIGNAL_TASK, блок D; T-40d): это ожидание,
+ * а не движение. Короткие сроки — только у автотестов (`fastTimers`).
+ */
 const ms = () => {
-  const fast = reducedMotion();
+  const fast = fastTimers();
   return {
     ring: fast ? 250 : 3200,
     autoDial: fast ? 500 : 3000,
     // Недонабранный номер: ждём дольше — вдруг игрок ещё набирает; потом линия отвечает (UX-5).
     shortDial: fast ? 800 : 5000,
-    // Цифры во время разговора ждут игрока, а не анимацию: «Уменьшить движение» их не торопит
-    // (за 0,5 с следующую цифру мышью не успеть — номер партии уходил по одной цифре, T-36l).
+    // Цифры во время разговора ждут игрока: за 0,5 с следующую цифру мышью не успеть — номер партии
+    // уходил по одной цифре (T-36l). В тестах — тот же срок.
     keysSend: 2500,
     busy: fast ? 300 : 3000,
     // Входящий звонит столько, потом стихает (трубку не взяли).
@@ -75,7 +84,9 @@ const ms = () => {
  * Сколько звучит фраза входящего звонка (озвучки пока нет — по длине текста, как её прочитать
  * вслух), мс.
  */
-export const speakMs = (text: string) => (reducedMotion() ? 300 : Math.max(4000, text.length * 60));
+// В автотестах — секунда: «снял и сразу положил» успевает уложиться в неё при любой нагрузке (при
+// 0,3 с два щелчка подряд не успевали, и фраза считалась дослушанной), «дослушал» ждёт полторы.
+export const speakMs = (text: string) => (fastTimers() ? 1000 : Math.max(4000, text.length * 60));
 
 const digits = (s: string) => s.replace(/\D/g, '').length;
 const sleep = (t: number) => new Promise((r) => setTimeout(r, t));
@@ -160,6 +171,7 @@ export const useCall = create<CallState>((set, get) => {
     pressed: null,
     pressNo: 0,
     used: false,
+    ringFrom: 0,
 
     press(k) {
       const s0 = get();
@@ -303,7 +315,15 @@ export const useCall = create<CallState>((set, get) => {
       incomingText = text;
       incomingHeard = onHeard;
       clearTimer();
-      set({ phase: 'incoming', number: 'Внутренний', heard: [], keys: '', menu: false });
+      // Звук и свет лампы вызова начинают такт в один момент.
+      set({
+        phase: 'incoming',
+        number: 'Внутренний',
+        heard: [],
+        keys: '',
+        menu: false,
+        ringFrom: performance.now(),
+      });
       setTone('bell');
       timer = setTimeout(() => {
         if (get().phase !== 'incoming') return;

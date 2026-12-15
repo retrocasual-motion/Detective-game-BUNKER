@@ -10,7 +10,7 @@ import { expect, must, test } from './fixtures.ts';
 interface Live {
   chain: { pull: number; th: number };
   drive: { out: number; disc: boolean; led: boolean; land?: number };
-  ring: boolean;
+  ring: number;
   inbox: number;
   hs: number;
   press: Record<string, number>;
@@ -129,14 +129,14 @@ test('части нарисованы в кадре: лоток, трубка, �
   const tag = (await page.getByTestId('inbox-tray').locator('.device-tag').textContent()) ?? '';
   const n = Number(/\d+/.exec(tag)?.[0] ?? 0);
   expect(s.inbox).toBe(Math.min(6, n));
-  expect(s.ring).toBe(false);
+  expect(s.ring).toBe(0);
   test.skip(mode === 'off', 'кадров комнаты нет (CI): рисовать нечего');
   // Картинки участков догружаются — ждём, пока кадр сменится.
   await expect.poll(async () => (await live(page)).on, { timeout: 20_000 }).toBe(true);
   for (const [id, f] of [
     ['disc-drive', { drive: { out: 1, disc: true, led: true } }],
     ['desk-phone', { hs: 1 }],
-    ['desk-phone', { ring: true }],
+    ['desk-phone', { ring: 1 }],
     ['inbox-tray', { inbox: s.inbox === 6 ? 0 : 6 }],
     ['lamp-chain', { chain: { pull: 1, th: 0.14 } }],
   ] as const) {

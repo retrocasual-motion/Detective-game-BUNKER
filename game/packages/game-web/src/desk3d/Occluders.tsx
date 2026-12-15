@@ -173,12 +173,16 @@ export function Occluders({
     setDeskFrame(room, dpr);
     invalidate();
   }, [room, dpr, invalidate]);
-  // Состав источников сменился (карта загрузилась, лампа без карты) — вещам собрать программы заново.
+  // Состав источников сменился (карта загрузилась) — вещам собрать программы заново. Лампа без
+  // карты состав не меняет: её источник стоит всегда, меняется только сила (T-40e) — иначе на первом
+  // щелчке по цепочке программы всех вещей стола собирались заново, и кадр замирал на полсекунды.
   // biome-ignore lint/correctness/useExhaustiveDependencies: счётчик идёт по смене состава
   useEffect(() => {
     sceneRev.n += 1;
     invalidate();
-  }, [mapped, meta, mapped || lampOn, invalidate]);
+  }, [mapped, meta, invalidate]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: лампа щёлкнула — перерисовать
+  useEffect(() => invalidate(), [lampOn, invalidate]);
   return (
     <group>
       {mapped && meta ? (
@@ -188,11 +192,11 @@ export function Occluders({
           <ambientLight intensity={1.1} />
           <hemisphereLight args={['#c8c4bc', '#3a332b', 0.9]} />
           <directionalLight position={[room.p * 0.4, room.p * 2, room.p * 2.2]} intensity={1.4} />
-          {lampAt && lampOn && (
+          {lampAt && (
             <pointLight
               position={lampAt.toArray()}
               color="#ffd9a0"
-              intensity={1.6}
+              intensity={lampOn ? 1.6 : 0}
               distance={room.p * 1.6}
               decay={0}
             />

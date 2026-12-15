@@ -42,7 +42,7 @@ const DESK: Record<string, Live> = {
   a: {
     chain: { pull: 1, th: 0.1 },
     drive: { out: 1, disc: false, led: true },
-    ring: true,
+    ring: 1,
     inbox: 0,
   },
   b: { drive: { out: 1, disc: true, led: false }, inbox: 6, hs: 1, press: { '5': 1 } },
@@ -55,7 +55,7 @@ const DESK: Record<string, Live> = {
   },
 };
 const PHONE: Record<string, Live> = {
-  p1: { ring: true },
+  p1: { ring: 1 },
   p2: { hs: 1, press: { '5': 1 } },
   p3: { hs: 0.5, press: { reset: 0.65 } },
 };
@@ -312,7 +312,7 @@ test('пути камеры с живыми частями: лоток выдв�
   page,
 }, info) => {
   await framesOn(page);
-  const busy = { drive: { out: 1, disc: true, led: true }, ring: true, hs: 1, inbox: 6 };
+  const busy = { drive: { out: 1, disc: true, led: true }, ring: 1, hs: 1, inbox: 6 };
   await live(page, busy);
   await page.waitForTimeout(1500);
   for (const [name, go, back, spot] of [

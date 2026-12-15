@@ -82,8 +82,10 @@ export interface LiveState {
    * насколько диск уже лёг на лоток (0…1; нет — лежит).
    */
   drive: { out: number; disc: boolean; led: boolean; land?: number };
-  /** Горит ли лампа вызова. */
-  ring: boolean;
+  /** Лампа вызова: сила света, 0…1 (мигает в такт звону, ART-118). */
+  ring: number;
+  /** Дрожь трубки на рычаге, пока звенит: 0…1 (доля первого кадра подъёма); нет — 0. */
+  shake?: number;
   /** Сколько писем в лотке «Входящие» (0…6). */
   inbox: number;
   /** Трубка: 0 — лежит, 1 — снята (между — в движении). */
@@ -95,7 +97,7 @@ export interface LiveState {
 export const LIVE_IDLE: LiveState = {
   chain: { pull: 0, th: 0 },
   drive: { out: 0, disc: false, led: false },
-  ring: false,
+  ring: 0,
   inbox: -1,
   hs: 0,
   press: {},
@@ -155,7 +157,12 @@ export function sheetAt(x01: number, n: number, cols: number, rows: number) {
 /** Клетка кнопки телефона (лист 4 × 4, номер с единицы). */
 const keyCell = (c: number): Cell => sheetCell(c, 4, 4);
 /** Вид листа кнопок: трубка снята, горит лампа вызова или покой. */
-const keySet = (s: LiveState) => (s.hs > 0.5 ? 'h1' : s.ring ? 'rg' : 'h0');
+const keySet = (s: LiveState) => (s.hs > 0.5 ? 'h1' : s.ring > 0.5 ? 'rg' : 'h0');
+/**
+ * Где трубка по листу кадров из n: снята и идёт — `hs`; лежит и дрожит от звонка — до первого кадра
+ * подъёма (около миллиметра: настоящий кадр, а не сдвиг картинки).
+ */
+const hsAt = (s: LiveState, n: number) => (s.hs > EPS ? s.hs : (s.shake ?? 0) / n);
 const inboxOn = (m: LiveMeta, s: LiveState) =>
   !!m.inbox && s.inbox >= 0 && Math.min(m.inbox.n - 1, s.inbox) !== m.inbox.base;
 const inboxCell = (m: LiveMeta, s: LiveState): Cell => {
@@ -221,9 +228,9 @@ export function deskActive(m: LiveMeta, s: LiveState): boolean {
     Math.abs(s.chain.th) > EPS ||
     s.drive.out > EPS ||
     s.drive.led ||
-    s.ring ||
+    s.ring > EPS ||
     inboxOn(m, s) ||
-    (!!m.phone && (s.hs > EPS || pressed(s).length > 0))
+    (!!m.phone && (hsAt(s, m.phone.n) > EPS || pressed(s).length > 0))
   );
 }
 
@@ -238,16 +245,17 @@ export function deskItems(m: LiveMeta, s: LiveState, nm: Lamp): Item[] {
     if (land < 1) it.push({ r: m.tray.rect, a: `tray_${nm}_d0`, ...sh, fe: 14 });
     if (land > 0) it.push({ r: m.tray.rect, a: `tray_${nm}_d1`, ...sh, k: sh.k * land, fe: 14 });
   }
-  if (s.ring) it.push({ r: m.ring.rect, a: `ring_${nm}`, fe: 12 });
+  if (s.ring > EPS) it.push({ r: m.ring.rect, a: `ring_${nm}`, k: s.ring, fe: 12 });
   if (m.inbox && inboxOn(m, s))
     it.push({ r: m.inbox.rect, a: `inbox_${nm}`, ca: inboxCell(m, s), fe: 10 });
   const P = m.phone;
   if (P) {
-    if (s.hs > EPS)
+    const hs = hsAt(s, P.n);
+    if (hs > EPS)
       it.push({
         r: P.hs.rect,
         a: `hs_${nm}`,
-        ...sheetAt(s.hs, P.n, P.hs.cols, P.hs.rows),
+        ...sheetAt(hs, P.n, P.hs.cols, P.hs.rows),
         fe: 14,
         al: true,
       });
@@ -272,7 +280,7 @@ export function pathItems(m: LiveMeta, s: LiveState, nm: Lamp, k: number): Patch
   const tn = `t${s.drive.disc ? 1 : 0}`;
   const pre = (n: string) => `lp_${n}_${nm}_${k}`;
   if (s.drive.out > 0.5 && P[tn]) it.push({ r: P[tn], a: pre(tn), fe: 8 });
-  if (s.ring && P.rg) it.push({ r: P.rg, a: pre('rg'), fe: 8 });
+  if (s.ring > 0.5 && P.rg) it.push({ r: P.rg, a: pre('rg'), fe: 8 });
   if (s.hs > 0.5 && P.hs) it.push({ r: P.hs, a: pre('hs'), fe: 8, al: true });
   if (inboxOn(m, s) && P.ib) it.push({ r: P.ib, a: pre('ib'), ca: inboxCell(m, s), fe: 6 });
   return it;
@@ -290,17 +298,18 @@ export function flyItems(m: LiveMeta, s: LiveState, nm: Lamp, k: number, K: numb
   if (s.drive.led && P.led) it.push({ r: P.led, a: pre('led'), fe: 6 });
   if (inboxOn(m, s) && P.ib) it.push({ r: P.ib, a: pre('ib'), ca: inboxCell(m, s), fe: 6 });
   if (k < K) {
-    if (s.ring && P.rg) it.push({ r: P.rg, a: pre('rg'), fe: 8 });
+    if (s.ring > 0.5 && P.rg) it.push({ r: P.rg, a: pre('rg'), fe: 8 });
     if (s.hs > 0.5 && P.hs) it.push({ r: P.hs, a: pre('hs'), fe: 8, al: true });
     return it;
   }
   const H = F.phone;
-  if (s.ring) it.push({ r: H.ring, a: `ph3_rg_${nm}`, fe: 24 });
-  if (s.hs > EPS)
+  if (s.ring > EPS) it.push({ r: H.ring, a: `ph3_rg_${nm}`, k: s.ring, fe: 24 });
+  const hs = hsAt(s, H.n);
+  if (hs > EPS)
     it.push({
       r: H.hs.rect,
       a: `ph3_hs_${nm}`,
-      ...sheetAt(s.hs, H.n, H.hs.cols, H.hs.rows),
+      ...sheetAt(hs, H.n, H.hs.cols, H.hs.rows),
       fe: 28,
       al: true,
     });
@@ -321,7 +330,7 @@ export function routeKey(m: LiveMeta, s: LiveState): string {
     s.drive.out > 0.5 ? 1 : 0,
     s.drive.disc ? 1 : 0,
     s.drive.led ? 1 : 0,
-    s.ring ? 1 : 0,
+    s.ring > 0.5 ? 1 : 0,
     s.hs > 0.5 ? 1 : 0,
     inboxOn(m, s) ? s.inbox : '',
   ].join();
@@ -335,8 +344,8 @@ export function fullKey(m: LiveMeta, s: LiveState): string {
     s.drive.out.toFixed(4),
     discOn(s).toFixed(3),
     s.drive.led ? 1 : 0,
-    s.ring ? 1 : 0,
-    s.hs.toFixed(4),
+    s.ring.toFixed(3),
+    hsAt(s, m.phone?.n ?? 16).toFixed(4),
     pressed(s)
       .map((p) => `${p.c}:${p.v.toFixed(3)}`)
       .join('|'),
