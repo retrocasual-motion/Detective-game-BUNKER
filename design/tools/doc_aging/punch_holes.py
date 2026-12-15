@@ -43,6 +43,7 @@ def main():
     ap.add_argument('sheet'); ap.add_argument('out')
     ap.add_argument('--src', default=TL161); ap.add_argument('--seed', type=int, default=1)
     ap.add_argument('--relief', type=float, default=6.0)   # как nb3.relief рецепта
+    ap.add_argument('--x', type=float, default=12.0)       # мм от левого края до центров
     a = ap.parse_args()
     rng = np.random.default_rng(a.seed)
     base = os.path.splitext(a.sheet)[0]; ob = os.path.splitext(a.out)[0]
@@ -61,7 +62,7 @@ def main():
         ang = rng.uniform(0, 360)
         M = cv2.getRotationMatrix2D((size / 2, size / 2), ang, 1.0)
         hz = cv2.warpAffine(hz, M, (size, size)); rz = cv2.warpAffine(rz, M, (size, size))
-        cx = 12 * k + rng.uniform(-0.6, 0.6) * k
+        cx = a.x * k + rng.uniform(-0.6, 0.6) * k
         cy = h / 2 + dy * k + rng.uniform(-0.5, 0.5) * k
         x0, y0 = int(round(cx - size / 2)), int(round(cy - size / 2))
         sl = (slice(y0, y0 + size), slice(x0, x0 + size))

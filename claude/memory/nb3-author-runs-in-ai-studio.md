@@ -1,11 +1,11 @@
 ---
 name: nb3-author-runs-in-ai-studio
-description: Рендеры Nano Banana 3 автор делает сам в Google AI Studio — я шлю картинки для прикрепления и в чат только название + блок промпта
+description: NB3 по умолчанию гоняю сам через Claude in Chrome (Chrome Beta, AI Studio /u/1/); руками автора — только если расширение не подключено
 metadata:
   type: feedback
 ---
 
-Nano Banana 3 (плитки карты и другое) автор запускает сам в Google AI Studio. Я присылаю: картинки для прикрепления
+**Главное (автор 10.12, сессия VOICE):** «у нас процесс работы с nb3 через расширение и chrome beta, ты сам все делаешь» — по умолчанию NB3 запускаю сам через Claude in Chrome (порядок ниже, «Через Claude in Chrome»); автору промпт не отдаю. Запасной путь, если расширение не отвечает: Nano Banana 3 автор запускает сам в Google AI Studio. Я присылаю: картинки для прикрепления
 файлами (SendUserFile, по номерам — «картинка1, 2, 3» в имени), а в чат — название промпта и один блок кода с самим
 промптом, чтобы нажать «Скопировать». Пересказывать текст промпта в чате не надо. Номер генерации — в начале промпта
 (AE-1…). К каждому промпту — настройки AI Studio по `design/places/nb3/LV15_EDITS.md` (ветка bunker-places): System instructions пусто (у кадров дела — «BUNKER photo»), Images only, Aspect Auto, 2K (4K — для принятого), Opaque, Thinking High, Google Search и Image search выкл. Если вид уже нравится — правка готовой картинки в том же чате («Keep everything … exactly as it is … and change only:» + список; образец картинкой «only a guide»), не новая генерация (автор 09.12). Промпт сохраняю в репо (`design/places/experiment/prompts/`).
