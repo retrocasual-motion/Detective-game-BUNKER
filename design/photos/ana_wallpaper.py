@@ -2,9 +2,11 @@
 import cv2, numpy as np, pathlib, sys
 from playwright.sync_api import sync_playwright
 D='E:/Projects/bunker-media/references/characters/ana/'; T=pathlib.Path('.preview/ana').resolve(); rng=np.random.default_rng(48)
-CX={1:.52,2:.49,3:.47,4:.46,5:.52,6:.56,7:.5}; IDS=[int(a) for a in sys.argv[3:]] or [4,5,6,7]; OUT=sys.argv[1:3]   # запуск: ana_wallpaper.py кадры.jpg экран.jpg 4 5 6 7
+CX={1:.52,2:.49,3:.47,4:.46,5:.52,6:.56,7:.5,8:.47,9:.5,10:.47}; IDS=[int(a) for a in sys.argv[3:]] or [4,5,6,7]; OUT=sys.argv[1:3]   # запуск: ana_wallpaper.py кадры.jpg экран.jpg 4 5 6 7
+TOP={8:.055,9:.06,10:.07}   # сколько срезать сверху (доля высоты): лицо выше поля кода
 SKY={7:(380,190)}   # ровное небо сверху тянем, чтобы лицо встало ниже уведомлений: (сколько строк, на сколько)
-def phone_cam(i,cx,sky=None):
+def phone_cam(i,cx,sky=None,top=0):
+    i=i[round(i.shape[0]*top):]
     if sky: a,b=sky; i=np.vstack([cv2.resize(i[:a],(i.shape[1],a+b),interpolation=cv2.INTER_CUBIC),i[a:-b]])
     h,w=i.shape[:2]; cw=round(h*.6); x=int(np.clip(w*cx-cw/2,0,w-cw)); i=i[:,x:x+cw]
     s=cv2.resize(i,(960,1600),interpolation=cv2.INTER_AREA).astype(np.float32)          # 2 Мп: деталь камеры телефона
@@ -24,7 +26,7 @@ u{position:absolute;left:0;bottom:0;width:66px;height:66px;background:#000;font:
 def ui(n): return f'<div class=p style="background-image:url(ana{n}_phone.jpg)"><div class=g></div><div class=st>09:40</div><div class=c>09:40</div><div class=d>Mon, 16 Nov</div><div class=n style="top:126px"><b>Ana</b> — 41 missed calls</div><div class=n style="top:188px"><b>Voicemail</b> — 3 new</div><div class=t>Enter passcode</div><div class=o><i></i><i></i><i></i><i></i></div><div class=k>'+''.join(f'<b>{k}</b>' if k!='' else '<span></span>' for k in '1 2 3 4 5 6 7 8 9'.split()+['','0','⌫'])+f'</div><u>{IDS.index(n)+1}</u></div>'
 if __name__=='__main__':
     for n in IDS:
-        o=phone_cam(cv2.imread(D+f'ana{n}.jpg'),CX[n],SKY.get(n)); cv2.imwrite(D+f'ana{n}_phone.jpg',o,[1,93]); cv2.imwrite(str(T/f'ana{n}_phone.jpg'),o,[1,93])
+        o=phone_cam(cv2.imread(D+f'ana{n}.jpg'),CX[n],SKY.get(n),TOP.get(n,0)); cv2.imwrite(D+f'ana{n}_phone.jpg',o,[1,93]); cv2.imwrite(str(T/f'ana{n}_phone.jpg'),o,[1,93])
     (T/'m.html').write_text('<meta charset=utf8>'+HTML+''.join(ui(n) for n in IDS),encoding='utf8')
     with sync_playwright() as p:
         b=p.chromium.launch(); g=b.new_page(viewport={'width':30+570*len(IDS),'height':960}); g.goto((T/'m.html').as_uri()); g.screenshot(path=str(T/'m.png')); b.close()
