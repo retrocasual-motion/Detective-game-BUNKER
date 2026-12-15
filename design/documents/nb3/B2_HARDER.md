@@ -39,3 +39,5 @@ No text, no hands. Realistic photo-like render.
 ```
 E2. Make a pencil drawing on a sketchbook page in exactly the style, paper and hand of Image 2: living pencil, broken uneven lines, light hatching, a lot of empty paper. Subject: the open box of Image 1 seen from about the same angle, standing on a table, no room around it. Inside the box: eight folders in front with short scribbles on their tabs instead of words, and behind them exactly FOUR spare folders with bare tabs. Draw each tab clearly so they can be counted. No readable text, no people.
 ```
+
+**16.12: автор выбрал D1.** На пробе E2 две правки (деревянный ящик вместо коробки бюро, восьмая подписанная папка); на E1 нижняя часть черты сдвинута вбок — брак.
