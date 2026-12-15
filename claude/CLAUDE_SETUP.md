@@ -36,7 +36,7 @@ E:\Projects\
 | Память проектов Studio (подкаст, AE, C4D) | `C:\Users\USER\.claude\projects\E--Projects\memory\`; копия — `E:\Projects\claude-sessions\<дата>\memory-E-Projects-Studio\` |
 | Полные переписки сессий | `E:\Projects\claude-sessions\<дата>\raw-projects\` — копия папок `C:\Users\USER\.claude\projects\…` (jsonl), вне git |
 | Локальные модели картинок | ComfyUI portable `D:\AI\ComfyUI_windows_portable\` (H3-Image, Qwen-Image, SeedVR2 7B), сервер `http://127.0.0.1:8188`, запускать с `PYTHONUTF8=1`; скрипты — `design/tools/comfy/` |
-| Nano Banana 3 (NB3) | Google AI Studio в **Chrome Beta** (`C:\Program Files\Google\Chrome Beta\Application\chrome.exe`) с расширением Claude in Chrome. **С 12.12 — отдельный профиль Chrome Beta, только под второй аккаунт автора** (тот, что раньше был `/u/1/`); все сессии работают с AI Studio там. В этом профиле аккаунт может стоять под другим номером в адресе (`/u/0/`) — аккаунт сверять по кнопке «Google Account» / метке ULTRA, не по номеру. Если Claude in Chrome видит несколько браузеров — выбрать этот профиль (`list_connected_browsers` / `select_browser`). Первый аккаунт (запас при лимите) — в прежнем профиле. Входит в аккаунт только автор |
+| Nano Banana 3 (NB3) | Google AI Studio в **Chrome Beta** (`C:\Program Files\Google\Chrome Beta\Application\chrome.exe`) с расширением Claude in Chrome. **С 15.12 — профиль Felix** (автор), расширение стоит только в нём; все сессии работают с AI Studio там. `/u/0/` = ULTRA, рабочий; `/u/1/` = PRO, запас при лимите. Сразу с NB3: `https://aistudio.google.com/u/0/prompts/new_chat?model=gemini-nano-banana-3`. Аккаунт сверять по метке внизу слева: номера в адресе могут поменяться. Входит в аккаунт только автор |
 
 Без `bunker-media` Claude видит только тексты: в облаке или на другом компьютере картинок, моделей и карт не будет.
 
@@ -141,7 +141,7 @@ $env:KIE_API_KEY = [Environment]::GetEnvironmentVariable('KIE_API_KEY','User')
 | Node.js, pnpm | 26.13, 12.18.0 (`npm install -g pnpm`) | игра; браузеры Playwright ставятся отдельно в `%LOCALAPPDATA%\ms-playwright` |
 | Python 3.12 | `%LOCALAPPDATA%\Programs\Python\Python312` | скрипты `design/tools/`; пакеты — `claude/restore/python-packages.txt`; на эту папку ссылаются `venv` в `D:\AI` |
 | VS Code | расширение `anthropic.claude-code` | код игры |
-| Chrome Beta | два профиля: ULTRA и PRO | AI Studio |
+| Chrome Beta | профиль Felix, в нём два аккаунта: ULTRA и PRO | AI Studio |
 
 Навыки Cinema 4D (`c4d`, `c4d-core`, `c4d-plan`, `c4d-windows-maxon`) лежат в `C:\Users\USER\.claude\skills\`, не в
 репозитории; источник — `C:\Users\USER\c4d-skills`. MCP `aftereffects` (`npx @kumoproductions/mcp-aftereffects`) записан в

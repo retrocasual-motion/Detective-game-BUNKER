@@ -61,7 +61,7 @@
 
 ## 5. NB3 — сам через Claude in Chrome
 
-Chrome Beta, AI Studio `/u/1/` (аккаунт ULTRA). Настройки: Images only, Aspect Auto, 2K, Opaque, Thinking High,
+Chrome Beta, профиль Felix, AI Studio `/u/0/` (аккаунт ULTRA; с 15.12). Настройки: Images only, Aspect Auto, 2K, Opaque, Thinking High,
 Grounding и Image search выключены. Промпт — по `nb3/DOC_W_PROMPTS.md`, номер в начале (Z014-2). Окно «Allow Drive
 access» — Close, не разрешать; картинку забирать `fetch(img.src)` → blob → скачивание, потом в `bunker-media`.
 Если вёрстка поменялась — старый кадр с `--src` можно взять, только если при контрасте ×5 нет следов прежних строк и
