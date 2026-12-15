@@ -11,6 +11,7 @@ import { paintLaptopFace } from './laptopFace.ts';
 import { anchorAt } from './props/anchor.ts';
 import type { PropFrame } from './props/frame.ts';
 import { useKeys } from './props/keys.ts';
+import { LAPTOP_OPTS } from './props/opts.ts';
 import { lightScreen } from './props/screen.ts';
 import { useProp } from './props/useProp.ts';
 import { StickerBottom } from './StickerBottom.tsx';
@@ -44,17 +45,6 @@ const KEYS = [
   ['btn_power', 'laptop-power', 'Кнопка питания'],
 ] as const;
 
-/** Модуль строит наклейку и её блеск из двух файлов рядом с папкой карт (T-37). */
-const STICKER = '/api/prop/laptop-47/sticker/sticker_47_v4_';
-const OPTS = {
-  lidAngle: 0,
-  stickerScale: 0.8,
-  stickerUrl: `${STICKER}rgba.png`,
-  stickerUrlLow: `${STICKER}rgba_low.png`,
-  stickerRoughUrl: `${STICKER}rough.png`,
-  stickerRoughUrlLow: `${STICKER}rough_low.png`,
-};
-
 export function LaptopModel({
   on,
   onUse,
@@ -66,7 +56,7 @@ export function LaptopModel({
   /** Вплотную: щелчок по корпусу мимо экрана — снова ноутбук в руках. */
   onBack: () => void;
 }) {
-  const dev = useProp('laptop-47', buildLaptop47, OPTS);
+  const dev = useProp('laptop-47', buildLaptop47, LAPTOP_OPTS);
   const canvas = useThree((s) => s.gl.domElement);
   const screen = useMemo(() => (dev?.getObjectByName('screen') as Mesh | undefined) ?? null, [dev]);
 

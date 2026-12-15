@@ -10,6 +10,7 @@ import { buildPen49 } from './pen49/pen49.js';
 import { anchorAt } from './props/anchor.ts';
 import type { PropFrame } from './props/frame.ts';
 import { useKeys } from './props/keys.ts';
+import { PEN_OPTS } from './props/opts.ts';
 import { useTentEnv } from './props/stage.tsx';
 import { useProp } from './props/useProp.ts';
 
@@ -35,9 +36,6 @@ const PEN_FOCUS: Focus = {
   lift: 0.27,
   fill: [0.8, 0.2],
 };
-
-/** Сколько хром и лак берут от окружения — числа страницы вещи. */
-const PEN_OPTS = { chromeEnv: 1.4, lacquerEnv: 0.55 };
 
 const KEYS = [
   ['btn_prev', 'pen-prev', 'Назад'],

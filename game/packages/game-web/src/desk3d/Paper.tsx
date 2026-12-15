@@ -1,19 +1,26 @@
 import { type ThreeEvent, useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  CanvasTexture,
+  type CanvasTexture,
   DoubleSide,
   type Group,
+  type Material,
   type Mesh,
   type MeshBasicMaterial,
-  type MeshStandardMaterial,
   PlaneGeometry,
-  type Quaternion,
+  Quaternion,
   Vector3,
 } from 'three';
 import { paintTexture } from '../hold/texture.ts';
 import { reducedMotion } from '../motion.ts';
+import { ROOM_M } from '../room/camera.ts';
 import { FONT_UI } from '../theme/fonts.ts';
+import { DeviceBox } from './DeviceBox.tsx';
+import { DESK_MODELS, DeviceModel } from './DeviceModel.tsx';
+import { blobShadow, deskLampK, deskLight, deskPatch, sceneKey, thingLight } from './deskLight.ts';
+import { lampShadow, SHADOW_K, sheetShadowShift } from './deskMap.ts';
+import { hasSheetMaps, type SheetLook, sheetLook } from './sheetMaps.ts';
+import { softDesk } from './soft.ts';
 import { DRAPE_NX, DRAPE_NY, type Piece } from './world.ts';
 
 /**
@@ -89,14 +96,6 @@ const PULL = 0.04;
 const PAPER = '#efe9dc';
 /** Газетная бумага — серее и темнее листа. */
 const NEWSPRINT = '#ddd8ca';
-/** Изъятые устройства на столе (формы без экранов): цвет корпуса и верха. */
-const DEVICE_LOOK: Record<string, { body: string; top: string }> = {
-  mobile: { body: '#26282b', top: '#2c2f33' },
-  pen: { body: '#7d8186', top: '#8c9095' },
-  camera: { body: '#33363a', top: '#3a3d41' },
-  laptop: { body: '#3c3f44', top: '#45484d' },
-  radio: { body: '#4a4d45', top: '#55584f' },
-};
 const PX = 5; // м → единицы paintTexture (680 px на единицу)
 
 /** Текст листа без разметки — первые строки (на столе он мелкий: читают крупно, щелчком). */
@@ -121,22 +120,11 @@ function paintFace(piece: Piece, title: string, body: string): CanvasTexture {
   const disc = piece.kind === 'disc';
   const photo = piece.kind === 'photos';
   const news = piece.kind === 'newspaper';
-  const device = DEVICE_LOOK[piece.kind];
   const folder = piece.kind === 'folder';
   return paintTexture(
     piece.w * PX,
     piece.d * PX,
-    folder
-      ? FOLDER_CARD
-      : device
-        ? device.top
-        : disc
-          ? '#e4ddcc'
-          : photo
-            ? '#f6f4ef'
-            : news
-              ? NEWSPRINT
-              : PAPER,
+    folder ? FOLDER_CARD : disc ? '#e4ddcc' : photo ? '#f6f4ef' : news ? NEWSPRINT : PAPER,
     ({ ctx, w, h, text }) => {
       const m = w * 0.08;
       if (folder) {
@@ -178,40 +166,6 @@ function paintFace(piece: Piece, title: string, body: string): CanvasTexture {
               cw * (0.75 + ((ly * 7 + c * 13) % 25) / 100),
               6,
             );
-        return;
-      }
-      if (device) {
-        if (piece.kind === 'mobile') {
-          // Экран — тёмное стекло с рамкой.
-          ctx.fillStyle = '#101214';
-          ctx.fillRect(w * 0.08, h * 0.1, w * 0.84, h * 0.78);
-        }
-        if (piece.kind === 'laptop') {
-          // Закрытая крышка: шов у петель и полоска защёлки спереди.
-          ctx.fillStyle = '#34373b';
-          ctx.fillRect(0, h * 0.05, w, h * 0.025);
-          ctx.fillRect(w * 0.42, h * 0.92, w * 0.16, h * 0.03);
-        }
-        if (piece.kind === 'radio') {
-          // Решётка динамика и ручка настройки.
-          ctx.fillStyle = '#2f312c';
-          for (let i = 0; i < 6; i++)
-            ctx.fillRect(w * 0.08, h * (0.2 + i * 0.1), w * 0.4, h * 0.04);
-          ctx.beginPath();
-          ctx.arc(w * 0.74, h * 0.5, h * 0.18, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        if (piece.kind === 'camera') {
-          // Объектив сверху.
-          ctx.fillStyle = '#16181a';
-          ctx.beginPath();
-          ctx.arc(w * 0.62, h * 0.5, h * 0.32, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = '#3a4a5a';
-          ctx.beginPath();
-          ctx.arc(w * 0.62, h * 0.5, h * 0.18, 0, Math.PI * 2);
-          ctx.fill();
-        }
         return;
       }
       if (disc) {
@@ -294,24 +248,40 @@ function paintFace(piece: Piece, title: string, body: string): CanvasTexture {
   );
 }
 
-let shadowTex: CanvasTexture | null = null;
-function shadowTexture() {
-  if (shadowTex) return shadowTex;
-  const c = document.createElement('canvas');
-  c.width = c.height = 128;
-  const g = c.getContext('2d');
-  if (g) {
-    const grad = g.createRadialGradient(64, 64, 10, 64, 64, 64);
-    grad.addColorStop(0, 'rgba(0,0,0,0.85)');
-    grad.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = grad;
-    g.fillRect(0, 0, 128, 128);
-  }
-  shadowTex = new CanvasTexture(c);
-  return shadowTex;
-}
+/**
+ * Тень вещи на столе (демо, `deskInit` и `DEVS`): радиус угла контура, ширина мягкого края (м) и
+ * сила пятна касания. Лист — тонкая кайма; устройство и коробка — плотнее и с полосой от лампы.
+ */
+const BLOB: Record<string, { cr: number; soft: number; touch: number }> = {
+  mobile: { cr: 0.008, soft: 0.008, touch: 0.72 },
+  pen: { cr: 0.005, soft: 0.005, touch: 0.6 },
+  camera: { cr: 0.007, soft: 0.012, touch: 0.7 },
+  laptop: { cr: 0.012, soft: 0.014, touch: 0.6 },
+  radio: { cr: 0.004, soft: 0.03, touch: 0.62 },
+  clipboard: { cr: 0.012, soft: 0.006, touch: 0.42 },
+  notebook: { cr: 0.006, soft: 0.008, touch: 0.5 },
+  folder: { cr: 0.008, soft: 0.006, touch: 0.42 },
+};
+const BLOB_FLAT = { cr: 0.003, soft: 0.008, touch: 0.32 };
+/** Вещь в руке (приподнята на `LIFT`): тень мягче и заметнее — видно, что взята. */
+const HELD_TOUCH = 0.55;
+const HELD_SOFT = 0.9;
+/** Наведение: вещь чуть светлее (доля света). */
+const HOVER_GAIN = 1.12;
+/** Над запретным местом: доля красной подкраски вещи и цвет её тени. */
+const BAD_TINT = 0.6;
+const BAD_SHADOW = [0.55, 0.1, 0.08] as const;
+
+/** Сила тени по форме листа (демо, `pshk`) — до общей плотности теней. */
+const SHEET_SHADOW = 0.5;
+/** Лист подняли на столько, м, — тень по форме на столе сменилась мягким пятном. */
+const SHAPE_LIFT = 0.01;
+
+/** Метка тени: вещь под ней тень не заслоняет (проверки ищут видимую точку вещи лучом). */
+const SHADOW = { shadow: true };
 
 const v = new Vector3();
+const FLAT = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -Math.PI / 2);
 
 export function Paper({
   piece,
@@ -343,12 +313,54 @@ export function Paper({
   hidden?: boolean;
 }) {
   // Лист перекладывают — объект `piece` новый, а краска та же: перерисовывать не нужно.
+  const isDevice = !!DESK_MODELS[piece.id];
+  const gl = useThree((st) => st.gl);
+  // Нет видеокарты — устройство простой формой: модели там слишком дороги (`soft.ts`).
+  const boxed = useMemo(() => isDevice && softDesk(gl), [isDevice, gl]);
+  useEffect(() => {
+    if (!boxed) return;
+    gl.domElement.dataset[`dev${piece.id}`] = 'box';
+    return () => {
+      delete gl.domElement.dataset[`dev${piece.id}`];
+    };
+  }, [boxed, gl, piece.id]);
+  // Картинка листа (T-38): undefined — ещё грузится (лист пока не показан), null — её нет: текстом.
+  const [look, setLook] = useState<SheetLook | null | undefined>(
+    !isDevice && hasSheetMaps(piece.id) ? undefined : null,
+  );
+  useEffect(() => {
+    if (isDevice || !hasSheetMaps(piece.id)) return;
+    let live = true;
+    void sheetLook(piece.id, Math.min(16, gl.capabilities.getMaxAnisotropy())).then((l) => {
+      if (!live) return;
+      setLook(l);
+      // Отметка для проверок: лист лёг картинкой или (нет файла) текстом.
+      gl.domElement.dataset[`sheet${piece.id}`] = l ? 'picture' : 'text';
+    });
+    return () => {
+      live = false;
+      delete gl.domElement.dataset[`sheet${piece.id}`];
+    };
+  }, [piece.id, isDevice, gl]);
+  const painted = !isDevice && look === null;
   // biome-ignore lint/correctness/useExhaustiveDependencies: зависит только от вида и размера
-  const face = useMemo(() => paintFace(piece, title, body), [piece.id, piece.kind, title, body]);
-  useEffect(() => () => face.dispose(), [face]);
+  const face = useMemo(
+    () => (painted ? paintFace(piece, title, body) : null),
+    [painted, piece.id, piece.kind, title, body],
+  );
+  useEffect(() => () => face?.dispose(), [face]);
   const group = useRef<Group>(null);
   const shadow = useRef<Mesh>(null);
-  const faceMat = useRef<MeshStandardMaterial>(null);
+  // Свет стола с карты (T-38): числа вещи — общие для её материалов; тень — пятно касания и полоса от лампы.
+  const light = useMemo(thingLight, []);
+  const lit = useMemo(
+    () => (m: Material | null) => {
+      if (m) deskPatch(m, light);
+    },
+    [light],
+  );
+  const blob = useMemo(blobShadow, []);
+  useEffect(() => () => blob.mat.dispose(), [blob]);
   const vel = useRef(new Vector3());
   const tween = useRef<{
     from: Vector3;
@@ -373,8 +385,16 @@ export function Paper({
   // Логическое положение и масштаб (где вещь «на самом деле»); показ — с приближением к камере в руке.
   const lp = useRef(new Vector3());
   // Лист — гнущаяся плоскость (DV-H): прогиб по устройству появляется плавно, когда лист кладут.
-  const isDevice = !!DEVICE_LOOK[piece.kind];
-  const sheetGeo = useMemo(() => new PlaneGeometry(W, D, DRAPE_NX, DRAPE_NY), [W, D]);
+  /** Модель устройства построена, карты на ней: до этого вещь и её тень не показываются. */
+  const modelReady = useRef(false);
+  const shape = useRef<Mesh>(null);
+  /** Для каких источников сцены собраны программы материалов «в руке» (`sceneRev`). */
+  const warm = useRef(-1);
+  // Бумага картинки может быть короче места листа (оторванная половина): ложится дальним краем к краю.
+  const PW = look ? W * (look.w / piece.w) : W;
+  const PD = look ? W * (look.d / piece.w) : D;
+  const back = (D - PD) / 2;
+  const sheetGeo = useMemo(() => new PlaneGeometry(PW, PD, DRAPE_NX, DRAPE_NY), [PW, PD]);
   useEffect(() => () => sheetGeo.dispose(), [sheetGeo]);
   // Показанный подъём вершин, px: плавно к прогибу, но никогда ниже того, что под листом.
   const zs = useRef<Float32Array | null>(null);
@@ -384,7 +404,7 @@ export function Paper({
   // Показать или спрятать — кадр сразу (холст рисует по требованию).
   const redraw = useThree((st) => st.invalidate);
   // biome-ignore lint/correctness/useExhaustiveDependencies: кадр — именно когда сменилось `hidden`
-  useEffect(() => redraw(), [hidden, redraw]);
+  useEffect(() => redraw(), [hidden, look, redraw]);
   // В руке — рисуется после всего и поверх (автор 24.11: лист, вытянутый из-под камеры, на подъёме
   // проходил сквозь неё — поднимается он плавно, а сверху оказывается сразу). Перед первой своей
   // частью очищает глубину: соседние вещи её не заслоняют, свои части — по глубине между собой.
@@ -397,8 +417,10 @@ export function Paper({
     g.traverse((o) => {
       const m = o as Mesh;
       if (!m.isMesh) return;
-      // Прозрачные рисуются после непрозрачных и после теней — так тень не ложится поверх.
-      m.renderOrder = top ? 1000 + layer.current * 4 + i : 0;
+      // Прозрачные рисуются после непрозрачных и после теней — так тень не ложится поверх. У модели
+      // частей много: первая (с очисткой глубины) — раньше всех, остальные — по глубине между собой.
+      m.userData.order0 ??= m.renderOrder;
+      m.renderOrder = top ? 1000 + layer.current * 4 + Math.min(i, 3) : m.userData.order0;
       if (i === 0)
         m.onBeforeRender = (gl) => {
           if (!onTop.current) return;
@@ -407,12 +429,17 @@ export function Paper({
         };
       i++;
       for (const mt of Array.isArray(m.material) ? m.material : [m.material]) {
-        mt.transparent = top;
+        // Своя прозрачность детали (стекло, ореол) остаётся, когда вещь кладут.
+        mt.userData.clear0 ??= mt.transparent;
+        const want = top || mt.userData.clear0;
+        if (mt.transparent === want) continue;
+        mt.transparent = want;
         mt.needsUpdate = true;
       }
     });
   };
 
+  const paper = look ?? null;
   useFrame((state, dtRaw) => {
     const g = group.current;
     if (!g) return;
@@ -580,6 +607,8 @@ export function Paper({
     // ещё не та (высота стола приходит кадром позже) — был виден один кадр в воздухе (автор 26.11).
     g.visible =
       !hidden &&
+      (!isDevice || boxed || modelReady.current) &&
+      look !== undefined &&
       !(!start && performance.now() - born.current < 500 && pos.distanceToSquared(target.pos) > 1);
     // Холст рисует по требованию (D3-12): пока вещь движется — следующий кадр.
     if (
@@ -592,31 +621,96 @@ export function Paper({
       pos.distanceToSquared(target.pos) > 1e-4
     )
       state.invalidate();
-    // Над запретным местом (вещь следователя, край) — лист краснеет: тень там не видна.
-    const fm = faceMat.current;
-    if (fm) {
-      fm.emissive.set(target.forbidden ? '#c0281e' : '#fff3d6');
-      // Наведение — чуть светлее, и только (автор 23.11: не поднимать, не раскрывать).
-      fm.emissiveIntensity = target.forbidden ? 0.35 : target.hover ? 0.06 : 0;
-    }
+    // Над запретным местом (вещь следователя, край) — вещь краснеет. Наведение — чуть светлее, и
+    // только (автор 23.11: не поднимать, не раскрывать). И то и другое — долей света вещи: в тёмной
+    // комнате добавка своим свечением «горела» бы.
+    light.uGn.value = target.hover && !target.forbidden ? HOVER_GAIN : 1;
+    light.uTn.value.w = target.forbidden ? BAD_TINT : 0;
     const sh = shadow.current;
     if (sh) {
-      // Тень — на том, что под вещью (стол, стопка), темнее у самой поверхности.
+      // Тень — на том, что под вещью (стол, стопка): пятно касания по контуру и полоса от лампы.
       const floor = Math.max(target.deskY, target.floorY);
-      const lift = Math.max(0, pos.y - (T / 2) * sc.current - floor);
+      const lift = Math.max(0, pos.y - (T / 2) * sc.current - floor) / p;
       // Уходит к доске — тень бледнеет вместе с этим, а не пропадает разом.
       const fade = 1 - target.carry;
-      const show = !target.noShadow && lift > 0.8 && fade > 0.02;
+      const show = !target.noShadow && fade > 0.02 && g.visible;
       sh.visible = show;
       if (show) {
-        sh.position.set(pos.x, floor + 0.4, pos.z);
-        const grow = 1 + lift / (0.1 * p);
-        sh.scale.set(W * 1.12 * grow, D * 1.12 * grow, 1);
-        sh.rotation.set(-Math.PI / 2, 0, 0);
-        const mat = sh.material as MeshBasicMaterial;
-        mat.opacity = Math.max(0.25, 0.78 - lift / (0.12 * p)) * fade;
-        mat.color.set(target.forbidden ? '#b0221a' : '#000000');
+        const blobLook = BLOB[piece.kind] ?? BLOB_FLAT;
+        const k = sc.current;
+        const held = Math.min(1, lift / 0.02);
+        const hw = (piece.w / 2) * k;
+        const hd = (piece.d / 2) * k;
+        const soft = blobLook.soft + HELD_SOFT * lift;
+        // Место и поворот — в метрах комнаты демо (как свет стола).
+        const x = pos.x / p;
+        const z = pos.z / p + ROOM_M.deskFarZ;
+        v.set(1, 0, 0).applyQuaternion(g.quaternion);
+        const ry = Math.atan2(-v.z, v.x);
+        const map = deskLight.map;
+        const lamp = deskLight.lamp;
+        const cast =
+          map && lamp ? lampShadow(map, lamp, x, z, piece.t * k + lift) : { lx: 0, lz: 0, k: 0 };
+        const u = blob.u;
+        u.uBC.value.set(x, z, Math.cos(ry), Math.sin(ry));
+        u.uBH.value.set(hw, hd, blobLook.cr, soft);
+        // У листа с тенью по форме пятна касания нет: оно появляется, когда лист подняли.
+        const rest = paper?.shadow ? 0 : blobLook.touch;
+        const touch = rest + (HELD_TOUCH - rest) * held;
+        u.uBL.value.set(
+          cast.lx,
+          cast.lz,
+          cast.k * SHADOW_K * deskLampK() * fade,
+          (target.forbidden ? Math.max(touch, 0.7) : touch * SHADOW_K) * fade,
+        );
+        u.uBT.value.fromArray(target.forbidden ? BAD_SHADOW : [0, 0, 0]);
+        // Пятно — чуть выше того, что под вещью, и ниже самой вещи (лист — 0,15 мм).
+        sh.position.set(pos.x, floor + Math.min(0.35, (T * k) / 2), pos.z);
+        const reach = (Math.hypot(hw, hd) + Math.hypot(cast.lx, cast.lz) + soft + 0.03) * 2 * p;
+        sh.scale.set(reach, reach, 1);
       }
+      // Тень по форме листа (рваный и горелый край): лежит под листом, при горящей лампе сдвинута от
+      // лампы на 1,2 мм — в стопке видно, какой лист сверху. Лист подняли — её сменяет мягкое пятно.
+      const sp = shape.current;
+      if (sp) {
+        const on = show && !!paper?.shadow && lift < SHAPE_LIFT;
+        sp.visible = on;
+        if (on && paper) {
+          const k = sc.current;
+          const lamp = deskLight.lamp;
+          const [sx, sz] = lamp
+            ? sheetShadowShift(lamp, pos.x / p, pos.z / p + ROOM_M.deskFarZ)
+            : [0, 0];
+          const lk = deskLampK();
+          v.set(0, 0, -back * k).applyQuaternion(g.quaternion);
+          sp.position.set(
+            pos.x + v.x + sx * lk * p,
+            floor + Math.min(0.35, (T * k) / 2),
+            pos.z + v.z + sz * lk * p,
+          );
+          sp.quaternion.copy(g.quaternion).multiply(FLAT);
+          sp.scale.set((paper.w + 2 * paper.pad) * p * k, (paper.d + 2 * paper.pad) * p * k, 1);
+          (sp.material as MeshBasicMaterial).opacity =
+            SHEET_SHADOW * SHADOW_K * fade * (1 - lift / SHAPE_LIFT);
+        }
+      }
+    }
+    // Программы материалов «в руке» собрать заранее (раздел 6, «прогрев»): в руке вещь рисуется
+    // прозрачным проходом — это другая программа, и первый подъём задерживался на её сборку. Собираем
+    // один раз на каждый состав источников сцены, пока вещь лежит.
+    // Окружение сцены (отражения) — тоже часть программы.
+    const rev = sceneKey(state.scene);
+    if (
+      warm.current !== rev &&
+      target.mode === 'rest' &&
+      !onTop.current &&
+      g.visible &&
+      !tween.current
+    ) {
+      warm.current = rev;
+      setOnTop(g, true);
+      state.gl.compile(g, state.camera, state.scene);
+      setOnTop(g, false);
     }
   });
 
@@ -636,41 +730,81 @@ export function Paper({
   return (
     <>
       <group ref={group} name={`paper-${piece.id}`}>
-        {isDevice ? (
+        {boxed ? (
+          <DeviceBox piece={piece} size={[W, T, D]} lit={lit} handlers={handlers} />
+        ) : isDevice ? (
           <>
+            {/* Объём для мыши и первая часть вещи (очистка глубины в руке): сам ничего не рисует. */}
             <mesh {...handlers}>
               <boxGeometry args={[W, T, D]} />
-              <meshStandardMaterial
-                color={DEVICE_LOOK[piece.kind]?.body ?? '#26282b'}
-                roughness={0.5}
-              />
+              <meshBasicMaterial colorWrite={false} depthWrite={false} />
             </mesh>
-            <mesh position={[0, T / 2 + 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]} {...handlers}>
-              <planeGeometry args={[W, D]} />
-              <meshStandardMaterial ref={faceMat} map={face} roughness={0.92} emissive="#fff3d6" />
-            </mesh>
+            <DeviceModel
+              id={piece.id}
+              p={p}
+              light={light}
+              onReady={(rev) => {
+                modelReady.current = true;
+                // Программы обоих видов модель уже собрала сама, в фоне.
+                warm.current = rev;
+              }}
+            />
           </>
         ) : (
           // Лист — одна гнущаяся плоскость (бумага тонкая: торец не нужен).
           <mesh
             geometry={sheetGeo}
-            position={[0, T / 2, 0]}
+            position={[0, T / 2, -back]}
             rotation={[-Math.PI / 2, 0, 0]}
             {...handlers}
           >
-            <meshStandardMaterial
-              ref={faceMat}
-              map={face}
-              roughness={0.92}
-              emissive="#fff3d6"
-              side={DoubleSide}
-            />
+            {look ? (
+              // Картинка листа: край — по прозрачности, рельеф бумаги — картой нормалей (ось y у неё
+              // вниз по картинке, отсюда минус).
+              <meshStandardMaterial
+                key="picture"
+                ref={lit}
+                map={look.map}
+                normalMap={look.normal}
+                normalScale={[1, -1]}
+                roughness={0.9}
+                alphaTest={0.5}
+                alphaToCoverage
+                side={DoubleSide}
+              />
+            ) : (
+              <meshStandardMaterial
+                key="text"
+                ref={lit}
+                map={face}
+                roughness={0.92}
+                side={DoubleSide}
+              />
+            )}
           </mesh>
         )}
       </group>
-      <mesh ref={shadow} visible={false} renderOrder={-1}>
+      {look?.shadow && (
+        <mesh ref={shape} visible={false} renderOrder={-1} userData={SHADOW}>
+          <planeGeometry args={[1, 1]} />
+          <meshBasicMaterial
+            map={look.shadow}
+            color="#000000"
+            transparent
+            depthWrite={false}
+            opacity={0}
+          />
+        </mesh>
+      )}
+      <mesh
+        ref={shadow}
+        visible={false}
+        renderOrder={-1}
+        rotation={[-Math.PI / 2, 0, 0]}
+        userData={SHADOW}
+      >
         <planeGeometry args={[1, 1]} />
-        <meshBasicMaterial map={shadowTexture()} transparent depthWrite={false} opacity={0.4} />
+        <primitive object={blob.mat} attach="material" />
       </mesh>
     </>
   );

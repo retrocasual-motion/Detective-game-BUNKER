@@ -437,10 +437,9 @@ export function WallView() {
             to: f.n + FOLDER_SHEETS - 1,
           });
       } else if (pieceOf(id)) {
-        // Обрывок — его раздел в материале, откуда вынут (SRC-A).
-        const p = pieceOf(id);
-        if (p)
-          openViewer(p.from, undefined, { title: p.title, from: 0, to: 0, section: p.section });
+        // Обрывок — вещь: в руки (T-38, R2-A); щелчок по нему там — его раздел в материале, откуда
+        // вынут (SRC-A).
+        useGame.getState().hold({ type: 'piece', id });
       } else if (useGame.getState().materials.find((m) => m.id === id)?.kind === 'bag')
         // Пакет личных вещей — в руки, как у стола (EB-A, OPEN-A).
         useGame.getState().hold({ type: 'bag', id });

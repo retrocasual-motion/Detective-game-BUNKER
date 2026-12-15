@@ -19,6 +19,9 @@ writeFileSync(join(dir, ROOM_MEDIA_DIR, 'room_on.webp'), 'WEBP-room');
 writeFileSync(join(dir, ROOM_MEDIA_DIR, 'pd_3.png'), 'PNG-depth');
 writeFileSync(join(dir, ROOM_MEDIA_DIR, 'lite.json'), '{"size":[5184,2592]}');
 writeFileSync(join(dir, ROOM_MEDIA_DIR, 'light_on.png'), 'PNG-light');
+// Карта света стола (T-38) и глубина кадра рядом с ней (в игру не идёт).
+writeFileSync(join(dir, ROOM_MEDIA_DIR, 'desk_off.png'), 'PNG-desk');
+writeFileSync(join(dir, ROOM_MEDIA_DIR, 'desk_d.png'), 'утечка');
 writeFileSync(join(dir, ROOM_MEDIA_DIR, 'lite_pre40.json'), 'утечка');
 // Живые части (T-36): участки кадров и то, что в игру не идёт (диск демо, запасной лист).
 for (const n of ['chain_fg_on.png', 'tray_off_d1.webp', 'key_on_rg.webp', 'lq_led_off_8.webp'])
@@ -136,6 +139,10 @@ describe('кадры комнаты следователя (T-34)', () => {
     expect(await meta.json()).toEqual({ size: [5184, 2592] });
     const light = await app().request('/api/room/light_on.png');
     expect(light.headers.get('content-type')).toBe('image/png');
+    const desk = await app().request('/api/room/desk_off.png');
+    expect(desk.headers.get('content-type')).toBe('image/png');
+    expect(await desk.text()).toBe('PNG-desk');
+    expect((await app().request('/api/room/desk_d.png')).status).toBe(404);
     const cork = await app().request('/api/room/cork_d.jpg');
     expect(cork.headers.get('content-type')).toBe('image/jpeg');
     expect(await cork.text()).toBe('JPG-cork');

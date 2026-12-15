@@ -5,6 +5,41 @@
  * Нет папки или файла (CI, чужая машина) — 404; игра рисует вместо текстуры заглушку.
  */
 /**
+ * Листы дела картинками (T-38; `DESK_ROOM_TASK.md`, раздел 6): готовит сессия Tech, набор —
+ * `sheets.js` лёгкой страницы демо. На лист: цвет с прозрачностью по форме бумаги, рельеф (нормали, ось
+ * y — вниз по картинке) и тень по форме листа для стола. `px` — размер картинки; целый A4 — 1588 × 2246
+ * (7,5619 точки на мм); `wk` — ширина листа в долях ширины A4; `md` — поле тени, точек картинки.
+ * Листа здесь нет — на столе он рисуется текстом, как прежде. Отдаются по открытому материалу (P-10).
+ */
+export const SHEET_MAPS: Readonly<
+  Record<
+    string,
+    { file: string; px: readonly [number, number]; wk: number; normal: boolean; shadow: boolean }
+  >
+> = {
+  '11': { file: 'act11', px: [1588, 2246], wk: 1, normal: true, shadow: true },
+  '30': { file: 'tr30_p1', px: [1588, 2246], wk: 1, normal: true, shadow: false },
+  '32': { file: 'p32', px: [1588, 2246], wk: 1, normal: false, shadow: true },
+  '51': { file: 's51', px: [1588, 992], wk: 1, normal: true, shadow: true },
+};
+/**
+ * Обрывки — вещи в руках (T-38; R2-A, ART-83): обгоревшая половина листа из пакета 42 (п. 1). Ключ —
+ * как у обрывка (`pieces.ts`), `material` — материал, в котором он лежит: по нему файл отдаётся.
+ */
+export const PIECE_MAPS: Readonly<
+  Record<
+    string,
+    { file: string; px: readonly [number, number]; wk: number; normal: boolean; material: string }
+  >
+> = {
+  '42/1': { file: 's42', px: [802, 1273], wk: 0.50504, normal: true, material: '42' },
+};
+/** Поле тени листа вокруг бумаги, точек картинки листа. */
+export const SHEET_SHADOW_PAD = 48;
+/** Ширина листа A4, м. */
+export const A4_W = 0.21;
+
+/**
  * `material` — что должно быть у игрока, чтобы файл отдавался (RV-67, P-10): медиа — по открытому, а
  * не любому вошедшему.
  */
@@ -20,7 +55,73 @@ export const MEDIA: Readonly<Record<string, { path: string; type: string; materi
     material: '47',
   },
   ...stubs(),
+  ...sheets(),
+  ...pieces(),
+  ...disc(),
 };
+
+/** Имена карт обрывка в `MEDIA`: цвет и рельеф (нет карты — null). */
+export function pieceMedia(key: string): { color: string; normal: string | null } | null {
+  const s = Object.hasOwn(PIECE_MAPS, key) ? PIECE_MAPS[key] : undefined;
+  if (!s) return null;
+  const name = `piece-${key.replace('/', '-')}`;
+  return { color: name, normal: s.normal ? `${name}-n` : null };
+}
+
+function pieces(): Record<string, { path: string; type: string; material: string }> {
+  const out: Record<string, { path: string; type: string; material: string }> = {};
+  const dir = 'probes/3d/desk_demo/sheets';
+  for (const [key, s] of Object.entries(PIECE_MAPS)) {
+    const name = `piece-${key.replace('/', '-')}`;
+    out[name] = { path: `${dir}/${s.file}.webp`, type: 'image/webp', material: s.material };
+    if (s.normal)
+      out[`${name}-n`] = {
+        path: `${dir}/${s.file}_n.webp`,
+        type: 'image/webp',
+        material: s.material,
+      };
+  }
+  return out;
+}
+
+/** Имена карт листа в `MEDIA`: цвет, рельеф, тень (нет карты — null). */
+export function sheetMedia(
+  id: string,
+): { color: string; normal: string | null; shadow: string | null } | null {
+  const s = Object.hasOwn(SHEET_MAPS, id) ? SHEET_MAPS[id] : undefined;
+  if (!s) return null;
+  return {
+    color: `sheet-${id}`,
+    normal: s.normal ? `sheet-${id}-n` : null,
+    shadow: s.shadow ? `sheet-${id}-shd` : null,
+  };
+}
+
+function sheets(): Record<string, { path: string; type: string; material: string }> {
+  const out: Record<string, { path: string; type: string; material: string }> = {};
+  const dir = 'probes/3d/desk_demo/sheets';
+  for (const [id, s] of Object.entries(SHEET_MAPS)) {
+    const add = (name: string, tail: string) => {
+      out[name] = { path: `${dir}/${s.file}${tail}.webp`, type: 'image/webp', material: id };
+    };
+    add(`sheet-${id}`, '');
+    if (s.normal) add(`sheet-${id}-n`, '_n');
+    if (s.shadow) add(`sheet-${id}-shd`, '_shd');
+  }
+  return out;
+}
+
+/**
+ * Диск «Прил. 7 · Сервер VL-31» (T-38; модуль `disc.js` демо): сторона с надписью маркером и карта
+ * износа записанной стороны (царапины, отпечатки, пыль). По материалу 52 — конверту с диском.
+ */
+function disc(): Record<string, { path: string; type: string; material: string }> {
+  const dir = 'probes/3d/desk_demo/tex';
+  return {
+    'disc-top': { path: `${dir}/disc_top.jpg`, type: 'image/jpeg', material: '52' },
+    'disc-wear': { path: `${dir}/disc_wear.png`, type: 'image/png', material: '52' },
+  };
+}
 
 /**
  * Заглушки медиа (ART-117, Z-B; `vscode-tasks/FONTS_STUBS_TASK.md`): настоящего кадра ещё нет — на
@@ -63,14 +164,14 @@ export const mediaUrl = (name: keyof typeof MEDIA & string) => `/api/media/${nam
 /**
  * Кадры комнаты следователя (ART-127, T-34): готовые снимки лёгкой страницы демо — кадр стола при
  * горящей и погашенной лампе, плита доски, опорные кадры пути к доске и к телефону с глубиной и
- * масками, карта света доски, снимки окружения комнаты для вещей в руках (`env_on.png`, `env_off.png`), описания кадров (`lite.json`, `live.json`, `desk.json`). Лежат в медиа вне git одной папкой; сервер отдаёт по `/api/room/<имя>` только имена этого
+ * масками, карта света доски, карта света стола для вещей, которые кладёт игра (`desk_on.png`, `desk_off.png`; T-38), снимки окружения комнаты для вещей в руках (`env_on.png`, `env_off.png`), описания кадров (`lite.json`, `live.json`, `desk.json`). Лежат в медиа вне git одной папкой; сервер отдаёт по `/api/room/<имя>` только имена этого
  * вида — в папке рядом черновики и запасные сборки. Не привязаны к материалу дела: комната видна
  * любому вошедшему игроку. Нет папки (CI, чужая машина) — 404, игра рисует серую комнату.
  */
 export const ROOM_MEDIA_DIR = 'probes/3d/desk_demo/lite';
 
 const ROOM_FILE =
-  /^(?:(?:lite|live|desk)\.json|(?:room|plate)_(?:on|off)\.webp|(?:path|fly)_(?:on|off)_[1-8]\.webp|(?:pd|pm|fd|fm)_[0-8]\.png|(?:light|env)_(?:on|off)\.png)$/;
+  /^(?:(?:lite|live|desk)\.json|(?:room|plate)_(?:on|off)\.webp|(?:path|fly)_(?:on|off)_[1-8]\.webp|(?:pd|pm|fd|fm)_[0-8]\.png|(?:light|env|desk)_(?:on|off)\.png)$/;
 
 /**
  * Живые части комнаты (T-36): участки кадров — цепочка лампы, огонёк и лоток дисковода, лампа

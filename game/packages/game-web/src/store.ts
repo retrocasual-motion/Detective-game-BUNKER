@@ -74,6 +74,8 @@ function freeArea(vp: { width: number; height: number }) {
 export type Held =
   | { type: 'container'; id: ContainerId }
   | { type: 'bag'; id: string; inBox?: boolean }
+  /** Обрывок со стены — вещь в руках (T-38, R2-A): `id` — как у карточки на стене («S:42/1»). */
+  | { type: 'piece'; id: string }
   | { type: 'device'; id: string };
 
 /**
@@ -204,7 +206,7 @@ interface GameStore {
    * Прочитать лист, вынутый из вещи в руках (OP-D, EB-A): лист открыт, закрыли — вещь снова в
    * руках на том же месте (вскрытый конверт, коробка, пакет).
    */
-  readFrom(materialId: string, back: Held): void;
+  readFrom(materialId: string, back: Held, excerpt?: Excerpt): void;
   /** Куда вернуться, когда лист закрыт (readFrom). */
   backTo: Held | null;
   /**
@@ -633,8 +635,8 @@ export const useGame = create<GameStore>((set, get) => {
       else get().closeViewer();
     },
 
-    readFrom(materialId, back) {
-      get().openViewer(materialId);
+    readFrom(materialId, back, excerpt) {
+      get().openViewer(materialId, undefined, excerpt);
       if (get().viewerId === materialId) set({ held: null, backTo: back });
       // Пакет из коробки (BOX-B): дальше — «следующий пакет» стрелкой (RD-A).
       if (back.type === 'bag' && back.inBox) {

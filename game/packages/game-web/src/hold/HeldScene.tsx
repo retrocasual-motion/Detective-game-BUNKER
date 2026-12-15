@@ -37,6 +37,7 @@ import { LAPTOP_FRAME, LaptopModel } from './laptop.tsx';
 import { Folder, PaperStack, PapersBox } from './papers.tsx';
 import { PenHeld } from './pen.tsx';
 import { PHONE_FOCUS, PHONE_FRAME, PhoneModel } from './phone.tsx';
+import { PieceHeld } from './pieceSheet.tsx';
 import { RADIO_FOCUS, RADIO_FRAME, type RadioPart, RadioStand, SCREEN_PX } from './radioStand.tsx';
 import { ServerDiscHeld } from './serverDisc.tsx';
 import { Box, CaseFolder, Envelope } from './shapes.tsx';
@@ -58,6 +59,7 @@ export default function HeldThing({ held }: { held: Held }) {
   const titles = new Map(materials.map((m) => [m.id, m.title]));
 
   if (held.type === 'bag') return <BagHeld id={held.id} inBox={!!held.inBox} />;
+  if (held.type === 'piece') return <PieceHeld id={held.id} />;
 
   if (held.type === 'container') {
     const c = CONTAINERS.find((x) => x.id === held.id);

@@ -89,8 +89,9 @@ const DEVICE_SPOTS: Record<string, { x: number; z: number; rot: number }> = {
   // Под стол кадра комнаты (T-34): приёмник — у стены между лампой и коробом 29 (там стоял короб
   // «Изъятое»), перед ним ноутбук; камера, телефон и ручка — левее, перед лампой, друг за другом:
   // мелкое не прячется за высоким приёмником.
-  '50': { x: -0.15, z: 0.11, rot: 0 },
-  '47': { x: -0.12, z: 0.33, rot: 0 },
+  // Стойка — моделью, глубже прежней коробки (T-38): обе вещи — на три сантиметра ближе к игроку.
+  '50': { x: -0.14, z: 0.135, rot: 0 },
+  '47': { x: -0.12, z: 0.362, rot: 0 },
   '24': { x: -0.4, z: 0.245, rot: 0 },
   '48': { x: -0.4, z: 0.365, rot: -0.35 },
   '49': { x: -0.42, z: 0.475, rot: -0.05 },
@@ -585,11 +586,14 @@ export function Desk({
     setPieces(next);
   };
 
+  /** Какую вещь взяло последнее нажатие (для проверок). */
+  const lastDown = useRef<string | null>(null);
   // ── Нажали на вещь. ──
   const onDown = (id: string, e: ThreeEvent<PointerEvent>) => {
     if (!enabled.current || e.button !== 0 || drag.current || flying.current.has(id)) return;
     // Лист или устройство ближе нарисованной вещи — нажатие наше, не её кнопки (took.ts).
     markDeskTook();
+    lastDown.current = id;
     const st: Press = {
       id,
       x0: e.clientX,
@@ -721,10 +725,12 @@ export function Desk({
     if (drag.current) return;
     hoverId.current = id;
     if (!press.current) setCursor('grab');
+    invalidate();
   };
   const onOut = (id: string) => {
     if (hoverId.current === id) hoverId.current = null;
     if (!press.current && !drag.current) setCursor('');
+    invalidate();
   };
 
   const hCache = useRef<{
@@ -783,8 +789,8 @@ export function Desk({
             deskCam,
           );
           for (const h of ray.intersectObjects(scene.children, true)) {
-            // Невидимые служебные меши (зоны захвата) не заслоняют.
-            if (!h.object.visible) continue;
+            // Невидимые служебные меши (зоны захвата) и тени вещей не заслоняют.
+            if (!h.object.visible || h.object.userData.shadow) continue;
             let o: Object3D | null = h.object;
             while (o && !o.name.startsWith('paper-')) o = o.parent;
             // Первым — меш без вещи (заслонка вещи следователя) или другая вещь: не видно.
@@ -817,6 +823,7 @@ export function Desk({
           .filter((q) => isFolderPiece(q.id))
           .map((q) => ({ id: q.id, x: q.x, z: q.z, layer: q.layer })),
       blocked: () => blocked,
+      lastDown: () => lastDown.current,
       board: (bx: number, by: number) => {
         const v = boardPoint(room, bx, by).project(deskCam);
         return { x: ((v.x + 1) / 2) * room.vp.width, y: ((1 - v.y) / 2) * room.vp.height };
@@ -999,6 +1006,9 @@ export function Desk({
     };
     for (const pc of all) {
       const t = target(pc.id);
+      // Высота стола в кадре меняется с окном: тень вещи считается от неё (иначе после смены окна
+      // тень оставалась на прежней высоте — висела над вещами).
+      t.deskY = deskY3;
       t.forbidden = false;
       t.minY = Number.NEGATIVE_INFINITY;
       t.hover = !d && (hoverId.current === pc.id || focusId === pc.id || pile.includes(pc.id));

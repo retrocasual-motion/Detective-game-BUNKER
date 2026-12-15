@@ -49,16 +49,33 @@ test.beforeEach(async ({ page }) => {
   await toWall(page);
 });
 
-test('обрывок из 42 — своей карточкой; открыть — только он; в 42 — «вынут»', async ({ page }) => {
+test('обрывок из 42 — своей карточкой; щелчок — в руки, там открыть — только он; в 42 — «вынут»', async ({
+  page,
+}) => {
   await takePiece(page);
+  // Обгоревший лист — вещь: со стены он идёт в руки (T-38, R2-A), а не сразу листом.
   await sheet(page, 'S:42/1').locator('.card').click();
+  await expect(page.getByTestId('held')).toBeVisible();
+  await expect(page.getByTestId('held')).toHaveAttribute(
+    'aria-label',
+    /^Половина листа, обгоревшая/,
+  );
+  await expect(page.getByTestId('viewer')).toHaveCount(0);
+  // Щелчок по листу в руках — его текст (SRC-A), и только его.
+  await page.getByTestId('piece-open').click();
   await expect(page.getByTestId('viewer')).toHaveAttribute(
     'aria-label',
     /^Половина листа, обгоревшая/,
   );
   await expect(page.getByTestId('viewer-paper')).toContainText('за рулём');
   await expect(page.getByTestId('viewer-paper')).not.toContainText('Зажигалка');
+  // Закрыли текст — лист снова в руках; положили — он на стене.
   await page.keyboard.press('Escape');
+  await expect(page.getByTestId('viewer')).toHaveCount(0);
+  await expect(page.getByTestId('held')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('held')).toHaveCount(0);
+  await expect(sheet(page, 'S:42/1')).toBeVisible();
   await page.reload();
   await expect(sheet(page, 'S:42/1')).toBeAttached();
 });

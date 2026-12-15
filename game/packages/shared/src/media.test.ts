@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { isStub, MEDIA, stubNames } from './media.ts';
+import { isStub, MEDIA, pieceMedia, sheetMedia, stubNames } from './media.ts';
+import { PIECES } from './pieces.ts';
 
 describe('заглушки медиа (ART-117)', () => {
   it('у заглушки в имени и в файле остаётся .stub — по нему её находит проверка перед выпуском', () => {
@@ -33,5 +34,35 @@ describe('заглушки медиа (ART-117)', () => {
   it('каждая заглушка привязана к материалу, без которого её не отдают (P-10)', () => {
     for (const [name, m] of Object.entries(MEDIA))
       if (isStub(name)) expect(m.material).toMatch(/^\d\d$/);
+  });
+});
+
+describe('картинки листов, обрывка и диска (T-38)', () => {
+  it('лист отдаётся по своему материалу; у листа без рельефа и тени их имён нет', () => {
+    expect(sheetMedia('11')).toEqual({
+      color: 'sheet-11',
+      normal: 'sheet-11-n',
+      shadow: 'sheet-11-shd',
+    });
+    expect(sheetMedia('32')).toEqual({ color: 'sheet-32', normal: null, shadow: 'sheet-32-shd' });
+    expect(sheetMedia('30')?.shadow).toBeNull();
+    expect(sheetMedia('12')).toBeNull();
+    expect(sheetMedia('constructor')).toBeNull();
+    for (const id of ['11', '30', '32', '51']) expect(MEDIA[`sheet-${id}`]?.material).toBe(id);
+  });
+
+  it('обрывок — по материалу, из которого вынут (P-10): картинка не раньше текста', () => {
+    const p = PIECES.find((x) => x.key === '42/1');
+    expect(p?.from).toBe('42');
+    expect(pieceMedia('42/1')).toEqual({ color: 'piece-42-1', normal: 'piece-42-1-n' });
+    expect(MEDIA['piece-42-1']?.material).toBe('42');
+    expect(MEDIA['piece-42-1-n']?.material).toBe('42');
+    expect(pieceMedia('42/2')).toBeNull();
+    expect(pieceMedia('toString')).toBeNull();
+  });
+
+  it('диск — по конверту с диском (52)', () => {
+    expect(MEDIA['disc-top']?.material).toBe('52');
+    expect(MEDIA['disc-wear']?.material).toBe('52');
   });
 });

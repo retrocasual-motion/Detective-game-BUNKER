@@ -28,6 +28,7 @@ import {
   isFolderPiece,
   type WallFit,
 } from './Desk.tsx';
+import { DeskDisc } from './DeskDisc.tsx';
 import { Occluders } from './Occluders.tsx';
 
 const NONE: readonly DeskItem[] = [];
@@ -161,14 +162,15 @@ export function DeskLayer({
   useEffect(() => {
     const move = (e: PointerEvent) => {
       pointer.current = { x: e.clientX, y: e.clientY };
-      // Мышь у стола — наведение и протяжка видны сразу.
-      if (activeRef.current) invalidate();
+      // Мышь у стола: кадр — на нажатие, отпускание и пока что-то держат (протяжка). Мышь просто
+      // идёт над столом — кадр просит сама вещь, когда наведение на неё сменилось (`Desk`, onOver):
+      // стол с моделями устройств не перерисовывается на каждое движение мыши (T-38).
+      if (activeRef.current && (e.type !== 'pointermove' || e.buttons !== 0)) invalidate();
     };
-    window.addEventListener('pointermove', move, { capture: true });
-    window.addEventListener('pointerdown', move, { capture: true });
+    const on = ['pointermove', 'pointerdown', 'pointerup', 'pointercancel'] as const;
+    for (const t of on) window.addEventListener(t, move, { capture: true });
     return () => {
-      window.removeEventListener('pointermove', move, { capture: true });
-      window.removeEventListener('pointerdown', move, { capture: true });
+      for (const t of on) window.removeEventListener(t, move, { capture: true });
     };
   }, []);
 
@@ -240,6 +242,7 @@ export function DeskLayer({
         }}
       >
         <Occluders room={room} objects={objects} />
+        <DeskDisc room={room} objects={objects} />
         <Desk
           room={room}
           pose={live}
