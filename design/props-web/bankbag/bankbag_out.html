@@ -1,0 +1,45 @@
+<title>Пакет банка · как выходят вещи (пробы)</title>
+<meta charset="utf-8">
+<style>html, body { margin: 0; height: 100%; background: #8a8a8a; overflow: hidden } canvas { display: block; width: 100%; height: 100% }</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
+<canvas id="c"></canvas>
+<script type="module">
+// Пробы 15.12: как вещи выходят из вскрытого пакета банка. v=c1 — раскладка на стол из горловины; v=c2 — по одной в руки; v=c3 — все три в воздухе рядом.
+// Вещи — болванки (лист, диктофон, футляр). window.__at(секунды) — поставить на момент; anim=1 — по кругу.
+import * as THREE from 'three';
+import { buildBankBag } from './bankbag.js';
+import { OUTLINE as O } from './bankbag_outline.js';
+const q = new URLSearchParams(location.search), V = q.get('v') || 'c1';
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true }); renderer.setPixelRatio(1); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.localClippingEnabled = true;
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#8a8a8a'); const camera = new THREE.PerspectiveCamera(30, 1, 0.01, 20);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8a8a, 0.75));
+const key = new THREE.DirectionalLight(0xffffff, 2.3); key.position.set(-0.7, 1.7, 0.35); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -0.5, right: 0.5, top: 0.5, bottom: -0.5, near: 0.1, far: 5 }); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.0008; key.shadow.radius = 4; scene.add(key);
+const fill = new THREE.DirectionalLight(0xffffff, 0.45); fill.position.set(1.0, 0.5, 1.2); scene.add(fill);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(6, 6).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.28 })); floor.receiveShadow = true; scene.add(floor);
+const bag = buildBankBag(THREE, { open: true, onChange: () => draw() }); bag.position.y = 0.0004; scene.add(bag);
+const cutZ = O.t[Math.floor(O.t.length / 2)] + O.tape[0], clip = [new THREE.Plane(new THREE.Vector3(0, 0, -1), cutZ)];
+const box = (w, h, d, c, r) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: c, roughness: r, clipShadows: true })); m.castShadow = m.receiveShadow = true; m.visible = false; scene.add(m); return m; };
+const IT = [{ m: box(0.216, 0.0016, 0.14, 0xf1efe8, 0.8), a: [0, 0.003, 0.03], o: [0, 0.0012, cutZ - 0.078], b: [-0.14, 0.0012, -0.262], hx: -0.118 },
+  { m: box(0.11, 0.0225, 0.06, 0x1b1b1d, 0.45), a: [-0.024, 0.0125, 0.043], o: [-0.02, 0.0137, cutZ - 0.036], b: [0.04, 0.0137, -0.212], hx: 0.062 },
+  { m: box(0.055, 0.012, 0.039, 0x6d7076, 0.3), a: [0.072, 0.0075, 0.058], o: [0.06, 0.0084, cutZ - 0.026], b: [0.148, 0.0084, -0.2], hx: 0.158 }];
+const L = [0, 0.05, -0.1], yaw = 0, pitch = 42 * Math.PI / 180, dist = 1.12;
+camera.position.set(L[0] + dist * Math.sin(yaw) * Math.cos(pitch), L[1] + dist * Math.sin(pitch), L[2] + dist * Math.cos(yaw) * Math.cos(pitch)); camera.lookAt(L[0], L[1], L[2]); camera.updateMatrixWorld(true);
+const ez = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }, seg = (T, a, b) => ez((T - a) / (b - a));
+const cq = camera.quaternion.clone(), hq = cq.clone().multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2)), q0 = new THREE.Quaternion(), tq = new THREE.Quaternion(), wq = new THREE.Quaternion(), UP = new THREE.Vector3(0, 0, 1);
+const hand = (x, y, d) => new THREE.Vector3(x, y, -d).applyQuaternion(cq).add(camera.position);       // точка перед камерой: вправо, вверх, вперёд
+const v3 = (a) => new THREE.Vector3(a[0], a[1], a[2]);
+// вещь: e1 — выход из горловины (0…1), e2 — путь к месту на столе (0…1), h — доля «в руках» (0…1) в точке hp, wob — покачивание в руках (рад)
+function pose(it, e1, e2, h, hp, wob) { const m = it.m; m.visible = e1 > 0; m.material.clippingPlanes = e1 < 1 ? clip : null; m.material.needsUpdate = false;
+  const p = v3(it.a).lerp(v3(it.o), e1).lerp(v3(it.b), e2); if (h > 0) { p.lerp(hp, h); p.y += Math.sin(Math.PI * h) * 0.02; }
+  m.position.copy(p); tq.copy(hq); if (wob) tq.multiply(wq.setFromAxisAngle(UP, wob)); m.quaternion.copy(q0).slerp(tq, h); }
+function at(T) { let mouth = seg(T, 0, 0.5), out = 0;
+  if (V === 'c1') { IT.forEach((it, i) => { const t0 = 0.5 + i * 0.95, e1 = seg(T, t0, t0 + 0.7); out += e1; pose(it, e1, seg(T, t0 + 0.7, t0 + 1.3), 0); }); }
+  else if (V === 'c2') { IT.forEach((it, i) => { const t0 = 0.5 + i * 2.5, e1 = seg(T, t0, t0 + 0.6), up = seg(T, t0 + 0.6, t0 + 1.2), dn = seg(T, t0 + 1.9, t0 + 2.5), h = up * (1 - dn); out += e1;
+      pose(it, e1, dn, h, hand(0, 0.005, i === 0 ? 0.5 : i === 1 ? 0.36 : 0.26), Math.sin(Math.max(0, Math.min(1, (T - t0 - 1.15) / 0.8)) * Math.PI * 2) * 0.35 * h); }); }
+  else { const fw = seg(T, 3.3, 3.8) * (1 - seg(T, 4.7, 5.2)), dn = seg(T, 5.5, 6.2); IT.forEach((it, i) => { const t0 = 0.5 + i * 0.3, e1 = seg(T, t0, t0 + 0.6), up = seg(T, t0 + 0.6, t0 + 1.3), h = up * (1 - dn); out += e1;
+      const hp = hand(it.hx, 0.045, 0.74); if (i === 1) hp.lerp(hand(0, 0.01, 0.36), fw); pose(it, e1, dn, h, hp, i === 1 ? Math.sin(Math.max(0, Math.min(1, (T - 3.8) / 0.9)) * Math.PI * 2) * 0.35 * fw : 0); }); }
+  bag.userData.open.set({ tear: 1, free: 1, mouth, empty: ez(out / 3) }); draw(); return T; }
+function draw() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.render(scene, camera); }
+window.__at = at; window.__len = V === 'c1' ? 4.2 : V === 'c2' ? 8.3 : 6.8; addEventListener('resize', draw);
+bag.userData.ready.then(() => { at(0); requestAnimationFrame(() => { at(0); window.__ready = true; if (q.get('anim') === '1') { const t0 = performance.now(); const loop = () => { at(((performance.now() - t0) / 1000) % (window.__len + 1)); requestAnimationFrame(loop); }; loop(); } }); });
+</script>
