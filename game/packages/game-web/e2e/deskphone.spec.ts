@@ -150,8 +150,9 @@ test('«0» дважды быстро в начале — «+»; в середи
   page,
 }) => {
   await phoneUp(page);
-  await page.getByTestId('dp-key-0').click();
-  await page.getByTestId('dp-key-0').click();
+  // Два быстрых нажатия — одним действием: между двумя отдельными щелчками под нагрузкой проходило
+  // больше 450 мс, и тест падал не по делу (прогон, этап 9: s09a).
+  await page.getByTestId('dp-key-0').dblclick();
   await expect(page.getByTestId('dp-number')).toHaveText('+');
   await dial(page, '7800');
   await expect(page.getByTestId('dp-number')).toHaveText('+7800');

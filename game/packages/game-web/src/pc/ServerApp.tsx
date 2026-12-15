@@ -195,7 +195,13 @@ export function ServerApp({ start: ref, active = true }: { start?: string; activ
     if (find) setUnfold(true);
   }, [find]);
 
+  const onlyMarked = () => {
+    if (!marked) return;
+    setOnly((o) => !o);
+    setSec('log');
+  };
   // Клавиши программы — пока её окно впереди. F5 и F1 браузера игрока не срабатывают.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: onlyMarked читает только marked
   useEffect(() => {
     if (!active) return;
     const onKey = (e: KeyboardEvent) => {
@@ -207,10 +213,7 @@ export function ServerApp({ start: ref, active = true }: { start?: string; activ
         setFocus(null);
       } else if (e.key === 'F5') {
         e.preventDefault();
-        if (marked) {
-          setOnly((o) => !o);
-          setSec('log');
-        }
+        onlyMarked();
       }
     };
     window.addEventListener('keydown', onKey);
@@ -310,6 +313,8 @@ export function ServerApp({ start: ref, active = true }: { start?: string; activ
                 <Key>→</Key> соседнее
               </Hint>
               <Hint>
+                <MouseGlyph on="left" />
+                <MouseGlyph on="left" />
                 <Key>Enter</Key> в журнал
               </Hint>
               <Hint>
@@ -337,7 +342,7 @@ export function ServerApp({ start: ref, active = true }: { start?: string; activ
                 <MouseGlyph on="left" /> отметить значение
               </Hint>
               {sec === 'log' && (
-                <Hint>
+                <Hint onClick={onlyMarked} testId="srv-only">
                   <Key>F5</Key> только отмеченные
                 </Hint>
               )}
@@ -902,6 +907,7 @@ function Tape({
                   top: 24 + lane * LANE_H + 2,
                 }}
                 onClick={() => pick(m.row)}
+                onDoubleClick={() => onJournal(m.row.n)}
               />
             );
           })}

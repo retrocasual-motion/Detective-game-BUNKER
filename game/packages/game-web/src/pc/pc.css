@@ -306,6 +306,18 @@
   align-items: center;
   gap: 4px;
 }
+.os-hint-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: inherit;
+}
+.os-hint-btn:hover {
+  color: #c9d3c6;
+}
 .os-glyph {
   flex: none;
 }
@@ -1011,6 +1023,9 @@ td.pc-mail-clip {
 .srv-log td:nth-child(1) {
   white-space: nowrap;
 }
+.srv-log td:nth-child(4) {
+  padding-right: 0;
+}
 .srv-hour td {
   padding: 0;
 }
@@ -1376,6 +1391,7 @@ input.srv-code-box:focus {
   left: 12px;
   width: 260px;
   border-color: #16294a;
+  padding-bottom: 0;
   border-radius: 6px 6px 0 0;
 }
 .pc-start .pc-start-user,

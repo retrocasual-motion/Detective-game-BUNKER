@@ -45,9 +45,23 @@ export function Hints({ children, dark = false }: { children: ReactNode; dark?: 
     </div>
   );
 }
-export const Hint = ({ children }: { children: ReactNode }) => (
-  <span className="os-hint">{children}</span>
-);
+/** Подсказка; с `onClick` — её же можно нажать мышью (клавиша — не единственный путь, AC-5). */
+export const Hint = ({
+  children,
+  onClick,
+  testId,
+}: {
+  children: ReactNode;
+  onClick?: () => void;
+  testId?: string;
+}) =>
+  onClick ? (
+    <button type="button" className="os-hint os-hint-btn" data-testid={testId} onClick={onClick}>
+      {children}
+    </button>
+  ) : (
+    <span className="os-hint">{children}</span>
+  );
 
 // ── Сортировка по заголовку (ART-96 п. 1: «так во всех таблицах ОС») ──────────
 

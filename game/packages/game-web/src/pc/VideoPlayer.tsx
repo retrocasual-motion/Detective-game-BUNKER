@@ -141,7 +141,8 @@ export function VideoPlayer({
             data-testid="pc-video-frame"
             data-missing={frame ? '' : undefined}
           >
-            кадр
+            {/* Кадр заявлен, а файла нет (CI, чужая машина) — имя файла, как у `MediaFrame`. */}
+            {frame ? `нет файла медиа · ${frame}` : 'кадр'}
           </div>
         )}
         {/* Что видно в кадре — пока кадр не настоящий: текст пакета, выделяется для выписки. */}

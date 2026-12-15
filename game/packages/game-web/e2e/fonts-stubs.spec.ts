@@ -1,4 +1,4 @@
-import { expect, STRIP, sheet, test, toWall } from './fixtures.ts';
+import { expect, test } from './fixtures.ts';
 
 /**
  * Шрифты F-A и заглушки Z-B (ART-116, ART-117; `vscode-tasks/FONTS_STUBS_TASK.md`): три своих шрифта
@@ -51,14 +51,17 @@ test('компьютер следователя — шрифт ОС PT Sans', as
   expect(family).not.toMatch(WINDOWS_FONTS);
 });
 
-test('фильм 13: на месте кадра — заглушка своего размера; без файла медиа — пустая рамка той же формы', async ({
+// Переписан на этапе 10 прогона: фильм 13 больше не лист с плеером, а файл на компьютере следователя
+// (ART-96) — заглушка кадра стоит в его проигрывателе.
+test('фильм 13 в проигрывателе компьютера: на месте кадра — заглушка своего размера; без файла медиа — рамка с именем файла', async ({
   page,
 }) => {
-  await toWall(page);
-  await sheet(page, '13').click({ position: STRIP.position });
-  const frame = page.getByTestId('media-frame');
+  await page.getByTestId('computer-monitor').click();
+  await expect(page.getByTestId('pc-video')).toHaveAttribute('data-clip', '13');
+  const frame = page.getByTestId('pc-video-frame');
+  const screen = page.getByTestId('pc-video-screen');
   await expect(frame).toBeVisible();
-  // С медиа — картинка-заглушка 1344 × 756; без папки медиа (CI) — рамка «нет файла» тех же пропорций.
+  // С медиа — картинка-заглушка 1344 × 756; без папки медиа (CI) — рамка «нет файла» на том же месте.
   await expect
     .poll(() =>
       frame.evaluate(
@@ -66,31 +69,37 @@ test('фильм 13: на месте кадра — заглушка своег�
       ),
     )
     .toBe(true);
-  const ratio = async () => {
-    const b = await frame.boundingBox();
+  const size = async () => {
+    const b = await screen.boundingBox();
     if (!b) throw new Error('нет кадра');
-    return b.width / b.height;
+    return [Math.round(b.width), Math.round(b.height)];
   };
-  expect(await ratio()).toBeCloseTo(1344 / 756, 1);
+  const before = await size();
   if (!(await frame.evaluate((el) => el.hasAttribute('data-missing')))) {
     await expect(frame).toHaveAttribute('data-stub', '');
-    expect(await frame.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBe(1344);
+    expect(
+      await frame.evaluate((el) => [
+        (el as HTMLImageElement).naturalWidth,
+        (el as HTMLImageElement).naturalHeight,
+      ]),
+    ).toEqual([1344, 756]);
   }
-  // Заглушка не нажимается и ничего не запускает: шкала на месте, описание — по шкале, как раньше.
-  await frame.click();
-  await expect(page.getByTestId('media-time')).toHaveText(/^0:00 \//);
-  const bar = await page.getByTestId('media-bar').boundingBox();
+  // Заглушка ничего не меняет в механике: шкала на месте, то, что в кадре, — по шкале, как раньше.
+  await page.getByTestId('os-stop').click();
+  await expect(page.getByTestId('os-time')).toHaveText(/^00:00 \//);
+  const bar = await page.getByTestId('os-seek').boundingBox();
   if (!bar) throw new Error('нет шкалы');
   await page.mouse.click(bar.x + bar.width * 0.1, bar.y + bar.height / 2);
-  await expect(page.getByTestId('media-caption')).toContainText('Р. Хейл');
+  await expect(page.getByTestId('pc-video-seen')).toContainText('Р. Хейл');
 
-  // Файла нет совсем — рамка того же размера с именем файла.
+  // Файла нет совсем — рамка на том же месте с именем файла.
   await page.keyboard.press('Escape');
+  await expect(page.getByTestId('computer')).toHaveCount(0);
   await page.route('**/api/media/**', (r) => r.fulfill({ status: 404, body: '' }));
-  await sheet(page, '13').click({ position: STRIP.position });
+  await page.getByTestId('computer-monitor').click();
   await expect(frame).toHaveAttribute('data-missing', '');
   await expect(frame).toContainText('V13_hale_still.stub');
-  expect(await ratio()).toBeCloseTo(1344 / 756, 1);
+  expect(await size()).toEqual(before);
 });
 
 test('в разработке консоль предупреждает о заглушках медиа списком', async ({ page }) => {

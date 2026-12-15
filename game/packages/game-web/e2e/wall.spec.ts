@@ -254,11 +254,13 @@ test('сервер не сохраняет → «Не сохранено»; сл
   );
 });
 
-test('листы висят по типу: фото, диск, пакет вещдоков, персонаж различимы (UX-A1)', async ({
+// Переписан на этапе 10 прогона: записи 13, 14 и 21 («диск») на стену больше не выходят — они на
+// компьютере следователя (ART-96, ART-97).
+test('листы висят по типу: фото, пакет вещдоков, персонаж различимы (UX-A1); записей-дисков на стене нет', async ({
   page,
 }) => {
   await expect(sheet(page, '39').locator('[data-kind]')).toHaveAttribute('data-kind', 'photos');
-  await expect(sheet(page, '21').locator('[data-kind]')).toHaveAttribute('data-kind', 'disc');
+  for (const id of ['13', '14', '21']) await expect(sheet(page, id)).toHaveCount(0);
   await expect(sheet(page, '41').locator('[data-kind]')).toHaveAttribute('data-kind', 'item');
   await expect(sheet(page, 'p:sato').locator('[data-kind]')).toHaveAttribute('data-kind', 'person');
 });

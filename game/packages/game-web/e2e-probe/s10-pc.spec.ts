@@ -131,3 +131,71 @@ test('монитор в комнате при свете лампы: откры�
     height: box.height + 60,
   });
 });
+
+test('движение: «▶» проступает на стоящем кадре; окно открывается', async ({ page }, info) => {
+  test.setTimeout(120_000);
+  await pcUp(page);
+  // Фильм на паузе.
+  if ((await page.getByTestId('os-state').textContent()) !== 'Пауза')
+    await page.getByTestId('os-play').click();
+  await expect(page.getByTestId('os-state')).toHaveText('Пауза');
+  const box = await page.getByTestId('pc-video-screen').boundingBox();
+  if (!box) throw new Error('нет кадра');
+  const clip = {
+    x: box.x + box.width / 2 - 160,
+    y: box.y + box.height / 2 - 110,
+    width: 320,
+    height: 220,
+  };
+  await page.mouse.move(40, 400);
+  await page.waitForTimeout(14_600);
+  for (let k = 0; k < 14; k++) {
+    await shot(page, info, STAGE, `idle_play_${String(k).padStart(2, '0')}`, clip);
+    await page.waitForTimeout(110);
+  }
+  await expect(page.getByTestId('pc-video-idle')).toBeVisible();
+  // Двинули мышь — «▶» уходит.
+  await page.mouse.move(60, 420);
+  await expect(page.getByTestId('pc-video-idle')).toHaveCount(0);
+});
+
+test('охота: окна — свернуть, развернуть, размер, меню у края, выделение в письме', async ({
+  page,
+}, info) => {
+  await pcUp(page);
+  const film = page.locator('[data-testid^="lap-win-VL31_intro.mov"]');
+  // Развернуть проигрыватель — во весь экран между полосой и панелью задач.
+  await film.locator('.lap-title button').nth(1).click();
+  await page.waitForTimeout(300);
+  await shot(page, info, STAGE, 'hunt_video_max');
+  await film.locator('.lap-title button').nth(1).click();
+  // Свернуть и вернуть с панели задач.
+  await film.locator('.lap-title button').first().click();
+  await expect(film).toBeHidden();
+  await page.getByTestId('pc-task-video').click();
+  await expect(film).toBeVisible();
+  // Маленькое окно проигрывателя: кнопки не налезают.
+  const g = await film.getByTestId('lap-resize-se').boundingBox();
+  if (!g) throw new Error('нет угла');
+  await page.mouse.move(g.x + 5, g.y + 5);
+  await page.mouse.down();
+  await page.mouse.move(g.x - 900, g.y - 600, { steps: 6 });
+  await page.mouse.up();
+  await page.waitForTimeout(200);
+  await shot(page, info, STAGE, 'hunt_video_small');
+  await film.locator('.lap-x').click();
+  // Папка: меню правого щелчка у нижнего правого файла.
+  await icon(page, 'Материалы программы').dblclick();
+  await page.getByTestId('pc-file-14#8').click({ button: 'right' });
+  await page.waitForTimeout(150);
+  await shot(page, info, STAGE, 'hunt_menu');
+  await page.getByTestId('pc-menu-props').click();
+  await page.waitForTimeout(600);
+  await shot(page, info, STAGE, 'hunt_props');
+  await page.getByTestId('pc-props-ok').click();
+  // Пуск.
+  await page.getByTestId('pc-startbtn').click();
+  await page.waitForTimeout(150);
+  await shot(page, info, STAGE, 'hunt_start');
+  await page.keyboard.press('Escape');
+});

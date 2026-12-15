@@ -310,6 +310,27 @@ async function pcUp(page: Page) {
   await expect(page.getByTestId('pc-desktop')).toBeVisible();
 }
 
+/** Папка «Материалы программы» на экране (окно фильма, которым компьютер встречает дело, закрыто). */
+async function pcFolder(page: Page) {
+  await closeVideo(page);
+  if (!(await page.getByTestId('pc-folder').isVisible()))
+    await page.getByTestId('lap-icon-Материалы программы').dblclick();
+  await expect(page.getByTestId('pc-folder')).toBeVisible();
+}
+
+/** Запись из папки — в проигрывателе. */
+async function pcFile(page: Page, key: string) {
+  await pcFolder(page);
+  await page.getByTestId(`pc-file-${key}`).dblclick();
+  await expect(page.getByTestId('pc-video')).toHaveAttribute('data-clip', key);
+}
+
+async function closeVideo(page: Page) {
+  const x = page.locator('[data-testid$="— Проигрыватель"] .lap-x');
+  while (await x.count()) await x.first().click();
+  await expect(page.getByTestId('pc-video')).toHaveCount(0);
+}
+
 async function pcBrowser(page: Page) {
   await pcUp(page);
   if (!(await page.getByTestId('pc-browser').isVisible()))
@@ -425,17 +446,23 @@ test('QA-C: всё дело через интерфейс — от нового 
     }
   });
 
-  await test.step('фильм 13 и ролики 14 — плеером со стены, «увеличить» колесом (L913, L914)', async () => {
-    for (const [id, got] of [
+  // Переписано на этапе 10 прогона: 13 и 14 — файлы в папке компьютера следователя (ART-96), не листы.
+  await test.step('фильм 13 и ролики 14 — в проигрывателе компьютера, колесо над кадром — ближе (L913, L914)', async () => {
+    await pcUp(page);
+    for (const [key, got] of [
       ['13', 'L913'],
-      ['14', 'L914'],
+      ['14#1', 'L914'],
     ] as const) {
-      await openSheet(page, id);
-      await expect(page.getByTestId('media-player')).toBeVisible();
-      await zoomOpenSheet(page);
-      await page.keyboard.press('Escape');
+      await pcFile(page, key);
+      const screen = page.getByTestId('pc-video-screen');
+      await screen.hover();
+      await page.mouse.wheel(0, -200);
+      await expect(page.getByTestId('pc-video')).not.toHaveAttribute('data-zoom', '1');
       await opened(page, [got]);
+      await closeVideo(page);
     }
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('computer')).toHaveCount(0);
   });
 
   await test.step('радиопост 50: регистратор вплотную — снимок стойки крупно (L906), «Свойства файла» (L975)', async () => {
@@ -451,18 +478,27 @@ test('QA-C: всё дело через интерфейс — от нового 
   });
 
   await test.step('«Свойства файла» записей 13, 14, 21, 49 (L971, L970, L972, L974)', async () => {
-    for (const [id, file] of [
+    // 13 и 14 — правым щелчком по файлу в папке компьютера; 21 — по записи во вложениях письма (этап 10).
+    await pcUp(page);
+    await pcFolder(page);
+    for (const [key, file] of [
       ['13', 'VL31_intro.mov'],
-      ['14', 'VL31_meet_01.mov'],
-      ['21', 'vm_20091013_0702.wav'],
+      ['14#1', 'VL31_meet_01.mov'],
     ] as const) {
-      await openSheet(page, id);
-      await expect(page.getByTestId('media-player')).toBeVisible();
-      await page.getByTestId('media-props').click();
-      await expect(page.getByTestId('media-props-view')).toContainText(file);
-      await page.keyboard.press('Escape');
-      await handsFree(page);
+      await page.getByTestId(`pc-file-${key}`).click({ button: 'right' });
+      await page.getByTestId('pc-menu-props').click();
+      await expect(page.getByTestId('pc-props-row')).toContainText(file);
+      await page.getByTestId('pc-props-ok').click();
+      await expect(page.getByTestId('pc-props')).toHaveCount(0);
     }
+    await page.getByTestId('lap-icon-Почта').dblclick();
+    await page.getByTestId('pc-mail-row-21').click();
+    await page.getByTestId('pc-att-1').click({ button: 'right' });
+    await page.getByTestId('pc-menu-props').click();
+    await expect(page.getByTestId('pc-props-row')).toContainText('vm_20091013_0702.wav');
+    await page.getByTestId('pc-props-ok').click();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('computer')).toHaveCount(0);
     await deviceUp(page, '49', /./);
     await page.getByTestId('device-use').click();
     await expect(page.getByTestId('pen-view')).toBeVisible();

@@ -168,6 +168,18 @@ test('проигрыватель (ART-96 п. 3): шкала, время, «в н
   await seek.click({ position: { x: box.width * 0.5, y: box.height / 2 } });
   await expect(page.getByTestId('os-time')).toHaveText('00:12 / 00:24');
   await expect(page.getByTestId('pc-video-sub')).not.toHaveText('');
+  // Колесо над кадром — ближе: движок открывает крупные детали записи (как «увеличить» у листа).
+  await page.getByTestId('pc-video-screen').hover();
+  await page.mouse.wheel(0, -200);
+  await expect(video).toHaveAttribute('data-zoom', '1.5');
+  await expect
+    .poll(async () => {
+      const r = await page.request.get('/api/materials');
+      return ((await r.json()) as { id: string }[]).some((m) => m.id === 'L914');
+    })
+    .toBe(true);
+  await page.mouse.wheel(0, 200);
+  await expect(video).toHaveAttribute('data-zoom', '1');
   await page.getByTestId('os-to-start').click();
   await expect(page.getByTestId('os-time')).toHaveText('00:00 / 00:24');
   // Громкость: полоска и процент; кнопка выключает звук.
@@ -203,6 +215,11 @@ test('почта (ART-97): два письма; запись-вложение �
   await expect(letter).toContainText('lawful@skycell-mobile.com');
   // Вложения: три записи и расшифровка.
   await expect(letter.locator('.pc-mail-att button')).toHaveCount(4);
+  // Правый щелчок по записи → «Свойства»: строка этого файла из дела (L972).
+  await page.getByTestId('pc-att-1').click({ button: 'right' });
+  await page.getByTestId('pc-menu-props').click();
+  await expect(page.getByTestId('pc-props-row')).toHaveAttribute('data-material', 'L972');
+  await page.getByTestId('pc-props-ok').click();
   await page.getByTestId('pc-att-2').dblclick();
   const audio = page.getByTestId('pc-audio');
   await expect(audio).toHaveAttribute('data-att', '2');
@@ -430,6 +447,12 @@ test('сервер: отметка значения — оранжевым ве�
   await expect(log.locator('tr.srv-row-hit')).toHaveCount(hits);
   await page.keyboard.press('F5');
   expect(await log.locator('tr.srv-row-dim').count()).toBeGreaterThan(0);
+  // То же мышью — щелчок по подсказке «F5» внизу (клавиша — не единственный путь).
+  await page.getByTestId('srv-only').click();
+  await expect(log.locator('tr.srv-row-dim')).toHaveCount(0);
+  await expect(log.locator('tr.srv-row-hit')).toHaveCount(hits);
+  await page.getByTestId('srv-only').click();
+  expect(await log.locator('tr.srv-row-dim').count()).toBeGreaterThan(0);
   // Отметка живёт на всех вкладках программы.
   await page.keyboard.press('F2');
   await expect(page.getByTestId('srv-page').locator('.srv-val-on').first()).toHaveText('05');
@@ -486,6 +509,11 @@ test('сервер, F6 «Лента»: дорожки по местам, пол�
   const time = (first.match(/\d\d:\d\d:\d\d/) ?? [''])[0];
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('srv-log')).toBeVisible();
+  await expect(page.getByTestId('srv-log').locator('tr.srv-row-focus')).toContainText(time);
+  // То же мышью: двойной щелчок по метке — её строка в журнале.
+  await page.keyboard.press('F6');
+  await expect(tape).toBeVisible();
+  await mark.dblclick();
   await expect(page.getByTestId('srv-log').locator('tr.srv-row-focus')).toContainText(time);
   // Колесо над лентой меняет масштаб: рамка в обзоре становится уже.
   await page.keyboard.press('F6');
