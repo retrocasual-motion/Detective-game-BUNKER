@@ -11,6 +11,7 @@ import cv2
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 from assemble import normal_map  # noqa: E402
+import wear_add  # noqa: E402
 D = sys.argv[1]; O = os.path.join(D, 'p06'); FIN = os.path.join(O, 'final'); os.makedirs(FIN, exist_ok=True)
 blur = lambda x, s: cv2.GaussianBlur(x, (0, 0), s)
 u8 = lambda x: (np.clip(x, 0, 1) * 255 + .5).astype(np.uint8)
@@ -19,6 +20,9 @@ LIGHT = np.array([-.55, -.55, .63], np.float32); LIGHT /= np.linalg.norm(LIGHT)
 INK = np.float32([0x6e, 0x2a, 0x1b]) / 255                     # BGR, паста Ника (HANDS.md)
 OUTW, REL = 2480, 3.0
 rng = np.random.default_rng(986)
+wear_add.D = D
+# лёгкий износ (автор 15.12): кадры и силы — как у протоколов (ART-157); журнальный лист листали каждый день, чистый лежал в книге
+WEAR = {'r986-1': (('1n', .95), ('4h', .50)), 'r986-7': (('5r', .50), ('3v', .20))}
 
 # ---------- бумага ----------
 raw = cv2.imread(os.path.join(O, 'nb3_JP-2.jpg')).astype(np.float32) / 255
@@ -217,6 +221,8 @@ def out(name, col, ink):
     al = np.clip((blur(MASK.astype(np.float32), 1.3) - .35) / .5, 0, 1); core = cv2.erode(MASK, E(5)).astype(np.float32); k = blur(core, 5)
     col = np.where(core[..., None] > 0, col, blur(col * core[..., None], 5) / np.maximum(k, 1e-3)[..., None])
     rs = lambda x: cv2.resize(x[a:b, c:d], None, fx=s, fy=s, interpolation=cv2.INTER_AREA); h = rs(relief(CLEAN, ink)); col, al = rs(col), rs(al)
+    (ka, pa), (kb, pb) = WEAR[name]; hh, ww = al.shape; g = wear_add.turn(wear_add.sheet(ka[0], ww, hh), ka[1]) ** pa * wear_add.turn(wear_add.sheet(kb[0], ww, hh), kb[1]) ** pb
+    lo = blur(g, 30); col = col * np.clip(g / lo * lo ** .62, .6, 1.06)[..., None]; h = h + np.clip((blur(g, 1.2) - blur(g, 9)) / .05, -1.5, 1.5) * .056 + np.clip(blur(lo, 8) - 1, -.1, .1) * .44     # рельеф здесь вдвое слабее (REL 3 против 6)
     n = normal_map(h, REL); lit = np.clip(n @ LIGHT, 0, 1) / LIGHT[2]; o = os.path.join(FIN, name); kk = al[..., None]
     cv2.imwrite(o + '.png', np.dstack([u8(col), u8(al)])); cv2.imwrite(o + '_height.png', (np.clip(h, 0, 1) * 65535).astype(np.uint16)); cv2.imwrite(o + '_normal.png', u8(n[..., ::-1] * .5 + .5))
     cv2.imwrite(o + '_lit.png', np.dstack([u8(col * lit[..., None]), u8(al)])); cv2.imwrite(o + '_on_desk.jpg', u8(col * lit[..., None] * kk + np.float32([40, 47, 58]) / 255 * (1 - kk)), [cv2.IMWRITE_JPEG_QUALITY, 94])
