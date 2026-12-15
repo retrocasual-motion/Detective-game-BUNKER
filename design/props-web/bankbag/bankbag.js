@@ -1,9 +1,10 @@
 // bankbag.js — пакет банка «Aspen Bank · содержимое сейфовой ячейки» (вид BB-1, выбор автора 15.12.2026): белый непрозрачный
-// сейф-пакет с бордовой полосой вскрытия. Внутри по канону L460 — лист из ячейки (сложен пополам) и микрокассета в футляре.
+// сейф-пакет с бордовой полосой вскрытия. Внутри — всё, что лежало в ячейке (решение автора 15.12): лист (сложен пополам),
+// диктофон Адама и микрокассета в футляре.
 // Вещь лежит лицом вверх: X — ширина, Z — высота пакета (верх с полосой у −Z), Y — вверх, оборот на y = 0.
 //
 // Карты — tools/make_maps.py из фотографий NB3 (лицо, оборот, записи рукой): bankbag.json одним файлом.
-// Форма — «подушка»: сварные края плоские, под полосой плёнка склеена, ниже — карман с воздухом и листом, в нём бугор от футляра кассеты.
+// Форма — «подушка»: сварные края плоские, под полосой плёнка склеена, ниже — карман с воздухом и листом, в нём два бугра: диктофон и футляр кассеты.
 // Силуэт — геометрией по контуру пакета с фото (bankbag_outline.js, пишет make_maps.py): прозрачности нет, край сглаживает сам экран,
 // и вещь в руках ложится на кадр комнаты без каймы. Охват вещи известен сразу, до загрузки карт.
 // opts: pack — уже загруженный bankbag.json; url — его адрес (иначе файл рядом с модулем); anisotropy; onChange;
@@ -13,19 +14,21 @@ import { OUTLINE as O } from './bankbag_outline.js';
 export function buildBankBag(THREE, o = {}) {
   const g = new THREE.Group(); let done; const ready = new Promise((r) => { done = r; });
   const IW = O.img_w, IH = O.img_h, STRIP = O.strip_bottom;                  // прямоугольник карты, м; низ полосы вскрытия от верха пакета
-  const SEAM = 0.009, FLAT = 0.0003, GLUE = 0.0008, AIR = 0.0042;             // боковой шов; толщина плёнок, склейки под полосой, кармана
-  const CASE = { u: 0.285, zt: 0.262, hw: 0.0225, hd: 0.0145, h: 0.0082, soft: 0.026 };   // футляр микрокассеты 55 × 39 × 12 мм: место — доля ширины и метры от верха
+  const SEAM = 0.009, FLAT = 0.0003, GLUE = 0.0008, AIR = 0.0135;             // боковой шов; толщина плёнок, склейки под полосой, кармана
+  const IN = [{ u: 0.4, zt: 0.2, hw: 0.04, hd: 0.016, h: 0.0095, soft: 0.085, p: 1.15 },      // диктофон 110 × 60 × 22,5 мм, лежит поперёк посередине; пакет толстый весь (правка автора 15.12: «не такой облегающей… вся форма толще») — плёнка идёт от вещи к швам одним пологим скатом, вещь только угадывается: место — доля ширины и метры от верха
+    { u: 0.8, zt: 0.215, hw: 0.02, hd: 0.012, h: 0.003, soft: 0.05, p: 1.2 }];              // футляр микрокассеты 55 × 39 × 12 мм
   const sm = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
   const at = (a, t) => { const f = Math.max(0, Math.min(1, t)) * (a.length - 1), i = Math.min(a.length - 2, Math.floor(f)); return a[i] + (a[i + 1] - a[i]) * (f - i); };
   // точка пакета: u — поперёк (0 — левый край), v — вдоль (0 — верх). Края — по контуру с фото; высота лица — по расстоянию до краёв
   const pt = (u, v) => {
     const xl = at(O.l, v), xr = at(O.r, v), zt = at(O.t, u), zb = at(O.b, u), w = xr - xl, h = zb - zt, x = xl + u * w, z = zt + v * h;
     const ex = Math.min(u, 1 - u) * w, top = v * h, eb = (1 - v) * h;
-    const side = sm((ex - SEAM) / 0.032), low = sm((eb - 0.007) / 0.036), up = sm((top - STRIP) / 0.03), glue = sm((top - 0.04) / 0.008) * sm((ex - SEAM * 0.5) / 0.01);
-    const dx = Math.max(0, Math.abs((u - CASE.u) * w) - CASE.hw), dz = Math.max(0, Math.abs(top - CASE.zt) - CASE.hd), bump = CASE.h * Math.pow(sm(1 - Math.hypot(dx, dz) / CASE.soft), 1.5) * side * low;      /* плёнка натянута на футляр шатром: углы скруглены, склон пологий */
+    const side = sm((ex - SEAM) / 0.062), low = sm((eb - 0.007) / 0.066), up = sm((top - STRIP + 0.012) / 0.07), glue = sm((top - 0.04) / 0.008) * sm((ex - SEAM * 0.5) / 0.01);
+    let bump = 0; for (const c of IN) { const dx = Math.max(0, Math.abs((u - c.u) * w) - c.hw), dz = Math.max(0, Math.abs(top - c.zt) - c.hd); bump = Math.max(bump, c.h * Math.pow(sm(1 - Math.hypot(dx, dz) / c.soft), c.p)); }      /* плёнка натянута на вещь шатром: углы скруглены, склон пологий */
+    bump *= side * low * up;
     return [x, FLAT + (GLUE - FLAT) * glue + AIR * Math.pow(side * low * up, 0.8) + bump, z];
   };
-  const NX = 72, NZ = 96, pos = [], uv = [], pb = [], ub = [], nb = [], idx = [], ib = []; let tMax = 0;
+  const NX = 96, NZ = 128, pos = [], uv = [], pb = [], ub = [], nb = [], idx = [], ib = []; let tMax = 0;
   for (let j = 0; j <= NZ; j += 1) for (let i = 0; i <= NX; i += 1) { const [x, y, z] = pt(i / NX, j / NZ), s = x / IW + 0.5, t = 0.5 - z / IH; pos.push(x, y, z); uv.push(s, t); pb.push(x, 0, z); ub.push(1 - s, t); nb.push(0, -1, 0); tMax = Math.max(tMax, y); }
   for (let j = 0; j < NZ; j += 1) for (let i = 0; i < NX; i += 1) { const a = j * (NX + 1) + i, b = a + 1, c = a + NX + 1, d = c + 1; idx.push(a, c, b, b, c, d); ib.push(a, b, c, b, d, c); }
   const gf = new THREE.BufferGeometry(); gf.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); gf.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); gf.setIndex(idx); gf.computeVertexNormals();
