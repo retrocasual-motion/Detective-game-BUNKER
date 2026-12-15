@@ -184,6 +184,22 @@ if LABEL and os.path.exists(LABEL):
     META['sticker_mm'] = [cxm, round(cym, 1), lwmm, round(lwmm * hh_ / ww_, 1), ang]
 
 print('front_a', save(spread(front, mask), 'front_a', 90) // 1024, 'КБ')
+# --- вскрытие (A2, выбор автора 15.12): под лентой остаётся след «ВСКРЫТО». Кадр NB3 BV-1 — правка верха карты лица (первые 21:9 строк front_a):
+# та же плёнка без ленты, со следом. В карту идёт только полоса под лентой; цвет у её краёв подгоняется к карте лица (швов нет). Изнанка ленты —
+# размытая лента с лица, буквы следа на ней светлее (краска осталась на пакете): маска букв — из того же кадра.
+vy0, vy1 = int(sy0 - 0.6 * PX), int(sy1 + 0.6 * PX); META['tape'] = [round((vy0 - by0) / PX, 2), round((vy1 - by0) / PX, 2)]      # полоса ленты, мм от верха пакета
+BV = os.path.join(gen, 'BV-1_void.jpg')
+if os.path.exists(BV):
+    fa = spread(front, mask); bv = fit(rd(BV), W)[:round(W * 9 / 21)]; e = round(1.2 * PX)
+    gt = blur(fa[vy0 - e:vy0 - 3].mean(0)[None], 40)[0] / np.maximum(1, blur(bv[vy0 - e:vy0 - 3].mean(0)[None], 40)[0])          # подгонка по строкам над лентой
+    gb = blur(fa[vy1 + 3:vy1 + e].mean(0)[None], 40)[0] / np.maximum(1, blur(bv[vy1 + 3:vy1 + e].mean(0)[None], 40)[0])          # и под ней
+    reg = bv[vy0:vy1]; t = np.linspace(0, 1, reg.shape[0], dtype=np.float32)[:, None, None]; reg = (reg * (gt[None] * (1 - t) + gb[None] * t)).clip(0, 255)
+    film = np.percentile(reg.reshape(-1, 3), 92, axis=0); VOID_K = 0.8; reg = reg * VOID_K + film[None, None, :] * (1 - VOID_K)      # след бледнее, чем у генератора: слово не должно быть громче формы
+    ink = blur(((bv[vy0:vy1, :, 0] - bv[vy0:vy1, :, 1] - 18) / 60).clip(0, 1), 0.8)
+    tb = blur(fa[vy0:vy1], 3.2 * PX) * 0.84; tb = tb * (1 - 0.5 * ink[..., None]) + np.array([222, 205, 208], np.float32)[None, None, :] * 0.5 * ink[..., None]
+    tb[:int(0.5 * PX)] = tb[int(0.6 * PX)]; tb[-int(0.5 * PX):] = tb[-int(0.6 * PX) - 1]                                         # у краёв ленты — без белой плёнки с карты лица
+    print('void_a', save(reg, 'void_a', 90) // 1024, 'КБ', 'tape_b', save(fit(tb, 1200, cv2.INTER_AREA), 'tape_b', 86) // 1024, 'КБ', 'лента, мм', META['tape'])
+else: print('BV-1_void.jpg нет — следа под лентой нет')
 # контур пакета для модели (силуэт — геометрией, без прозрачности): левый и правый край по строкам, верхний и нижний по столбцам, м от середины карты
 mb_ = mask > 0.5; X0, X1 = bx0, bx0 + bw * k0; Y0, Y1 = by0, by0 + bh * k0
 def edge(n, rows):
@@ -196,7 +212,7 @@ def edge(n, rows):
     return med3(L_), med3(R_)
 ol, orr = edge(41, True); ot, ob = edge(31, False)
 OUT = {'l': [round((v - W / 2) / PX / 1000, 5) for v in ol], 'r': [round((v - W / 2) / PX / 1000, 5) for v in orr], 't': [round((v - H / 2) / PX / 1000, 5) for v in ot], 'b': [round((v - H / 2) / PX / 1000, 5) for v in ob]}
-OUT.update(img_w=META['img_w_m'], img_h=META['img_h_m'], w=META['w_m'], h=META['h_m'], strip_bottom=round(META['strip'][1] / 1000, 4))
+OUT.update(img_w=META['img_w_m'], img_h=META['img_h_m'], w=META['w_m'], h=META['h_m'], strip_bottom=round(META['strip'][1] / 1000, 4), tape=[round(v / 1000, 5) for v in META['tape']])
 io_ = open(os.path.join(out, 'bankbag_outline.js'), 'w', encoding='utf-8', newline='\n'); io_.write('// bankbag_outline.js — контур пакета банка по фото (пишет tools/make_maps.py; руками не править). Числа — метры от середины карты.\nexport const OUTLINE = ' + json.dumps(OUT) + ';\n'); io_.close()
 NW = 1200
 blank_g = blank_g * (1 - sa) + low * sa                                                           # рельеф и блеск — без букв, что были на полосе у генератора
