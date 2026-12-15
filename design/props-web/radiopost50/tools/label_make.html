@@ -5,13 +5,14 @@
 <p>Всё, что на стойке читают, — вёрсткой, не генерацией: шкала приёмника 304 × 54 мм (4096 × 728), карандашные метки Ника (прозрачный слой
 на стекле), лица двух стрелочных приборов, табличка монтажника 66 × 22 мм, шелкография панелей (прозрачные слои 4096 × 1744 и 4096 × 1552).
 Снять: <code>python tools/label_make.py http://127.0.0.1:8750/ textures/pbr/src</code>.</p>
-<canvas id="scale"></canvas><canvas id="marks"></canvas><canvas id="meter_sig"></canvas><canvas id="meter_psu"></canvas><canvas id="plate"></canvas><canvas id="print_rx"></canvas><canvas id="print_low"></canvas><canvas id="print_back"></canvas><canvas id="keys_sym"></canvas>
+<canvas id="scale"></canvas><canvas id="marks"></canvas><canvas id="meter_sig"></canvas><canvas id="meter_psu"></canvas><canvas id="plate"></canvas><canvas id="print_rx"></canvas><canvas id="print_low"></canvas><canvas id="stk_low"></canvas><canvas id="print_back"></canvas><canvas id="keys_sym"></canvas>
 <script type="module">
 import { RADIO50 as L } from '../radiopost50.js';
 // Канон (02 E07, A-252, A-267) и нынешняя шкала игры (`hold/radioFace.ts`): три ряда — СВ 530–1600 кГц, УКВ 88–108 МГц, КВ 3–22 МГц;
 // деления идут от 0,10 до 0,96 ширины шкалы; пять карандашных меток рукой Ника: «гражд.» (0,38, ряд СВ), «округ» (0,66, ряд УКВ) и три без
 // подписи в ряду КВ (0,27; 0,49; 0,74) — доли ширины шкалы, те же, что в игре. Почерк Ника — как в игре: Segoe Print (черновой шрифт).
-// Табличка: «Radio Solutions, монтаж 2007, инв. №» (A-166, A-196). Номер 0186 — предложение Claude: ни с чем в деле не совпадает.
+// Табличка — дословно по файлу 50 (13.12): «Radio Solutions · монтаж 2007 · инв. № FR-07-112 · radiosolutions-inc.com»;
+// наклейка регистратора там же: «RL-2 · непрерывная запись · без стирания» (слой stk_low). Прежний номер 0186 снят.
 let seed = 5050;
 const rnd = () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const rr = (a, b) => a + (b - a) * rnd();
@@ -74,11 +75,11 @@ async function build() {
     for (let i = 0; i < 900; i++) { x.strokeStyle = `rgba(${rnd() < 0.5 ? '255,255,255' : '90,90,88'},${rr(0.04, 0.14)})`; x.lineWidth = rr(0.6, 1.6); const y = rr(0, H), x0 = rr(-100, W); x.beginPath(); x.moveTo(x0, y); x.lineTo(x0 + rr(80, 500), y + rr(-1, 1)); x.stroke(); }
     x.fillStyle = '#17181a'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
     try { x.letterSpacing = '4px'; } catch (e) {}
-    x.font = `700 ${4.3 * MM}px ${FONT}`; x.fillText('RADIO SOLUTIONS', W / 2, 7.3 * MM);
+    x.font = `700 ${4.3 * MM}px ${FONT}`; x.fillText('RADIO SOLUTIONS', W / 2, 6.6 * MM);
     try { x.letterSpacing = '1px'; } catch (e) {}
-    x.lineWidth = 0.2 * MM; x.strokeStyle = '#17181a'; x.beginPath(); x.moveTo(8 * MM, 9.4 * MM); x.lineTo(W - 8 * MM, 9.4 * MM); x.stroke();
-    x.font = `500 ${3.0 * MM}px ${FONT}`; x.fillText('МОНТАЖ 2007', W / 2, 13.9 * MM);
-    x.fillText('ИНВ. №  0186', W / 2, 18.6 * MM);
+    x.lineWidth = 0.2 * MM; x.strokeStyle = '#17181a'; x.beginPath(); x.moveTo(8 * MM, 8.4 * MM); x.lineTo(W - 8 * MM, 8.4 * MM); x.stroke();
+    x.font = `500 ${2.8 * MM}px ${FONT}`; x.fillText('МОНТАЖ 2007 · ИНВ. № FR-07-112', W / 2, 13.0 * MM);
+    x.font = `600 ${3.3 * MM}px ${FONT}`; x.fillText('radiosolutions-inc.com', W / 2, 18.4 * MM);      // единственный путь к сайту фирмы (файл 50, L177)
     for (let i = 0; i < 420; i++) { x.fillStyle = `rgba(185,185,179,${rr(0.3, 0.9)})`; x.fillRect(rr(0, W), rr(0, H), rr(1, 3), rr(1, 3)); } }
 
   // ================= 5. шелкография панелей (прозрачные слои; белая краска) =================
@@ -98,6 +99,13 @@ async function build() {
     { const cx = X(K.x[3]); x.beginPath(); x.moveTo(cx - s * 0.7, y - s * 0.62); x.lineTo(cx + s * 0.7, y - s * 0.62); x.lineTo(cx, y + s * 0.62); x.fill(); }   // метка: треугольник вершиной вниз, как на шкале экрана
     x.textAlign = 'right'; x.textBaseline = 'middle'; x.font = `700 ${4.0 * MMP}px ${FONT}`; x.fillText('RL-2', X(L.W / 2 - 14), YR(L.rec / 2 - 11));
     x.textAlign = 'center'; x.font = `600 ${3.0 * MMP}px ${FONT}`; x.fillText('СЕТЬ', X(L.lamp.x), YP(L.lamp.y - 10)); }
+  // ================= 5б. наклейка регистратора над клавишами (серебристая плёнка, цветной слой размером с print_low) =================
+  { const H = (L.rec + L.gap + L.psu) * MMP, c = mk('stk_low', WP, H), x = c.getContext('2d'); out.stk_low = c; const T = L.recSticker;
+    const x0 = (L.W / 2 + T.x - T.w / 2) * MMP, y0 = (L.rec / 2 - T.y - T.h / 2) * MMP, w = T.w * MMP, h = T.h * MMP, g = x.createLinearGradient(x0, y0, x0 + w, y0 + h);
+    g.addColorStop(0, '#bfbfb8'); g.addColorStop(0.5, '#cfcfc9'); g.addColorStop(1, '#b4b4ae'); x.fillStyle = g; x.beginPath(); x.roundRect(x0, y0, w, h, 1.0 * MMP); x.fill();
+    x.fillStyle = '#1a1a1c'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `600 ${3.5 * MMP}px ${FONT}`; x.fillText('RL-2 · НЕПРЕРЫВНАЯ ЗАПИСЬ · БЕЗ СТИРАНИЯ', x0 + w / 2, y0 + h * 0.54, w - 5 * MMP);
+    let s2 = 77; const r2 = () => (s2 = (s2 * 16807) % 2147483647) / 2147483647;                          // свой счётчик: общий rnd() не сдвигать
+    for (let i = 0; i < 70; i++) { x.fillStyle = `rgba(196,196,190,${0.3 + 0.5 * r2()})`; x.fillRect(x0 + r2() * w, y0 + r2() * h, 1 + 2 * r2(), 1 + 2 * r2()); } }
   // ================= 6. зад: шелкография у разъёмов и три заводские наклейки (серебристая плёнка) =================
   // Без заводских номеров: автор просит меньше номеров; названия и питание — без марок.
   { const WB = 3072, MB = WB / L.W, Ht = L.rx + L.rec + L.psu + 2 * L.gap, c = mk('print_back', WB, Ht * MB), x = c.getContext('2d'); out.print_back = c;

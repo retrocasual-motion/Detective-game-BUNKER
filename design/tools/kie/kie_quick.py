@@ -56,6 +56,9 @@ def go(j):
     if r.get("code") != 200:
         return f"{j['label']}: {r.get('code')} {r.get('msg')}"
     t = r["data"]["taskId"]
+    # 09.12: обрыв SSL при опросе потерял два оплаченных задания без taskId — номер пишем сразу после запуска
+    with open(out / "_kie_log.jsonl", "a", encoding="utf-8") as f:
+        f.write(json.dumps({"label": j["label"], "taskId": t, "state": "created"}, ensure_ascii=False) + chr(10))
     for _ in range(120):
         time.sleep(4)
         s = call(f"/jobs/recordInfo?taskId={t}")["data"]

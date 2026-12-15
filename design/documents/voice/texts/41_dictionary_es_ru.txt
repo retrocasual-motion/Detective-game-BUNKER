@@ -1,0 +1,221 @@
+a|в, на; к
+abajo|внизу, вниз
+abogado|адвокат
+abrir|открывать
+adelanto|аванс
+aduana|таможня
+agua|вода
+ahí, allí|там
+ahora|сейчас
+algo|что-то
+allá|там, туда
+amigo|друг
+antes|раньше, до
+anuncio|объявление
+año|год
+aquí|здесь
+armario|шкаф
+arreglar|чинить
+así|так
+avión|самолёт
+ayer|вчера
+ayuda|помощь
+baño|ванная, туалет
+beber|пить
+bien|хорошо
+billete|билет
+bolígrafo|шариковая ручка
+bueno|хороший
+buscar|искать
+calle|улица
+cama|кровать
+caro|дорогой (о цене)
+carta|письмо; меню
+casa|дом
+catorce|четырнадцать
+cena|ужин
+cerca|близко
+cerrar|закрывать
+ciudad|город
+clínica|клиника
+coche|машина
+comer|есть
+comida|еда
+cómo|как
+comprar|покупать
+con|с
+contestar|отвечать
+cosa|вещь
+cuándo|когда
+cuánto|сколько
+cuidarse|беречь себя
+cumpleaños|день рождения
+dar (doy)|давать
+de|из, от; о
+deber|быть должным
+decir (dijo)|говорить, сказать
+derecha|направо
+desayuno|завтрак
+descuento|скидка
+despacio|медленно
+después|после, потом
+día|день
+dinero|деньги
+dirección|адрес
+doler|болеть
+domingo|воскресенье
+dónde|где
+dormir|спать
+el, la|артикль
+él|он
+ella|она
+en|в, на
+enfermo|больной
+entender|понимать
+entrar|входить
+escribir|писать
+escuchar|слушать
+esperar|ждать; надеяться
+esposa|жена
+estar|быть, находиться
+familia|семья
+farmacia|аптека
+favor: por ~|пожалуйста
+fecha|дата, число
+feliz|счастливый
+firma|подпись
+frío|холодный; холод
+gasolina|бензин
+gente|люди
+grabación|запись (звука, видео)
+gracias|спасибо
+grande|большой
+haber (hay)|иметься (есть)
+hablar|говорить
+hacer (hago)|делать
+hambre|голод
+hasta|до
+hermana|сестра
+hermano|брат
+hija|дочь
+hijo|сын
+hola|привет
+hombre|мужчина
+hora|час; время
+hoy|сегодня
+idioma|язык (речь)
+ingeniero|инженер
+ir|идти, ехать
+izquierda|налево
+jabón|мыло
+jefe|начальник
+jueves|четверг
+le|ему, ей
+leche|молоко
+lejos|далеко
+libro|книга
+llamar|звонить; звать
+llave|ключ
+llegar|прибывать
+lluvia|дождь
+lo|его; это
+lunes|понедельник
+madre|мать
+maleta|чемодан
+malo|плохой
+mano|рука (кисть)
+mañana|завтра; утро
+martes|вторник
+más|больше, ещё
+me|мне, меня
+médico|врач
+mes|месяц
+mesa|стол
+mi|мой
+miércoles|среда
+mucho|много
+mujer|женщина
+muy|очень
+nada|ничего
+nadie|никто
+necesitar|нуждаться
+niño|ребёнок
+no|не, нет
+noche|ночь, вечер
+nombre|имя
+nos|нам, нас
+nuevo|новый
+número|номер, число
+nunca|никогда
+o|или
+oficina|кабинет, офис
+ojo|глаз
+operación|операция
+otra vez|опять, ещё раз
+padre|отец
+pagar|платить
+pago|плата, платёж
+país|страна
+pan|хлеб
+pasar|проходить; передавать
+pedir (pido)|просить
+pequeño|маленький
+perder (pierdo)|терять
+pero|но
+perro|собака
+poco|мало
+poder (puede)|мочь
+policía|полиция
+por|по, из-за, за
+por qué|почему
+pregunta|вопрос
+preocuparse|беспокоиться
+preparar|готовить
+primero|первый
+puerta|дверь
+que|что; который
+qué|что, какой
+querer (quiero)|хотеть; любить
+quién|кто
+quitar|отнимать, снимать
+recibo|квитанция
+rojo|красный
+sábado|суббота
+saber (sé)|знать; уметь
+salida|выход
+salir|выходить
+señor|господин
+señora|госпожа
+ser (soy)|быть
+si|если
+sí|да
+siempre|всегда
+silencio|тишина
+simulacro|учебная тревога
+sin|без
+sol|солнце
+su|его, её, их
+tarde|поздно; день (вечер)
+te|тебе, тебя
+teléfono|телефон
+tener (tengo)|иметь
+tener que|быть должным
+tiempo|время; погода
+tienda|магазин
+todo|всё, весь
+trabajo|работа
+tren|поезд
+tú|ты
+turno|очередь; смена
+último|последний
+un, una|артикль; один
+ventana|окно
+ver|видеть
+viernes|пятница
+vitamina|витамин
+vivir|жить
+volver (vuelvo)|возвращаться
+y|и
+ya|уже
+yo|я
+zapato|ботинок
