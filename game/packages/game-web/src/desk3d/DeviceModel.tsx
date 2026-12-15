@@ -2,6 +2,7 @@ import { type PropName, propBase } from '@bunker/shared';
 import { useThree } from '@react-three/fiber';
 import { useEffect, useState } from 'react';
 import * as THREE from 'three';
+import { warmCameraImages } from '../camera/images.ts';
 import { LAPTOP_OPTS, PEN_OPTS } from '../hold/props/opts.ts';
 import { roomLight } from '../hold/props/roomLight.ts';
 import { type PropGroup, type PropOpts, propMedia } from '../hold/props/useProp.ts';
@@ -59,7 +60,11 @@ export const DESK_MODELS: Record<string, Look> = {
   },
   '24': {
     thing: 'camera-24',
-    load: () => import('../hold/camera24/camera24.js').then((m) => m.buildCamera24 as Build),
+    load: () => {
+      // Снимки (пока заглушки) — вместе с моделью: в руках экран сразу с кадром.
+      warmCameraImages();
+      return import('../hold/camera24/camera24.js').then((m) => m.buildCamera24 as Build);
+    },
     rot: [-90 * RAD, 0, 0],
   },
   '49': {

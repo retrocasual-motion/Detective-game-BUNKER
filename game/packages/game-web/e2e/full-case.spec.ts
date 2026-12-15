@@ -416,7 +416,7 @@ test('QA-C: всё дело через интерфейс — от нового 
     await page.getByTestId('device-use').click();
     await expect(page.getByTestId('camera-view')).toBeVisible();
     await pressPart(page, 'camera-t');
-    await expect(page.getByTestId('camera-zoom')).toHaveText('×2');
+    await expect(page.getByTestId('camera-zoom')).toHaveText('×2.0');
     await pressPart(page, 'camera-w');
     // Отдельной кнопки DISP у модели нет — надпись несёт стрелка «вверх» (ART-77).
     await pressPart(page, 'camera-up');

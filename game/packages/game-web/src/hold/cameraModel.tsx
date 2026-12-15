@@ -7,8 +7,13 @@ import {
   type MeshStandardMaterial,
   type Object3D,
 } from 'three';
+import { beep } from '../camera/beep.ts';
+import { CAMERA_PX } from '../camera/CameraScreen.tsx';
 import { useCamera } from '../camera/camera.ts';
+import { frameTime } from '../camera/frames.ts';
+import { useShots } from '../camera/images.ts';
 import { reducedMotion } from '../motion.ts';
+import { useGame } from '../store.ts';
 import { SETTLED, useAnimate } from './animate.ts';
 import { buildCamera24, CAMERA24 } from './camera24/camera24.js';
 import { paintCameraFace } from './cameraFace.ts';
@@ -67,7 +72,7 @@ const KEYS: readonly {
   {
     key: 'btn_left',
     id: 'camera-left',
-    label: 'Предыдущий кадр',
+    label: 'Влево — предыдущий кадр; в меню — значение',
     node: 'pad_ring',
     face: 'back',
     shift: [0.72, 0, 0],
@@ -75,7 +80,7 @@ const KEYS: readonly {
   {
     key: 'btn_right',
     id: 'camera-right',
-    label: 'Следующий кадр',
+    label: 'Вправо — следующий кадр; в меню — значение',
     node: 'pad_ring',
     face: 'back',
     shift: [-0.72, 0, 0],
@@ -91,14 +96,14 @@ const KEYS: readonly {
   {
     key: 'btn_down',
     id: 'camera-down',
-    label: 'Вниз',
+    label: 'Вниз — в миниатюрах и меню',
     node: 'pad_ring',
     face: 'back',
     shift: [0, -0.72, 0],
   },
   { key: 'btn_ok', id: 'camera-set', label: 'SET', node: 'btn_ok', face: 'back' },
   { key: 'btn_menu', id: 'camera-menu', label: 'MENU', node: 'btn_menu', face: 'back' },
-  { key: 'btn_home', id: 'camera-home', label: 'Таблица кадров', node: 'btn_home', face: 'back' },
+  { key: 'btn_home', id: 'camera-home', label: 'HOME — миниатюры', node: 'btn_home', face: 'back' },
   {
     key: 'btn_play',
     id: 'camera-play',
@@ -109,7 +114,7 @@ const KEYS: readonly {
   {
     key: 'btn_zoom_w',
     id: 'camera-w',
-    label: 'Рычажок зума — W (уменьшить, таблица)',
+    label: 'Рычажок зума — W (дальше, миниатюры)',
     node: 'zoom_rocker',
     face: 'back',
     shift: [0.5, 0, 0],
@@ -117,7 +122,7 @@ const KEYS: readonly {
   {
     key: 'btn_zoom_t',
     id: 'camera-t',
-    label: 'Рычажок зума — T (увеличить)',
+    label: 'Рычажок зума — T (ближе)',
     node: 'zoom_rocker',
     face: 'back',
     shift: [-0.5, 0, 0],
@@ -140,9 +145,13 @@ const KEYS: readonly {
   },
 ];
 
-/** Что делает кнопка: всё — из просмотра камеры (`useCamera`), новых экранов нет. */
+/**
+ * Что делает кнопка: всё — из просмотра камеры (`useCamera`), новых экранов нет (раскладка —
+ * ART-109, схема `S44_keymap`). Экран горит и «Mute: Off» — кнопка пищит.
+ */
 function act(key: string) {
   const c = useCamera.getState();
+  if (!c.mute && (!c.off || key === 'btn_power' || key === 'btn_play')) beep();
   const fn: Record<string, () => void> = {
     btn_left: c.left,
     btn_right: c.right,
@@ -160,7 +169,7 @@ function act(key: string) {
   fn[key]?.();
 }
 
-/** Холст экрана в руках: логические 400 × 300, вдвое крупнее. */
+/** Холст экрана в руках: логические 320 × 240, вдвое крупнее (текстура 640 × 480, ART-108). */
 const FACE_K = 2;
 
 export function CameraDevice({
@@ -205,16 +214,18 @@ export function CameraDevice({
   const screen = useMemo(() => (dev?.getObjectByName('screen') as Mesh | undefined) ?? null, [dev]);
   const face = useMemo(() => {
     const c = document.createElement('canvas');
-    c.width = 400 * FACE_K;
-    c.height = 300 * FACE_K;
+    c.width = CAMERA_PX[0] * FACE_K;
+    c.height = CAMERA_PX[1] * FACE_K;
     return new CanvasTexture(c);
   }, []);
   useEffect(() => () => face.dispose(), [face]);
-  const frame = useCamera((c) => c.frame);
-  const mode = useCamera((c) => c.mode);
-  const disp = useCamera((c) => c.disp);
-  const slideshow = useCamera((c) => c.slideshow);
-  const off = useCamera((c) => c.off);
+  const cam = useCamera();
+  const { off, frame } = cam;
+  const props973 = useGame((g) => g.materials.find((m) => m.id === 'L973')?.body ?? '');
+  const time = props973 ? frameTime(props973, frame) : null;
+  const shots = useShots();
+  const loaded = shots.size;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: loaded — пришёл ещё один снимок
   useEffect(() => {
     if (!dev || !screen) return;
     canvas.dataset.power = off ? 'off' : 'on';
@@ -225,7 +236,7 @@ export function CameraDevice({
     const draw = () => {
       const ctx = (face.image as HTMLCanvasElement).getContext('2d');
       if (!ctx) return;
-      paintCameraFace(ctx, FACE_K, { frame, mode, disp, slideshow });
+      paintCameraFace(ctx, FACE_K, { ...cam, time, shots });
       face.needsUpdate = true;
       dev.userData.setScreenTexture(face);
       // Картинка экрана — без тональной кривой сцены: совпадает с живой разметкой поверх неё.
@@ -240,7 +251,7 @@ export function CameraDevice({
     return () => {
       live = false;
     };
-  }, [dev, screen, canvas, face, frame, mode, disp, slideshow, off]);
+  }, [dev, screen, canvas, face, cam, off, time, shots, loaded]);
   useEffect(
     () => () => {
       delete canvas.dataset.power;

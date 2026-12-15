@@ -16,6 +16,11 @@ import { FRAME_COUNT } from './frames.ts';
  * «вверх» (при просмотре кадра она переключает сведения); ещё четыре кнопки — ▶ (слайд-шоу, пуск
  * и стоп), «домой» (таблица кадров), спуск (к текущему кадру) и питание (погасить экран). Новых
  * экранов и текстов у них нет, материалов дела они не открывают.
+ *
+ * Экран (прогон, этап 13; ART-108, ART-109): кнопки корпуса и нажатия на экран — одни действия.
+ * Меню — колонка вкладок слева и строки «название ◀ значение ▶»: «вверх / вниз» идут по строкам
+ * подряд через обе вкладки, «влево / вправо» меняют значение, SET — пуск слайд-шоу или следующее
+ * значение. При увеличении стрелки двигают рамку «где я на снимке» — как её тянут по экрану.
  */
 
 export type CamMode = 'single' | 'index' | 'menu';
@@ -24,10 +29,17 @@ export type Disp = 0 | 1 | 2;
 
 export const MENU = [
   // Только то, что работает (автор 17.11: «всё остальное можно убрать»).
-  { tab: 'play', items: ['Slideshow'] },
-  { tab: 'setup', items: ['Mute', 'LCD Brightness', 'Language'] },
+  { tab: 'play', title: 'Slideshow', items: ['Start'] },
+  { tab: 'setup', title: 'Settings', items: ['Mute', 'LCD Brightness', 'Language'] },
 ] as const;
+export type MenuItem = (typeof MENU)[number]['items'][number];
 const ZOOMS = [1, 2, 4, 6, 8, 10];
+/** Яркость экрана: значения строки «LCD Brightness» и множитель яркости. */
+export const BRIGHT = [
+  { name: 'Dark', k: 0.74 },
+  { name: 'Normal', k: 1 },
+  { name: 'Bright', k: 1.2 },
+] as const;
 
 /** Язык экрана камеры (Set up → Language): как у камер того времени — английский или русский. */
 export type Lang = 'en' | 'ru';
@@ -36,11 +48,15 @@ const WORDS: Record<string, string> = {
   Mute: 'Без звука',
   'LCD Brightness': 'Яркость экрана',
   Language: 'Язык',
-  'Set up': 'Настройка',
+  Settings: 'Настройки',
+  Start: 'Пуск',
   'MENU Exit': 'MENU Выход',
+  'BACK/NEXT': 'НАЗАД/ДАЛЕЕ',
   On: 'Вкл.',
   Off: 'Выкл.',
-  English: 'English',
+  Dark: 'Темно',
+  Normal: 'Обычно',
+  Bright: 'Ярко',
 };
 /** Надпись на экране камеры на выбранном языке. */
 export const say = (lang: Lang, s: string) => (lang === 'ru' ? (WORDS[s] ?? s) : s);
@@ -56,14 +72,21 @@ interface Cam {
   slideshow: boolean;
   /** Экран погашен кнопкой питания: действуют только питание и ▶ (обе включают). */
   off: boolean;
-  /** Set up: без звука, яркость экрана (1…5), язык. */
+  /** Где смотрят увеличенный снимок: середина окна в долях кадра (0…1 по ширине и высоте). */
+  pan: readonly [number, number];
+  /** Settings: без звука (писк кнопок), яркость экрана (номер в BRIGHT), язык. */
   mute: boolean;
   bright: number;
   lang: Lang;
   reset(): void;
-  /** Мышью по меню: вкладка или пункт (пункт — выбрать и нажать SET). */
+  /** Нажатия на экран: вкладка меню; строка (выбрать; «Start» — сразу пуск); «◀ ▶» у значения. */
   pickTab(t: 0 | 1): void;
   pick(item: number): void;
+  change(item: number, dir: -1 | 1): void;
+  /** Нажатие на миниатюру — открыть кадр. */
+  open(frame: number): void;
+  /** Рамку «где я на снимке» повели: середина окна — в долях кадра. */
+  panTo(x: number, y: number): void;
   left(): void;
   right(): void;
   up(): void;
@@ -95,6 +118,23 @@ async function ask(value: string, id: string) {
 
 export const zoomOf = (k: number) => ZOOMS[k] ?? 1;
 
+/** Значение строки меню, как оно написано на экране (по-английски; перевод — `say`). */
+export function menuValue(c: Pick<Cam, 'mute' | 'bright' | 'lang'>, it: MenuItem): string {
+  if (it === 'Mute') return c.mute ? 'On' : 'Off';
+  if (it === 'LCD Brightness') return BRIGHT[c.bright]?.name ?? 'Normal';
+  if (it === 'Language') return c.lang === 'en' ? 'English' : 'Русский';
+  return '';
+}
+
+/** Середина окна не выходит за кадр: при ×4 окно — четверть кадра, середина — от 1/8 до 7/8. */
+export function clampPan(x: number, y: number, zoom: number): [number, number] {
+  const half = 0.5 / zoomOf(zoom);
+  const inside = (v: number) => Math.min(1 - half, Math.max(half, v));
+  return [inside(x), inside(y)];
+}
+/** Шаг рамки стрелкой — половина окна. */
+const PAN_STEP = 0.5;
+
 export const useCamera = create<Cam>((set, get) => {
   const stopShow = () => {
     if (showT) clearInterval(showT);
@@ -102,10 +142,37 @@ export const useCamera = create<Cam>((set, get) => {
     if (get().slideshow) set({ slideshow: false });
   };
   const step = (d: number) =>
-    set({ frame: ((get().frame - 1 + d + FRAME_COUNT) % FRAME_COUNT) + 1, zoom: 0 });
+    set({
+      frame: ((get().frame - 1 + d + FRAME_COUNT) % FRAME_COUNT) + 1,
+      zoom: 0,
+      pan: [0.5, 0.5],
+    });
   const startShow = () => {
-    set({ mode: 'single', zoom: 0, slideshow: true });
+    set({ mode: 'single', zoom: 0, pan: [0.5, 0.5], slideshow: true });
     showT = setInterval(() => step(1), 3000);
+  };
+  const nudge = (dx: number, dy: number) => {
+    const { pan, zoom } = get();
+    const w = PAN_STEP / zoomOf(zoom);
+    set({ pan: clampPan(pan[0] + dx * w, pan[1] + dy * w, zoom) });
+  };
+  /** Значение строки: `dir` — «◀» или «▶»; `wrap` — SET (по кругу). */
+  const turn = (it: MenuItem, dir: -1 | 1, wrap: boolean) => {
+    if (it === 'Mute') set({ mute: !get().mute });
+    else if (it === 'Language') set({ lang: get().lang === 'en' ? 'ru' : 'en' });
+    else if (it === 'LCD Brightness') {
+      const n = BRIGHT.length;
+      const k = get().bright + dir;
+      set({ bright: wrap ? (k + n) % n : Math.min(n - 1, Math.max(0, k)) });
+    }
+  };
+  /** По строкам меню подряд, через обе вкладки. */
+  const walk = (d: -1 | 1) => {
+    const { tab, item } = get();
+    const k = item + d;
+    if (k >= 0 && k < MENU[tab].items.length) return set({ item: k });
+    const t = tab === 0 ? 1 : 0;
+    set({ tab: t, item: d > 0 ? 0 : MENU[t].items.length - 1 });
   };
   return {
     // Камера открывается на последнем снятом кадре — как настоящая в режиме просмотра.
@@ -117,52 +184,75 @@ export const useCamera = create<Cam>((set, get) => {
     item: 0,
     slideshow: false,
     off: false,
+    pan: [0.5, 0.5],
     mute: true,
-    bright: 3,
+    bright: 1,
     lang: 'en',
     pickTab(t) {
+      if (get().off || get().mode !== 'menu') return;
       set({ tab: t, item: 0 });
     },
     pick(item) {
+      if (get().off || get().mode !== 'menu') return;
+      const it = MENU[get().tab].items[item];
+      if (!it) return;
       set({ item });
-      get().set();
+      if (it === 'Start') startShow();
+    },
+    change(item, dir) {
+      if (get().off || get().mode !== 'menu') return;
+      const it = MENU[get().tab].items[item];
+      if (!it || it === 'Start') return;
+      set({ item });
+      turn(it, dir, false);
+    },
+    open(frame) {
+      if (get().off || frame < 1 || frame > FRAME_COUNT) return;
+      stopShow();
+      set({ frame, mode: 'single', zoom: 0, pan: [0.5, 0.5] });
+    },
+    panTo(x, y) {
+      const { off, mode, zoom } = get();
+      if (off || mode !== 'single' || !zoom) return;
+      set({ pan: clampPan(x, y, zoom) });
     },
     reset() {
       stopShow();
-      set({ mode: 'single', zoom: 0, tab: 0, item: 0 });
+      set({ mode: 'single', zoom: 0, pan: [0.5, 0.5], tab: 0, item: 0 });
     },
     left() {
       if (get().off) return;
       stopShow();
-      const { mode, zoom } = get();
-      if (mode === 'menu') set({ tab: get().tab === 0 ? 1 : 0, item: 0 });
-      else if (mode === 'index') step(-1);
-      else if (!zoom) step(-1);
+      const { mode, zoom, tab, item } = get();
+      if (mode === 'menu') turn(MENU[tab].items[item] ?? 'Start', -1, false);
+      else if (mode === 'index' || !zoom) step(-1);
+      else nudge(-1, 0);
     },
     right() {
       if (get().off) return;
       stopShow();
-      const { mode, zoom } = get();
-      if (mode === 'menu') set({ tab: get().tab === 0 ? 1 : 0, item: 0 });
-      else if (mode === 'index') step(1);
-      else if (!zoom) step(1);
+      const { mode, zoom, tab, item } = get();
+      if (mode === 'menu') turn(MENU[tab].items[item] ?? 'Start', 1, false);
+      else if (mode === 'index' || !zoom) step(1);
+      else nudge(1, 0);
     },
     up() {
       if (get().off) return;
       stopShow();
-      const { mode, tab, item } = get();
-      if (mode === 'menu')
-        set({ item: (item - 1 + MENU[tab].items.length) % MENU[tab].items.length });
+      const { mode, zoom } = get();
+      if (mode === 'menu') walk(-1);
       else if (mode === 'index') step(-3);
+      else if (zoom) nudge(0, -1);
       // При просмотре кадра стрелка «вверх» — DISP: сведения о кадре.
       else get().display();
     },
     down() {
       if (get().off) return;
       stopShow();
-      const { mode, tab, item } = get();
-      if (mode === 'menu') set({ item: (item + 1) % MENU[tab].items.length });
+      const { mode, zoom } = get();
+      if (mode === 'menu') walk(1);
       else if (mode === 'index') step(3);
+      else if (zoom) nudge(0, 1);
     },
     set() {
       if (get().off) return;
@@ -174,10 +264,8 @@ export const useCamera = create<Cam>((set, get) => {
       }
       if (mode !== 'menu') return;
       const name = MENU[tab].items[item];
-      if (name === 'Slideshow') startShow();
-      else if (name === 'Mute') set({ mute: !get().mute });
-      else if (name === 'LCD Brightness') set({ bright: (get().bright % 5) + 1 });
-      else if (name === 'Language') set({ lang: get().lang === 'en' ? 'ru' : 'en' });
+      if (name === 'Start') startShow();
+      else if (name) turn(name, 1, true);
     },
     display() {
       if (get().off) return;
@@ -189,7 +277,13 @@ export const useCamera = create<Cam>((set, get) => {
     menu() {
       if (get().off) return;
       stopShow();
-      set({ mode: get().mode === 'menu' ? 'single' : 'menu', zoom: 0, tab: 0, item: 0 });
+      set({
+        mode: get().mode === 'menu' ? 'single' : 'menu',
+        zoom: 0,
+        pan: [0.5, 0.5],
+        tab: 0,
+        item: 0,
+      });
     },
     tele() {
       if (get().off) return;
@@ -200,7 +294,8 @@ export const useCamera = create<Cam>((set, get) => {
         set({ mode: 'single' });
         return;
       }
-      set({ zoom: Math.min(ZOOMS.length - 1, zoom + 1) });
+      const next = Math.min(ZOOMS.length - 1, zoom + 1);
+      set({ zoom: next, pan: clampPan(...get().pan, next) });
       void ask('увеличить', 'L905');
     },
     wide() {
@@ -208,7 +303,7 @@ export const useCamera = create<Cam>((set, get) => {
       stopShow();
       const { mode, zoom } = get();
       if (mode === 'menu') return;
-      if (zoom) set({ zoom: zoom - 1 });
+      if (zoom) set({ zoom: zoom - 1, pan: clampPan(...get().pan, zoom - 1) });
       else if (mode === 'single') set({ mode: 'index' });
     },
     play() {
@@ -220,7 +315,13 @@ export const useCamera = create<Cam>((set, get) => {
     home() {
       if (get().off) return;
       stopShow();
-      set({ mode: get().mode === 'index' ? 'single' : 'index', zoom: 0, tab: 0, item: 0 });
+      set({
+        mode: get().mode === 'index' ? 'single' : 'index',
+        zoom: 0,
+        pan: [0.5, 0.5],
+        tab: 0,
+        item: 0,
+      });
     },
     shutter() {
       if (get().off) return;
