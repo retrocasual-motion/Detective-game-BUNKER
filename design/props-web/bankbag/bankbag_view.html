@@ -6,6 +6,7 @@
 <script type="module">
 // Просмотр пакета банка при белом свете (правило: вещь сначала показывается при нейтральном свете, лампа игры — потом).
 // Параметры: yaw, pitch (градусы), dist (м), flip=1 — оборотом вверх, bg — цвет фона, pack — адрес bankbag.json, look=x,y,z — куда смотреть, exp — экспозиция.
+// open=top | tape — проба вскрытия (anim=1 — идёт сама по кругу; window.__openAt(секунды) — поставить на момент; содержимое — болванки).
 // Мышь: левая — поворот, колесо — приближение.
 import * as THREE from 'three';
 import { buildBankBag } from './bankbag.js';
@@ -18,12 +19,26 @@ const key = new THREE.DirectionalLight(0xffffff, 2.3); key.position.set(-0.7, 1.
 const fill = new THREE.DirectionalLight(0xffffff, 0.45); fill.position.set(1.0, 0.5, 1.2); scene.add(fill);
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(6, 6).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.28 })); floor.receiveShadow = true; scene.add(floor);
 const st = { yaw: num('yaw', 0), pitch: num('pitch', 62), dist: num('dist', 0.85), look: (q.get('look') || '0,0.005,0').split(',').map(Number) };
-const bag = buildBankBag(THREE, { url: q.get('pack') || './bankbag.json', onChange: () => draw() }); scene.add(bag);
+const bag = buildBankBag(THREE, { url: q.get('pack') || './bankbag.json', open: q.get('open') || '', onChange: () => draw() }); scene.add(bag);
 if (q.get('flip') === '1') { bag.rotation.z = Math.PI; bag.position.y = bag.userData.dims.t + 0.0004; } else bag.position.y = 0.0004;
 function draw() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); const y = st.yaw * Math.PI / 180, p = st.pitch * Math.PI / 180, L = st.look;
   camera.position.set(L[0] + st.dist * Math.sin(y) * Math.cos(p), L[1] + st.dist * Math.sin(p), L[2] + st.dist * Math.cos(y) * Math.cos(p)); camera.lookAt(L[0], L[1], L[2]); renderer.render(scene, camera); }
 let drag = null; addEventListener('pointerdown', (e) => { drag = [e.clientX, e.clientY]; }); addEventListener('pointerup', () => { drag = null; });
 addEventListener('pointermove', (e) => { if (!drag) return; st.yaw -= (e.clientX - drag[0]) * 0.3; st.pitch = Math.max(-85, Math.min(85, st.pitch + (e.clientY - drag[1]) * 0.3)); drag = [e.clientX, e.clientY]; draw(); });
 addEventListener('wheel', (e) => { st.dist = Math.max(0.08, Math.min(4, st.dist * Math.exp(e.deltaY * 0.001))); draw(); }, { passive: true }); addEventListener('resize', draw);
+// --- проба вскрытия: отрыв → лента в сторону → горловина → содержимое выходит (болванки: лист, диктофон, футляр кассеты)
+const OP = bag.userData.open; let openAt = () => 0;
+if (OP) {
+  renderer.localClippingEnabled = true; const clip = [new THREE.Plane(new THREE.Vector3(0, 0, -1), OP.cutZ)];      // вещь видна только за краем горловины: из пакета она «выходит»
+  const box = (w, h, d, c, r) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: c, roughness: r, clippingPlanes: clip, clipShadows: true })); m.castShadow = m.receiveShadow = true; m.visible = false; scene.add(m); return m; };
+  const IT = [{ m: box(0.216, 0.0016, 0.14, 0xf1efe8, 0.8), a: [0, 0.002, 0.02], b: [-0.005, 0.0012, -0.248], t0: 3.15, t1: 3.95 },
+    { m: box(0.11, 0.0225, 0.06, 0x1b1b1d, 0.45), a: [-0.024, 0.0125, 0.043], b: [-0.045, 0.0137, -0.247], t0: 3.65, t1: 4.45 },
+    { m: box(0.055, 0.012, 0.039, 0x6d7076, 0.3), a: [0.072, 0.0075, 0.058], b: [0.058, 0.0084, -0.242], t0: 4.05, t1: 4.75 }];
+  const ez = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }, seg = (T, a, b) => ez((T - a) / (b - a));
+  openAt = (T) => { OP.set({ tear: seg(T, 0.5, 1.9), free: seg(T, 1.9, 2.8), mouth: seg(T, 2.5, 3.1), empty: seg(T, 3.15, 4.75) });
+    for (const it of IT) { const e = seg(T, it.t0, it.t1); it.m.visible = e > 0; it.m.position.set(it.a[0] + (it.b[0] - it.a[0]) * e, it.a[1] + (it.b[1] - it.a[1]) * e, it.a[2] + (it.b[2] - it.a[2]) * e); } draw(); return T; };
+  if (q.get('anim') === '1') { const t0 = performance.now(); const loop = () => { openAt(((performance.now() - t0) / 1000) % 6.5); requestAnimationFrame(loop); }; bag.userData.ready.then(loop); }
+}
+window.__openAt = (T) => openAt(T);
 window.__set = (o) => { Object.assign(st, o); draw(); }; window.__dims = () => bag.userData.dims; bag.userData.ready.then(() => { draw(); requestAnimationFrame(() => { draw(); window.__ready = true; }); }); draw();
 </script>
