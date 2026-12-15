@@ -39,3 +39,12 @@ P = lambda pts: (np.c_[np.float32(pts) * (2400 / 1900), np.ones(len(pts))] @ M6.
 board = P([[752, 232], [1192, 198], [1202, 556], [764, 566]]); post = P([[945, 540], [1006, 540], [1022, 1140], [962, 1140]])
 m = soft([board, post], 4); out = out * (1 - m) + tone(a6, m) * m
 cv2.imwrite(f'{D}/SV_HS-7.jpg', out.astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 95])
+
+# ветки и сор на траве лежали точно как на снимке 1978 года: закрыть соседней травой (цель x0,y0,x1,y1 ← сдвиг dx,dy)
+img = cv2.imread(f'{D}/SV_HS-7.jpg')
+for (x0, y0, x1, y1), (dx, dy) in (((1800, 1150, 2035, 1285), (330, 95)), ((1740, 1290, 2110, 1420), (330, 45)), ((1640, 1375, 1800, 1500), (-560, -20)),
+                                   ((1800, 1440, 2060, 1530), (330, -50))):
+    src = img[y0 + dy:y1 + dy, x0 + dx:x1 + dx]
+    h, w = src.shape[:2]; mk = np.zeros((h, w), np.uint8); cv2.ellipse(mk, (w // 2, h // 2), (w // 2 - 4, h // 2 - 4), 0, 0, 360, 255, -1)
+    img = cv2.seamlessClone(src, img, mk, (x0 + w // 2, y0 + h // 2), cv2.NORMAL_CLONE)
+cv2.imwrite(f'{D}/SV_HS-8.jpg', img, [cv2.IMWRITE_JPEG_QUALITY, 96])
