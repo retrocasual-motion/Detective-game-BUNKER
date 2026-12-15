@@ -458,8 +458,18 @@
   letter-spacing: var(--h1-spacing);
   text-transform: uppercase;
   white-space: nowrap;
+  /* Длинное название не заходит под «Отодвинуть» в середине строки (1366: телефон 48). */
+  max-width: calc(50% - var(--h1-edge) - 110 * var(--u));
   pointer-events: none;
   text-shadow: 0 0 4px rgb(0 0 0 / 85%);
+}
+.h1-device-name span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.h1-device-name span + span {
+  flex: none;
 }
 .h1-device-name span + span::before {
   content: "·";

@@ -45,6 +45,11 @@ mkdirSync(join(dir, 'design_ui/letter'), { recursive: true });
 writeFileSync(join(dir, 'design_ui/letter/mark.png'), 'PNG-mark');
 writeFileSync(join(dir, 'design_ui/letter/letterhead.png'), 'утечка');
 
+// Значки телефона 48 (ART-105) и соседний файл, который отдавать нельзя.
+mkdirSync(join(dir, 'design_ui/pc/icons/phone'), { recursive: true });
+writeFileSync(join(dir, 'design_ui/pc/icons/phone/calllog.png'), 'PNG-calllog');
+writeFileSync(join(dir, 'design_ui/pc/icons/phone/draft.png'), 'утечка');
+
 // Карты вещей в руках (T-37): набор ноутбука, его наклейка рядом и то, что наружу не идёт.
 const laptop = PROPS['laptop-47'].dir;
 for (const set of ['pack', 'pack_low']) {
@@ -214,6 +219,17 @@ describe('кадры комнаты следователя (T-34)', () => {
     // Малого знака нет (CI, чужая машина) — 404: кнопка «Бюро» рисует герб кодом.
     expect((await app().request('/api/room/bureau_mark_small.png')).status).toBe(404);
     for (const n of ['mark.png', 'letterhead.png', 'bureau_mark.webp', 'hasOwnProperty'])
+      expect((await app().request(`/api/room/${n}`)).status, n).toBe(404);
+  });
+
+  it('значки телефона 48 (ART-105): по своим именам; нет файла и чужие имена — 404', async () => {
+    const res = await app().request('/api/room/phone_ic_calllog.png');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toBe('image/png');
+    expect(await res.text()).toBe('PNG-calllog');
+    // Файла нет (CI, чужая машина) — 404: значок рисуется кодом.
+    expect((await app().request('/api/room/phone_ic_voicemail.png')).status).toBe(404);
+    for (const n of ['phone_ic_draft.png', 'calllog.png', 'draft.png'])
       expect((await app().request(`/api/room/${n}`)).status, n).toBe(404);
   });
 

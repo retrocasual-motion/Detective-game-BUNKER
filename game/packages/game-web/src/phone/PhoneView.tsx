@@ -4,13 +4,14 @@ import { postAction } from '../api.ts';
 import { gameNow, hhmm } from '../clock.ts';
 import { useFindOnScreen, useSelectionCard } from '../device/deviceView.tsx';
 import { useGame } from '../store.ts';
-import { lockContent, phoneContent } from './content.ts';
+import { lockContent, noteParts, phoneContent, type Screen, screensWith } from './content.ts';
+import { usePhoneImage } from './images.ts';
 import {
   ContactCard,
   ContactList,
   Conversations,
+  PhoneIcon,
   Recents,
-  type Screen,
   Thread,
   VoicemailList,
 } from './PhoneApps.tsx';
@@ -18,78 +19,89 @@ import { Passcode, Slider } from './PhoneLock.tsx';
 import { phoneHome } from './phoneHome.ts';
 import './phone.css';
 
-/** Экран телефона, логические px (как у смартфонов 2009 года, 320 × 480); на модели — масштабом. */
-export const PHONE_PX: [number, number] = [320, 480];
+/** Экран телефона, логические точки: 240 × 400, как у сенсорных телефонов 2009 года (ART-72); на модели — масштабом. */
+export const PHONE_PX: [number, number] = [240, 400];
 const [SCREEN_W, SCREEN_H] = PHONE_PX;
 
-const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const MONTHS = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** «Mon, 16 Nov» — дата на экране телефона. */
+export const phoneDate = (d: Date) => `${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]}`;
 
-const APPS = [
-  { id: 'phone', label: 'Phone', screen: 'recents' as Screen },
-  { id: 'messages', label: 'Messages', screen: 'messages' as Screen },
-  { id: 'contacts', label: 'Contacts', screen: 'contacts' as Screen },
+type App = 'calllog' | 'phonebook' | 'messages' | 'voicemail';
+const APPS: readonly { id: App; label: string; screen: Screen }[] = [
+  { id: 'calllog', label: 'Call log', screen: 'recents' },
+  { id: 'phonebook', label: 'Phonebook', screen: 'contacts' },
+  { id: 'messages', label: 'Messages', screen: 'messages' },
+  { id: 'voicemail', label: 'Voicemail', screen: 'voicemail' },
 ];
-
-/** Рисунки значков: трубка, облачко сообщения, силуэт контакта. */
-const ICONS: Record<string, React.ReactNode> = {
-  phone: (
-    <svg viewBox="0 0 24 24" aria-hidden>
-      <path
-        fill="#fff"
-        d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2Z"
-      />
-    </svg>
-  ),
-  messages: (
-    <svg viewBox="0 0 24 24" aria-hidden>
-      <path
-        fill="#fff"
-        d="M12 3C6.5 3 2 6.6 2 11c0 2.4 1.3 4.6 3.4 6L4 21l4.6-2.4c1.1.3 2.2.4 3.4.4 5.5 0 10-3.6 10-8s-4.5-8-10-8Z"
-      />
-    </svg>
-  ),
-  contacts: (
-    <svg viewBox="0 0 24 24" aria-hidden>
-      <circle cx="12" cy="8" r="4.2" fill="#5a4a32" />
-      <path fill="#5a4a32" d="M3.5 21c.6-4.6 4-7.5 8.5-7.5s7.9 2.9 8.5 7.5Z" />
-    </svg>
-  ),
-};
 
 const TITLE: Record<string, string> = {
-  recents: 'Recents',
-  contacts: 'Contacts',
+  recents: 'Call log',
+  contacts: 'Phonebook',
   voicemail: 'Voicemail',
   messages: 'Messages',
   thread: 'Ana',
 };
-/** Куда «назад»: вкладки «Phone» и списки — домой, переписка — к списку, карточка — к контактам. */
-const parentOf = (s: Screen): Screen =>
-  s === 'thread' ? 'messages' : s.startsWith('contact:') ? 'contacts' : 'home';
-const tabsOf = (s: Screen) => s === 'recents' || s === 'voicemail' || s === 'contacts';
+
+/** Цвета сетки «Menu» на главном экране: девять глянцевых квадратиков. */
+const MENU_DOTS = [
+  '#3a8fe0',
+  '#e0602a',
+  '#e8b020',
+  '#3c9a1c',
+  '#8a4bc0',
+  '#d0302a',
+  '#20a0a0',
+  '#e07ab0',
+  '#6a7f96',
+];
+
+/** Откуда на экран пришли — туда «Back»: переписка — к списку, карточка — к контактам, списки — в меню или на главный. */
+const parentOf = (s: Screen, root: 'home' | 'menu'): Screen =>
+  s === 'thread'
+    ? 'messages'
+    : s.startsWith('contact:')
+      ? 'contacts'
+      : s === 'messages' || s === 'voicemail'
+        ? 'menu'
+        : s === 'menu'
+          ? 'home'
+          : root;
+
+/** Доля экрана, из которой раскрывается приложение: середина нажатого значка. */
+function originOf(el: HTMLElement): string {
+  const r = el.getBoundingClientRect();
+  const s = el.closest('.ph-screen')?.getBoundingClientRect();
+  if (!s) return '50% 50%';
+  const pct = (v: number, from: number, size: number) =>
+    `${(((v - from) / size) * 100).toFixed(0)}%`;
+  return `${pct(r.left + r.width / 2, s.left, s.width)} ${pct(r.top + r.height / 2, s.top, s.height)}`;
+}
+
+/** Значок уведомления экрана блокировки: пропущенный вызов или конверт. */
+const NoteIcon = ({ title }: { title: string }) =>
+  /missed/i.test(title) ? (
+    <svg className="ph-note-ic ph-note-call" viewBox="0 0 12 12" aria-hidden>
+      <circle cx="6" cy="6" r="4.6" />
+      <path d="M3.2 8.8 8.8 3.2" />
+    </svg>
+  ) : (
+    <svg className="ph-note-ic ph-note-mail" viewBox="0 0 12 12" aria-hidden>
+      <rect x="1.2" y="2.7" width="9.6" height="6.6" />
+      <path d="M1.5 3 6 6.6 10.5 3" />
+    </svg>
+  );
 
 /**
- * Живой экран телефона Габриэля (4c-2; решения автора 11.11 — PH-A, PN-A, CALL-A, EM-A; WM-B —
- * автор 17.11): разметка приклеена к экрану 3D-телефона в руках (Held3D, useScreenAnchor) —
- * щелчок по экрану, камера подъезжает, телефон остаётся той же вещью. Первый раз — код
- * (Passcode), дальше — «slide to unlock» (Slider). Домашний экран — значки только из канона;
- * приложение раскрывается из значка, экраны въезжают сбоку, «назад»; кнопка «домой» — на корпусе
- * модели (phoneHome). Что открыто — сохраняется (`state.phone`). Esc, правая кнопка мимо экрана
- * или щелчок мимо — снова вещь в руках; сеанс живёт, пока экран вплотную.
+ * Живой экран телефона Габриэля (4c-2; решения автора 11.11 — PH-A, PN-A, CALL-A; WM-B — автор
+ * 17.11; вид — ART-105…ART-107, A-292; прогон, этап 12): разметка 240 × 400 приклеена к экрану
+ * 3D-телефона в руках (Held3D, useScreenAnchor) — щелчок по экрану, камера подъезжает, телефон
+ * остаётся той же вещью. Первый раз — код (Passcode), дальше — «slide to unlock» (Slider). Главный
+ * экран — обои L949, часы и нижняя полоса «Call log · Phonebook · Menu»; меню — четыре значка;
+ * приложение раскрывается из значка, экраны въезжают сбоку, внизу — «Back». Кнопка «домой» — на
+ * корпусе модели (phoneHome), из меню выходят ею. Что открыто — сохраняется (`state.phone`). Esc,
+ * правая кнопка мимо экрана или щелчок мимо — снова вещь в руках; сеанс живёт, пока экран вплотную.
  */
 export function PhoneLive() {
   const materials = useGame((g) => g.materials);
@@ -103,6 +115,8 @@ export function PhoneLive() {
   const [screen, setScreen] = useState<Screen>(saved ?? 'home');
   const [dir, setDir] = useState<'open' | 'push' | 'back' | 'none'>('none');
   const [origin, setOrigin] = useState('50% 50%');
+  /** Откуда открыли «Call log» и «Phonebook»: с главного экрана или из меню. */
+  const root = useRef<'home' | 'menu'>('home');
   const started = useGame((g) => g.state?.started);
   const [now, setNow] = useState(() => gameNow(started));
   useEffect(() => {
@@ -111,6 +125,7 @@ export function PhoneLive() {
   }, [started]);
   const { onUp, button } = useSelectionCard('phone-to-folder', 'phone');
   useFindOnScreen('.held-screen', true);
+  const wall = usePhoneImage('wall');
   const zoomed = useRef(false);
   useEffect(
     () => () => {
@@ -131,15 +146,32 @@ export function PhoneLive() {
     setScreen(s);
   };
   const unlocked = !!content && session;
+
+  // Открыт на словах выписки или поиска — на том экране, где они стоят.
+  const find = useGame((g) => g.find);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: только когда пришли слова
+  useEffect(() => {
+    if (!unlocked || !content || !find || (find.for && find.for !== 'L540')) return;
+    const where = screensWith(content, find.q);
+    const first = where[0];
+    if (first && !where.includes(screen)) {
+      setDir('none');
+      setScreen(first);
+    }
+  }, [find, unlocked, content]);
+
   // Кнопка «домой» на корпусе (3D) — на главный экран.
   phoneHome.go = () => unlocked && screen !== 'home' && go('home', 'back');
   // Зелёная кнопка на корпусе — журнал звонков: раскрывается от неё, как приложение из значка.
   phoneHome.calls = () => {
     if (!unlocked || screen === 'recents') return;
+    root.current = screen === 'menu' ? 'menu' : 'home';
     setOrigin('22% 100%');
     go('recents', 'open');
   };
-  const date = `${DAYS[now.getDay()]}, ${MONTHS[now.getMonth()]} ${now.getDate()}`;
+  const date = phoneDate(now);
+  const wallStyle = wall ? { backgroundImage: `url(${wall.src})` } : undefined;
+  const wallClass = `ph-wall${wall ? '' : ' ph-wall-none'}`;
 
   // Крупный план обоев экрана блокировки (L949) — на самом телефоне (DV-A).
   const zoomWallpaper = () => {
@@ -153,29 +185,43 @@ export function PhoneLive() {
       });
   };
 
+  const open = (a: (typeof APPS)[number], from: 'home' | 'menu', el: HTMLElement) => {
+    root.current = from;
+    setOrigin(originOf(el));
+    go(a.screen, 'open');
+  };
+
   let inner: React.ReactNode;
   if (!unlocked) {
     inner = (
       <div className="ph-lock" data-testid="phone-lock">
         <button
           type="button"
-          className="ph-wallpaper"
+          className={`${wallClass} ph-wallpaper`}
+          style={wallStyle}
           aria-label="Обои экрана блокировки"
           tabIndex={-1}
           onDoubleClick={zoomWallpaper}
           onWheel={(e) => e.deltaY < 0 && zoomWallpaper()}
         />
-        <div className="ph-lock-clock">
-          <div className="ph-lock-time">{hhmm(now)}</div>
-          <div className="ph-lock-date">{date}</div>
+        <div className="ph-lock-top">
+          <span className="ph-lock-time">{hhmm(now)}</span>
+          <span className="ph-lock-date">{date}</span>
         </div>
         <ul className="ph-notes" data-testid="phone-notifications">
-          {lock.notifications.map((n) => (
-            <li key={n.title}>
-              <b>{n.title}</b>
-              {n.when && <span>{n.when}</span>}
-            </li>
-          ))}
+          {lock.notifications.map((n) => {
+            const { who, what } = noteParts(n.title);
+            return (
+              <li key={n.title}>
+                <NoteIcon title={n.title} />
+                <span className="ph-note-text">
+                  <b>{who}</b>
+                  {what}
+                </span>
+                {n.when && <span className="ph-note-when">{n.when}</span>}
+              </li>
+            );
+          })}
         </ul>
         {content ? (
           <div className="ph-lock-bottom">
@@ -189,30 +235,62 @@ export function PhoneLive() {
   } else if (screen === 'home' || !content) {
     inner = (
       <div className={`ph-home ph-anim-${dir}`} data-testid="phone-home">
-        <div className="ph-grid">
-          {APPS.map((a) => (
+        <div className={wallClass} style={wallStyle} />
+        <div className="ph-home-clock">
+          <div className="ph-home-time">{hhmm(now)}</div>
+          <div className="ph-home-date">{date}</div>
+        </div>
+        <div className="ph-dock">
+          {APPS.slice(0, 2).map((a) => (
             <button
               key={a.id}
               type="button"
-              className="ph-app"
+              className="ph-dock-btn"
               data-testid={`phone-app-${a.label}`}
-              onClick={(e) => {
-                const r = e.currentTarget.getBoundingClientRect();
-                const s = e.currentTarget.closest('.ph-screen')?.getBoundingClientRect();
-                if (s)
-                  setOrigin(
-                    `${(((r.left + r.width / 2 - s.left) / s.width) * 100).toFixed(0)}% ${(((r.top + r.height / 2 - s.top) / s.height) * 100).toFixed(0)}%`,
-                  );
-                go(a.screen, 'open');
-              }}
+              onClick={(e) => open(a, 'home', e.currentTarget)}
             >
-              <span className={`ph-icon ph-icon-${a.id}`} aria-hidden>
-                {ICONS[a.id]}
-              </span>
-              <span className="ph-app-label">{a.label}</span>
+              <PhoneIcon name={a.id} size={32} />
+              <span>{a.label}</span>
             </button>
           ))}
+          <button
+            type="button"
+            className="ph-dock-btn"
+            data-testid="phone-app-Menu"
+            onClick={(e) => {
+              setOrigin(originOf(e.currentTarget));
+              go('menu', 'open');
+            }}
+          >
+            <span className="ph-menu-dots" aria-hidden>
+              {MENU_DOTS.map((c) => (
+                <i key={c} style={{ backgroundColor: c }} />
+              ))}
+            </span>
+            <span>Menu</span>
+          </button>
         </div>
+      </div>
+    );
+  } else if (screen === 'menu') {
+    inner = (
+      <div
+        className={`ph-menu ph-anim-${dir}`}
+        style={{ transformOrigin: origin }}
+        data-testid="phone-menu"
+      >
+        {APPS.map((a) => (
+          <button
+            key={a.id}
+            type="button"
+            className="ph-menu-btn"
+            data-testid={`phone-menu-${a.label}`}
+            onClick={(e) => open(a, 'menu', e.currentTarget)}
+          >
+            <PhoneIcon name={a.id} size={48} />
+            <span>{a.label}</span>
+          </button>
+        ))}
       </div>
     );
   } else {
@@ -225,18 +303,10 @@ export function PhoneLive() {
         data-screen={screen}
         data-testid={`phone-screen-${contact ? 'contact' : screen}`}
       >
-        <div className="ph-nav">
-          <button
-            type="button"
-            className="ph-back"
-            data-testid="phone-back"
-            onClick={() => go(parentOf(screen), 'back')}
-          >
-            ‹ {parentOf(screen) === 'home' ? 'Home' : TITLE[parentOf(screen)]}
-          </button>
-          <span className="ph-nav-title">{contact ?? TITLE[screen]}</span>
+        <div className="ph-head" data-testid="phone-title">
+          {contact ?? TITLE[screen]}
         </div>
-        <div className="ph-content">
+        <div className={`ph-content${screen === 'thread' ? ' ph-content-thread' : ''}`}>
           {screen === 'recents' && <Recents p={content} />}
           {screen === 'voicemail' && <VoicemailList p={content} />}
           {screen === 'contacts' && <ContactList p={content} go={(s) => go(s)} />}
@@ -244,25 +314,16 @@ export function PhoneLive() {
           {screen === 'messages' && <Conversations p={content} go={(s) => go(s)} />}
           {screen === 'thread' && <Thread p={content} />}
         </div>
-        {tabsOf(screen) && (
-          <div className="ph-tabs">
-            {(['recents', 'contacts', 'voicemail'] as const).map((t) => (
-              <button
-                key={t}
-                type="button"
-                className={screen === t ? 'ph-tab-on' : undefined}
-                data-testid={`phone-tab-${t}`}
-                onClick={() => {
-                  setDir('none');
-                  setScreen(t);
-                }}
-              >
-                <span className={`ph-tab-ico ph-tab-${t}`} aria-hidden />
-                {TITLE[t]}
-              </button>
-            ))}
-          </div>
-        )}
+        <div className="ph-foot">
+          <button
+            type="button"
+            className="ph-back"
+            data-testid="phone-back"
+            onClick={() => go(parentOf(screen, root.current), 'back')}
+          >
+            Back
+          </button>
+        </div>
       </div>
     );
   }
@@ -282,11 +343,21 @@ export function PhoneLive() {
           <i />
           <i />
           <i />
+          <i />
+        </span>
+        <span className="ph-net">E</span>
+        {lock.notifications.length > 0 && (
+          <svg className="ph-mail" viewBox="0 0 12 9" data-testid="phone-mail" aria-hidden>
+            <rect x="0.6" y="0.6" width="10.8" height="7.8" />
+            <path d="M1 1 6 5 11 1" />
+          </svg>
+        )}
+        <span className="ph-battery">
+          <i />
         </span>
         <span className="ph-status-time" data-testid="phone-clock">
           {hhmm(now)}
         </span>
-        <span className="ph-battery" />
       </div>
       <div className="ph-stage">{inner}</div>
       {/* Кнопки у выделения («На стену», «В заключение») — поверх страницы: внутри экрана их бы масштабировало. */}

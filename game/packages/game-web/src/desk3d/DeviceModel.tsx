@@ -6,6 +6,7 @@ import { LAPTOP_OPTS, PEN_OPTS } from '../hold/props/opts.ts';
 import { roomLight } from '../hold/props/roomLight.ts';
 import { type PropGroup, type PropOpts, propMedia } from '../hold/props/useProp.ts';
 import { warmLockBg } from '../laptop/lockBg.ts';
+import { warmPhoneImages } from '../phone/images.ts';
 import { roomShownOnce } from '../room/shown.ts';
 import { deskPatch, deskPatchFlat, loadDeskLight, sceneKey, type ThingLight } from './deskLight.ts';
 
@@ -49,7 +50,11 @@ export const DESK_MODELS: Record<string, Look> = {
   },
   '48': {
     thing: 'phone-48',
-    load: () => import('../hold/phone48/phone48.js').then((m) => m.buildPhone48 as Build),
+    load: () => {
+      // Обои и значки экрана — заранее, вместе с моделью: в руках экран сразу с картинкой.
+      warmPhoneImages();
+      return import('../hold/phone48/phone48.js').then((m) => m.buildPhone48 as Build);
+    },
     rot: [0, 0, 0],
   },
   '24': {

@@ -1,40 +1,50 @@
-/* Телефон Габриэля экраном к игроку (4c-2). Устройство интерфейса — как у сенсорных смартфонов
-   2009 года (строка состояния, часы и уведомления на экране блокировки, клавиатура 3 × 4, сетка
-   значков, навигационная полоса с «‹ назад», вкладки внизу, пузыри сообщений); оформление своё,
-   без копирования марок. */
+/* Телефон Габриэля экраном к игроку (4c-2; вид — ART-105…ART-107, прогон, этап 12). Экран 240 × 400,
+   как у сенсорных телефонов 2009 года: чёрная строка состояния с жёлтым временем, фиолетовая шапка и
+   нижняя полоса «Back» (градиент M-1), белые списки со значком слева, объёмные значки без плашек,
+   чёрная глянцевая полоса на главном экране; оформление своё, без марок. Размеры — в точках экрана. */
 
 .ph-screen {
+  --ph-m1: linear-gradient(#6c4486, #482c62 55%, #3c2452);
+  --ph-m1-edge: #9270ae;
   position: relative;
   overflow: hidden;
   background: #000;
   color: #111;
-  font: 15px / 1.3 var(--font-os);
+  font: 13px / 1.25 var(--font-os);
   user-select: none;
+}
+.ph-screen button {
+  font-family: inherit;
 }
 .ph-screen [data-material],
 .ph-screen [data-material] * {
   user-select: text;
 }
+.ph-screen [data-material] button,
+.ph-screen [data-material] button * {
+  user-select: none;
+}
+
+/* ── Строка состояния: сигнал, «E», конверт, батарея, время жёлтым ── */
 .ph-status {
   position: absolute;
   inset: 0 0 auto;
   z-index: 5;
-  height: 20px;
+  height: 16px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 6px;
-  background: rgb(0 0 0 / 70%);
+  gap: 5px;
+  padding: 0 4px;
+  background: #000;
   color: #fff;
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 700;
 }
 .ph-signal {
   display: flex;
   align-items: flex-end;
   gap: 1px;
-  height: 10px;
-  width: 40px;
+  height: 11px;
 }
 .ph-signal i {
   width: 3px;
@@ -52,177 +62,227 @@
 .ph-signal i:nth-child(4) {
   height: 9px;
 }
+.ph-signal i:nth-child(5) {
+  height: 11px;
+}
+.ph-net {
+  padding: 0 2px;
+  border: 1px solid #fff;
+  font-size: 9px;
+  line-height: 9px;
+}
+.ph-mail {
+  width: 12px;
+  height: 9px;
+  margin-left: auto;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.2;
+}
 .ph-battery {
   position: relative;
-  width: 22px;
-  height: 10px;
-  margin-left: 18px;
+  width: 18px;
+  height: 9px;
   border: 1px solid #fff;
-  border-radius: 2px;
-  background:
-    linear-gradient(90deg, #fff 70%, transparent 70%) 1px 1px / calc(100% - 2px) calc(100% - 2px)
-    no-repeat;
 }
-.ph-battery::after {
-  content: "";
+.ph-net + .ph-battery {
+  margin-left: auto;
+}
+.ph-battery i {
   position: absolute;
-  right: -3px;
-  top: 2px;
-  width: 2px;
-  height: 4px;
+  inset: 1px auto 1px 1px;
+  width: 11px;
   background: #fff;
+}
+.ph-status-time {
+  color: #ffcc33;
 }
 .ph-stage {
   position: absolute;
-  inset: 20px 0 0;
+  inset: 16px 0 0;
   overflow: hidden;
+}
+
+/* ── Обои: фото L949 (позиция и масштаб — как на образце: лицо и глаза открыты) ── */
+.ph-wall {
+  position: absolute;
+  /* От верха экрана, а не от строки состояния: место фото — как на образце. */
+  inset: -16px 0 0;
+  border: 0;
+  padding: 0;
+  background: #2a221a center 18% / 118% auto no-repeat;
+}
+/* Нет файла обоев — жёлтая стена и силуэт рисуются кодом. */
+.ph-wall-none {
+  background:
+    radial-gradient(ellipse 20% 11% at 56% 36%, rgb(40 26 14 / 55%) 0 98%, transparent 100%),
+    radial-gradient(ellipse 34% 30% at 54% 74%, rgb(60 44 26 / 45%) 0 98%, transparent 100%),
+    linear-gradient(#e0bb45, #a9842a);
+}
+.ph-wallpaper {
+  cursor: zoom-in;
 }
 
 /* ── Экран блокировки ───────────────────────────────────────── */
 .ph-lock {
   position: absolute;
   inset: 0;
-  display: flex;
-  flex-direction: column;
 }
-/* Обои: смеющаяся женщина у жёлтой стены (L949) — фото придёт на этапе изготовления. */
-.ph-wallpaper {
-  position: absolute;
-  inset: 0;
-  border: 0;
-  padding: 0;
-  cursor: zoom-in;
-  background:
-    radial-gradient(ellipse 22% 13% at 50% 42%, rgb(60 40 20 / 40%) 0 98%, transparent 100%),
-    radial-gradient(ellipse 30% 24% at 50% 70%, rgb(60 40 20 / 35%) 0 98%, transparent 100%),
-    linear-gradient(#e0bb45, #a9842a);
-}
-.ph-lock-clock {
+.ph-lock-top {
   position: relative;
-  padding: 8px 0 10px;
-  background: rgb(0 0 0 / 50%);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 2px 8px 0;
   color: #fff;
-  text-align: center;
   pointer-events: none;
 }
 .ph-lock-time {
-  font-size: 46px;
-  font-weight: 200;
-  line-height: 1;
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.15;
+  text-shadow: 0 1px 3px #000;
 }
 .ph-lock-date {
-  margin-top: 4px;
-  font-size: 14px;
+  padding-bottom: 5px;
+  color: #eee;
+  font-size: 10px;
+  text-shadow: 0 1px 2px #000;
 }
 .ph-notes {
   position: relative;
-  margin: 8px 12px 0;
+  margin: 0;
   padding: 0;
   list-style: none;
   pointer-events: none;
 }
 .ph-notes li {
   display: flex;
-  flex-direction: column;
-  margin-bottom: 6px;
-  padding: 7px 10px;
-  border-radius: 8px;
-  background: rgb(0 0 0 / 60%);
+  align-items: center;
+  gap: 6px;
+  margin: 3px 8px 0;
+  padding: 4px 8px;
+  border: 1px solid #666;
+  border-radius: 5px;
+  background: linear-gradient(rgb(58 58 58 / 80%), rgb(10 10 10 / 80%));
   color: #fff;
-  font-size: 13px;
+  font-size: 10.5px;
+  white-space: nowrap;
 }
-.ph-notes span {
-  opacity: 0.75;
-  font-size: 11px;
+.ph-note-ic {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  fill: none;
+  stroke-width: 1.3;
+}
+.ph-note-call {
+  stroke: #ff5a4f;
+}
+.ph-note-mail {
+  stroke: #7fc0ff;
+}
+.ph-note-when {
+  margin-left: auto;
+  color: #b9b9b9;
+  font-size: 9px;
 }
 .ph-lock-bottom {
   position: absolute;
   inset: auto 0 0;
-  padding: 14px 18px;
-  background: rgb(0 0 0 / 60%);
+  padding: 26px 20px 12px;
+  background: linear-gradient(transparent, rgb(0 0 0 / 67%) 30%, rgb(0 0 0 / 80%));
 }
 
-/* Ввод кода: «Enter passcode», четыре клетки, клавиатура 3 × 4. */
+/* Ввод кода: затемнение снизу, «Enter passcode», четыре точки, клавиши 3 × 4. */
 .ph-pass {
   position: absolute;
   inset: auto 0 0;
-  padding: 10px 0 0;
-  background: rgb(14 16 20 / 88%);
+  background: linear-gradient(transparent, rgb(0 0 0 / 67%) 18%, rgb(0 0 0 / 80%));
   color: #fff;
   text-align: center;
 }
 .ph-pass-title {
-  font-size: 15px;
+  height: 29px;
+  padding: 10px 0 3px;
+  font-size: 12px;
+  line-height: 16px;
 }
 .ph-dots {
   display: flex;
   justify-content: center;
-  gap: 12px;
-  margin: 6px 0 8px;
+  gap: 9px;
+  padding-bottom: 5px;
 }
 .ph-dots span {
-  width: 30px;
-  height: 30px;
-  border: 1px solid #9aa3ad;
-  border-radius: 4px;
-  background: #fff;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid #fff;
+  border-radius: 50%;
 }
 .ph-dots .ph-dot-on {
-  background: radial-gradient(circle, #111 0 6px, #fff 6.5px);
+  background: #fff;
 }
 .ph-dots-wrong {
   animation: ph-shake 0.35s;
 }
 @keyframes ph-shake {
   25% {
-    translate: -8px 0;
+    translate: -6px 0;
   }
   75% {
-    translate: 8px 0;
+    translate: 6px 0;
   }
 }
 .ph-keypad {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 1px;
-  background: #555a62;
+  gap: 3px;
+  padding: 0 22px 8px;
 }
 .ph-key {
-  height: 44px;
-  border: 0;
-  background: linear-gradient(#f4f5f7, #c9cdd3);
-  color: #111;
-  font: 700 24px var(--font-os);
+  height: 26px;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 3px;
+  padding: 3px 0 0;
+  border: 1px solid rgb(102 102 102 / 67%);
+  border-radius: 4px;
+  background: linear-gradient(rgb(59 59 59 / 85%), rgb(17 17 17 / 87%));
+  color: #fff;
 }
 .ph-key:active {
-  background: linear-gradient(#5d8fd8, #2d5fa8);
-  color: #fff;
+  background: linear-gradient(rgb(108 68 134 / 95%), rgb(60 36 82 / 95%));
 }
-.ph-key-text {
-  font-size: 14px;
-  background: linear-gradient(#6a7078, #4a5058);
-  color: #fff;
+.ph-key-digit {
+  font-size: 16px;
+  line-height: 18px;
 }
-.ph-key[aria-disabled="true"] {
-  cursor: default;
+.ph-key-abc {
+  color: #aaa;
+  font-size: 8px;
+}
+.ph-key-abc:empty {
+  display: none;
 }
 
 /* «slide to unlock»: дорожка и ползунок; надпись переливается. */
 .ph-slide {
   position: relative;
-  height: 46px;
-  border: 1px solid #555;
-  border-radius: 10px;
-  background: linear-gradient(#1b1c1f, #33353a);
+  height: 34px;
+  border: 1px solid #666;
+  border-radius: 6px;
+  background: linear-gradient(rgb(27 28 31 / 90%), rgb(51 53 58 / 90%));
 }
 .ph-slide-text {
   position: absolute;
-  inset: 0 0 0 60px;
+  inset: 0 0 0 46px;
   display: grid;
   place-items: center;
   color: transparent;
-  font-size: 18px;
-  background: linear-gradient(90deg, #777 0 40%, #fff 50%, #777 60% 100%) 0 0 / 200% 100%;
+  font-size: 13px;
+  background: linear-gradient(90deg, #888 0 40%, #fff 50%, #888 60% 100%) 0 0 / 200% 100%;
   background-clip: text;
   animation: ph-shine 2.4s linear infinite;
   pointer-events: none;
@@ -239,76 +299,119 @@
   position: absolute;
   left: 3px;
   top: 3px;
-  width: 58px;
-  height: 38px;
+  width: 44px;
+  height: 26px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 4px;
   background: linear-gradient(#fbfbfb, #b9bcc1);
   color: #555;
-  font-size: 20px;
+  font-size: 15px;
   cursor: grab;
   transition: translate 0.25s ease-out;
 }
 
-/* ── Домашний экран ─────────────────────────────────────────── */
+/* ── Главный экран: обои, часы плашкой, чёрная глянцевая полоса ── */
 .ph-home {
   position: absolute;
   inset: 0;
-  padding: 16px 10px;
-  background: linear-gradient(160deg, #1f3550, #0b1422);
 }
-.ph-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 18px 6px;
+.ph-home-clock {
+  position: absolute;
+  right: 8px;
+  top: 12px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 67%);
+  color: #fff;
+  text-align: right;
 }
-.ph-app {
+.ph-home-time {
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.15;
+}
+.ph-home-date {
+  color: #ddd;
+  font-size: 11px;
+}
+.ph-dock {
+  position: absolute;
+  inset: auto 0 0;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  border-top: 1px solid #888;
+  background: linear-gradient(#5a5a5a, #1a1a1a 50%, #000);
+}
+.ph-dock-btn {
+  flex: 1;
+  height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  justify-content: center;
+  gap: 1px;
+  padding: 0;
   border: 0;
   background: none;
   color: #fff;
-  cursor: pointer;
+  font-size: 10px;
+  font-weight: 700;
 }
-.ph-icon {
-  position: relative;
-  width: 57px;
-  height: 57px;
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 2px 4px rgb(0 0 0 / 50%);
+.ph-dock-btn:active,
+.ph-menu-btn:active {
+  filter: brightness(1.35);
 }
-/* Блик сверху, как у значков того времени. */
-.ph-icon::before {
-  content: "";
+.ph-ic {
+  flex: none;
+  object-fit: contain;
+}
+.ph-ic-draw {
+  fill: #fff;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 70%));
+}
+.ph-menu-dots {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  grid-template-columns: repeat(3, 8px);
+  place-content: center;
+  gap: 2px;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 67%));
+}
+.ph-menu-dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  background-image: radial-gradient(circle at 30% 30%, rgb(255 255 255 / 60%), transparent 50%);
+}
+
+/* ── Меню: четыре значка на фиолетовом; выходят средней кнопкой корпуса ── */
+.ph-menu {
   position: absolute;
-  inset: 0 0 50%;
-  background: linear-gradient(rgb(255 255 255 / 45%), rgb(255 255 255 / 10%));
-  border-radius: 12px 12px 50% 50% / 12px 12px 18% 18%;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  align-content: start;
+  gap: 24px 0;
+  padding: 40px 18px 0;
+  background: radial-gradient(ellipse at 60% 11%, #8c5fa8, #4c2e66 50%, #1d1028);
 }
-.ph-icon-phone {
-  background: linear-gradient(#7bd35b, #2f8e1f);
-}
-.ph-icon-messages {
-  background: linear-gradient(#8fd96b, #3c9a2a);
-}
-.ph-icon-contacts {
-  background: linear-gradient(#d8c8a8, #8f7a58);
-}
-.ph-icon svg {
-  position: absolute;
-  inset: 12px;
-  width: 33px;
-  height: 33px;
-}
-.ph-app-label {
+.ph-menu-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
   font-size: 11px;
+  font-weight: 700;
   text-shadow: 0 1px 2px #000;
 }
 
-/* ── Приложения ─────────────────────────────────────────────── */
+/* ── Приложения: шапка, содержимое, нижняя полоса «Back» ── */
 .ph-app-screen {
   position: absolute;
   inset: 0;
@@ -316,259 +419,317 @@
   flex-direction: column;
   background: #fff;
 }
-.ph-nav {
+.ph-head,
+.ph-foot {
   flex: none;
-  position: relative;
-  height: 44px;
+  height: 30px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(#8ea3c0, #5f7697);
-  border-bottom: 1px solid #3f5574;
+  background: var(--ph-m1);
   color: #fff;
-  text-shadow: 0 -1px 0 rgb(0 0 0 / 40%);
 }
-.ph-nav-title {
-  font-size: 19px;
+.ph-head {
+  border-bottom: 1px solid var(--ph-m1-edge);
+  font-size: 15px;
   font-weight: 700;
+  text-shadow: 0 1px 1px rgb(0 0 0 / 53%);
+}
+.ph-foot {
+  border-top: 1px solid var(--ph-m1-edge);
 }
 .ph-back {
-  position: absolute;
-  left: 6px;
-  top: 7px;
-  height: 30px;
-  padding: 0 10px 0 8px;
-  border: 1px solid #3f5574;
-  border-radius: 6px 8px 8px 6px;
-  background: linear-gradient(#7d93b2, #4f6688);
+  flex: 1;
+  height: 100%;
+  border: 0;
+  background: none;
   color: #fff;
-  font: 700 12px var(--font-os);
+  font-size: 11px;
+  font-weight: 700;
+}
+.ph-back:active {
+  background: rgb(255 255 255 / 14%);
 }
 .ph-content {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  scrollbar-width: thin;
 }
+.ph-content-thread {
+  background: #eef0f3;
+}
+
+/* Списки: значок слева, имя, вторая строка серым, дата справа. */
 .ph-list {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .ph-row {
-  position: relative;
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 10px;
-  border-bottom: 1px solid #e0e0e0;
+  border-bottom: 1px solid #e4e4e4;
 }
+.ph-row-flat,
 .ph-row-hit {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  width: 100%;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.ph-row-tall {
-  flex-direction: column;
-  align-items: stretch;
-}
-.ph-row-main {
-  flex: 1;
-  font-size: 17px;
-  font-weight: 700;
-}
-.ph-missed {
-  color: #d22;
-}
-.ph-row-sub {
-  margin-right: 8px;
-  color: #888;
-  font-size: 13px;
-}
-.ph-row-side {
-  color: #3769c2;
-  font-size: 13px;
-}
-.ph-row-snippet {
-  width: 100%;
-  padding-bottom: 6px;
-  overflow: hidden;
-  color: #777;
-  font-size: 13px;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.ph-chevron {
-  color: #aaa;
-  font-size: 22px;
-}
-.ph-vm-body {
-  padding: 0 0 10px;
-}
-.ph-transcript {
-  margin: 6px 0 0;
-  font-size: 13px;
-}
-.ph-note {
-  color: #999;
-  font-size: 11px;
-}
-.ph-play {
   display: flex;
   align-items: center;
   gap: 8px;
+  width: 100%;
+  min-height: 43px;
+  padding: 6px 8px;
 }
-.ph-play-btn {
-  width: 30px;
-  height: 30px;
-  border: 1px solid #9aa3ad;
-  border-radius: 50%;
-  background: linear-gradient(#fff, #d8dbe0);
-  font-size: 12px;
+.ph-row-hit {
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
 }
-.ph-play-track {
+.ph-row-hit:active {
+  background: #e9e1ee;
+}
+.ph-row-open {
+  background: #f1ecf4;
+}
+.ph-row-ic {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+.ph-missed-ic {
+  fill: none;
+  stroke: #c8281e;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ph-person {
+  fill: #8f96a0;
+}
+.ph-row-text {
   flex: 1;
-  height: 6px;
-  border-radius: 3px;
-  background: #d4d8de;
-  overflow: hidden;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
-.ph-play-track span {
+.ph-row-main {
+  color: #111;
+  font-size: 13px;
+}
+.ph-missed {
+  color: #b0241b;
+}
+.ph-row-sub {
+  color: #767676;
+  font-size: 10.5px;
+}
+.ph-row-snippet {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ph-row-side {
+  flex: none;
+  color: #767676;
+  font-size: 10px;
+}
+
+/* Плеер записи: время слева и справа, тонкая шкала с рисочкой, две круглые кнопки. */
+.ph-vm-body {
+  padding: 0 10px 8px;
+}
+.ph-times {
+  display: flex;
+  justify-content: space-between;
+  color: #6e6e6e;
+  font-size: 9.5px;
+}
+.ph-track {
+  display: block;
+  width: 100%;
+  height: 13px;
+  padding: 5px 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.ph-track-line {
+  position: relative;
+  display: block;
+  height: 3px;
+  background: #d6d0e0;
+}
+.ph-track-fill {
   display: block;
   height: 100%;
-  background: #3769c2;
+  background: #6a4a92;
 }
-.ph-play-time {
-  color: #666;
-  font-size: 11px;
+.ph-track-tick {
+  position: absolute;
+  top: -3px;
+  width: 3px;
+  height: 9px;
+  margin-left: -1px;
+  background: #46306a;
 }
-.ph-card {
-  padding: 18px 14px;
-  background: linear-gradient(#e4e8ee, #f6f7f9);
-  min-height: 100%;
+.ph-vm-btns {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 1px;
 }
-.ph-card-pic {
-  width: 64px;
-  height: 64px;
+.ph-round {
+  width: 26px;
+  height: 26px;
   display: grid;
   place-items: center;
-  border: 2px solid #fff;
-  border-radius: 8px;
-  background: #b9c2cf;
-  color: #fff;
-  font-size: 30px;
-  font-weight: 700;
+  padding: 0;
+  border: 1px solid #a9aeb5;
+  border-radius: 50%;
+  background: linear-gradient(#fff, #d6d9de);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 20%);
+  line-height: 0;
+}
+.ph-round:active {
+  background: linear-gradient(#d6d9de, #fff);
+}
+.ph-round svg,
+.ph-voice svg {
+  fill: #444;
+}
+/* То, что звучит: субтитр под плеером; пометка о голосе — отдельной мелкой строкой. */
+.ph-sub {
+  margin: 6px 0 0;
+  min-height: 29px;
+  color: #111;
+  font-size: 11.5px;
+  line-height: 1.25;
+}
+.ph-sub-note {
+  display: block;
+  margin-bottom: 2px;
+  color: #6e6e6e;
+  font-size: 9.5px;
+  font-style: italic;
+}
+
+/* Карточка контакта. */
+.ph-card-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-bottom: 1px solid #e4e4e4;
+  background: #f4f1f6;
+}
+.ph-card-pic {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #c9c2d2;
+  border-radius: 4px;
+  background: linear-gradient(#fff, #e6e3ea);
+}
+.ph-card-pic .ph-row-ic {
+  width: 30px;
+  height: 30px;
 }
 .ph-card-name {
-  margin: 8px 0 16px;
-  font-size: 22px;
+  font-size: 15px;
   font-weight: 700;
 }
 .ph-card-field {
   display: flex;
-  gap: 12px;
-  margin-bottom: 8px;
-  padding: 10px 12px;
-  border: 1px solid #cfd4db;
-  border-radius: 8px;
-  background: #fff;
-  font-size: 16px;
+  flex-direction: column;
+  padding: 7px 10px;
+  border-bottom: 1px solid #e4e4e4;
+  font-size: 13px;
 }
 .ph-card-field span {
-  min-width: 52px;
-  color: #3769c2;
-  font-size: 13px;
-  font-weight: 700;
+  color: #767676;
+  font-size: 10.5px;
 }
+
+/* Переписка: облачка с хвостиком — одна фигура, без шва. */
 .ph-thread {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-height: 100%;
-  padding: 10px 8px;
-  background: #dbe2ec;
-}
-.ph-msg {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  max-width: 82%;
-}
-.ph-msg-mine {
-  align-self: flex-end;
-  align-items: flex-end;
+  padding: 4px 0;
 }
 .ph-bubble {
-  padding: 7px 11px;
-  border-radius: 16px;
-  background: linear-gradient(#f6f6f6, #dedede);
-  font-size: 14px;
-  box-shadow: 0 1px 1px rgb(0 0 0 / 20%);
+  scroll-margin: 6px;
+  --b-fill: #fff;
+  --b-edge: #b8bec6;
+  position: relative;
+  margin: 6px 44px 6px 14px;
+  padding: 5px 7px;
+  border: 1px solid var(--b-edge);
+  border-radius: 7px;
+  background: var(--b-fill);
+  color: #111;
+  font-size: 11.5px;
 }
-.ph-msg-mine .ph-bubble {
-  background: linear-gradient(#c8f2a6, #8fd25c);
+.ph-bubble-mine {
+  --b-fill: #f8e3a0;
+  --b-edge: #c9a94a;
+  margin: 6px 14px 6px 44px;
 }
-.ph-msg-when {
-  margin: 1px 6px 0;
-  color: #6b7480;
-  font-size: 10px;
+.ph-tail {
+  position: absolute;
+  top: 8px;
+  left: -8px;
+  overflow: visible;
+  transform: scaleX(-1);
+}
+.ph-bubble-mine .ph-tail {
+  left: auto;
+  right: -8px;
+  transform: none;
+}
+.ph-tail-edge {
+  fill: var(--b-fill);
+  stroke: var(--b-edge);
+  stroke-width: 1;
+}
+.ph-tail-join {
+  fill: var(--b-fill);
+}
+.ph-bubble-when {
+  margin-top: 2px;
+  color: #767676;
+  font-size: 9px;
+  text-align: right;
 }
 .ph-voice {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
   border: 0;
   background: none;
-  font: inherit;
-  font-weight: 700;
+  color: #111;
+  font-size: 11.5px;
   cursor: pointer;
 }
 .ph-voice-body {
-  margin-top: 6px;
+  margin-top: 4px;
 }
-.ph-tabs {
-  flex: none;
-  height: 49px;
-  display: flex;
-  background: linear-gradient(#3a3a3a, #111);
+/* Фразы голосового — до трёх строк: облачко не прыгает от фразы к фразе. */
+.ph-voice-body .ph-sub-line {
+  display: block;
+  min-height: 43px;
 }
-.ph-tabs button {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 2px;
-  padding-bottom: 3px;
-  border: 0;
-  background: none;
-  color: #999;
-  font: 700 10px var(--font-os);
+.ph-bubble-mine .ph-track-line {
+  background: #dcc77f;
 }
-.ph-tabs .ph-tab-on {
-  margin: 2px;
-  border-radius: 4px;
-  background: rgb(255 255 255 / 14%);
-  color: #fff;
+.ph-bubble-mine .ph-track-fill {
+  background: #8a6d1c;
 }
-.ph-tab-ico {
-  width: 24px;
-  height: 22px;
-  border-radius: 4px;
-  background: currentcolor;
-  opacity: 0.85;
+.ph-bubble-mine .ph-track-tick {
+  background: #5d4a12;
 }
-.ph-tab-recents {
-  border-radius: 50%;
-}
-.ph-tab-voicemail {
-  border-radius: 11px;
-  height: 12px;
-  margin-bottom: 5px;
+.ph-bubble-mine .ph-times,
+.ph-bubble-mine .ph-sub-note,
+.ph-bubble-mine .ph-bubble-when {
+  color: #6b5a25;
 }
 
 /* ── Переходы: приложение раскрывается из значка, экраны въезжают сбоку. ── */

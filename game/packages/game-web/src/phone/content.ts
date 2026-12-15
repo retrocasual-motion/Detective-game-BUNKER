@@ -13,8 +13,8 @@ export interface Message {
   when: string;
   from: string;
   text: string;
-  /** Голосовое: длительность и расшифровка. */
-  voice?: { duration: string; transcript: string };
+  /** Голосовое: длительность, пометка о голосе (как в каноне) и то, что звучит. */
+  voice?: { duration: string; note: string; transcript: string };
 }
 export interface Voicemail {
   when: string;
@@ -38,6 +38,17 @@ export interface LockContent {
   /** Уведомление: текст (как на экране, по-английски) и время, если указано. */
   notifications: { title: string; when: string }[];
 }
+
+/** Экраны телефона: главный, меню, списки, переписка, карточка контакта. */
+export type Screen =
+  | 'home'
+  | 'menu'
+  | 'recents'
+  | 'contacts'
+  | 'voicemail'
+  | 'messages'
+  | 'thread'
+  | `contact:${string}`;
 
 const cells = (line: string) =>
   line
@@ -101,6 +112,10 @@ export function phoneContent(body: string): PhoneContent {
   const lastDay = missed[missed.length - 1]?.day ?? '';
 
   const transcript = /> ([\s\S]+?)(?=\n\n|\n## |$)/.exec(section(body, /^### Голосовое сообщение/));
+  // Пометка о голосе — строка между заголовком и расшифровкой.
+  const voiceNote = (section(body, /^### Голосовое сообщение/).split('\n> ')[0] ?? '')
+    .replace(/\s+/g, ' ')
+    .trim();
   const voiceText = (transcript?.[0] ?? '')
     .split('\n')
     .map((l) => l.replace(/^>\s?/, ''))
@@ -116,7 +131,12 @@ export function phoneContent(body: string): PhoneContent {
       const text = (m?.[3] ?? b).trim();
       const voice = /^голосовое сообщение, (\d+:\d{2})/.exec(text);
       return voice
-        ? { when, from, text: '', voice: { duration: voice[1] ?? '', transcript: voiceText } }
+        ? {
+            when,
+            from,
+            text: '',
+            voice: { duration: voice[1] ?? '', note: voiceNote, transcript: voiceText },
+          }
         : { when, from, text };
     });
 
@@ -133,4 +153,79 @@ export function phoneContent(body: string): PhoneContent {
     thread,
     voicemail,
   };
+}
+
+/** «1:10» → секунды. */
+export const seconds = (mmss: string) => {
+  const [m, sec] = mmss.split(':').map(Number);
+  return (m ?? 0) * 60 + (sec ?? 0);
+};
+
+/** Запись фразами — как идут субтитры: по предложениям. */
+export const phrases = (text: string) =>
+  text
+    .replace(/\s+/g, ' ')
+    .trim()
+    .split(/(?<=[.!?…])\s+/)
+    .filter(Boolean);
+
+/** Доли записи, на которых начинается каждая фраза: фраза звучит долю записи по своей длине. */
+function starts(list: readonly string[]): number[] {
+  const total = list.reduce((n, p) => n + p.length, 0) || 1;
+  let acc = 0;
+  return list.map((p) => {
+    const at = acc;
+    acc += p.length / total;
+    return at;
+  });
+}
+
+/** Фраза, которая звучит на секунде t записи длиной dur. */
+export function phraseAt(text: string, t: number, dur: number): string {
+  const list = phrases(text);
+  const at = starts(list);
+  const pos = Math.min(0.999, Math.max(0, t / Math.max(0.001, dur)));
+  let k = 0;
+  for (let i = 0; i < list.length; i++) if ((at[i] ?? 0) <= pos) k = i;
+  return list[k] ?? '';
+}
+
+const flat = (x: string) => x.toLowerCase().replace(/\s+/g, ' ').trim();
+
+/** На какой секунде записи идут слова (из выписки или поиска); нет таких слов в одной фразе — null. */
+export function phraseTime(text: string, dur: number, words: string): number | null {
+  const q = flat(words);
+  if (!q) return null;
+  const list = phrases(text);
+  const k = list.findIndex((p) => flat(p).includes(q));
+  if (k < 0) return null;
+  // Чуть после начала фразы: на самой границе субтитр ещё прежний.
+  return Math.min(dur, (starts(list)[k] ?? 0) * dur + 0.05);
+}
+
+/**
+ * На каких экранах телефона стоят слова (выписка, поиск): туда телефон и откроется. Проверяется
+ * то, что на экране можно прочесть: имена и номера, сообщения, то, что звучит в записях.
+ */
+export function screensWith(p: PhoneContent, words: string): Screen[] {
+  const q = flat(words);
+  if (!q) return [];
+  const has = (...parts: string[]) => flat(parts.join(' ')).includes(q);
+  const out: Screen[] = [];
+  if (
+    p.thread.some((m) =>
+      has(m.when, m.text, m.voice ? `${m.voice.note} ${m.voice.transcript}` : ''),
+    )
+  )
+    out.push('thread');
+  if (p.voicemail.some((v) => has(v.when, v.duration, v.text))) out.push('voicemail');
+  for (const c of p.contacts)
+    if (has(c.name, c.number, p.ice.startsWith(c.name) ? p.ice : '')) out.push(`contact:${c.name}`);
+  return out;
+}
+
+/** Уведомление экрана блокировки: «Ana — 41 missed calls» → от кого и что. */
+export function noteParts(title: string): { who: string; what: string } {
+  const at = title.indexOf(' — ');
+  return at < 0 ? { who: title, what: '' } : { who: title.slice(0, at), what: title.slice(at) };
 }

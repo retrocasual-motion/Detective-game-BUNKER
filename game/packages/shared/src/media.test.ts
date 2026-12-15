@@ -104,6 +104,12 @@ describe('картинки листов, обрывка и диска (T-38)', (
       path: 'design_ui/pc/gen/LG_bg_mountains_dusk.png',
       type: 'image/png',
     });
+    expect(roomFile('phone_ic_voicemail.png')).toEqual({
+      path: 'design_ui/pc/icons/phone/voicemail.png',
+      type: 'image/png',
+    });
+    for (const n of ['phone_ic_keypad.png', 'phone_ic_calllog.jpg', 'phone_ic_.png'])
+      expect(roomFile(n)).toBeNull();
     expect(roomFile('LG_bg_mountains_dusk.png')).toBeNull();
     expect(roomFile('toString')).toBeNull();
   });

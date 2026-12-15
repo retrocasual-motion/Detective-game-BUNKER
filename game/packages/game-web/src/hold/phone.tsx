@@ -9,7 +9,8 @@ import {
 } from 'three';
 import { gameNow, hhmm } from '../clock.ts';
 import { reducedMotion } from '../motion.ts';
-import { PHONE_PX } from '../phone/PhoneView.tsx';
+import { usePhoneImages } from '../phone/images.ts';
+import { phoneDate } from '../phone/PhoneView.tsx';
 import { phoneHome } from '../phone/phoneHome.ts';
 import { useGame } from '../store.ts';
 import { SETTLED, useAnimate } from './animate.ts';
@@ -37,17 +38,22 @@ import { paintTexture } from './texture.ts';
 /** Охват в руках: телефон стоит лицом к игроку — 104 × 54 мм (как в демо). */
 export const PHONE_FRAME: PropFrame = { size: [0.104, 0.054] };
 
-/**
- * Интерфейс игры — 320 × 480 (2 : 3), экран модели — 40 × 66,6 мм (3 : 5, SC-A): до темы интерфейса
- * телефона он идёт в окне 40 × 60 мм по центру экрана, поля — чёрные.
- */
-const WINDOW: [number, number] = [0.04, (0.04 * PHONE_PX[1]) / PHONE_PX[0]];
+/** Интерфейс игры — 240 × 400 (3 : 5), во весь экран модели 40 × 66,6 мм, без чёрных полей (ART-72). */
+const WINDOW: [number, number] = [
+  PHONE48.screen.x1 - PHONE48.screen.x0,
+  PHONE48.screen.z1 - PHONE48.screen.z0,
+];
 
-/** Вплотную: телефон виден целиком, с кнопками под экраном (окно — 60 из 104 мм корпуса). */
+/**
+ * Вплотную — как на образцах экранов (`S41_*`): экран занимает 0,7 высоты кадра и стоит чуть выше
+ * середины — мелкие строки (время сообщения, вторая строка списка) читаются при 1366 × 768; кнопки
+ * под экраном видны и нажимаются, верх корпуса с динамиком уходит за край кадра.
+ */
 export const PHONE_FOCUS: Focus = {
   name: 'phone',
   track: true,
-  fill: [0.9, (WINDOW[1] / PHONE48.L) * 0.92],
+  fill: [0.9, 0.7],
+  lift: 0.07,
 };
 
 /** В руках телефон чуть повёрнут и наклонён (блик идёт по стеклу): наклон и поворот, рад. */
@@ -83,21 +89,25 @@ export function PhoneModel({
   useTentEnv(env, 0.9);
   const screen = useMemo(() => (dev?.getObjectByName('screen') as Mesh | undefined) ?? null, [dev]);
 
-  // Экран горит: экран блокировки, как на живом экране, — в окне 40 × 60 мм, поля чёрные.
+  // Экран горит: экран блокировки, как на живом экране, — во весь экран модели.
   const unlocked = useGame((g) => g.materials.some((m) => m.id === 'L540'));
   const body48 = useGame((g) => g.materials.find((m) => m.id === '48')?.body ?? '');
   const started = useGame((g) => g.state?.started);
-  const time = hhmm(gameNow(started));
+  const now = gameNow(started);
+  const time = hhmm(now);
+  const date = phoneDate(now);
+  const images = usePhoneImages();
+  const loaded = images.size;
+  // Набор картинок — тот же объект: экран перерисовывается, когда пришла ещё одна.
   const face = useTexture(() => {
-    const s = PHONE48.screen;
-    const [w, h] = [s.x1 - s.x0, s.z1 - s.z0];
-    const k = 0.8 / w;
-    return paintTexture(w * k, h * k, '#000000', (p) => {
-      const win = (p.w * WINDOW[1]) / WINDOW[0];
-      p.ctx.translate(0, (p.h - win) / 2);
-      paintPhoneFace(unlocked, body48, time)({ ...p, h: win });
-    });
-  }, [unlocked, body48, time]);
+    const k = 0.8 / WINDOW[0];
+    return paintTexture(
+      WINDOW[0] * k,
+      WINDOW[1] * k,
+      '#000000',
+      paintPhoneFace(unlocked, body48, time, date, images),
+    );
+  }, [unlocked, body48, time, date, loaded]);
   useEffect(() => {
     if (!dev || !screen) return;
     dev.userData.setScreenTexture(face);

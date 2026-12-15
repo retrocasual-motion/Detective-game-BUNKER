@@ -209,6 +209,13 @@ const SCREEN_PHOTOS: Readonly<Record<string, string>> = {
   'laptop_lock_bg.png': 'design_ui/pc/gen/LG_bg_mountains_dusk.png',
 };
 
+/**
+ * Значки телефона 48 (ART-105 п. 3): «дешёвое 3D» 2009 года, PNG с прозрачностью. Не материалы дела —
+ * отдаются вместе с кадрами комнаты. Нет файла — значок рисуется кодом.
+ */
+export const PHONE_ICONS = ['calllog', 'phonebook', 'messages', 'voicemail'] as const;
+const PHONE_ICON_FILE = /^phone_ic_(calllog|phonebook|messages|voicemail)\.png$/;
+
 /** Файл кадров комнаты по имени: путь в папке медиа и тип; чужое имя — null. */
 export function roomFile(name: string): { path: string; type: string } | null {
   // Фактура пробки вблизи — общая карта демо, лежит рядом с папкой кадров.
@@ -220,6 +227,8 @@ export function roomFile(name: string): { path: string; type: string } | null {
       ? SCREEN_PHOTOS[name]
       : undefined;
   if (mark) return { path: mark, type: 'image/png' };
+  const icon = PHONE_ICON_FILE.exec(name)?.[1];
+  if (icon) return { path: `design_ui/pc/icons/phone/${icon}.png`, type: 'image/png' };
   if (!ROOM_FILE.test(name) && !ROOM_LIVE_FILE.test(name)) return null;
   return {
     path: `${ROOM_MEDIA_DIR}/${name}`,

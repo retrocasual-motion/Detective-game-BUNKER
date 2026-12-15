@@ -8,11 +8,24 @@ const FIELD = 'телефон';
 const typing = (t: EventTarget | null) =>
   t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement;
 
+/** Буквы под цифрами, как на клавишах телефонов. */
+const LETTERS: Readonly<Record<string, string>> = {
+  2: 'abc',
+  3: 'def',
+  4: 'ghi',
+  5: 'jkl',
+  6: 'mno',
+  7: 'pqrs',
+  8: 'tuv',
+  9: 'wxyz',
+};
+
 /**
- * Ввод кода (канон 48): «Enter passcode», четыре точки, цифровая клавиатура 3 × 4, внизу слева —
- * «Emergency» (EM-A: есть, но не работает — звонить с изъятого нельзя, P-7). Четвёртая цифра —
- * проверка; неверно — точки дрожат и гаснут, ничего не стирается (P-4); пять неверных — 2 минуты
- * (LK-A). Цифры можно набрать и с клавиатуры.
+ * Ввод кода (канон 48; вид — ART-106, образец `S41_lock.png`): снизу затемнение, «Enter passcode»,
+ * четыре точки, клавиши 3 × 4 — тёмные полупрозрачные, цифра и мелкие буквы, «⌫»; «Emergency» нет
+ * (A-292). Четвёртая цифра — проверка; неверно — точки дрожат и гаснут, ничего не стирается (P-4);
+ * три неверных подряд — 2 минуты (лимит — из пакета, `attempt_limit`; LK-A): строка отсчёта на месте
+ * «Enter passcode». Цифры можно набрать и с клавиатуры.
  */
 export function Passcode({ onUnlock }: { onUnlock: () => void }) {
   const [code, setCode] = useState('');
@@ -88,30 +101,32 @@ export function Passcode({ onUnlock }: { onUnlock: () => void }) {
         ))}
       </div>
       <div className="ph-keypad">
-        {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
-          <button
-            key={d}
-            type="button"
-            className="ph-key"
-            data-testid={`phone-key-${d}`}
-            onClick={() => press(d)}
-          >
-            {d}
-          </button>
-        ))}
-        <button type="button" className="ph-key ph-key-text" aria-disabled="true" tabIndex={-1}>
-          Emergency
-        </button>
+        {['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0'].map((d) =>
+          d ? (
+            <button
+              key={d}
+              type="button"
+              className="ph-key"
+              data-testid={`phone-key-${d}`}
+              onClick={() => press(d)}
+            >
+              <span className="ph-key-digit">{d}</span>
+              <span className="ph-key-abc" aria-hidden>
+                {LETTERS[d] ?? ''}
+              </span>
+            </button>
+          ) : (
+            <span key="gap" aria-hidden />
+          ),
+        )}
         <button
           type="button"
           className="ph-key"
-          data-testid="phone-key-0"
-          onClick={() => press('0')}
+          data-testid="phone-key-del"
+          aria-label="Delete"
+          onClick={back}
         >
-          0
-        </button>
-        <button type="button" className="ph-key ph-key-text" onClick={back}>
-          Delete
+          <span className="ph-key-digit">⌫</span>
         </button>
       </div>
     </div>
@@ -141,7 +156,7 @@ export function Slider({ onUnlock }: { onUnlock: () => void }) {
   };
   return (
     <div className="ph-slide" ref={track} data-testid="phone-slide">
-      <span className="ph-slide-text" style={{ opacity: 1 - x / 120 }}>
+      <span className="ph-slide-text" style={{ opacity: 1 - x / 90 }}>
         slide to unlock
       </span>
       <button
@@ -159,7 +174,7 @@ export function Slider({ onUnlock }: { onUnlock: () => void }) {
           if (!t) return;
           drag.current = {
             start: e.clientX,
-            max: t.offsetWidth - e.currentTarget.offsetWidth - 8,
+            max: t.offsetWidth - e.currentTarget.offsetWidth - 6,
           };
           moved.current = 0;
           e.currentTarget.setPointerCapture(e.pointerId);
