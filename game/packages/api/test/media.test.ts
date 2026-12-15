@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { type Material, MEDIA, PROPS, ROOM_MEDIA_DIR } from '@bunker/shared';
+import { type Material, MEDIA, NOTEBOOK_MEDIA_DIR, PROPS, ROOM_MEDIA_DIR } from '@bunker/shared';
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it } from 'vitest';
 import { createApp } from '../src/app.ts';
 import { connectDb, type Db, migrateDb, playerProgress, playerState } from '../src/db/client.ts';
@@ -34,6 +34,11 @@ writeFileSync(join(dir, ROOM_MEDIA_DIR, 'index.html'), 'утечка');
 mkdirSync(join(dir, ROOM_MEDIA_DIR, '../tex'), { recursive: true });
 writeFileSync(join(dir, ROOM_MEDIA_DIR, '../tex/cork_d.jpg'), 'JPG-cork');
 writeFileSync(join(dir, ROOM_MEDIA_DIR, '../tex/cork_a.jpg'), 'утечка');
+
+// Блокнот следователя (T-41): страница книжки и задание рядом с ней, которое отдавать нельзя.
+mkdirSync(join(dir, NOTEBOOK_MEDIA_DIR), { recursive: true });
+writeFileSync(join(dir, NOTEBOOK_MEDIA_DIR, 'notebook_page_low.png'), 'PNG-notebook');
+writeFileSync(join(dir, NOTEBOOK_MEDIA_DIR, 'NOTEBOOK_VSCODE_TASK.md'), 'утечка');
 
 // Карты вещей в руках (T-37): набор ноутбука, его наклейка рядом и то, что наружу не идёт.
 const laptop = PROPS['laptop-47'].dir;
@@ -183,6 +188,17 @@ describe('кадры комнаты следователя (T-34)', () => {
       '/api/room/constructor',
     ])
       expect((await app().request(p)).status).toBe(404);
+  });
+
+  it('блокнот следователя (T-41): фото книжки — любому вошедшему; соседние файлы — 404', async () => {
+    const res = await app().request('/api/room/notebook_page_low.png');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toBe('image/png');
+    expect(await res.text()).toBe('PNG-notebook');
+    // Файла нет (CI, чужая машина) — 404: книжка рисуется кодом.
+    expect((await app().request('/api/room/notebook_cover.png')).status).toBe(404);
+    for (const n of ['NOTEBOOK_VSCODE_TASK.md', 'notebook_page_low.webp', 'notebook_back.png'])
+      expect((await app().request(`/api/room/${n}`)).status, n).toBe(404);
   });
 
   it('нет папки медиа или самого файла — 404, игра рисует серую комнату', async () => {

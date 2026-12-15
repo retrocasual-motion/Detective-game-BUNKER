@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@bunker/shared": "workspace:*",
+    "@fontsource/marck-script": "^5.3.1",
     "@fontsource/pt-mono": "^5.3.1",
     "@fontsource/pt-sans": "^5.3.1",
     "@fontsource/roboto-condensed": "^5.3.1",

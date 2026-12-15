@@ -243,6 +243,9 @@ importers:
       '@bunker/shared':
         specifier: workspace:*
         version: link:../shared
+      '@fontsource/marck-script':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@fontsource/pt-mono':
         specifier: ^5.3.1
         version: 5.3.1
@@ -898,6 +901,9 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@fontsource/marck-script@5.3.1':
+    resolution: {integrity: sha512-SjfxAE6wYSLUpckaW4TL4Hlun2/otkETz/7ej6gfiNSK2jv4D6q2ZQoIQmfnZt4kZEfYFDEsLKSO+qxqYpDovg==}
 
   '@fontsource/pt-mono@5.3.1':
     resolution: {integrity: sha512-z1NCY/2NsJGYKCge6xEdtez3GZOhQbxc+ermvVfvGCDkXsUw+c3tpMG1u49cl3FYLaQYhui+ffkhV2mVP+L4Fg==}
@@ -2415,6 +2421,8 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.2':
     optional: true
+
+  '@fontsource/marck-script@5.3.1': {}
 
   '@fontsource/pt-mono@5.3.1': {}
 

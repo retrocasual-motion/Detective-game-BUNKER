@@ -211,7 +211,7 @@ describe('upgradeState', () => {
       opened: ['scene', 'нет-такого-конверта'],
       notebookPages: ['первая', 7, 'третья'],
       radio: { pos: 10, marks: Array.from({ length: 60 }, (_, i) => ({ t: i, label: `м${i}` })) },
-      notebook: 'х'.repeat(25_000),
+      notebook: 'х'.repeat(65_000),
       wall: {
         ...s.wall,
         items: [...s.wall.items, { id: '03', x: 'вдоль', y: 0, z: 1, rot: 0 }],
@@ -225,7 +225,7 @@ describe('upgradeState', () => {
     expect(state?.opened).toEqual(['scene']);
     expect(state?.notebookPages).toEqual(['первая', 'третья']);
     expect(state?.radio?.marks).toHaveLength(50);
-    expect(state?.notebook).toHaveLength(20_000);
+    expect(state?.notebook).toHaveLength(60_000);
     expect(state?.wall.items).toHaveLength(s.wall.items.length);
     expect(state?.wall.camera.zoom).toBeLessThanOrEqual(3);
     expect(dropped.length).toBeGreaterThan(0);

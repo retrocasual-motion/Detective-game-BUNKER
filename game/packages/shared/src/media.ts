@@ -184,10 +184,19 @@ const ROOM_LIVE_FILE =
 /** Резкая фактура пробки для доски вблизи (`plate.ck` в `lite.json`). */
 export const ROOM_CORK = 'cork_d.jpg';
 
+/**
+ * Блокнот следователя — служебная книжка (прогон, этап 9; T-41): фото закрытой книжки и раскрытой
+ * страницы, каждое в двух размерах (`_low` — вдвое меньше). Вещь следователя, не материал дела:
+ * отдаётся любому вошедшему игроку вместе с кадрами комнаты. Нет файла — книжка рисуется кодом.
+ */
+export const NOTEBOOK_MEDIA_DIR = 'design_ui/ui/notebook_game';
+const NOTEBOOK_FILE = /^notebook_(?:cover|page)(?:_low)?\.png$/;
+
 /** Файл кадров комнаты по имени: путь в папке медиа и тип; чужое имя — null. */
 export function roomFile(name: string): { path: string; type: string } | null {
   // Фактура пробки вблизи — общая карта демо, лежит рядом с папкой кадров.
   if (name === ROOM_CORK) return { path: 'probes/3d/desk_demo/tex/cork_d.jpg', type: 'image/jpeg' };
+  if (NOTEBOOK_FILE.test(name)) return { path: `${NOTEBOOK_MEDIA_DIR}/${name}`, type: 'image/png' };
   if (!ROOM_FILE.test(name) && !ROOM_LIVE_FILE.test(name)) return null;
   return {
     path: `${ROOM_MEDIA_DIR}/${name}`,

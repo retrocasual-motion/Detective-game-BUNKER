@@ -145,6 +145,21 @@ export async function bringIntoView(page: Page, id: string) {
   await page.mouse.up();
 }
 
+/**
+ * Открыть блокнот (T-41). В самый первый раз служебная книжка приходит закрытой — на обложке пишут
+ * имя (`name`), Enter открывает страницу; дальше блокнот открывается сразу на странице.
+ */
+export async function openNotebook(page: Page, name = '') {
+  await page.getByTestId('notebook-tab').click();
+  await expect(page.getByTestId('notebook')).toBeVisible();
+  const owner = page.getByTestId('notebook-owner');
+  if (await owner.isVisible()) {
+    if (name) await owner.fill(name);
+    await page.keyboard.press('Enter');
+  }
+  await expect(page.getByTestId('notebook-text')).toBeFocused();
+}
+
 /** Сохранение ушло на сервер. */
 export const savedPut = (page: Page) =>
   page.waitForResponse((r) => r.url().endsWith('/api/state') && r.request().method() === 'PUT');

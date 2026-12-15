@@ -162,7 +162,7 @@
   z-index: 29;
   pointer-events: none;
   background: radial-gradient(
-    ellipse 27% 18% at 84% 100%,
+    ellipse 27% 18% at var(--call-glow-x, 84%) 100%,
     rgb(190 28 20 / 45%),
     rgb(190 28 20 / 33%) 22%,
     rgb(190 28 20 / 19%) 46%,
@@ -170,4 +170,12 @@
     rgb(190 28 20 / 2%) 88%,
     rgb(190 28 20 / 0%)
   );
+}
+/* Правый нижний угол закрыт панелью поиска или книжкой блокнота — отсвет встаёт у нижнего края
+   левее их (вопрос CN этапа 8, T-41g): звонок заметен и тогда, когда телефон не виден. */
+:root:has(.search-panel) .call-glow {
+  --call-glow-x: calc(100% - var(--search-width) - 14%);
+}
+:root:has(.notebook-open) .call-glow {
+  --call-glow-x: calc(100% - var(--nb-x) - var(--nb-w) - 5%);
 }
