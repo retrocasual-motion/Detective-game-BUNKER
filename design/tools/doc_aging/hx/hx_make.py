@@ -1,7 +1,7 @@
 """Пара бланков HX-MED-03 № 0589/08: сборка двух вещей.   python -X utf8 hx_make.py <media>/probes/doc_aging
 
   r26-5 — переписанный лист (папка Адама, клапан): бледно-голубая бумага, синяя паста, два отверстия, замятый левый нижний угол;
-  r991-20 — ксерокопия подлинника (пачка П-02): чёрно-белая, сгибы вчетверо с графитной пылью, «МК-02» и «К.У.» чёрной ручкой.
+  r991-20 — ксерокопия подлинника (пачка П-02): чёрно-белая, чистые сгибы вчетверо, потёртые края, «МК-02» и «К.У.» чёрной ручкой.
 Вид бланка — как на кадрах Дэна 24-03 и 24-04 (A-311). Знак в шаблоне бланка — крошечная картинка: напечатался серым пятном,
 формы не видно ни на бумаге, ни на копии (L915, F107).
 Прежде — hx_form.py и hx_hand.py. Выход: hx/final/<имя>.png (RGBA), _height, _normal, _lit, _on_desk.jpg."""
@@ -102,38 +102,68 @@ def rewritten(F):
     out('r26-5', z[..., :3], al * z[..., 3], h, dict(лист='26 п. 5, переписанный', бумага='почти белая, холодный тон (как на 24-03)', рука='KH1 другими экземплярами, KJ4, K2-6'))
 
 
-def copy(F):
+def smudge(g0, x, y, w, hh, rot, k, sd):
+    """бледный мазок пальца в графите: зерно — кусок HF-W14aa, форма — смазанный овал; множитель цвета"""
+    Y, X = np.mgrid[:H, :W].astype(np.float32); a = np.deg2rad(rot); u = ((X - x * MM) * np.cos(a) + (Y - y * MM) * np.sin(a)) / MM; v = (-(X - x * MM) * np.sin(a) + (Y - y * MM) * np.cos(a)) / MM
+    q = np.hypot(u / w, v / hh) + .16 * noise(sd, 34) + .07 * noise(sd + 1, 10) + .18 * np.clip(v / hh, 0, 1); m = np.clip((1.05 - q) / .80, 0, 1); m = m * m * (3 - 2 * m)
+    t = g0 / blur(g0, 40); t = np.clip((1.02 - t) / .16, 0, 1.6); t = np.resize(np.tile(t, (2, 2)), (H, W)) if t.shape != (H, W) else t
+    return 1 - m * k * (.45 + .55 * t)
+
+
+def copy(F, sm=False):
     pen = entries('o'); F = np.clip((1 - F.mean(2)) / .80, 0, 1)
     d = np.clip(F * .92 + (1 - F) * pen * .86, 0, 1); d = cv2.GaussianBlur(d, (0, 0), 1.1); d = np.clip((d - .10) * 1.28, 0, 1)   # второе поколение тонера
     M = cv2.getRotationMatrix2D((W / 2, H / 2), -.45, .992); M[:, 2] += (9, -14); d = cv2.warpAffine(d, M, (W, H), flags=cv2.INTER_CUBIC)
     d = np.clip(d, 0, 1) * (1 - .16 * np.clip(noise(41, 1.0), 0, 2)) * (1 - .07 * np.clip(noise(42, 50), -1, 2))
     r = np.random.default_rng(43); sp = np.zeros((H, W), np.float32)                                              # мушки стекла и барабана
-    for _ in range(170): cv2.circle(sp, (int(r.integers(20, W - 20)), int(r.integers(20, H - 20))), int(r.choice([1, 1, 1, 2, 3], p=[.35, .25, .2, .15, .05])), float(r.uniform(.25, .8)), -1)
+    for _ in range(45): cv2.circle(sp, (int(r.integers(20, W - 20)), int(r.integers(20, H - 20))), int(r.choice([1, 1, 1, 2, 3], p=[.35, .25, .2, .15, .05])), float(r.uniform(.25, .8)), -1)
     yy = np.arange(H)[:, None]; edge = H - 7.5 * MM + 6 * np.sin(np.arange(W) / 700)[None]; strip = np.clip((yy - edge) / 14, 0, 1) * (.46 + .035 * noise(44, .9) + .05 * noise(45, 120))   # крышка: серая полоса внизу
-    bg = .020 + .010 * np.clip(noise(46, 140), -1, 2); mk = np.zeros((H, W), np.uint8)
+    bg = .012 + .005 * np.clip(noise(46, 140), -1, 2); mk = np.zeros((H, W), np.uint8)
     from PIL import Image, ImageDraw, ImageFont
     im = Image.fromarray(mk); ImageDraw.Draw(im).text((W - 46 * MM, H - 14.6 * MM), 'МК-02', font=ImageFont.truetype('C:/Windows/Fonts/consola.ttf', int(3.6 * MM)), fill=255); mk = blur(np.asarray(im).astype(np.float32) / 255, .9)
     tn = np.clip(np.maximum.reduce([d, blur(sp, .8), strip, mk * .85]) + bg, 0, 1)
-    # сгибы вчетверо: библиотека HF-W14 (графит в сгибах); перекрёсток — чуть ниже середины, строки графы целы
-    cx, cy = int(W * .497), int(149.9 * MM) + 20; L = lib('graphite_ink/HF-W14aa.png', True); L = L / np.median(L); ph, pw = L.shape
-    lx = int(np.argmin(blur(L, 3)[int(ph * .15):int(ph * .3)].mean(0)[int(pw * .4):int(pw * .6)]) + pw * .4); ly = int(np.argmin(blur(L, 3)[:, int(pw * .15):int(pw * .3)].mean(1)[int(ph * .4):int(ph * .6)]) + ph * .4)
-    mx = np.interp(np.arange(W), [0, cx, W - 1], [14, lx, pw - 15]).astype(np.float32); my = np.interp(np.arange(H), [0, cy, H - 1], [14, ly, ph - 15]).astype(np.float32)
-    G = cv2.remap(L, np.tile(mx, (H, 1)), np.tile(my[:, None], (1, W)), cv2.INTER_CUBIC); base = blur(G, 60); G = G / base * base ** .6
-    Y, X = np.mgrid[:H, :W].astype(np.float32); dc = np.hypot(X - cx, Y - cy) / MM; dl = np.minimum(np.abs(X - cx - 2 * noise(47, 40)), np.abs(Y - cy - 2 * noise(48, 40))) / MM
-    f = noise(49, 1.6) * .6 + noise(50, 4) * .5; lost = np.clip(1.25 - dl / .22 + .5 * f, 0, 1) * np.clip(.80 + .35 * noise(51, 70), 0, 1); core = np.clip(1.6 - dc / 1.9 + .55 * f, 0, 1)
-    lost = blur(np.maximum(lost, core), .7); tn *= 1 - .93 * lost                                                 # на сгибе тонер осыпался
-    wr, g, lo = wear('4r', .60, '1h', .35); paper = np.ones((H, W, 3), np.float32) * np.float32([.928, .940, .945]) * (1 + .006 * noise(52, .8))[..., None]
+    # сгибы вчетверо — чистые: библиотека TL-289 (белые протёртые заломы, лёгкая помятость), без графита и пыли; перекрёсток — чуть ниже середины, строки графы целы
+    cx, cy = int(W * .497), int(149.9 * MM) + 20; L = lib('fold/TL-289.png')[:, :1925]; L /= np.median(L); ph, pw = L.shape; z = blur(L, 3)
+    lx = int(np.argmax(z.mean(0)[int(pw * .4):int(pw * .6)]) + pw * .4); ly = int(np.argmax(z.mean(1)[int(ph * .4):int(ph * .6)]) + ph * .4)
+    mx = np.interp(np.arange(W), [0, cx, W - 1], [30, lx, pw - 30]).astype(np.float32); my = np.interp(np.arange(H), [0, cy, H - 1], [30, ly, ph - 30]).astype(np.float32)
+    G = cv2.remap(L, np.tile(mx, (H, 1)), np.tile(my[:, None], (1, W)), cv2.INTER_CUBIC)
+    Y, X = np.mgrid[:H, :W].astype(np.float32); wob = lambda sd: 2.4 * noise(sd, 46) + .9 * noise(sd + 50, 9); dx, dy = (X - cx - wob(47)) / MM, (Y - cy - wob(48)) / MM; dc = np.hypot(dx, dy)
+    ex = lambda t, w, k=1.3: np.exp(-(np.abs(t) / w) ** k); near = np.maximum(ex(dx, 2.6, 2), ex(dy, 2.6, 2))
+    ln = np.clip((G / blur(G, 22) - 1.05) / .16, 0, 1) * near; f = noise(49, 1.6) * .6 + noise(50, 4) * .5                     # ln — сама протёртая линия с библиотечного листа
+    core = np.clip(1.5 - dc / 1.5 + .55 * f, 0, 1); thin = np.clip(1.15 - np.minimum(np.abs(dx), np.abs(dy)) / .16 + .45 * f, 0, 1)
+    lost = blur(np.clip(np.maximum.reduce([ln * .42, thin * .55, core]), 0, 1), .7); tn *= 1 - .90 * lost                 # тонер стёрся только на самом заломе
+    cr = blur(G * (1 - near) + near * blur(G, 30), 9); cr = np.clip(cr / blur(cr, 120), .95, 1.04)                       # помятость листа — мягкая, без пятен
+    # свет на сложенном листе: четверти лежат под разным наклоном; у залома — светлая кромка и узкая тень рядом
+    tilt = lambda t, near_, far: np.sign(t) * (near_ * np.exp(-np.abs(t) / 9) + far * np.exp(-np.abs(t) / 45))
+    soft = lambda t: np.tanh(t / .25) * np.abs(tilt(t, .034, .016))
+    sh = .972 * (1 + soft(dx) * 1.25) * (1 - soft(dy) * 1.25) * (1 - .36 * ex(dx + .42, .34)) * (1 - .38 * ex(dy - .44, .36)) * (1 - .10 * ex(dx + 1., 1.7)) * (1 - .09 * ex(dy - 1.1, 1.8))
+    wr, g, lo = wear('4r', .30, '1h', .15); paper = np.ones((H, W, 3), np.float32) * np.float32([.934, .946, .951]) * (1 + .006 * noise(52, .8))[..., None]
     ku = np.zeros((H, W), np.float32); put(ku, 'hx/n_ku.png', W - 31 * MM, H - 11.4 * MM, .35)
     col = lay(paper, tn, np.zeros((H, W), np.float32), PEN['black']); col = col * (1 - ku[..., None] * .93) + np.float32(PEN['black']) / 255 * ku[..., None] * .93
-    col *= np.clip(wr * G ** .95, .35, 1.06)[..., None]; fib = core[..., None] * (.10 + .10 * np.clip(noise(53, 1.3), -1, 1))[..., None]; col = col * (1 - .5 * blur(core, 2)[..., None]) + .5 * blur(core, 2)[..., None] * np.float32([.86, .885, .895]) - fib * .5
-    h = .5 + np.clip((blur(g, 1.9) - blur(g, 14)) / .05, -1.5, 1.5) * .024 + np.clip(blur(lo, 12) - 1, -.1, .1) * .20
-    sg = lambda t, s, w: np.exp(-(np.abs(t) / (w * MM)) ** 1.3) * s
-    h += sg(X - cx - 2 * noise(47, 40), .050, .8) - sg(Y - cy - 2 * noise(48, 40), .060, .8) - .03 * core * (1 + .5 * f)
-    al = np.ones((H, W), np.float32)
-    out('r991-20', np.clip(col, 0, 1), al, h, dict(лист='L991 л. 20, ксерокопия подлинника', перекрёсток_мм=[round(cx / MM, 1), round(cy / MM, 1)], рука='KH1, K2-2; «К.У.» — KJ4'))
+    col *= (wr * cr ** .30 * sh)[..., None]; k = .55 * lost[..., None]; col = col * (1 - k) + k * np.float32([.925, .94, .948]) * (1 + .035 * np.clip(noise(53, 1.1), -1.5, 1.5))[..., None]
+    h = .5 + np.clip((blur(g, 1.9) - blur(g, 14)) / .05, -1.5, 1.5) * .014 + (cr - 1) * .80
+    h += .095 * ex(dx, .55) - .105 * ex(dy, .60) + .030 * ex(dx, 3.5) - .032 * ex(dy, 3.5) - .02 * blur(core, 3)     # одна складка гребнем, вторая впадиной
+    # края пожившие: кромка чуть неровная и мягкая, углы сбиты, у концов сгибов — надрывы; узкая примятость вдоль края
+    ed = np.minimum.reduce([X, W - 1 - X, Y, H - 1 - Y]) / MM; n1, n2, n3 = noise(60, 26), noise(61, 5), noise(62, 110)
+    bite = .10 + .022 * n1 + .022 * n2 + .05 * np.clip(n3, 0, 2) + .28 * np.clip(n1 - 2.1, 0, 1)
+    for (u, v), r in {(0, 0): 1.9, (1, 0): 2.6, (0, 1): 2.3, (1, 1): 1.6}.items():
+        q = np.hypot(np.clip(r - np.abs(X - u * (W - 1)) / MM, 0, None), np.clip(r - np.abs(Y - v * (H - 1)) / MM, 0, None)) - r; ed = np.where(q > -r, np.minimum(ed, -q), ed)
+    for t, e_, dep in ((dx, Y, 2.6), (dx, H - 1 - Y, 1.7), (dy, X, 1.5), (dy, W - 1 - X, 3.1)):                          # надрывы на концах сгибов: узкий клин
+        ee = e_ / MM; bite = np.maximum(bite, np.where((ee < dep) & (np.abs(t) < .30 * (1 - ee / dep) + .03), 9, 0))
+    al = blur(np.clip((ed - bite) * MM / 1.6 + .5, 0, 1), .6)
+    rim = np.clip(1 - (ed - bite) / (1.5 + .45 * np.clip(n3, -1.6, 2)), 0, 1) ** 1.6; wv = noise(63, 20) * np.exp(-np.clip(ed, 0, None) / 3.2)
+    col *= ((1 - .13 * rim * (1 + .35 * n2)) * (1 + .034 * np.clip(wv, -2, 2)))[..., None]; col = col + (rim * .06)[..., None] * (np.float32([.80, .83, .84]) - col); h += .030 * wv - .05 * rim
+    for (u, v), s_, d_ in (((1, 0), 12., .9), ((0, 1), 17., 1.)):                                                         # два угла загибали: чистый залом наискось
+        c_ = (np.abs(X - u * (W - 1)) + np.abs(Y - v * (H - 1)) * 1.22) / MM - s_ - .22 * noise(64 + int(s_), 34)
+        col *= ((1 - .24 * d_ * ex(c_ - .28, .24)) * (1 + .030 * ex(c_ + .1, .2)) * (1 - .045 * d_ * (np.tanh(-c_ / .25) + 1) / 2))[..., None]; h += d_ * (.05 * ex(c_, .45) + .015 * np.clip(-c_ / 6, 0, 1))
+    if sm:                                                                                                               # вариант: след пальца в графите у правого края (намёк F69)
+        g0 = cv2.resize(lib('graphite_ink/HF-W14aa.png', True), (W, H), interpolation=cv2.INTER_AREA); g0 = np.roll(g0, (int(28 * MM), int(76 * MM)), (0, 1))
+        col *= (smudge(g0, 197, 196, 6.2, 9.5, 24, .24, 80) * smudge(g0, 189, 210, 4.6, 6, 30, .11, 84))[..., None]
+    out('r991-20' + ('_g' if sm else ''), np.clip(col, 0, 1), al, h, dict(лист='L991 л. 20, ксерокопия подлинника', перекрёсток_мм=[round(cx / MM, 1), round(cy / MM, 1)], сгибы='TL-289, без графита', рука='KH1, K2-2; «К.У.» — KJ4'))
 
 
 if __name__ == '__main__':
     F = form(); w = sys.argv[2:] or ['n', 'o']
     if 'n' in w: rewritten(F)
     if 'o' in w: copy(F)
+    if 'g' in w: copy(F, True)
