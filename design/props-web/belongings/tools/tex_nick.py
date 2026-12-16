@@ -15,3 +15,19 @@ s = rd('doc_aging/51/final/51_half_42_burnt.png', -1)[890:2158, 0:800]; k = s[..
 c = cv2.inpaint(s[..., :3], (cv2.erode(k, np.ones((3, 3))) < 200).astype(np.uint8) * cv2.dilate((k > 10).astype(np.uint8), np.ones((15, 15))), 4, cv2.INPAINT_TELEA); sv('burn_f', np.dstack([c, k]), 1268, 92)
 m = cv2.medianBlur(c, 31); m = cv2.GaussianBlur(m, (0, 0), 3); hi = c.astype(np.float32) - cv2.GaussianBlur(c, (0, 0), 6); d = np.clip((110 - cv2.GaussianBlur(cv2.cvtColor(c, 6), (0, 0), 14).astype(np.float32)) / 50, 0, 1)[..., None]
 sv('burn_b', np.dstack([np.clip(m + hi * d, 0, 255).astype(np.uint8), k])[:, ::-1], 1268, 90)   # оборот — без букв, тот же ожог зеркально
+# жестянка (TN-1 — крышки трёх видов, TN-2 — нутро и бока) и сложенный снимок (PH-2)
+def lum(i): return cv2.cvtColor(i, cv2.COLOR_BGR2LAB).astype(np.float32)
+a, b, q = rd('belongings/42/c3/TN-1.jpg'), rd('belongings/42/c3/TN-2.jpg'), rd('belongings/42/c3/PH-2.jpg'); k = a.shape[1] / 1500; y0 = a.shape[0] * .25; e = b.shape[1] / 1500
+crop = lambda i, s, x, y, X, Y, oy=0: i[round(oy + y * s):round(oy + Y * s), round(x * s):round(X * s)]
+def fill(i, r):   # фон за скруглённым углом закрыть соседней краской
+    h, w = i.shape[:2]; yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); R = r * h; dx = np.maximum(np.abs(xx - w / 2) - (w / 2 - R), 0); dy = np.maximum(np.abs(yy - h / 2) - (h / 2 - R), 0); return cv2.inpaint(i, ((np.hypot(dx, dy) > R - 3) * 255).astype(np.uint8), 7, cv2.INPAINT_TELEA)
+TOP = {'g': (94, 58, 493, 363), 'b': (552, 58, 951, 363), 'o': (1008, 58, 1407, 363)}; side = {'f': (240, 882, 727, 1014), 's': (892, 882, 1261, 1014)}
+G = lum(crop(a, k, 130, 90, 160, 330, y0)).reshape(-1, 3).mean(0)
+for n, bx in TOP.items():
+    t = crop(a, k, *bx, y0); sv(f'tn_{n}t', fill(t, .2), 760); C = lum(t)[round(t.shape[0] * .8):round(t.shape[0] * .88)].reshape(-1, 3); C = np.median(C, 0)
+    for m, sb in side.items():
+        s = crop(b, e, *sb); L = lum(s); w = np.clip((128 - L[..., 1] - 4) / 12, 0, 1)[..., None]   # красим только зелёное, сталь не трогаем
+        if n != 'g': L = L + w * (C - G) * (.9, 1, 1)
+        sv(f'tn_{n}{m}', cv2.cvtColor(np.clip(L, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR), 250)
+sv('tn_li', fill(crop(b, e, 520, 89, 980, 421), .2), 760); sv('tn_bi', fill(crop(b, e, 522, 429, 978, 766), .2), 760)
+sv('ph_f', q[10:-10, 12:-12], 1300, 92)

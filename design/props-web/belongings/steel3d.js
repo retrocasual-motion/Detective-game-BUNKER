@@ -56,3 +56,41 @@ export function pouch(T) {
   const b = new THREE.Mesh(new THREE.ShapeGeometry(rim), new THREE.MeshPhysicalMaterial({ color: 0xf2f2ee, transparent: true, opacity: 0.2, roughness: 0.3, depthWrite: false, side: THREE.DoubleSide })), ed = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(sh(W, H).getPoints(10)), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.4 }));
   a.position.z = 0.7; b.position.z = 0.74; ed.position.z = 0.74; a.userData.ns = b.userData.ns = true; o.add(a, b, ed); return o;
 }
+// жестянка 102 × 76 × 25: +Z — крышка, петли сверху (+Y). v — вид крышки ('g' зелёная, 'b' синяя, 'o' крашеная); userData.lid — угол крышки (0 закрыта)
+const TW = 102, TH = 76, TR = 15, RN = 14, ZS = 5;
+const rr = (q) => { const w = TW / 2 - q, h = TH / 2 - q, R = Math.max(1, TR - q), P = []; for (const [sx, sy, a0] of [[1, 1, 0], [-1, 1, PI / 2], [-1, -1, PI], [1, -1, PI * 1.5]]) for (let i = 0; i <= RN; i++) { const a = a0 + i / RN * PI / 2; P.push([sx * (w - R) + Math.cos(a) * R, sy * (h - R) + Math.sin(a) * R, a]); } P.push([P[0][0], P[0][1], 2 * PI]); return P; };
+// поверхность по сечениям [отступ от края, высота]; flip — лицом вниз; карта — вид сверху (mir — перевернуть по X и Y для крышки изнутри)
+function dish(o, S, mat, { flip = false, mx = 1, my = 1 } = {}) {
+  const p = [], u = [], x = [], R = S.map(([q, z]) => rr(q).map(([X, Y]) => [X, Y, z])), n = R[0].length; for (const r of R) for (const [X, Y, Z] of r) { p.push(X, Y, Z); u.push(0.5 + mx * X / TW, 0.5 + my * Y / TH); } const z = S[S.length - 1][1], c = p.length / 3; p.push(0, 0, z); u.push(0.5, 0.5);
+  const T3 = (a, b, d) => flip ? x.push(a, d, b) : x.push(a, b, d); for (let j = 0; j < R.length - 1; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i, b = a + 1, d = a + n, e = d + 1; T3(a, b, d); T3(b, e, d); } const l = (R.length - 1) * n; for (let i = 0; i < n - 1; i++) T3(l + i, l + i + 1, c);
+  const m = new THREE.Mesh(geo(p, u, x), mat); o.add(m); return m;
+}
+// бок: [высота, отступ]; передняя/задняя карта и боковая — по направлению стены
+function band(o, S, mf, ms) {
+  for (const [nx, ny, m] of [[0, -1, mf], [0, 1, mf], [1, 0, ms], [-1, 0, ms]]) { const p = [], u = [], N = [], x = [], R = S.map(([z, q]) => rr(q).map((v) => [...v, z])), n = R[0].length, id = {};
+    const at = (j, i) => id[j * 999 + i] ??= (() => { const [X, Y, a, z] = R[j][i]; p.push(X, Y, z); u.push(ny ? 0.5 - ny * X / TW : 0.5 + nx * Y / TH, (z + 12.5) / 25); const s0 = S[Math.max(0, j - 1)], s1 = S[Math.min(S.length - 1, j + 1)], dz = s1[0] - s0[0], dq = s1[1] - s0[1], l = Math.hypot(dz, dq) || 1; N.push(Math.cos(a) * dz / l, Math.sin(a) * dz / l, dq / l); return p.length / 3 - 1; })();
+    for (let j = 0; j < R.length - 1; j++) for (let i = 0; i < n - 1; i++) { const a = (R[0][i][2] + R[0][i + 1][2]) / 2; if (Math.cos(a) * nx + Math.sin(a) * ny < 0.7072) continue; const q = at(j, i), w = at(j, i + 1), e = at(j + 1, i), v = at(j + 1, i + 1); x.push(q, w, e, w, v, e); }
+    const g = geo(p, u, x); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); o.add(new THREE.Mesh(g, m)); }
+}
+export function tin(T, v = 'g', lidA = 0) {
+  const o = new THREE.Group(), pm = (t) => new THREE.MeshPhysicalMaterial({ map: t, metalness: 0.28, roughness: 0.42 }), im = (t) => new THREE.MeshPhysicalMaterial({ map: t, metalness: 0.5, roughness: 0.46 }), mf = pm(T[`td_tn_${v}f`]), ms = pm(T[`td_tn_${v}s`]), bead = [[ZS - 1.1, 0], [ZS - 0.75, -0.7], [ZS, -1], [ZS + 0.75, -0.7], [ZS + 1.1, 0]], seam = new THREE.MeshPhysicalMaterial({ color: 0x55534e, metalness: 0.8, roughness: 0.4 });
+  // дно и стенки
+  band(o, [[-12.5, 1.4], [-12.1, 0.5], [-11.2, 0], [ZS - 1.1, 0]], mf, ms); const bt = pm(null); bt.color.set(v === 'g' ? 0x1c4a33 : v === 'b' ? 0x17305c : 0x5f5f40); dish(o, [[1.4, -12.5], [4, -12.5], [5.5, -12]], bt, { flip: true });
+  band(o, [[ZS - 1.1, 0], [ZS - 0.6, -0.8], [ZS - 0.1, -0.9], [ZS - 0.1, 1.2]], seam, seam); dish(o, [[1.2, ZS - 0.1], [1.4, 3], [1.9, -9.5], [3.4, -11.6], [6, -11.9]], im(T.td_tn_bi));
+  // крышка на петле
+  const hg = new THREE.Group(), L = new THREE.Group(); hg.position.set(0, TH / 2 + 0.6, ZS); L.position.set(0, -TH / 2 - 0.6, -ZS); hg.add(L); o.add(hg); hg.rotation.x = lidA; o.userData.lid = hg;
+  band(L, [[ZS + 0.05, 1.2], [ZS + 0.05, -0.9], [ZS + 0.6, -0.8], [ZS + 1.1, 0]], seam, seam); band(L, [[ZS + 1.1, 0], [10.6, 0], [11.7, 0.4], [12.3, 1.1]], mf, ms);
+  dish(L, [[1.1, 12.3], [1.9, 12.5], [3.6, 12.5], [4.8, 12.1], [5.9, 11.3], [7, 11.1]], pm(T[`td_tn_${v}t`])); dish(L, [[1.2, ZS + 0.05], [1.4, 8], [1.9, 11], [3.6, 12], [5.4, 11.1], [7, 10.6]], im(T.td_tn_li), { flip: true, my: -1 });
+  for (const s of [-1, 1]) { const h = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 10, 14), seam); h.rotation.z = PI / 2; h.position.set(s * 22.5, TH / 2 + 0.9, ZS); o.add(h); } return o;
+}
+// снимок 130 × 90, сложен пополам изображением наружу; f — насколько сложен (1 — пополам, 0 — развёрнут, с остаточным изгибом по сгибу)
+export function snap(T, f = 1) {
+  const o = new THREE.Group(), W = 65, H = 90, R = 2, back = new THREE.MeshStandardMaterial({ color: 0xd9d3c4, roughness: 0.8 }), H0 = [];
+  const ax = [...Array(13).keys()].map((i) => i / 12 * (W - R)).concat([W - 1.4, W - 0.8, W - 0.35, W]), up = [...Array(9).keys()].map((i) => i / 8 * (H / 2 - R)).concat([H / 2 - 1.4, H / 2 - 0.8, H / 2 - 0.35, H / 2]), ay = [...up.slice(1).reverse().map((v) => -v), ...up], N = ax.length, M = ay.length;
+  for (const s of [1, -1]) { const g = new THREE.Group(), p = [], u = [], x = [], cx = W - R, cy = H / 2 - R;
+    for (const y of ay) for (const x0 of ax) { let X = x0, Y = y; const dx = X - cx, dy = Math.abs(Y) - cy; if (dx > 0 && dy > 0) { const k = Math.max(dx, dy) / Math.hypot(dx, dy); X = cx + dx * k; Y = Math.sign(Y) * (cy + dy * k); } p.push(s * X, Y, 0.5 * Math.sin(X / W * PI) + 0.4 * (X / W) * (1 - Math.cos(Y / H * PI))); u.push(0.5 + s * X / (2 * W), Y / H + 0.5); }
+    for (let j = 0; j < M - 1; j++) for (let i = 0; i < N - 1; i++) { const a = j * N + i, b = a + 1, c = a + N, d = c + 1; s > 0 ? x.push(a, b, c, b, d, c) : x.push(a, c, b, b, c, d); }
+    const q = geo(p, u, x), fr = new THREE.Mesh(q, new THREE.MeshPhysicalMaterial({ map: T.td_ph_f, roughness: 0.34, metalness: 0, clearcoat: 0.12, clearcoatRoughness: 0.4 })), bk = new THREE.Mesh(q, back.clone()); bk.material.side = THREE.BackSide; bk.material.shadowSide = THREE.DoubleSide; bk.position.z = -0.03; g.add(fr, bk); o.add(g); H0.push(g); }
+  o.userData.fold = (k) => { const a = 0.1 + (PI - 0.1 - 0.035) * k; H0[0].rotation.y = -0.05 * (1 - k); H0[1].rotation.y = k > 0 ? -a : 0.09; }; o.userData.fold(f); return o;
+}
+export function tinOpen(T, v = 'g') { const o = tin(T, v, -1.95), s = snap(T, 1); s.rotation.z = PI / 2; s.position.set(0, -32.5, -8.6); o.add(s); return o; }
