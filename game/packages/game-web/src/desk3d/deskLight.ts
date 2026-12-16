@@ -141,8 +141,28 @@ const FILM = `if ( uDOn > 0.5 ) { vec3 c = gl_FragColor.rgb; vec2 fq = dskFr(), 
 
 type Shader = { uniforms: U; vertexShader: string; fragmentShader: string };
 
-function inject(sh: Shader, light: ThingLight, flat: boolean): void {
+// Карты света нет (нет файлов комнаты: CI, чужая машина) — от заплатки остаётся только наведение и
+// «сюда нельзя» множителем на свет сцены. Выборки из карты и обработка кадра в программу не
+// попадают вовсе (T-51): условие в шейдере их не спасало — программная отрисовка считает обе ветки, и
+// кадр стола без видеокарты шёл втрое дольше.
+const DECL_PLAIN = 'uniform float uGn; uniform vec4 uTn;';
+const LIGHT_PLAIN = `{ vec3 dC = mix( material.diffuseColor, uTn.rgb, uTn.a ), dR = uGn * min( dC / max( material.diffuseColor, vec3( 0.02 ) ), vec3( 4.0 ) );
+  reflectedLight.directDiffuse *= dR; reflectedLight.indirectDiffuse *= dR; }`;
+
+function inject(sh: Shader, light: ThingLight, flat: boolean, mapped: boolean): void {
   Object.assign(sh.uniforms, SHARED, light);
+  if (!mapped) {
+    // Деталь без своего света без карты не меняется совсем.
+    if (flat) return;
+    if (!sh.fragmentShader.includes('#include <lights_fragment_end>')) {
+      console.warn('вещи стола: шейдер библиотеки изменился, свет стола не подключён');
+      return;
+    }
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', `#include <common>\n${DECL_PLAIN}`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${LIGHT_PLAIN}`);
+    return;
+  }
   const need = [
     ['#include <opaque_fragment>', sh.fragmentShader],
     ['#include <colorspace_fragment>', sh.fragmentShader],
@@ -172,6 +192,9 @@ function inject(sh: Shader, light: ThingLight, flat: boolean): void {
   );
 }
 
+/** Материалы с заплаткой: карта света появилась или ушла — им собрать программу заново. */
+const patched = new Set<Material>();
+
 function patch<M extends Material>(m: M, light: ThingLight, flat: boolean): M {
   if (m.userData.dsk) return m;
   m.userData.dsk = light;
@@ -179,10 +202,14 @@ function patch<M extends Material>(m: M, light: ThingLight, flat: boolean): M {
   const key = m.customProgramCacheKey?.bind(m);
   m.onBeforeCompile = (sh, r) => {
     prev?.call(m, sh, r);
-    inject(sh as unknown as Shader, light, flat);
+    inject(sh as unknown as Shader, light, flat, deskMapped());
   };
-  m.customProgramCacheKey = () => `${key ? key() : ''}|dsk${flat ? 'f' : ''}`;
+  // С картой и без неё — разные программы.
+  m.customProgramCacheKey = () =>
+    `${key ? key() : ''}|dsk${flat ? 'f' : ''}${deskMapped() ? 'm' : ''}`;
   m.needsUpdate = true;
+  patched.add(m);
+  m.addEventListener('dispose', () => patched.delete(m));
   return m;
 }
 
@@ -247,6 +274,7 @@ export const sceneKey = (scene: { environment: unknown }): number =>
 type Change = 'map' | 'lamp';
 const listeners = new Set<(what: Change) => void>();
 const changed = (what: Change) => {
+  if (what === 'map') for (const m of patched) m.needsUpdate = true;
   for (const fn of listeners) fn(what);
 };
 /** Что-то сменилось (карта загрузилась, свет лампы) — холсту нужен кадр. Возвращает отписку. */

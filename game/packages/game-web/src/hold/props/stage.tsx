@@ -29,6 +29,7 @@ import {
   Vector3,
   type WebGLRenderer,
 } from 'three';
+import { softGl } from '../../desk3d/soft.ts';
 import { useLamp } from '../../room/lamp.ts';
 import { HAND_CAM_Z, type PropFrame, propScale } from './frame.ts';
 import { type Lamp, type RoomLight, roomEnv, roomLight } from './roomLight.ts';
@@ -117,6 +118,29 @@ function cubeOf(data: Uint16Array, n: number): { cube: CubeTexture; dispose(): v
   };
 }
 
+/** Сторона снимка окружения при программной отрисовке, точек (T-54). */
+const SOFT_ENV = 64;
+
+/**
+ * Сборщик снимка окружения. Без видеокарты (T-54) снимок — 64 точки на сторону вместо 256: свёртки
+ * three.js берут по 256 выборок на каждую точку снимка, и на процессоре сборка шла 0,5–0,7 с при
+ * каждом взятии вещи в руки. Отражения на металле и лаке при этом те же на глаз (сверено кадрами
+ * стойки, ручки и телефона). Меньше 256 сборщик сам не делает — размер подменяется у его
+ * внутреннего `_setSize`; уйдёт это имя в новой версии three.js — снимок просто снова станет
+ * полным (медленнее, но верно).
+ */
+function pmrem(gl: WebGLRenderer): PMREMGenerator {
+  const pm = new PMREMGenerator(gl);
+  if (softGl(gl)) {
+    const inner = pm as unknown as { _setSize?: (n: number) => void; _cubeSize: number };
+    if (typeof inner._setSize === 'function')
+      inner._setSize = () => {
+        inner._cubeSize = SOFT_ENV;
+      };
+  }
+  return pm;
+}
+
 /**
  * Окружение сцены: снимок комнаты при этой лампе (в нём отражаются металл, лак и стекло); нет его —
  * запасное, собранное кодом. Одно и то же у вещи в руках и у вещей на столе.
@@ -167,7 +191,7 @@ export function useRoomEnv(room: RoomLight | null | undefined, lamp: Lamp): void
       const job = (room && n ? roomEnv(l, n) : Promise.resolve(null))
         .then((data) => {
           if (gone.current) return null;
-          const pm = new PMREMGenerator(gl);
+          const pm = pmrem(gl);
           let tex: Texture;
           if (data) {
             const c = cubeOf(data, n);
@@ -365,7 +389,7 @@ function tentEnv(gl: WebGLRenderer, lamp: Lamp): Texture {
     m.lookAt(0, 0, 0);
     add(m);
   }
-  const pm = new PMREMGenerator(gl);
+  const pm = pmrem(gl);
   const tex = pm.fromScene(scene, 0.02).texture;
   pm.dispose();
   for (const d of made) d.dispose();

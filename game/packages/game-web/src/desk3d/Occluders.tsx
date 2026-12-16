@@ -14,6 +14,7 @@ import {
   sceneRev,
   setDeskFrame,
 } from './deskLight.ts';
+import { softDesk } from './soft.ts';
 import { css3 } from './space.ts';
 import type { Rect } from './world.ts';
 
@@ -153,7 +154,12 @@ export function Occluders({
     };
   }, []);
   // Металл, лак и стекло устройств отражают комнату — тот же снимок окружения, что у вещи в руках.
-  useRoomEnv(meta, lampOn ? 'on' : 'off');
+  // Без видеокарты (T-51) окружения у стола нет: устройства там лежат простыми формами (`soft.ts`),
+  // отражать нечему, а окружение считалось бы в каждой точке каждого листа — кадр стола при
+  // программной отрисовке шёл вчетверо дольше (80 мс вместо 20: протяжка листа, замер этапа 14).
+  const gl = useThree((s) => s.gl);
+  const soft = useMemo(() => softDesk(gl), [gl]);
+  useRoomEnv(soft ? undefined : meta, lampOn ? 'on' : 'off');
   const [mapped, setMapped] = useState(deskMapped());
   useEffect(() => {
     let live = true;

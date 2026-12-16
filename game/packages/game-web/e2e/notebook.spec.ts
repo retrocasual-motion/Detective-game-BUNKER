@@ -492,6 +492,16 @@ test('длинная запись без переводов строки: пер
   // Ни слова не разорвано посередине: ширина записи не шире окна страницы.
   const fit = await text(page).evaluate((el) => el.scrollWidth <= el.clientWidth);
   expect(fit).toBe(true);
+  // Курсор в начале перенесённой строки — уже на ней (T-53): запись начинается с последней
+  // строки первой страницы, стрелка вниз с неё — вторая страница, вверх — снова первая.
+  await text(page).fill(`${'\n'.repeat(16)}${words}`);
+  await page.keyboard.press('Control+Home');
+  for (let k = 0; k < 16; k++) await page.keyboard.press('ArrowDown');
+  await expect(page.getByTestId('notebook-page')).toHaveText('1');
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByTestId('notebook-page')).toHaveText('2');
+  await page.keyboard.press('ArrowUp');
+  await expect(page.getByTestId('notebook-page')).toHaveText('1');
 });
 
 test('блокнот не длиннее того, что помещает сохранение: лишнее не вставляется', async ({

@@ -19,6 +19,15 @@ export function softDesk(gl: WebGLRenderer): boolean {
     if (forced === '1') return false;
     if (forced === '0') return true;
   }
+  return softGl(gl);
+}
+
+/**
+ * Кадр считает процессор? От этого зависит и вещь в руках (T-54): без видеокарты снимок окружения
+ * собирается маленьким (`stage.tsx`), а модель — облегчённой (`useProp`); у стола окружения нет
+ * вовсе (T-51, `Occluders`).
+ */
+export function softGl(gl: WebGLRenderer): boolean {
   let soft = seen.get(gl);
   if (soft === undefined) {
     const c = gl.getContext();

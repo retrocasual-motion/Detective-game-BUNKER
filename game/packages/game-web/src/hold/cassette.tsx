@@ -96,6 +96,14 @@ const useTape = create<Tape>((set, get) => ({
 
 const moving = (s: TapeMove) => s.playing || s.wind !== 0 || s.toStart;
 
+/**
+ * Самый длинный шаг ленты, с. Лента идёт по часам, а не по кадрам (T-52): на медленной машине кадр
+ * длиннее 0,1 с, и с прежним пределом в 0,1 с запись шла медленнее настоящего времени — строка
+ * расшифровки и счётчик отставали (а звук, когда появится, разошёлся бы с ними). Предел остаётся
+ * только от скачка: вкладку свернули — кадров не было, вернулись — лента не прыгает на минуту.
+ */
+const TAPE_DT_MAX = 1;
+
 /** Лента идёт: кадр за кадром, пока её что-то движет; запись доиграла — стоп. */
 function useTapeClock() {
   const run = useTape(moving);
@@ -104,7 +112,7 @@ function useTapeClock() {
     let raf = 0;
     let last = performance.now();
     const frame = (now: number) => {
-      const dt = Math.min(0.1, (now - last) / 1000);
+      const dt = Math.min(TAPE_DT_MAX, (now - last) / 1000);
       last = now;
       const s = useTape.getState();
       useTape.setState(tapeStep(s, s.dur, dt));

@@ -2,6 +2,7 @@ import { type PropName, propBase } from '@bunker/shared';
 import { useThree } from '@react-three/fiber';
 import { useEffect, useState } from 'react';
 import * as THREE from 'three';
+import { softGl } from '../../desk3d/soft.ts';
 import { handCap } from './handCap.ts';
 
 /**
@@ -78,13 +79,18 @@ export function useProp<G extends PropGroup>(
     const mark = (set: string) => {
       gl.domElement.dataset.prop = `${thing}:${set}`;
     };
+    // Без видеокарты (T-54) вещь собирается облегчённой — так, как сами модели собираются на слабом
+    // устройстве: меньше сегментов у скруглений, фактуры кодом вдвое меньше. Форма и места деталей
+    // те же; сборка и первый кадр — в полтора раза быстрее.
+    const soft = softGl(gl);
     void propMedia(thing).then((ok) => {
       if (!live) return;
       made = build(THREE, {
         pbr: ok,
         pbrBase: propBase(thing),
         mapSet: 'low',
-        lowPower: false,
+        lowPower: soft,
+        ...(soft ? { textureSize: 1024 } : {}),
         anisotropy: Math.min(16, gl.capabilities.getMaxAnisotropy()),
         onChange: () => {
           if (live) invalidate();

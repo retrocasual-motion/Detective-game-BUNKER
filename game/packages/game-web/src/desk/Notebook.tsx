@@ -276,8 +276,24 @@ function Sheet({
     m.textContent = `${t}​`;
     return Math.max(1, Math.round(m.offsetHeight / line));
   };
-  /** Строка, на которой стоит курсор после k знаков. */
-  const lineAt = (t: string) => (k: number) => linesOf(t.slice(0, k)) - 1;
+  /**
+   * Строка, на которой стоит курсор после k знаков, — строка знака, перед которым он стоит
+   * (T-53). Мерить высоту текста до курсора нельзя: слово в начале перенесённой строки целиком
+   * уходит вниз, а его начало или пробел перед ним ещё помещаются строкой выше — страница
+   * отставала от курсора на строку. Знак обёрнут в невидимой копии, строку даёт его место в
+   * разметке (поворот книжки при появлении на него не влияет).
+   */
+  const lineAt = (t: string) => (k: number) => {
+    const m = mirror.current;
+    const at = Math.min(Math.max(k, 0), t.length);
+    if (!m) return t.slice(0, at).split('\n').length - 1;
+    const mark = document.createElement('span');
+    const code = t.codePointAt(at);
+    mark.textContent = code === undefined ? '​' : String.fromCodePoint(code);
+    const rest = at < t.length ? `${t.slice(at + mark.textContent.length)}​` : '';
+    m.replaceChildren(t.slice(0, at), mark, rest);
+    return Math.max(0, Math.floor((mark.offsetTop + mark.offsetHeight / 2) / line));
+  };
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: перемер — при смене текста, почерка, окна и шрифта
   useLayoutEffect(() => {
