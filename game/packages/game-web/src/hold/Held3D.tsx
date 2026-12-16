@@ -9,6 +9,7 @@ import {
   useSyncExternalStore,
 } from 'react';
 import { type Group, type Object3D, PerspectiveCamera, Quaternion, Vector3 } from 'three';
+import { softPage } from '../desk3d/soft.ts';
 import { useFreeArea } from '../device/deviceView.tsx';
 import { useEscLayer } from '../esc.ts';
 import { watchGl } from '../glLost.tsx';
@@ -737,6 +738,9 @@ export default function Held3D({
       <Canvas
         camera={{ position: [0, 0, CAM_Z], fov: 30 }}
         dpr={[1, 2]}
+        // Без видеокарты сглаживания краёв нет (T-55): у программной отрисовки оно удваивает цену
+        // кадра — вещь в руках шла 70–110 мс на кадр вместо 30–60.
+        gl={{ antialias: !softPage() }}
         frameloop="demand"
         onCreated={watchGl}
         onPointerMissed={(e) => {

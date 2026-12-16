@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, must, takeDevice, test } from './fixtures.ts';
+import { expect, frames, must, takeDevice, test } from './fixtures.ts';
 
 /**
  * Ручка-диктофон 49 — модель в руках (прогон «вид игры», этап 5;
@@ -23,6 +23,7 @@ async function keyAt(page: Page, id: string) {
   await expect
     .poll(
       async () => {
+        await frames(page);
         const b = must(await page.getByTestId(id).boundingBox(), id);
         const now = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
         const still = Math.hypot(now.x - last.x, now.y - last.y) < 0.5;

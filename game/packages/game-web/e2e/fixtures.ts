@@ -214,6 +214,24 @@ export async function deskSettled(page: Page) {
 }
 
 /**
+ * Переждать кадры страницы (T-55). Места вещей и кнопок их деталей ставит кадр сцены; «вещь
+ * остановилась» — это «место не изменилось за два кадра», а не «за 150 мс»: при программной
+ * отрисовке под нагрузкой (CI) кадр идёт до секунды, и два замера через 150 мс совпадали раньше,
+ * чем сцена успевала нарисовать вещь на новом месте.
+ */
+export async function frames(page: Page, n = 2) {
+  await page.evaluate(
+    (count) =>
+      new Promise<void>((done) => {
+        const tick = (left: number) =>
+          left > 0 ? requestAnimationFrame(() => tick(left - 1)) : done();
+        tick(count);
+      }),
+    n,
+  );
+}
+
+/**
  * Взять изъятое устройство со стола (3D-стол: 24, 47–50 лежат свободно, автор 24.11) — как игрок:
  * дождаться, пока оно легло (точка на экране перестала меняться), и щёлкнуть по нему.
  */
@@ -227,6 +245,7 @@ export async function takeDevice(page: Page, id: string) {
   await expect
     .poll(
       async () => {
+        await frames(page);
         const now = await at();
         const still = !!now && !!last && Math.hypot(now.x - last.x, now.y - last.y) < 0.5;
         last = now;
@@ -250,6 +269,7 @@ export async function partAt(page: Page, testId: string) {
   await expect
     .poll(
       async () => {
+        await frames(page);
         const b = await page.getByTestId(testId).boundingBox();
         at = b ? { x: b.x + b.width / 2, y: b.y + b.height / 2 } : null;
         const now = b ? `${Math.round(b.x)}:${Math.round(b.y)}` : '';
@@ -287,6 +307,7 @@ export async function readStack(page: Page, top: string) {
   await expect
     .poll(
       async () => {
+        await frames(page);
         const now = await page.evaluate(
           (i) => (window as unknown as { __desk?: DeskHook }).__desk?.grab(i) ?? null,
           top,

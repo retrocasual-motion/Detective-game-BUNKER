@@ -39,3 +39,29 @@ export function softGl(gl: WebGLRenderer): boolean {
   }
   return soft;
 }
+
+let page: boolean | undefined;
+
+/**
+ * Кадр на этой странице считает процессор? Нужно знать до создания холста: сглаживание краёв
+ * задаётся при его создании (T-55). Спрашивает пробный холст, один раз на страницу.
+ */
+export function softPage(): boolean {
+  if (page === undefined) {
+    page = false;
+    try {
+      const c = document.createElement('canvas');
+      const gl = c.getContext('webgl2') ?? c.getContext('webgl');
+      if (gl) {
+        const ext = gl.getExtension('WEBGL_debug_renderer_info');
+        page = isSoftwareRenderer(
+          String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? ''),
+        );
+        gl.getExtension('WEBGL_lose_context')?.loseContext();
+      }
+    } catch {
+      page = false;
+    }
+  }
+  return page;
+}
