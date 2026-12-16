@@ -1,9 +1,9 @@
 # Пакет, ярлыки и короб личных вещей в 3D: снимки, промпты, сборка
 
-Статус: **вид пакета в 3D автор отклонил 16.12.2026** («страшно, смятый», прежний PB-12 «гораздо симпатичнее»): по всей плёнке
-мелкая рябь с острыми бликами. Порядок теперь: сначала вид картинкой и «да» автора, потом сборка. На выбор — A1, A2, B1, B2 (ниже); короб
-отдельно не обсуждался. Все снимки — NB3, 2K, 0 кредитов. Пути — в `bunker-media/probes/`.
-Принятый вид — `belongings/45/PB-12.jpg`. Настоящие пакеты и бирки на верёвочке смотрели в поиске картинок 16.12 (прозрачная плёнка,
+Статус: **вид A1 принят автором 16.12.2026** («давай А1… чуть-чуть меньше смятости, процентов 10–15; если не получится, А1 тоже норм»).
+Эталон — `belongings/bag/BV_A4.jpg`: A1, мелких складок в середине меньше на 20 %, в верхнем углу на 6 %. Первая плёнка в 3D отклонена («смятый»):
+рельеф, снятый с бликов, давал мелкую рябь. Теперь плёнка — съёмка самого эталона, рельефа нет. Модель по эталону показана автору, ждёт приёма.
+Настоящие пакеты и бирки на верёвочке смотрели в поиске картинок 16.12 (прозрачная плёнка,
 цветная застёжка, картонная бирка на шнурке): вид совпадает.
 
 ## Сборка
@@ -112,7 +112,7 @@ Right column, the same date four times, exactly: 28.10.2009
 Every stroke is written once, not gone over twice, even ink density. No corrections. Nothing else on the paper: no ruled lines, no printed text, no boxes, no other words, no underline.
 ```
 
-## Варианты вида пакета (16.12, после отказа; ❓ ждут выбора автора)
+## Варианты вида пакета (16.12, после отказа; ✅ A1, чуть спокойнее = BV-A4; A2, B1, B2 не выбраны)
 
 NB3, 2K, бесплатно; вход у всех — `belongings/45/PB-12.jpg`, результат — `belongings/bag/BV_<метка>.jpg`. Настоящие образцы (поиск картинок:
 inmate property bag, tamper evident evidence bag): плотная гладкая плёнка, цветная полоса сверху, белое поле под запись; бывают чехлы на молнии.
@@ -132,3 +132,15 @@ inmate property bag, tamper evident evidence bag): плотная гладкая
 > Replace the thin zip bag with a reusable property pouch of a police evidence room, the same width and height: stiff thick clear vinyl window, smooth, edged on all four sides with a 12 mm band of dark navy blue woven nylon binding, neatly stitched with blue thread, rounded lower corners; along the top edge a sturdy metal zipper with brass teeth on a navy tape, closed, its small metal slider at the right end; the string of the tag is tied through the hole of the slider. The vinyl is stiff, so it has no creases at all: only one very gentle bulge over the things and one or two wide, soft, dim reflections with gradual edges, plus a few hairline scuffs from use.
 
 Начало и конец у всех одинаковы: всё вне пакета и сами вещи — без изменений; настоящее фото, без нового текста и предметов.
+
+**BV-A4** (✅ эталон; вход — PB-12)
+> Precise photo edit of Image 1. Everything outside the plastic film stays pixel-identical: camera, 16:9 framing, dark room, bag position, size and outline, zip strip with the red line, wallet, watch, screwdriver, cardboard tag, string, handwriting. The clear film of the bag becomes slightly calmer, as if somebody smoothed it once with a palm before taking the photo: the larger soft folds and their highlights stay where they are, about one in six of the small sharp creases disappears, the remaining highlights are a little softer at the edges. The film is still a real used thin zip bag with visible soft folds at the corners and along the side seams. Not flat, not brand new, not glossy cellophane. Real photograph, sharp detail, natural colours. No new text, no new objects.
+
+**BF-1** (✅ плёнка лица; вход — вырез пакета из BV-A4)
+> Precise edit of Image 1. Keep ONLY the clear plastic zip bag: exactly the same bag, same position, size, outline and framing, the same zip strip with the red line, and exactly the same folds and highlights in exactly the same places, same shapes, same brightness, same softness. Remove everything that is not plastic: the wallet, the watch, the screwdriver, the string, and the whole room behind. Behind the film there is now only perfectly uniform pure black #000000, also outside the bag. Where the objects were, the film is calm and nearly invisible: only a few very soft dim long folds continue from the neighbouring ones, no outlines of the removed objects, no shadows of them, no new creases. The film itself is colourless and transparent, with a faint even neutral haze. Real photograph, sharp detail. No text, no objects.
+
+**BF-2** (✅ плёнка оборота, в карте зеркально) — то же, «the BACK side of the same empty bag… Even a little calmer than in Image 1».
+
+Как ложится в модель (`things3d.js`, `film`): яркая складка закрывает фон, а не складывается с ним (иначе блик выгорает в белое); сторона к игроку
+видна сильнее дальней; при повороте складки по очереди чуть ярчают и гаснут; по форме вещей — слабый широкий отсвет. Вещи Дэна в покое лежат как на
+эталоне (`BP`), при наклоне съезжают (`BT`). Полёт проверен расчётом: ни одна вещь не пересекает стенки лотка.

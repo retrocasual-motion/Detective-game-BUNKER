@@ -160,15 +160,24 @@ export function tray(T, G) {
 // ---------- пакет: две плёнки, застёжка, ярлык на шнурке; один на всех людей. Внутри — те же вещи, что лягут в лоток.
 // Плёнка натянута на вещи расчётом: глубина вещей снимается камерой с двух сторон, потом плёнка ищет самое короткое положение над ними (как мембрана).
 // Начало — середина пакета, +Z — лицо, +Y — застёжка. 220 × 300 мм.
-export const BAG = { W: 220, H: 300, zip: 274, hole: [98, 112] };
+export const BAG = { W: 220, H: 300, zip: 277.7, hole: [98, 112] };
 export function bag(R, T, tagTex, NX = 56, NY = 76) {
   const { W, H } = BAG, o = new THREE.Group(), inn = new THREE.Group(), S = { fill: 1, mouth: 0, puff: 0 }; o.add(inn);
   const ZY = (BAG.zip / H - 0.5) * H, sm = (t) => { t = cl(t, 0, 1); return t * t * (3 - 2 * t); };
-  // --- плёнка складывается со светом за ней: блики и складки — с фото, живой блик — от рельефа
-  const film = (m, n, e) => new THREE.MeshPhysicalMaterial({ color: 0x000000, roughness: 0.2, metalness: 0, specularIntensity: 0.75, normalMap: T[n], normalScale: new THREE.Vector2(0.6, 0.6), emissiveMap: T[m], emissive: 0xffffff, emissiveIntensity: e, envMapIntensity: 0.55, transparent: true, opacity: 0.05, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor, premultipliedAlpha: false });      /* холст страницы прозрачный: свет прибавляется, фон гаснет на 5 % */
+  // --- плёнка: складки и блики — съёмка принятого вида (A4); яркая складка закрывает фон, а не складывается с ним (иначе блики выгорают). Рельефа нет: он давал мелкую рябь (отклонено 16.12).
+  // При повороте складки по очереди чуть ярчают и гаснут (f), сторона к игроку видна сильнее дальней, по форме вещей идёт широкий слабый отсвет окна
+  const film = (m) => new THREE.ShaderMaterial({ uniforms: { map: { value: T[m] }, k: { value: 1 } }, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
+    vertexShader: 'varying vec2 u;varying vec3 n,p,a;void main(){u=uv;n=normalMatrix*normal;a=normalMatrix*vec3(0.,0.,1.);vec4 q=modelViewMatrix*vec4(position,1.);p=q.xyz;gl_Position=projectionMatrix*q;}',
+    fragmentShader: `uniform sampler2D map;uniform float k;varying vec2 u;varying vec3 n,p,a;
+void main(){vec3 t=sRGBTransferOETF(texture2D(map,u)).rgb;vec3 N=normalize(n),V=normalize(-p),A=normalize(a);float c=dot(N,V),near=smoothstep(-.2,.2,c);
+float h=6.28*(u.x*1.3+.35*sin(u.y*7.+1.)+u.y*.8);float f=clamp(1.+dot(vec2(cos(h),sin(h)),A.xy*sign(A.z+1e-4))*1.1,.55,1.5);
+float l=max(t.r,max(t.g,t.b)),hz=min(l,.11),e=1.+.9*pow(1.-abs(c),3.);
+vec3 o=t*mix(.16,1.,near)*mix(1.,f,smoothstep(.1,.3,l))*e;
+float s=pow(max(dot(reflect(-V,N),normalize(vec3(-.42,.62,.66))),0.),26.)*.10*near;o+=vec3(1.,.985,.96)*s*step(.004,l);
+o=min(o*.95,vec3(1.));float m=max(o.r,max(o.g,o.b));gl_FragColor=vec4(o*k,max(.05*smoothstep(.0,.03,l),m*.88*k));}` });
   const sheet = (sg, mat, ord) => { const pos = new Float32Array((NX + 1) * (NY + 1) * 3), uv = [], idx = []; for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) uv.push(sg > 0 ? i / NX : 1 - i / NX, j / NY); for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const a = j * (NX + 1) + i, b = a + 1, c = a + NX + 1, d = c + 1; sg > 0 ? idx.push(a, b, c, b, d, c) : idx.push(a, c, b, b, c, d); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); const m = new THREE.Mesh(g, mat); m.material.side = THREE.DoubleSide; m.userData.ns = true; m.renderOrder = m.userData.ro = ord; m.frustumCulled = false; o.add(m); return { g, pos, sg, full: new Float32Array((NX + 1) * (NY + 1)), m }; };
-  const F = sheet(1, film('td_bag_f', 'td_bag_f_n', 0.74), 4), K = sheet(-1, film('td_bag_b', 'td_bag_b_n', 0.3), 2);
+  const F = sheet(1, film('td_bag_f'), 4), K = sheet(-1, film('td_bag_b'), 2);
   // --- глубина вещей: ортокамера с лица и с оборота, карта в сетку плёнки
   const rt = new THREE.WebGLRenderTarget(NX * 4, NY * 4), dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), oc = new THREE.OrthographicCamera(-W / 2, W / 2, H / 2, -H / 2, 1, 201), ds = new THREE.Scene(), buf = new Uint8Array(NX * NY * 64);
   const scan = () => { const back = inn.parent; ds.add(inn); const old = [R.getRenderTarget(), R.getClearColor(new THREE.Color()).clone(), R.getClearAlpha(), R.shadowMap.enabled]; R.shadowMap.enabled = false; dm.side = THREE.DoubleSide; ds.overrideMaterial = dm; const hid = []; inn.traverse((m) => { if (m.isMesh && m.userData.ns && m.visible) { m.visible = false; hid.push(m); } });
@@ -182,10 +191,10 @@ export function bag(R, T, tagTex, NX = 56, NY = 76) {
   const shape = () => { for (const q of [F, K]) { const p = q.pos; let c = 0; for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) { const u = i / NX, v = j / NY, k = j * (NX + 1) + i, air = 1.2 * sm(Math.min(u, 1 - u) / 0.2) * sm(v / 0.2) * sm((BAG.zip / H - v) / 0.1), e = S.fill; let z = Math.max(mix(air + 0.2, q.full[k], e), S.puff * 25 * Math.pow(Math.sin(PI * u), 0.55) * Math.pow(sm(v / 0.16), 0.6) * (v > BAG.zip / H ? S.mouth : 1));
         if (S.mouth) z += S.mouth * 15 * Math.pow(Math.sin(PI * u), 0.75) * Math.exp(-Math.pow((1 - v) / 0.2, 2)); const pull = 1 - 0.07 * S.mouth * Math.exp(-Math.pow((1 - v) / 0.25, 2)); p[c++] = (u - 0.5) * W * pull; p[c++] = (v - 0.5) * H; p[c++] = z * q.sg; }
       q.g.attributes.position.needsUpdate = true; q.g.computeVertexNormals(); q.g.computeBoundingSphere(); } zips(); };
-  // --- застёжка: две пары рёбер на каждой плёнке и красная кромка; расходится вместе с горловиной
-  const zm = new THREE.MeshPhysicalMaterial({ color: 0xd6d6d3, roughness: 0.28, transparent: true, opacity: 0.34, depthWrite: false, clearcoat: 0.6 }), zr = new THREE.MeshPhysicalMaterial({ color: 0xa8141a, roughness: 0.4, clearcoat: 0.4 }), Z = [];
+  // --- застёжка: два тонких ребра на каждой плёнке (видны сбоку), красная кромка — на съёмке плёнки; расходится вместе с горловиной
+  const zm = new THREE.MeshPhysicalMaterial({ color: 0xd6d6d3, roughness: 0.28, transparent: true, opacity: 0.12, depthWrite: false, clearcoat: 0.6 }), Z = [];
   const bar = (dy, r, m, sg, ord) => { const n = 40, g = new THREE.BufferGeometry(), q = 6, pos = new Float32Array((n + 1) * q * 3), idx = []; for (let i = 0; i < n; i++) for (let j = 0; j < q; j++) { const a = i * q + j, b = i * q + (j + 1) % q; idx.push(a, b, a + q, b, b + q, a + q); } g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(idx); const h = new THREE.Mesh(g, m); h.userData.ns = true; h.frustumCulled = false; h.renderOrder = h.userData.ro = ord; o.add(h); Z.push({ g, pos, n, q, dy, r, sg }); };
-  for (const sg of [1, -1]) { bar(0, 0.85, zm, sg, sg > 0 ? 5 : 1); bar(-3.1, 0.6, zm, sg, sg > 0 ? 5 : 1); bar(15.6, 0.75, zr, sg, sg > 0 ? 5 : 1); }
+  for (const sg of [1, -1]) { bar(0.9, 0.7, zm, sg, sg > 0 ? 5 : 1); bar(-1.6, 0.6, zm, sg, sg > 0 ? 5 : 1); }
   const zips = () => { for (const b of Z) { const v = (ZY + b.dy) / H + 0.5; let c = 0; for (let i = 0; i <= b.n; i++) { const u = i / b.n, e = Math.exp(-Math.pow((1 - v) / 0.2, 2)), z = 0.5 + S.mouth * 15 * Math.pow(Math.sin(PI * u), 0.75) * e, pull = 1 - 0.07 * S.mouth * Math.exp(-Math.pow((1 - v) / 0.25, 2)); for (let j = 0; j < b.q; j++) { const a = j / b.q * 2 * PI; b.pos[c++] = (u - 0.5) * W * pull; b.pos[c++] = ZY + b.dy + b.r * Math.cos(a) * 1.25; b.pos[c++] = b.sg * (z + b.r * 0.8 * Math.sin(a)); } } b.g.attributes.position.needsUpdate = true; b.g.computeVertexNormals(); } };
   // --- ярлык: картон со срезанными углами и отверстием; висит на шнурке, шнурок — две пряди через дырку у шва
   const tg = new THREE.Group(); o.add(tg); const HO = new THREE.Vector3(BAG.hole[0], BAG.hole[1], 0), TW = 110, TH = 57, RX = 11.8, LS = 74, tagG = new THREE.Group(), kn = new THREE.Group(); tg.position.copy(HO); tg.add(tagG, kn);
@@ -205,7 +214,7 @@ export function bag(R, T, tagTex, NX = 56, NY = 76) {
   hang(0);
   // для щелчка и наведения: две простые пластины вместо всей сетки
   const px = new THREE.Mesh(new THREE.BoxGeometry(W, H, 16)), pt = new THREE.Mesh(new THREE.BoxGeometry(TW, TH, 2)); px.visible = pt.visible = false; px.userData.ns = pt.userData.ns = px.userData.px = pt.userData.px = true; o.add(px); tagG.add(pt);
-  o.userData.api = { S, inn, scan, shape, tg, hang, over, glow: (k) => { for (const q of [F, K]) { const m = q.m.material, e = q.sg > 0 ? 0.74 : 0.3; m.emissiveIntensity = e * k; m.envMapIntensity = 0.55 * k * k * k; m.specularIntensity = 0.75 * (0.1 + 0.9 * k); } zm.opacity = 0.34 * (0.4 + 0.6 * k); zm.envMapIntensity = k; }, px: [px, pt], tris: () => { let n = 0; o.traverse((m) => { if (m.isMesh) n += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; }); return n; } };
+  o.userData.api = { S, inn, scan, shape, tg, hang, over, glow: (k) => { for (const q of [F, K]) { q.m.material.uniforms.k.value = k; } zm.opacity = 0.12 * (0.4 + 0.6 * k); zm.envMapIntensity = k; }, px: [px, pt], tris: () => { let n = 0; o.traverse((m) => { if (m.isMesh) n += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; }); return n; } };
   tg.traverse((m) => { if (m.isMesh && !m.userData.px) { m.castShadow = m.receiveShadow = true; } }); return o;
 }
 

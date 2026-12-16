@@ -1,22 +1,19 @@
-# Карты пакета: плёнка (BG-1) -> свет плёнки и рельеф, ярлык (BT-1) + рука Коннора (HW-C7…C9) -> восемь ярлыков, шнурок.
+# Карты пакета: плёнка (BF-1, BF-2) -> свет плёнки, ярлык (BT-1) + рука Коннора (HW-C7…C9) -> восемь ярлыков, шнурок.
 # python tex_bag.py <media/probes> <tex 3D>. Размеры: пакет 220 × 300 мм, ярлык 110 × 57 мм.
 import sys, json, cv2, numpy as np
 M, T = sys.argv[1:3]; B = M + '/belongings/bag/'; H = M + '/doc_aging/hand/'
 f = lambda v: v.astype(np.float32); blur = lambda v, s: cv2.GaussianBlur(v, (0, 0), s)
 wr = lambda n, v, q=90: cv2.imwrite(f'{T}/{n}.webp', np.clip(v, 0, 255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, q])
-# --- плёнка: выпрямить по четырём углам, убрать чёрный бархат
-a = cv2.imread(B + 'SV_BG-1.jpg'); g = blur(a, 2).max(2); h, w = g.shape
-ins = g > 24; ys = np.where(ins[:, w // 4:3 * w // 4].mean(1) > .5)[0]; xs = np.where(ins[h // 4:3 * h // 4].mean(0) > .5)[0]; x0, x1, y0, y1 = xs[0], xs[-1], ys[0], ys[-1]; print('пакет на снимке', x0, x1, y0, y1)
-W, Hh = 1056, 1440; pad = 4
-mt = cv2.getPerspectiveTransform(np.float32([[x0 - pad, y0 - pad], [x1 + pad, y0 - pad], [x1 + pad, y1 + pad], [x0 - pad, y1 + pad]]), np.float32([[0, 0], [W, 0], [W, Hh], [0, Hh]]))
-r = f(cv2.warpPerspective(a, mt, (W, Hh), flags=cv2.INTER_AREA)); bg = np.median(f(a[:60]).reshape(-1, 3), 0); r = np.maximum(r - bg - 3, 0)
-zb = int(Hh * .085)  # ниже застёжки — тело плёнки; у тела постоянная дымка приглушена, остаётся рисунок складок
-lum = r.max(2); low = np.minimum(blur(lum, 60), 70); k = np.clip(1 - .55 * low / np.maximum(lum, 1), .18, 1); ramp = np.clip((np.arange(Hh) - zb) / 40, 0, 1)[:, None]; r *= (1 - ramp * (1 - k))[..., None]
-red = np.clip((r[..., 2] - r[..., :2].max(2)) / 30, 0, 1)[..., None]; r = r * red + (1 - red) * r.mean(2, keepdims=True) * np.float32([.97, 1, 1.02])      # плёнка без синевы: слои складываются
-wr('td_bag_f', r); body = r[zb:][::-1]; n = 60; wv = np.linspace(0, 1, n)[:, None, None]; bk = np.vstack([r[:zb], body]); bk[zb:zb + n] = r[zb:zb + n] * (1 - wv) + body[:n] * wv; bk = bk[:, ::-1]; wr('td_bag_b', bk)
-def nrm(v, s):
-    l = blur(v.max(2), 1.6); hgt = blur(l, 3) - blur(l, 46); gx = cv2.Sobel(hgt, cv2.CV_32F, 1, 0, ksize=5) / 48; gy = cv2.Sobel(hgt, cv2.CV_32F, 0, 1, ksize=5) / 48; q = np.dstack([-gx * s, gy * s, np.ones_like(gx)]); q /= np.linalg.norm(q, axis=2, keepdims=True); return (q[..., ::-1] * .5 + .5) * 255
-wr('td_bag_f_n', nrm(r, .16), 92); wr('td_bag_b_n', nrm(bk, .16), 92)
+# --- плёнка: съёмка принятого вида A4 без вещей на чёрном (BF-1 лицо, BF-2 оборот). Цвет карты = то, что прибавляется к фону, рельефа нет
+W, Hh = 1320, 1800
+def film(n, flip):
+    a = f(cv2.imread(B + n)); g = blur(a, 3).max(2); h, w = g.shape; ins = g > 12; ys = np.where(ins[:, w // 4:3 * w // 4].mean(1) > .5)[0]; y0, y1 = ys[0], ys[-1]
+    ed = lambda y: (lambda q: (q[0], q[-1]))(np.where(ins[int(y) - 6:int(y) + 6].mean(0) > .5)[0]); t, d = ed(y0 + .07 * (y1 - y0)), ed(y1 - .02 * (y1 - y0)); pad = 5; print(n, 'края', y0, y1, t, d)
+    m = cv2.getPerspectiveTransform(np.float32([[t[0] - pad, y0 - pad], [t[1] + pad, y0 - pad], [d[1] + pad, y1 + 3 * pad], [d[0] - pad, y1 + 3 * pad]]), np.float32([[0, 0], [W, 0], [W, Hh], [0, Hh]])); r = np.maximum(f(cv2.warpPerspective(a, m, (W, Hh), flags=cv2.INTER_AREA)) - 1.5, 0)
+    red = np.clip((r[..., 2] - r[..., :2].max(2) - 12) / 30, 0, 1)[..., None]; l = r.mean(2); lo = blur(l, 9); dt = l - lo; k = np.clip((blur(np.abs(dt), 5) - 1.5) / 5, 0, 1); l2 = lo + dt * k          # слабый след снятых вещей (мерея кожи) гасится, складки остаются
+    r = r * red + (1 - red) * np.dstack([l2, l2, l2]) * np.float32([1.0, 1, 1.0]); rl = np.where(red[:Hh // 12, W // 3:2 * W // 3, 0].mean(1) > .5)[0]; zl = np.argmax(l[int(Hh * .045):int(Hh * .1), W // 4:3 * W // 4].mean(1)) + int(Hh * .045); print('  красная кромка, мм от верха', rl.mean() / Hh * 300, 'застёжка', zl / Hh * 300)
+    return r[:, ::-1] if flip else r
+wr('td_bag_f', film('BF_1.jpg', False)); wr('td_bag_b', film('BF_2.jpg', True))
 # --- ярлык: лицо и оборот с одного листа, свет выровнен, фон снаружи — цвет картона (край режет геометрия)
 t = cv2.imread(B + 'SV_BT-1.jpg'); s = t.shape[1] / 1300; TW, TH = 1100, 570
 def tag(x0, y0, x1, y1):
