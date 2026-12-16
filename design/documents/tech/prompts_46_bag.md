@@ -1,6 +1,8 @@
 # Пакет, ярлыки и короб личных вещей в 3D: снимки, промпты, сборка
 
-Статус: **модель собрана 16.12.2026, показана автору, ждёт приёма.** Все снимки — NB3, 2K, 0 кредитов. Пути — в `bunker-media/probes/`.
+Статус: **вид пакета в 3D автор отклонил 16.12.2026** («страшно, смятый», прежний PB-12 «гораздо симпатичнее»): по всей плёнке
+мелкая рябь с острыми бликами. Порядок теперь: сначала вид картинкой и «да» автора, потом сборка. На выбор — A1, A2, B1, B2 (ниже); короб
+отдельно не обсуждался. Все снимки — NB3, 2K, 0 кредитов. Пути — в `bunker-media/probes/`.
 Принятый вид — `belongings/45/PB-12.jpg`. Настоящие пакеты и бирки на верёвочке смотрели в поиске картинок 16.12 (прозрачная плёнка,
 цветная застёжка, картонная бирка на шнурке): вид совпадает.
 
@@ -109,3 +111,24 @@ Right column, the same date four times, exactly: 28.10.2009
 
 Every stroke is written once, not gone over twice, even ink density. No corrections. Nothing else on the paper: no ruled lines, no printed text, no boxes, no other words, no underline.
 ```
+
+## Варианты вида пакета (16.12, после отказа; ❓ ждут выбора автора)
+
+NB3, 2K, бесплатно; вход у всех — `belongings/45/PB-12.jpg`, результат — `belongings/bag/BV_<метка>.jpg`. Настоящие образцы (поиск картинок:
+inmate property bag, tamper evident evidence bag): плотная гладкая плёнка, цветная полоса сверху, белое поле под запись; бывают чехлы на молнии.
+
+- **A1** — как было, PB-12. **A2** — тот же пакет, плёнка толще и глаже, несколько длинных мягких складок.
+- **B1** — полицейский: красная лента, белое поле с записью вместо ярлыка. Поле закрывает верх бумажника и часов, вещи придётся опустить;
+  буквы похожи на шрифт, в чистовом — рука Коннора.
+- **B2** — многоразовый чехол: жёсткий прозрачный винил, тёмно-синяя кайма, латунная молния, ярлык на бегунке.
+
+**BV-A2**
+> Change only the plastic of the zip bag. It is now a NEW, thicker, smooth clear polyethylene evidence bag, 100 microns, neat and clean, hanging almost flat: same size and outline, straight side seams, same zip strip with the thin red line at the top. Almost no wrinkles: only three or four long, very soft, shallow folds that run from the corners of the wallet and from the screwdriver handle towards the side seams. Highlights are few, wide, soft and dim, with gradual edges, like a large window reflected in smooth plastic; one broad faint sheen goes diagonally over the upper left part. No small creases, no crumple, no bubbles, no sparkling spots, no cellophane look.
+
+**BV-B1**
+> Replace the zip bag with a real American police property bag of 2009, the same width and height: thick smooth clear polyethylene, almost no wrinkles, straight welded side seams with a narrow dark blue line printed along each side seam. The top 12 percent of the bag is a folded sealed flap closed with one matte dark red security tape strip across the full width, no text on the tape. Directly under the tape there is one opaque white write-on panel, full width, about 14 percent of the bag height, with three thin blue printed lines [три строки ярлыка чёрной ручкой]. No other text, no barcode, no logo, no table.
+
+**BV-B2**
+> Replace the thin zip bag with a reusable property pouch of a police evidence room, the same width and height: stiff thick clear vinyl window, smooth, edged on all four sides with a 12 mm band of dark navy blue woven nylon binding, neatly stitched with blue thread, rounded lower corners; along the top edge a sturdy metal zipper with brass teeth on a navy tape, closed, its small metal slider at the right end; the string of the tag is tied through the hole of the slider. The vinyl is stiff, so it has no creases at all: only one very gentle bulge over the things and one or two wide, soft, dim reflections with gradual edges, plus a few hairline scuffs from use.
+
+Начало и конец у всех одинаковы: всё вне пакета и сами вещи — без изменений; настоящее фото, без нового текста и предметов.
