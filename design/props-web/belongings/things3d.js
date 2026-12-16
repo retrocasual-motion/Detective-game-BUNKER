@@ -229,11 +229,9 @@ export function stuff(T, n) {
   const thick = (t, w, h, d, c = {}) => { const g = new THREE.Group(), k = Math.max(2, Math.round(d / 0.35)); for (let i = 0; i <= k; i++) { const m = leaf(t, w, h, c); m.position.z = (i / k - 0.5) * d; g.add(m); } return g; };
   const steel = { metalness: 0.9, roughness: 0.42 };
   if (n === 'lea') put(box('album', 148, 206, 11, { e: 0xe9e3d2, s: 0xe9e3d2 }), -8, -36, 0, 0.05);
-  if (n === 'mika') { put(box('mrf', 105, 175, 19, { e: 0xcfc09a }, 'mrs'), -50, -52, 0, 0.04); put(box('rz', 98, 147, 8, { e: 0xd9cdb0, s: 0xa63338 }), 56, -70, -5, -0.06); put(box('nb', 88, 138, 12, { e: 0xe4dcc6, s: 0x17150f, r: 2 }), 52, -62, 6.5, 0.1); }
   if (n === 'nick') { put(leaf('burnt', 105, 166), -38, -36, 0, 0.12); put(thick('lighter', 38, 57, 12.6, steel), 62, -104, 0, 0.5); for (const [i, x, y, z] of [[2, 52, -8, -1], [1, 66, -26, 1]]) { const g = new THREE.CylinderGeometry(17.9, 17.9, 1.5, 48); g.rotateX(PI / 2); const p = g.attributes.position, u = g.attributes.uv; for (let k = 0; k < p.count; k++) u.setXY(k, cl(p.getX(k) / 43 + 0.5, 0, 1), cl(p.getY(k) / 43 + 0.5, 0, 1)); put(new THREE.Mesh(g, M('disc' + i, steel)), x, y, z, 0.6 - i); } }
   if (n === 'emma') put(thick('frame', 158, 111, 13), -10, -70, 0, 0.12);
   if (n === 'gabriel') put(box('note', 76, 105, 2.2, { e: 0xeeeadc, s: 0xeeeadc, r: 0.6 }), -22, -60, 0, -0.16);
-  if (n === 'kate') { put(box('env', 162, 229, 4, { e: 0xb48a58, s: 0xb48a58, r: 1.5 }), -20, -28, -14, 0.02); put(box('krf', 108, 177, 25, { e: 0xd6c596 }, 'krs'), 30, -52, 2, -0.07); }
   if (n === 'adam') put(thick('key', 29.6, 60, 2, steel), -10, -70, 0, 0.9);
   return shadow(o);
 }
