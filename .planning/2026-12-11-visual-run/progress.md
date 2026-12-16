@@ -134,3 +134,7 @@
   https://claude.ai/artifact/W8gSZNrc2LBLPjfeip3YN4 (slug `ebeb88a0-8613-45af-bad9-ad8d4dcf7541`, отметки —
   в его хранилище, коллекция `marks`, читать `db_list`); тот же файл — `vscode-tasks/VISUAL_RUN_CHECKLIST.html`.
   Сборка: `python checklist/build.py <корень репо> <куда положить html> <папка с template.html>`.
+- 2026-12-16 — автор запустил игру: `ERR_CONNECTION_REFUSED` на localhost:5173. Причина: Vite слушал только
+  `::1`, а подключение к `::1` на компьютере отклоняется; сервер игры (8787) отвечал. Исправлено: `server.host:
+  '127.0.0.1'` в `vite.config.ts` (T-59, выбор NET-B), Vite перезапустился сам; страница и `/api/health` через
+  неё — 200. Чеклист пересобран (NET-B — действующий).

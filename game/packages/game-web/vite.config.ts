@@ -32,6 +32,9 @@ function stubGuard(): Plugin {
 export default defineConfig({
   plugins: [react(), stubGuard()],
   server: {
+    // Только свой компьютер, по IPv4: имя localhost Vite вешает на ::1, а там, где ::1 закрыт (VPN,
+    // брандмауэр), страница не открывается вовсе (T-59). Браузер по имени localhost сюда попадает.
+    host: '127.0.0.1',
     port: Number(process.env.WEB_PORT ?? 5173),
     strictPort: true,
     // Правила и закрытые материалы (server.json) и пакет игрока — не для браузера даже в разработке.
