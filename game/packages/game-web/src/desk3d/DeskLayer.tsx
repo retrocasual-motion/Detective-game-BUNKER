@@ -32,6 +32,7 @@ import {
 import { DeskDisc } from './DeskDisc.tsx';
 import { DeskFolders } from './DeskFolder.tsx';
 import { Occluders } from './Occluders.tsx';
+import { SoftPace } from './SoftPace.tsx';
 
 const NONE: readonly DeskItem[] = [];
 /** Закрытая папка дела среди вещей следователя (`envelope-<папка>`). */
@@ -248,6 +249,7 @@ export function DeskLayer({
           };
         }}
       >
+        <SoftPace />
         <Occluders
           room={room}
           objects={objects}
