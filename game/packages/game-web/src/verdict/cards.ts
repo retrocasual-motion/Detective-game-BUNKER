@@ -49,7 +49,7 @@ export function folderFieldAt(x: number, y: number): boolean {
 
 /** Точка экрана над открытой папкой формы. */
 export const overFolder = (x: number, y: number): boolean =>
-  document.elementsFromPoint(x, y).some((el) => el.closest('.petition-open .petition-folder'));
+  document.elementsFromPoint(x, y).some((el) => el.closest('.petition-open .verdict-folder'));
 
 /** Над формой тянут лист — поле вопроса подсвечено: сюда ляжет карточка. */
 export const useCardDrop = create<{ over: boolean; setOver(over: boolean): void }>((set) => ({

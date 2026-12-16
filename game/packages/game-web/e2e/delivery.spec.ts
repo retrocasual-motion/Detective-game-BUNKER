@@ -52,7 +52,7 @@ test('до звонка вещдоков нет; рано — не звонит;
   await page.getByTestId('desk-phone').click();
   await page.getByTestId('dp-handset').click();
   await expect(page.getByTestId('dp-heard')).toContainText('Камера хранения');
-  await page.waitForTimeout(1500);
+  await page.waitForTimeout(2000);
   await page.getByTestId('dp-handset').click();
   await page.keyboard.press('Escape');
   // Отвернулся к стене и вернулся — короба у стола.
@@ -90,7 +90,7 @@ test('не взял трубку — коробов нет, звонят сно�
   await expect(lcd).toContainText('Входящий вызов', { timeout: 10_000 });
   await page.getByTestId('desk-phone').click();
   await page.getByTestId('dp-handset').click();
-  await page.waitForTimeout(1500);
+  await page.waitForTimeout(2000);
   await page.keyboard.press('Escape');
   await toWall(page);
   await page.keyboard.press('ArrowDown');

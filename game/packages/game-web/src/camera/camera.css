@@ -1,171 +1,345 @@
-/* Экран камеры инженера в режиме просмотра (A-268): по референсам компактных камер 2009 года —
-   чёрный ЖК, белые значки и счёт кадров поверх снимка, оранжевая рамка выбора в таблице и меню,
-   вкладки меню значками. Своё оформление, без марок. */
+/* Экран камеры инженера в режиме просмотра (A-268; ART-108, CM-A): как у компактной камеры 2009
+   года — тонкие белые значки с тенью прямо поверх кадра, оранжевая рамка выбора (#f39a1e), синяя
+   строка подсказки в меню. Разметка 320 × 240 логических точек; своё оформление, без марок. */
 
 .cm-lcd {
+  --cm-pick: #f39a1e;
   position: relative;
   overflow: hidden;
   box-sizing: border-box;
   background: #000;
   color: #fff;
-  font:
-    600 16px / 1.2 Tahoma,
-    Verdana,
-    sans-serif;
+  font: 11px / 1.2 var(--font-os);
   user-select: none;
 }
-.cm-ico {
-  width: 22px;
-  height: 16px;
+.cm-lcd button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
 }
+.cm-tri {
+  width: 7px;
+  height: 7px;
+  vertical-align: -0.5px;
+}
+
+/* Снимок: файл или серая заглушка с номером. */
 .cm-photo {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
-  background:
-    radial-gradient(ellipse at 40% 45%, rgb(255 255 255 / 9%), transparent 60%),
-    linear-gradient(160deg, #4a4d52, #2a2c30 60%, #1d1e21);
   transition: transform 0.15s;
 }
-.cm-photo-n {
-  color: rgb(255 255 255 / 14%);
-  font-size: 96px;
+.cm-img,
+.cm-blank {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cm-img {
+  object-fit: cover;
+}
+.cm-blank {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #55585c, #2e3033);
+  color: rgb(255 255 255 / 16%);
+  font-size: 72px;
   font-weight: 700;
+}
+
+/* Нажатия на кадр: трети. */
+.cm-taps {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.cm-taps button {
+  cursor: default;
+}
+
+/* Значки поверх кадра. */
+.cm-top,
+.cm-bottom,
+.cm-zoom,
+.cm-index-top {
+  text-shadow:
+    0 0 2px #000,
+    0 1px 1px #000;
+  pointer-events: none;
 }
 .cm-top {
   position: absolute;
-  top: 8px;
-  left: 10px;
-  right: 12px;
+  top: 0;
+  left: 0;
+  right: 0;
   display: flex;
   align-items: center;
-  gap: 10px;
-  text-shadow: 0 1px 2px #000;
+  gap: 6px;
+  padding: 3px 6px;
 }
-.cm-count {
+.cm-batt {
+  position: relative;
+  box-sizing: border-box;
+  width: 16px;
+  height: 8px;
+  border: 1px solid #fff;
+  filter: drop-shadow(0 0 1px #000);
+}
+.cm-batt i {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  left: 1px;
+  width: 10px;
+  background: #fff;
+}
+.cm-batt::after {
+  content: "";
+  position: absolute;
+  top: 1.5px;
+  right: -3px;
+  width: 2px;
+  height: 3px;
+  background: #fff;
+}
+.cm-size {
+  padding: 0 2px;
+  border: 1px solid #fff;
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 9px;
+}
+.cm-top-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   margin-left: auto;
+}
+.cm-play {
+  display: inline-grid;
+  place-items: center;
+  width: 12px;
+  height: 10px;
+  background: #fff;
+  color: #000;
+  text-shadow: none;
+}
+.cm-play .cm-tri {
+  width: 6px;
+  height: 6px;
 }
 .cm-bottom {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 6px 12px;
-  background: rgb(0 0 0 / 55%);
-  font-size: 15px;
+  padding: 3px 6px;
+}
+.cm-detail-row {
+  display: flex;
+  justify-content: space-between;
+}
+/* Время съёмки выделяют в запрос — строка принимает указатель. */
+.cm-time {
+  pointer-events: auto;
+  cursor: text;
   user-select: text;
 }
+.cm-hint {
+  font-size: 9px;
+  opacity: 0.9;
+}
+.cm-hint .cm-tri {
+  width: 6px;
+  height: 6px;
+}
+.cm-hist {
+  position: absolute;
+  right: 6px;
+  bottom: 42px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-end;
+  gap: 1px;
+  width: 64px;
+  height: 38px;
+  padding: 2px;
+  border: 1px solid rgb(255 255 255 / 60%);
+  background: rgb(0 0 0 / 40%);
+  pointer-events: none;
+}
+.cm-hist i {
+  flex: none;
+  width: 2px;
+  background: #fff;
+}
+
+/* Увеличение: маленький кадр с рамкой «где я» и кратность. */
 .cm-map {
   position: absolute;
-  right: 12px;
-  bottom: 12px;
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 48px;
+  top: 28px;
+  left: 8px;
+  box-sizing: border-box;
+  width: 54px;
+  height: 40px;
   border: 1px solid #fff;
-  background: rgb(0 0 0 / 40%);
+  background: rgb(0 0 0 / 33%);
+  cursor: grab;
+  touch-action: none;
 }
-.cm-map span {
-  display: block;
-  border: 2px solid #ff9a1f;
-}
-.cm-show {
+.cm-here {
   position: absolute;
-  left: 50%;
-  bottom: 10px;
-  translate: -50% 0;
-  font-size: 13px;
-  opacity: 0.8;
+  box-sizing: border-box;
+  min-width: 4px;
+  min-height: 3px;
+  border: 1px solid var(--cm-pick);
+  pointer-events: none;
 }
+.cm-zoom {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.cm-q {
+  font-size: 11px;
+  font-weight: 400;
+}
+
+/* Миниатюры 3 × 3. */
 .cm-index {
   position: absolute;
-  inset: 34px 14px 12px;
+  inset: 0;
+  box-sizing: border-box;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   grid-template-rows: repeat(3, 1fr);
-  gap: 8px;
+  gap: 4px;
+  padding: 18px 8px 8px;
+  background: #000;
 }
-.cm-thumb {
-  display: grid;
-  place-items: center;
-  border: 3px solid transparent;
-  background: linear-gradient(160deg, #4a4d52, #222428);
-  color: rgb(255 255 255 / 45%);
-  font-size: 20px;
+.cm-lcd .cm-thumb {
+  position: relative;
+  box-sizing: border-box;
+  border: 2px solid transparent;
 }
-.cm-thumb-on {
-  border-color: #ff9a1f;
-  color: #fff;
+.cm-lcd .cm-thumb-on {
+  border-color: var(--cm-pick);
 }
+.cm-thumb .cm-blank {
+  color: #9aa0a6;
+  font-size: 12px;
+  font-weight: 400;
+}
+.cm-index-top {
+  position: absolute;
+  top: 3px;
+  left: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Меню: кадр затемнён, вкладки слева, строки справа, внизу синяя строка. */
 .cm-menu {
   position: absolute;
   inset: 0;
-  display: flex;
-  flex-direction: column;
-  background: linear-gradient(#1b1c20, #0d0e10);
+  background: rgb(0 0 0 / 53%);
 }
 .cm-tabs {
+  position: absolute;
+  top: 6px;
+  left: 4px;
   display: flex;
-  gap: 4px;
-  padding: 8px 10px 0;
-  border-bottom: 2px solid #ff9a1f;
+  flex-direction: column;
+  gap: 3px;
+  padding: 3px;
+  background: rgb(0 0 0 / 67%);
 }
-.cm-tabs button {
-  border: 0;
-  font: inherit;
-  cursor: pointer;
+.cm-lcd .cm-tab {
+  box-sizing: border-box;
   display: grid;
   place-items: center;
-  min-width: 64px;
+  width: 30px;
   height: 30px;
-  padding: 0 10px;
-  border-radius: 4px 4px 0 0;
-  background: #2c2e33;
-  color: #9a9ca0;
+  border: 2px solid transparent;
 }
-.cm-tabs .cm-tab-on {
-  background: #ff9a1f;
-  color: #000;
+.cm-lcd .cm-tab-on {
+  border-color: var(--cm-pick);
+  background: rgb(255 255 255 / 13%);
 }
-.cm-menu ul {
-  flex: 1;
-  margin: 0;
-  padding: 8px 10px;
-  list-style: none;
+.cm-tab .cm-tri {
+  width: 12px;
+  height: 12px;
 }
-.cm-menu li button {
+.cm-gear {
+  width: 16px;
+  height: 16px;
+}
+.cm-title {
+  position: absolute;
+  top: 8px;
+  left: 46px;
+  right: 6px;
+  padding: 4px 6px;
+  background: rgb(0 0 0 / 73%);
+  font-weight: 700;
+}
+.cm-rows {
+  position: absolute;
+  top: 30px;
+  left: 46px;
+  right: 6px;
   display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 3px 4px;
+  list-style: none;
+  background: rgb(0 0 0 / 73%);
+}
+.cm-row {
+  display: flex;
+  align-items: center;
   justify-content: space-between;
-  width: 100%;
-  padding: 7px 10px;
-  border: 0;
-  border-radius: 3px;
-  background: none;
-  color: inherit;
-  font: inherit;
+  border: 2px solid transparent;
+}
+.cm-row-on {
+  border-color: var(--cm-pick);
+}
+.cm-lcd .cm-name {
+  flex: 1;
+  padding: 2px 6px;
   text-align: left;
-  cursor: pointer;
-}
-.cm-menu li button:hover {
-  background: rgb(255 154 31 / 25%);
-}
-.cm-menu li button.cm-item-on {
-  background: #ff9a1f;
-  color: #000;
 }
 .cm-val {
-  color: #c9cbcf;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding-right: 2px;
 }
-.cm-item-on .cm-val {
-  color: #000;
+.cm-lcd .cm-arrow {
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 17px;
 }
-.cm-menu-foot {
-  padding: 6px 12px;
-  border-top: 1px solid #333;
-  color: #9a9ca0;
-  font-size: 13px;
+.cm-lcd .cm-foot {
+  position: absolute;
+  left: 46px;
+  right: 6px;
+  bottom: 8px;
+  padding: 3px 6px;
+  background: #1f3f8a;
+  font-size: 10px;
+  text-align: left;
 }
 
 /* Лист под камерой вплотную. */
@@ -183,10 +357,7 @@
   background: #f4f1e6;
   box-shadow: 0 6px 16px rgb(0 0 0 / 40%);
   color: #1d1f21;
-  font:
-    14px / 1.4 Tahoma,
-    Verdana,
-    sans-serif;
+  font: 14px / 1.4 var(--font-ui);
   cursor: default;
 }
 .cm-sheet p {
@@ -204,6 +375,7 @@
   padding-top: 6px;
   border-top: 1px dashed #b7b2a2;
 }
+.cm-dragging .cm-photo,
 :root[data-motion="reduce"] .cm-photo {
   transition: none;
 }

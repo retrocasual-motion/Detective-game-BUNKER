@@ -10,6 +10,7 @@ import {
   pieceOf,
   type Thread,
   WALL_BOUNDS,
+  WALL_SEEN,
   type WallItem,
 } from '@bunker/shared';
 import {
@@ -18,6 +19,7 @@ import {
   type ReactNode,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -30,6 +32,7 @@ import { screenToWorld } from '../canvas/math.ts';
 import { useInputMode } from '../input.ts';
 import { reducedMotion } from '../motion.ts';
 import { useViewport } from '../room/useViewport.ts';
+import { showWallCamera } from '../room/wallCam.ts';
 import { shownCamera, useGame } from '../store.ts';
 import {
   folderFieldAt,
@@ -434,10 +437,9 @@ export function WallView() {
             to: f.n + FOLDER_SHEETS - 1,
           });
       } else if (pieceOf(id)) {
-        // Обрывок — его раздел в материале, откуда вынут (SRC-A).
-        const p = pieceOf(id);
-        if (p)
-          openViewer(p.from, undefined, { title: p.title, from: 0, to: 0, section: p.section });
+        // Обрывок — вещь: в руки (T-38, R2-A); щелчок по нему там — его раздел в материале, откуда
+        // вынут (SRC-A).
+        useGame.getState().hold({ type: 'piece', id });
       } else if (useGame.getState().materials.find((m) => m.id === id)?.kind === 'bag')
         // Пакет личных вещей — в руки, как у стола (EB-A, OPEN-A).
         useGame.getState().hold({ type: 'bag', id });
@@ -519,6 +521,10 @@ export function WallView() {
     `${atDesk}:${wallFly}`,
     vp,
   );
+  // Комната ставит пробку кадра за листами по камере, с которой доска показана сейчас (T-34).
+  useLayoutEffect(() => {
+    if (wall) showWallCamera(camera);
+  });
   if (!wall) return null;
 
   const byId = new Map(materials.map((m) => [m.id, m]));
@@ -754,6 +760,7 @@ export function WallView() {
         onCameraChange={setCamera}
         className="wall-surface"
         bounds={WALL_BOUNDS}
+        seen={WALL_SEEN}
         surface={WALL_BOUNDS}
         onBackgroundClick={() => setSelected(NONE)}
         onMarquee={onMarquee}

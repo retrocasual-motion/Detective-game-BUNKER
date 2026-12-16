@@ -224,6 +224,30 @@ describe('createSaver', () => {
     expect(closing).toEqual([false, true]);
   });
 
+  it('T-58: запрос был в пути, когда страницу закрыли, — то же состояние уходит ещё раз, с keepalive', async () => {
+    const calls: { view: PlayerState['view']; closing: boolean }[] = [];
+    const answers: (() => void)[] = [];
+    const saver = createSaver((s, _seq, c) => {
+      calls.push({ view: s.view, closing: c ?? false });
+      return new Promise<void>((resolve) => {
+        answers.push(resolve);
+      });
+    });
+    saver.schedule(state('wall'));
+    await vi.advanceTimersByTimeAsync(500);
+    // Ответа ещё нет: браузер оборвёт обычный запрос вместе со страницей.
+    void saver.flush(true);
+    expect(calls).toEqual([
+      { view: 'wall', closing: false },
+      { view: 'wall', closing: true },
+    ]);
+    for (const answer of answers) answer();
+    await vi.advanceTimersByTimeAsync(0);
+    // Ответ пришёл — досылать при закрытии нечего.
+    await saver.flush(true);
+    expect(calls).toHaveLength(2);
+  });
+
   it('stop — отложенное выброшено, новое не уходит, и при уходе со страницы тоже (R2-04)', async () => {
     const { put, calls } = manualPut();
     const saver = createSaver(put, 500, (s) => statuses.push(s));

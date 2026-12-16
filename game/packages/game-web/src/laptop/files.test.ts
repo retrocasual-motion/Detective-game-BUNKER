@@ -54,4 +54,10 @@ describe('buildLaptop — ноутбук из канона', () => {
     expect(lap?.bookmarks.map((b) => b.url)).toContain('aspen-bank.com/safe-deposit-boxes');
     expect(allFiles(lap).every((f) => f.body.length > 0)).toBe(true);
   });
+  it('сохранённая страница — с шапкой из L564: название и адрес сайта', () => {
+    const page = findFile(lap, 'Сохранённое/the-signal_03-11-2008.htm');
+    expect(page?.title).toBe('The Signal');
+    expect(page?.body).toMatch(/^# The Signal\n\nthe-signal-news\.com · независимые новости\n/);
+    expect(page?.body).toContain('Месяц под землёй');
+  });
 });

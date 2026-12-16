@@ -35,6 +35,7 @@ import {
   sealedIds,
   type View,
   WALL_BOUNDS,
+  WALL_SEEN,
   type WallExcerpt,
 } from '@bunker/shared';
 import { useMemo } from 'react';
@@ -42,6 +43,7 @@ import { create } from 'zustand';
 import { getMaterials, getState, PAGE_ID, postAction, putState } from './api.ts';
 import { clampToBounds } from './canvas/math.ts';
 import { todayKey } from './clock.ts';
+import { useLamp } from './room/lamp.ts';
 import { createSaver } from './save.ts';
 import { moveItem } from './wall/wall-actions.ts';
 
@@ -73,6 +75,8 @@ function freeArea(vp: { width: number; height: number }) {
 export type Held =
   | { type: 'container'; id: ContainerId }
   | { type: 'bag'; id: string; inBox?: boolean }
+  /** Обрывок со стены — вещь в руках (T-38, R2-A): `id` — как у карточки на стене («S:42/1»). */
+  | { type: 'piece'; id: string }
   | { type: 'device'; id: string };
 
 /**
@@ -203,7 +207,7 @@ interface GameStore {
    * Прочитать лист, вынутый из вещи в руках (OP-D, EB-A): лист открыт, закрыли — вещь снова в
    * руках на том же месте (вскрытый конверт, коробка, пакет).
    */
-  readFrom(materialId: string, back: Held): void;
+  readFrom(materialId: string, back: Held, excerpt?: Excerpt): void;
   /** Куда вернуться, когда лист закрыт (readFrom). */
   backTo: Held | null;
   /**
@@ -254,6 +258,11 @@ interface GameStore {
   deskStep(d: 1 | -1): void;
   /** Оставить открытый лист на столе (или снова отпустить на стену). */
   toggleKeep(): void;
+  /**
+   * «▼ На стол» (BT-A, ART-83): открытый лист остаётся на столе (у «Входящих» — в лотке), сразу
+   * приходит следующий документ серии; последний — просмотрщик закрывается.
+   */
+  putOnDesk(): void;
   /** Открыть материал листом (экран устройства в 4a). */
   readMaterial(materialId: string): void;
   /** Повесить лист из «Входящих» на стену — в середину видимой части стены. */
@@ -529,7 +538,8 @@ export const useGame = create<GameStore>((set, get) => {
     },
 
     openPen() {
-      set({ pen: true, held: null, viewerId: null });
+      // Ручка остаётся в руках: «вплотную» — она сверху, под ней плеер (модель, прогон, этап 5).
+      set({ pen: true, held: { type: 'device', id: '49' }, viewerId: null });
     },
 
     closePen(toHands = true) {
@@ -615,8 +625,19 @@ export const useGame = create<GameStore>((set, get) => {
       set({ deskRun: { ...run, keep } });
     },
 
-    readFrom(materialId, back) {
-      get().openViewer(materialId);
+    putOnDesk() {
+      const run = get().deskRun;
+      const id = get().viewerId;
+      if (!run || !id || !run.ids.includes(id)) return;
+      const keep = run.keep.includes(id) ? run.keep : [...run.keep, id];
+      set({ deskRun: { ...run, keep } });
+      const next = run.ids[run.ids.indexOf(id) + 1];
+      if (next) get().deskStep(1);
+      else get().closeViewer();
+    },
+
+    readFrom(materialId, back, excerpt) {
+      get().openViewer(materialId, undefined, excerpt);
       if (get().viewerId === materialId) set({ held: null, backTo: back });
       // Пакет из коробки (BOX-B): дальше — «следующий пакет» стрелкой (RD-A).
       if (back.type === 'bag' && back.inBox) {
@@ -639,7 +660,8 @@ export const useGame = create<GameStore>((set, get) => {
       if (!s) return;
       const ids = inboxIds(s, get().materials);
       get().openViewer(materialId);
-      if (get().viewerId === materialId && ids.length > 1 && ids.includes(materialId))
+      // Серия — и у одного листа: «▼ На стол» и «прочитанное — на стену» работают так же (ART-83).
+      if (get().viewerId === materialId && ids.includes(materialId))
         set({
           deskRun: { ids, read: [materialId], keep: [], source: 'inbox', label: 'Входящие' },
         });
@@ -895,14 +917,16 @@ export const useGame = create<GameStore>((set, get) => {
       const run = get().deskRun;
       if (run) {
         set({ deskRun: null });
-        // На стену само уходит только прочитанное со стола (DC-B); лоток и стена — как были.
-        const file =
-          (run.source ?? 'desk') === 'desk' ? run.read.filter((id) => !run.keep.includes(id)) : [];
-        if (file.length) {
+        // На стену само уходит прочитанное со стола (DC-B) и из «Входящих» (ART-83, вместо
+        // INBOX-DESK); положенное «▼ На стол» остаётся. Листы со стены и из коробки — как были.
+        const source = run.source ?? 'desk';
+        const file = run.read.filter((id) => !run.keep.includes(id));
+        if (source === 'desk' && file.length) {
           const before = onWallNow(get().state);
           get().updateState((s) => fileFromDesk(s, file));
           markNew(before);
         }
+        if (source === 'inbox') for (const id of file) get().pinToWall(id);
       }
       // Лист вынут из вещи в руках (readFrom) — вещь снова в руках.
       const back = get().viewerId ? get().backTo : null;
@@ -936,6 +960,7 @@ export const useGame = create<GameStore>((set, get) => {
         },
         WALL_BOUNDS,
         vp,
+        WALL_SEEN,
       );
       set({ foundId: id, wallFly: get().wallFly + 1 });
       get().updateState((st) => ({ ...st, view: 'wall', wall: { ...st.wall, camera } }));
@@ -980,7 +1005,12 @@ export const useGame = create<GameStore>((set, get) => {
           const unsent = takeUnsent();
           if (unsent && unsent.writer === lastWriter) get().updateState(() => unsent.state);
           // Первый день дела — для часов устройств (CL-D).
-          if (state && !state.started) get().updateState((s) => ({ ...s, started: todayKey() }));
+          if (state && !state.started) {
+            // Первый вход в новое дело — вечер: настольная лампа погашена (ART-100). Дальше она, как
+            // и раньше, при каждом входе горит.
+            useLamp.setState({ on: false });
+            get().updateState((s) => ({ ...s, started: todayKey() }));
+          }
           // Только в разработке: «?opened=all» — все конверты вскрыты (автотесты и проверки).
           if (
             import.meta.env.DEV &&

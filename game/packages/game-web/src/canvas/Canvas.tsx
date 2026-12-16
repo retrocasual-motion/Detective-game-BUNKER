@@ -17,6 +17,8 @@ interface CanvasProps {
   testId?: string;
   /** Край поверхности (стол): камера за него не уезжает. */
   bounds?: Bounds;
+  /** Что вообще есть вокруг (кадр стены): края экрана за эти пределы не выходят. */
+  seen?: Bounds;
   /** Мировые размеры подложки под детьми (столешница). */
   surface?: Bounds;
   /** Клик по пустому месту (без перетаскивания). */
@@ -54,6 +56,7 @@ export function Canvas({
   onBackgroundClick,
   onMarquee,
   bounds,
+  seen,
   surface,
   children,
 }: CanvasProps) {
@@ -63,15 +66,15 @@ export function Canvas({
 
   const change = (cam: Camera) => {
     const r = el.current?.getBoundingClientRect();
-    onCameraChange(bounds && r ? clampToBounds(cam, bounds, r) : cam);
+    onCameraChange(bounds && r ? clampToBounds(cam, bounds, r, seen) : cam);
   };
 
   // Старая сохранённая камера и смена размера окна: поправить сразу, а не на первом жесте.
-  const latest = useRef({ camera, onCameraChange, bounds });
-  latest.current = { camera, onCameraChange, bounds };
+  const latest = useRef({ camera, onCameraChange, bounds, seen });
+  latest.current = { camera, onCameraChange, bounds, seen };
   useEffect(() => {
     const fix = () => {
-      const { camera: cam, onCameraChange: set, bounds: b } = latest.current;
+      const { camera: cam, onCameraChange: set, bounds: b, seen: around } = latest.current;
       const r = el.current?.getBoundingClientRect();
       if (!b || !r || r.width === 0) return;
       // Вид «всё целиком» (доска со стола, ZM-B), сохранённый на другом экране, — заново по этому
@@ -87,7 +90,7 @@ export function Canvas({
         if (!near(centred.x, cam.x) || !near(centred.y, cam.y) || cam.zoom !== min) set(centred);
         return;
       }
-      const c = clampToBounds(cam, b, r);
+      const c = clampToBounds(cam, b, r, around);
       if (c.x !== cam.x || c.y !== cam.y || c.zoom !== cam.zoom) set(c);
     };
     fix();

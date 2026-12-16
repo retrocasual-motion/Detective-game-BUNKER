@@ -30,10 +30,15 @@ async function leafTo(page: Page, n: number) {
   }
 }
 
-/** Глубоко приблизить лист в точке (колесом) — до крупного плана. */
+/**
+ * Глубоко приблизить лист в точке — до крупного плана: Ctrl + колесо (T-27; с листа целиком первый
+ * шаг ведёт к ширине чтения, точка под курсором остаётся на своей высоте).
+ */
 async function zoomInAt(page: Page, x: number, y: number) {
   await page.mouse.move(x, y);
-  for (let i = 0; i < 8; i++) await page.mouse.wheel(0, -120);
+  await page.keyboard.down('Control');
+  for (let i = 0; i < 9; i++) await page.mouse.wheel(0, -120);
+  await page.keyboard.up('Control');
 }
 
 test('пачку листают в руках (LF-A): лист — в стопку слева, счётчик; обратно — щелчок по стопке; опись — сразу на стену (AW-B)', async ({
@@ -265,8 +270,11 @@ test('опись П-05 со стены: строки 19–24 вблизи — п
   if (!o) throw new Error('нет строки 13–18');
   await zoomInAt(page, o.x + o.width / 2, o.y + o.height / 2);
   await page.waitForTimeout(800);
-  await expect(page.getByTestId('viewer-closeup')).toHaveCount(0);
+  // Ответ движка на приближение игроку не показывается (ART-83); в разработке — атрибутом листа.
+  const viewer = page.getByTestId('viewer');
+  expect(await viewer.getAttribute('data-closeup')).toBeNull();
   await page.mouse.click(683, 400, { button: 'right' });
+  await expect(page.locator('.viewer-zoom')).toHaveAttribute('data-mode', 'whole');
   // Строка 19–24 — на этой или следующей странице (зависит от шрифтов).
   const row = page.locator('tr[data-osmotr-target="L985 лист 19–24"]');
   const shown = () =>
@@ -275,12 +283,13 @@ test('опись П-05 со стены: строки 19–24 вблизи — п
       const r = tr.getBoundingClientRect();
       return !!box && r.left >= box.left - 1 && r.right <= box.right + 1;
     });
-  for (let k = 0; k < 4 && !(await shown()); k++) await page.keyboard.press('ArrowRight');
+  for (let k = 0; k < 4 && !(await shown()); k++) await page.keyboard.press('PageDown');
   expect(await shown()).toBe(true);
   const r = await row.boundingBox();
   if (!r) throw new Error('нет строки');
   await zoomInAt(page, r.x + r.width / 2, r.y + r.height / 2);
-  await expect(page.getByTestId('viewer-closeup')).toContainText('Листы 19–24 перевёрнуты');
+  await expect(viewer).toHaveAttribute('data-closeup', /Листы 19–24 перевёрнуты/);
+  await expect(page.getByTestId('viewer-closeup')).toHaveCount(0);
 });
 
 test('на стене коробка — карточкой «Изъято · 29»; щелчок — коробка в руках', async ({ page }) => {
@@ -306,4 +315,36 @@ test.describe('новое дело', () => {
     await expect(page.getByTestId('held')).toBeHidden();
     await expect(page.getByTestId('device-29')).toHaveCount(1);
   });
+});
+
+test('кнопка части получает место сразу, как появилась: в углу экрана её не бывает (T-57)', async ({
+  page,
+}) => {
+  await page.getByTestId('device-29').dispatchEvent('click');
+  await expect(page.getByTestId('stack-П-03')).toHaveCount(1);
+  // Каждое изменение разметки: кнопка «перелистнуть» есть, а места у неё ещё нет — считаем.
+  await page.evaluate(() => {
+    const w = window as unknown as { __unplaced: number };
+    w.__unplaced = 0;
+    new MutationObserver(() => {
+      const b = document.querySelector<HTMLElement>('[data-testid="stack-leaf"]');
+      if (b && !b.style.left && b.style.display !== 'none') w.__unplaced += 1;
+    }).observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['style'],
+    });
+  });
+  await page.getByTestId('stack-П-03').dispatchEvent('click');
+  const leaf = page.getByTestId('stack-leaf');
+  await expect(leaf).toHaveCount(1);
+  // Место — на пачке (середина кадра), а не в углу.
+  const b = await leaf.boundingBox();
+  expect(Math.abs((b?.x ?? 0) + (b?.width ?? 0) / 2 - 683)).toBeLessThan(120);
+  await page.getByTestId('stack-leaf').click({ force: true });
+  await expect(page.getByTestId('held-caption')).toContainText('П-03 · лист 2 из');
+  expect(await page.evaluate(() => (window as unknown as { __unplaced: number }).__unplaced)).toBe(
+    0,
+  );
 });

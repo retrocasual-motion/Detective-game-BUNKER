@@ -24,7 +24,7 @@ export function useFreeArea() {
       const edge = (sel: string) => document.querySelector(sel)?.getBoundingClientRect();
       const left = folderShown ? (edge('.petition')?.right ?? 0) : 0;
       const right = notebookShown
-        ? (edge('.notebook')?.left ?? window.innerWidth)
+        ? (edge('.notebook-anchor')?.left ?? window.innerWidth)
         : window.innerWidth;
       setArea({ center: (left + right) / 2, width: right - left, height: window.innerHeight });
     };

@@ -3,6 +3,7 @@ import { newCase } from '../api.ts';
 import { useEscLayer } from '../esc.ts';
 import { type InputMode, setInputMode, useInputMode } from '../input.ts';
 import { reducedMotion, setReducedMotion } from '../motion.ts';
+import { RECORDS_HAVE_SOUND, setSubtitles, subtitlesOn } from '../player/subtitles.ts';
 import { useGame } from '../store.ts';
 import { useVerdict } from '../verdict/verdict-store.ts';
 import { useAccount, useEmail } from './account.ts';
@@ -23,6 +24,7 @@ export function MainMenu() {
   );
   const [panel, setPanel] = useState<'none' | 'settings' | 'confirm'>('none');
   const [calm, setCalm] = useState(reducedMotion);
+  const [subs, setSubs] = useState(subtitlesOn);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const email = useEmail();
@@ -137,6 +139,20 @@ export function MainMenu() {
               />
               Уменьшить движение (без полёта камеры и наклона листов)
             </label>
+            {/* Пока в записях нет звука, реплики идут субтитром всегда: галочка стоит и не снимается. */}
+            <label className="main-menu-check">
+              <input
+                type="checkbox"
+                data-testid="menu-subtitles"
+                checked={RECORDS_HAVE_SOUND ? subs : true}
+                disabled={!RECORDS_HAVE_SOUND}
+                onChange={(e) => {
+                  setSubtitles(e.target.checked);
+                  setSubs(e.target.checked);
+                }}
+              />
+              Субтитры к записям{RECORDS_HAVE_SOUND ? '' : ' (пока записи без звука — всегда)'}
+            </label>
             <fieldset className="main-menu-group" data-testid="menu-input">
               Управление:
               {(
@@ -175,7 +191,12 @@ export function MenuTab() {
   const go = useMenu((m) => m.go);
   if (screen !== 'game') return null;
   return (
-    <button type="button" className="menu-tab" data-testid="menu-tab" onClick={() => go('menu')}>
+    <button
+      type="button"
+      className="h1-btn menu-tab"
+      data-testid="menu-tab"
+      onClick={() => go('menu')}
+    >
       Меню
     </button>
   );

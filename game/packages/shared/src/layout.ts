@@ -11,6 +11,8 @@ import {
   NEWSPAPER_ID,
   OFF_WALL_IDS,
   openedOf,
+  PC_FOUND_IDS,
+  PC_START_IDS,
   SPILL_CONTAINERS,
   START_STACK,
   sealedIds,
@@ -69,14 +71,46 @@ export const NOTE_STYLE = {
  */
 export const WALL_BOUNDS = { left: -300, top: -300, right: 4500, bottom: 2400 } as const;
 
+/**
+ * Сколько стены есть в кадре вокруг пробки (плита доски, T-34), в единицах мира доски: дальше кадра
+ * нет, и камера доски туда не заглядывает. Плита — ±1,7556 × ±0,8778 м от середины пробки, мир доски
+ * по высоте — пробка (0,86254 м = 2700 единиц); по краям — небольшой запас.
+ */
+export const WALL_SEEN = { left: -3380, top: -1690, right: 7580, bottom: 3790 } as const;
+
 /** Группы конвертов раскладываются левее этой линии: правая часть доски — свободная пробка. */
 const PLACE_RIGHT = 3200;
 
 /** Зазор между группами конвертов (внутри группы — шаг сетки). */
 const GROUP_GAP = 90;
 
-/** Поле вокруг доски на экране, px: рама пробки видна целиком. */
-export const BOARD_PAD = 24;
+/**
+ * Кадр комнаты (ART-127, T-34): снят 5184 × 2592 с запасом — середина 16 : 9 (3840 × 2160) лежит у
+ * нижнего края и видна целиком в окне любой формы, запас закрывает остальное окно.
+ */
+export const ROOM_FRAME = { width: 5184, height: 2592, safeWidth: 3840, safeHeight: 2160 } as const;
+
+/**
+ * Точек окна на точку кадра комнаты: середина 16 : 9 входит в окно целиком, а кадр с запасом
+ * закрывает окно без полей (окно выше 3 : 2 или шире 21 : 9 — кадр растёт, края середины срезаются).
+ */
+export const frameScale = (vp: { width: number; height: number }): number =>
+  Math.max(
+    Math.min(vp.width / ROOM_FRAME.safeWidth, vp.height / ROOM_FRAME.safeHeight),
+    vp.height / ROOM_FRAME.height,
+    vp.width / ROOM_FRAME.width,
+  );
+
+/**
+ * Какую долю высоты середины кадра занимает пробка, когда камера стоит у доски (поза «Стена» —
+ * в 1,4128 м от стены, угол 45°; пробка 1,8715 × 0,8625 м): мир доски (WALL_BOUNDS) ложится на
+ * пробку по высоте (T-34, BD-A).
+ */
+export const CORK_IN_FRAME = 0.86254 / (2 * Math.tan(Math.PI / 8) * 1.41283);
+
+/** Масштаб «вся доска»: высота мира доски (h) — на высоту пробки в кадре. */
+export const boardZoom = (vp: { width: number; height: number }, h: number): number =>
+  (CORK_IN_FRAME * ROOM_FRAME.safeHeight * frameScale(vp)) / h;
 
 /** Колонок в группе вскрытого конверта: группы ложатся вширь, а не друг под другом. */
 export const GROUP_COLS = 6;
@@ -376,7 +410,16 @@ export function reconcile(state: PlayerState, materials: Material[]): PlayerStat
   const have = new Set(materials.map((m) => m.id));
   const onDesk = new Set<string>();
   const desk = (state.desk ?? []).filter((d) => {
-    if (!have.has(d.id) || seen.has(d.id) || onDesk.has(d.id) || parts.has(d.id)) return false;
+    // Записи компьютера (13, 14, 21) из прежнего сохранения на столе не лежат (ART-96, ART-97).
+    if (
+      !have.has(d.id) ||
+      seen.has(d.id) ||
+      onDesk.has(d.id) ||
+      parts.has(d.id) ||
+      PC_START_IDS.includes(d.id) ||
+      PC_FOUND_IDS.includes(d.id)
+    )
+      return false;
     onDesk.add(d.id);
     return true;
   });
@@ -536,8 +579,22 @@ export const DEVICE_MATERIALS: Readonly<Record<string, readonly string[]>> = {
   // Камера инженера (A-268): время съёмки и крупные детали кадров — на экране самой камеры.
   '24': ['L905', 'L973'],
   // Компьютер следователя (4c-3, DI-A): программа «Сервер объекта VL-31» (диск, A-272) и
-  // выпуски газеты из архива номеров.
-  pc: ['L214', 'L215', 'L387', 'L388', 'L389', 'L390', 'L831', 'L832', 'L833', 'L834'],
+  // выпуски газеты из архива номеров; фильм 13, ролики 14 (папка «Материалы программы», ART-96) и
+  // голосовая почта 21 (вложения письма в почте специалиста, ART-97).
+  pc: [
+    'L214',
+    'L215',
+    'L387',
+    'L388',
+    'L389',
+    'L390',
+    'L831',
+    'L832',
+    'L833',
+    'L834',
+    ...PC_START_IDS,
+    ...PC_FOUND_IDS,
+  ],
   // Настоящие сайты дела (A-272, AC-3): страницы, кабинет, хранилище, веб-почта — в браузере
   // игрока, не в деле: на стол и стену не ложатся, поиск по делу их не находит (S5-A).
   web: WEB_MATERIALS,
@@ -876,17 +933,15 @@ export function openAll(state: PlayerState, materials: Material[]): PlayerState 
 }
 
 /**
- * Камера «вся доска» (WB-C, ZM-B; решения автора 10.11): пробка целиком, по центру экрана, с
- * полем BOARD_PAD. Со стола доска видна так, к стене подходят в этот же вид, и дальше него
- * не отдалить — со стола и у стены одна и та же доска.
+ * Камера «вся доска» (WB-C, ZM-B; решения автора 10.11): пробка целиком, по центру экрана. Со
+ * стола доска видна так, к стене подходят в этот же вид, и дальше него не отдалить — со стола и у
+ * стены одна и та же доска. С кадрами комнаты (T-34): мир доски — на пробке кадра, вокруг — рама и
+ * стена; поля BOARD_PAD больше нет.
  */
 export function boardCamera(vp: { width: number; height: number }): Camera {
   const w = WALL_BOUNDS.right - WALL_BOUNDS.left;
   const h = WALL_BOUNDS.bottom - WALL_BOUNDS.top;
-  const zoom = Math.max(
-    ZOOM_MIN,
-    Math.min((vp.width - 2 * BOARD_PAD) / w, (vp.height - 2 * BOARD_PAD) / h),
-  );
+  const zoom = Math.max(ZOOM_MIN, boardZoom(vp, h));
   const round = (n: number) => Math.round(n * 1e4) / 1e4;
   return {
     x: round((vp.width - w * zoom) / 2 - WALL_BOUNDS.left * zoom),

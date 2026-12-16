@@ -8,6 +8,7 @@ import {
   leavePc,
   lookAtSticker,
   must,
+  pressPart,
   readFolder,
   readStack,
   STRIP,
@@ -95,8 +96,8 @@ async function handsFree(page: Page) {
       (await page.getByTestId('computer').count()) +
       (await page.getByTestId('pen-view').count());
     if (!busy) return;
-    // Ручка-диктофон: Esc при фокусе на кнопке плеера не всегда доходит — «Отложить ручку».
-    if (await page.getByTestId('pen-view').count()) await page.getByTestId('pen-away').click();
+    // Ручка-диктофон: Esc при фокусе на кнопке плеера не всегда доходит — «Отодвинуть» (кладёт её).
+    if (await page.getByTestId('pen-view').count()) await page.getByTestId('held-close').click();
     else await page.keyboard.press('Escape');
     await page.waitForTimeout(250);
   }
@@ -189,18 +190,28 @@ async function openSheet(page: Page, id: string) {
   await page.waitForTimeout(450); // защита от второго щелчка двойного
 }
 
-/** Колесом приблизить открытый лист до крупного плана (CLOSEUP_AT) — «увеличить». */
-async function zoomOpenSheet(page: Page) {
+/**
+ * Ctrl + колесо — приблизить открытый лист (T-27): с листа целиком первый шаг ведёт к ширине чтения,
+ * дальше — крупнее в точке под курсором, до крупного плана (CLOSEUP_AT).
+ */
+async function ctrlWheelIn(page: Page) {
   const paper = page.getByTestId('viewer-paper');
   const box = (await paper.count()) ? await paper.boundingBox() : null;
   const x = box ? box.x + box.width / 2 : 683;
   const y = box ? box.y + box.height / 3 : 384;
   await page.mouse.move(x, y);
-  for (let i = 0; i < 8; i++) {
+  await page.keyboard.down('Control');
+  for (let i = 0; i < 9; i++) {
     await page.mouse.wheel(0, -120);
     await page.waitForTimeout(40);
   }
-  await expect(page.getByTestId('viewer-closeup')).toBeVisible();
+  await page.keyboard.up('Control');
+}
+
+/** Приблизить открытый лист до крупного плана — «увеличить»: движок ответил (в разработке — атрибутом). */
+async function zoomOpenSheet(page: Page) {
+  await ctrlWheelIn(page);
+  await expect(page.getByTestId('viewer')).toHaveAttribute('data-closeup', /\S/);
 }
 
 /** Лист со стены — увеличить — закрыть. */
@@ -299,6 +310,27 @@ async function pcUp(page: Page) {
   await expect(page.getByTestId('pc-desktop')).toBeVisible();
 }
 
+/** Папка «Материалы программы» на экране (окно фильма, которым компьютер встречает дело, закрыто). */
+async function pcFolder(page: Page) {
+  await closeVideo(page);
+  if (!(await page.getByTestId('pc-folder').isVisible()))
+    await page.getByTestId('lap-icon-Материалы программы').dblclick();
+  await expect(page.getByTestId('pc-folder')).toBeVisible();
+}
+
+/** Запись из папки — в проигрывателе. */
+async function pcFile(page: Page, key: string) {
+  await pcFolder(page);
+  await page.getByTestId(`pc-file-${key}`).dblclick();
+  await expect(page.getByTestId('pc-video')).toHaveAttribute('data-clip', key);
+}
+
+async function closeVideo(page: Page) {
+  const x = page.locator('[data-testid$="— Проигрыватель"] .lap-x');
+  while (await x.count()) await x.first().click();
+  await expect(page.getByTestId('pc-video')).toHaveCount(0);
+}
+
 async function pcBrowser(page: Page) {
   await pcUp(page);
   if (!(await page.getByTestId('pc-browser').isVisible()))
@@ -322,8 +354,8 @@ async function siteByLink(page: Page, sheetId: string, domain: string): Promise<
     return !!b && b.x > 0 && b.x < 1366 && b.y > 0 && b.y < 768 && (await link.isVisible());
   };
   for (let k = 0; k < 12 && !(await inView()); k++) {
-    if (!(await page.getByTestId('page-next').count())) break;
-    await page.keyboard.press('ArrowRight');
+    if (!(await page.getByTestId('page-corner').count())) break;
+    await page.keyboard.press('PageDown');
     await page.waitForTimeout(250);
   }
   // Ссылка в листе обязана быть (RV-80): без неё тест падает, а не идёт адресной строкой.
@@ -383,10 +415,11 @@ test('QA-C: всё дело через интерфейс — от нового 
     await deviceUp(page, '24', /Камера/);
     await page.getByTestId('device-use').click();
     await expect(page.getByTestId('camera-view')).toBeVisible();
-    await page.getByTestId('camera-t').click();
-    await expect(page.getByTestId('camera-zoom')).toHaveText('×2');
-    await page.getByTestId('camera-w').click();
-    await page.getByTestId('camera-disp').click();
+    await pressPart(page, 'camera-t');
+    await expect(page.getByTestId('camera-zoom')).toHaveText('×2.0');
+    await pressPart(page, 'camera-w');
+    // Отдельной кнопки DISP у модели нет — надпись несёт стрелка «вверх» (ART-77).
+    await pressPart(page, 'camera-up');
     await expect(page.getByTestId('camera-info')).toContainText('13.10.2009');
     await handsFree(page);
     await opened(page, ['L905', 'L973']);
@@ -413,17 +446,23 @@ test('QA-C: всё дело через интерфейс — от нового 
     }
   });
 
-  await test.step('фильм 13 и ролики 14 — плеером со стены, «увеличить» колесом (L913, L914)', async () => {
-    for (const [id, got] of [
+  // Переписано на этапе 10 прогона: 13 и 14 — файлы в папке компьютера следователя (ART-96), не листы.
+  await test.step('фильм 13 и ролики 14 — в проигрывателе компьютера, колесо над кадром — ближе (L913, L914)', async () => {
+    await pcUp(page);
+    for (const [key, got] of [
       ['13', 'L913'],
-      ['14', 'L914'],
+      ['14#1', 'L914'],
     ] as const) {
-      await openSheet(page, id);
-      await expect(page.getByTestId('media-player')).toBeVisible();
-      await zoomOpenSheet(page);
-      await page.keyboard.press('Escape');
+      await pcFile(page, key);
+      const screen = page.getByTestId('pc-video-screen');
+      await screen.hover();
+      await page.mouse.wheel(0, -200);
+      await expect(page.getByTestId('pc-video')).not.toHaveAttribute('data-zoom', '1');
       await opened(page, [got]);
+      await closeVideo(page);
     }
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('computer')).toHaveCount(0);
   });
 
   await test.step('радиопост 50: регистратор вплотную — снимок стойки крупно (L906), «Свойства файла» (L975)', async () => {
@@ -439,18 +478,27 @@ test('QA-C: всё дело через интерфейс — от нового 
   });
 
   await test.step('«Свойства файла» записей 13, 14, 21, 49 (L971, L970, L972, L974)', async () => {
-    for (const [id, file] of [
+    // 13 и 14 — правым щелчком по файлу в папке компьютера; 21 — по записи во вложениях письма (этап 10).
+    await pcUp(page);
+    await pcFolder(page);
+    for (const [key, file] of [
       ['13', 'VL31_intro.mov'],
-      ['14', 'VL31_meet_01.mov'],
-      ['21', 'vm_20091013_0702.wav'],
+      ['14#1', 'VL31_meet_01.mov'],
     ] as const) {
-      await openSheet(page, id);
-      await expect(page.getByTestId('media-player')).toBeVisible();
-      await page.getByTestId('media-props').click();
-      await expect(page.getByTestId('media-props-view')).toContainText(file);
-      await page.keyboard.press('Escape');
-      await handsFree(page);
+      await page.getByTestId(`pc-file-${key}`).click({ button: 'right' });
+      await page.getByTestId('pc-menu-props').click();
+      await expect(page.getByTestId('pc-props-row')).toContainText(file);
+      await page.getByTestId('pc-props-ok').click();
+      await expect(page.getByTestId('pc-props')).toHaveCount(0);
     }
+    await page.getByTestId('lap-icon-Почта').dblclick();
+    await page.getByTestId('pc-mail-row-21').click();
+    await page.getByTestId('pc-att-1').click({ button: 'right' });
+    await page.getByTestId('pc-menu-props').click();
+    await expect(page.getByTestId('pc-props-row')).toContainText('vm_20091013_0702.wav');
+    await page.getByTestId('pc-props-ok').click();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('computer')).toHaveCount(0);
     await deviceUp(page, '49', /./);
     await page.getByTestId('device-use').click();
     await expect(page.getByTestId('pen-view')).toBeVisible();
@@ -546,11 +594,9 @@ test('QA-C: всё дело через интерфейс — от нового 
     await expect(page.getByTestId('held')).toHaveAttribute('aria-label', 'Папка A-24');
     await handsFree(page);
     await opened(page, ['L981', 'L991']);
-    // Папка A-24 на стене (L991) — приблизить колесом: крупный план листов (L956, F5).
+    // Папка A-24 на стене (L991) — приблизить: крупный план листов (L956, F5).
     await openSheet(page, 'F:П-02/18');
-    const paper = await page.getByTestId('viewer-paper').boundingBox();
-    if (paper) await page.mouse.move(paper.x + paper.width / 2, paper.y + paper.height / 3);
-    for (let i = 0; i < 8; i++) await page.mouse.wheel(0, -120);
+    await ctrlWheelIn(page);
     await page.waitForTimeout(1200);
     await page.keyboard.press('Escape');
     await opened(page, ['L956']);
@@ -827,7 +873,11 @@ async function joinPieceTo51(page: Page) {
   const piece = await sheet(page, 'S:42/1').boundingBox();
   if (!top || !piece) throw new Error('нет половин');
   const zoom = top.width / 160;
-  const from = { x: piece.x + STRIP.position.x, y: piece.y + STRIP.position.y };
+  // За сам обрывок: он у́же своей карточки, и точка полоски STRIP на «всей доске» кадра комнаты
+  // (T-34c) приходится на самый его край (как в join.spec).
+  const paper = await sheet(page, 'S:42/1').locator('.card').boundingBox();
+  if (!paper) throw new Error('нет обрывка');
+  const from = { x: paper.x + paper.width / 2, y: paper.y + paper.height / 2 };
   const to = {
     x: from.x + top.x - piece.x + 8 * zoom,
     y: from.y + top.y + (104 - 10) * zoom - piece.y,

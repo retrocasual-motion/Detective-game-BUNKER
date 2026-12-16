@@ -56,7 +56,7 @@ export function SearchPanel() {
     return (
       <button
         type="button"
-        className="search-tab"
+        className="h1-btn h1-bracket search-tab"
         data-testid="search-tab"
         title="Поиск по делу (Ctrl+F)"
         onClick={() => setOpen(true)}

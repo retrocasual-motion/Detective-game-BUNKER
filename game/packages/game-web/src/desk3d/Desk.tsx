@@ -17,6 +17,7 @@ import { footprints } from './Occluders.tsx';
 import { Paper, type PaperTarget } from './Paper.tsx';
 import {
   boardPoint,
+  corkBottom,
   deskPoint,
   deskToScreen,
   screenToDesk,
@@ -26,9 +27,14 @@ import {
 import { markDeskTook } from './took.ts';
 import {
   allowed,
+  BOOK_TUCK,
+  bookAt,
+  bookStack,
   cornersOf,
   drapes,
+  FOLDER_PREFIX,
   heights,
+  isFolderPiece,
   nearestFree,
   overlap,
   type Piece,
@@ -77,20 +83,31 @@ const DRAG_PX = 4;
 /** Полёт со стола на доску, мс: потом карточка — на стене игры. */
 const FLY_MS = 750;
 /**
- * Куда высыпается содержимое конверта (м): свободная середина стола (автор 25.11, фото стола —
- * слева лоток и лампа, справа компьютер и телефон), листы — ближе к игроку.
+ * Куда высыпается содержимое без своего места (м): свободное место перед игроком, правее стопки
+ * папок (стол кадра комнаты, T-34g; прежде — середина стола, автор 25.11).
  */
-const SPILL_AT = { x: 0.08, z: 0.52 };
+const SPILL_AT = { x: 0.33, z: 0.7 };
 /** Куда — изъятые устройства: середина у стены, за листами (крупные спереди закрыли бы стол). */
-const DEVICES_AT = { x: 0.08, z: 0.36 };
+const DEVICES_AT = { x: -0.15, z: 0.3 };
 /** Места устройств после вскрытия короба «Изъятое» (автор 26.11, снимок раскладки), м и радианы. */
 const DEVICE_SPOTS: Record<string, { x: number; z: number; rot: number }> = {
-  '50': { x: -0.04, z: 0.18, rot: 0 },
-  '47': { x: -0.1, z: 0.37, rot: 0 },
-  '24': { x: 0.15, z: 0.36, rot: 0 },
-  '49': { x: 0.16, z: 0.45, rot: -0.05 },
-  '48': { x: 0.3, z: 0.44, rot: -0.35 },
+  // Под стол кадра комнаты (T-34): приёмник — у стены между лампой и коробом 29 (там стоял короб
+  // «Изъятое»), перед ним ноутбук; камера, телефон и ручка — левее, перед лампой, друг за другом:
+  // мелкое не прячется за высоким приёмником.
+  // Стойка — моделью, глубже прежней коробки (T-38): обе вещи — на три сантиметра ближе к игроку.
+  '50': { x: -0.14, z: 0.135, rot: 0 },
+  '47': { x: -0.12, z: 0.362, rot: 0 },
+  '24': { x: -0.4, z: 0.245, rot: 0 },
+  '48': { x: -0.4, z: 0.365, rot: -0.35 },
+  '49': { x: -0.42, z: 0.475, rot: -0.05 },
 };
+/**
+ * Сдвиг стопки листов от своего места, м (x, z): стартовая стопка и опись — как было; листы папки —
+ * по задней обложке «книги», не выходя за её правый и ближний край (T-61: за краем — шнур телефона и
+ * стакан; прежде листы свешивались с обложки на 3–8 мм).
+ */
+const SHEET_AT_SPOT: readonly [number, number] = [0.018, 0.006];
+const SHEET_IN_BOOK: readonly [number, number] = [0.006, 0];
 /** DV-H (автор 24.11 — в игру): лист ложится на устройство и полого прогибается по нему. */
 const DRAPE = true;
 /**
@@ -139,10 +156,11 @@ interface Drag {
   cacheKey: string;
 }
 
-/** Открытая папка дела на столе — вещь стола с id `folder:<папка>` (автор 27.11). */
-export const FOLDER_PREFIX = 'folder:';
-export const isFolderPiece = (id: string) => id.startsWith(FOLDER_PREFIX);
-/** Папка на столе: где лежит (сохранение `folderAt` или своё место в ряду). */
+export { FOLDER_PREFIX, isFolderPiece };
+/**
+ * Папка на столе: где лежит стопка её листов — середина задней обложки (сохранение `folderAt` или
+ * своё место); сама «книга» — левее на `BOOK_BACK` (T-39).
+ */
 export interface FolderOnDesk {
   id: string;
   label: string;
@@ -202,7 +220,7 @@ export function Desk({
    * Где ложится стопка этого листа (VZ-A, A-288): у каждой папки своё место — на ней самой;
    * стартовые листы — своё. null — середина стола, как прежде.
    */
-  stackAt: (id: string) => { x: number; z: number } | null;
+  stackAt: (id: string) => { x: number; z: number; book?: boolean } | null;
   wallFit: RefObject<WallFit>;
   onRead: (id: string) => void;
   /** Раскладка стола изменилась (положили, высыпали): сохранить; папки — где лежат. */
@@ -284,26 +302,64 @@ export function Desk({
           .filter((q) => isFolderPiece(q.id))
           .map((q) => [
             q.id.slice(FOLDER_PREFIX.length),
-            { x: q.x, z: q.z, rot: q.rot, layer: q.layer },
+            { ...bookStack(q, q.rot), rot: q.rot, layer: q.layer },
           ]),
       ),
     );
+
+  /**
+   * Что лежит на вещи следователя — на ближайшее свободное место: листы и устройства — по одному
+   * (стопка — вместе), раскрытая папка — со всем, что на ней лежит (без листов ей уходить нельзя).
+   * Так бывает, когда на столе появилась вещь (эпилог, коробка из банка, короб пачек) и в старом
+   * сохранении: стакан и шнур телефона стали преградой позже (T-61). Ничего не сдвинуто — null.
+   */
+  const settle = (
+    list: readonly Piece[],
+    skip: (id: string) => boolean,
+    books = true,
+  ): Piece[] | null => {
+    const shift = new Map<string, { dx: number; dz: number }>();
+    const put = (group: readonly Piece[]) => {
+      const fix = nearestFree(group, zone, 1.2, 0.01);
+      if (fix && (fix.dx || fix.dz)) for (const g of group) shift.set(g.id, fix);
+    };
+    for (const q of list) {
+      if (!books || !isFolderPiece(q.id) || skip(q.id)) continue;
+      if (allowed(q, { inside: () => true, blocked })) continue;
+      const pile = pileOf(list, q.id);
+      if (!pile.some((g) => skip(g.id))) put(pile);
+    }
+    const stacks = new Map<string, Piece[]>();
+    for (const q of list) {
+      if (isFolderPiece(q.id) || shift.has(q.id)) continue;
+      stacks.set(q.stack, [...(stacks.get(q.stack) ?? []), q]);
+    }
+    for (const g of stacks.values()) {
+      if (g.some((q) => skip(q.id))) continue;
+      if (g.some((q) => blocked.some((b) => overlap(q, b)))) put(g);
+    }
+    if (!shift.size) return null;
+    return list.map((q) => {
+      const f = shift.get(q.id);
+      return f ? { ...q, x: q.x + f.dx, z: q.z + f.dz } : q;
+    });
+  };
 
   // ── На столе появилась вещь следователя (эпилог, коробка из банка, короб пачек): листы и
   // устройства, что лежали на её месте, отходят на ближайшее свободное (иначе её не взять). ──
   // biome-ignore lint/correctness/useExhaustiveDependencies: только когда сменились вещи стола
   useEffect(() => {
     const d = drag.current;
-    let moved = false;
-    const next = ps.current.map((q) => {
-      if (d?.ids.includes(q.id) || flying.current.has(q.id)) return q;
-      if (!blocked.some((b) => overlap(q, b))) return q;
-      const fix = nearestFree([q], zone, 1.2, 0.01);
-      if (!fix) return q;
-      moved = true;
-      return { ...q, x: q.x + fix.dx, z: q.z + fix.dz };
-    });
-    if (!moved) return;
+    // Только то, что и сейчас лежит на столе: вещи стола и список листов часто меняются одним
+    // обновлением (закрыли лист папки — прочитанное ушло на стену, папка сменила вид), а этот
+    // пересчёт идёт раньше, чем стол уберёт ушедшие листы, — сохранять их снова нельзя.
+    const here = new Set(items.map((it) => it.id));
+    const still = (q: Piece) => isFolderPiece(q.id) || here.has(q.id) || flying.current.has(q.id);
+    const next = settle(
+      ps.current.filter(still),
+      (id) => !!d?.ids.includes(id) || flying.current.has(id),
+    );
+    if (!next) return;
     ps.current = next;
     setPieces(next);
     save(next);
@@ -356,6 +412,8 @@ export function Desk({
     return () => window.clearTimeout(timer);
   }, [zone]);
 
+  /** Стол уже разложен из сохранения (первая раскладка прошла). */
+  const laidOnce = useRef(false);
   // ── Сохранение → стол: что лежит, где; без места — высыпать у конверта. ──
   // biome-ignore lint/correctness/useExhaustiveDependencies: пересчёт — только когда сменился стол игрока
   useEffect(() => {
@@ -378,9 +436,9 @@ export function Desk({
         w,
         d: dd,
         t,
-        x: f.x,
-        z: f.z,
+        ...bookAt(f, f.rot),
         rot: f.rot,
+        cover: BOOK_TUCK,
         layer: f.layer,
         stack: f.id,
       });
@@ -470,9 +528,10 @@ export function Desk({
         // Своё место стопки (папка, стартовые) — ровно на нём, вдоль папки: листы лежат в открытой
         // папке, а не криво поверх неё (автор 26.11). Нет своего места — свободное у середины.
         const own = stackAt(list[0]?.id ?? '');
+        const [ox, oz] = own?.book ? SHEET_IN_BOOK : SHEET_AT_SPOT;
         const spot = own
           ? // Чуть правее середины папки: слева виден корешок и край картона.
-            { id: list[0]?.id ?? '', x: own.x + 0.018, z: own.z + 0.006, rot: 0 }
+            { id: list[0]?.id ?? '', x: own.x + ox, z: own.z + oz, rot: 0 }
           : scatter(
               list.slice(0, 1),
               zone,
@@ -512,6 +571,15 @@ export function Desk({
       void from;
       void now;
       next = [...placed, ...laid];
+      save(next);
+    }
+    // Старое сохранение: вещь лежит там, где теперь преграда (стакан, шнур телефона — T-61).
+    // «Книги» — только при первой раскладке: папку открыли — её «книга» ложится на стол на миг
+    // раньше, чем из преград уходит она же закрытая, и съезжала бы от самой себя.
+    const freed = settle(next, busy, !laidOnce.current);
+    if (next.length) laidOnce.current = true;
+    if (freed) {
+      next = freed;
       save(next);
     }
     // Ушло со стола (на стену, в руки) — его цель больше не нужна.
@@ -576,11 +644,14 @@ export function Desk({
     setPieces(next);
   };
 
+  /** Какую вещь взяло последнее нажатие (для проверок). */
+  const lastDown = useRef<string | null>(null);
   // ── Нажали на вещь. ──
   const onDown = (id: string, e: ThreeEvent<PointerEvent>) => {
     if (!enabled.current || e.button !== 0 || drag.current || flying.current.has(id)) return;
     // Лист или устройство ближе нарисованной вещи — нажатие наше, не её кнопки (took.ts).
     markDeskTook();
+    lastDown.current = id;
     const st: Press = {
       id,
       x0: e.clientX,
@@ -652,11 +723,103 @@ export function Desk({
     relayer(all, layer);
   };
 
+  // ── Протяжка: вещь идёт за мышью, но только по зоне — упёрлась, скользит вдоль. Считается каждый
+  // кадр и ещё раз в момент, когда отпустили: иначе при долгом кадре (слабая машина, программная
+  // отрисовка) вещь ложилась там, где её застал прошлый кадр, а не там, где отпустили — и на стену
+  // не уходила, если мышь довели до доски быстрее кадра. ──
+  const follow = (d: Drag, dt: number) => {
+    const all = ps.current;
+    const m = pointer.current;
+    const floor = screenToDesk(deskCam, room, m.x, m.y, 0);
+    // Точка стены под мышью — и в промежутке между столом и доской (к доске её прижмёт fit).
+    const bp = screenToWall(deskCam, room, m.x, m.y);
+    if (bp) d.lastWall = bp;
+    // Стол ↔ стена (автор 24.11): на стену — как только мышь ушла за задний край стола выше
+    // нижней доли DESK_SAFE промежутка «край стола — низ доски»; эта доля — ещё стол. Назад —
+    // ниже той же черты на WALL_HYST px, чтобы у черты не дёргалось.
+    let line = Number.POSITIVE_INFINITY; // стол не под мышью — уже стена
+    if (floor) {
+      const edge = deskToScreen(deskCam, room, floor.x, 0).y;
+      const bottom = bp ? boardPoint(room, bp.x, corkBottom(room)).project(deskCam) : null;
+      const bottomY = bottom ? ((1 - bottom.y) / 2) * room.vp.height : edge;
+      line = edge - DESK_SAFE * Math.max(0, edge - bottomY);
+    }
+    // Устройство на стену не уходит (DEVICES_ON_WALL): упирается в задний край стола.
+    // Опись на планшете (OPS-A) — вещь стола, тоже не на стену.
+    // Папка (с листами на ней) — вещь стола, на стену не уходит.
+    const toWall =
+      (DEVICES_ON_WALL || !d.ids.some((id) => DEVICE_KIND[id])) &&
+      !d.ids.includes(INVENTORY_ID) &&
+      !d.ids.some(isFolderPiece);
+    if (!toWall) d.wall = null;
+    else if (!d.wall && m.y < line && bp) d.wall = bp;
+    else if (d.wall && m.y > line + WALL_HYST) d.wall = null;
+    else if (d.wall) d.wall = bp ?? d.lastWall;
+    // Переход плавный и лёгкий: сразу с места и мягко в конце (автор 24.11).
+    const goal = d.wall ? 1 : 0;
+    d.w += (goal - d.w) * (reducedMotion() ? 1 : 1 - Math.exp(-dt * WALL_RATE));
+    if (Math.abs(goal - d.w) < 0.002) d.w = goal;
+    const pt = d.wall ? null : screenToDesk(deskCam, room, m.x, m.y, LIFT);
+    if (pt) {
+      const rects = d.ids.flatMap((id) => {
+        const pc = all.find((q) => q.id === id);
+        const b = d.base.get(id);
+        return pc && b ? [{ ...pc, x: b.x + d.off.x, z: b.z + d.off.z }] : [];
+      });
+      const want = { x: pt.x - d.grab0.x, z: pt.z - d.grab0.z };
+      // Край стола, вещи следователя и устройства — не пройти: путь к мыши — в обход; над
+      // бумагами — проходит. DV-H: лист (без устройств в руке) ложится и на устройства.
+      const carriesDevice = d.ids.some((id) => DEVICE_KIND[id]);
+      const devices = all.filter(
+        (q) =>
+          DEVICE_KIND[q.id] && !d.ids.includes(q.id) && (carriesDevice || !DRAPE || tall(q.id)),
+      );
+      for (const id of d.pass)
+        if (!devices.some((q) => q.id === id && rects.some((r) => overlap(r, q))))
+          d.pass.delete(id);
+      // Устройства на пути — не преграда (автор 26.11: «тяну приёмник вперёд — ноутбук мешает, хочу
+      // мимо»): вещь в руке проходит поверх них; отпустили на устройстве — встаёт рядом (drop).
+      const obstacles: Piece[] = [];
+      void devices;
+      const ck = obstacles.map((q) => q.id).join(',');
+      if (d.cacheKey !== ck) {
+        d.cache = new Map();
+        d.cacheKey = ck;
+      }
+      const full: Zone = { inside: zone.inside, blocked: [...zone.blocked, ...obstacles] };
+      const base = rects.map((r) => ({ ...r, x: r.x - d.off.x, z: r.z - d.off.z }));
+      const cache = d.cache;
+      const ok = (ox: number, oz: number) => {
+        const key = `${Math.round(ox * 2000)},${Math.round(oz * 2000)}`;
+        let v = cache.get(key);
+        if (v === undefined) {
+          v = base.every((r) => allowed({ ...r, x: r.x + ox, z: r.z + oz }, full));
+          cache.set(key, v);
+        }
+        return v;
+      };
+      const next = plan(ok, d.off, want, {
+        // В обход — не быстрее мыши плюс 2 см за кадр (угол — за несколько кадров).
+        maxPath: Math.hypot(want.x - d.off.x, want.z - d.off.z) + 0.02,
+      });
+      const mv = { dx: next.x - d.off.x, dz: next.z - d.off.z };
+      d.off = next;
+      const k = 1 - Math.exp(-dt * 14);
+      d.vx += (mv.dx / dt - d.vx) * k;
+      d.vz += (mv.dz / dt - d.vz) * k;
+    } else {
+      d.vx *= 0.8;
+      d.vz *= 0.8;
+    }
+  };
+
   // ── Отпустили: лежит там, где отпустили (или висит на стене там, где отпустили). ──
   const drop = () => {
     const d = drag.current;
     drag.current = null;
     if (!d) return;
+    // Мышь могла уйти дальше с прошлого кадра — место считается по тому, где отпустили.
+    follow(d, 1 / 60);
     if (d.wall) {
       sendToWall(d.ids, d.wall);
       return;
@@ -669,7 +832,8 @@ export function Desk({
         const b = d.base.get(q.id) ?? q;
         return { ...q, x: b.x + d.off.x, z: b.z + d.off.z };
       });
-    const carries = [...d.base.keys()].some((id) => DEVICE_KIND[id]);
+    // Папка — жёсткая вещь (модель, T-39): на устройство, как и устройство, не ложится.
+    const carries = [...d.base.keys()].some((id) => DEVICE_KIND[id] || isFolderPiece(id));
     const devices = all.filter(
       (q) => DEVICE_KIND[q.id] && !d.base.has(q.id) && (carries || !DRAPE || tall(q.id)),
     );
@@ -712,10 +876,12 @@ export function Desk({
     if (drag.current) return;
     hoverId.current = id;
     if (!press.current) setCursor('grab');
+    invalidate();
   };
   const onOut = (id: string) => {
     if (hoverId.current === id) hoverId.current = null;
     if (!press.current && !drag.current) setCursor('');
+    invalidate();
   };
 
   const hCache = useRef<{
@@ -774,8 +940,8 @@ export function Desk({
             deskCam,
           );
           for (const h of ray.intersectObjects(scene.children, true)) {
-            // Невидимые служебные меши (зоны захвата) не заслоняют.
-            if (!h.object.visible) continue;
+            // Невидимые служебные меши (зоны захвата) и тени вещей не заслоняют.
+            if (!h.object.visible || h.object.userData.shadow) continue;
             let o: Object3D | null = h.object;
             while (o && !o.name.startsWith('paper-')) o = o.parent;
             // Первым — меш без вещи (заслонка вещи следователя) или другая вещь: не видно.
@@ -806,8 +972,9 @@ export function Desk({
       folders: () =>
         ps.current
           .filter((q) => isFolderPiece(q.id))
-          .map((q) => ({ id: q.id, x: q.x, z: q.z, layer: q.layer })),
+          .map((q) => ({ id: q.id, x: q.x, z: q.z, w: q.w, d: q.d, layer: q.layer })),
       blocked: () => blocked,
+      lastDown: () => lastDown.current,
       board: (bx: number, by: number) => {
         const v = boardPoint(room, bx, by).project(deskCam);
         return { x: ((v.x + 1) / 2) * room.vp.width, y: ((1 - v.y) / 2) * room.vp.height };
@@ -831,98 +998,15 @@ export function Desk({
       hc.drag = dragKey;
       const list = d ? all.filter((q) => !d.ids.includes(q.id)) : all;
       // DV-H: лист над устройством лежит на своей высоте (по бумагам), а по устройству прогибается.
-      const over = DRAPE
-        ? (up: Piece, low: Piece) => !DEVICE_KIND[up.id] && !!DEVICE_KIND[low.id]
-        : undefined;
+      // Папка — жёсткая (T-39): по устройству не прогибается, а лежит на нём целиком.
+      const soft = (q: Piece) => !DEVICE_KIND[q.id] && !isFolderPiece(q.id);
+      const over = DRAPE ? (up: Piece, low: Piece) => soft(up) && !!DEVICE_KIND[low.id] : undefined;
       hc.h = heights(list, over);
-      hc.d = DRAPE ? drapes(list, hc.h, (q) => !DEVICE_KIND[q.id]) : new Map();
+      hc.d = DRAPE ? drapes(list, hc.h, soft) : new Map();
     }
 
-    // Протяжка: вещь идёт за мышью, но только по зоне — упёрлась, скользит вдоль.
-    if (d) {
-      const m = pointer.current;
-      const floor = screenToDesk(deskCam, room, m.x, m.y, 0);
-      // Точка стены под мышью — и в промежутке между столом и доской (к доске её прижмёт fit).
-      const bp = screenToWall(deskCam, room, m.x, m.y);
-      if (bp) d.lastWall = bp;
-      // Стол ↔ стена (автор 24.11): на стену — как только мышь ушла за задний край стола выше
-      // нижней доли DESK_SAFE промежутка «край стола — низ доски»; эта доля — ещё стол. Назад —
-      // ниже той же черты на WALL_HYST px, чтобы у черты не дёргалось.
-      let line = Number.POSITIVE_INFINITY; // стол не под мышью — уже стена
-      if (floor) {
-        const edge = deskToScreen(deskCam, room, floor.x, 0).y;
-        const bottom = bp ? boardPoint(room, bp.x, room.vp.height).project(deskCam) : null;
-        const bottomY = bottom ? ((1 - bottom.y) / 2) * room.vp.height : edge;
-        line = edge - DESK_SAFE * Math.max(0, edge - bottomY);
-      }
-      // Устройство на стену не уходит (DEVICES_ON_WALL): упирается в задний край стола.
-      // Опись на планшете (OPS-A) — вещь стола, тоже не на стену.
-      // Папка (с листами на ней) — вещь стола, на стену не уходит.
-      const toWall =
-        (DEVICES_ON_WALL || !d.ids.some((id) => DEVICE_KIND[id])) &&
-        !d.ids.includes(INVENTORY_ID) &&
-        !d.ids.some(isFolderPiece);
-      if (!toWall) d.wall = null;
-      else if (!d.wall && m.y < line && bp) d.wall = bp;
-      else if (d.wall && m.y > line + WALL_HYST) d.wall = null;
-      else if (d.wall) d.wall = bp ?? d.lastWall;
-      // Переход плавный и лёгкий: сразу с места и мягко в конце (автор 24.11).
-      const goal = d.wall ? 1 : 0;
-      d.w += (goal - d.w) * (reducedMotion() ? 1 : 1 - Math.exp(-dt * WALL_RATE));
-      if (Math.abs(goal - d.w) < 0.002) d.w = goal;
-      const pt = d.wall ? null : screenToDesk(deskCam, room, m.x, m.y, LIFT);
-      if (pt) {
-        const rects = d.ids.flatMap((id) => {
-          const pc = all.find((q) => q.id === id);
-          const b = d.base.get(id);
-          return pc && b ? [{ ...pc, x: b.x + d.off.x, z: b.z + d.off.z }] : [];
-        });
-        const want = { x: pt.x - d.grab0.x, z: pt.z - d.grab0.z };
-        // Край стола, вещи следователя и устройства — не пройти: путь к мыши — в обход; над
-        // бумагами — проходит. DV-H: лист (без устройств в руке) ложится и на устройства.
-        const carriesDevice = d.ids.some((id) => DEVICE_KIND[id]);
-        const devices = all.filter(
-          (q) =>
-            DEVICE_KIND[q.id] && !d.ids.includes(q.id) && (carriesDevice || !DRAPE || tall(q.id)),
-        );
-        for (const id of d.pass)
-          if (!devices.some((q) => q.id === id && rects.some((r) => overlap(r, q))))
-            d.pass.delete(id);
-        // Устройства на пути — не преграда (автор 26.11: «тяну приёмник вперёд — ноутбук мешает, хочу
-        // мимо»): вещь в руке проходит поверх них; отпустили на устройстве — встаёт рядом (drop).
-        const obstacles: Piece[] = [];
-        void devices;
-        const ck = obstacles.map((q) => q.id).join(',');
-        if (d.cacheKey !== ck) {
-          d.cache = new Map();
-          d.cacheKey = ck;
-        }
-        const full: Zone = { inside: zone.inside, blocked: [...zone.blocked, ...obstacles] };
-        const base = rects.map((r) => ({ ...r, x: r.x - d.off.x, z: r.z - d.off.z }));
-        const cache = d.cache;
-        const ok = (ox: number, oz: number) => {
-          const key = `${Math.round(ox * 2000)},${Math.round(oz * 2000)}`;
-          let v = cache.get(key);
-          if (v === undefined) {
-            v = base.every((r) => allowed({ ...r, x: r.x + ox, z: r.z + oz }, full));
-            cache.set(key, v);
-          }
-          return v;
-        };
-        const next = plan(ok, d.off, want, {
-          // В обход — не быстрее мыши плюс 2 см за кадр (угол — за несколько кадров).
-          maxPath: Math.hypot(want.x - d.off.x, want.z - d.off.z) + 0.02,
-        });
-        const mv = { dx: next.x - d.off.x, dz: next.z - d.off.z };
-        d.off = next;
-        const k = 1 - Math.exp(-dt * 14);
-        d.vx += (mv.dx / dt - d.vx) * k;
-        d.vz += (mv.dz / dt - d.vz) * k;
-      } else {
-        d.vx *= 0.8;
-        d.vz *= 0.8;
-      }
-    }
+    // Протяжка: вещь идёт за мышью (follow).
+    if (d) follow(d, dt);
 
     const now = performance.now();
     const pile = press.current?.pile ? pileOf(all, press.current.id).map((q) => q.id) : [];
@@ -990,6 +1074,9 @@ export function Desk({
     };
     for (const pc of all) {
       const t = target(pc.id);
+      // Высота стола в кадре меняется с окном: тень вещи считается от неё (иначе после смены окна
+      // тень оставалась на прежней высоте — висела над вещами).
+      t.deskY = deskY3;
       t.forbidden = false;
       t.minY = Number.NEGATIVE_INFINITY;
       t.hover = !d && (hoverId.current === pc.id || focusId === pc.id || pile.includes(pc.id));

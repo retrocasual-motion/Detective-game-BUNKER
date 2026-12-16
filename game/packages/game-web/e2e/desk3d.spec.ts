@@ -1,5 +1,16 @@
 import type { Page } from '@playwright/test';
-import { deskSettled, expect, must, START, savedPut, sheet, test, toWall } from './fixtures.ts';
+import {
+  deskSettled,
+  expect,
+  must,
+  START,
+  savedPut,
+  at as scr,
+  sheet,
+  spotTag,
+  test,
+  toWall,
+} from './fixtures.ts';
 
 // Новое дело, как у игрока: конверты архива опечатаны (A-260).
 test.use({ sealed: true });
@@ -31,9 +42,14 @@ const ids = async (page: Page) =>
  */
 async function spill(page: Page, id: string, close = true) {
   const saved = savedPut(page);
-  // За верх: перед коробом может лежать стопка листов — щелчок в середину взял бы лист (took.ts).
-  const box = must(await page.getByTestId(`container-${id}`).boundingBox(), 'box');
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.15);
+  if (id === 'seized') {
+    // За верх: перед коробом может лежать стопка листов — щелчок в середину взял бы лист (took.ts).
+    const box = must(await page.getByTestId(`container-${id}`).boundingBox(), 'box');
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.15);
+  } else {
+    // Папки лежат стопкой — берут за бирку на видимой полоске (T-34g).
+    await spotTag(page, id).click();
+  }
   await expect(page.getByTestId('held')).toHaveAttribute(
     'aria-label',
     id === 'seized' ? /^Короб вещдоков/ : /^Папка/,
@@ -73,17 +89,14 @@ test('3D-стол (DC-B): конверт — стопкой на стол; чи�
   expect(spread).toBeLessThan(0.02);
 
   await expect(page.getByTestId('viewer')).toHaveAttribute('data-material', '30');
-  await expect(page.getByTestId('desk-run-count')).toHaveText('Со стола · 1 из 7');
+  await expect(page.getByTestId('desk-run-count')).toHaveText('Документ 1 из 7');
   await page.getByTestId('desk-next').click();
-  await expect(page.getByTestId('desk-run-count')).toHaveText('Со стола · 2 из 7');
-  // Второй (31) оставить на столе.
+  await expect(page.getByTestId('desk-run-count')).toHaveText('Документ 2 из 7');
+  // Второй (31) — «▼ На стол» (BT-A): лист ложится на стол, сразу приходит следующий (32).
+  await expect(page.getByTestId('desk-keep')).toHaveText(/^▼\s*На стол$/);
   await page.getByTestId('desk-keep').click();
-  await expect(page.getByTestId('desk-keep')).toHaveAttribute('aria-pressed', 'true');
-  await page.getByTestId('desk-next').click();
-  await expect(page.getByTestId('desk-run-count')).toHaveText('Со стола · 3 из 7');
-  await page.getByTestId('desk-prev').click();
-  await expect(page.getByTestId('desk-keep')).toHaveAttribute('aria-pressed', 'true');
-  await page.getByTestId('desk-next').click();
+  await expect(page.getByTestId('desk-run-count')).toHaveText('Документ 3 из 7');
+  await expect(page.getByTestId('viewer')).toHaveAttribute('data-material', '32');
 
   // Закрыли: 30 и 32 — на стене под ярлыком конверта; 31 и непрочитанные — на столе.
   const filed = savedPut(page);
@@ -103,6 +116,9 @@ test('3D-стол (DC-B): конверт — стопкой на стол; чи�
 test('3D-стол: лист двигается и остаётся после перезагрузки; дотащили до стены — висит, где отпустили', async ({
   page,
 }) => {
+  // Два протягивания мышью по 15 и 25 шагов: без видеокарты каждый шаг — кадр стола около 0,25 с,
+  // весь тест — 27–30 с, вплотную к общему пределу (замер 16.12; на видеокарте — секунды).
+  test.slow();
   await spill(page, 'protocols');
   await page.waitForTimeout(1200);
   // Верхний лист стопки (30 прочитан при открытии и на стене) — протянуть по столу.
@@ -116,8 +132,25 @@ test('3D-стол: лист двигается и остаётся после п
   const moved = savedPut(page);
   await page.mouse.move(a.x, a.y);
   await page.mouse.down();
-  // К середине стола: папка «Протоколы» — справа у переднего края (ряд папок, автор 26.11).
-  await page.mouse.move(a.x - 160, a.y - 40, { steps: 15 });
+  // По свободному столу — на 8 см влево и 6 см от себя (раскрытая папка лежит правее стопки закрытых,
+  // T-34g; прежде тянули на 160 px влево — там теперь стопка папок, сквозь неё лист не идёт).
+  const free = await page.evaluate(() => {
+    const d = (
+      window as unknown as {
+        __desk: {
+          desk(x: number, z: number): { x: number; y: number };
+          pieces(): { id: string; x: number; z: number }[];
+        };
+      }
+    ).__desk;
+    const q = d.pieces().find((x) => x.id === '31');
+    if (!q) return null;
+    const from = d.desk(q.x, q.z);
+    const to = d.desk(q.x - 0.08, q.z - 0.06);
+    return { dx: to.x - from.x, dy: to.y - from.y };
+  });
+  const by = must(free, 'сдвиг по столу');
+  await page.mouse.move(a.x + by.dx, a.y + by.dy, { steps: 15 });
   await page.waitForTimeout(400);
   await page.mouse.up();
   await moved;
@@ -149,12 +182,78 @@ test('3D-стол: лист двигается и остаётся после п
   await expect(sheet(page, '31')).toBeVisible();
 });
 
+test('отпустили раньше, чем успел кадр: лист уходит туда, где отпустили, — на стену и по столу', async ({
+  page,
+}) => {
+  await spill(page, 'protocols');
+  await page.waitForTimeout(1200);
+  await deskSettled(page);
+  // Движение и отпускание — одним разом, без кадра между ними (долгий кадр на слабой машине):
+  // раньше лист оставался там, где его застал прошлый кадр, и на стену не уходил.
+  const flick = async (id: string, to: { x: number; y: number }) => {
+    const at = must(await grab(page, id), id);
+    await page.mouse.move(at.x, at.y);
+    await page.mouse.down();
+    await page.evaluate((p) => {
+      const ev = (type: string, buttons: number) =>
+        window.dispatchEvent(
+          new PointerEvent(type, { clientX: p.x, clientY: p.y, buttons, bubbles: true }),
+        );
+      ev('pointermove', 1);
+      ev('pointerup', 0);
+    }, to);
+    await page.mouse.up();
+  };
+  // По столу: на 8 см влево и 6 см от себя.
+  const before = must(
+    (await pieces(page)).find((q) => q.id === '31'),
+    'лист 31 до',
+  );
+  const from = must(await grab(page, '31'), 'откуда');
+  const by = must(
+    await page.evaluate(() => {
+      const d = (
+        window as unknown as {
+          __desk: {
+            desk(x: number, z: number): { x: number; y: number };
+            pieces(): { id: string; x: number; z: number }[];
+          };
+        }
+      ).__desk;
+      const q = d.pieces().find((x) => x.id === '31');
+      if (!q) return null;
+      const a = d.desk(q.x, q.z);
+      const b = d.desk(q.x - 0.08, q.z - 0.06);
+      return { dx: b.x - a.x, dy: b.y - a.y };
+    }),
+    'сдвиг по столу',
+  );
+  const moved = savedPut(page);
+  await flick('31', { x: from.x + by.dx, y: from.y + by.dy });
+  await moved;
+  const after = must(
+    (await pieces(page)).find((q) => q.id === '31'),
+    'лист 31 после',
+  );
+  expect(Math.hypot(after.x - before.x, after.z - before.z)).toBeGreaterThan(0.05);
+  // На стену: мышь сразу у доски.
+  await page.waitForTimeout(600);
+  await deskSettled(page);
+  const hung = savedPut(page);
+  await flick('31', { x: 683, y: 200 });
+  await hung;
+  await expect.poll(async () => (await pieces(page)).some((q) => q.id === '31')).toBe(false);
+  await toWall(page);
+  await expect(sheet(page, '31')).toBeVisible();
+});
+
 test('3D-стол: «Осмотр места» — папка стопкой; пакет «Изъятое» — все пять устройств на столе; телефон — в руки', async ({
   page,
 }) => {
   await spill(page, 'scene');
   // Первый лист (22) прочитан при открытии — на стене.
-  const sheets = ['18', '19', '20', '21', '23', '25', '26', '27', '51'];
+  // Лист 21 (голосовая почта) в конверте больше не лежит: он письмом в почте компьютера (этап 10, A-290).
+  const sheets = ['18', '19', '20', '23', '25', '26', '27', '51'];
   await expect.poll(() => ids(page)).toEqual(sheets);
   await spill(page, 'seized');
   const devices = ['24', '47', '48', '49', '50'];
@@ -284,7 +383,10 @@ test('папка — вещь стола (автор 27.11): тянут папк
 }) => {
   // Три протяжки и перезагрузка: на машине CI (программная графика) дольше 30 с.
   test.slow();
-  // Соседняя папка открыта — на её месте больше нет закрытой папки (она преграда), есть куда тянуть.
+  // Соседние папки открыты — закрытых на столе больше нет (они преграда), есть куда тянуть. Папка
+  // раскрыта «книгой» 49 см (прогон, этап 7; T-39c): рядом с закрытой ей двигаться некуда — тест
+  // переписан: прежде хватало открыть одну соседнюю.
+  await spill(page, 'bunker');
   await spill(page, 'scene');
   await spill(page, 'protocols');
   await page.waitForTimeout(1200);
@@ -299,8 +401,9 @@ test('папка — вещь стола (автор 27.11): тянут папк
   const moved = savedPut(page);
   await page.mouse.move(g.x, g.y);
   await page.mouse.down();
-  // К середине стола (слева — соседняя закрытая папка, сквозь неё не пройти).
-  await page.mouse.move(g.x - 260, g.y - 60, { steps: 25 });
+  // К середине стола. Сдвиги заданы в точках окна 1366 × 768; на другом окне — та же часть стола.
+  const [sx, sy] = scr(page, 1, 1);
+  await page.mouse.move(g.x - 260 * sx, g.y - 60 * sy, { steps: 25 });
   await page.waitForTimeout(400);
   await page.mouse.up();
   await moved;
@@ -320,7 +423,9 @@ test('папка — вещь стола (автор 27.11): тянут папк
   const one = savedPut(page);
   await page.mouse.move(s.x, s.y);
   await page.mouse.down();
-  await page.mouse.move(s.x + 120, s.y - 60, { steps: 15 });
+  // Вправо и к игроку: дальше от игрока — короба у стены, лист встал бы рядом с ними, почти где был
+  // («книга» шире прежней папки и после протяжки лежит ближе к коробам).
+  await page.mouse.move(s.x + 120 * sx, s.y + 80 * sy, { steps: 15 });
   await page.waitForTimeout(400);
   await page.mouse.up();
   await one;
@@ -335,11 +440,11 @@ test('папка — вещь стола (автор 27.11): тянут папк
   const h = must(await grab(page, 'folder:protocols'), 'h');
   await page.mouse.move(h.x, h.y);
   await page.mouse.down();
-  await page.mouse.move(683, 150, { steps: 25 });
+  await page.mouse.move(...scr(page, 683, 150), { steps: 25 });
   await page.waitForTimeout(400);
   await page.mouse.up();
   await page.waitForTimeout(800);
-  await expect.poll(async () => (await folders(page)).length).toBe(2);
+  await expect.poll(async () => (await folders(page)).length).toBe(3);
   await toWall(page);
   await expect(sheet(page, '33')).toHaveCount(0);
   await page.keyboard.press('ArrowDown');
@@ -370,7 +475,9 @@ test.describe('движение по кадрам (автор 27.11)', () => {
   test.use({ reducedMotion: 'no-preference' });
 
   test('папку отпустили — листы ложатся вместе с ней, не догоняют', async ({ page }) => {
-    await spill(page, 'scene');
+    // Одна раскрытая папка: вторая теперь ложится внахлёст с первой (места раскрытых папок на столе
+    // кадра комнаты, T-34g), и листы верхней лежат выше на толщину чужой стопки — унесли папку,
+    // они опускаются на неё. Это не «догоняют», проверка — про папку со своей стопкой.
     await spill(page, 'protocols');
     await page.waitForTimeout(1500);
     await deskSettled(page);

@@ -42,18 +42,49 @@ test('адрес в материале — ссылка: щелчок откры
   await expect(sheet(page, 'L101')).toHaveCount(0);
 });
 
-test('неизвестный адрес — «Страница не найдена»; назад — прежняя страница', async ({ page }) => {
+test('вкладки (ART-98): адрес из строки — новой вкладкой; неизвестный — «Страница не найдена»; закрыл — другие остались; открытый адрес — на его вкладку', async ({
+  page,
+}) => {
+  const tabs = page.locator('.pc-tab');
+  const domain = () => page.getByTestId('pc-web').getByTestId('site');
   await site(page, 'vaultline-program.com');
+  // Архив номеров (закладка) и сайт — две вкладки; название вкладки — страница.
+  await expect(tabs).toHaveCount(2);
+  await expect(page.getByTestId('pc-tab-1').locator('.pc-tab-name')).toHaveText('Архив номеров');
+  await expect(page.getByTestId('pc-tab-2')).toHaveAttribute('data-on', 'true');
   await page.getByTestId('pc-url').fill('google.com');
   await page.getByTestId('pc-url').press('Enter');
   await expect(page.getByTestId('pc-web-text')).toContainText('404');
-  await page.getByTestId('pc-back').click();
-  await expect(page.getByTestId('pc-web').getByTestId('site')).toHaveAttribute(
-    'data-domain',
-    'vaultline-program.com',
-  );
-  await page.getByTestId('pc-forward').click();
-  await expect(page.getByTestId('pc-web-text')).toContainText('404');
+  await expect(tabs).toHaveCount(3);
+  // У новой вкладки своя история: «назад» некуда. Прежняя вкладка — с сайтом, как была.
+  await expect(page.getByTestId('pc-back')).toBeDisabled();
+  await page.getByTestId('pc-tab-2').locator('.pc-tab-name').click();
+  await expect(domain()).toHaveAttribute('data-domain', 'vaultline-program.com');
+  await expect(page.getByTestId('pc-url')).toHaveValue('vaultline-program.com');
+  // Закрыли вкладку с «не найдено» — остальные на месте.
+  await page.getByTestId('pc-tab-close-3').click();
+  await expect(tabs).toHaveCount(2);
+  await expect(domain()).toHaveAttribute('data-domain', 'vaultline-program.com');
+  // Адрес, который уже открыт, — переход на его вкладку, а не ещё одна.
+  await page.getByTestId('pc-url').fill('blackwood-chronicle.com/arhiv');
+  await page.getByTestId('pc-url').press('Enter');
+  await expect(tabs).toHaveCount(2);
+  await expect(page.getByTestId('pc-tab-1')).toHaveAttribute('data-on', 'true');
+  await expect(page.getByTestId('pc-news-date')).toBeVisible();
+  // «＋» — пустая вкладка с адресной строкой; последнюю вкладку закрыли — остаётся одна пустая.
+  await page.getByTestId('pc-tab-add').click();
+  await expect(tabs).toHaveCount(3);
+  await expect(page.getByTestId('pc-web-blank')).toBeVisible();
+  await expect(page.getByTestId('pc-url')).toHaveValue('');
+  for (let k = 3; k >= 1; k--) await page.getByTestId(`pc-tab-close-${k}`).click();
+  await expect(tabs).toHaveCount(1);
+  await expect(page.getByTestId('pc-web-blank')).toBeVisible();
+  // Вкладки сохраняются вместе с окнами: отошли и вернулись — та же пустая вкладка.
+  await leavePc(page);
+  await page.getByTestId('computer-monitor').click();
+  await expect(page.getByTestId('pc-browser')).toBeVisible();
+  await expect(tabs).toHaveCount(1);
+  await expect(page.getByTestId('pc-web-blank')).toBeVisible();
 });
 
 test('VAULTLINE: вход по кодовому слову (PW-B), учёт анкет A-24, документы → адрес хранилища → архив 0417', async ({
@@ -81,6 +112,14 @@ test('VAULTLINE: вход по кодовому слову (PW-B), учёт ан
   await expect(vl.getByTestId('site-vl-word-msg')).toHaveText('Ответ неверный.');
   await vl.getByTestId('site-vl-word-answer').fill('');
   await fill(vl, 'vl-word', { answer: 'Йен' });
+  await expect(page.getByTestId('pc-url')).toHaveValue('vaultline-program.com/cabinet');
+  await expect(vl.getByTestId('site')).toContainText('Учёт анкет');
+  // «Назад» и «вперёд» — у вкладки свои (ART-98): страница входа и снова кабинет.
+  await page.getByTestId('pc-back').click();
+  await expect(page.getByTestId('pc-url')).toHaveValue('vaultline-program.com');
+  await expect(vl.getByTestId('site')).toHaveAttribute('data-domain', 'vaultline-program.com');
+  await expect(page.getByTestId('pc-forward')).toBeEnabled();
+  await page.getByTestId('pc-forward').click();
   await expect(page.getByTestId('pc-url')).toHaveValue('vaultline-program.com/cabinet');
   await expect(vl.getByTestId('site')).toContainText('Учёт анкет');
   // Учёт анкет: поля «Дата выбытия» нет (DT-A, 21.11) — анкета A-24 по коду.
@@ -193,20 +232,22 @@ test.describe('коробка из банка (A-272, AC-4)', () => {
     await expect(sheet(page, 'L461').locator('[data-kind="folded"]').first()).toBeAttached();
     await expect(sheet(page, 'L460')).toBeAttached();
     // Проигрыватель на столе, кассета уже внутри (6.4, автор 21.11): щелчок по нему — вплотную,
-    // кнопки на корпусе; под ним — строка записи той точки.
+    // клавиши на корпусе; под ним — строка записи той точки. Клавиши мышью жмут на самой модели
+    // (`cassette.spec`); здесь — их кнопки для клавиатуры: перемотка шагом, пуск, стоп.
     await page.getByTestId('device-L462').click();
     await expect(page.getByTestId('held')).toHaveAttribute('aria-label', /микрокассет/);
     await expect(page.getByTestId('cassette-insert')).toHaveCount(0);
     await page.getByTestId('cassette-player').click();
     await expect(page.getByTestId('cassette-caption')).toContainText('умер');
-    for (let k = 0; k < 3; k++) await page.getByTestId('cassette-ff').click();
+    // Кнопка клавиши встаёт на вещь кадром сцены, когда грань с клавишами повернулась к игроку:
+    // до этого кадра её нет, и Enter ушёл бы мимо (так терялся один шаг из трёх).
+    await expect(page.getByTestId('cassette-ff')).toBeVisible();
+    for (let k = 0; k < 3; k++) await page.getByTestId('cassette-ff').press('Enter');
     await expect(page.getByTestId('cassette-caption')).toContainText('Объявлять не будем');
-    await page.getByTestId('cassette-rew').click();
-    await page.getByTestId('cassette-rew').click();
-    await page.getByTestId('cassette-rew').click();
-    await page.getByTestId('cassette-play').click();
+    for (let k = 0; k < 3; k++) await page.getByTestId('cassette-rew').press('Enter');
+    await page.getByTestId('cassette-play').press('Enter');
     await expect(page.getByTestId('cassette-caption')).toContainText('пауза', { timeout: 15_000 });
-    await page.getByTestId('cassette-stop').click();
+    await page.getByTestId('cassette-stop').press('Enter');
   });
 });
 
@@ -240,10 +281,18 @@ test('ссылка из листа открыта, компьютер закры
   await expect(page.getByTestId('pc-web').getByTestId('site')).toBeVisible();
   // Лист при переходе — под компьютером не виден; закрыли компьютер — лист снова открыт (автор 27.11).
   await expect(page.getByTestId('viewer')).toHaveCount(0);
+  // Сайт из листа — новой вкладкой (ART-98); игрок ушёл на вкладку архива.
+  await page.getByTestId('pc-tab-1').locator('.pc-tab-name').click();
+  await expect(page.getByTestId('pc-url')).toHaveValue('blackwood-chronicle.com/arhiv');
   await leavePc(page);
   await page.keyboard.press('ArrowDown');
   await page.getByTestId('computer-monitor').click();
   await expect(page.getByTestId('pc-desktop')).toBeVisible();
   await page.getByTestId('lap-icon-Браузер').dblclick();
+  // Браузер там, где его оставили: вкладка архива, а не снова старая ссылка; вкладка сайта на месте.
   await expect(page.getByTestId('pc-url')).toHaveValue('blackwood-chronicle.com/arhiv');
+  await expect(page.locator('.pc-tab')).toHaveCount(2);
+  await expect(page.getByTestId('pc-tab-2').locator('.pc-tab-name')).toHaveText(
+    'Сайт vaultline-program.com',
+  );
 });

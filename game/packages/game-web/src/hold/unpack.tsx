@@ -3,6 +3,7 @@ import type { ThreeEvent } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
 import type { Group } from 'three';
 import { reducedMotion } from '../motion.ts';
+import { FONT_UI } from '../theme/fonts.ts';
 import { SETTLED, useAnimate } from './animate.ts';
 import { Plate, useActive, useTexture } from './shapes.tsx';
 import { paintTexture } from './texture.ts';
@@ -228,12 +229,12 @@ function FileItem({
         ctx.fillStyle = INK;
         if (bag && item.bag) {
           // «Личные вещи» — мелко сверху, чьи — крупно (название описи читается сверху вниз).
-          text('Личные вещи', tw * 0.06, th * 0.08, tw * 0.88, '40px system-ui, sans-serif', 46);
-          text(item.bag.name, tw * 0.06, th * 0.4, tw * 0.88, '700 84px system-ui, sans-serif', 92);
+          text('Личные вещи', tw * 0.06, th * 0.08, tw * 0.88, `40px ${FONT_UI}`, 46);
+          text(item.bag.name, tw * 0.06, th * 0.4, tw * 0.88, `700 84px ${FONT_UI}`, 92);
           return;
         }
-        text(item.id, tw * 0.06, th * 0.06, tw * 0.88, '700 80px system-ui, sans-serif', 88);
-        text(item.title, tw * 0.06, th * 0.44, tw * 0.88, '42px system-ui, sans-serif', 48);
+        text(item.id, tw * 0.06, th * 0.06, tw * 0.88, `700 80px ${FONT_UI}`, 88);
+        text(item.title, tw * 0.06, th * 0.44, tw * 0.88, `42px ${FONT_UI}`, 48);
       }),
     [item.id, item.title, bag],
   );
@@ -401,17 +402,10 @@ export function BagShape({
       paintTexture(w * 0.62, h * 0.3, '#f6f3ea', ({ ctx, w: sw, h: sh, text }) => {
         ctx.fillStyle = INK;
         if (!label) return;
-        text(label.line, sw * 0.05, sh * 0.08, sw * 0.9, '34px system-ui, sans-serif', 40);
-        text('Личные вещи', sw * 0.05, sh * 0.24, sw * 0.9, '44px system-ui, sans-serif', 50);
-        const y = text(
-          label.name,
-          sw * 0.05,
-          sh * 0.42,
-          sw * 0.9,
-          '700 80px system-ui, sans-serif',
-          88,
-        );
-        text(label.place, sw * 0.05, y + 4, sw * 0.9, '32px system-ui, sans-serif', 38);
+        text(label.line, sw * 0.05, sh * 0.08, sw * 0.9, `34px ${FONT_UI}`, 40);
+        text('Личные вещи', sw * 0.05, sh * 0.24, sw * 0.9, `44px ${FONT_UI}`, 50);
+        const y = text(label.name, sw * 0.05, sh * 0.42, sw * 0.9, `700 80px ${FONT_UI}`, 88);
+        text(label.place, sw * 0.05, y + 4, sw * 0.9, `32px ${FONT_UI}`, 38);
       }),
     [label?.name, label?.line, label?.place, w, h],
   );

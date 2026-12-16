@@ -30,13 +30,18 @@ import {
   remaining,
   sheetPages,
 } from '../viewer/bundles.ts';
-import { CAMERA_FOCUS, CameraDevice } from './cameraModel.tsx';
+import { CAMERA_FOCUS, CAMERA_FRAME, CameraDevice } from './cameraModel.tsx';
+import { CaseFolderModel, FOLDER_FRAME, useFolderMedia } from './caseFolderHeld.tsx';
 import { CASSETTE_ID, CassetteHeld } from './cassette.tsx';
 import Held3D, { afterLeaving, type Focus } from './Held3D.tsx';
+import { LAPTOP_FRAME, LaptopModel } from './laptop.tsx';
 import { Folder, PaperStack, PapersBox } from './papers.tsx';
-import { RADIO_FOCUS, type RadioPart, RadioStand, SCREEN_PX } from './radioStand.tsx';
+import { PenHeld } from './pen.tsx';
+import { PHONE_FOCUS, PHONE_FRAME, PhoneModel } from './phone.tsx';
+import { PieceHeld } from './pieceSheet.tsx';
+import { RADIO_FOCUS, RADIO_FRAME, type RadioPart, RadioStand, SCREEN_PX } from './radioStand.tsx';
 import { ServerDiscHeld } from './serverDisc.tsx';
-import { Box, CaseFolder, Device, Envelope } from './shapes.tsx';
+import { Box, CaseFolder, Envelope } from './shapes.tsx';
 import { BagInHands, bagLabel, inventoryRows, Unpacked, type UnpackItem } from './unpack.tsx';
 
 /** Вещь в руках со сценой three.js — отдельный кусок сборки (грузится, когда вещь взяли). */
@@ -53,8 +58,10 @@ export default function HeldThing({ held }: { held: Held }) {
   const openedIds = useGame((g) => (g.state ? openedOf(g.state) : NONE));
   const close = () => useGame.getState().hold(null);
   const titles = new Map(materials.map((m) => [m.id, m.title]));
+  const folderMaps = useFolderMedia();
 
   if (held.type === 'bag') return <BagHeld id={held.id} inBox={!!held.inBox} />;
+  if (held.type === 'piece') return <PieceHeld id={held.id} />;
 
   if (held.type === 'container') {
     const c = CONTAINERS.find((x) => x.id === held.id);
@@ -116,11 +123,15 @@ export default function HeldThing({ held }: { held: Held }) {
       }
       afterLeaving(() => useGame.getState().openContainer(held.id));
     };
+    // Папка дела — модель (T-39): вертят со всех сторон; нет карт (CI) — прежняя, нарисованная кодом.
+    if (folder && folderMaps === undefined) return null;
+    const model = folder && folderMaps === true;
     return (
       <Held3D
         key={`sealed-${held.id}`}
-        mode={box ? 'free' : 'flip'}
+        mode={box || model ? 'free' : 'flip'}
         half={[1.6, 1.2]}
+        {...(model ? { prop: FOLDER_FRAME } : {})}
         label={
           held.id === 'seized'
             ? `Короб вещдоков «${c.label}»`
@@ -145,6 +156,8 @@ export default function HeldThing({ held }: { held: Held }) {
           <Box items={items} onOpen={open} title="Изъятое" note="При осмотре места · 5 предметов" />
         ) : box ? (
           <Box items={items} onOpen={open} />
+        ) : model ? (
+          <CaseFolderModel id={held.id} onOpen={open} />
         ) : folder ? (
           <CaseFolder title={c.label} items={items} onOpen={open} />
         ) : (
@@ -162,25 +175,9 @@ export default function HeldThing({ held }: { held: Held }) {
   const title = titles.get(held.id) ?? held.id;
   if (held.id === '47' || held.id === '48') return <ScreenDevice id={held.id} title={title} />;
   if (held.id === '24') return <CameraHeld title={title} />;
-  return (
-    <Held3D mode="free" half={[1.6, 1.2]} label={title} onClose={close}>
-      <Device
-        id={held.id}
-        tag={`Изъято · ${held.id}`}
-        onUse={() =>
-          afterLeaving(() => {
-            // Ручка-диктофон — назад, play, вперёд (4d-2).
-            if (held.id === '49') {
-              useGame.getState().openPen();
-              return;
-            }
-            close();
-            useGame.getState().readMaterial(held.id);
-          })
-        }
-      />
-    </Held3D>
-  );
+  // Ручка-диктофон — модель, кнопки на корпусе и плеер под ней (4d-2; прогон, этап 5).
+  if (held.id === '49') return <PenHeld title={title} />;
+  return null;
 }
 
 /**
@@ -369,13 +366,13 @@ function ScreenDevice({ id, title }: { id: '47' | '48'; title: string }) {
       screen={on ? laptop ? <LaptopLive /> : <PhoneLive /> : null}
       screenW={laptop ? LAPTOP_PX[0] : PHONE_PX[0]}
       screenMenu
+      prop={laptop ? LAPTOP_FRAME : PHONE_FRAME}
     >
-      <Device
-        id={id}
-        tag={`Изъято · ${id}`}
-        focused={on}
-        onUse={() => (laptop ? g().openLaptop() : g().openPhone())}
-      />
+      {laptop ? (
+        <LaptopModel on={on} onUse={() => g().openLaptop()} onBack={() => g().closeLaptop()} />
+      ) : (
+        <PhoneModel on={on} onUse={() => g().openPhone()} onBack={() => g().closePhone()} />
+      )}
     </Held3D>
   );
 }
@@ -387,7 +384,11 @@ function ScreenDevice({ id, title }: { id: '47' | '48'; title: string }) {
 function CameraHeld({ title }: { title: string }) {
   const on = useGame((g) => g.camera);
   const g = useGame.getState;
-  useEffect(() => stopCamera, []);
+  // Взяли камеру в руки — экран горит (питание могли выключить в прошлый раз).
+  useEffect(() => {
+    useCamera.setState({ off: false });
+    return stopCamera;
+  }, []);
   useEffect(() => {
     if (!on) return;
     const onKey = (e: KeyboardEvent) => {
@@ -402,6 +403,8 @@ function CameraHeld({ title }: { title: string }) {
       };
       const fn = act[e.key];
       if (!fn) return;
+      // Enter на кнопке под фокусом — её собственное нажатие (кнопка корпуса, пункт меню), не SET.
+      if (e.key === 'Enter' && (e.target as HTMLElement | null)?.closest?.('button')) return;
       e.preventDefault();
       fn();
     };
@@ -423,16 +426,22 @@ function CameraHeld({ title }: { title: string }) {
       screenW={CAMERA_PX[0]}
       screenMenu
       extra={on ? <CameraSheet /> : null}
+      prop={CAMERA_FRAME}
     >
-      <CameraDevice tag="Изъято · 24" on={on} onUse={() => g().openCamera()} />
+      <CameraDevice
+        on={on}
+        onUse={() => g().openCamera()}
+        onBack={() => {
+          stopCamera();
+          g().closeCamera();
+        }}
+      />
     </Held3D>
   );
 }
 
-/** Ноутбук: экран почти во весь кадр. */
-const LAPTOP_FOCUS: Focus = { name: 'laptop', track: true, fill: [0.95, 0.92] };
-/** Телефон: виден целиком, с кнопкой «домой» (экран — 1,2 из 1,9 высоты корпуса). */
-const PHONE_FOCUS: Focus = { name: 'phone', track: true, fill: [0.9, (1.2 / 1.9) * 0.92] };
+/** Ноутбук: экран во весь кадр между строками кнопок (60 из 720 сверху и снизу; DV-B2). */
+const LAPTOP_FOCUS: Focus = { name: 'laptop', track: true, fill: [0.95, 0.83] };
 
 /**
  * Стойка радиопоста (50, A-267) — работа прямо на модели (автор 12.11): щелчок по регистратору
@@ -465,6 +474,7 @@ function RadioHeld({ title, close }: { title: string; close: () => void }) {
     <Held3D
       mode="free"
       half={[1.6, 1.2]}
+      prop={RADIO_FRAME}
       label={title}
       onClose={close}
       focus={focus ? RADIO_FOCUS[focus] : null}
@@ -473,7 +483,7 @@ function RadioHeld({ title, close }: { title: string; close: () => void }) {
       screenW={SCREEN_PX}
       extra={focus ? <RadioSheet part={focus} /> : null}
     >
-      <RadioStand tag="Изъято · 50" focus={focus} onFocus={setFocus} onUnfocus={unfocus} />
+      <RadioStand focus={focus} onFocus={setFocus} onUnfocus={unfocus} />
     </Held3D>
   );
 }

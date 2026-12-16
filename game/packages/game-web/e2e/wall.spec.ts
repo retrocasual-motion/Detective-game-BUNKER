@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import {
+  at,
   expect,
   expectErrors,
   must,
@@ -59,12 +60,14 @@ const PERSONS = [
   'Р. Хейл',
 ];
 
-test('всё открыто: на стене все персонажи и 43 материала (газета и устройства — на столе, сайт — в закладках); групп описи нет', async ({
+// Переписан на этапе 10 прогона: записей 13, 14 и 21 на стене нет — они на компьютере следователя
+// (ART-96, ART-97), поэтому материалов 40, а не 43.
+test('всё открыто: на стене все персонажи и 40 материалов (газета и устройства — на столе, записи — на компьютере, сайт — в закладках); групп описи нет', async ({
   page,
 }) => {
   for (const name of PERSONS)
     await expect(page.locator('.paper-person', { hasText: name })).toHaveCount(1);
-  await expect(page.locator('[data-wall-item]')).toHaveCount(43 + PERSONS.length);
+  await expect(page.locator('[data-wall-item]')).toHaveCount(40 + PERSONS.length);
   for (const id of ['24', '47', '48', '49', '50']) await expect(sheet(page, id)).toHaveCount(0);
   await expect(sheet(page, '15')).toHaveCount(0);
   await expect(page.locator('.column-label')).toHaveCount(0);
@@ -194,7 +197,17 @@ test('подпись — щелчок по нити; двойной щелчок
   await expect(input).toBeVisible();
   await input.fill('звонок?');
   await input.press('Enter');
-  await expect(page.locator('.board-thread-label')).toHaveText('звонок?');
+  const label = page.locator('.board-thread-label');
+  await expect(label).toHaveText('звонок?');
+  // TS-A: маленькая тёмная плашка на середине нити, тонкий белый шрифт прописными.
+  await expect(label).toHaveAttribute('filter', 'url(#thread-plate)');
+  await expect(page.locator('#thread-plate feFlood')).toHaveAttribute('flood-color', '#0b0c0e');
+  await expect(label).toHaveCSS('font-weight', '300');
+  await expect(label).toHaveCSS('text-transform', 'uppercase');
+  await expect(label).toHaveCSS('fill', 'rgb(255, 255, 255)');
+  const plate = must(await label.boundingBox(), 'подпись');
+  expect(Math.abs(plate.x + plate.width / 2 - mid.x), 'плашка на середине нити').toBeLessThan(6);
+  expect(Math.abs(plate.y + plate.height / 2 - mid.y), 'плашка на середине нити').toBeLessThan(6);
 
   await page.mouse.dblclick(mid.x + 40, mid.y);
   await expect(page.getByTestId('thread-p:cole-p:hale')).toHaveCount(0);
@@ -204,23 +217,24 @@ test('подпись — щелчок по нити; двойной щелчок
 
 test('колесо меняет масштаб; доску не увести за край', async ({ page }) => {
   const before = must(await sheet(page, '01').boundingBox(), 'лист 01').width;
-  await page.mouse.move(683, 400);
+  await page.mouse.move(...at(page, 683, 400));
   await page.mouse.wheel(0, -400);
   await expect
     .poll(async () => (await sheet(page, '01').boundingBox())?.width ?? 0)
     .toBeGreaterThan(before);
   await page.mouse.wheel(0, 3000);
-  await page.mouse.move(683, 400);
+  await page.mouse.move(...at(page, 683, 400));
   await page.mouse.down();
-  await page.mouse.move(1300, 760, { steps: 6 });
+  await page.mouse.move(...at(page, 1300, 760), { steps: 6 });
   await page.mouse.up();
   // Середина экрана остаётся над пробкой.
   const cork = await page.locator('.canvas-surface').boundingBox();
   if (!cork) throw new Error('нет доски');
-  expect(cork.x).toBeLessThanOrEqual(683);
-  expect(cork.y).toBeLessThanOrEqual(384);
-  expect(cork.x + cork.width).toBeGreaterThanOrEqual(683);
-  expect(cork.y + cork.height).toBeGreaterThanOrEqual(384);
+  const [cx, cy] = at(page, 683, 384);
+  expect(cork.x).toBeLessThanOrEqual(cx);
+  expect(cork.y).toBeLessThanOrEqual(cy);
+  expect(cork.x + cork.width).toBeGreaterThanOrEqual(cx);
+  expect(cork.y + cork.height).toBeGreaterThanOrEqual(cy);
 });
 
 test('сервер не сохраняет → «Не сохранено»; следующее изменение сохраняет всё', async ({
@@ -244,11 +258,13 @@ test('сервер не сохраняет → «Не сохранено»; сл
   );
 });
 
-test('листы висят по типу: фото, диск, пакет вещдоков, персонаж различимы (UX-A1)', async ({
+// Переписан на этапе 10 прогона: записи 13, 14 и 21 («диск») на стену больше не выходят — они на
+// компьютере следователя (ART-96, ART-97).
+test('листы висят по типу: фото, пакет вещдоков, персонаж различимы (UX-A1); записей-дисков на стене нет', async ({
   page,
 }) => {
   await expect(sheet(page, '39').locator('[data-kind]')).toHaveAttribute('data-kind', 'photos');
-  await expect(sheet(page, '21').locator('[data-kind]')).toHaveAttribute('data-kind', 'disc');
+  for (const id of ['13', '14', '21']) await expect(sheet(page, id)).toHaveCount(0);
   await expect(sheet(page, '41').locator('[data-kind]')).toHaveAttribute('data-kind', 'item');
   await expect(sheet(page, 'p:sato').locator('[data-kind]')).toHaveAttribute('data-kind', 'person');
 });
@@ -412,9 +428,9 @@ test('тачпад: Shift + протяжка левой — та же рамка
   await page.mouse.wheel(0, -600);
   const world = page.locator('.wall .canvas-world');
   const cam = await world.getAttribute('style');
-  await page.mouse.move(1250, 600);
+  await page.mouse.move(...at(page, 1250, 600));
   await page.mouse.down();
-  await page.mouse.move(1150, 560, { steps: 4 });
+  await page.mouse.move(...at(page, 1150, 560), { steps: 4 });
   await page.mouse.up();
   await expect.poll(() => world.getAttribute('style')).not.toBe(cam);
   expect(await selectedIds(page)).toEqual(['01', '02', '05']);

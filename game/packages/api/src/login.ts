@@ -1,4 +1,6 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { stat } from 'node:fs/promises';
+import { join } from 'node:path';
 import type { Material } from '@bunker/shared';
 import { getConnInfo } from '@hono/node-server/conninfo';
 import { and, desc, eq, gt, isNull, lt } from 'drizzle-orm';
@@ -8,13 +10,14 @@ import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { z } from 'zod';
 import { type Db, loginTokens, players, sessions } from './db/client.ts';
 import { windowLimit } from './limit.ts';
-import { bureauLetter, formPage, loginLetter, notePage } from './mail/letters.ts';
+import { bureauLetter, formPage, loginLetter, MAIL_IMAGES, notePage } from './mail/letters.ts';
 import type { Mailer } from './mail/mailer.ts';
 
 /**
  * Вход по ссылке на почту (6a-1, T-14-A): игрок вводит почту → письмо со ссылкой → ссылка
- * открывает дело в этом браузере (cookie сессии). Пароля нет. При первом входе на почту
- * приходит письмо бюро о возобновлении дела (01, И-1).
+ * открывает дело в этом браузере (cookie сессии). Пароля нет. Новому адресу ссылку несёт письмо
+ * бюро о возобновлении дела (01, И-1) — оформленный бланк с кнопкой «Открыть дело» (T-62); тому,
+ * у кого дело уже открыто, — короткое письмо игры на таком же листе.
  */
 
 /** Игрок без входа (`AUTH=off`): так было до этапа 6 — одно дело на всю базу. */
@@ -107,19 +110,34 @@ interface AuthDeps {
   now: () => number;
   /** За обратным прокси: адрес игрока — из его заголовка (RV-63). */
   trustProxy?: boolean;
+  /** Папка медиа: какие картинки бланка письма бюро есть (ART-85). */
+  mediaDir?: string;
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: маршруты входа не зависят от переменных запроса
 export function authRoutes(app: Hono<any>, deps: AuthDeps) {
-  const { db, auth, mailer, publicUrl, production, materials, now, trustProxy } = deps;
+  const { db, auth, mailer, publicUrl, production, materials, now, trustProxy, mediaDir } = deps;
   const secure = publicUrl.startsWith('https://');
   const perIp = windowLimit(PER_IP_HOUR, 3_600_000, now);
   const all = windowLimit(ALL_HOUR, 3_600_000, now);
   /** Письмо этому адресу уже собирается — второй одновременный запрос его не дублирует. */
   const sending = new Set<string>();
 
-  /** Игрок по почте; новый — создаётся, и ему уходит письмо бюро (01). */
-  async function playerFor(email: string): Promise<string> {
+  /** Какие картинки бланка лежат в папке медиа (ART-85): нет файла — письмо без него. */
+  async function blankImages() {
+    const has = async (name: string) =>
+      !!mediaDir &&
+      !!MAIL_IMAGES[name] &&
+      (await stat(join(mediaDir, MAIL_IMAGES[name].path)).catch(() => null)) !== null;
+    return { mark: await has('mark.png'), stamp: await has('stamp.png') };
+  }
+
+  /**
+   * Игрок по почте; новый — создаётся. `letter` — новому уходит письмо бюро (01) со ссылкой на
+   * дело: так входят без письма (разработка, автотесты). По ссылке из почты письмо бюро уже
+   * пришло — оно и несло ссылку (T-62), второе не шлётся.
+   */
+  async function playerFor(email: string, letter: boolean): Promise<string> {
     const [p] = await db.select({ id: players.id }).from(players).where(eq(players.email, email));
     if (p) return p.id;
     const id = randomUUID();
@@ -128,13 +146,12 @@ export function authRoutes(app: Hono<any>, deps: AuthDeps) {
       .select({ id: players.id })
       .from(players)
       .where(eq(players.email, email));
-    if (made?.id === id) {
+    if (letter && made?.id === id) {
       const m01 = materials.find((m) => m.id === '01');
-      if (m01 && mailer) {
+      if (m01 && mailer)
         await mailer
-          .send(bureauLetter(email, m01, `${publicUrl}/`))
+          .send(bureauLetter(email, m01, `${publicUrl}/`, await blankImages()))
           .catch((e: Error) => console.error(`почта: письмо бюро не ушло — ${e.message}`));
-      }
     }
     return made?.id ?? id;
   }
@@ -203,7 +220,18 @@ export function authRoutes(app: Hono<any>, deps: AuthDeps) {
     });
     const link = `${publicUrl}/api/login/verify?token=${key}`;
     try {
-      await mailer.send(loginLetter(email, link, LINK_MINUTES));
+      // Первое письмо игрока — бланк бюро (01), кнопка «Открыть дело» и есть вход (T-62). У кого
+      // дело уже открыто (или в пакете нет письма 01) — короткое письмо игры со ссылкой.
+      const [known] = await db
+        .select({ id: players.id })
+        .from(players)
+        .where(eq(players.email, email));
+      const m01 = known ? undefined : materials.find((m) => m.id === '01');
+      await mailer.send(
+        m01
+          ? bureauLetter(email, m01, link, await blankImages(), { minutes: LINK_MINUTES })
+          : loginLetter(email, link, LINK_MINUTES),
+      );
     } catch (e) {
       console.error(`почта: ссылка для входа не ушла — ${(e as Error).message}`);
       await db.delete(loginTokens).where(eq(loginTokens.hash, hashKey(key)));
@@ -246,7 +274,12 @@ export function authRoutes(app: Hono<any>, deps: AuthDeps) {
             ),
           )
       : [];
-    if (!tok) return c.html(deadLink(), 400);
+    if (!tok) {
+      // Кнопка письма бюро уже открыта, а игрок в этом браузере вошёл — она ведёт к делу (T-62).
+      if (await sessionPlayer(db, getCookie(c, SESSION_COOKIE), t.getTime()))
+        return c.redirect(`${publicUrl}/`);
+      return c.html(deadLink(), 400);
+    }
     return c.html(
       formPage(
         'Вход в дело № 09-1128',
@@ -281,7 +314,7 @@ export function authRoutes(app: Hono<any>, deps: AuthDeps) {
           .returning({ email: loginTokens.email })
       : [];
     if (!tok) return c.html(deadLink(), 400);
-    await startSession(c, await playerFor(tok.email));
+    await startSession(c, await playerFor(tok.email, false));
     return c.redirect(`${publicUrl}/`, 303);
   });
 
@@ -297,7 +330,7 @@ export function authRoutes(app: Hono<any>, deps: AuthDeps) {
     if (production || auth === 'off') return c.notFound();
     const parsed = EmailSchema.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) return c.json({ error: 'почта' }, 400);
-    await startSession(c, await playerFor(parsed.data.email));
+    await startSession(c, await playerFor(parsed.data.email, true));
     return c.body(null, 204);
   });
   app.get('/api/dev/outbox', (c) => {

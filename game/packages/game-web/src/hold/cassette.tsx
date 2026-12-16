@@ -1,292 +1,346 @@
+import { useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import type { Group, Mesh } from 'three';
+import { Box3, type Intersection, Object3D, Vector3 } from 'three';
 import { create } from 'zustand';
 import { reducedMotion } from '../motion.ts';
 import { NO_LINKS } from '../paperLinks.tsx';
-import { type Media, mmss, parseMedia, rowAt } from '../player/media.ts';
+import { type Media, parseMedia, rowAt } from '../player/media.ts';
 import { useGame } from '../store.ts';
-import { SETTLED, useAnimate } from './animate.ts';
-import Held3D, { type Focus } from './Held3D.tsx';
-import { Tag, useActive, useTexture } from './shapes.tsx';
-import { paintTexture } from './texture.ts';
+import Held3D, { type Focus, useSpot } from './Held3D.tsx';
+import type { PropFrame } from './props/frame.ts';
+import { useKeys } from './props/keys.ts';
+import { useProp } from './props/useProp.ts';
+import { buildRecorder462, type Recorder462 } from './recorder462/recorder462.js';
+import { type TapeMove, tapeStep, WIND_STEP } from './tape.ts';
 
 /**
  * Проигрыватель микрокассет бюро с кассетой «06.10.08» (A-272, AC-4; L462): из коробки банка.
- * Ручная проверка автора 21.11 (6.4/6.5): кассета уже в проигрывателе; в руках его вертят, щелчок
- * по нему — проигрыватель встаёт лицом, камера подъезжает, и работают кнопки на корпусе, как у
- * настоящего: «перемотка назад», «пуск», «перемотка вперёд», «стоп» (как телефон на столе и стойка
- * радиопоста). В окошке видна кассета, катушки крутятся, пока идёт запись; счётчик — на корпусе.
- * Звука в сборке нет: под проигрывателем — строка записи той точки (K8; звук — на этапе дизайна).
+ * Вид — модель `design/props-web/recorder462` (ART-87…90; прогон, этап 5): корпус 60 × 110 мм,
+ * окно с кассетой спереди, клавиши на правой грани, счётчик ленты и лампочка на корпусе, наклейка
+ * бюро на спинке. В руках его вертят; щелчок по корпусу — вплотную, под углом, чтобы были видны и
+ * окно, и клавиши; щелчок по окну — кассета набок, читать дату. Клавиши нажимают на самой вещи:
+ * пуск остаётся утопленным, стоп отпускает его, красная возвращает запись в начало; перемотка —
+ * пока держат пустое место прорези у стрелки или ведут сам ползунок. Звука в сборке нет: под
+ * проигрывателем — строка записи той точки (K8; звук — на этапе дизайна).
  */
 
 export const CASSETTE_ID = 'L462';
 
-const W = 1.7;
-const H = 1.05;
-const D = 0.32;
-const FRONT = D / 2;
-const BODY = '#3d4045';
-const INK = '#1d1d1d';
-/** Наклон «как взяли в руки»; вплотную — лицом. */
-const TILT: [number, number] = [0.45, -0.35];
-/** Перемотка одним нажатием, с. */
-const WIND = 5;
+/** Место записи на кассете от её начала, с: счётчик показывает 000 в начале записи. */
+const T0 = 300;
 
-/** Рамка лицевой стороны: к ней подъезжает камера. */
+/** Охват в руках: 110 мм по высоте, 60 по ширине (как в демо). */
+const FRAME: PropFrame = { size: [0.11, 0.06] };
+
+/** Вплотную — под углом: видны и окно с кассетой, и клавиши на правой грани (ракурс `keys`). */
 const PLAYER_FOCUS: Focus = {
   name: 'cassette',
-  x: 0,
-  y: 0,
-  z: FRONT,
-  w: W,
-  h: H,
+  pose: { yaw: -0.85, pitch: 0.22 },
+  at: [0, 0, 0],
+  w: 0.075,
+  h: 0.118,
   lift: 0.16,
   fill: [0.9, 0.5],
 };
+/** Кассета в окне набок: дата читается строкой (ракурс `date`). */
+const DATE_FOCUS: Focus = {
+  name: 'cassette-date',
+  pose: { yaw: 0.05, pitch: 0.06, roll: -Math.PI / 2 },
+  at: [-0.011, 0.0265, 0.011],
+  w: 0.05,
+  h: 0.034,
+  fill: [0.55, 0.5],
+};
+/** Окно с кассетой на переде вещи, м: щелчок в нём — рассмотреть кассету. */
+const WINDOW = { x: [-0.024, 0.002], y: [0.006, 0.047] } as const;
 
-/** Где стоит перемотка и идёт ли запись — общее для модели и листа под ней. */
-interface Tape {
-  t: number;
-  playing: boolean;
+/** Где стоит лента и что с ней делают — общее для модели и листа под ней. */
+interface Tape extends TapeMove {
   dur: number;
   play(): void;
   stop(): void;
-  wind(d: number): void;
+  /** Перемотку держат: −1 — назад, +1 — вперёд, 0 — отпустили. */
+  hold(dir: -1 | 0 | 1): void;
+  /** Красная клавиша: стоп, лента быстро уходит в начало записи. */
+  rewind(): void;
+  /** Шаг с клавиатуры, с. */
+  step(d: number): void;
 }
 const useTape = create<Tape>((set, get) => ({
   t: 0,
   playing: false,
+  wind: 0,
+  toStart: false,
   dur: 0,
   play() {
     const { t, dur } = get();
     // Кончилась — пуск с начала, как после перемотки.
-    set({ playing: true, t: t >= dur ? 0 : t });
+    set({ playing: true, toStart: false, t: t >= dur ? 0 : t });
   },
   stop() {
     set({ playing: false });
   },
-  wind(d) {
+  hold(dir) {
+    set({ wind: dir, ...(dir ? { toStart: false } : {}) });
+  },
+  rewind() {
+    set({ playing: false, wind: 0, toStart: get().t > 0 });
+  },
+  step(d) {
     const { t, dur } = get();
-    set({ t: Math.max(0, Math.min(dur, t + d)) });
+    set({ t: Math.max(0, Math.min(dur, t + d)), toStart: false });
   },
 }));
 
-/** Запись идёт: секунда за секундой; дошла до конца — стоп. */
+const moving = (s: TapeMove) => s.playing || s.wind !== 0 || s.toStart;
+
+/**
+ * Самый длинный шаг ленты, с. Лента идёт по часам, а не по кадрам (T-52): на медленной машине кадр
+ * длиннее 0,1 с, и с прежним пределом в 0,1 с запись шла медленнее настоящего времени — строка
+ * расшифровки и счётчик отставали (а звук, когда появится, разошёлся бы с ними). Предел остаётся
+ * только от скачка: вкладку свернули — кадров не было, вернулись — лента не прыгает на минуту.
+ */
+const TAPE_DT_MAX = 1;
+
+/** Лента идёт: кадр за кадром, пока её что-то движет; запись доиграла — стоп. */
 function useTapeClock() {
-  const playing = useTape((s) => s.playing);
+  const run = useTape(moving);
   useEffect(() => {
-    if (!playing) return;
-    const id = setInterval(() => {
-      const { t, dur } = useTape.getState();
-      const n = t + 0.25;
-      useTape.setState(n < dur ? { t: n } : { t: dur, playing: false });
-    }, 250);
-    return () => clearInterval(id);
-  }, [playing]);
+    if (!run) return;
+    let raf = 0;
+    let last = performance.now();
+    const frame = (now: number) => {
+      const dt = Math.min(TAPE_DT_MAX, (now - last) / 1000);
+      last = now;
+      const s = useTape.getState();
+      useTape.setState(tapeStep(s, s.dur, dt));
+      if (moving(useTape.getState())) raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(raf);
+  }, [run]);
 }
 
-function Player({ on, onUse }: { on: boolean; onUse: () => void }) {
-  const body = useRef<Group>(null);
-  const reels = useRef<(Mesh | null)[]>([]);
-  const playing = useTape((s) => s.playing);
-  const t = useTape((s) => Math.floor(s.t));
+type Part = 'keys' | 'date';
+
+/** Точка на вещи для невидимой кнопки: середина детали, осью Z — наружу от грани с клавишами. */
+function anchorAt(dev: Recorder462, name: string, dy = 0): Object3D {
+  const o = new Object3D();
+  const node = dev.getObjectByName(name);
+  if (node) {
+    dev.updateMatrixWorld(true);
+    const c = new Box3().setFromObject(node).getCenter(new Vector3());
+    dev.worldToLocal(c);
+    o.position.set(c.x, c.y + dy, c.z);
+  }
+  o.rotation.y = Math.PI / 2;
+  dev.add(o);
+  return o;
+}
+
+function Player({ part, onPart }: { part: Part | null; onPart: (p: Part) => void }) {
+  const dev = useProp('recorder-462', buildRecorder462, { tapeTime: T0 });
   const tape = useTape.getState;
-  useAnimate((dt) => {
-    const g = body.current;
-    if (!g) return false;
-    const k = reducedMotion() ? 1 : 1 - Math.exp(-dt * 10);
-    const [tx, ty] = on ? [0, 0] : TILT;
-    g.rotation.x += (tx - g.rotation.x) * k;
-    g.rotation.y += (ty - g.rotation.y) * k;
-    // Катушки крутятся, пока идёт запись.
-    if (playing && !reducedMotion()) for (const r of reels.current) if (r) r.rotation.z -= dt * 3;
-    return playing || Math.abs(tx - g.rotation.x) + Math.abs(ty - g.rotation.y) > SETTLED;
+  const cam = useThree((s) => s.camera);
+  const canvas = useThree((s) => s.gl.domElement);
+
+  // Лента, счётчик, защёлка пуска и лампочка — по состоянию ленты, без перерисовки React.
+  useEffect(() => {
+    if (!dev) return;
+    const ud = dev.userData;
+    ud.setCounterZero(T0);
+    let shown = Number.NaN;
+    const apply = (s: Tape) => {
+      // «Уменьшить движение»: катушки не крутятся плавно — лента встаёт на место раз в секунду.
+      const t = reducedMotion() && moving(s) ? Math.floor(s.t) : s.t;
+      if (t !== shown) {
+        shown = t;
+        ud.setTapeTime(T0 + t);
+      }
+      ud.setKeyLatched('btn_play', s.playing);
+      if (ud.lampOn() !== moving(s)) ud.setLamp(moving(s));
+      // Что показывает сама вещь — для автотестов и проб: счётчик на корпусе, лампочка, ход ленты.
+      const d = canvas.dataset;
+      const now = {
+        counter: String(ud.counterValue()).padStart(3, '0'),
+        lamp: ud.lampOn() ? 'on' : 'off',
+        tape: s.toStart
+          ? 'to-start'
+          : s.wind
+            ? s.wind > 0
+              ? 'ff'
+              : 'rew'
+            : s.playing
+              ? 'play'
+              : 'stop',
+      };
+      for (const [k, v] of Object.entries(now)) if (d[k] !== v) d[k] = v;
+    };
+    apply(tape());
+    return useTape.subscribe(apply);
+  }, [dev, canvas]);
+
+  // Ползунок перемотки под указателем: сколько пикселей экрана — его полный ход «вперёд».
+  const slide = (ev: PointerEvent) => {
+    const o = dev?.getObjectByName('wind_slider');
+    if (!dev || !o) return null;
+    const r = canvas.getBoundingClientRect();
+    const a = o.localToWorld(new Vector3(0, 0, 0)).project(cam);
+    const b = o.localToWorld(new Vector3(0, 0, -0.003)).project(cam);
+    const dir: [number, number] = [((b.x - a.x) / 2) * r.width, (-(b.y - a.y) / 2) * r.height];
+    const [x0, y0] = [ev.clientX, ev.clientY];
+    return {
+      move(e: PointerEvent) {
+        const v = Math.max(
+          -1,
+          Math.min(
+            1,
+            ((e.clientX - x0) * dir[0] + (e.clientY - y0) * dir[1]) /
+              Math.max(16, dir[0] * dir[0] + dir[1] * dir[1]),
+          ),
+        );
+        dev.userData.setSlider(Math.abs(v) < 0.02 ? 0.02 * Math.sign(v || 1) : v);
+        tape().hold(v > 0.4 ? 1 : v < -0.4 ? -1 : 0);
+      },
+      end() {
+        dev.userData.setSlider(0);
+        tape().hold(0);
+      },
+    };
+  };
+
+  const inWindow = (hit: Intersection) => {
+    if (!dev) return false;
+    const p = dev.worldToLocal(hit.point.clone());
+    return (
+      p.z > 0 && p.x > WINDOW.x[0] && p.x < WINDOW.x[1] && p.y > WINDOW.y[0] && p.y < WINDOW.y[1]
+    );
+  };
+  const act = (name: string) => {
+    if (name === 'btn_play') tape().play();
+    else if (name === 'btn_stop') tape().stop();
+    else if (name === 'btn_rec') tape().rewind();
+    // Запись слышно строкой под проигрывателем — она видна вплотную.
+    if (part !== 'keys') onPart('keys');
+  };
+  const handlers = useKeys(dev, {
+    holds: (name) => name === 'btn_ff' || name === 'btn_rew',
+    held: (name, down) => {
+      tape().hold(down ? (name === 'btn_ff' ? 1 : -1) : 0);
+      if (down && part !== 'keys') onPart('keys');
+    },
+    press: act,
+    grab: (hit, ev) => {
+      const ud = dev?.userData;
+      if (!ud?.sliderFromHit(hit)) return null;
+      // Ползунок ещё не вернулся после нажатия у стрелки (T-50): он стоит под указателем на том же
+      // месте прорези, у той же стрелки. Это снова нажатие «перемотка», а не «взяли ползунок» —
+      // иначе второе быстрое нажатие с удержанием ленту не мотало бы.
+      const side = ud.keyFromHit(hit);
+      if (side && ud.keyDepth(side) > 0.05) return null;
+      return slide(ev);
+    },
+    part: (hit) => part !== 'date' && inWindow(hit),
+    body: (hit) => {
+      if (part !== 'date' && inWindow(hit)) onPart('date');
+      else if (!part) onPart('keys');
+    },
   });
-  const unit = useActive('cassette-player', 'Слушать запись', 'cassette-player', onUse);
-  const label = useTexture(
-    () =>
-      paintTexture(0.62, 0.16, '#f1eee6', ({ ctx, w, h, text }) => {
-        ctx.fillStyle = INK;
-        // Надпись на кассете — от руки (L462).
-        text('06.10.08', w * 0.08, h * 0.12, w * 0.9, '700 80px "Comic Sans MS", cursive', 90);
-      }),
-    [],
-  );
-  const counter = useTexture(
-    () =>
-      paintTexture(0.34, 0.13, '#15171a', ({ ctx, w, h }) => {
-        ctx.fillStyle = '#e8e2c8';
-        ctx.font = `700 ${Math.round(h * 0.62)}px "Courier New", monospace`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(mmss(t), w / 2, h * 0.55);
-      }),
-    [t],
-  );
-  const hover = !on && unit.hover;
+
+  // Невидимые кнопки — клавиатура, читалки и автотесты; мышью жмут сами клавиши.
+  const anchors = useMemo(() => {
+    if (!dev) return null;
+    return {
+      play: anchorAt(dev, 'btn_play'),
+      stop: anchorAt(dev, 'btn_stop'),
+      rec: anchorAt(dev, 'btn_rec'),
+      ff: anchorAt(dev, 'wind_slider', 0.005),
+      rew: anchorAt(dev, 'wind_slider', -0.005),
+    };
+  }, [dev]);
+  const body = useRef<Object3D>(null);
+  const date = useRef<Object3D>(null);
+  const key = (name: string, fn: () => void) => () => {
+    dev?.userData.pressKey(name, 160);
+    fn();
+  };
+  const ref = (o: Object3D | undefined) => ({ current: o ?? null });
+  useSpot(part ? NONE : body, {
+    id: 'cassette-player',
+    label: 'Слушать запись',
+    testId: 'cassette-player',
+    onClick: () => onPart('keys'),
+  });
+  useSpot(part === 'date' ? NONE : date, {
+    id: 'cassette-window',
+    label: 'Рассмотреть кассету в окне',
+    testId: 'cassette-window',
+    onClick: () => onPart('date'),
+  });
+  useSpot(ref(anchors?.play), {
+    id: 'cassette-play',
+    label: 'Пуск',
+    testId: 'cassette-play',
+    onClick: key('btn_play', () => act('btn_play')),
+    passive: true,
+  });
+  useSpot(ref(anchors?.stop), {
+    id: 'cassette-stop',
+    label: 'Стоп',
+    testId: 'cassette-stop',
+    onClick: key('btn_stop', () => act('btn_stop')),
+    passive: true,
+  });
+  useSpot(ref(anchors?.rec), {
+    id: 'cassette-start',
+    label: 'В начало записи',
+    testId: 'cassette-start',
+    onClick: key('btn_rec', () => act('btn_rec')),
+    passive: true,
+  });
+  useSpot(ref(anchors?.ff), {
+    id: 'cassette-ff',
+    label: 'Перемотка вперёд',
+    testId: 'cassette-ff',
+    onClick: key('btn_ff', () => tape().step(WIND_STEP)),
+    passive: true,
+  });
+  useSpot(ref(anchors?.rew), {
+    id: 'cassette-rew',
+    label: 'Перемотка назад',
+    testId: 'cassette-rew',
+    onClick: key('btn_rew', () => tape().step(-WIND_STEP)),
+    passive: true,
+  });
+
+  if (!dev) return null;
   return (
-    <group ref={body} rotation={[TILT[0], TILT[1], 0]}>
-      <group
-        {...(on
-          ? { onClick: (e: { stopPropagation(): void }) => e.stopPropagation() }
-          : unit.handlers)}
-      >
-        {/* Корпус. */}
-        <mesh>
-          <boxGeometry args={[W, H, D]} />
-          <meshStandardMaterial
-            color={BODY}
-            roughness={0.6}
-            emissive="#2a3440"
-            emissiveIntensity={hover ? 0.4 : 0}
-          />
-        </mesh>
-        {/* Окошко и кассета в нём: корпус кассеты, наклейка «06.10.08», две катушки. */}
-        <group position={[-0.25, 0.14, FRONT]} ref={on ? undefined : unit.anchor}>
-          <mesh position={[0, 0, 0.004]}>
-            <planeGeometry args={[0.98, 0.56]} />
-            <meshStandardMaterial color="#1c1d1f" roughness={0.3} />
-          </mesh>
-          <mesh position={[0, 0, 0.008]}>
-            <planeGeometry args={[0.88, 0.48]} />
-            <meshStandardMaterial color="#d9d6cc" roughness={0.5} />
-          </mesh>
-          <mesh position={[0, 0.13, 0.012]}>
-            <planeGeometry args={[0.62, 0.16]} />
-            <meshBasicMaterial map={label} toneMapped={false} />
-          </mesh>
-          {[-0.2, 0.2].map((x, k) => (
-            <mesh
-              key={x}
-              position={[x, -0.08, 0.014]}
-              ref={(m) => {
-                reels.current[k] = m;
-              }}
-            >
-              <ringGeometry args={[0.03, 0.09, 6]} />
-              <meshStandardMaterial color="#3a3b3e" roughness={0.4} />
-            </mesh>
-          ))}
-          {/* Стекло окошка. */}
-          <mesh position={[0, 0, 0.02]}>
-            <planeGeometry args={[0.98, 0.56]} />
-            <meshStandardMaterial color="#9fb3c2" transparent opacity={0.12} roughness={0.05} />
-          </mesh>
-        </group>
-        {/* Счётчик и огонёк. */}
-        <mesh position={[0.5, 0.3, FRONT + 0.004]}>
-          <planeGeometry args={[0.34, 0.13]} />
-          <meshBasicMaterial map={counter} toneMapped={false} />
-        </mesh>
-        <mesh position={[0.74, 0.3, FRONT + 0.01]}>
-          <sphereGeometry args={[0.025, 10, 10]} />
-          <meshStandardMaterial
-            color={playing ? '#ff7a6a' : '#5a2a26'}
-            emissive="#ff3a20"
-            emissiveIntensity={playing ? 1.6 : 0}
-          />
-        </mesh>
-      </group>
-      {/* Кнопки — на корпусе, справа от окошка; работают вплотную. */}
-      <group position={[0, 0, FRONT]}>
-        <Key
-          on={on}
-          at={[0.38, 0.02]}
-          glyph="◀◀"
-          label="Перемотка назад"
-          testId="cassette-rew"
-          action={() => tape().wind(-WIND)}
-        />
-        <Key
-          on={on}
-          at={[0.62, 0.02]}
-          glyph="▶▶"
-          label="Перемотка вперёд"
-          testId="cassette-ff"
-          action={() => tape().wind(WIND)}
-        />
-        <Key
-          on={on}
-          at={[0.38, -0.2]}
-          glyph="▶"
-          label="Пуск"
-          testId="cassette-play"
-          green
-          action={() => tape().play()}
-        />
-        <Key
-          on={on}
-          at={[0.62, -0.2]}
-          glyph="■"
-          label="Стоп"
-          testId="cassette-stop"
-          action={() => tape().stop()}
-        />
-      </group>
-      <Tag text="Окружное бюро расследований · инв." at={[-0.25, -0.38, FRONT + 0.01]} />
-    </group>
+    <>
+      <primitive object={dev} {...handlers} />
+      <group ref={body} position={[0.012, -0.03, 0.0115]} />
+      <group ref={date} position={[-0.011, 0.0265, 0.0115]} />
+    </>
   );
 }
 
-/** Кнопка на корпусе: значок краской на клавише; работает вплотную. */
-function Key({
-  on,
-  at,
-  glyph,
-  label,
-  testId,
-  green,
-  action,
-}: {
-  on: boolean;
-  at: [number, number];
-  glyph: string;
-  label: string;
-  testId: string;
-  green?: boolean;
-  action: () => void;
-}) {
-  const s = useActive(testId, label, testId, action);
-  const color = green ? '#46603d' : '#2e3135';
-  const face = useTexture(
-    () =>
-      paintTexture(0.2, 0.14, color, ({ ctx, w, h }) => {
-        ctx.fillStyle = '#eef0f2';
-        ctx.font = `700 ${Math.round(h * 0.46)}px "Segoe UI Symbol", system-ui, sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(glyph, w / 2, h * 0.54);
-      }),
-    [glyph, color],
-  );
-  const pressed = on && s.hover;
-  return (
-    <group position={[at[0], at[1], 0]} ref={on ? s.anchor : undefined}>
-      <group position={[0, 0, pressed ? 0.012 : 0.022]}>
-        <mesh {...(on ? s.handlers : {})}>
-          <boxGeometry args={[0.2, 0.14, 0.04]} />
-          <meshStandardMaterial color={color} roughness={0.5} />
-        </mesh>
-        <mesh position={[0, 0, 0.0205]}>
-          <planeGeometry args={[0.2, 0.14]} />
-          <meshBasicMaterial map={face} toneMapped={false} />
-        </mesh>
-      </group>
-    </group>
-  );
-}
+const NONE = { current: null };
 
 /** Под проигрывателем вплотную: что слышно в этой точке (звука в сборке нет, K8). */
 function TapeSheet({ media }: { media: Media | null }) {
-  const t = useTape((s) => s.t);
+  const rows = media?.kind === 'timed' ? media.rows : NO_ROWS;
+  // Лист перерисовывается, когда лента перешла на другую строку, а не каждый кадр.
+  const n = useTape((s) => {
+    const r = rowAt(rows, s.t);
+    return r ? rows.indexOf(r) : -1;
+  });
   const md = (s: string) => (
     <Markdown remarkPlugins={[remarkGfm]} components={NO_LINKS}>
       {s}
     </Markdown>
   );
-  const row = media?.kind === 'timed' ? rowAt(media.rows, t) : null;
+  const row = rows[n] ?? null;
   return (
     <div
       className="cm-sheet"
@@ -314,44 +368,58 @@ function TapeSheet({ media }: { media: Media | null }) {
   );
 }
 
+const NO_ROWS: never[] = [];
+
 export function CassetteHeld() {
   const body = useGame((g) => g.materials.find((m) => m.id === CASSETTE_ID)?.body ?? '');
   const media = useMemo(() => parseMedia(body), [body]);
-  const [on, setOn] = useState(false);
+  const [part, setPart] = useState<Part | null>(null);
   useTapeClock();
   // Новая вещь в руках — запись с начала, остановлена.
   useEffect(() => {
-    useTape.setState({ t: 0, playing: false, dur: media?.kind === 'timed' ? media.dur : 0 });
-    return () => useTape.setState({ playing: false });
+    useTape.setState({
+      t: 0,
+      playing: false,
+      wind: 0,
+      toStart: false,
+      dur: media?.kind === 'timed' ? media.dur : 0,
+    });
+    return () => useTape.setState({ playing: false, wind: 0, toStart: false });
   }, [media]);
-  // Вплотную: пробел — пуск / стоп, стрелки — перемотка.
+  // Вплотную: пробел — пуск / стоп, стрелки — перемотка шагом, Home — в начало записи.
   useEffect(() => {
-    if (!on) return;
+    if (part !== 'keys') return;
     const onKey = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement | null)?.closest?.('button, input, textarea')) return;
       const s = useTape.getState();
       if (e.key === ' ') s.playing ? s.stop() : s.play();
-      else if (e.key === 'ArrowLeft') s.wind(-WIND);
-      else if (e.key === 'ArrowRight') s.wind(WIND);
+      else if (e.key === 'ArrowLeft') s.step(-WIND_STEP);
+      else if (e.key === 'ArrowRight') s.step(WIND_STEP);
+      else if (e.key === 'Home') s.rewind();
       else return;
       e.preventDefault();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [on]);
+  }, [part]);
   return (
     <Held3D
       mode="free"
       half={[1.7, 1.2]}
+      prop={FRAME}
       label="Проигрыватель микрокассет бюро с кассетой «06.10.08»"
       onClose={() => useGame.getState().hold(null)}
-      focus={on ? PLAYER_FOCUS : null}
+      focus={part === 'keys' ? PLAYER_FOCUS : part === 'date' ? DATE_FOCUS : null}
       onUnfocus={() => {
-        useTape.getState().stop();
-        setOn(false);
+        if (part === 'keys') {
+          useTape.getState().stop();
+          useTape.getState().hold(0);
+        }
+        setPart(null);
       }}
-      extra={on ? <TapeSheet media={media} /> : null}
+      extra={part === 'keys' ? <TapeSheet media={media} /> : null}
     >
-      <Player on={on} onUse={() => setOn(true)} />
+      <Player part={part} onPart={setPart} />
     </Held3D>
   );
 }

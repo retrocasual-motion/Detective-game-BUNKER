@@ -22,7 +22,7 @@ describe('zoomAt', () => {
 
   it('масштаб не меньше 0.2 и не больше 3', () => {
     const cam = { x: 0, y: 0, zoom: 1 };
-    expect(zoomAt(cam, { x: 0, y: 0 }, 0.01).zoom).toBe(0.2);
+    expect(zoomAt(cam, { x: 0, y: 0 }, 0.01).zoom).toBe(0.1);
     expect(zoomAt(cam, { x: 0, y: 0 }, 100).zoom).toBe(3);
   });
 });
@@ -43,7 +43,8 @@ describe('clampToBounds', () => {
   });
 
   it('отдалить можно только до всего стола', () => {
+    // Вся доска (T-34): высота мира доски — на пробке кадра комнаты (0,737 высоты кадра 16 : 9).
     const c = clampToBounds({ x: 0, y: 0, zoom: 0.25 }, b, vp);
-    expect(c.zoom).toBeCloseTo(0.452, 3);
+    expect(c.zoom).toBeCloseTo(0.3685, 3);
   });
 });

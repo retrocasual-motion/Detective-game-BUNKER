@@ -3,13 +3,14 @@ import { NEWSPAPER_AT, NEWSPAPER_ID, START_STACK, sealedIds } from './archive.ts
 import {
   addExcerpt,
   arrangeWall,
-  BOARD_PAD,
   boardCamera,
   CARD_H,
   CARD_W,
+  CORK_IN_FRAME,
   containerLabelId,
   defaultState,
   fileFromDesk,
+  frameScale,
   GRID_TOP,
   hangFromDesk,
   inboxIds,
@@ -18,6 +19,7 @@ import {
   onWall,
   openAll,
   openContainer,
+  ROOM_FRAME,
   readSaved,
   reconcile,
   removeExcerpt,
@@ -190,10 +192,11 @@ describe('upgradeState', () => {
     const got = upgradeState(v4, starting);
     expect(got?.view).toBe('wall');
     expect(got?.wall.items.find((i) => i.id === '03')).toMatchObject({ x: 2000, y: 1500 });
-    // Все стартовые, кроме конверта с диском (52, A-272) и пяти устройств (на столе, 3D-стол), —
-    // на стене (сохранение до конвертов: газета, как и прежде, тоже на стене).
+    // Все стартовые, кроме конверта с диском (52, A-272), пяти устройств (на столе, 3D-стол) и записей
+    // компьютера (13, 14, 21 — ART-96, ART-97), — на стене (сохранение до конвертов: газета, как и
+    // прежде, тоже на стене).
     expect(got?.desk?.map((d) => d.id).sort()).toEqual(['24', '47', '48', '49', '50']);
-    expect(got?.wall.items).toHaveLength(starting.length - 6 + PERSONS.length);
+    expect(got?.wall.items).toHaveLength(starting.length - 6 - 3 + PERSONS.length);
     expect(got?.wall.threads).toHaveLength(1);
   });
 
@@ -209,7 +212,7 @@ describe('upgradeState', () => {
       opened: ['scene', 'нет-такого-конверта'],
       notebookPages: ['первая', 7, 'третья'],
       radio: { pos: 10, marks: Array.from({ length: 60 }, (_, i) => ({ t: i, label: `м${i}` })) },
-      notebook: 'х'.repeat(25_000),
+      notebook: 'х'.repeat(65_000),
       wall: {
         ...s.wall,
         items: [...s.wall.items, { id: '03', x: 'вдоль', y: 0, z: 1, rot: 0 }],
@@ -223,7 +226,7 @@ describe('upgradeState', () => {
     expect(state?.opened).toEqual(['scene']);
     expect(state?.notebookPages).toEqual(['первая', 'третья']);
     expect(state?.radio?.marks).toHaveLength(50);
-    expect(state?.notebook).toHaveLength(20_000);
+    expect(state?.notebook).toHaveLength(60_000);
     expect(state?.wall.items).toHaveLength(s.wall.items.length);
     expect(state?.wall.camera.zoom).toBeLessThanOrEqual(3);
     expect(dropped.length).toBeGreaterThan(0);
@@ -449,14 +452,17 @@ describe('вся доска со стола и у стены (WB-C, ZM-B)', () =
       const right = WALL_BOUNDS.right * cam.zoom + cam.x;
       const top = WALL_BOUNDS.top * cam.zoom + cam.y;
       const bottom = WALL_BOUNDS.bottom * cam.zoom + cam.y;
-      expect(left).toBeGreaterThanOrEqual(BOARD_PAD - 0.01);
-      expect(top).toBeGreaterThanOrEqual(BOARD_PAD - 0.01);
+      // Вся доска в окне, вокруг — рама и стена кадра комнаты (T-34).
+      expect(left).toBeGreaterThan(0);
+      expect(top).toBeGreaterThan(0);
       expect(vp.width - right).toBeCloseTo(left, 0);
       expect(vp.height - bottom).toBeCloseTo(top, 0);
-      // По одной стороне — вплотную к полю: доска не мельче нужного.
-      expect(Math.min(left, top)).toBeCloseTo(BOARD_PAD, 0);
-      // Карточку видно: на 1366×768 — не меньше ~40 px в ширину (дальше — колесом).
-      expect(CARD_W * cam.zoom).toBeGreaterThan(40);
+      // Мир доски по высоте — ровно пробка кадра: доля CORK_IN_FRAME середины 16 : 9.
+      const safe = ROOM_FRAME.safeHeight * frameScale(vp);
+      expect((bottom - top) / safe).toBeCloseTo(CORK_IN_FRAME, 2);
+      // Карточку видно: на 1366×768 — не меньше 30 px в ширину (дальше — колесом). Было 40 с доской во
+      // весь экран; с кадром комнаты у доски видны рама и стена (T-34, вопрос автору BD).
+      expect(CARD_W * cam.zoom).toBeGreaterThan(30);
     });
 });
 

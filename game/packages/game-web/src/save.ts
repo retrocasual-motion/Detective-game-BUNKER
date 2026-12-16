@@ -33,6 +33,8 @@ const statusOf = (e: unknown) => {
  * - 401 — вход истёк: состояние остаётся отложенным ('signedout'), его дошлют после входа.
  * - Другие 4xx ('rejected'): этот запрос не повторяется, но следующее изменение сохраняется снова —
  *   сервер сам приводит сохранение к допустимому, тупика нет (RV-50).
+ * - Страницу закрыли, пока обычный запрос был в пути: браузер оборвёт его вместе со страницей —
+ *   то же состояние уходит ещё раз с keepalive (T-58).
  */
 export function createSaver(
   put: (s: PlayerState, seq: number, closing?: boolean) => Promise<void>,
@@ -43,6 +45,8 @@ export function createSaver(
   let pending: PlayerState | null = null;
   let timer: ReturnType<typeof setTimeout> | null = null;
   const inFlight = new Set<Promise<void>>();
+  /** Последнее отправленное обычным запросом, пока на него нет ответа. */
+  let flying: PlayerState | null = null;
   let due = false;
   let seq = 0;
   let stopped = false;
@@ -59,6 +63,7 @@ export function createSaver(
     if (!pending || stopped) return;
     const s = pending;
     pending = null;
+    flying = closing ? null : s;
     onStatus('saving');
     const request: Promise<void> = put(s, ++seq, closing)
       .then(
@@ -94,6 +99,7 @@ export function createSaver(
         },
       )
       .finally(() => {
+        if (flying === s) flying = null;
         inFlight.delete(request);
         if (due && inFlight.size === 0) {
           due = false;
@@ -120,6 +126,7 @@ export function createSaver(
     async flush(closing = false) {
       if (timer) clearTimeout(timer);
       timer = null;
+      if (closing && !pending) pending = flying;
       sendNow(closing);
       await Promise.allSettled([...inFlight]);
     },

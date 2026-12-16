@@ -26,8 +26,10 @@ import {
   MEDIA,
   PERSONS,
   PORTION_2,
+  propFile,
   readSaved,
   reconcile,
+  roomFile,
   type SiteFormId,
   type SitePage,
   type VerdictAnswer,
@@ -52,6 +54,7 @@ import {
   sessions,
 } from './db/client.ts';
 import { authRoutes, LOCAL_PLAYER, renewSession, SESSION_COOKIE, sessionPlayer } from './login.ts';
+import { MAIL_IMAGES } from './mail/letters.ts';
 import type { Mailer } from './mail/mailer.ts';
 import { phoneLine } from './phone.ts';
 import { awaitsDelivery } from './portion.ts';
@@ -213,7 +216,34 @@ export function createApp({
   });
 
   // Вход по ссылке — без сессии (6a-1).
-  authRoutes(app, { db, auth, mailer, publicUrl, production, materials, now, trustProxy });
+  authRoutes(app, {
+    db,
+    auth,
+    mailer,
+    publicUrl,
+    production,
+    materials,
+    now,
+    trustProxy,
+    mediaDir,
+  });
+
+  // Картинки бланка письма бюро (ART-85): без входа — их запрашивает почтовая программа игрока.
+  // Только два файла из списка; нет папки медиа или файла — 404, письмо читается и без них.
+  app.get('/api/mail/:name', async (c) => {
+    const name = c.req.param('name');
+    const m = Object.hasOwn(MAIL_IMAGES, name) ? MAIL_IMAGES[name] : undefined;
+    if (!m || !mediaDir) return c.notFound();
+    const file = join(mediaDir, m.path);
+    const size = (await stat(file).catch(() => null))?.size;
+    if (size === undefined) return c.notFound();
+    const all = Readable.toWeb(createReadStream(file)) as ReadableStream;
+    return c.body(all, 200, {
+      'content-type': m.type,
+      'content-length': String(size),
+      'cache-control': 'public, max-age=86400',
+    });
+  });
 
   // Остальное — дело игрока из сессии; без входа — 401 (клиент покажет экран входа). Сайты дела —
   // тоже: они открываются в браузерах устройств внутри игры (A-288 п. 9).
@@ -262,6 +292,40 @@ export function createApp({
     }
     const all = Readable.toWeb(createReadStream(file)) as ReadableStream;
     return c.body(all, 200, { ...head, 'content-length': String(size) });
+  });
+
+  // Кадры комнаты следователя (T-34): только имена из белого списка `roomFile`, любому вошедшему.
+  app.get('/api/room/:name', async (c) => {
+    const m = roomFile(c.req.param('name'));
+    if (!m || !mediaDir) return c.notFound();
+    const file = join(mediaDir, m.path);
+    const size = (await stat(file).catch(() => null))?.size;
+    if (size === undefined) return c.notFound();
+    const all = Readable.toWeb(createReadStream(file)) as ReadableStream;
+    return c.body(all, 200, {
+      'content-type': m.type,
+      'content-length': String(size),
+      'cache-control': 'private, max-age=86400',
+    });
+  });
+
+  // Карты вещей в руках (T-37): только папки наборов из `propFile` и только по открытой вещи (P-10).
+  app.get('/api/prop/:thing/:set/:file', async (c) => {
+    const m = propFile(c.req.param('thing'), c.req.param('set'), c.req.param('file'));
+    if (!m || !mediaDir) return c.notFound();
+    // Материал null — вещь у каждого игрока с первой минуты (папки дела, T-39).
+    const need = m.material;
+    if (need !== null && !(await mine(c.get('player'))).some((x) => x.id === need))
+      return c.notFound();
+    const file = join(mediaDir, m.path);
+    const size = (await stat(file).catch(() => null))?.size;
+    if (size === undefined) return c.notFound();
+    const all = Readable.toWeb(createReadStream(file)) as ReadableStream;
+    return c.body(all, 200, {
+      'content-type': m.type,
+      'content-length': String(size),
+      'cache-control': 'private, max-age=86400',
+    });
   });
 
   type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];

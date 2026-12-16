@@ -1,5 +1,5 @@
 import { CARD_W, type ContainerId, SERVER_DISC_ID } from '@bunker/shared';
-import { useMemo, useRef, useState } from 'react';
+import { type CSSProperties, useMemo, useRef, useState } from 'react';
 import { startGhostDrag } from '../canvas/ghostDrag.ts';
 import { screenToWorld } from '../canvas/math.ts';
 import { deskTookPress } from '../desk3d/took.ts';
@@ -10,7 +10,7 @@ import { moveItem } from '../wall/wall-actions.ts';
 import { type Room, screenToBoard } from './camera.ts';
 import { type Bank, type DiscOnDesk, deskObjects, type Epilogue, screenRect } from './decor.ts';
 import { insertServerDisc } from './drive.ts';
-import { lampDrag, lampHover, lampTug, useLamp } from './lamp.ts';
+import { lampDrag, lampHover, lampRelease, lampTug, useLamp } from './lamp.ts';
 
 const noColor = () => '#000000';
 
@@ -20,7 +20,7 @@ const ON_TOP = new Set(['bank-box']);
  * Вещи, чья зона щелчка — под остальными: клавиатура повёрнута, её прямоугольник шире её самой и
  * накрывал ручку 49 (UX-10).
  */
-const UNDER = new Set(['keyboard']);
+const UNDER = new Set(['keyboard', 'lamp', 'lamp-foot']);
 const layer = (key: string) => (UNDER.has(key) ? 0 : ON_TOP.has(key) ? 2 : 1);
 
 /** Дисковод не принял диск (нет связи, движок отказал) — коротко, на самом дисководе (UX-11). */
@@ -81,10 +81,19 @@ export function DeskHotspots({
         undefined,
         absent,
       )
-        .map((o) => ({
-          o,
-          r: screenRect(o, room.poses.desk, room),
-        }))
+        .map((o) => {
+          const r = screenRect(o, room.poses.desk, room);
+          // Бирка накрытой вещи — на её видимой полоске, а не посередине.
+          const t = o.tagOn ? screenRect({ ...o, hit: o.tagOn }, room.poses.desk, room) : null;
+          const g = grow(r);
+          return {
+            o,
+            r,
+            tagAt: t
+              ? { left: t.left + t.width / 2 - g.left, top: t.top + t.height / 2 - g.top }
+              : undefined,
+          };
+        })
         // Что стоит на другом (коробка банка, проигрыватель — на коробе с пачками), — поверх:
         // щелчок достаётся ему (F9).
         .sort((a, b) => layer(a.o.key) - layer(b.o.key)),
@@ -100,7 +109,7 @@ export function DeskHotspots({
   };
   return (
     <div className="desk-hotspots">
-      {spots.map(({ o, r }) =>
+      {spots.map(({ o, r, tagAt }) =>
         o.hotspot ? (
           <button
             key={o.key}
@@ -108,20 +117,21 @@ export function DeskHotspots({
             className={`desk-spot${o.fresh ? ' desk-spot-fresh' : ''}`}
             data-testid={o.hotspot.kind === 'computer' && !o.testId ? 'computer-monitor' : o.testId}
             aria-label={o.label}
-            title={o.label}
-            style={grow(r)}
+            style={{ ...grow(r), '--spot-h': `${grow(r).height}px` } as CSSProperties}
             onPointerDown={(e) => {
               // Нажатие взял лист или устройство перед вещью (3D-стол, took.ts).
               if (deskTookPress()) return;
               const h = o.hotspot;
               // Цепочка лампы (автор 25.11): тянут вниз — цепочка за мышью; дотянули — щёлк.
               if (h?.kind === 'lamp' && e.button === 0) {
+                const x0 = e.clientX;
                 const y0 = e.clientY;
                 lampPulled.current = false;
                 const move = (ev: PointerEvent) => {
                   const dy = ev.clientY - y0;
                   if (dy > 4) lampPulled.current = true;
-                  if (lampPulled.current) lampDrag(dy / 40);
+                  // Цепочка идёт за рукой: вниз — тянется, вбок — отклоняется.
+                  if (lampPulled.current) lampDrag(dy / 40, (ev.clientX - x0) / 420);
                 };
                 const up = () => {
                   window.removeEventListener('pointermove', move);
@@ -129,7 +139,7 @@ export function DeskHotspots({
                   window.removeEventListener('pointercancel', up);
                   if (!lampPulled.current) return;
                   if (useLamp.getState().pull > 0.5) lampTug();
-                  else lampDrag(useLamp.getState().hover ? 0.15 : 0);
+                  else lampRelease();
                 };
                 window.addEventListener('pointermove', move);
                 window.addEventListener('pointerup', up);
@@ -202,6 +212,11 @@ export function DeskHotspots({
                 lampPulled.current = false;
                 return;
               }
+              // Щелчок по самой лампе — тот же рывок цепочки: свет меняется, цепочка качается.
+              if (h?.kind === 'lamp-body') {
+                lampTug();
+                return;
+              }
               if (h?.kind === 'computer') setComputerOpen(true);
               else if (h?.kind === 'deskphone') useGame.getState().setDeskPhone(true);
               else if (h?.kind === 'disc') {
@@ -220,9 +235,23 @@ export function DeskHotspots({
               }
             }}
           >
+            {/* Наведение (H1, ART-79): белые уголки с тёмной подкладкой и имя вещи на выноске. */}
+            <span className="h1-corners" aria-hidden="true" />
+            {o.label && o.hotspot.kind !== 'lamp' && o.hotspot.kind !== 'lamp-body' && (
+              <span
+                className={`h1-lead${r.left + r.width / 2 > window.innerWidth * 0.7 ? ' h1-lead-left' : ''}`}
+                aria-hidden="true"
+              >
+                <span className="h1-lead-dot" />
+                <span className="h1-lead-line" />
+                {/* Имя — через data-name: текст кнопки (бирка, чтение с экрана) не меняется. */}
+                <span className="h1-lead-name" data-name={o.label.split(' — ')[0]} />
+              </span>
+            )}
             {o.tag && (
               <span
-                className={`device-tag${o.tagInside ? ' device-tag-inside' : ''}${o.tagLine ? ' device-tag-line' : ''}`}
+                className={`device-tag${o.tagInside ? ' device-tag-inside' : ''}${o.tagLine ? ' device-tag-line' : ''}${tagAt ? ' device-tag-on' : ''}`}
+                style={tagAt}
               >
                 {o.tag}
               </span>

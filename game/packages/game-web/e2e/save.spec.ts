@@ -50,6 +50,25 @@ test('RV-50: сервер не принял сохранение — надпи�
   await expect(page.getByTestId('save-rejected')).toHaveCount(0);
 });
 
+test('T-58: страницу перезагрузили, пока сохранение было в пути, — изменение не потеряно', async ({
+  page,
+}) => {
+  // Первый запрос с новым видом остаётся без ответа, как на медленной сети: браузер оборвёт его
+  // вместе со страницей.
+  let slow = 0;
+  await page.route('**/api/state', async (route) => {
+    const rq = route.request();
+    const view = (rq.postDataJSON() as { view?: string } | null)?.view;
+    if (rq.method() === 'PUT' && view === 'wall' && slow++ === 0) return;
+    await route.continue();
+  });
+  await toWall(page);
+  await expect.poll(() => slow).toBeGreaterThan(0);
+  await page.reload();
+  await expect(page.getByTestId('room')).toBeVisible();
+  await expect(page.getByTestId('scene')).toHaveAttribute('data-view', 'wall');
+});
+
 /** Открыть лист поиском по делу. */
 async function openBySearch(page: Page, id: string, query: string) {
   await page.getByTestId('search-tab').click();
@@ -65,11 +84,12 @@ for (const [id, query] of [
   test(`RV-23: таблица листа ${id} читается целиком — не шире листа`, async ({ page }) => {
     await toWall(page);
     await openBySearch(page, id, query);
-    // Таблица не шире того, что её держит: строки листа или обёртки широкой таблицы.
+    // Таблица не шире того, что её держит: строки листа или обёртки широкой таблицы. Обе ширины —
+    // в раскладке листа: на экране лист стоит в масштабе (RS-C, T-27), рамка на экране — крупнее.
     const fit = await page.evaluate(() => {
-      const t = document.querySelector('.viewer-paper table');
+      const t = document.querySelector<HTMLElement>('.viewer-paper table');
       const box = t?.parentElement;
-      return t && box ? { scroll: t.getBoundingClientRect().width, client: box.clientWidth } : null;
+      return t && box ? { scroll: t.offsetWidth, client: box.clientWidth } : null;
     });
     const f = must(fit, 'таблица в листе');
     expect(f.scroll).toBeLessThanOrEqual(f.client + 1);

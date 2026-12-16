@@ -28,7 +28,8 @@ export const CONTAINERS: readonly Container[] = [
   {
     id: 'scene',
     label: 'Осмотр места происшествия',
-    files: ['22', '23', '25', '26', '27', '51', '18', '19', '20', '21'],
+    // Голосовая почта 21 — вложения письма в почте специалиста (A-290, ART-97), не лист папки.
+    files: ['22', '23', '25', '26', '27', '51', '18', '19', '20'],
   },
   /**
    * Изъятое при осмотре (FM-B, автор 25.11): вещдоки лежат не в папке с отчётами, а отдельно —
@@ -43,7 +44,8 @@ export const CONTAINERS: readonly Container[] = [
   {
     id: 'bunker',
     label: 'Документация объекта и программы',
-    files: [...range(8, 14), '28', '37', '38', '39'],
+    // Фильм 13 и ролики 14 — файлы на компьютере следователя (ART-96), не листы папки.
+    files: [...range(8, 12), '28', '37', '38', '39'],
     // Пачки бумаг из помещений (29) — коробка с девятью пачками, физическая улика (PH-B, решение
     // автора 10.11): берут в руки, а не читают листом.
     devices: ['29'],
@@ -140,10 +142,29 @@ export const BOOKMARK_IDS = ['17'] as const;
 export const SERVER_DISC_ID = '52';
 /** Журналы сервера (L214) открываются, когда диск вставлен: по ним видно, что он в компьютере. */
 export const SERVER_LOG_ID = 'L214';
+/**
+ * Записи на компьютере следователя (ART-96, ART-97, A-290; прогон, этап 10): фильм 13 и ролики 14 —
+ * файлы папки «Материалы программы», голосовая почта 21 — вложения письма в почте специалиста. Есть у
+ * игрока со старта; листами на стол и стену не ложатся — их смотрят и слушают на компьютере.
+ */
+export const PC_FILE_IDS = ['13', '14'] as const;
+export const PC_MAIL_ID = '21';
+export const PC_START_IDS: readonly string[] = [...PC_FILE_IDS, PC_MAIL_ID];
+/**
+ * Что движок открывает у этих записей: крупные детали кадров («увеличить» — L913, L914) и свойства
+ * файлов («свойства» — L970, L971, L972). Тоже остаются на компьютере: детали — на кадре в
+ * проигрывателе, свойства — в окне «Свойства».
+ */
+export const PC_FOUND_IDS: readonly string[] = ['L913', 'L914', 'L970', 'L971', 'L972'];
 /** Не висят на стене ни при каком сохранении. */
-export const NEVER_ON_WALL = new Set<string>([SERVER_DISC_ID]);
-/** Есть у игрока со старта, но не на стене: газета на столе, закладки браузера, конверт с диском. */
-export const OFF_WALL_IDS = new Set<string>([NEWSPAPER_ID, ...BOOKMARK_IDS, SERVER_DISC_ID]);
+export const NEVER_ON_WALL = new Set<string>([SERVER_DISC_ID, ...PC_START_IDS, ...PC_FOUND_IDS]);
+/** Есть у игрока со старта, но не на стене: газета на столе, закладки браузера, конверт с диском, записи компьютера. */
+export const OFF_WALL_IDS = new Set<string>([
+  NEWSPAPER_ID,
+  ...BOOKMARK_IDS,
+  SERVER_DISC_ID,
+  ...PC_START_IDS,
+]);
 
 /** Что лежит в конверте — материалы и устройства. */
 export const containerContents = (c: Container) => [...c.files, ...(c.devices ?? [])];
@@ -185,6 +206,8 @@ export const PORTION_1: readonly string[] = [
   ...CONTAINERS.filter((c) => FOLDER_IDS.has(c.id)).flatMap(containerContents),
   NEWSPAPER_ID,
   SERVER_DISC_ID,
+  // Записи на компьютере (ART-96, ART-97) раньше лежали листами в папках — считаются по-прежнему.
+  ...PC_START_IDS,
 ];
 
 /**

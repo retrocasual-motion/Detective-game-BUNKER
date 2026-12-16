@@ -122,20 +122,73 @@ describe('вход по ссылке (6a-1)', () => {
     expect((await a.request('/api/health')).status).toBe(200);
   });
 
-  it('почта → письмо со ссылкой → дело; при первом входе — письмо бюро (01)', async () => {
+  it('T-62: первое письмо — бланк бюро (01), его кнопка и есть вход; дальше — письмо игры', async () => {
     const a = app();
     const cookie = await login(a);
     const me = await (await get(a, '/api/me', cookie)).json();
     expect(me).toEqual({ auth: 'link', email: 'det@example.com' });
     expect((await get(a, '/api/materials', cookie)).status).toBe(200);
-    const subjects = mailer.outbox.map((l) => l.subject);
-    expect(subjects).toEqual(['Вход в дело № 09-1128', 'Дело № 09-1128 — возобновление']);
-    expect(mailer.outbox[1]?.text).toContain('Здравствуйте. Дело возобновлено');
-    expect(mailer.outbox[1]?.text).not.toContain('**Тема:**');
-    // Второй вход — письма бюро больше нет.
+    // Новому адресу — одно письмо: бюро, со ссылкой входа на кнопке; второго после входа нет.
+    expect(mailer.outbox.map((l) => l.subject)).toEqual(['Дело № 09-1128 — возобновление']);
+    const first = mailer.outbox[0];
+    expect(first?.fromName).toBeUndefined();
+    expect(first?.text).toContain('Здравствуйте. Дело возобновлено');
+    expect(first?.text).not.toContain('**Тема:**');
+    expect(first?.text).toContain('Она действует 30 минут и открывается один раз.');
+    expect(first?.html).toMatch(
+      /<a href="http:\/\/game\.test\/api\/login\/verify\?token=[^"]+"[^>]*>ОТКРЫТЬ ДЕЛО<\/a>/,
+    );
+    // Второй вход — письмо игры со ссылкой на таком же листе; письма бюро больше нет.
     clock += 120_000;
     await login(a);
-    expect(mailer.outbox.filter((l) => l.subject.startsWith('Дело'))).toHaveLength(1);
+    expect(mailer.outbox.map((l) => l.subject)).toEqual([
+      'Дело № 09-1128 — возобновление',
+      'Вход в дело № 09-1128',
+    ]);
+    expect(mailer.outbox[1]?.fromName).toBe('БУНКЕР');
+    expect(mailer.outbox[1]?.html).toMatch(/>ВОЙТИ В ДЕЛО<\/a>/);
+  });
+
+  it('T-62: адрес ещё не входил — на повторный запрос снова письмо бюро с новой ссылкой', async () => {
+    const a = app();
+    const ask = () =>
+      a.request('/api/login', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ email: 'det@example.com' }),
+      });
+    await ask();
+    clock += 120_000;
+    await ask();
+    expect(mailer.outbox.map((l) => l.subject)).toEqual([
+      'Дело № 09-1128 — возобновление',
+      'Дело № 09-1128 — возобновление',
+    ]);
+    expect(mailer.outbox[0]?.text).not.toBe(mailer.outbox[1]?.text);
+  });
+
+  it('T-62: кнопка письма уже открыта — вошедшего в этом браузере она ведёт к делу', async () => {
+    const a = app();
+    const cookie = await login(a);
+    const link = /\/api\/login\/verify\?token=\S+/.exec(mailer.outbox[0]?.text ?? '')?.[0] ?? '';
+    const again = await get(a, link, cookie);
+    expect(again.status).toBe(302);
+    expect(again.headers.get('location')).toBe('http://game.test/');
+    // Без входа — страница «Ссылка не работает», как была.
+    expect((await a.request(link)).status).toBe(400);
+  });
+
+  it('вход без письма (разработка): новому адресу уходит письмо бюро со ссылкой на дело', async () => {
+    const a = app();
+    const res = await a.request('/api/dev/login', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email: 'det@example.com' }),
+    });
+    expect(res.status).toBe(204);
+    expect(mailer.outbox.map((l) => l.subject)).toEqual(['Дело № 09-1128 — возобновление']);
+    expect(mailer.outbox[0]?.text).toContain('Дело: http://game.test/');
+    expect(mailer.outbox[0]?.text).not.toContain('открывается один раз');
   });
 
   it('ссылка одноразовая и живёт 30 минут', async () => {

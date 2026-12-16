@@ -16,8 +16,9 @@ import { Canvas, events, invalidate } from '@react-three/fiber';
 import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import { screenToWorld } from '../canvas/math.ts';
 import { watchGl } from '../glLost.tsx';
+import { usePileLook } from '../hold/casefolder/pileLook.ts';
 import type { Pose, Room } from '../room/camera.ts';
-import { type DeskObject, envelopeSpot, stackSpot } from '../room/decor.ts';
+import { type DeskObject, envelopeSpot, folderLayer, stackSpot } from '../room/decor.ts';
 import { shownCamera, useGame } from '../store.ts';
 import {
   DEVICE_KIND,
@@ -28,18 +29,26 @@ import {
   isFolderPiece,
   type WallFit,
 } from './Desk.tsx';
+import { DeskDisc } from './DeskDisc.tsx';
+import { DeskFolders } from './DeskFolder.tsx';
 import { Occluders } from './Occluders.tsx';
+import { SoftPace } from './SoftPace.tsx';
 
 const NONE: readonly DeskItem[] = [];
+/** Закрытая папка дела среди вещей следователя (`envelope-<папка>`). */
+const isPileFolder = (key: string) =>
+  key.startsWith('envelope-') && FOLDER_IDS.has(key.slice('envelope-'.length) as ContainerId);
 
 /**
- * Цель щелчка — кнопка или поле страницы (стрелка, доска, меню): 3D-стол её не берёт. Кнопки вещей
- * следователя (`.desk-spot`) — не в счёт: лист перед вещью ближе к глазу, решает луч (took.ts).
+ * Цель щелчка — кнопка или поле страницы (стрелка, меню): 3D-стол её не берёт. Кнопки вещей
+ * следователя (`.desk-spot`) и зона доски (`.face-zone`: щелчок по доске со стола — к стене) — не в
+ * счёт: вещь перед ними ближе к глазу, решает луч (took.ts). Высокая вещь у стены (приёмник) на
+ * экране заходит на доску — без этого щелчок по её верху уводил к стене.
  */
 const isControl = (t: EventTarget | null) => {
   if (!(t instanceof Element)) return false;
   const c = t.closest('button, a, input, textarea, select, [role="button"]');
-  return !!c && !c.classList.contains('desk-spot');
+  return !!c && !c.classList.contains('desk-spot') && !c.classList.contains('face-zone');
 };
 
 /**
@@ -66,6 +75,8 @@ export function DeskLayer({
   visible: boolean;
 }) {
   const items = useGame((g) => g.state?.desk ?? NONE);
+  // Закрытые папки стопкой показывает 3D-стол моделями (T-39) — их нарисованный объём глубину не пишет.
+  const pile = usePileLook();
   // Открытые папки, где ещё лежат листы (UNP-A), — вещи стола (автор 27.11): где лежат — `folderAt`,
   // иначе своё место в ряду.
   const foldersKey = useGame((g) => {
@@ -78,7 +89,12 @@ export function DeskLayer({
     )
       .map((c) => {
         const at = s.folderAt?.[c.id];
-        return at ? `${c.id}@${at.x},${at.z},${at.rot},${at.layer}` : c.id;
+        if (at) return `${c.id}@${at.x},${at.z},${at.rot},${at.layer}`;
+        // Не двигали — своё место; оно зависит от порядка, в котором папки раскрывали (T-61).
+        // Ближняя к игроку «книга» лежит на дальних: слой — по месту (все на одном слое лежали в
+        // одной плоскости).
+        const spot = stackSpot(c.id, s.opened) ?? [0, 0];
+        return `${c.id}@${spot[0]},${spot[1]},0,${folderLayer(spot)}`;
       })
       .join('|');
   });
@@ -87,13 +103,12 @@ export function DeskLayer({
       foldersKey
         ? foldersKey.split('|').map((k) => {
             const [id = '', at] = k.split('@');
-            const [x, z, rot, layer] = at ? at.split(',').map(Number) : [];
-            const spot = stackSpot(id as ContainerId) ?? [0, 0];
+            const [x = 0, z = 0, rot, layer] = at ? at.split(',').map(Number) : [];
             return {
               id: `${FOLDER_PREFIX}${id}`,
               label: CONTAINERS.find((c) => c.id === id)?.label ?? id,
-              x: x ?? spot[0],
-              z: z ?? spot[1],
+              x,
+              z,
               rot: rot ?? 0,
               layer: layer ?? -1,
             };
@@ -159,14 +174,15 @@ export function DeskLayer({
   useEffect(() => {
     const move = (e: PointerEvent) => {
       pointer.current = { x: e.clientX, y: e.clientY };
-      // Мышь у стола — наведение и протяжка видны сразу.
-      if (activeRef.current) invalidate();
+      // Мышь у стола: кадр — на нажатие, отпускание и пока что-то держат (протяжка). Мышь просто
+      // идёт над столом — кадр просит сама вещь, когда наведение на неё сменилось (`Desk`, onOver):
+      // стол с моделями устройств не перерисовывается на каждое движение мыши (T-38).
+      if (activeRef.current && (e.type !== 'pointermove' || e.buttons !== 0)) invalidate();
     };
-    window.addEventListener('pointermove', move, { capture: true });
-    window.addEventListener('pointerdown', move, { capture: true });
+    const on = ['pointermove', 'pointerdown', 'pointerup', 'pointercancel'] as const;
+    for (const t of on) window.addEventListener(t, move, { capture: true });
     return () => {
-      window.removeEventListener('pointermove', move, { capture: true });
-      window.removeEventListener('pointerdown', move, { capture: true });
+      for (const t of on) window.removeEventListener(t, move, { capture: true });
     };
   }, []);
 
@@ -192,17 +208,21 @@ export function DeskLayer({
     const c = CONTAINERS.find((cc) => cc.files.includes(id));
     // Папку двигали — стопка ложится на неё там, где она теперь (папка — сама вещь, сдвиг листа — тот
     // же, что от своего места).
-    const moved = c ? useGame.getState().state?.folderAt?.[c.id] : undefined;
-    if (moved) return { x: moved.x, z: moved.z };
+    const st = useGame.getState().state;
+    const moved = c ? st?.folderAt?.[c.id] : undefined;
+    // Листы папки лежат на её задней обложке (сдвиг — свой, `Desk.tsx`).
+    const book = !!c && FOLDER_IDS.has(c.id);
+    if (moved) return { x: moved.x, z: moved.z, book };
     const at = stackSpot(
       id === INVENTORY_ID ? 'inventory' : START_STACK.includes(id) ? 'start' : (c?.id ?? null),
+      st?.opened,
     );
-    return at ? { x: at[0], z: at[1] } : null;
+    return at ? { x: at[0], z: at[1], book } : null;
   };
   const spillFrom = (id: string) => {
     const c = CONTAINERS.find((cc) => containerContents(cc).includes(id));
     if (!c) return null;
-    const [x, z] = envelopeSpot(c.id);
+    const [x, z] = envelopeSpot(c.id, useGame.getState().state?.opened);
     return { x, z };
   };
 
@@ -237,7 +257,14 @@ export function DeskLayer({
           };
         }}
       >
-        <Occluders room={room} objects={objects} />
+        <SoftPace />
+        <Occluders
+          room={room}
+          objects={objects}
+          ghost={pile === 'code' ? undefined : isPileFolder}
+        />
+        <DeskDisc room={room} objects={objects} />
+        <DeskFolders room={room} objects={objects} />
         <Desk
           room={room}
           pose={live}

@@ -32,7 +32,11 @@ export function GlLost() {
   const lost = useGl((s) => s.lost > 0);
   if (!lost) return null;
   return (
-    <div className="save-error gl-lost" role="alert" data-testid="gl-lost">
+    <div
+      className="h1-status h1-status-fail h1-status-hard gl-lost"
+      role="alert"
+      data-testid="gl-lost"
+    >
       Изображение стола пропало (браузер отключил видеокарту).{' '}
       <button type="button" onClick={() => window.location.reload()}>
         Обновить страницу

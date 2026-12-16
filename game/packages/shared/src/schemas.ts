@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { CONTAINER_IDS } from './archive.ts';
 
-export const ZOOM_MIN = 0.2;
+/** Мельче «всей доски» не бывает (boardCamera); 0,1 — запас для низкого окна (T-34; было 0,2). */
+export const ZOOM_MIN = 0.1;
 export const ZOOM_MAX = 3;
 
 /**
@@ -167,21 +168,58 @@ export const LapWindowSchema = z.object({
 });
 export type LapWindow = z.infer<typeof LapWindowSchema>;
 
+/** Вкладка браузера компьютера и ноутбука (ART-98, ART-103): адрес и свои «назад» и «вперёд». */
+export const PcTabSchema = z.object({
+  url: z.string().max(400),
+  back: z.array(z.string().max(400)).max(30).optional(),
+  fwd: z.array(z.string().max(400)).max(30).optional(),
+  /** Письмо веб-почты, открытое по выписке. */
+  letter: z.number().int().min(1).max(99).optional(),
+});
+export type PcTab = z.infer<typeof PcTabSchema>;
+
 export const LaptopDeskSchema = z.object({
   /** Значки, которые игрок передвинул: имя → место (px экрана ноутбука). */
   icons: z.record(z.string().max(120), z.object({ x: z.number(), y: z.number() })).optional(),
   windows: z.array(LapWindowSchema).max(30).optional(),
+  /** Вкладки браузера ноутбука и номер открытой (ART-103 п. 5; прогон, этап 11). */
+  tabs: z.array(PcTabSchema).max(12).optional(),
+  tab: z.number().int().min(0).max(11).optional(),
 });
 export type LaptopDesk = z.infer<typeof LaptopDeskSchema>;
 
-/** Окно компьютера следователя (4c-3): те же поля; path — материал (документ, вкладка терминала). */
+/**
+ * Окно компьютера следователя (4c-3): те же поля; path — материал (документ, вкладка терминала). С
+ * этапа 10 прогона (ART-95…ART-97): `folder` — папка «Материалы программы», `video` — проигрыватель
+ * (path — «13» или «14#3»), `mail` — почта, `audio` — запись из письма (path — «21#2»), `props` —
+ * свойства файла (path — файл). Прежние `incoming`, `mbx`, `enc` — из сохранений до A-272, не показываются.
+ */
 export const PcWindowSchema = LapWindowSchema.extend({
-  kind: z.enum(['incoming', 'terminal', 'browser', 'doc', 'mbx', 'enc']),
+  kind: z.enum([
+    'incoming',
+    'terminal',
+    'browser',
+    'doc',
+    'mbx',
+    'enc',
+    'folder',
+    'video',
+    'mail',
+    'audio',
+    'props',
+  ]),
 });
 export type PcWindow = z.infer<typeof PcWindowSchema>;
 export const PcDeskSchema = z.object({
   icons: z.record(z.string().max(120), z.object({ x: z.number(), y: z.number() })).optional(),
   windows: z.array(PcWindowSchema).max(30).optional(),
+  /** Вид папки «Материалы программы» (ART-96): плитка или таблица — выбор игрока. */
+  view: z.enum(['tiles', 'table']).optional(),
+  /** Вкладки браузера и номер открытой (ART-98). */
+  tabs: z.array(PcTabSchema).max(12).optional(),
+  tab: z.number().int().min(0).max(11).optional(),
+  /** Вводный фильм уже запускался сам при первом подходе к монитору (ART-100). */
+  film: z.boolean().optional(),
 });
 
 /**
@@ -189,6 +227,14 @@ export const PcDeskSchema = z.object({
  * в версии 6 догадок по отсутствию поля нет.
  */
 export const STATE_VERSION = 6;
+
+/**
+ * Сколько знаков помещает блокнот (T-41): около 80 страниц обычным почерком. Было 20 000 — прежние
+ * страницы (`notebookPages`) склеиваются в сплошной текст и не должны обрезаться.
+ */
+export const NOTEBOOK_MAX = 60_000;
+/** Имя на обложке блокнота: сколько знаков помещает строка «Имя» на табличке. */
+export const NOTEBOOK_OWNER_MAX = 24;
 
 export const PlayerStateSchema = z.object({
   version: z.literal(STATE_VERSION),
@@ -242,10 +288,18 @@ export const PlayerStateSchema = z.object({
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)
     .optional(),
-  /** Блокнот следователя: записи игрока; игра их не читает (P-1, DV-A — автор 11.11). */
-  notebook: z.string().max(20_000).optional(),
-  /** Страницы блокнота (правка автора 11.11): прежний `notebook` — первой страницей. */
+  /**
+   * Блокнот следователя: записи игрока сплошным текстом; игра их не читает (P-1, DV-A — автор 11.11).
+   * Страницы считаются раскладкой под размер почерка (T-41), поэтому в сохранении их нет.
+   */
+  notebook: z.string().max(NOTEBOOK_MAX).optional(),
+  /** Прежние страницы блокнота (до T-41): при первой записи склеиваются в `notebook`. */
   notebookPages: z.array(z.string().max(4000)).max(300).optional(),
+  /**
+   * Имя на обложке служебной книжки (T-41): пишет игрок при первом открытии. Есть значение (хотя бы
+   * пустое) — обложку уже открывали, дальше блокнот открывается на странице.
+   */
+  notebookOwner: z.string().max(NOTEBOOK_OWNER_MAX).optional(),
   /**
    * Рабочий стол ноутбука руководителя (4c-1, правка автора 10.11): где стоят значки и какие
    * окна открыты — как на настоящем ноутбуке, после выхода всё на месте.

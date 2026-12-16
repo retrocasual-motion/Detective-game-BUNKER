@@ -10,6 +10,7 @@ import {
   Vector3,
 } from 'three';
 import { reducedMotion } from '../motion.ts';
+import { FONT_UI } from '../theme/fonts.ts';
 import type { Bundle, Sheet } from '../viewer/bundles.ts';
 import { SETTLED, useAnimate } from './animate.ts';
 import { holdPart, setPartCursor, useSpot } from './Held3D.tsx';
@@ -83,7 +84,7 @@ function faceTexture(s: Sheet, slip: string | null = null): CanvasTexture {
             ctx.fillStyle = '#f1ead6';
             ctx.fillRect(w * 0.3, h * 0.12, w * 0.4, h * 0.1);
             ctx.fillStyle = INK;
-            text(s.cover, w * 0.36, h * 0.135, w * 0.3, '700 120px system-ui, sans-serif', 130);
+            text(s.cover, w * 0.36, h * 0.135, w * 0.3, `700 120px ${FONT_UI}`, 130);
           },
           FACE_SCALE,
         )
@@ -123,7 +124,7 @@ function faceTexture(s: Sheet, slip: string | null = null): CanvasTexture {
       ctx.fillStyle = '#efe6cc';
       ctx.fillRect(0, 0, 1.1 * PX, 0.3 * PX);
       ctx.fillStyle = INK;
-      ctx.font = '600 56px system-ui, sans-serif';
+      ctx.font = `600 56px ${FONT_UI}`;
       ctx.textBaseline = 'top';
       ctx.fillText(slip, 0.06 * PX, 0.066 * PX, 1.0 * PX);
       ctx.restore();
@@ -403,8 +404,8 @@ export function PaperStack({
         ctx.fillStyle = '#efe6cc';
         ctx.fillRect(w * 0.25, h * 0.4, w * 0.5, h * 0.14);
         ctx.fillStyle = INK;
-        text(`${b.id}`, w * 0.3, h * 0.42, w * 0.4, '700 90px system-ui, sans-serif', 100);
-        text(b.room, w * 0.3, h * 0.47, w * 0.4, '50px system-ui, sans-serif', 60);
+        text(`${b.id}`, w * 0.3, h * 0.42, w * 0.4, `700 90px ${FONT_UI}`, 100);
+        text(b.room, w * 0.3, h * 0.47, w * 0.4, `50px ${FONT_UI}`, 60);
       }),
     [b.id, b.room],
   );
@@ -575,8 +576,8 @@ export function PapersBox({ bundles, onPick }: { bundles: Bundle[]; onPick: (b: 
         ctx.fillStyle = '#efe6cc';
         ctx.fillRect(w * 0.32, h * 0.3, w * 0.36, h * 0.26);
         ctx.fillStyle = INK;
-        text('Изъято · 29', w * 0.35, h * 0.33, w * 0.3, '700 64px system-ui, sans-serif', 72);
-        text('Бумаги из помещений', w * 0.35, h * 0.43, w * 0.3, '40px system-ui, sans-serif', 46);
+        text('Изъято · 29', w * 0.35, h * 0.33, w * 0.3, `700 64px ${FONT_UI}`, 72);
+        text('Бумаги из помещений', w * 0.35, h * 0.43, w * 0.3, `40px ${FONT_UI}`, 46);
         // Ручка-прорезь, как у архивного короба.
         ctx.fillStyle = '#3b3024';
         ctx.beginPath();
@@ -670,8 +671,8 @@ function EnvelopeFile({
         ctx.fillStyle = '#efe6cc';
         ctx.fillRect(w * 0.06, h * 0.06, w * 0.88, h * 0.3);
         ctx.fillStyle = INK;
-        text(slipOf(b), w * 0.09, h * 0.09, w * 0.82, '600 64px system-ui, sans-serif', 72);
-        text('Изъято · дело 29', w * 0.09, h * 0.22, w * 0.82, '40px system-ui, sans-serif', 46);
+        text(slipOf(b), w * 0.09, h * 0.09, w * 0.82, `600 64px ${FONT_UI}`, 72);
+        text('Изъято · дело 29', w * 0.09, h * 0.22, w * 0.82, `40px ${FONT_UI}`, 46);
         ctx.strokeStyle = 'rgba(43,41,37,0.35)';
         ctx.lineWidth = 3;
         for (let r = 0; r < 4; r++) {
@@ -688,15 +689,8 @@ function EnvelopeFile({
     () =>
       paintTexture(TAB[0], TAB[1], '#efe6cc', ({ ctx, w, h, text }) => {
         ctx.fillStyle = INK;
-        text(b.id, w * 0.08, h * 0.12, w * 0.84, '700 70px system-ui, sans-serif', 78);
-        text(
-          empty ? 'пуст' : b.room,
-          w * 0.08,
-          h * 0.56,
-          w * 0.84,
-          '34px system-ui, sans-serif',
-          40,
-        );
+        text(b.id, w * 0.08, h * 0.12, w * 0.84, `700 70px ${FONT_UI}`, 78);
+        text(empty ? 'пуст' : b.room, w * 0.08, h * 0.56, w * 0.84, `34px ${FONT_UI}`, 40);
       }),
     [b.id, b.room, empty],
   );

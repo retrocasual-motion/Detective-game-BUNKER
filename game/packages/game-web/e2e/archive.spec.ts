@@ -1,5 +1,16 @@
 import type { Page } from '@playwright/test';
-import { deskSettled, expect, must, START, savedPut, sheet, test, toWall } from './fixtures.ts';
+import {
+  at,
+  deskSettled,
+  expect,
+  must,
+  START,
+  savedPut,
+  sheet,
+  spotTag,
+  test,
+  toWall,
+} from './fixtures.ts';
 
 // Новое дело, как у игрока: папки дела и пакет вещдоков на столе не открыты (A-260, FM-B).
 test.use({ sealed: true });
@@ -32,7 +43,7 @@ const grab = (page: Page, id: string) =>
  */
 async function openFolder(page: Page, id: string, close = true) {
   const saved = savedPut(page);
-  await page.getByTestId(`container-${id}`).click();
+  await spotTag(page, id).click();
   await expect(page.getByTestId('held')).toHaveAttribute('aria-label', /^Папка «/);
   await page.getByTestId('envelope-open').dispatchEvent('click');
   await saved;
@@ -91,18 +102,26 @@ test('старт (ST-B): на стене только персонажи; на �
 test('щелчок по папке — она в руках: протянуть — перевернуть; обложку открывают только спереди; Esc — положить, ничего не открыто', async ({
   page,
 }) => {
-  await page.getByTestId('container-protocols').click();
+  await spotTag(page, 'protocols').click();
   const held = page.getByTestId('held');
   await expect(held).toHaveAttribute('aria-label', 'Папка «Протоколы опроса»');
   await expect(held).toHaveAttribute('data-side', 'front');
   await expect(page.getByTestId('envelope-open')).toBeVisible();
-  await drag(page, 260);
+  // Папка — модель (прогон, этап 7; T-39): вертится свободно, как устройства, — видны корешок и
+  // торцы. Нет карт (CI) — прежняя нарисованная: ложится лицом или оборотом. Полоборота — оборот у обеих
+  // (тест переписан: прежний тянул на 260 px и ждал, что папка сама доляжет оборотом).
+  const maps = (await page.request.get('/api/prop/casefolder/low/back_a.webp')).status() === 200;
+  const prop = page.locator('.held canvas');
+  if (maps) await expect(prop).toHaveAttribute('data-prop', /^casefolder:/, { timeout: 60_000 });
+  else await expect(prop).not.toHaveAttribute('data-prop', /casefolder/);
+  await drag(page, 349);
   await expect(held).toHaveAttribute('data-side', 'back');
   // Обложка — на лице: с оборота её не открыть.
   await expect(page.getByTestId('envelope-open')).toBeHidden();
-  // Немного протянуть и отпустить — ложится обратно оборотом, не боком.
+  // Немного протянуть и отпустить — папка остаётся оборотом (нарисованная — ложится обратно, не боком).
   await drag(page, 60);
   await expect(held).toHaveAttribute('data-side', 'back');
+  await expect(page.getByTestId('envelope-open')).toBeHidden();
   // Правая кнопка — как было (лицом), вещь остаётся в руках (правка автора 10.11).
   await page.mouse.click(683, 384, { button: 'right' });
   await expect(held).toHaveAttribute('data-side', 'front');
@@ -116,13 +135,13 @@ test('щелчок по папке — она в руках: протянуть 
 test('RV-1: папку открывают щелчком в любом месте обложки — как конверт и пломбу', async ({
   page,
 }) => {
-  await page.getByTestId('container-scene').click();
+  await spotTag(page, 'scene').click();
   await expect(page.getByTestId('held')).toHaveAttribute('aria-label', /^Папка «/);
   // Папка долетела до рук — щелчок по ней, а не мимо (мимо — положить).
   await page.waitForTimeout(600);
   const saved = savedPut(page);
   // Середина обложки, левее полосы, за которую тянут.
-  await page.mouse.click(600, 384);
+  await page.mouse.click(...at(page, 600, 384));
   await saved;
   // Открыта — сразу верхний лист в чтении (автор 27.11); под ним листы уже на столе.
   await expect(page.getByTestId('viewer')).toHaveAttribute('data-material', '22');
@@ -144,7 +163,7 @@ async function pull(page: Page, x: number, y: number, dx: number, dy: number) {
 test('OG-B: обложку папки тянут мышью — открыта; за обложку папка не крутится, не дотянули — закрыта; крышку коробки — так же', async ({
   page,
 }) => {
-  await page.getByTestId('container-protocols').click();
+  await spotTag(page, 'protocols').click();
   const held = page.getByTestId('held');
   const sealed = 'Папка «Протоколы опроса»';
   await expect(held).toHaveAttribute('aria-label', sealed);
@@ -310,8 +329,10 @@ test('OPS-A: опись — на планшете на столе отдельн
   const at = must(await grab(page, '04'), 'at');
   await page.mouse.click(at.x, at.y);
   await expect(page.getByTestId('viewer-paper')).toContainText('Опись материалов дела');
-  // Читается одна, не вместе со стартовой стопкой.
-  await expect(page.getByTestId('desk-next')).toBeDisabled();
+  // Читается одна, не вместе со стартовой стопкой: полосы серии нет; опись и так остаётся на
+  // столе — «▼ На стол» у неё нет.
+  await expect(page.getByTestId('desk-run')).toHaveCount(0);
+  await expect(page.getByTestId('desk-keep')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('viewer')).toBeHidden();
   await page.waitForTimeout(600);
@@ -329,9 +350,11 @@ test('RD-A: пакеты из коробки — «следующий пакет
   await expect(held).toHaveAttribute('aria-label', 'Коробка «Личные вещи» · вскрыта');
   await page.getByTestId('unpack-40').dispatchEvent('click');
   await page.getByTestId('bag-open').click();
-  await expect(page.getByTestId('desk-run-count')).toHaveText('Личные вещи · 1 из 7');
+  await expect(page.getByTestId('desk-run-count')).toHaveText('Документ 1 из 7');
   await page.getByTestId('desk-next').click();
-  await expect(page.getByTestId('desk-run-count')).toHaveText('Личные вещи · 2 из 7');
+  await expect(page.getByTestId('desk-run-count')).toHaveText('Документ 2 из 7');
+  // Пакет из коробки возвращается в руки — «▼ На стол» у него нет.
+  await expect(page.getByTestId('desk-keep')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(held).toHaveAttribute('aria-label', /Пакет · Личные вещи/);
 });

@@ -21,7 +21,7 @@
   box-sizing: border-box;
   padding: 4px 10px;
   color: var(--color-dp-lcd-ink);
-  font-family: ui-monospace, Consolas, monospace;
+  font-family: var(--font-mono);
   cursor: default;
 }
 .dp-lcd-top {
@@ -77,11 +77,11 @@
   min-height: 9px;
 }
 
-/* Наведение — тонкая рамка: видно, что нажимается. */
-.dp-active.dp-key:hover,
-.dp-active.dp-soft:hover,
-.dp-active.dp-hs:hover,
-.dp-active:focus-visible {
+/* Рамка — только для клавиатуры: под мышью кнопки и трубка не обводятся (автор 16.12). */
+.dp-active {
+  outline: none;
+}
+:root[data-keys] .dp-active:focus-visible {
   outline: 2px solid var(--color-focus, #f0c040);
   outline-offset: -2px;
   border-radius: 6px;
@@ -132,7 +132,7 @@
 }
 .dp-heard-keys {
   color: var(--color-dp-heard-dim);
-  font-family: ui-monospace, Consolas, monospace;
+  font-family: var(--font-mono);
 }
 .dp-heard-note,
 .dp-hint {
@@ -142,4 +142,40 @@
 .dp-hint {
   text-align: center;
   font-size: 13px;
+}
+
+/* Экранчик на время входящего звонка светится ярче (ART-118, блок A.4). */
+.dp-lcd-ring {
+  background: rgb(214 232 198 / 24%);
+  box-shadow: 0 0 6px rgb(214 232 198 / 30%);
+}
+
+/*
+ * Красный отсвет лампы вызова у нижнего края справа (ART-118, RG-D): эллипс от края, центр на 84 %
+ * ширины, полуоси 27 % ширины и 18 % высоты — в долях экрана, при любом окне он на своём месте.
+ * Над комнатой и затемнением краёв (`.h1-shade`, тот же слой — отсвет идёт в разметке после него),
+ * под листом, вещью и экраном устройства; кнопки (H1, «Блокнот», подсказки) — поверх.
+ */
+.call-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 29;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 27% 18% at var(--call-glow-x, 84%) 100%,
+    rgb(190 28 20 / 45%),
+    rgb(190 28 20 / 33%) 22%,
+    rgb(190 28 20 / 19%) 46%,
+    rgb(190 28 20 / 8%) 70%,
+    rgb(190 28 20 / 2%) 88%,
+    rgb(190 28 20 / 0%)
+  );
+}
+/* Правый нижний угол закрыт панелью поиска или книжкой блокнота — отсвет встаёт у нижнего края
+   левее их (вопрос CN этапа 8, T-41g): звонок заметен и тогда, когда телефон не виден. */
+:root:has(.search-panel) .call-glow {
+  --call-glow-x: calc(100% - var(--search-width) - 14%);
+}
+:root:has(.notebook-open) .call-glow {
+  --call-glow-x: calc(100% - var(--nb-x) - var(--nb-w) - 5%);
 }

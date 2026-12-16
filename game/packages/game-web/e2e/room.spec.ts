@@ -1,4 +1,4 @@
-import { expect, expectErrors, must, test, toWall } from './fixtures.ts';
+import { at, expect, expectErrors, must, test, toWall } from './fixtures.ts';
 
 const scene = (page: import('@playwright/test').Page) => page.getByTestId('scene');
 
@@ -6,8 +6,9 @@ test('старт — вид «Стол»: стол от первого лица,
   await expect(scene(page)).toHaveAttribute('data-view', 'desk');
   // Доска видна сверху экрана, но в 3D (меньше экрана) и не принимает щелчков.
   const board = await page.getByTestId('view-wall').boundingBox();
-  expect(board?.width ?? 9999).toBeLessThan(1366 * 0.8);
-  expect(board?.y ?? 9999).toBeLessThan(768 * 0.15);
+  const v = must(page.viewportSize(), 'окно');
+  expect(board?.width ?? 9999).toBeLessThan(v.width * 0.8);
+  expect(board?.y ?? 9999).toBeLessThan(v.height * 0.15);
 });
 
 test('стрелка вверху — стена, внизу — обратно стол; клавиши ↑ и ↓ дублируют', async ({ page }) => {
@@ -40,8 +41,7 @@ test('в покое стена лежит ровно на экране (без 3
   expect(await page.getByTestId('view-wall').boundingBox()).toEqual({
     x: 0,
     y: 0,
-    width: 1366,
-    height: 768,
+    ...must(page.viewportSize(), 'окно'),
   });
 });
 
@@ -65,7 +65,7 @@ test('стрелки вплотную к краю, подписи видны в�
   await expect(page.getByTestId('nav-up')).toContainText('Стена');
   await toWall(page);
   const down = must(await page.getByTestId('nav-down').boundingBox(), 'down');
-  expect(down.y + down.height).toBe(768);
+  expect(down.y + down.height).toBe(must(page.viewportSize(), 'окно').height);
   await expect(page.getByTestId('nav-down')).toContainText('Стол');
 });
 
@@ -101,8 +101,7 @@ test.describe('с анимацией', () => {
     expect(await page.getByTestId('view-wall').boundingBox()).toEqual({
       x: 0,
       y: 0,
-      width: 1366,
-      height: 768,
+      ...must(page.viewportSize(), 'окно'),
     });
   });
 
@@ -120,13 +119,19 @@ test.describe('с анимацией', () => {
         const sc = document.querySelector('[data-testid="scene"]');
         const out: { z: number; w: number; moving: boolean }[] = [];
         window.dispatchEvent(new KeyboardEvent('keydown', { key: k }));
-        const until = performance.now() + 1000;
-        while (performance.now() < until) {
+        // Не меньше секунды и пока после хода не набралось пять кадров покоя (но не дольше 4 с):
+        // с живыми частями кадр перехода в автотестах (программная отрисовка) идёт дольше 100 мс,
+        // и за ровно одну секунду кадров покоя могло не хватить — счёт мерил бы скорость машины.
+        const from = performance.now();
+        let rest = 0;
+        while (performance.now() < from + 1000 || (rest < 5 && performance.now() < from + 4000)) {
           await new Promise(requestAnimationFrame);
+          const moving = sc?.getAttribute('data-moving') === 'true';
+          rest = moving ? 0 : rest + 1;
           out.push({
             z: Number(/scale\(([\d.]+)\)/.exec(el?.style.transform ?? '')?.[1]),
             w: card?.getBoundingClientRect().width ?? 0,
-            moving: sc?.getAttribute('data-moving') === 'true',
+            moving,
           });
         }
         return out;
@@ -134,16 +139,26 @@ test.describe('с анимацией', () => {
     // Стол → стена: масштаб доски — всё время тот, что со стола (летит только камера).
     const up = await run('ArrowUp');
     for (const f of up) expect(f.z).toBeCloseTo(fit, 3);
+    // Кадры пути могли ещё грузиться (переход ждёт их, T-34l) — дождаться стены.
+    await expect(scene(page)).toHaveAttribute('data-view', 'wall');
+    await expect(scene(page)).toHaveAttribute('data-moving', 'false');
     // У стены приблизились…
-    await page.mouse.move(683, 400);
+    await page.mouse.move(...at(page, 683, 400));
     await page.mouse.wheel(0, -1200);
     await expect
       .poll(async () => zoomOf(await world.getAttribute('style')))
       .toBeGreaterThan(fit * 1.5);
     const mine = zoomOf(await world.getAttribute('style'));
-    // …стена → стол: масштаб перетекает (есть промежуточные значения), а не скачет.
+    // …стена → стол: масштаб перетекает (есть промежуточные значения), а не скачет: по кадрам он
+    // только убывает, и между «своим» и общим видом есть хотя бы два разных промежуточных значения.
+    // Раньше ждали «больше трёх» промежуточных кадров: с кадрами комнаты в автотестах (программная
+    // отрисовка) кадр перехода идёт ~100 мс — за 0,6 с их шесть-семь, и счёт мерил бы скорость
+    // машины; взамен добавлена проверка «только убывает» (скачок назад её не проходит).
     const seen = await run('ArrowDown');
-    expect(seen.filter((f) => f.z > fit * 1.05 && f.z < mine * 0.95).length).toBeGreaterThan(3);
+    const mid = new Set(seen.filter((f) => f.z > fit * 1.05 && f.z < mine * 0.95).map((f) => f.z));
+    expect(mid.size).toBeGreaterThanOrEqual(2);
+    for (let i = 1; i < seen.length; i++)
+      expect(seen[i]?.z ?? 0).toBeLessThanOrEqual((seen[i - 1]?.z ?? 0) + 1e-6);
     expect(seen.at(-1)?.z).toBeCloseTo(fit, 3);
     // Одно движение: полёт кончился — доска на экране уже стоит (без второго движения
     // вдогонку и без скачка в конце: CSS-переход на камере доски накладывался на кадры).
@@ -168,7 +183,7 @@ test('со стола доска видна целиком: приближени
   const world = page.locator('.wall .canvas-world');
   const desk = await world.getAttribute('style');
   await toWall(page);
-  await page.mouse.move(683, 400);
+  await page.mouse.move(...at(page, 683, 400));
   await page.mouse.wheel(0, -1200);
   await expect.poll(() => world.getAttribute('style')).not.toBe(desk);
   await page.keyboard.press('ArrowDown');
@@ -176,7 +191,7 @@ test('со стола доска видна целиком: приближени
   await expect.poll(() => world.getAttribute('style')).toBe(desk);
 });
 
-test('у стены и со стола — одна доска (WB-C): пробка целиком, по центру, с полем; дальше не отдалить', async ({
+test('у стены и со стола — одна доска (WB-C): вся доска на пробке кадра, по центру; дальше не отдалить', async ({
   page,
 }) => {
   const world = page.locator('.wall .canvas-world');
@@ -186,12 +201,16 @@ test('у стены и со стола — одна доска (WB-C): проб�
   expect(await world.getAttribute('style')).toBe(desk);
   const cork = await page.locator('.wall .canvas-surface').boundingBox();
   if (!cork) throw new Error('нет пробки');
-  // Пробка 16:9 на экране 1366×768: поля по 24 px по одной оси, по центру по обеим.
-  expect(Math.min(cork.x, cork.y)).toBeCloseTo(24, 0);
-  expect(1366 - (cork.x + cork.width)).toBeCloseTo(cork.x, 0);
-  expect(768 - (cork.y + cork.height)).toBeCloseTo(cork.y, 0);
+  // Мир доски лежит на пробке кадра комнаты (T-34c): по высоте — доля пробки в кадре (0,737 высоты
+  // окна 16 : 9), по центру по обеим осям; вокруг — рама и стена кадра, а не поле в 24 px, как было
+  // с доской во весь экран.
+  const v = must(page.viewportSize(), 'окно');
+  expect(cork.height / v.height).toBeCloseTo(0.737, 2);
+  expect(cork.y).toBeGreaterThan(24);
+  expect(v.width - (cork.x + cork.width)).toBeCloseTo(cork.x, 0);
+  expect(v.height - (cork.y + cork.height)).toBeCloseTo(cork.y, 0);
   // Колесо «от себя» — доска не мельчает: это и есть самый общий вид.
-  await page.mouse.move(683, 400);
+  await page.mouse.move(...at(page, 683, 400));
   await page.mouse.wheel(0, 2000);
   await page.waitForTimeout(100);
   expect(await world.getAttribute('style')).toBe(desk);

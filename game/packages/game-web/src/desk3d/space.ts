@@ -4,7 +4,7 @@ import { BOARD_SCALE, type Pose, type Room } from '../room/camera.ts';
 /**
  * 3D-стол: three.js в тех же координатах, что CSS-комната (`room/camera.ts`) — пиксели,
  * 1 м = p; только y у three.js вверх. Камера three.js стоит ровно в позе CSS-камеры, поэтому
- * DOM-доска (наша стена) и 3D-стол совпадают без шва.
+ * DOM-доска (наша стена, z = room.wallZ) и 3D-стол совпадают без шва.
  */
 
 /** Точка CSS-мира → three.js. */
@@ -24,6 +24,9 @@ export function syncCamera(cam: PerspectiveCamera, pose: Pose, room: Room) {
   cam.position.set(pose.eye[0], -pose.eye[1], pose.eye[2]);
   cam.rotation.set((-pose.rx * Math.PI) / 180, (pose.ry * Math.PI) / 180, 0, 'YXZ');
   cam.updateProjectionMatrix();
+  // Точка схода ниже середины окна (кадр 16 : 9 стоит у нижнего края окна, `Viewport.oy`).
+  cam.projectionMatrix.elements[9] = (2 * vp.oy) / vp.height;
+  cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
   cam.updateMatrixWorld();
 }
 
@@ -58,6 +61,7 @@ export function screenToWall(
 ): { x: number; y: number } | null {
   ndc.set((sx / room.vp.width) * 2 - 1, -(sy / room.vp.height) * 2 + 1);
   ray.setFromCamera(ndc, cam);
+  wallPlane.constant = -room.wallZ;
   if (!ray.ray.intersectPlane(wallPlane, hit)) return null;
   return {
     x: hit.x / BOARD_SCALE + room.vp.width / 2,
@@ -78,4 +82,11 @@ export function deskToScreen(cam: PerspectiveCamera, room: Room, x: number, z: n
 
 /** Точка на доске (px доски-экрана от левого верхнего угла) → three.js; dz — от стены, px. */
 export const boardPoint = (room: Room, bx: number, by: number, dz = 0) =>
-  css3((bx - room.vp.width / 2) * BOARD_SCALE, (by - room.vp.height / 2) * BOARD_SCALE, dz);
+  css3(
+    (bx - room.vp.width / 2) * BOARD_SCALE,
+    (by - room.vp.height / 2) * BOARD_SCALE,
+    room.wallZ + dz,
+  );
+
+/** Нижний край пробки (px доски-экрана по y): плоскость доски шире пробки — вокруг рама и стена. */
+export const corkBottom = (room: Room) => room.vp.height / 2 + room.corkHalfH / BOARD_SCALE;

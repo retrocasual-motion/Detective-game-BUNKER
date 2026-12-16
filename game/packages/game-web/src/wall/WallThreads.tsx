@@ -81,11 +81,13 @@ export function WallThreads({
             <text
               className="board-thread-label"
               x={(a.x + b.x) / 2}
-              y={(a.y + b.y) / 2 - 8}
+              y={(a.y + b.y) / 2}
+              filter="url(#thread-plate)"
               onPointerDown={(e) => e.stopPropagation()}
               onClick={(e) => onLabelClick(t.id, e)}
             >
-              {t.label}
+              {/* Поля плашки — неразрывными пробелами: подложка рисуется по размеру текста. */}
+              {`\u00a0${t.label}\u00a0`}
             </text>
           )}
         </g>
@@ -93,6 +95,13 @@ export function WallThreads({
     });
   return (
     <svg className="board-threads" aria-hidden="true">
+      {/* Подпись нити TS-A (ART-81): маленькая тёмная плашка на середине нити. */}
+      <defs>
+        <filter id="thread-plate" x="0" y="-0.22" width="1" height="1.44">
+          <feFlood floodColor="#0b0c0e" floodOpacity="0.92" />
+          <feComposite in="SourceGraphic" operator="over" />
+        </filter>
+      </defs>
       {lines(threads)}
       {pulling && (
         <line
