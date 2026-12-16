@@ -508,3 +508,7 @@ NF41-P1. Now move the camera close to the open notebook on the right of this pho
 ```
 NF41-P2. The same camera position, same framing, same light, same notebook, but now several sheets further on: another page is on top. Its bottom corners are worn differently: the left corner has one larger soft dog-ear that was folded and smoothed back flat again, leaving a clear diagonal crease; the right corner is only curled and rounded with two short creases. Other small waves in the paper. The printed grid is perfectly regular: every row and every column has the same height and width over the whole page, no extra lines, no double lines, no narrow rows. On the folded corners the grid lines stay thin and pale, no black scribbles. The page is blank: no writing, no marks, no pen, no hands. Real camera photograph, sharp all over.
 ```
+
+## HW-C7…HW-C9 — строки ярлыков личных вещей, рука Коннора, 16.12.2026
+
+Файлы `hand/nb3_HW-C7.jpg` … `nb3_HW-C9.jpg`, буквы сверены. Промпты и сборка — `design/documents/tech/prompts_46_bag.md`.
