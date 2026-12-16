@@ -1,0 +1,12 @@
+<!doctype html><body style="margin:0"><script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script><script type="module">
+import * as T from 'three';import{RoomEnvironment}from'three/addons/environments/RoomEnvironment.js';
+const R=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});R.setSize(1366,768);document.body.append(R.domElement);const gl=R.getContext();
+const env=new T.PMREMGenerator(R).fromScene(new RoomEnvironment()).texture;
+function tex(s,seed){const c=document.createElement('canvas');c.width=c.height=s;const x=c.getContext('2d');x.fillStyle=`hsl(${seed*47%360},30%,50%)`;x.fillRect(0,0,s,s);for(let i=0;i<400;i++){x.fillStyle=`hsla(${Math.random()*360},30%,${Math.random()*100}%,.3)`;x.fillRect(Math.random()*s,Math.random()*s,s/20,s/20)}const t=new T.CanvasTexture(c);t.anisotropy=4;return t}
+window.run=async(n,tri,size,hand,shadow)=>{const S=new T.Scene();S.environment=env;const L=new T.DirectionalLight(0xffffff,2);L.position.set(3,6,4);S.add(L);if(shadow){R.shadowMap.enabled=true;L.castShadow=true;L.shadow.mapSize.set(1024,1024);}
+ const C=new T.PerspectiveCamera(35,1366/768,.1,100);C.position.set(0,6,7);C.lookAt(0,0,0);const ms=[],seg=Math.round(Math.sqrt(tri/2)),col=Math.ceil(Math.sqrt(n*1.8));let bytes=0;
+ for(let i=0;i<n;i++){const g=new T.TorusKnotGeometry(.3,.12,seg*2,Math.round(seg/2)*2/2);const m=new T.MeshStandardMaterial({map:tex(size,i),roughnessMap:tex(size/2,i+1),normalMap:tex(size/2,i+2)});bytes+=(size*size*4+2*size*size)*4/3;const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;const s=6/col;o.scale.setScalar(s*.9);o.position.set((i%col-col/2+.5)*s,0,(Math.floor(i/col)-n/col/2+.5)*s);S.add(o);ms.push(o)}
+ if(hand){const o=ms[0];o.position.set(0,2.2,2.6);o.scale.setScalar(1.6)}
+ const t=[],p=new Uint8Array(4);for(let i=0;i<14;i++){ms[0].rotation.y+=.1;const a=performance.now();R.render(S,C);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,p);t.push(performance.now()-a)}
+ const r={tris:R.info.render.triangles,calls:R.info.render.calls,first:+t[0].toFixed(0),ms:+t.slice(4).sort((a,b)=>a-b)[5].toFixed(1),vram:Math.round(bytes/1e6)};ms.forEach(o=>{o.geometry.dispose();for(const k of['map','roughnessMap','normalMap'])o.material[k].dispose();o.material.dispose()});return r};window.ok=1;
+</script>
