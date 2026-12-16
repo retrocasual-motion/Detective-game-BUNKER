@@ -1,0 +1,42 @@
+<!doctype html>
+<!--
+  П-01 и П-02: бланк «Ежедневная анкета самооценки» (форма VL-31/A-01), чистый.
+  Шапка, сетка и цвет — как у бланков объекта (акт 11, заявка 26 п. 1; ART-150). Устройство — по настоящей шкале Эдмонтона (ESAS-r, AHS 07903):
+  лист на день, строка на признак, ряд делений, одна отметка в строке. Рука, отметки и износ — design/tools/doc_aging/p01/forms_make.py
+  (места — рамки data-keep). Факты: L982 (строки и шесть шкал), 08 п. 7.4 («сдаётся до 20:00»).
+-->
+<html lang="ru"><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#fff}
+  .page{position:relative;width:794px;height:1123px;box-sizing:border-box;padding:84px 70px 60px 78px;font-family:Arial,"Liberation Sans",sans-serif;color:#3a3a3a}
+  .hdr{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #3a3a3a;padding-bottom:6px}
+  .brand{font-weight:700;letter-spacing:5px;font-size:15px}
+  .formno{font-size:10px;letter-spacing:1px}
+  h1{font-size:20px;letter-spacing:2.4px;text-align:center;margin:26px 0 22px;font-weight:700}
+  .row{display:flex;gap:18px}
+  .f{position:relative;border-bottom:1px solid #6a6a6a;height:44px}
+  .lbl{position:absolute;left:0;top:0;font-size:9px;text-transform:uppercase;letter-spacing:.8px;color:#555}
+  .note{font-size:11.5px;line-height:17px;margin:24px 0 18px;color:#444}
+  table{border-collapse:collapse;width:100%;table-layout:fixed}
+  th{font-size:11px;font-weight:400;color:#555;height:20px;padding:0}
+  td{border:1px solid #6a6a6a;height:62px;padding:0}
+  td.n{border-left:0;font-size:14px;letter-spacing:.3px;padding-left:2px}
+  .box{position:relative;border:1px solid #6a6a6a;margin-top:30px;padding:22px 10px 10px}
+  .box .lbl{left:8px;top:6px}
+  .ln{height:46px;border-bottom:1px solid #9a9a9a}
+  .foot{display:flex;justify-content:space-between;font-size:10.5px;color:#555;margin-top:16px}
+</style></head>
+<body><div class="page L-print">
+  <div class="hdr"><div class="brand">VAULTLINE</div><div class="formno">Форма VL-31/A-01</div></div>
+  <h1>ЕЖЕДНЕВНАЯ АНКЕТА САМООЦЕНКИ</h1>
+  <div class="row"><div class="f" style="flex:.35" data-keep="day"><span class="lbl">День</span></div><div class="f" style="flex:1" data-keep="name"><span class="lbl">Имя</span></div></div>
+  <div class="note">Поставьте по одной галочке на каждой шкале: 1 — самый низкий уровень, 10 — самый высокий.</div>
+  <table><colgroup><col style="width:146px"></colgroup><tbody id="t"></tbody></table>
+  <div class="box"><span class="lbl">Что хотите добавить</span><div class="ln" data-keep="add1"></div><div class="ln" data-keep="add2"></div></div>
+  <div class="foot"><span>Сдать координатору до 20:00.</span></div>
+</div>
+<script>
+  const S=['Сон','Настроение','Тревога','Усталость','Общение','Аппетит'];
+  t.innerHTML='<tr><th></th>'+[...Array(10)].map((_,i)=>`<th>${i+1}</th>`).join('')+'</tr>'+S.map((n,r)=>`<tr><td class="n">${n}</td>`+[...Array(10)].map((_,i)=>`<td data-keep="c${r}_${i+1}"></td>`).join('')+'</tr>').join('');
+  document.fonts.ready.then(()=>document.body.dataset.ready='1');
+</script></body></html>
