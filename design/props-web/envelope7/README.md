@@ -94,3 +94,56 @@ rectangular heavy brown kraft paper envelope, landscape, about 23 x 16 cm».
   текст на вещи. И то и другое — по слову автора.
 - Оценка Claude: E6 — работает (отличается формой, говорит «диск», остаётся в семье бюро, канон 52 не меняется). E5 — работает
   с оговоркой: бюро видно, диск — только из строки на наклейке.
+
+## Модель E5 (16.12): выбор автора и что сделано
+
+Автор: «давай E5. Убери только подпись под наклейкой „Опечатано“, там она не нужна, а подпись, которая на вещественных
+доказательствах на стикере, сделай нормальную, а не закорючку. Там у нас есть принятая подпись детектива». Рекомендация Claude
+(E6) не взята.
+
+- **Вид:** крафт 229 × 154 мм, клапан 34,5 мм на обороте; на лице — надпись маркером и наклейка бюро Ф. ВД-1 (90 × 51 мм) в
+  правом нижнем углу; на обороте — одна лента бюро 21 × 109 мм поперёк края клапана, без росчерка.
+- **Подпись на наклейке** — принятая подпись Коннора `probes/doc_aging/signatures/connor_sig_C1-4.png` («Б. Коннор», выбор
+  автора 11.12, SIG-C1 в `design/documents/nb3/HAND_PROMPTS.md`), ширина 30 мм.
+- **Надпись маркером** — рукой Коннора: NB3 по образцу его руки `probes/doc_aging/hand/nb3_HW-C2.jpg`, кадр `gen/EH-1.jpg`
+  (три строки, взята верхняя), длина на конверте 160 мм, штрих ≈ 1,6 мм.
+- **Бумага** — фото NB3 без надписей: `gen/EF-1.jpg` (лицо), `EF-2.jpg` (оборот с клапаном), `EF-3.jpg` (раскрытый пустой:
+  нутро клапана с клеевой полосой, сорванные волокна под клапаном). ULTRA, по одной попытке.
+- **Наклейка и лента** — из исходников бюро, как на коробах: бумага `evidencebox/gen/EBF-6b.jpg`, знак бюро, Bahnschrift;
+  лента — фото `EBF-5b.jpg`, надпись «ОПЕЧАТАНО · ОКРУЖНОЕ БЮРО РАССЛЕДОВАНИЙ» вёрсткой.
+- **Файлы:** `envelope7.js` (модель), `envelope7_view.html` (просмотр при белом свете), `tools/make_maps.py` (карты →
+  `probes/3d/envelope7/maps/envelope7.json`, 3,7 МБ). Рабочая копия — `probes/3d/desk_demo/dev52/`.
+- **Вскрытие:** `setOpen(k)` — лента рвётся по краю клапана, клапан откидывается вверх (0…0,72), диск вынут и бумага опадает
+  (0,72…1). Под клапаном — бумага со следом клея с кадра EF-3.
+
+Промпты NB3:
+
+- EF-1 (вложение — набросок E5): «Texture reference photo, strictly top-down orthographic view, 3:2 landscape. The same heavy
+  brown kraft paper envelope as the left one in Image 1 (front face, about 229 x 162 mm, landscape), lying flat on a neutral
+  mid-grey seamless background… completely BLANK: no writing, no marker, no label, no sticker, no tape… one compact disc in a
+  paper sleeve inside… soft and barely visible round swelling, no sharp ring…».
+- EF-2 (тем же чатом): «Now show the BACK side of this same envelope, as if it was flipped over left to right… closing flap
+  along the whole top long edge: a straight-edged flap with slightly rounded lower corners, about 45 mm deep, glued shut flat…
+  side seams and the bottom seam… Completely BLANK…».
+- EF-3 (тем же чатом): «…OPENED and EMPTY: the flap has been peeled open and is folded all the way up, lying flat above the
+  envelope body… band of old dried gum along its outer edge… matching band of torn paper fibres and dried gum residue… No disc
+  inside…».
+- EH-1 (новый чат, вложение — образец руки Коннора): «…The same man wrote one short line three times… thick black permanent
+  marker with a bullet tip… exactly: "Прил. 7 · Сервер VL-31"… his handwriting from Image 1… no retracing, no underline…».
+
+Проверено 16.12 (белый свет, кадры 1600 × 1000): лицо, оборот, наклейка крупно, вид под углом, скользящий вид, вскрытие 0,3 /
+0,72 / 1 — ошибок страницы нет; шапка наклейки, «Дело № 09-1128», «Содержимое: Диск CD-R · 1 шт.», «Изъял: Б. Коннор»
+читаются; на ленте росчерка нет.
+
+Не сделано и расхождения:
+
+- В комнату (`lite.html`), в прогрев и в артефакт конверт не подключён — ждёт приёма вида автором. Движение вскрытия по кадрам
+  подряд не снималось (три положения).
+- Круг диска на бумаге виден целиком (и след ступицы в центре) — так вышло у генератора, в цвете приглушено.
+- Строка «Содержимое: Диск CD-R · 1 шт.» — новый текст на вещи, оставлен по наброску E5; автор его отдельно не подтверждал.
+- По настоящим правилам опечатывания ленту клеят вдоль всего края клапана и подписывают инициалами с датой; короткая полоса
+  поперёк клапана без подписи — упрощение, принятое автором с набросом E5.
+- Следствия для игры (в общее задание VS Code, не сделано): конверт 229 × 154 мм вместо 162 × 114; клапан и лента на обороте
+  — игрок переворачивает конверт; строки «Дело № 09-1128» на лице отдельной нет, она в наклейке.
+- Файл игрока 52 («заклеен») про ленту бюро не говорит — правка только по слову автора.
+- На ярлыках коробов и пакета банка в демо подпись Коннора — росчерк-заглушка; замена на принятую подпись — отдельным словом.
