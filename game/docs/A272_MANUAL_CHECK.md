@@ -228,6 +228,11 @@
 Запуск — как выше (`pnpm dev`), медиа — папка `E:/Projects/bunker-media` рядом с репозиторием. Отчёт прогона —
 `vscode-tasks/VISUAL_RUN_REPORT.md`.
 
+Эти же пункты и выборы прогона — страницей с галочками и комментариями:
+https://claude.ai/artifact/W8gSZNrc2LBLPjfeip3YN4 (на диске — `vscode-tasks/VISUAL_RUN_CHECKLIST.html`). Страница
+собирается из этого раздела и из «Списка для проверки автором» отчёта: после правки пунктов её пересобрать —
+`.planning/2026-12-11-visual-run/checklist/build.py`.
+
 ### VR-1. Шрифты и заглушки (FONTS_STUBS_TASK)
 
 - [ ] VR-1.1 Кнопки, меню, подписи стола — узкий гротеск (Roboto Condensed); в ОС компьютера, ноутбука, телефона,
