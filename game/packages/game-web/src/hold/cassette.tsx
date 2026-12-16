@@ -224,7 +224,16 @@ function Player({ part, onPart }: { part: Part | null; onPart: (p: Part) => void
       if (down && part !== 'keys') onPart('keys');
     },
     press: act,
-    grab: (hit, ev) => (dev?.userData.sliderFromHit(hit) ? slide(ev) : null),
+    grab: (hit, ev) => {
+      const ud = dev?.userData;
+      if (!ud?.sliderFromHit(hit)) return null;
+      // Ползунок ещё не вернулся после нажатия у стрелки (T-50): он стоит под указателем на том же
+      // месте прорези, у той же стрелки. Это снова нажатие «перемотка», а не «взяли ползунок» —
+      // иначе второе быстрое нажатие с удержанием ленту не мотало бы.
+      const side = ud.keyFromHit(hit);
+      if (side && ud.keyDepth(side) > 0.05) return null;
+      return slide(ev);
+    },
     part: (hit) => part !== 'date' && inWindow(hit),
     body: (hit) => {
       if (part !== 'date' && inWindow(hit)) onPart('date');

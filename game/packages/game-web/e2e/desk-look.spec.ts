@@ -1,5 +1,14 @@
 import type { Page } from '@playwright/test';
-import { deskSettled, expect, roomShown, savedPut, spotTag, takeDevice, test } from './fixtures.ts';
+import {
+  deskSettled,
+  expect,
+  must,
+  roomShown,
+  savedPut,
+  spotTag,
+  takeDevice,
+  test,
+} from './fixtures.ts';
 
 /**
  * Вид вещей стола (прогон, этап 6; T-38): изъятые устройства лежат моделями — теми же, что в руках;
@@ -164,8 +173,12 @@ test.describe('папки дела (прогон, этап 7; T-39)', () => {
   }) => {
     test.setTimeout(300_000);
     const maps = await has(page, '/api/prop/casefolder/low/back_a.webp');
-    // Без видеокарты (так идут эти проверки) папки на столе рисует игра, как раньше.
-    await expect(canvas(page)).toHaveAttribute('data-folders', 'code', { timeout: 60_000 });
+    // Без видеокарты (так идут эти проверки) папки на столе рисует игра, как раньше; на видеокарте
+    // (`E2E_GPU=1`, T-48) — сразу модели.
+    const gpu = process.env.E2E_GPU === '1';
+    await expect(canvas(page)).toHaveAttribute('data-folders', gpu && maps ? 'model' : 'code', {
+      timeout: 60_000,
+    });
     // Модели на столе — настройкой разработки; места, бирки и щелчок по папке — прежние.
     await page.evaluate(() => localStorage.setItem('bunker.deskModels', '1'));
     await page.reload();
@@ -232,5 +245,24 @@ test.describe('папки дела (прогон, этап 7; T-39)', () => {
     const after = await check();
     expect(after.x).toBeCloseTo(before.x, 4);
     expect(after.z).toBeCloseTo(before.z, 4);
+
+    // Раскрытую папку берут мышью (T-49): нажатие на свободную часть обложки — её, а не «мимо».
+    // У папки-модели объём для мыши когда-то оставался пустым: листы на ней брались, сама — нет.
+    const at = must(
+      await page.evaluate(() =>
+        (
+          window as unknown as { __desk: { grab(id: string): { x: number; y: number } | null } }
+        ).__desk.grab('folder:scene'),
+      ),
+      'точка папки',
+    );
+    await page.mouse.move(at.x, at.y);
+    await page.mouse.down();
+    expect(
+      await page.evaluate(() =>
+        (window as unknown as { __desk: { lastDown(): string | null } }).__desk.lastDown(),
+      ),
+    ).toBe('folder:scene');
+    await page.mouse.up();
   });
 });
