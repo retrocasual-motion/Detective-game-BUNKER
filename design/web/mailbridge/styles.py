@@ -106,7 +106,15 @@ C5 = (f'<style>{C5c}</style><div class="g"><div class="s"><div class="t">{LOGO}<
 C5L = (f'<style>{C5c}.l{{position:absolute;left:0;top:0;bottom:0;width:560px;background:#2A7AE2;overflow:hidden}}.l p{{position:absolute;left:52px;top:60px;color:#fff;font:32px/1.35 "Segoe UI Light","Segoe UI"}}.x{{position:absolute;left:622px;top:78px;width:386px}}.x .lg{{font-size:44px;display:block;margin-bottom:34px}}</style>'
        f'<div class="l"><p>{FREE}</p>{svg(bridge(560, 380, 130, 430, 290, 70, "rgba(255,255,255,.8)", 1.5), 560, 380, "position:absolute;left:0;bottom:0")}</div><div class="x">{LOGO}{FIELDS}</div>')
 
-P = {'C1': (A3_P, B1), 'C2': (C2, C2L), 'C3': (C3, C3L), 'C4': (C4, C4L), 'C5': (C5, C5L)}
+# ── C6 = C1 + C2 (автор 16.12): цвета, шапка и выделение — C1; значки и полоса над письмом — C2 ──
+C6c = CSS + R + """.h{height:60px;display:flex;align-items:center;padding:0 22px;background:linear-gradient(90deg,#fff 20%,#d9ebff 62%,#a9d0fb);border-bottom:1px solid #b5d0ee}.h div{margin-left:auto}
+.g{display:grid;grid-template-columns:196px 344px 1fr;height:505px}.s{padding:14px 0 0 8px}.s span{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:5px 0 0 5px;color:#1a5fb8}.s .on{background:#dcebfd;color:#153f78;font-weight:bold}
+.c{border:solid #c8d9ec;border-width:0 1px;background:#fbfdff}.r{height:56.1px;padding:0 12px;border-bottom:1px solid #e3ebf5}.r u{color:#5b6675}.r i{color:#6d7a8a}.r.on{background:linear-gradient(#e4f0ff,#cde2fb);box-shadow:inset 4px 0 #2A7AE2}
+.m{background:linear-gradient(#fbfdff,#dcebfb);border-bottom:1px solid #b5d0ee;padding:17px 28px 16px;color:#55677d;line-height:1.5}.m h1{font:24px/1.25 Tahoma;color:#1d4f94;margin-bottom:6px}.b{font-size:18px;line-height:1.55;padding:24px 28px}"""
+C6 = (f'<style>{C6c}</style><div class="h">{LOGO}<div>{WHO}</div></div><div class="g"><div class="s"><span class="on">{ic("in")}Входящие 9</span><span>{ic("out")}Отправленные 3</span></div>'
+      f'<div class="c">{rows(ic("mail", 26))}</div><div class="p"><div class="m"><h1>{LET}</h1>От кого: {FROM}<br>Кому: {ME}<br>21.09.2009</div><div class="b">{BODY}</div></div></div>')
+
+P = {'C1': (A3_P, B1), 'C2': (C2, C2L), 'C3': (C3, C3L), 'C4': (C4, C4L), 'C5': (C5, C5L), 'C6': (C6, B1)}
 if __name__ == '__main__':
     S = MEDIA.parent / 'Detective-game-BUNKER/.preview/web/mailbridge-style'; S.mkdir(parents=True, exist_ok=True)
     only = sys.argv[1:] or list(P)
