@@ -1,16 +1,28 @@
 import type { Page } from '@playwright/test';
-import { expect, expectErrors, must, STRIP, sheet, takeDevice, test, toWall } from './fixtures.ts';
+import {
+  expect,
+  expectErrors,
+  leavePc,
+  must,
+  STRIP,
+  sheet,
+  takeDevice,
+  test,
+  toWall,
+  units,
+} from './fixtures.ts';
 
 /**
  * Основа интерфейса H1 (ART-79…ART-81; vscode-tasks/UI_S11_TASK.md, блоки A–C): кнопки по углам и
  * скобки, наведение на вещь, строка сохранения, путь «ESC Стол / вещь» и подсказки мыши.
  */
 
-/** Единица интерфейса: кадр 1280×720 (theme/h1.css, --u). */
-const unit = (page: Page) => {
-  const vp = must(page.viewportSize(), 'окно');
-  return { vp, u: Math.min(vp.width / 1280, vp.height / 720) };
-};
+/**
+ * Единица интерфейса (theme/h1.css, --u): 0,7 единицы кадра 1280×720, не меньше 0,8 px. Тесты
+ * размеров переписаны под неё (T-60, правка автора 16.12: интерфейс мельче на треть) — прежде
+ * мерили единицей кадра.
+ */
+const unit = (page: Page) => units(page);
 
 /** Цвет скобок кнопки (слой ::after) или null, если скобок нет. */
 const bracket = (page: Page, id: string) =>
@@ -79,7 +91,10 @@ test('H1: кнопки — на строках сверху и снизу; ск�
   await expect(page.getByTestId('notebook-tab')).toBeVisible();
 });
 
-test('H1: навели на вещь стола — белые уголки и выноска с именем; всплывающей подсказки браузера нет; у лампы выноски нет', async ({
+// Переписан (T-60, правка автора 16.12: «рамки, подписи, стрелочки — всё убрать»): прежде уголки и
+// выноска имени показывались под мышью. Теперь под мышью вещь ничем не помечена, а игроку с
+// клавиатуры (Tab) уголки и имя остаются.
+test('H1: под мышью вещь стола ничем не помечена; с клавиатуры (Tab) — белые уголки и выноска с именем; подсказки браузера нет; у лампы выноски нет', async ({
   page,
 }) => {
   const spot = page.getByTestId('container-personal');
@@ -90,7 +105,24 @@ test('H1: навели на вещь стола — белые уголки и �
   const lead = spot.locator('.h1-lead');
   await expect(corners).toHaveCSS('opacity', '0');
   await expect(lead).toHaveCSS('opacity', '0');
+  // Мышь: ни уголков, ни имени, ни контура.
   await spot.hover();
+  await page.waitForTimeout(300);
+  await expect(corners).toHaveCSS('opacity', '0');
+  await expect(lead).toHaveCSS('opacity', '0');
+  await expect(spot).toHaveCSS('outline-style', 'none');
+  // Щёлкнули вещь мышью и вернулись клавишей Esc — уголки у неё не всплывают (фокус остался на
+  // вещи, и браузер считает его «клавиатурным»: так они всплывали у последней нажатой вещи).
+  const monitor = page.getByTestId('computer-monitor');
+  await monitor.click();
+  await expect(page.getByTestId('pc-desktop')).toBeVisible();
+  await leavePc(page);
+  await page.waitForTimeout(300);
+  await expect(monitor.locator('.h1-corners')).toHaveCSS('opacity', '0');
+  await expect(monitor.locator('.h1-lead')).toHaveCSS('opacity', '0');
+  // Клавиатура: Tab — и у выбранной вещи уголки и имя.
+  await page.keyboard.press('Tab');
+  await spot.focus();
   await expect(corners).toHaveCSS('opacity', '1');
   await expect(lead).toHaveCSS('opacity', '1');
   const name = lead.locator('.h1-lead-name');
@@ -100,14 +132,28 @@ test('H1: навели на вещь стола — белые уголки и �
   );
   // Красная точка выноски.
   await expect(lead.locator('.h1-lead-dot')).toHaveCSS('background-color', 'rgb(196, 34, 34)');
-  // Ушли — погасло.
+  // Взялись за мышь — погасло.
   await page.mouse.move(5, 300);
+  await page.mouse.move(8, 304);
   await expect(corners).toHaveCSS('opacity', '0');
-  // Лампа: уголки есть, выноски с именем нет.
+  await expect(lead).toHaveCSS('opacity', '0');
+  // Лампа (цепочка, плафон, ножка): уголки есть, выноски с именем нет.
   const lamp = page.locator('.desk-spot', { has: page.locator('.h1-corners') }).filter({
     hasNot: page.locator('.h1-lead'),
   });
-  await expect(lamp).toHaveCount(1);
+  await expect(lamp).toHaveCount(3);
+  for (const k of [0, 1, 2]) await expect(lamp.nth(k)).toHaveAttribute('data-testid', /^lamp-/);
+});
+
+test('T-60: лампа гаснет и зажигается щелчком по самой лампе — по плафону и по ножке', async ({
+  page,
+}) => {
+  const scene = page.getByTestId('scene');
+  await expect(scene).toHaveAttribute('data-lamp', 'on');
+  await page.getByTestId('lamp-shade').click();
+  await expect(scene).toHaveAttribute('data-lamp', 'off', { timeout: 60_000 });
+  await page.getByTestId('lamp-foot').click();
+  await expect(scene).toHaveAttribute('data-lamp', 'on', { timeout: 60_000 });
 });
 
 test('ST-3: изменение сохранилось — «Сохранено» внизу слева гаснет само; сбой — «Не сохранено — нет связи [Повторить]», «Повторить» сохраняет', async ({

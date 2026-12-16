@@ -6,6 +6,7 @@
  * тестами). Строки меряет сам блокнот — тем же шрифтом и той же шириной, что у записи.
  */
 import { NOTEBOOK_MAX } from '@bunker/shared';
+import { frameUnit, uiUnit } from '../theme/unit.ts';
 
 /** Строк на странице — как на фото (`notebook_page.png`). */
 export const PAGE_LINES = 17;
@@ -51,18 +52,23 @@ export const SIZE_DEFAULT = 1;
  */
 export const shiftOf = (k: number) => 1 - BASELINE - 0.5 - ((HAND.ascent - HAND.descent) / 2) * k;
 
+/** Высота книжки — доля окна (не выше 68 % высоты и 50 % ширины) и отступ от правого края. */
+export const BOOK_H = { vh: 0.68, vw: 0.5 } as const;
+export const BOOK_RIGHT = 0.012;
+
 /** Где книжка на экране (как в стилях): высота, ширина страницы и обложки, шаг строки, поля. */
 export function bookBox(vw: number, vh: number) {
-  const u = Math.min(vw / 1280, vh / 720);
-  const h = Math.min(0.8 * vh, 0.58 * vw);
+  // Дуга прихода — в единицах кадра; низ книжки — над строкой кнопок, в единицах интерфейса.
+  const u = frameUnit(vw, vh);
+  const h = Math.min(BOOK_H.vh * vh, BOOK_H.vw * vw);
   return {
     u,
     h,
     w: (h * PAGE.w) / PAGE.h,
     coverW: (h * COVER.w) / COVER.h,
     line: (h * PAGE.step) / PAGE.h,
-    right: 0.0547 * vw,
-    bottom: 52 * u,
+    right: BOOK_RIGHT * vw,
+    bottom: 52 * uiUnit(vw, vh),
   };
 }
 
@@ -131,9 +137,18 @@ export function firstAtLine(len: number, lineAt: (k: number) => number, line: nu
 
 // ── Появление AR-C2: по дуге из-за правого нижнего края ──
 
-/** Приход, мс; уход идёт той же дугой обратно в полтора раза быстрее (0,3 с). */
+/** Приход, мс. */
 export const ARRIVE_MS = 450;
-export const LEAVE_MS = 300;
+/**
+ * Уход, мс (правка автора 16.12, T-60): та же дуга, но своим ходом. Прежде уход был приходом
+ * задом наперёд в полтора раза быстрее: первую треть книжка почти стояла, потом за 0,1 с
+ * вылетала за край — читалось как «пропала». Теперь она трогается сразу и разгоняется.
+ */
+export const LEAVE_MS = 420;
+/** Разгон ухода: удаление от места — время в этой степени. */
+export const LEAVE_POW = 1.6;
+/** Листание страницы, мс: лист поворачивается вокруг корешка. */
+export const FLIP_MS = 280;
 /** «Меньше движения»: только проявление и исчезновение. */
 export const FADE_MS = 150;
 /** Наклон в начале дуги, градусы по часовой. */
@@ -146,19 +161,54 @@ export const smoother = (t: number) => t * t * t * (t * (6 * t - 15) + 10);
  * наклон — градусы. Числа — из макета `notebook_AR-C2_final2.gif`.
  */
 export function arcAt(t: number): { dx: number; dy: number; rot: number } {
-  const e = smoother(Math.min(1, Math.max(0, t)));
+  return arcPose(1 - smoother(unit(t)));
+}
+
+const unit = (t: number) => Math.min(1, Math.max(0, t));
+
+/** Книжка на дуге по удалению от места: 0 — лежит на месте, 1 — за правым нижним краем. */
+export function arcPose(away: number): { dx: number; dy: number; rot: number } {
+  const s = unit(away);
   return {
-    dx: Math.sin(((1 - e) * Math.PI) / 2) * 560,
-    dy: (1 - e) ** 2 * 320,
-    rot: (1 - e) * ARC_TILT,
+    dx: Math.sin((s * Math.PI) / 2) * 560,
+    dy: s ** 2 * 320,
+    rot: s * ARC_TILT,
   };
+}
+
+/** Удаление книжки от места на приходе: `t` — доля времени прихода. */
+export const arriveAway = (t: number) => 1 - smoother(unit(t));
+/** Удаление книжки от места на уходе: `t` — доля времени ухода. */
+export const leaveAway = (t: number) => unit(t) ** LEAVE_POW;
+/** Доля времени ухода, на которой книжка удалена на `away` (уходит с того места, где была). */
+export const leaveTimeAt = (away: number) => unit(away) ** (1 / LEAVE_POW);
+/** Доля времени прихода, на которой книжка удалена на `away` (вернули посреди ухода). */
+export function arriveTimeAt(away: number): number {
+  const s = unit(away);
+  let lo = 0;
+  let hi = 1;
+  for (let k = 0; k < 30; k++) {
+    const mid = (lo + hi) / 2;
+    if (arriveAway(mid) > s) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
 }
 
 /** Кадры дуги для анимации браузера: `u` — точек экрана в единице кадра. */
 export function arcFrames(u: number, steps = 30): { offset: number; transform: string }[] {
+  return frames(u, steps, arriveAway);
+}
+
+/** Кадры ухода: с места — за край, с разгоном. */
+export function leaveFrames(u: number, steps = 30): { offset: number; transform: string }[] {
+  return frames(u, steps, leaveAway);
+}
+
+function frames(u: number, steps: number, away: (t: number) => number) {
   return Array.from({ length: steps + 1 }, (_, i) => {
     const t = i / steps;
-    const { dx, dy, rot } = arcAt(t);
+    const { dx, dy, rot } = arcPose(away(t));
     return {
       offset: t,
       transform: `translate(${(dx * u).toFixed(2)}px, ${(dy * u).toFixed(2)}px) rotate(${rot.toFixed(3)}deg)`,

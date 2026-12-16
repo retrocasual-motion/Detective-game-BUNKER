@@ -18,7 +18,7 @@ import { screenToWorld } from '../canvas/math.ts';
 import { watchGl } from '../glLost.tsx';
 import { usePileLook } from '../hold/casefolder/pileLook.ts';
 import type { Pose, Room } from '../room/camera.ts';
-import { type DeskObject, envelopeSpot, stackSpot } from '../room/decor.ts';
+import { type DeskObject, envelopeSpot, folderLayer, stackSpot } from '../room/decor.ts';
 import { shownCamera, useGame } from '../store.ts';
 import {
   DEVICE_KIND,
@@ -89,7 +89,12 @@ export function DeskLayer({
     )
       .map((c) => {
         const at = s.folderAt?.[c.id];
-        return at ? `${c.id}@${at.x},${at.z},${at.rot},${at.layer}` : c.id;
+        if (at) return `${c.id}@${at.x},${at.z},${at.rot},${at.layer}`;
+        // Не двигали — своё место; оно зависит от порядка, в котором папки раскрывали (T-61).
+        // Ближняя к игроку «книга» лежит на дальних: слой — по месту (все на одном слое лежали в
+        // одной плоскости).
+        const spot = stackSpot(c.id, s.opened) ?? [0, 0];
+        return `${c.id}@${spot[0]},${spot[1]},0,${folderLayer(spot)}`;
       })
       .join('|');
   });
@@ -98,13 +103,12 @@ export function DeskLayer({
       foldersKey
         ? foldersKey.split('|').map((k) => {
             const [id = '', at] = k.split('@');
-            const [x, z, rot, layer] = at ? at.split(',').map(Number) : [];
-            const spot = stackSpot(id as ContainerId) ?? [0, 0];
+            const [x = 0, z = 0, rot, layer] = at ? at.split(',').map(Number) : [];
             return {
               id: `${FOLDER_PREFIX}${id}`,
               label: CONTAINERS.find((c) => c.id === id)?.label ?? id,
-              x: x ?? spot[0],
-              z: z ?? spot[1],
+              x,
+              z,
               rot: rot ?? 0,
               layer: layer ?? -1,
             };
@@ -204,17 +208,21 @@ export function DeskLayer({
     const c = CONTAINERS.find((cc) => cc.files.includes(id));
     // Папку двигали — стопка ложится на неё там, где она теперь (папка — сама вещь, сдвиг листа — тот
     // же, что от своего места).
-    const moved = c ? useGame.getState().state?.folderAt?.[c.id] : undefined;
-    if (moved) return { x: moved.x, z: moved.z };
+    const st = useGame.getState().state;
+    const moved = c ? st?.folderAt?.[c.id] : undefined;
+    // Листы папки лежат на её задней обложке (сдвиг — свой, `Desk.tsx`).
+    const book = !!c && FOLDER_IDS.has(c.id);
+    if (moved) return { x: moved.x, z: moved.z, book };
     const at = stackSpot(
       id === INVENTORY_ID ? 'inventory' : START_STACK.includes(id) ? 'start' : (c?.id ?? null),
+      st?.opened,
     );
-    return at ? { x: at[0], z: at[1] } : null;
+    return at ? { x: at[0], z: at[1], book } : null;
   };
   const spillFrom = (id: string) => {
     const c = CONTAINERS.find((cc) => containerContents(cc).includes(id));
     if (!c) return null;
-    const [x, z] = envelopeSpot(c.id);
+    const [x, z] = envelopeSpot(c.id, useGame.getState().state?.opened);
     return { x, z };
   };
 

@@ -1,5 +1,13 @@
 import type { Page } from '@playwright/test';
-import { answerWithNewspaper, bringIntoView, expect, fillVerdict, must, test } from './fixtures.ts';
+import {
+  answerWithNewspaper,
+  bringIntoView,
+  expect,
+  fillVerdict,
+  must,
+  test,
+  units,
+} from './fixtures.ts';
 
 const folder = (page: Page) => page.getByTestId('verdict-folder');
 const question = (page: Page) => page.getByTestId('verdict-question');
@@ -222,8 +230,8 @@ test('PN-A, RV-41, RV-42: панель заключения не закрыва�
   // Тёмная панель слева между строками кнопок (PN-A): кнопки игры под мышью — сами кнопки.
   for (const id of ['menu-tab', 'search-tab', 'notebook-tab', 'nav-up'])
     expect(await under(id), id).toBe('сама');
-  const vp = must(page.viewportSize(), 'окно');
-  const u = Math.min(vp.width / 1280, vp.height / 720);
+  // Панель заключения — в единицах кадра: форма осталась прежнего размера (T-60).
+  const { vp, u0: u } = units(page);
   const panel = must(await folder(page).boundingBox(), 'панель');
   expect(Math.abs(panel.x - 16 * u)).toBeLessThan(2);
   expect(Math.abs(panel.width - 364 * u)).toBeLessThan(2);

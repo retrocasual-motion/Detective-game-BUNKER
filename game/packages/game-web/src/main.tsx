@@ -5,6 +5,7 @@ import { warnStubs } from './media/stubs.ts';
 import { Gate } from './menu/Login.tsx';
 import { initMotion } from './motion.ts';
 import { loadFonts } from './theme/fonts.ts';
+import { initKeys } from './theme/keys.ts';
 import './theme/fonts.css';
 import './theme/tokens.css';
 import './app.css';
@@ -12,6 +13,7 @@ import './theme/h1.css';
 
 initMotion();
 initInput();
+initKeys();
 if (import.meta.env.DEV) warnStubs();
 
 const root = document.getElementById('root');

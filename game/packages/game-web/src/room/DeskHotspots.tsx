@@ -20,7 +20,7 @@ const ON_TOP = new Set(['bank-box']);
  * Вещи, чья зона щелчка — под остальными: клавиатура повёрнута, её прямоугольник шире её самой и
  * накрывал ручку 49 (UX-10).
  */
-const UNDER = new Set(['keyboard']);
+const UNDER = new Set(['keyboard', 'lamp', 'lamp-foot']);
 const layer = (key: string) => (UNDER.has(key) ? 0 : ON_TOP.has(key) ? 2 : 1);
 
 /** Дисковод не принял диск (нет связи, движок отказал) — коротко, на самом дисководе (UX-11). */
@@ -212,6 +212,11 @@ export function DeskHotspots({
                 lampPulled.current = false;
                 return;
               }
+              // Щелчок по самой лампе — тот же рывок цепочки: свет меняется, цепочка качается.
+              if (h?.kind === 'lamp-body') {
+                lampTug();
+                return;
+              }
               if (h?.kind === 'computer') setComputerOpen(true);
               else if (h?.kind === 'deskphone') useGame.getState().setDeskPhone(true);
               else if (h?.kind === 'disc') {
@@ -232,7 +237,7 @@ export function DeskHotspots({
           >
             {/* Наведение (H1, ART-79): белые уголки с тёмной подкладкой и имя вещи на выноске. */}
             <span className="h1-corners" aria-hidden="true" />
-            {o.label && o.hotspot.kind !== 'lamp' && (
+            {o.label && o.hotspot.kind !== 'lamp' && o.hotspot.kind !== 'lamp-body' && (
               <span
                 className={`h1-lead${r.left + r.width / 2 > window.innerWidth * 0.7 ? ' h1-lead-left' : ''}`}
                 aria-hidden="true"

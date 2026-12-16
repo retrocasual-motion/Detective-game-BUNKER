@@ -111,6 +111,17 @@ export function must<T>(v: T | null | undefined, what = 'значение'): T {
   return v;
 }
 
+/**
+ * Единицы размера (theme/h1.css, theme/unit.ts): `u0` — единица кадра 1280×720 (в ней — ширина
+ * чтения листа, панель заключения, дуга блокнота); `u` — единица интерфейса: 0,7 от неё, но не
+ * меньше 0,8 px (T-60, правка автора 16.12: интерфейс мельче на треть).
+ */
+export function units(page: Page) {
+  const vp = must(page.viewportSize(), 'окно');
+  const u0 = Math.min(vp.width / 1280, vp.height / 720);
+  return { vp, u0, u: Math.max(0.8, u0 * 0.7) };
+}
+
 const EXPECT_ERRORS = 'expect-errors';
 /** Тест ломает сервер нарочно (503, 500) — ошибки страницы его не роняют. */
 /**

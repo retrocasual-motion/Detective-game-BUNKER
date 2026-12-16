@@ -47,6 +47,8 @@ export type Hotspot =
   | { kind: 'deskphone' }
   /** Цепочка лампы (автор 25.11): включить или выключить. */
   | { kind: 'lamp' }
+  /** Сама лампа — абажур, ножка (автор 16.12): щелчок делает то же, что рывок цепочки. */
+  | { kind: 'lamp-body' }
   | { kind: 'container'; id: ContainerId }
   | { kind: 'material'; id: string };
 
@@ -130,6 +132,11 @@ export interface DeskObject {
    * рисуется — её показывает кадр; коробки остаются преградой, заслонкой и местом щелчка.
    */
   photo?: boolean;
+  /**
+   * Только место на столе (стакан, шнур телефона): не рисуется и без кадров комнаты, щелчка нет —
+   * преграда для вещей стола и заслонка.
+   */
+  unseen?: boolean;
   /** Место щелчка в точках кадра комнаты [x0, y0, x1, y1] (`live.json`): точнее коробок. */
   frameRect?: readonly [number, number, number, number];
 }
@@ -297,9 +304,15 @@ const ENVELOPE_AT: Record<EnvelopeId, [number, number]> = {
   // телефоном место одно, поэтому папки ложатся друг на друга со сдвигом к игроку, а не вбок, а край
   // обложки заходит под свес закрытой папки, лежащей выше в стопке (на 2–6 см; `decor.test.ts`).
   // Закрытые папки лежат стопкой — FOLDER_PILE_AT.
-  bunker: [0.432, 0.7575],
-  scene: [0.426, 0.7175],
-  protocols: [0.42, 0.6775],
+  // Правка автора 16.12 (T-61): «книга» и листы на ней не заходят на стакан и шнур телефона — прежде
+  // лежали на 2–4 см поверх шнура и накрывали стакан. Пока закрыта «Документация» (верхняя в стопке,
+  // лежит правее и ближе остальных), свободное место между стопкой, коробом 29 с конвертом диска,
+  // шнуром и стаканом — ровно в размер «книги»: дальнее место, между шнуром и стаканом. Левее стакана
+  // и ближе к игроку «книга» ложится, только когда «Документация» раскрыта, — поэтому место «Осмотра»
+  // и «Протоколов» зависит от порядка, в котором папки раскрывали (`folderSpot`).
+  bunker: [0.367, 0.7575],
+  scene: [0.3919, 0.642],
+  protocols: [0.3919, 0.642],
   // Короб вещдоков «Изъятое» (автор 25.11: устройства в тонком конверте — «невозможно физически»)
   // — у стены между лампой и компьютером; вскрыли — устройства ложатся тут же.
   seized: [-0.13, 0.175],
@@ -314,9 +327,11 @@ const ENVELOPE_AT: Record<EnvelopeId, [number, number]> = {
  * вопрос автору LY).
  */
 const FOLDER_PILE_AT: Record<(typeof ENVELOPE_ORDER)[number], [number, number]> = {
-  protocols: [-0.095, 0.615],
-  scene: [-0.05, 0.685],
-  bunker: [-0.005, 0.755],
+  // На 1,3 см левее прежнего (T-61): раскрытой «книге» между стопкой и шнуром телефона не хватало
+  // ширины; до стартовой стопки слева остаётся 6 мм.
+  protocols: [-0.108, 0.615],
+  scene: [-0.063, 0.685],
+  bunker: [-0.018, 0.755],
 };
 /** Папки в стопке снизу вверх. */
 const FOLDER_PILE = ['protocols', 'scene', 'bunker'] as const;
@@ -343,8 +358,67 @@ const FOLDER_TAB: [number, number, number] = [0.0125, 0.0304, 0.1097];
 /** Короб вещдоков 42 × 32 × 20 см: в нём ноутбук, радиопост, камера, телефон, ручка. */
 const SEIZED_BOX: [number, number, number] = [0.42, 0.32, 0.2];
 
+/**
+ * Стакан и витой шнур телефона — в кадре комнаты (`scene.js`: стакан GL2 в (0,545; 0,385) демо,
+ * радиус 3,8 см, высота 8,4 см; шнур — по самому кадру): вещи игры на них не ложатся (правка автора
+ * 16.12: «бумага залезает на стакан, на телефон»).
+ */
+const GLASS_AT: [number, number] = [0.545, 0.845];
+const GLASS_R = 0.038;
+const GLASS_H = 0.084;
+/**
+ * Шнур телефона лежит петлёй левее корпуса — двумя охватами (середина, ширина, глубина, м): петля у
+ * трубки и отрезок к гнезду в левой стенке; конверт с диском левее шнур не задевает.
+ */
+const CORD: readonly [number, number, number, number][] = [
+  [0.562, 0.5725, 0.076, 0.145],
+  [0.598, 0.45, 0.086, 0.1],
+];
+
+/** Среднее место раскрытой папки — между дальним и местом «Документации»; лесенка по 5,8 см. */
+const FOLDER_MID: [number, number] = [0.372, 0.7];
+/** Вторая папка на дальнем месте — поверх первой, на 6 мм ближе к игроку: больше места там нет. */
+const FOLDER_FAR_2: [number, number] = [0.3934, 0.648];
+/**
+ * Место раскрытой папки дела (T-61) — по порядку, в котором папки раскрывали (`opened`; место не
+ * меняется, когда раскрывают следующие): «Документация» — ближнее; из двух других первая ложится на
+ * дальнее место, вторая — на среднее, если «Документация» к тому времени раскрыта («Осмотр» при
+ * раскрытой «Документации» — сразу на среднее). Раскрыли обе раньше «Документации» — второй лечь
+ * больше негде, она ложится на первую, чуть ближе к игроку. Порядок не задан (прежние дела) — как по
+ * описи.
+ */
+function folderSpot(
+  id: (typeof ENVELOPE_ORDER)[number],
+  opened: readonly ContainerId[] = ENVELOPE_ORDER,
+): [number, number] {
+  if (id === 'bunker') return ENVELOPE_AT.bunker;
+  const before = (x: ContainerId, than: ContainerId) => {
+    const a = opened.indexOf(x);
+    const b = opened.indexOf(than);
+    return a >= 0 && (b < 0 || a < b);
+  };
+  const scene = before('bunker', 'scene')
+    ? FOLDER_MID
+    : before('protocols', 'scene')
+      ? FOLDER_FAR_2
+      : ENVELOPE_AT.scene;
+  if (id === 'scene') return scene;
+  // «Протоколы» — на дальнее место, если оно свободно: «Осмотр» ещё закрыт или лежит на среднем.
+  if (!before('scene', 'protocols') || scene === FOLDER_MID) return ENVELOPE_AT.protocols;
+  return before('bunker', 'protocols') ? FOLDER_MID : FOLDER_FAR_2;
+}
+
+/**
+ * Слой раскрытой папки на своём месте: дальняя — нижняя (−3), средняя или вторая на дальнем месте
+ * (−2), ближняя (−1) — ближняя к игроку лежит на дальних.
+ */
+export const folderLayer = (spot: readonly [number, number]) =>
+  spot[1] >= ENVELOPE_AT.bunker[1] - 0.01 ? -1 : spot[1] >= FOLDER_FAR_2[1] - 0.001 ? -2 : -3;
+
 /** Где лежит конверт на столе (доли p: x, z): отсюда его содержимое высыпается на 3D-стол. */
-export function envelopeSpot(id: ContainerId): [number, number] {
+export function envelopeSpot(id: ContainerId, opened?: readonly ContainerId[]): [number, number] {
+  if ((ENVELOPE_ORDER as readonly string[]).includes(id))
+    return folderSpot(id as (typeof ENVELOPE_ORDER)[number], opened);
   return id in ENVELOPE_AT ? ENVELOPE_AT[id as EnvelopeId] : ENVELOPE_AT.scene;
 }
 
@@ -352,11 +426,15 @@ export function envelopeSpot(id: ContainerId): [number, number] {
  * Где ложится стопка (VZ-A, ST-B): листы папки — на открытую папку; стартовые — своё место; прочее —
  * null (середина стола).
  */
-export function stackSpot(id: ContainerId | 'start' | 'inventory' | null): [number, number] | null {
+export function stackSpot(
+  id: ContainerId | 'start' | 'inventory' | null,
+  /** В каком порядке раскрывали папки (`state.opened`): от него — место «Осмотра» и «Протоколов». */
+  opened?: readonly ContainerId[],
+): [number, number] | null {
   if (id === 'start') return START_AT;
   if (id === 'inventory') return INVENTORY_AT;
   return id && (ENVELOPE_ORDER as readonly string[]).includes(id)
-    ? ENVELOPE_AT[id as EnvelopeId]
+    ? folderSpot(id as (typeof ENVELOPE_ORDER)[number], opened)
     : null;
 }
 /**
@@ -536,7 +614,23 @@ export function deskObjects(
         box(LX - 0.14, LZ + 0.02, 0.01, 0.025, 0.025, brass, 0.285),
         box(LX + 0.14, LZ + 0.02, 0.01, 0.025, 0.025, brass, 0.285),
       ],
+      // Щёлкают по абажуру (без кадра комнаты — по абажуру-коробке).
+      hit: [box(LX, LZ + 0.02, 0.27, 0.13, 0.085, shadeGreen, 0.27)],
+      hotspot: { kind: 'lamp-body' as const },
+      testId: 'lamp-shade',
       photo: true,
+      frameRect: FRAME_SPOTS.lampShade,
+    },
+    {
+      // Ножка и основание лампы — вторая зона щелчка: между абажуром и столом по бокам пусто.
+      key: 'lamp-foot',
+      label: 'Лампа',
+      boxes: [],
+      hit: [box(LX, LZ, 0.17, 0.17, 0.27, brass)],
+      hotspot: { kind: 'lamp-body' as const },
+      testId: 'lamp-foot',
+      photo: true,
+      frameRect: FRAME_SPOTS.lampFoot,
     },
     {
       // Цепочка выключателя (автор 25.11): навели — чуть подаётся, потянули или щёлкнули — лампа
@@ -885,6 +979,24 @@ export function deskObjects(
         }),
       ],
     },
+    {
+      // Витой шнур телефона — петлёй на столе левее корпуса.
+      key: 'phone-cord',
+      label: 'Шнур телефона',
+      boxes: CORD.map(([x, z, w, d]) => box(x, z, w, d, 0.012, '')),
+      photo: true,
+      unseen: true,
+    },
+    {
+      // Стакан: круг — тремя брусками через середину (по шестиугольнику).
+      key: 'glass',
+      label: 'Стакан',
+      boxes: [0, 60, 120].flatMap((deg) =>
+        turn([box(...GLASS_AT, GLASS_R * 2, GLASS_R, GLASS_H, '')], deg, ...GLASS_AT),
+      ),
+      photo: true,
+      unseen: true,
+    },
     // Эпилог (автор 17.11): после заключения — конверт посередине стола, ближе к игроку; пока не
     // открыт — подсвечен. Внутри — газетная вырезка (L997, текст автора — A6-D).
     ...(epilogue === 'none'
@@ -936,7 +1048,8 @@ function shrink(o: DeskObject, r: Room): DeskObject {
   if (!all.length) return o;
   const origin = (): [number, number] => {
     if (o.key === 'monitor' || o.key === 'drive') return [PC_X * p, PC_Z * p];
-    if (o.key === 'lamp' || o.key === 'lamp-chain') return [LAMP_AT[0] * p, LAMP_AT[1] * p];
+    if (o.key === 'lamp' || o.key === 'lamp-foot' || o.key === 'lamp-chain')
+      return [LAMP_AT[0] * p, LAMP_AT[1] * p];
     if (o.key.startsWith('inbox')) return [INBOX_AT[0] * p, INBOX_AT[1] * p];
     const xs = all.flatMap((b) => [b.min[0], b.max[0]]);
     const zs = all.flatMap((b) => [b.min[2], b.max[2]]);
@@ -1262,6 +1375,8 @@ export function drawObjects(
   )) {
     // Закрытая папка дела — моделью на 3D-столе: здесь остаются её место, щелчок и бирка.
     if (folderModel && FOLDER_IDS.has(o.key.replace(/^envelope-/, '') as ContainerId)) continue;
+    // Стакан и шнур без кадров комнаты не видны вовсе.
+    if (o.unseen && !frames) continue;
     const cut = frames && !!o.photo;
     ctx.globalCompositeOperation = cut ? 'destination-out' : 'source-over';
     const paint = (poly: Poly) => fill(ctx, cut ? { ...poly, color: '#000000' } : poly, pose, r);

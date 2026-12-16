@@ -1,11 +1,13 @@
 /*
  * Основа интерфейса H1 (ART-79, образец design_ui/ui/ui_H1_desk.png, числа — из ui21.py и bk46.py).
- * Размеры заданы для кадра 1280×720 и растут вместе с окном: 1 единица = --u.
+ * Размеры заданы для кадра 1280×720 и растут вместе с окном: 1 единица = --u. Интерфейс на 30 %
+ * мельче образцов (автор 16.12), но не мельче 0,8 px на единицу; те же числа — в theme/unit.ts.
  * Скобки — только у главных инструментов («Решить дело» — красные, «Поиск» и «Блокнот» — белые);
  * навигация — текстом. Под кнопками в скобках — мягкая тёмная подложка BK-B2, у букв тени нет.
  */
 :root {
-  --u: min(calc(100vw / 1280), calc(100vh / 720));
+  --u0: min(calc(100vw / 1280), calc(100vh / 720));
+  --u: max(0.8px, calc(var(--u0) * 0.7));
   --h1-row: calc(60 * var(--u));
   --h1-edge: calc(24 * var(--u));
   --h1-text: rgb(236 234 228);
@@ -177,7 +179,8 @@
   display: none;
 }
 
-/* ── Уголки наведения: белые с тёмной подкладкой — видны и на бумаге, и в тени стола. ── */
+/* ── Уголки и имя вещи — только для клавиатуры (Tab): под мышью вещь ничем не помечена, кроме
+   курсора-руки (автор 16.12: рамки, подписи и выноски при наведении убрать). ── */
 .h1-corners {
   position: absolute;
   inset: calc(-6 * var(--u));
@@ -198,7 +201,7 @@
   background-repeat: no-repeat;
   filter: drop-shadow(0 0 1px rgb(0 0 0 / 90%)) drop-shadow(0 0 2px rgb(0 0 0 / 70%));
 }
-:is(.desk-spot, .h1-hover):is(:hover, :focus-visible) > .h1-corners {
+:root[data-keys] :is(.desk-spot, .h1-hover):focus-visible > .h1-corners {
   opacity: 1;
 }
 
@@ -223,7 +226,7 @@
 .h1-lead-left {
   --lead-dx: calc(-39 * var(--u));
 }
-:is(.desk-spot, .h1-hover):is(:hover, :focus-visible) > .h1-lead {
+:root[data-keys] :is(.desk-spot, .h1-hover):focus-visible > .h1-lead {
   opacity: 1;
 }
 .h1-lead-dot {
@@ -379,6 +382,7 @@
   cursor: pointer;
   text-shadow: 0 0 4px rgb(0 0 0 / 85%);
   max-width: 46vw;
+  text-align: left;
 }
 .h1-path-key {
   padding: calc(3 * var(--u)) calc(5 * var(--u));
@@ -394,10 +398,19 @@
 .h1-path:focus-visible .h1-path-back {
   color: #fff;
 }
+/* Длинное имя переносится на вторую и третью строку, а не обрезается (автор 16.12); строк не больше
+   трёх — в узком месте (у панели заключения) имя не растёт столбцом вниз. */
 .h1-path-name {
+  display: -webkit-box;
+  min-width: 0;
   overflow: hidden;
   color: var(--h1-text);
-  text-overflow: ellipsis;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: break-word;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
 }
 .h1-path-sep {
   opacity: 0.6;
@@ -510,6 +523,11 @@
 /* Лист целиком выше строки пути: имя документа обрезается у края бумаги (Viewer, --path-max). */
 .viewer:not(.viewer-with-folder) > .h1-path {
   max-width: var(--path-max, 46vw);
+}
+/* В чтении лист стоит ниже строки пути, и вторая строка имени легла бы на бумагу: путь шире —
+   самое длинное имя дела (75 знаков) идёт одной строкой. */
+.viewer-reading:not(.viewer-with-folder) > .h1-path {
+  max-width: 72vw;
 }
 .viewer > .h1-path .h1-path-name {
   min-width: 0;

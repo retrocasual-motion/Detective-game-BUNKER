@@ -101,6 +101,13 @@ const DEVICE_SPOTS: Record<string, { x: number; z: number; rot: number }> = {
   '48': { x: -0.4, z: 0.365, rot: -0.35 },
   '49': { x: -0.42, z: 0.475, rot: -0.05 },
 };
+/**
+ * Сдвиг стопки листов от своего места, м (x, z): стартовая стопка и опись — как было; листы папки —
+ * по задней обложке «книги», не выходя за её правый и ближний край (T-61: за краем — шнур телефона и
+ * стакан; прежде листы свешивались с обложки на 3–8 мм).
+ */
+const SHEET_AT_SPOT: readonly [number, number] = [0.018, 0.006];
+const SHEET_IN_BOOK: readonly [number, number] = [0.006, 0];
 /** DV-H (автор 24.11 — в игру): лист ложится на устройство и полого прогибается по нему. */
 const DRAPE = true;
 /**
@@ -213,7 +220,7 @@ export function Desk({
    * Где ложится стопка этого листа (VZ-A, A-288): у каждой папки своё место — на ней самой;
    * стартовые листы — своё. null — середина стола, как прежде.
    */
-  stackAt: (id: string) => { x: number; z: number } | null;
+  stackAt: (id: string) => { x: number; z: number; book?: boolean } | null;
   wallFit: RefObject<WallFit>;
   onRead: (id: string) => void;
   /** Раскладка стола изменилась (положили, высыпали): сохранить; папки — где лежат. */
@@ -300,29 +307,59 @@ export function Desk({
       ),
     );
 
+  /**
+   * Что лежит на вещи следователя — на ближайшее свободное место: листы и устройства — по одному
+   * (стопка — вместе), раскрытая папка — со всем, что на ней лежит (без листов ей уходить нельзя).
+   * Так бывает, когда на столе появилась вещь (эпилог, коробка из банка, короб пачек) и в старом
+   * сохранении: стакан и шнур телефона стали преградой позже (T-61). Ничего не сдвинуто — null.
+   */
+  const settle = (
+    list: readonly Piece[],
+    skip: (id: string) => boolean,
+    books = true,
+  ): Piece[] | null => {
+    const shift = new Map<string, { dx: number; dz: number }>();
+    const put = (group: readonly Piece[]) => {
+      const fix = nearestFree(group, zone, 1.2, 0.01);
+      if (fix && (fix.dx || fix.dz)) for (const g of group) shift.set(g.id, fix);
+    };
+    for (const q of list) {
+      if (!books || !isFolderPiece(q.id) || skip(q.id)) continue;
+      if (allowed(q, { inside: () => true, blocked })) continue;
+      const pile = pileOf(list, q.id);
+      if (!pile.some((g) => skip(g.id))) put(pile);
+    }
+    const stacks = new Map<string, Piece[]>();
+    for (const q of list) {
+      if (isFolderPiece(q.id) || shift.has(q.id)) continue;
+      stacks.set(q.stack, [...(stacks.get(q.stack) ?? []), q]);
+    }
+    for (const g of stacks.values()) {
+      if (g.some((q) => skip(q.id))) continue;
+      if (g.some((q) => blocked.some((b) => overlap(q, b)))) put(g);
+    }
+    if (!shift.size) return null;
+    return list.map((q) => {
+      const f = shift.get(q.id);
+      return f ? { ...q, x: q.x + f.dx, z: q.z + f.dz } : q;
+    });
+  };
+
   // ── На столе появилась вещь следователя (эпилог, коробка из банка, короб пачек): листы и
   // устройства, что лежали на её месте, отходят на ближайшее свободное (иначе её не взять). ──
   // biome-ignore lint/correctness/useExhaustiveDependencies: только когда сменились вещи стола
   useEffect(() => {
     const d = drag.current;
-    let moved = false;
     // Только то, что и сейчас лежит на столе: вещи стола и список листов часто меняются одним
     // обновлением (закрыли лист папки — прочитанное ушло на стену, папка сменила вид), а этот
     // пересчёт идёт раньше, чем стол уберёт ушедшие листы, — сохранять их снова нельзя.
     const here = new Set(items.map((it) => it.id));
     const still = (q: Piece) => isFolderPiece(q.id) || here.has(q.id) || flying.current.has(q.id);
-    const next = ps.current.filter(still).map((q) => {
-      if (d?.ids.includes(q.id) || flying.current.has(q.id)) return q;
-      // Раскрытая папка — «книга» шириной в полстола (T-39): её место выбрано заранее, сама с него она
-      // не сходит (без листов, что на ней лежат, ей уходить нельзя).
-      if (isFolderPiece(q.id)) return q;
-      if (!blocked.some((b) => overlap(q, b))) return q;
-      const fix = nearestFree([q], zone, 1.2, 0.01);
-      if (!fix) return q;
-      moved = true;
-      return { ...q, x: q.x + fix.dx, z: q.z + fix.dz };
-    });
-    if (!moved) return;
+    const next = settle(
+      ps.current.filter(still),
+      (id) => !!d?.ids.includes(id) || flying.current.has(id),
+    );
+    if (!next) return;
     ps.current = next;
     setPieces(next);
     save(next);
@@ -375,6 +412,8 @@ export function Desk({
     return () => window.clearTimeout(timer);
   }, [zone]);
 
+  /** Стол уже разложен из сохранения (первая раскладка прошла). */
+  const laidOnce = useRef(false);
   // ── Сохранение → стол: что лежит, где; без места — высыпать у конверта. ──
   // biome-ignore lint/correctness/useExhaustiveDependencies: пересчёт — только когда сменился стол игрока
   useEffect(() => {
@@ -489,9 +528,10 @@ export function Desk({
         // Своё место стопки (папка, стартовые) — ровно на нём, вдоль папки: листы лежат в открытой
         // папке, а не криво поверх неё (автор 26.11). Нет своего места — свободное у середины.
         const own = stackAt(list[0]?.id ?? '');
+        const [ox, oz] = own?.book ? SHEET_IN_BOOK : SHEET_AT_SPOT;
         const spot = own
           ? // Чуть правее середины папки: слева виден корешок и край картона.
-            { id: list[0]?.id ?? '', x: own.x + 0.018, z: own.z + 0.006, rot: 0 }
+            { id: list[0]?.id ?? '', x: own.x + ox, z: own.z + oz, rot: 0 }
           : scatter(
               list.slice(0, 1),
               zone,
@@ -531,6 +571,15 @@ export function Desk({
       void from;
       void now;
       next = [...placed, ...laid];
+      save(next);
+    }
+    // Старое сохранение: вещь лежит там, где теперь преграда (стакан, шнур телефона — T-61).
+    // «Книги» — только при первой раскладке: папку открыли — её «книга» ложится на стол на миг
+    // раньше, чем из преград уходит она же закрытая, и съезжала бы от самой себя.
+    const freed = settle(next, busy, !laidOnce.current);
+    if (next.length) laidOnce.current = true;
+    if (freed) {
+      next = freed;
       save(next);
     }
     // Ушло со стола (на стену, в руки) — его цель больше не нужна.

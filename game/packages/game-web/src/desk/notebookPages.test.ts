@@ -4,13 +4,20 @@ import {
   ARC_TILT,
   arcAt,
   arcFrames,
+  arcPose,
+  arriveAway,
+  arriveTimeAt,
   BASELINE,
   bookBox,
   canNext,
   firstAtLine,
   HAND,
+  LEAVE_MS,
   lastAtLine,
   lastWrittenPage,
+  leaveAway,
+  leaveFrames,
+  leaveTimeAt,
   notebookText,
   PAGE,
   PAGE_LINES,
@@ -81,14 +88,16 @@ describe('страницы — раскладкой', () => {
 });
 
 describe('книжка на экране', () => {
-  it('при кадре 1280 × 720: высота 576, справа 70, низ 52 от края, шаг строки ≈ 27', () => {
+  // Книжка меньше и у края (правка автора 16.12, T-60): было 80 % высоты окна и 70 от правого края.
+  it('при кадре 1280 × 720: высота 68 % окна, справа 15, низ над строкой кнопок, шаг строки ≈ 23', () => {
     const b = bookBox(1280, 720);
-    expect(b.h).toBeCloseTo(576, 5);
-    expect(b.right).toBeCloseTo(70, 0);
-    expect(b.bottom).toBe(52);
-    expect(b.w).toBeCloseTo(442.6, 1);
-    expect(b.coverW).toBeCloseTo(395.4, 1);
-    expect(b.line).toBeCloseTo(27.15, 2);
+    expect(b.h).toBeCloseTo(489.6, 5);
+    expect(b.right).toBeCloseTo(15.4, 1);
+    // Строка кнопок — в единицах интерфейса (0,7 единицы кадра, но не мельче 0,8 px).
+    expect(b.bottom).toBeCloseTo(41.6, 5);
+    expect(b.w).toBeCloseTo(376.2, 1);
+    expect(b.coverW).toBeCloseTo(336.1, 1);
+    expect(b.line).toBeCloseTo(23.08, 2);
     // 17 строк от первой строки бумаги помещаются на листе.
     expect(PAGE.first + (PAGE_LINES - 1) * PAGE.step).toBeLessThan(PAGE.h);
   });
@@ -135,6 +144,24 @@ describe('появление AR-C2', () => {
     // Дуга: вниз книжка уходит раньше, чем вправо.
     const mid = arcAt(0.5);
     expect(mid.dx / 560).toBeGreaterThan(mid.dy / 320);
+  });
+  it('уход — та же дуга своим ходом: трогается сразу, разгоняется, кончается за краем', () => {
+    expect(leaveAway(0)).toBe(0);
+    expect(leaveAway(1)).toBe(1);
+    // Через четверть времени книжка уже заметно сдвинулась (прежде почти стояла).
+    expect(arcPose(leaveAway(0.25)).dx).toBeGreaterThan(80);
+    for (let t = 0.1; t <= 1; t += 0.1)
+      expect(leaveAway(t) - leaveAway(t - 0.1)).toBeGreaterThan(0.02);
+    const f = leaveFrames(1.5);
+    expect(f[0]?.transform).toBe('translate(0.00px, 0.00px) rotate(0.000deg)');
+    expect(f.at(-1)?.transform).toBe(arcFrames(1.5)[0]?.transform);
+    expect(LEAVE_MS).toBeGreaterThanOrEqual(400);
+  });
+  it('закрыли посреди прихода, вернули посреди ухода — книжка продолжает с того же места дуги', () => {
+    for (const away of [0, 0.1, 0.37, 0.8, 1]) {
+      expect(leaveAway(leaveTimeAt(away))).toBeCloseTo(away, 6);
+      expect(arriveAway(arriveTimeAt(away))).toBeCloseTo(away, 5);
+    }
   });
   it('кадры идут подряд и только приближают книжку', () => {
     const f = arcFrames(1.5);

@@ -10,6 +10,7 @@ import {
   takeDevice,
   test,
   toWall,
+  units,
 } from './fixtures.ts';
 
 /**
@@ -17,7 +18,9 @@ import {
  * устройств на стену не переносятся — что важно, игрок записывает сам. Открывается только кнопкой
  * «Блокнот», в первый раз — обложкой с именем; запись — сплошным текстом на 17 строках страницы,
  * без прокрутки; почерк трёх размеров. Тесты переписаны под T-41 (прежде — язычок с торчащим
- * краем, 15 строк, страницы хранились по отдельности).
+ * краем, 15 строк, страницы хранились по отдельности) и под T-60 (правка автора 16.12: книжка
+ * меньше и у правого края, уход — своя анимация, листание; прежде — 80 % высоты окна, 5,5 % от
+ * края, уход — приход, пущенный назад).
  */
 
 const text = (page: Page) => page.getByTestId('notebook-text');
@@ -37,7 +40,7 @@ async function isOnTop(page: Page, testId: string) {
 /** Окно страницы (17 строк) и шаг строки бумаги на экране. */
 async function paper(page: Page) {
   const vp = must(page.viewportSize(), 'окно');
-  const line = (Math.min(0.8 * vp.height, 0.58 * vp.width) * 92) / 1952;
+  const line = (Math.min(0.68 * vp.height, 0.5 * vp.width) * 92) / 1952;
   const clip = must(await page.locator('.notebook-clip').boundingBox(), 'окно страницы');
   return { line, clip };
 }
@@ -114,11 +117,10 @@ test('обложка: щелчок по ней открывает страниц
   await expect(page.getByTestId('notebook-page')).toHaveText('1');
 });
 
-test('книжка справа: высота 80 % окна, низ над строкой «Блокнота»; кнопки игры и счётчик страниц не закрыты', async ({
+test('книжка у правого края: высота 68 % окна, низ над строкой «Блокнота»; кнопки игры и счётчик страниц не закрыты', async ({
   page,
 }) => {
-  const vp = must(page.viewportSize(), 'окно');
-  const u = Math.min(vp.width / 1280, vp.height / 720);
+  const { vp, u } = units(page);
   await expect(tab(page)).toHaveText('Блокнот');
   const t = must(await tab(page).boundingBox(), 'кнопка');
   // Нижняя строка кнопок (60 при 720), у правого края.
@@ -127,9 +129,9 @@ test('книжка справа: высота 80 % окна, низ над ст�
   await openNotebook(page);
   await expect(tab(page)).toHaveAttribute('aria-expanded', 'true');
   const b = must(await book(page).boundingBox(), 'книжка');
-  expect(b.height).toBeCloseTo(Math.min(0.8 * vp.height, 0.58 * vp.width), 0);
+  expect(b.height).toBeCloseTo(Math.min(0.68 * vp.height, 0.5 * vp.width), 0);
   expect(b.width / b.height).toBeCloseTo(1500 / 1952, 2);
-  expect(vp.width - (b.x + b.width)).toBeCloseTo(0.0547 * vp.width, 0);
+  expect(vp.width - (b.x + b.width)).toBeCloseTo(0.012 * vp.width, 0);
   expect(vp.height - (b.y + b.height)).toBeCloseTo(52 * u, 0);
   // Сверху — свободно до верхних кнопок.
   expect(b.y).toBeGreaterThan(60 * u);
@@ -398,13 +400,13 @@ test('поверх ноутбука: цифры и Enter в блокноте н�
   expect(after.x + after.width).toBeLessThanOrEqual(pad.x + 1);
 });
 
-test('появление AR-C2: по дуге из-за правого нижнего края с наклоном 9°, 0,45 с; уход той же дугой за 0,3 с', async ({
+test('появление AR-C2: по дуге из-за правого нижнего края с наклоном 9°, 0,45 с; уход — своя анимация по той же дуге, 0,42 с, книжка заметно едет', async ({
   page,
 }) => {
   // Движение включено (у тестов по умолчанию — «меньше движения»).
   await page.evaluate(() => delete document.documentElement.dataset.motion);
-  const vp = must(page.viewportSize(), 'окно');
-  const u = Math.min(vp.width / 1280, vp.height / 720);
+  // Дуга — в единицах кадра (u0), строка кнопок под книжкой — в единицах интерфейса (u).
+  const { vp, u0, u } = units(page);
   const anim = () =>
     page.evaluate(() => {
       const a = document.querySelector('.notebook-book')?.getAnimations()[0];
@@ -428,8 +430,8 @@ test('появление AR-C2: по дуге из-за правого нижн�
   expect(arrive.easing).toBe('linear');
   const nums = (t: string) => (t.match(/-?[\d.]+/g) ?? []).map(Number);
   const [x0, y0, r0] = nums(arrive.first);
-  expect(x0).toBeCloseTo(560 * u, 1);
-  expect(y0).toBeCloseTo(320 * u, 1);
+  expect(x0).toBeCloseTo(560 * u0, 1);
+  expect(y0).toBeCloseTo(320 * u0, 1);
   expect(r0).toBe(9);
   expect(nums(arrive.last)).toEqual([0, 0, 0]);
   // В начале дуги книжка целиком за краем окна.
@@ -452,11 +454,108 @@ test('появление AR-C2: по дуге из-за правого нижн�
     .toBe('finished');
   const b = must(await book(page).boundingBox(), 'книжка');
   expect(vp.height - (b.y + b.height)).toBeCloseTo(52 * u, 0);
-  // Уход — та же дуга обратно, в полтора раза быстрее (0,3 с); потом книжки на экране нет.
+  // Уход — отдельная анимация по той же дуге (T-60): прежде приход шёл назад в полтора раза
+  // быстрее, книжка ~100 мс стояла почти на месте и вылетала за ~100 мс — движения не было видно.
   await page.keyboard.press('Escape');
-  const leave = await anim();
-  if (leave) expect(leave.rate).toBeCloseTo(-1.5, 5);
+  const leave = await page.evaluate(() => {
+    const el = document.querySelector('.notebook-book');
+    const a = el?.getAnimations().find((x) => Number(x.effect?.getTiming().duration) === 420);
+    if (!el || !a) return null;
+    const frames = (a.effect as KeyframeEffect).getKeyframes();
+    a.pause();
+    // Где книжка на долях хода: по кадрам, а не по тому, успел ли тест её застать.
+    const at = [0, 0.25, 0.5, 0.75].map((k) => {
+      a.currentTime = 420 * k;
+      return el.getBoundingClientRect().left;
+    });
+    a.currentTime = 0;
+    a.play();
+    return {
+      rate: a.playbackRate,
+      frames: frames.length,
+      first: String(frames[0]?.transform),
+      last: String(frames.at(-1)?.transform),
+      at,
+    };
+  });
+  const out = must(leave, 'анимация ухода');
+  expect(out.rate).toBe(1);
+  expect(out.frames).toBeGreaterThanOrEqual(24);
+  expect(nums(out.first)).toEqual([0, 0, 0]);
+  const [x1, y1, r1] = nums(out.last);
+  expect(x1).toBeCloseTo(560 * u0, 1);
+  expect(y1).toBeCloseTo(320 * u0, 1);
+  expect(r1).toBe(9);
+  // Едет всё время: к четверти хода уже сдвинулась, к половине — заметно, к трём четвертям — далеко.
+  const [l0 = 0, l1 = 0, l2 = 0, l3 = 0] = out.at;
+  expect(l1 - l0).toBeGreaterThan(2);
+  expect(l2 - l1).toBeGreaterThan(0.04 * vp.width);
+  expect(l3 - l2).toBeGreaterThan(0.08 * vp.width);
   await expect(book(page)).toHaveCount(0);
+});
+
+test('листание (T-60): лист поворачивается вокруг корешка — вперёд уходит прежняя страница, назад возвращается новая; «меньше движения» — без листа', async ({
+  page,
+}) => {
+  await openNotebook(page);
+  const words = Array.from({ length: 150 }, (_, k) => `слово${k + 1}`).join(' ');
+  await text(page).fill(words);
+  await page.keyboard.press('Control+Home');
+  await expect(page.getByTestId('notebook-page')).toHaveText('1');
+  const leaf = page.getByTestId('notebook-leaf');
+  // «Меньше движения» (у тестов по умолчанию): страница меняется сразу, листа нет.
+  await page.getByTestId('notebook-next').click();
+  await expect(page.getByTestId('notebook-page')).toHaveText('2');
+  await expect(leaf).toHaveCount(0);
+  await page.getByTestId('notebook-prev').click();
+  await expect(page.getByTestId('notebook-page')).toHaveText('1');
+  // Движение включено. Лист живёт 0,3 с — спросить о нём после щелчка тест не успевает: о каждом
+  // появившемся листе записывает сама страница.
+  await page.evaluate(() => {
+    delete document.documentElement.dataset.motion;
+    const w = window as unknown as { __leaves: Record<string, unknown>[] };
+    w.__leaves = [];
+    new MutationObserver((list) => {
+      for (const m of list)
+        for (const n of m.addedNodes) {
+          if (!(n instanceof HTMLElement) || n.dataset.testid !== 'notebook-leaf') continue;
+          const cs = getComputedStyle(n);
+          w.__leaves.push({
+            kind: n.dataset.leaf,
+            name: cs.animationName,
+            ms: Number.parseFloat(cs.animationDuration) * 1000,
+            origin: cs.transformOrigin,
+            text: n.textContent ?? '',
+          });
+        }
+    }).observe(document.body, { childList: true, subtree: true });
+  });
+  type Leaf = { kind: string; name: string; ms: number; origin: string; text: string };
+  const leaves = () => page.evaluate(() => (window as unknown as { __leaves: Leaf[] }).__leaves);
+  // Вперёд: поверх новой страницы — лист прежней, он уходит к корешку.
+  await page.getByTestId('notebook-next').click();
+  await expect.poll(async () => (await leaves()).length).toBe(1);
+  const next = must((await leaves())[0], 'лист вперёд');
+  expect(next.kind).toBe('next');
+  expect(next.name).toBe('notebook-leaf-away');
+  expect(next.ms).toBeCloseTo(280, 0);
+  expect(next.text).toContain('слово1 ');
+  await expect(page.getByTestId('notebook-page')).toHaveText('2');
+  await expect(leaf).toHaveCount(0);
+  // Назад: лист новой (первой) страницы приходит от корешка.
+  await page.getByTestId('notebook-prev').click();
+  await expect.poll(async () => (await leaves()).length).toBe(2);
+  const prev = must((await leaves())[1], 'лист назад');
+  expect(prev.kind).toBe('prev');
+  expect(prev.name).toBe('notebook-leaf-back');
+  expect(prev.text).toContain('слово1 ');
+  await expect(leaf).toHaveCount(0);
+  await expect(page.getByTestId('notebook-page')).toHaveText('1');
+  // Ось поворота — у корешка (левый край бумаги): 6,7 % ширины книжки.
+  const bw = must(await book(page).boundingBox(), 'книжка').width;
+  expect(Number.parseFloat(next.origin)).toBeCloseTo(0.067 * bw, 0);
+  // После листания пишут дальше — запись цела.
+  await expect(text(page)).toHaveValue(words);
 });
 
 test('«меньше движения»: книжка только проявляется и исчезает, 0,15 с', async ({ page }) => {

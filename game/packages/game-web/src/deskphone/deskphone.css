@@ -77,11 +77,11 @@
   min-height: 9px;
 }
 
-/* Наведение — тонкая рамка: видно, что нажимается. */
-.dp-active.dp-key:hover,
-.dp-active.dp-soft:hover,
-.dp-active.dp-hs:hover,
-.dp-active:focus-visible {
+/* Рамка — только для клавиатуры: под мышью кнопки и трубка не обводятся (автор 16.12). */
+.dp-active {
+  outline: none;
+}
+:root[data-keys] .dp-active:focus-visible {
   outline: 2px solid var(--color-focus, #f0c040);
   outline-offset: -2px;
   border-radius: 6px;

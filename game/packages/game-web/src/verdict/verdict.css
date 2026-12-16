@@ -4,6 +4,8 @@
  * Образцы: design_ui/ui/verdict_PN-A_v2.png, viewer_CP-A.png, viewer_WR-A.png.
  */
 .verdict-panel {
+  /* Форма заключения — в прежнем размере: её читают и заполняют (уменьшены строки кнопок и подписи). */
+  --u: var(--u0);
   position: absolute;
   left: calc(16 * var(--u));
   top: calc(66 * var(--u));

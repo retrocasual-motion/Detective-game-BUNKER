@@ -15,14 +15,20 @@ import { useGame } from '../store.ts';
 import {
   ARRIVE_MS,
   arcFrames,
+  arriveAway,
+  arriveTimeAt,
   bookBox,
   canNext,
   FADE_MS,
+  FLIP_MS,
   firstAtLine,
   LEAVE_MS,
   LOW_H,
   lastAtLine,
   lastWrittenPage,
+  leaveAway,
+  leaveFrames,
+  leaveTimeAt,
   notebookText,
   PAGE_LINES,
   padTo,
@@ -59,6 +65,8 @@ export function Notebook() {
   const [foot, setFoot] = useState<HTMLDivElement | null>(null);
   const book = useRef<HTMLElement>(null);
   const anim = useRef<Animation | null>(null);
+  /** Уход — своя анимация поверх прихода: книжка трогается сразу и разгоняется (T-60). */
+  const leave = useRef<Animation | null>(null);
   const cover = owner === undefined;
   // Фото ещё грузится (блокнот открыли в первые секунды) — книжка ждёт его за краем экрана.
   const pending = useShotState(shotName(cover ? 'cover' : 'page', box.h)) === 'wait';
@@ -86,7 +94,8 @@ export function Notebook() {
     return () => clearTimeout(t);
   }, [hasState, cover, box.h]);
 
-  // Приход и уход — одна анимация: вперёд 0,45 с, назад той же дугой в полтора раза быстрее.
+  // Приход — 0,45 с по дуге; уход — той же дугой своим ходом (ниже). «Меньше движения» — одно
+  // проявление, обратно оно же задом наперёд.
   // biome-ignore lint/correctness/useExhaustiveDependencies: дуга строится один раз, когда книжка появилась
   useLayoutEffect(() => {
     const el = book.current;
@@ -108,18 +117,66 @@ export function Notebook() {
     return () => {
       a.cancel();
       anim.current = null;
+      leave.current?.cancel();
+      leave.current = null;
     };
   }, [shown]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ход меняется только при открытии, закрытии и приходе фото
   useEffect(() => {
     const a = anim.current;
-    if (!a) return;
-    if (open && pending) {
-      a.pause();
-      a.currentTime = 0;
+    const el = book.current;
+    if (!a || !el) return;
+    if (reducedMotion()) {
+      if (open && pending) {
+        a.pause();
+        a.currentTime = 0;
+        return;
+      }
+      a.playbackRate = open ? 1 : -1;
+      a.play();
       return;
     }
-    a.playbackRate = open ? 1 : reducedMotion() ? -1 : -ARRIVE_MS / LEAVE_MS;
-    a.play();
+    const out = leave.current;
+    if (open) {
+      // Вернули посреди ухода — приход продолжается с того места дуги, где книжка сейчас.
+      let from: number | null = null;
+      if (out) {
+        from = arriveTimeAt(leaveAway(Number(out.currentTime ?? 0) / LEAVE_MS));
+        out.cancel();
+        leave.current = null;
+      }
+      if (pending) {
+        a.pause();
+        a.currentTime = 0;
+        return;
+      }
+      if (from !== null) {
+        if (from >= 1) {
+          a.finish();
+          return;
+        }
+        a.currentTime = from * ARRIVE_MS;
+      }
+      // Уже лежит на месте — заново не прилетает.
+      if (a.playState !== 'finished') a.play();
+      return;
+    }
+    if (out) return;
+    // Уходит с того места, где была (закрыли посреди прихода — не с начала).
+    const away = arriveAway(Number(a.currentTime ?? 0) / ARRIVE_MS);
+    a.pause();
+    const l = el.animate(leaveFrames(box.u), {
+      duration: LEAVE_MS,
+      easing: 'linear',
+      fill: 'forwards',
+    });
+    l.currentTime = leaveTimeAt(away) * LEAVE_MS;
+    l.onfinish = () => {
+      setShown(false);
+      setTurned(false);
+      setName('');
+    };
+    leave.current = l;
   }, [open, pending]);
 
   if (!hasState) return null;
@@ -265,6 +322,9 @@ function Sheet({
   const pinned = useRef<number | null>(null);
   const started = useRef(false);
   const dragging = useRef(false);
+  // Лист, который сейчас переворачивается (правка автора 16.12, T-60).
+  const [flip, setFlip] = useState<Flip | null>(null);
+  const flipNo = useRef(0);
   const { line } = box;
   const at = page ?? 0;
   const pages = Math.max(pageCount(lines.all), at + 1);
@@ -313,15 +373,35 @@ function Sheet({
     }
   }, [text, size, line, hand]);
 
+  /**
+   * Перелистнуть: вперёд — лист с прежней страницей уходит к корешку и открывает новую; назад —
+   * прежний лист возвращается от корешка и ложится поверх. `was` — запись, какой она была на
+   * прежней странице. «Меньше движения» — страница меняется сразу.
+   */
+  const turn = (to: number, was: string, now: string) => {
+    if (page !== null && to !== page && !reducedMotion()) {
+      flipNo.current += 1;
+      setFlip({ id: flipNo.current, from: page, to, was, now });
+    }
+    setPage(to);
+  };
+  useEffect(() => {
+    if (!flip) return;
+    const t = window.setTimeout(() => setFlip(null), FLIP_MS + 40);
+    return () => clearTimeout(t);
+  }, [flip]);
+
   /** Страница — та, где курсор: дописали строку до конца страницы — открылась следующая. */
-  const follow = () => {
+  const follow = (turning = true) => {
     const a = area.current;
     if (!a || dragging.current) return;
     const k = a.selectionDirection === 'backward' ? a.selectionStart : a.selectionEnd;
     if (pinned.current === k) return;
     pinned.current = null;
     if (clip.current) clip.current.scrollTop = 0;
-    setPage(Math.floor(lineAt(a.value)(k) / PAGE_LINES));
+    const to = Math.floor(lineAt(a.value)(k) / PAGE_LINES);
+    if (turning) turn(to, a.value, a.value);
+    else setPage(to);
   };
   // Сменили почерк или окно — запись перетекла; остаёмся там, где курсор.
   const laid = useRef(false);
@@ -332,7 +412,8 @@ function Sheet({
       return;
     }
     pinned.current = null;
-    follow();
+    // Запись перетекла сама — лист не переворачивается.
+    follow(false);
   }, [size, line, hand]);
 
   useEffect(() => {
@@ -352,7 +433,8 @@ function Sheet({
     const a = area.current;
     if (!a || page === null || i < 0 || i === at) return;
     if (i > at && !canNext(at, lines.all, lines.written)) return;
-    let t = a.value;
+    const was = a.value;
+    let t = was;
     // Ушли назад с чистой страницы — её пустые строки не остаются.
     if (i < at && t !== trimTail(t)) t = trimTail(t);
     const all = linesOf(t);
@@ -377,7 +459,7 @@ function Sheet({
     a.focus({ preventScroll: true });
     a.setSelectionRange(caret, caret);
     pinned.current = caret;
-    setPage(i);
+    turn(i, was, t);
   };
 
   // Щелчок ниже записи — курсор на той строке, куда щёлкнули (как ручкой по бумаге). Браузер,
@@ -456,7 +538,7 @@ function Sheet({
             translate: `0 calc(var(--nb-line) * ${-PAGE_LINES * at})`,
           }}
           onMouseDown={onDown}
-          onSelect={follow}
+          onSelect={() => follow()}
           onChange={(e) => {
             pinned.current = null;
             saveText(e.target.value);
@@ -465,6 +547,16 @@ function Sheet({
         />
         <div ref={mirror} className="notebook-text notebook-mirror" aria-hidden />
       </div>
+      {flip &&
+        (flip.to > flip.from ? (
+          <Leaf key={flip.id} kind="next" shot={shot} page={flip.from} text={flip.was} />
+        ) : (
+          // Назад: прежняя страница лежит, пока на неё не ляжет вернувшийся лист.
+          <>
+            <Leaf key={`held${flip.id}`} kind="held" shot={shot} page={flip.from} text={flip.was} />
+            <Leaf key={flip.id} kind="prev" shot={shot} page={flip.to} text={flip.now} />
+          </>
+        ))}
       {foot &&
         open &&
         createPortal(
@@ -520,6 +612,50 @@ function Sheet({
           </div>,
           foot,
         )}
+    </div>
+  );
+}
+
+/** Лист на перевороте: `from` — прежняя страница, `to` — новая; запись до и после. */
+type Flip = { id: number; from: number; to: number; was: string; now: string };
+
+/**
+ * Лист бумаги со своей записью поверх страницы: `next` — уходит к корешку, `prev` — возвращается
+ * от корешка, `held` — лежит на месте. Сквозь него не щёлкают и не пишут: курсор остаётся в записи.
+ */
+function Leaf({
+  kind,
+  shot,
+  page,
+  text,
+}: {
+  kind: 'next' | 'prev' | 'held';
+  shot: string | null;
+  page: number;
+  text: string;
+}) {
+  return (
+    <div
+      className={`notebook-leaf notebook-leaf-${kind}`}
+      data-testid={kind === 'held' ? undefined : 'notebook-leaf'}
+      data-leaf={kind}
+      style={{ animationDuration: `${FLIP_MS}ms` }}
+      aria-hidden
+    >
+      {shot ? (
+        <img className="notebook-leaf-shot" src={shot} alt="" draggable={false} decoding="sync" />
+      ) : (
+        <div className="notebook-stub notebook-stub-page" />
+      )}
+      <span className="notebook-no">{page + 1}</span>
+      <div className="notebook-clip">
+        <div
+          className="notebook-text notebook-leaf-text"
+          style={{ translate: `0 calc(var(--nb-line) * ${-PAGE_LINES * page})` }}
+        >
+          {text}
+        </div>
+      </div>
     </div>
   );
 }

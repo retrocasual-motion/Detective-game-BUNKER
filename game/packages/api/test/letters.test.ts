@@ -1,6 +1,6 @@
 import type { Material } from '@bunker/shared';
 import { describe, expect, it } from 'vitest';
-import { bureauLetter, MAIL_IMAGES } from '../src/mail/letters.ts';
+import { bureauLetter, formPage, loginLetter, MAIL_IMAGES, notePage } from '../src/mail/letters.ts';
 
 const m01: Material = {
   id: '01',
@@ -85,5 +85,67 @@ describe('письмо бюро — бланк LT-B (ART-85)', () => {
     const l = bureauLetter('p@example.org', old, 'https://game.test/');
     expect(l.html).toContain('Здравствуйте. Дело возобновлено.</p>');
     expect(l.html).not.toContain('Исх.');
+  });
+});
+
+describe('вход — тем же листом (T-62)', () => {
+  const link = 'https://game.test/api/login/verify?token=abc';
+
+  it('письмо бюро новому адресу: кнопка «Открыть дело» — одноразовая ссылка; срок — под листом', () => {
+    const l = bureauLetter(
+      'p@example.org',
+      m01,
+      link,
+      { mark: true, stamp: true },
+      { minutes: 30 },
+    );
+    expect(l.subject).toBe('Дело № 09-1128 — возобновление, назначение специалиста');
+    expect(l.html).toContain(`<a href="${link}"`);
+    expect(l.html).toMatch(/>ОТКРЫТЬ ДЕЛО<\/a>/);
+    // Текст бюро — как в материале 01: служебные слова о ссылке на лист не попадают.
+    const sheet = l.html.slice(0, l.html.indexOf('ОТКРЫТЬ ДЕЛО'));
+    expect(sheet).not.toContain('минут');
+    expect(l.html).toContain(
+      'Ссылка открывает дело. Она действует 30 минут и открывается один раз. Если вы не запрашивали вход, просто не открывайте ссылку.</div>',
+    );
+    // Простой текст: ссылка — отдельной строкой, после неё пробельный символ.
+    expect(l.text).toContain(`Дело: ${link}\n`);
+    expect(l.html).toContain('<img src="https://game.test/api/mail/mark.png"');
+  });
+
+  it('письмо игры со ссылкой: тот же лист без реквизитов бюро, слова прежние', () => {
+    const l = loginLetter('p@example.org', link, 30);
+    expect(l.fromName).toBe('БУНКЕР');
+    expect(l.subject).toBe('Вход в дело № 09-1128');
+    expect(l.text).toContain(`\n${link}\n`);
+    expect(l.html).toContain('background:#f3efe4');
+    expect(l.html).toContain(`<a href="${link}"`);
+    expect(l.html).toMatch(/>ВОЙТИ В ДЕЛО<\/a>/);
+    expect(l.html).not.toMatch(/БЮРО|Исх\.|ВОЗОБНОВЛЕНО|<img|<style|<script/);
+    const plain = l.html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    expect(plain).toContain(
+      'Ссылка для входа в дело № 09-1128. Она действует 30 минут и открывается один раз.',
+    );
+    expect(plain).toContain('Если вы не запрашивали вход, просто не открывайте ссылку.');
+  });
+
+  it('страницы входа — на том же листе; кнопка — форма POST, значение экранировано', () => {
+    const page = formPage('Вход в дело № 09-1128', 'Нажмите «Войти».', {
+      action: '/api/login/verify',
+      field: 'token',
+      value: 'a"b<c',
+      button: 'Войти',
+    });
+    expect(page).toContain('background:#f3efe4');
+    expect(page).toContain('<form method="post" action="/api/login/verify"');
+    expect(page).toContain('value="a&quot;b&lt;c"');
+    expect(page).toMatch(/<button type="submit"[^>]*>Войти<\/button>/);
+    expect(page).toContain('<meta name="referrer" content="no-referrer">');
+    const note = notePage('Ссылка не работает', 'Запросите новую.', {
+      label: 'Открыть игру',
+      href: 'https://game.test/',
+    });
+    expect(note).toMatch(/<a href="https:\/\/game\.test\/"[^>]*>Открыть игру<\/a>/);
+    expect(note).toContain('<meta name="robots" content="noindex">');
   });
 });

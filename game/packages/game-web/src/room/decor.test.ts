@@ -4,7 +4,7 @@ import { footprints } from '../desk3d/Occluders.tsx';
 import { allowed, BOOK_BACK, BOOK_TUCK, bookAt, overlap, sizeOf } from '../desk3d/world.ts';
 import { BOOK_W, BOOK_BACK as MODEL_BOOK_BACK } from '../hold/casefolder/folderLook.ts';
 import { roomFor } from './camera.ts';
-import { clipNear, deskObjects, screenRect, stackSpot } from './decor.ts';
+import { clipNear, deskObjects, folderLayer, screenRect, stackSpot } from './decor.ts';
 
 describe('отсечение у зрителя', () => {
   it('квадрат, наполовину за зрителем, обрезается по плоскости', () => {
@@ -93,8 +93,9 @@ describe('вещи на столе не заходят друг в друга (�
       deskObjects(r, col, [], ['bunker'], 'none', 'envelope', 'none'),
     ],
   ];
-  // Части лотка и письма в нём — одна вещь.
-  const group = (key: string) => (key.startsWith('inbox') ? 'inbox' : key);
+  // Части лотка и письма в нём — одна вещь; телефон и его шнур — тоже (T-61).
+  const group = (key: string) =>
+    key.startsWith('inbox') ? 'inbox' : key.startsWith('phone') ? 'phone' : key;
   for (const [name, list] of states)
     it(name, () => {
       const hits: string[] = [];
@@ -180,9 +181,22 @@ describe('стопки игры — на свободном месте стол�
   // переписан под неё, прежний мерил одну обложку 25 см): половина со стопкой листов — на свободном
   // месте; вся «книга» не задевает вещей следователя; под закрытую папку, что лежит в стопке выше,
   // уходит только край обложки — не дальше 7,5 см, и перечень на изнанке остаётся виден.
-  for (const id of all)
-    for (const opened of [[id], all])
-      it(`раскрытая папка ${id}: ${opened.length === 1 ? 'остальные закрыты' : 'раскрыты все'}`, () => {
+  // Место «Осмотра» и «Протоколов» зависит от порядка, в котором папки раскрывали (T-61): тест
+  // переписан — прежде у каждой папки было одно место и проверялись два состояния стола. Теперь —
+  // все шесть порядков, после каждого раскрытия: каждая раскрытая «книга» лежит на своём месте
+  // законно (и остаётся на нём, когда раскрывают следующие).
+  const orders: ContainerId[][] = [
+    ['bunker', 'scene', 'protocols'],
+    ['bunker', 'protocols', 'scene'],
+    ['scene', 'bunker', 'protocols'],
+    ['scene', 'protocols', 'bunker'],
+    ['protocols', 'scene', 'bunker'],
+    ['protocols', 'bunker', 'scene'],
+  ];
+  for (const order of orders)
+    for (let n = 1; n <= order.length; n++) {
+      const opened = order.slice(0, n);
+      it(`раскрытые папки ${opened.join(' → ')}`, () => {
         const objects = deskObjects(r, col, [], opened, 'none', 'envelope', 'none');
         const pile = (o: (typeof objects)[number]) =>
           /^envelope-(protocols|scene|bunker)$/.test(o.key);
@@ -192,29 +206,71 @@ describe('стопки игры — на свободном месте стол�
         );
         const closed = footprints(r, objects.filter(pile));
         const busy = [...things, ...closed];
-        const at = stackSpot(id);
-        if (!at) throw new Error(`нет места: ${id}`);
-        const [w, d] = sizeOf('folder');
-        const book = { ...bookAt({ x: at[0], z: at[1] }, 0), w, d, rot: 0 };
-        expect(things.filter((b) => overlap(book, b))).toEqual([]);
-        // Задняя обложка (правая половина «книги») и стопка на ней — свободны целиком.
-        const back = { x: at[0], z: at[1], w: 0.24, d, rot: 0 };
-        expect(busy.filter((b) => overlap(back, b))).toEqual([]);
-        const [sw, sd] = sizeOf('sheet');
-        const stack = { x: at[0] + 0.018, z: at[1] + 0.006, w: sw + 0.01, d: sd + 0.01, rot: 0 };
-        expect(busy.filter((b) => overlap(stack, b))).toEqual([]);
-        // Край обложки под закрытой папкой — не шире `BOOK_TUCK` (8,5 см из 24, считая запас следа
-        // в 1 см): по тому же правилу стол разрешает положить «книгу» (`allowed`) — отпущенная на
-        // своём месте, она с него не съезжает.
-        expect(allowed({ ...book, cover: BOOK_TUCK }, { inside: () => true, blocked: busy })).toBe(
-          true,
-        );
-        const left = book.x - w / 2;
-        for (const b of closed.filter((q) => overlap(book, q)))
-          expect(b.x + b.w / 2 - left).toBeLessThanOrEqual(BOOK_TUCK);
-        // Когда раскрыты все — закрытых папок нет, «книга» свободна целиком.
-        if (opened.length > 1) expect(busy.filter((b) => overlap(book, b))).toEqual([]);
+        for (const id of opened) {
+          const at = stackSpot(id, opened);
+          if (!at) throw new Error(`нет места: ${id}`);
+          const [w, d] = sizeOf('folder');
+          const book = { ...bookAt({ x: at[0], z: at[1] }, 0), w, d, rot: 0 };
+          expect(
+            things.filter((b) => overlap(book, b)),
+            id,
+          ).toEqual([]);
+          // Задняя обложка (правая половина «книги») и стопка на ней — свободны целиком.
+          const back = { x: at[0], z: at[1], w: 0.24, d, rot: 0 };
+          expect(
+            busy.filter((b) => overlap(back, b)),
+            id,
+          ).toEqual([]);
+          // Листы папки — по задней обложке (сдвиг `SHEET_IN_BOOK`), вразбежку до 5 мм и с лёгким
+          // поворотом (ещё до 3 мм); на стакан и шнур телефона не заходят (T-61, правка автора 16.12).
+          const [sw, sd] = sizeOf('sheet');
+          const stack = { x: at[0] + 0.006, z: at[1], w: sw + 0.016, d: sd + 0.014, rot: 0 };
+          expect(
+            busy.filter((b) => overlap(stack, b)),
+            id,
+          ).toEqual([]);
+          // Край обложки под закрытой папкой — не шире `BOOK_TUCK` (10 см из 24, считая запас следа
+          // в 1 см): по тому же правилу стол разрешает положить «книгу» (`allowed`) — отпущенная на
+          // своём месте, она с него не съезжает.
+          expect(
+            allowed({ ...book, cover: BOOK_TUCK }, { inside: () => true, blocked: busy }),
+            id,
+          ).toBe(true);
+          const left = book.x - w / 2;
+          for (const b of closed.filter((q) => overlap(book, q)))
+            expect(b.x + b.w / 2 - left).toBeLessThanOrEqual(BOOK_TUCK);
+          // Когда раскрыты все — закрытых папок нет, «книга» свободна целиком.
+          if (opened.length === 3) expect(busy.filter((b) => overlap(book, b))).toEqual([]);
+        }
       });
+    }
+
+  it('раскрытые папки лежат лесенкой к игроку — у нижней видна дальняя полоса (T-61)', () => {
+    for (const order of orders) {
+      const spots = order.map((id): [number, number] => stackSpot(id, order) ?? [0, 0]);
+      const near = [...spots].sort((p, q) => p[1] - q[1]);
+      const steps = near.slice(1).map((s, k) => s[1] - (near[k]?.[1] ?? 0));
+      // «Осмотр» и «Протоколы» раскрыли раньше «Документации» — второй лечь больше негде: место
+      // между стопкой папок, шнуром и стаканом одно (ложится на первую, на 6 мм ближе к игроку).
+      const both = order.indexOf('bunker') === 2;
+      expect(Math.min(...steps), order.join()).toBeCloseTo(both ? 0.006 : 0.0575, 3);
+      // Место папки не меняется, когда раскрывают следующие.
+      order.forEach((id, k) => {
+        for (let n = k + 1; n <= 3; n++)
+          expect(stackSpot(id, order.slice(0, n)), `${order.join()}: ${id}`).toEqual(spots[k]);
+      });
+      // Ближняя лежит на дальних; на одном слое две «книги» не лежат.
+      const layers = spots.map(folderLayer);
+      spots.forEach((s, k) => {
+        spots.forEach((q, j) => {
+          if (s[1] > q[1]) expect(layers[k] ?? 0, order.join()).toBeGreaterThan(layers[j] ?? 0);
+        });
+      });
+    }
+    // Порядок не записан (прежние дела) — как по описи: «Документация» ближняя, «Протоколы» дальние.
+    expect(stackSpot('scene')?.[1]).toBeCloseTo(0.7, 3);
+    expect(stackSpot('protocols')?.[1]).toBeCloseTo(0.642, 3);
+  });
 
   it('«книга» на столе — та же, что у модели: ширина и место задней обложки', () => {
     expect(sizeOf('folder')[0]).toBeCloseTo(BOOK_W, 3);

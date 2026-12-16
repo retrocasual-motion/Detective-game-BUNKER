@@ -149,6 +149,7 @@ TITLES = {
     12: ('Этап 12', 'Этап 12. Экраны телефона 48'),
     13: ('Этап 13', 'Этап 13. Экран камеры 24'),
     14: ('Этап 14', 'Этап 14. Сквозная проверка'),
+    15: ('Правки 16.12', 'Правки автора после первого запуска (16.12)'),
 }
 
 
@@ -160,7 +161,7 @@ def choice_json(c):
 
 stages = [{'id': 'top', 'nav': 'Три находки', 'title': 'Сначала — три находки, они важнее остальных', 'done': '',
            'checks': [], 'choices': [choice_json(c) for c in TOP], 'infos': []}]
-for n in range(1, 15):
+for n in range(1, 16):
     sc = stage_choices[n]
     stages.append({
         'id': 's%d' % n, 'nav': TITLES[n][0], 'title': TITLES[n][1],

@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { at, expect, must, STRIP, sheet, test, toWall } from './fixtures.ts';
+import { at, expect, must, STRIP, sheet, test, toWall, units } from './fixtures.ts';
 
 test.beforeEach(async ({ page }) => {
   await toWall(page);
@@ -25,8 +25,8 @@ test('один щелчок по листу открывает материал,
 test('лист открывается целиком и по центру (RS-C): короткий — шириной чтения, длинный — во всю высоту между строками кнопок', async ({
   page,
 }) => {
-  const vp = must(page.viewportSize(), 'окно');
-  const u = Math.min(vp.width / 1280, vp.height / 720);
+  // Строки кнопок и путь — в единицах интерфейса (u), ширина чтения — в единицах кадра (u0); T-60.
+  const { vp, u0, u } = units(page);
   const modes = new Set<string>();
   for (const id of ['01', '07', '25', '11']) {
     await sheet(page, id).click(STRIP);
@@ -42,7 +42,7 @@ test('лист открывается целиком и по центру (RS-C)
     expect(box.y + box.height, `${id}: низ`).toBeLessThanOrEqual(vp.height - 60 * u);
     if (mode === 'fit')
       // Короткий лист виден целиком и при ширине чтения (660 при 1280) — мельче не делается.
-      expect(Math.abs(box.width - 660 * u), `${id}: ширина чтения`).toBeLessThan(2);
+      expect(Math.abs(box.width - 660 * u0), `${id}: ширина чтения`).toBeLessThan(2);
     // Длинный — лист A4 во всю высоту между строками (зазор 8 при 720).
     else expect(Math.abs(box.height - (vp.height - 2 * 68 * u)), `${id}: высота`).toBeLessThan(3);
     // Путь слева не заходит на бумагу: длинное имя обрезается у её края.
@@ -57,8 +57,8 @@ test('лист открывается целиком и по центру (RS-C)
 test('RS-C: щелчок по листу — к ширине чтения, точка под курсором на той же высоте; колесо — вниз по листу, шкала справа; правая кнопка — снова целиком', async ({
   page,
 }) => {
-  const vp = must(page.viewportSize(), 'окно');
-  const u = Math.min(vp.width / 1280, vp.height / 720);
+  // Строки кнопок и путь — в единицах интерфейса (u), ширина чтения — в единицах кадра (u0); T-60.
+  const { vp, u0, u } = units(page);
   await sheet(page, '07').click(STRIP);
   await pastOpenGuard(page);
   const zoom = page.locator('.viewer-zoom');
@@ -72,7 +72,7 @@ test('RS-C: щелчок по листу — к ширине чтения, то�
   await page.mouse.click(at.x, at.y);
   await expect(zoom).toHaveAttribute('data-mode', 'read');
   const read = must(await paper.boundingBox(), 'лист в чтении');
-  expect(Math.abs(read.width - 660 * u), 'ширина чтения').toBeLessThan(2);
+  expect(Math.abs(read.width - 660 * u0), 'ширина чтения').toBeLessThan(2);
   expect(Math.abs(read.x + read.width / 2 - vp.width / 2), 'по центру').toBeLessThan(2);
   expect(Math.abs((at.y - read.y) / read.height - 0.6), 'точка под курсором').toBeLessThan(0.02);
   // Окно чтения (SH-2): от строки пути (110 при 720) до нижней строки кнопок.
@@ -139,8 +139,8 @@ test('щелчок мимо листа закрывает просмотрщик
 test('VW-B: «ESC Стена / документ» сверху слева — это и есть закрыть; ✕ у листа нет', async ({
   page,
 }) => {
-  const vp = must(page.viewportSize(), 'окно');
-  const u = Math.min(vp.width / 1280, vp.height / 720);
+  // Строка пути — в единицах интерфейса (T-60).
+  const { u } = units(page);
   await sheet(page, '01').click(STRIP);
   const close = page.getByTestId('viewer-close');
   await expect(close).toHaveText(/^ESC\s*Стена\s*\/\s*Входящее письмо$/);
@@ -372,8 +372,8 @@ test('Ctrl + колесо — ближе к точке под курсором: 
 test('нажать колесо — крупный план в точке под курсором без клавиатуры (UX-1): с листа целиком точка остаётся под курсором; ещё раз — обратно к ширине чтения', async ({
   page,
 }) => {
-  const vp = must(page.viewportSize(), 'окно');
-  const u = Math.min(vp.width / 1280, vp.height / 720);
+  // Ширина чтения — в единицах кадра (T-60).
+  const { u0 } = units(page);
   await sheet(page, '43').click(STRIP);
   await page.getByTestId('bag-open').click();
   await pastOpenGuard(page);
@@ -389,7 +389,7 @@ test('нажать колесо — крупный план в точке под
   await expect(zoom).toHaveAttribute('data-mode', 'read');
   await expect
     .poll(async () => must(await paper.boundingBox(), 'лист').width)
-    .toBeCloseTo(660 * u * 2.4, 0);
+    .toBeCloseTo(660 * u0 * 2.4, 0);
   const after = must(await word.boundingBox(), 'слово вблизи');
   expect(Math.abs(after.x + after.width / 2 - at.x)).toBeLessThan(12);
   expect(Math.abs(after.y + after.height / 2 - at.y)).toBeLessThan(12);
@@ -405,7 +405,7 @@ test('нажать колесо — крупный план в точке под
   await page.mouse.click(at.x, at.y, { button: 'middle' });
   await expect
     .poll(async () => must(await paper.boundingBox(), 'лист').width)
-    .toBeCloseTo(660 * u, 0);
+    .toBeCloseTo(660 * u0, 0);
   await expect(zoom).toHaveAttribute('data-mode', 'read');
   await expect(page.getByTestId('viewer')).toBeVisible();
 });
@@ -503,19 +503,24 @@ test('путь «ESC … / документ» неподвижен, куда б�
   // В чтении путь там же и лист под него не заходит (окно чтения — ниже строки пути).
   await page.mouse.click(paper.x + paper.width / 2, paper.y + paper.height / 2);
   await expect(page.locator('.viewer-zoom')).toHaveAttribute('data-mode', 'read');
-  // Место то же; у листа целиком длинное имя обрезано у края бумаги (T-33), в чтении видно всё.
+  // Место то же. У листа целиком длинное имя переносится у края бумаги на вторую строку, а не
+  // обрезается (правка автора 16.12, T-60; прежде — многоточие, T-33); в чтении лист стоит ниже
+  // строки пути, поэтому имя идёт одной строкой — на бумагу оно не ложится.
   const read = must(await close.boundingBox(), 'путь в чтении');
-  expect({ x: read.x, y: read.y, height: read.height }).toEqual({
-    x: top.x,
-    y: top.y,
-    height: top.height,
-  });
+  expect({ x: read.x, y: read.y }).toEqual({ x: top.x, y: top.y });
   expect(read.width).toBeGreaterThanOrEqual(top.width);
+  expect(read.height).toBeLessThanOrEqual(top.height);
+  const name = close.locator('.h1-path-name');
+  const lines = await name.evaluate(
+    (el) => el.getBoundingClientRect().height / Number.parseFloat(getComputedStyle(el).lineHeight),
+  );
+  expect(lines, 'имя в чтении — одной строкой').toBeLessThan(1.5);
+  expect(await name.evaluate((el) => el.scrollHeight <= el.clientHeight + 1)).toBe(true);
   const clip = await page.locator('.viewer-stage').evaluate((el) => {
     const m = /inset\(([\d.]+)px/.exec(getComputedStyle(el).clipPath);
     return m ? Number(m[1]) : 0;
   });
-  expect(clip).toBeGreaterThanOrEqual(top.y + top.height - 1);
+  expect(clip).toBeGreaterThanOrEqual(read.y + read.height - 1);
 });
 
 test('правая кнопка — как было; зажатое колесо — сдвинуть приближённый лист (правка автора 10.11)', async ({
