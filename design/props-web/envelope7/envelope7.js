@@ -6,7 +6,9 @@
 // Бумага, надпись маркером и лента — с самого наброска E5 (стороны пересняты крупнее, tools/make_maps.py); наклейка — отдельная деталь.
 // Карты — envelope7.json одним файлом. Размеры известны сразу, до загрузки карт.
 // opts: pack — уже загруженный envelope7.json; url — его адрес (иначе файл рядом с модулем); anisotropy; onChange;
-//       tint (1) — множитель цвета бумаги; relief (0.5) — сила рельефа волокон и заломов.
+//       tint (1) — множитель цвета бумаги; relief (0.5) — сила рельефа волокон и заломов;
+//       bounce (0.2) — сила отражённого света на изнанке клапана, пока он откидывается;
+//       flapMax (2.9) — на сколько радиан откидывается клапан; на столе — π: клапан ложится в плоскость оборота и не уходит под столешницу.
 // userData: ready (Promise), dims { w, h, t } — ширина, высота, толщина, м; parts; dispose;
 //   setOpen(k), k = 0…1 — вскрытие одним числом (жест и время — у страницы и у игры): лента рвётся по краю клапана (её верх уходит с клапаном), клапан откидывается
 //     вверх (0…0,72), диск вынут — бумага опадает (0,72…1); openK(); thickness() — толщина сейчас, м;
@@ -63,7 +65,7 @@ export function buildEnvelope7(THREE, o = {}) {
       p[k++] = (u - 0.5) * W; p[k++] = top(u, v) + 0.00012 + 0.0016 * Math.pow(sm(1 - c / 0.013), 2); p[k++] = (v - 0.5) * H; t[n++] = a; t[n++] = 1 - b; }                 // отошёл левый нижний угол
     gl.attributes.position.needsUpdate = true; gl.attributes.uv.needsUpdate = true; gl.computeVertexNormals(); gl.computeBoundingSphere(); };
   fillLabel(); const label = mesh(gl, ml, 'env7-label');
-  const apply = () => { pivot.rotation.x = S.flap * 2.9; under.visible = S.flap > 0.015; tNow = fillFront(); fillLabel(); if (o.onChange) o.onChange(); };
+  const FA = o.flapMax == null ? 2.9 : o.flapMax, apply = () => { pivot.rotation.x = S.flap * FA; mfi.emissiveIntensity = (o.bounce == null ? 0.2 : o.bounce) * Math.max(0, Math.sin(S.flap * FA)); under.visible = S.flap > 0.015; tNow = fillFront(); fillLabel(); if (o.onChange) o.onChange(); };
   let K = 0; const seg = (k, a, b) => Math.max(0, Math.min(1, (k - a) / (b - a)));
   const set = (s) => { Object.assign(S, s); for (const k of Object.keys(S)) S[k] = Math.max(0, Math.min(1, +S[k] || 0)); apply(); };
   Object.assign(g.userData, { ready, dims: { w: W, h: H, t: tMax }, parts: { front, back, flap: pivot, flapOut, label, under },
@@ -79,7 +81,7 @@ export function buildEnvelope7(THREE, o = {}) {
     mfo.map = tex('flap_out_a', true); nrm(mfo, top_('back_n'));
     mb.roughnessMap = tex('back_r'); mfo.roughnessMap = top_('back_r'); mb.roughness = mfo.roughness = 1;                                    // лента на фото глаже крафта
     mu.map = tex('under_a', true);
-    mfi.map = tex('flap_in_a', true); ml.map = tex('label_a', true);
+    mfi.map = tex('flap_in_a', true); mfi.emissiveMap = mfi.map; mfi.emissive.copy(mfi.color); ml.map = tex('label_a', true);      // изнанка клапана на ходу смотрит вниз, на тело конверта: её подсвечивает отражённый от бумаги свет (bounce), иначе полоса на полпути чёрная
     for (const m of [mf, mb, mfo, mfi, mu, mr, ml]) m.needsUpdate = true;
     if (M.label_mm) { LB = M.label_mm.map((v) => v * 0.001); fillLabel(); }
     fin();
