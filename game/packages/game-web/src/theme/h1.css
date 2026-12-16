@@ -1,15 +1,22 @@
 /*
  * Основа интерфейса H1 (ART-79, образец design_ui/ui/ui_H1_desk.png, числа — из ui21.py и bk46.py).
- * Размеры заданы для кадра 1280×720 и растут вместе с окном: 1 единица = --u. Интерфейс на 30 %
- * мельче образцов (автор 16.12), но не мельче 0,8 px на единицу; те же числа — в theme/unit.ts.
+ * Размеры заданы для кадра 1280×720 и растут вместе с окном: 1 единица = --u. Интерфейс мельче
+ * образцов (автор 16.12, выбор US-B): строки кнопок комнаты — 0,75 (--u), вещь и лист в руках —
+ * путь, подсказки мыши, полоса серии, «На стол» — 0,65 (--uv); не мельче 0,8 px на единицу; те же
+ * числа — в theme/unit.ts.
  * Скобки — только у главных инструментов («Решить дело» — красные, «Поиск» и «Блокнот» — белые);
  * навигация — текстом. Под кнопками в скобках — мягкая тёмная подложка BK-B2, у букв тени нет.
  */
 :root {
   --u0: min(calc(100vw / 1280), calc(100vh / 720));
-  --u: max(0.8px, calc(var(--u0) * 0.7));
+  --u: max(0.8px, calc(var(--u0) * 0.75));
+  --uv: max(0.8px, calc(var(--u0) * 0.65));
+  /* Единица комнаты под своим именем — там, где у элемента --u своя (вещь и лист в руках). */
+  --ur: var(--u);
   --h1-row: calc(60 * var(--u));
   --h1-edge: calc(24 * var(--u));
+  /* Верх окна чтения листа: под верхней строкой кнопок и строкой пути (viewer/place.ts). */
+  --h1-read-top: calc(var(--h1-row) + 50 * var(--uv));
   --h1-text: rgb(236 234 228);
   --h1-nav: rgb(170 172 174);
   --h1-bracket: rgb(210 210 206);
@@ -361,11 +368,23 @@
   --bracket: #fff;
 }
 
+/* Вещь и лист в руках (US-B): путь, подсказки мыши, полоса серии и «На стол» — в своей единице,
+   мельче строк кнопок комнаты; места на строках (--h1-row, --h1-edge) — в единицах комнаты. */
+.h1-path,
+.h1-hints,
+.desk-run,
+.h1-btn.viewer-put {
+  --u: var(--uv);
+}
+.h1-btn.viewer-put {
+  font: 300 calc(20 * var(--u)) / 1 var(--font-ui);
+  letter-spacing: calc(3 * var(--u));
+}
 /* Путь «ESC Стол / <вещь>» — сверху слева под верхней строкой (VW-B, IN-E): это и есть «закрыть». */
 .h1-path {
   position: absolute;
   left: var(--h1-edge);
-  top: calc(66 * var(--u));
+  top: calc(var(--h1-row) + 6 * var(--u));
   z-index: 45;
   display: flex;
   align-items: center;
@@ -388,7 +407,7 @@
   padding: calc(3 * var(--u)) calc(5 * var(--u));
   border: 1px solid var(--h1-nav);
   color: var(--h1-nav);
-  font: var(--h1-mono);
+  font: 400 calc(11 * var(--u)) / 1 var(--font-mono);
   letter-spacing: calc(1 * var(--u));
 }
 .h1-path-back {
@@ -597,7 +616,7 @@
   pointer-events: none;
 }
 .viewer-cut-top {
-  top: calc(110 * var(--u));
+  top: var(--h1-read-top);
 }
 .viewer-cut-bottom {
   bottom: var(--h1-row);
@@ -605,7 +624,7 @@
 /* Тонкая шкала справа от листа: где окно на листе. */
 .viewer-scale {
   position: absolute;
-  top: calc(110 * var(--u));
+  top: var(--h1-read-top);
   bottom: var(--h1-row);
   z-index: 4;
   width: calc(2 * var(--u));

@@ -3,12 +3,15 @@
  * обреза, шкала чтения и тесты. Размеры — в единицах кадра 1280×720 (theme/h1.css, --u).
  */
 
-import { frameUnit, uiUnit } from '../theme/unit.ts';
+import { frameUnit, uiUnit, viewUnit } from '../theme/unit.ts';
 
-/** Строки кнопок сверху и снизу; строка пути — до y = 110 (SH-2). */
+/**
+ * Строки кнопок сверху и снизу (единицы комнаты); под верхней — строка пути, 50 единиц вещи в руках:
+ * окно чтения начинается под ней (SH-2; при равных единицах — y = 110).
+ */
 const ROW = 60;
 const WHOLE_GAP = 8;
-const READ_TOP = 110;
+const PATH_ROW = 50;
 /** Лист шире свободного места (открыты панели) — ужимается, но не мельче этого. */
 const MIN_READ = 0.6;
 
@@ -26,8 +29,10 @@ export interface Geom {
 
 /** Где лист стоит на экране: целиком или в окне чтения (RS-C, SH-2). */
 export function placeSheet(g: Geom, mode: 'whole' | 'read', scroll: number) {
-  // Строки кнопок и путь — в единицах интерфейса; ширина чтения листа — в единицах кадра.
+  // Строки кнопок — в единицах комнаты, строка пути — в единицах вещи в руках (US-B); ширина чтения
+  // листа — в единицах кадра.
   const u = uiUnit(g.vw, g.vh);
+  const v = viewUnit(g.vw, g.vh);
   const f = frameUnit(g.vw, g.vh);
   const free = g.vw - g.padL - g.padR;
   const cx = g.padL + free / 2;
@@ -35,7 +40,7 @@ export function placeSheet(g: Geom, mode: 'whole' | 'read', scroll: number) {
   const sR = Math.max(MIN_READ * f, Math.min(f, (free - 24 * f) / Math.max(1, g.w)));
   const wholeTop = (ROW + WHOLE_GAP) * u;
   const wholeH = g.vh - 2 * wholeTop;
-  const readTop = READ_TOP * u;
+  const readTop = ROW * u + PATH_ROW * v;
   const readH = g.vh - readTop - ROW * u;
   // Короткий лист виден целиком и при ширине чтения — режимов нет.
   const fits = g.h * sR <= wholeH;

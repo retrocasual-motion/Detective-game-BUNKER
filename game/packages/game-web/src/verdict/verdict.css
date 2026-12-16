@@ -368,11 +368,16 @@
 /* Панель открыта — путь листа правее её; имя документа не лезет на лист. */
 .viewer-with-folder > .h1-path {
   left: calc(var(--folder-width) + 44 * var(--u));
-  max-width: calc(150 * var(--u));
+  max-width: calc(162 * var(--u));
 }
 /* Карточка под путём листа: путь — над ней. */
 .room:has(.verdict-card) .viewer > .h1-path {
-  top: calc(62 * var(--u));
+  top: calc(var(--h1-row) + 2 * var(--u));
+}
+/* Вторая строка имени легла бы на карточку — здесь имя одной строкой, длинное — с многоточием. */
+.room:has(.verdict-card) .viewer > .h1-path .h1-path-name {
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
 }
 .room:has(.viewer):has(.verdict-card) .verdict-card {
   top: calc(104 * var(--u));

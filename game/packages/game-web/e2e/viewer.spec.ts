@@ -57,8 +57,9 @@ test('лист открывается целиком и по центру (RS-C)
 test('RS-C: щелчок по листу — к ширине чтения, точка под курсором на той же высоте; колесо — вниз по листу, шкала справа; правая кнопка — снова целиком', async ({
   page,
 }) => {
-  // Строки кнопок и путь — в единицах интерфейса (u), ширина чтения — в единицах кадра (u0); T-60.
-  const { vp, u0, u } = units(page);
+  // Строки кнопок — в единицах комнаты (u), строка пути — в единицах листа в руках (uv), ширина
+  // чтения — в единицах кадра (u0); T-60, выбор US-B.
+  const { vp, u0, u, uv } = units(page);
   await sheet(page, '07').click(STRIP);
   await pastOpenGuard(page);
   const zoom = page.locator('.viewer-zoom');
@@ -100,7 +101,9 @@ test('RS-C: щелчок по листу — к ширине чтения, то�
   // Вверх до упора — верх листа у строки пути, верхней линии обреза нет.
   for (let i = 0; i < 12; i++) await page.mouse.wheel(0, -240);
   await expect(page.locator('.viewer-cut-top')).toHaveCount(0);
-  expect(Math.abs(must(await paper.boundingBox(), 'верх листа').y - 110 * u)).toBeLessThan(2);
+  expect(
+    Math.abs(must(await paper.boundingBox(), 'верх листа').y - (60 * u + 50 * uv)),
+  ).toBeLessThan(2);
   // Щелчок в чтении лист не закрывает и режим не меняет (отмечает строку).
   await page.mouse.click(at.x, at.y);
   await expect(zoom).toHaveAttribute('data-mode', 'read');
@@ -139,8 +142,8 @@ test('щелчок мимо листа закрывает просмотрщик
 test('VW-B: «ESC Стена / документ» сверху слева — это и есть закрыть; ✕ у листа нет', async ({
   page,
 }) => {
-  // Строка пути — в единицах интерфейса (T-60).
-  const { u } = units(page);
+  // Путь — под верхней строкой кнопок (единицы комнаты), сам — в единицах листа в руках (US-B).
+  const { u, uv } = units(page);
   await sheet(page, '01').click(STRIP);
   const close = page.getByTestId('viewer-close');
   await expect(close).toHaveText(/^ESC\s*Стена\s*\/\s*Входящее письмо$/);
@@ -149,7 +152,13 @@ test('VW-B: «ESC Стена / документ» сверху слева — э
   // Под верхней строкой кнопок, у левого края.
   expect(btn.x).toBeLessThan(40 * u);
   expect(btn.y).toBeGreaterThanOrEqual(60 * u);
-  expect(btn.y + btn.height).toBeLessThanOrEqual(112 * u);
+  expect(btn.y + btn.height).toBeLessThanOrEqual(60 * u + 52 * uv);
+  // Размер букв пути, подсказок мыши и полосы серии — в единицах листа в руках: 17, 14 и 18.
+  const size = (sel: string) =>
+    page.locator(sel).evaluate((el) => Number.parseFloat(getComputedStyle(el).fontSize));
+  expect(Math.abs((await size('.viewer > .h1-path')) - 17 * uv)).toBeLessThan(0.5);
+  expect(Math.abs((await size('.viewer > .h1-hints')) - 14 * uv)).toBeLessThan(0.5);
+  expect(Math.abs((await size('.viewer .desk-run')) - 18 * uv)).toBeLessThan(0.5);
   // У листа кнопок нет: кроме пути — только полоса серии внизу (лист со стены — из «Начала дела»).
   const buttons = await page
     .getByTestId('viewer')

@@ -959,7 +959,7 @@ button {
   transition: clip-path 0.3s var(--ease-camera);
 }
 .viewer-reading .viewer-stage {
-  clip-path: inset(calc(110 * var(--u)) 0 var(--h1-row) 0);
+  clip-path: inset(var(--h1-read-top) 0 var(--h1-row) 0);
 }
 :root[data-motion="reduce"] .viewer-stage {
   transition: none;
@@ -3220,7 +3220,7 @@ button {
    Подсказки у правого края (лист, вещь в руках) закрыты книжкой, как и прежде, — их край из-под
    неё не торчит. */
 .viewer-with-notebook > .desk-run {
-  left: calc((100% - var(--nb-tab-x) - 286 * var(--u)) / 2);
+  left: calc((100% - var(--nb-tab-x) - 286 * var(--ur)) / 2);
 }
 .room:has(.notebook-open) .h1-hints {
   display: none;

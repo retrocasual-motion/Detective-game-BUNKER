@@ -208,7 +208,8 @@ test('ST-3: изменение сохранилось — «Сохранено»
 test('IN-E: вещь в руках — «ESC Стол / вещь» вместо ✕, подсказки мыши внизу справа; кнопки верхней строки на месте; путь кладёт вещь', async ({
   page,
 }) => {
-  const { vp, u } = unit(page);
+  // Путь и подсказки вещи в руках — в своей единице (uv), строки кнопок — в единицах комнаты (US-B).
+  const { vp, u, uv } = unit(page);
   await takeDevice(page, '47');
   const held = page.getByTestId('held');
   await expect(held).toBeVisible();
@@ -218,7 +219,12 @@ test('IN-E: вещь в руках — «ESC Стол / вещь» вместо 
   const p = must(await path.boundingBox(), 'путь');
   expect(p.x).toBeLessThan(40 * u);
   expect(p.y).toBeGreaterThanOrEqual(60 * u);
-  expect(p.y + p.height).toBeLessThanOrEqual(112 * u);
+  expect(p.y + p.height).toBeLessThanOrEqual(60 * u + 52 * uv);
+  expect(
+    Math.abs(
+      (await path.evaluate((el) => Number.parseFloat(getComputedStyle(el).fontSize))) - 17 * uv,
+    ),
+  ).toBeLessThan(0.5);
   // ✕ у вещи нет.
   await expect(held.getByRole('button', { name: 'Закрыть', exact: true })).toHaveCount(0);
   await expect(held.getByText('✕')).toHaveCount(0);
