@@ -75,7 +75,10 @@ export function buildBankBag(THREE, o = {}) {
       p[i * 3] = x; p[i * 3 + 1] = y - dn * (rib0[i * 3 + 1] + 2 * R + 0.0003); p[i * 3 + 2] = rib0[i * 3 + 2]; }
     tape.geo.attributes.position.needsUpdate = true; for (const q of [tape.geo, tape.alt]) { q.computeVertexNormals(); q.computeBoundingSphere(); }
   };
+  // sealAt(raycaster) — указатель на ленте-пломбе (первое, что встречает луч): в игре вскрывают щелчком по самой ленте, не кнопкой; sealPoint — её середина (для проверок)
   Object.assign(g.userData, { ready, dims: { w: O.w, h: O.h, t: tMax }, parts: { front, back, tape: tape ? tape.m[0] : null },
+    sealAt: (rc) => { if (!tape) return false; const h = rc.intersectObject(g, true)[0]; return !!h && tape.m.includes(h.object); },
+    sealPoint: () => { if (!tape) return null; tape.geo.computeBoundingBox(); return tape.geo.boundingBox.getCenter(new THREE.Vector3()); },
     dispose: () => g.traverse((q) => { if (q.isMesh) { q.geometry.dispose(); for (const k of ['map', 'normalMap', 'roughnessMap']) if (q.material[k]) q.material[k].dispose(); q.material.dispose(); } }) });
   if (OPEN) { let K = 0, tNow = tMax; const seg = (k, a, b) => Math.max(0, Math.min(1, (k - a) / (b - a)));
     const set = (s) => { const b = S.mouth, c = S.empty; Object.assign(S, s); for (const k of Object.keys(S)) S[k] = Math.max(0, Math.min(1, +S[k] || 0));

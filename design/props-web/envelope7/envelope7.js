@@ -65,6 +65,11 @@ export function buildEnvelope7(THREE, o = {}) {
       p[k++] = (u - 0.5) * W; p[k++] = top(u, v) + 0.00012 + 0.0016 * Math.pow(sm(1 - c / 0.013), 2); p[k++] = (v - 0.5) * H; t[n++] = a; t[n++] = 1 - b; }                 // отошёл левый нижний угол
     gl.attributes.position.needsUpdate = true; gl.attributes.uv.needsUpdate = true; gl.computeVertexNormals(); gl.computeBoundingSphere(); };
   fillLabel(); const label = mesh(gl, ml, 'env7-label');
+  // лента бюро — на фото оборота: x 102,7…124,7 мм, y 5,1…113,2 мм от верхнего края (make_maps.py). sealAt(raycaster) — указатель на ленте (луч первым встречает оборот
+  // или клапан снаружи, точка — в полосе ленты, запас 2 мм): в игре вскрывают щелчком по самой ленте, не кнопкой; sealPoint — середина ленты на теле
+  const SEAL = [-0.0128, 0.0128, -H / 2 + 0.0031, -H / 2 + 0.1152], sV = new THREE.Vector3();
+  g.userData.sealAt = (rc) => { const h = rc.intersectObject(g, true)[0]; if (!h || !['env7-back', 'env7-flap-out'].includes(h.object.name)) return false; g.worldToLocal(sV.copy(h.point)); return sV.x > SEAL[0] && sV.x < SEAL[1] && sV.z > SEAL[2] && sV.z < SEAL[3]; };
+  g.userData.sealPoint = () => new THREE.Vector3(0, 0, 0.012);
   const FA = o.flapMax == null ? 2.9 : o.flapMax, apply = () => { pivot.rotation.x = S.flap * FA; mfi.emissiveIntensity = (o.bounce == null ? 0.2 : o.bounce) * Math.max(0, Math.sin(S.flap * FA)); under.visible = S.flap > 0.015; tNow = fillFront(); fillLabel(); if (o.onChange) o.onChange(); };
   let K = 0; const seg = (k, a, b) => Math.max(0, Math.min(1, (k - a) / (b - a)));
   const set = (s) => { Object.assign(S, s); for (const k of Object.keys(S)) S[k] = Math.max(0, Math.min(1, +S[k] || 0)); apply(); };

@@ -79,6 +79,8 @@ export function buildEvBox(THREE, o = {}) {
     const mir = (pts) => pts.map(([z, y, s]) => [-z, y, Lc - s]).reverse(), loc = (pts) => pts.map(([z, y, s]) => [z, y - YT, s]);
     const topP = sub([LD / 2 - R, YT + E, s4], [-LD / 2 + R, YT + E, s5], 16).slice(1, -1);
     add(lid, strip(loc([...lidP, ...topP, ...mir(lidP)])), tM, false);
+    // sealAt(raycaster) — указатель на ленте (первое, что встречает луч): в игре короб вскрывают щелчком по самой ленте, не кнопкой; sealPoint — лента на середине крышки
+    g.userData.sealAt = (rc) => { const h = rc.intersectObject(g, true)[0]; return !!h && h.object.material === tM; }; g.userData.sealPoint = () => new THREE.Vector3(0, YT + 0.002, 0);
     // концы ленты (стенка и мостик через стык) — подвижные: живут на крышке, форма — от доли вскрытия. Точка отрыва идёт снизу вверх; оторванная часть — дуга от точки отрыва:
     // поворот th на длине lb, дальше слабый изгиб cu (th > 0 — наружу, th < 0 — внутрь, под борт). Точки чаще у борта: там лента заворачивается.
     const rest = [...wallP, ...brP.slice(1)].map(([z, y, s]) => [z, y - YT, s]), NT = 40, TLc = 0.0034, RF = TLc / 2 + E;
