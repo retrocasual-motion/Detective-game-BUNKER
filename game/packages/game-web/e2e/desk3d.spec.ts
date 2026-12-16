@@ -181,6 +181,71 @@ test('3D-стол: лист двигается и остаётся после п
   await expect(sheet(page, '31')).toBeVisible();
 });
 
+test('отпустили раньше, чем успел кадр: лист уходит туда, где отпустили, — на стену и по столу', async ({
+  page,
+}) => {
+  await spill(page, 'protocols');
+  await page.waitForTimeout(1200);
+  await deskSettled(page);
+  // Движение и отпускание — одним разом, без кадра между ними (долгий кадр на слабой машине):
+  // раньше лист оставался там, где его застал прошлый кадр, и на стену не уходил.
+  const flick = async (id: string, to: { x: number; y: number }) => {
+    const at = must(await grab(page, id), id);
+    await page.mouse.move(at.x, at.y);
+    await page.mouse.down();
+    await page.evaluate((p) => {
+      const ev = (type: string, buttons: number) =>
+        window.dispatchEvent(
+          new PointerEvent(type, { clientX: p.x, clientY: p.y, buttons, bubbles: true }),
+        );
+      ev('pointermove', 1);
+      ev('pointerup', 0);
+    }, to);
+    await page.mouse.up();
+  };
+  // По столу: на 8 см влево и 6 см от себя.
+  const before = must(
+    (await pieces(page)).find((q) => q.id === '31'),
+    'лист 31 до',
+  );
+  const from = must(await grab(page, '31'), 'откуда');
+  const by = must(
+    await page.evaluate(() => {
+      const d = (
+        window as unknown as {
+          __desk: {
+            desk(x: number, z: number): { x: number; y: number };
+            pieces(): { id: string; x: number; z: number }[];
+          };
+        }
+      ).__desk;
+      const q = d.pieces().find((x) => x.id === '31');
+      if (!q) return null;
+      const a = d.desk(q.x, q.z);
+      const b = d.desk(q.x - 0.08, q.z - 0.06);
+      return { dx: b.x - a.x, dy: b.y - a.y };
+    }),
+    'сдвиг по столу',
+  );
+  const moved = savedPut(page);
+  await flick('31', { x: from.x + by.dx, y: from.y + by.dy });
+  await moved;
+  const after = must(
+    (await pieces(page)).find((q) => q.id === '31'),
+    'лист 31 после',
+  );
+  expect(Math.hypot(after.x - before.x, after.z - before.z)).toBeGreaterThan(0.05);
+  // На стену: мышь сразу у доски.
+  await page.waitForTimeout(600);
+  await deskSettled(page);
+  const hung = savedPut(page);
+  await flick('31', { x: 683, y: 200 });
+  await hung;
+  await expect.poll(async () => (await pieces(page)).some((q) => q.id === '31')).toBe(false);
+  await toWall(page);
+  await expect(sheet(page, '31')).toBeVisible();
+});
+
 test('3D-стол: «Осмотр места» — папка стопкой; пакет «Изъятое» — все пять устройств на столе; телефон — в руки', async ({
   page,
 }) => {

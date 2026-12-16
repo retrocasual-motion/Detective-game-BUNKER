@@ -58,6 +58,9 @@ async function close(page: Page) {
   await page.getByTestId('cassette-player').click();
   await expect(page.getByTestId('held')).toHaveAttribute('data-focus', 'cassette');
   await expect(page.getByTestId('cassette-sheet')).toBeVisible();
+  // Кнопки клавиш встают на вещь кадром сцены, когда грань с клавишами повернулась к игроку:
+  // до этого кадра их нет, и Enter с клавиатуры ушёл бы мимо.
+  await expect(page.getByTestId('cassette-play')).toBeVisible();
 }
 
 test('клавиши на самой вещи: пуск и стоп — мышью; лампочка и счётчик на корпусе; красная — в начало', async ({

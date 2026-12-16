@@ -239,6 +239,9 @@ test.describe('коробка из банка (A-272, AC-4)', () => {
     await expect(page.getByTestId('cassette-insert')).toHaveCount(0);
     await page.getByTestId('cassette-player').click();
     await expect(page.getByTestId('cassette-caption')).toContainText('умер');
+    // Кнопка клавиши встаёт на вещь кадром сцены, когда грань с клавишами повернулась к игроку:
+    // до этого кадра её нет, и Enter ушёл бы мимо (так терялся один шаг из трёх).
+    await expect(page.getByTestId('cassette-ff')).toBeVisible();
     for (let k = 0; k < 3; k++) await page.getByTestId('cassette-ff').press('Enter');
     await expect(page.getByTestId('cassette-caption')).toContainText('Объявлять не будем');
     for (let k = 0; k < 3; k++) await page.getByTestId('cassette-rew').press('Enter');

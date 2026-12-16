@@ -674,11 +674,103 @@ export function Desk({
     relayer(all, layer);
   };
 
+  // ── Протяжка: вещь идёт за мышью, но только по зоне — упёрлась, скользит вдоль. Считается каждый
+  // кадр и ещё раз в момент, когда отпустили: иначе при долгом кадре (слабая машина, программная
+  // отрисовка) вещь ложилась там, где её застал прошлый кадр, а не там, где отпустили — и на стену
+  // не уходила, если мышь довели до доски быстрее кадра. ──
+  const follow = (d: Drag, dt: number) => {
+    const all = ps.current;
+    const m = pointer.current;
+    const floor = screenToDesk(deskCam, room, m.x, m.y, 0);
+    // Точка стены под мышью — и в промежутке между столом и доской (к доске её прижмёт fit).
+    const bp = screenToWall(deskCam, room, m.x, m.y);
+    if (bp) d.lastWall = bp;
+    // Стол ↔ стена (автор 24.11): на стену — как только мышь ушла за задний край стола выше
+    // нижней доли DESK_SAFE промежутка «край стола — низ доски»; эта доля — ещё стол. Назад —
+    // ниже той же черты на WALL_HYST px, чтобы у черты не дёргалось.
+    let line = Number.POSITIVE_INFINITY; // стол не под мышью — уже стена
+    if (floor) {
+      const edge = deskToScreen(deskCam, room, floor.x, 0).y;
+      const bottom = bp ? boardPoint(room, bp.x, corkBottom(room)).project(deskCam) : null;
+      const bottomY = bottom ? ((1 - bottom.y) / 2) * room.vp.height : edge;
+      line = edge - DESK_SAFE * Math.max(0, edge - bottomY);
+    }
+    // Устройство на стену не уходит (DEVICES_ON_WALL): упирается в задний край стола.
+    // Опись на планшете (OPS-A) — вещь стола, тоже не на стену.
+    // Папка (с листами на ней) — вещь стола, на стену не уходит.
+    const toWall =
+      (DEVICES_ON_WALL || !d.ids.some((id) => DEVICE_KIND[id])) &&
+      !d.ids.includes(INVENTORY_ID) &&
+      !d.ids.some(isFolderPiece);
+    if (!toWall) d.wall = null;
+    else if (!d.wall && m.y < line && bp) d.wall = bp;
+    else if (d.wall && m.y > line + WALL_HYST) d.wall = null;
+    else if (d.wall) d.wall = bp ?? d.lastWall;
+    // Переход плавный и лёгкий: сразу с места и мягко в конце (автор 24.11).
+    const goal = d.wall ? 1 : 0;
+    d.w += (goal - d.w) * (reducedMotion() ? 1 : 1 - Math.exp(-dt * WALL_RATE));
+    if (Math.abs(goal - d.w) < 0.002) d.w = goal;
+    const pt = d.wall ? null : screenToDesk(deskCam, room, m.x, m.y, LIFT);
+    if (pt) {
+      const rects = d.ids.flatMap((id) => {
+        const pc = all.find((q) => q.id === id);
+        const b = d.base.get(id);
+        return pc && b ? [{ ...pc, x: b.x + d.off.x, z: b.z + d.off.z }] : [];
+      });
+      const want = { x: pt.x - d.grab0.x, z: pt.z - d.grab0.z };
+      // Край стола, вещи следователя и устройства — не пройти: путь к мыши — в обход; над
+      // бумагами — проходит. DV-H: лист (без устройств в руке) ложится и на устройства.
+      const carriesDevice = d.ids.some((id) => DEVICE_KIND[id]);
+      const devices = all.filter(
+        (q) =>
+          DEVICE_KIND[q.id] && !d.ids.includes(q.id) && (carriesDevice || !DRAPE || tall(q.id)),
+      );
+      for (const id of d.pass)
+        if (!devices.some((q) => q.id === id && rects.some((r) => overlap(r, q))))
+          d.pass.delete(id);
+      // Устройства на пути — не преграда (автор 26.11: «тяну приёмник вперёд — ноутбук мешает, хочу
+      // мимо»): вещь в руке проходит поверх них; отпустили на устройстве — встаёт рядом (drop).
+      const obstacles: Piece[] = [];
+      void devices;
+      const ck = obstacles.map((q) => q.id).join(',');
+      if (d.cacheKey !== ck) {
+        d.cache = new Map();
+        d.cacheKey = ck;
+      }
+      const full: Zone = { inside: zone.inside, blocked: [...zone.blocked, ...obstacles] };
+      const base = rects.map((r) => ({ ...r, x: r.x - d.off.x, z: r.z - d.off.z }));
+      const cache = d.cache;
+      const ok = (ox: number, oz: number) => {
+        const key = `${Math.round(ox * 2000)},${Math.round(oz * 2000)}`;
+        let v = cache.get(key);
+        if (v === undefined) {
+          v = base.every((r) => allowed({ ...r, x: r.x + ox, z: r.z + oz }, full));
+          cache.set(key, v);
+        }
+        return v;
+      };
+      const next = plan(ok, d.off, want, {
+        // В обход — не быстрее мыши плюс 2 см за кадр (угол — за несколько кадров).
+        maxPath: Math.hypot(want.x - d.off.x, want.z - d.off.z) + 0.02,
+      });
+      const mv = { dx: next.x - d.off.x, dz: next.z - d.off.z };
+      d.off = next;
+      const k = 1 - Math.exp(-dt * 14);
+      d.vx += (mv.dx / dt - d.vx) * k;
+      d.vz += (mv.dz / dt - d.vz) * k;
+    } else {
+      d.vx *= 0.8;
+      d.vz *= 0.8;
+    }
+  };
+
   // ── Отпустили: лежит там, где отпустили (или висит на стене там, где отпустили). ──
   const drop = () => {
     const d = drag.current;
     drag.current = null;
     if (!d) return;
+    // Мышь могла уйти дальше с прошлого кадра — место считается по тому, где отпустили.
+    follow(d, 1 / 60);
     if (d.wall) {
       sendToWall(d.ids, d.wall);
       return;
@@ -864,91 +956,8 @@ export function Desk({
       hc.d = DRAPE ? drapes(list, hc.h, soft) : new Map();
     }
 
-    // Протяжка: вещь идёт за мышью, но только по зоне — упёрлась, скользит вдоль.
-    if (d) {
-      const m = pointer.current;
-      const floor = screenToDesk(deskCam, room, m.x, m.y, 0);
-      // Точка стены под мышью — и в промежутке между столом и доской (к доске её прижмёт fit).
-      const bp = screenToWall(deskCam, room, m.x, m.y);
-      if (bp) d.lastWall = bp;
-      // Стол ↔ стена (автор 24.11): на стену — как только мышь ушла за задний край стола выше
-      // нижней доли DESK_SAFE промежутка «край стола — низ доски»; эта доля — ещё стол. Назад —
-      // ниже той же черты на WALL_HYST px, чтобы у черты не дёргалось.
-      let line = Number.POSITIVE_INFINITY; // стол не под мышью — уже стена
-      if (floor) {
-        const edge = deskToScreen(deskCam, room, floor.x, 0).y;
-        const bottom = bp ? boardPoint(room, bp.x, corkBottom(room)).project(deskCam) : null;
-        const bottomY = bottom ? ((1 - bottom.y) / 2) * room.vp.height : edge;
-        line = edge - DESK_SAFE * Math.max(0, edge - bottomY);
-      }
-      // Устройство на стену не уходит (DEVICES_ON_WALL): упирается в задний край стола.
-      // Опись на планшете (OPS-A) — вещь стола, тоже не на стену.
-      // Папка (с листами на ней) — вещь стола, на стену не уходит.
-      const toWall =
-        (DEVICES_ON_WALL || !d.ids.some((id) => DEVICE_KIND[id])) &&
-        !d.ids.includes(INVENTORY_ID) &&
-        !d.ids.some(isFolderPiece);
-      if (!toWall) d.wall = null;
-      else if (!d.wall && m.y < line && bp) d.wall = bp;
-      else if (d.wall && m.y > line + WALL_HYST) d.wall = null;
-      else if (d.wall) d.wall = bp ?? d.lastWall;
-      // Переход плавный и лёгкий: сразу с места и мягко в конце (автор 24.11).
-      const goal = d.wall ? 1 : 0;
-      d.w += (goal - d.w) * (reducedMotion() ? 1 : 1 - Math.exp(-dt * WALL_RATE));
-      if (Math.abs(goal - d.w) < 0.002) d.w = goal;
-      const pt = d.wall ? null : screenToDesk(deskCam, room, m.x, m.y, LIFT);
-      if (pt) {
-        const rects = d.ids.flatMap((id) => {
-          const pc = all.find((q) => q.id === id);
-          const b = d.base.get(id);
-          return pc && b ? [{ ...pc, x: b.x + d.off.x, z: b.z + d.off.z }] : [];
-        });
-        const want = { x: pt.x - d.grab0.x, z: pt.z - d.grab0.z };
-        // Край стола, вещи следователя и устройства — не пройти: путь к мыши — в обход; над
-        // бумагами — проходит. DV-H: лист (без устройств в руке) ложится и на устройства.
-        const carriesDevice = d.ids.some((id) => DEVICE_KIND[id]);
-        const devices = all.filter(
-          (q) =>
-            DEVICE_KIND[q.id] && !d.ids.includes(q.id) && (carriesDevice || !DRAPE || tall(q.id)),
-        );
-        for (const id of d.pass)
-          if (!devices.some((q) => q.id === id && rects.some((r) => overlap(r, q))))
-            d.pass.delete(id);
-        // Устройства на пути — не преграда (автор 26.11: «тяну приёмник вперёд — ноутбук мешает, хочу
-        // мимо»): вещь в руке проходит поверх них; отпустили на устройстве — встаёт рядом (drop).
-        const obstacles: Piece[] = [];
-        void devices;
-        const ck = obstacles.map((q) => q.id).join(',');
-        if (d.cacheKey !== ck) {
-          d.cache = new Map();
-          d.cacheKey = ck;
-        }
-        const full: Zone = { inside: zone.inside, blocked: [...zone.blocked, ...obstacles] };
-        const base = rects.map((r) => ({ ...r, x: r.x - d.off.x, z: r.z - d.off.z }));
-        const cache = d.cache;
-        const ok = (ox: number, oz: number) => {
-          const key = `${Math.round(ox * 2000)},${Math.round(oz * 2000)}`;
-          let v = cache.get(key);
-          if (v === undefined) {
-            v = base.every((r) => allowed({ ...r, x: r.x + ox, z: r.z + oz }, full));
-            cache.set(key, v);
-          }
-          return v;
-        };
-        const next = plan(ok, d.off, want, {
-          // В обход — не быстрее мыши плюс 2 см за кадр (угол — за несколько кадров).
-          maxPath: Math.hypot(want.x - d.off.x, want.z - d.off.z) + 0.02,
-        });
-        const mv = { dx: next.x - d.off.x, dz: next.z - d.off.z };
-        d.off = next;
-        const k = 1 - Math.exp(-dt * 14);
-        d.vx += (mv.dx / dt - d.vx) * k;
-        d.vz += (mv.dz / dt - d.vz) * k;
-      } else {
-        d.vx *= 0.8;
-        d.vz *= 0.8;
-      }
-    }
+    // Протяжка: вещь идёт за мышью (follow).
+    if (d) follow(d, dt);
 
     const now = performance.now();
     const pile = press.current?.pile ? pileOf(all, press.current.id).map((q) => q.id) : [];
