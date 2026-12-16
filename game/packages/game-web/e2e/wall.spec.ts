@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import {
+  at,
   expect,
   expectErrors,
   must,
@@ -216,23 +217,24 @@ test('подпись — щелчок по нити; двойной щелчок
 
 test('колесо меняет масштаб; доску не увести за край', async ({ page }) => {
   const before = must(await sheet(page, '01').boundingBox(), 'лист 01').width;
-  await page.mouse.move(683, 400);
+  await page.mouse.move(...at(page, 683, 400));
   await page.mouse.wheel(0, -400);
   await expect
     .poll(async () => (await sheet(page, '01').boundingBox())?.width ?? 0)
     .toBeGreaterThan(before);
   await page.mouse.wheel(0, 3000);
-  await page.mouse.move(683, 400);
+  await page.mouse.move(...at(page, 683, 400));
   await page.mouse.down();
-  await page.mouse.move(1300, 760, { steps: 6 });
+  await page.mouse.move(...at(page, 1300, 760), { steps: 6 });
   await page.mouse.up();
   // Середина экрана остаётся над пробкой.
   const cork = await page.locator('.canvas-surface').boundingBox();
   if (!cork) throw new Error('нет доски');
-  expect(cork.x).toBeLessThanOrEqual(683);
-  expect(cork.y).toBeLessThanOrEqual(384);
-  expect(cork.x + cork.width).toBeGreaterThanOrEqual(683);
-  expect(cork.y + cork.height).toBeGreaterThanOrEqual(384);
+  const [cx, cy] = at(page, 683, 384);
+  expect(cork.x).toBeLessThanOrEqual(cx);
+  expect(cork.y).toBeLessThanOrEqual(cy);
+  expect(cork.x + cork.width).toBeGreaterThanOrEqual(cx);
+  expect(cork.y + cork.height).toBeGreaterThanOrEqual(cy);
 });
 
 test('сервер не сохраняет → «Не сохранено»; следующее изменение сохраняет всё', async ({
@@ -426,9 +428,9 @@ test('тачпад: Shift + протяжка левой — та же рамка
   await page.mouse.wheel(0, -600);
   const world = page.locator('.wall .canvas-world');
   const cam = await world.getAttribute('style');
-  await page.mouse.move(1250, 600);
+  await page.mouse.move(...at(page, 1250, 600));
   await page.mouse.down();
-  await page.mouse.move(1150, 560, { steps: 4 });
+  await page.mouse.move(...at(page, 1150, 560), { steps: 4 });
   await page.mouse.up();
   await expect.poll(() => world.getAttribute('style')).not.toBe(cam);
   expect(await selectedIds(page)).toEqual(['01', '02', '05']);

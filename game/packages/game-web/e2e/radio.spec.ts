@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, takeDevice, test } from './fixtures.ts';
+import { expect, at as onScreen, takeDevice, test } from './fixtures.ts';
 
 /**
  * Стойка радиопоста (этап 4d-1; решения автора 12.11 — PL-A, ST-A, NV-A с правками, PM-A, K8,
@@ -199,18 +199,18 @@ test('вплотную: щелчок по панели регистратора 
   await page.mouse.click(play.x, play.y + 65);
   await expect(held).toHaveAttribute('data-focus', 'recorder');
   // Блок питания под регистратором — мимо панели: назад.
-  await page.mouse.click(100, 500);
+  await page.mouse.click(...onScreen(page, 100, 500));
   await expect(held).toHaveAttribute('data-focus', '');
   await page.getByTestId('device-use').click();
   await expect(held).toHaveAttribute('data-focus', 'recorder');
   // Правая кнопка — назад, даже поверх экрана.
-  await page.mouse.click(683, 300, { button: 'right' });
+  await page.mouse.click(...onScreen(page, 683, 300), { button: 'right' });
   await expect(held).toHaveAttribute('data-focus', '');
   await expect(held).toBeVisible();
   // Правая кнопка по сцене мимо панели — тоже назад, а не «положить».
   await page.getByTestId('device-use').click();
   await expect(held).toHaveAttribute('data-focus', 'recorder');
-  await page.mouse.click(100, 500, { button: 'right' });
+  await page.mouse.click(...onScreen(page, 100, 500), { button: 'right' });
   await expect(held).toHaveAttribute('data-focus', '');
   await page.waitForTimeout(300);
   await expect(held).toBeVisible();

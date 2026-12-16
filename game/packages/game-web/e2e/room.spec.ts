@@ -1,4 +1,4 @@
-import { expect, expectErrors, must, test, toWall } from './fixtures.ts';
+import { at, expect, expectErrors, must, test, toWall } from './fixtures.ts';
 
 const scene = (page: import('@playwright/test').Page) => page.getByTestId('scene');
 
@@ -6,8 +6,9 @@ test('старт — вид «Стол»: стол от первого лица,
   await expect(scene(page)).toHaveAttribute('data-view', 'desk');
   // Доска видна сверху экрана, но в 3D (меньше экрана) и не принимает щелчков.
   const board = await page.getByTestId('view-wall').boundingBox();
-  expect(board?.width ?? 9999).toBeLessThan(1366 * 0.8);
-  expect(board?.y ?? 9999).toBeLessThan(768 * 0.15);
+  const v = must(page.viewportSize(), 'окно');
+  expect(board?.width ?? 9999).toBeLessThan(v.width * 0.8);
+  expect(board?.y ?? 9999).toBeLessThan(v.height * 0.15);
 });
 
 test('стрелка вверху — стена, внизу — обратно стол; клавиши ↑ и ↓ дублируют', async ({ page }) => {
@@ -40,8 +41,7 @@ test('в покое стена лежит ровно на экране (без 3
   expect(await page.getByTestId('view-wall').boundingBox()).toEqual({
     x: 0,
     y: 0,
-    width: 1366,
-    height: 768,
+    ...must(page.viewportSize(), 'окно'),
   });
 });
 
@@ -65,7 +65,7 @@ test('стрелки вплотную к краю, подписи видны в�
   await expect(page.getByTestId('nav-up')).toContainText('Стена');
   await toWall(page);
   const down = must(await page.getByTestId('nav-down').boundingBox(), 'down');
-  expect(down.y + down.height).toBe(768);
+  expect(down.y + down.height).toBe(must(page.viewportSize(), 'окно').height);
   await expect(page.getByTestId('nav-down')).toContainText('Стол');
 });
 
@@ -101,8 +101,7 @@ test.describe('с анимацией', () => {
     expect(await page.getByTestId('view-wall').boundingBox()).toEqual({
       x: 0,
       y: 0,
-      width: 1366,
-      height: 768,
+      ...must(page.viewportSize(), 'окно'),
     });
   });
 
@@ -144,7 +143,7 @@ test.describe('с анимацией', () => {
     await expect(scene(page)).toHaveAttribute('data-view', 'wall');
     await expect(scene(page)).toHaveAttribute('data-moving', 'false');
     // У стены приблизились…
-    await page.mouse.move(683, 400);
+    await page.mouse.move(...at(page, 683, 400));
     await page.mouse.wheel(0, -1200);
     await expect
       .poll(async () => zoomOf(await world.getAttribute('style')))
@@ -184,7 +183,7 @@ test('со стола доска видна целиком: приближени
   const world = page.locator('.wall .canvas-world');
   const desk = await world.getAttribute('style');
   await toWall(page);
-  await page.mouse.move(683, 400);
+  await page.mouse.move(...at(page, 683, 400));
   await page.mouse.wheel(0, -1200);
   await expect.poll(() => world.getAttribute('style')).not.toBe(desk);
   await page.keyboard.press('ArrowDown');
@@ -205,12 +204,13 @@ test('у стены и со стола — одна доска (WB-C): вся д
   // Мир доски лежит на пробке кадра комнаты (T-34c): по высоте — доля пробки в кадре (0,737 высоты
   // окна 16 : 9), по центру по обеим осям; вокруг — рама и стена кадра, а не поле в 24 px, как было
   // с доской во весь экран.
-  expect(cork.height / 768).toBeCloseTo(0.737, 2);
+  const v = must(page.viewportSize(), 'окно');
+  expect(cork.height / v.height).toBeCloseTo(0.737, 2);
   expect(cork.y).toBeGreaterThan(24);
-  expect(1366 - (cork.x + cork.width)).toBeCloseTo(cork.x, 0);
-  expect(768 - (cork.y + cork.height)).toBeCloseTo(cork.y, 0);
+  expect(v.width - (cork.x + cork.width)).toBeCloseTo(cork.x, 0);
+  expect(v.height - (cork.y + cork.height)).toBeCloseTo(cork.y, 0);
   // Колесо «от себя» — доска не мельчает: это и есть самый общий вид.
-  await page.mouse.move(683, 400);
+  await page.mouse.move(...at(page, 683, 400));
   await page.mouse.wheel(0, 2000);
   await page.waitForTimeout(100);
   expect(await world.getAttribute('style')).toBe(desk);

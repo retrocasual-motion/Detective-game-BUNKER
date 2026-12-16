@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import {
+  at,
   deskSettled,
   expect,
   must,
@@ -140,7 +141,7 @@ test('RV-1: папку открывают щелчком в любом мест�
   await page.waitForTimeout(600);
   const saved = savedPut(page);
   // Середина обложки, левее полосы, за которую тянут.
-  await page.mouse.click(600, 384);
+  await page.mouse.click(...at(page, 600, 384));
   await saved;
   // Открыта — сразу верхний лист в чтении (автор 27.11); под ним листы уже на столе.
   await expect(page.getByTestId('viewer')).toHaveAttribute('data-material', '22');

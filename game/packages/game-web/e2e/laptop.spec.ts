@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, lookAtSticker, must, sheet, takeDevice, test, toWall } from './fixtures.ts';
+import { at, expect, lookAtSticker, must, sheet, takeDevice, test, toWall } from './fixtures.ts';
 
 /**
  * Ноутбук руководителя (этап 4c-1; решения автора 10.11 — SCR-C, UI-A, PL-A, CL-D, LW-A, PT-A):
@@ -522,10 +522,10 @@ test('вплотную — та же вещь (WM-B): правая кнопка 
   const held = page.getByTestId('held');
   await expect(held).toHaveAttribute('data-focus', 'laptop');
   // Правая кнопка по экрану — меню экрана, не «отойти».
-  await page.mouse.click(683, 400, { button: 'right' });
+  await page.mouse.click(...at(page, 683, 400), { button: 'right' });
   await expect(page.getByTestId('laptop-view')).toBeVisible();
   // Правая кнопка мимо ноутбука — снова вещь в руках.
-  await page.mouse.click(1345, 420, { button: 'right' });
+  await page.mouse.click(...at(page, 1345, 420), { button: 'right' });
   await expect(held).toHaveAttribute('data-focus', '');
   await expect(page.getByTestId('laptop-view')).toHaveCount(0);
   await expect(held).toBeVisible();

@@ -774,7 +774,10 @@ export function Paper({
         ) : fold ? (
           <>
             {/* Объём для мыши и первая часть вещи (очистка глубины в руке): сам ничего не рисует. */}
-            <mesh {...handlers}>
+            {/* Свой ключ (T-49): пока модель строится, на этом месте стоит плоскость листа; без ключа
+                её меш остался бы тем же, а снятое свойство `geometry` стёрло бы коробку — папку-модель
+                нельзя было бы взять мышью. */}
+            <mesh key="grip" {...handlers}>
               <boxGeometry args={[W, T, D]} />
               <meshBasicMaterial colorWrite={false} depthWrite={false} />
             </mesh>
@@ -784,6 +787,7 @@ export function Paper({
         ) : (
           // Лист — одна гнущаяся плоскость (бумага тонкая: торец не нужен).
           <mesh
+            key="sheet"
             geometry={sheetGeo}
             position={[0, T / 2, -back]}
             rotation={[-Math.PI / 2, 0, 0]}

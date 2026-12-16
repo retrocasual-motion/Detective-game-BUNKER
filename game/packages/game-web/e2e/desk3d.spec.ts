@@ -5,6 +5,7 @@ import {
   must,
   START,
   savedPut,
+  at as scr,
   sheet,
   spotTag,
   test,
@@ -400,8 +401,9 @@ test('папка — вещь стола (автор 27.11): тянут папк
   const moved = savedPut(page);
   await page.mouse.move(g.x, g.y);
   await page.mouse.down();
-  // К середине стола.
-  await page.mouse.move(g.x - 260, g.y - 60, { steps: 25 });
+  // К середине стола. Сдвиги заданы в точках окна 1366 × 768; на другом окне — та же часть стола.
+  const [sx, sy] = scr(page, 1, 1);
+  await page.mouse.move(g.x - 260 * sx, g.y - 60 * sy, { steps: 25 });
   await page.waitForTimeout(400);
   await page.mouse.up();
   await moved;
@@ -423,7 +425,7 @@ test('папка — вещь стола (автор 27.11): тянут папк
   await page.mouse.down();
   // Вправо и к игроку: дальше от игрока — короба у стены, лист встал бы рядом с ними, почти где был
   // («книга» шире прежней папки и после протяжки лежит ближе к коробам).
-  await page.mouse.move(s.x + 120, s.y + 80, { steps: 15 });
+  await page.mouse.move(s.x + 120 * sx, s.y + 80 * sy, { steps: 15 });
   await page.waitForTimeout(400);
   await page.mouse.up();
   await one;
@@ -438,7 +440,7 @@ test('папка — вещь стола (автор 27.11): тянут папк
   const h = must(await grab(page, 'folder:protocols'), 'h');
   await page.mouse.move(h.x, h.y);
   await page.mouse.down();
-  await page.mouse.move(683, 150, { steps: 25 });
+  await page.mouse.move(...scr(page, 683, 150), { steps: 25 });
   await page.waitForTimeout(400);
   await page.mouse.up();
   await page.waitForTimeout(800);

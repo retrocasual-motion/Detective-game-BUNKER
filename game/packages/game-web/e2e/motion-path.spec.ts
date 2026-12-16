@@ -1,5 +1,14 @@
 import type { Locator, Page } from '@playwright/test';
-import { deskSettled, expect, leavePc, readStack, siteInPc, spotTag, test } from './fixtures.ts';
+import {
+  at,
+  deskSettled,
+  expect,
+  leavePc,
+  readStack,
+  siteInPc,
+  spotTag,
+  test,
+} from './fixtures.ts';
 
 /**
  * Путь игрока с анимациями (RV-73) и настоящей мышью (RV-74; проект «motion» в playwright.config):
@@ -55,7 +64,9 @@ test('путь игрока с анимациями и мышью: стопка,
 
   await test.step('3D нарисовано (RV-76): холст стола меняет кадр и не чёрный', async () => {
     await deskSettled(page);
-    const clip = { x: 200, y: 450, width: 966, height: 300 };
+    const [x, y] = at(page, 200, 450);
+    const [width, height] = at(page, 966, 300);
+    const clip = { x, y, width, height };
     const on = await page.screenshot({ clip });
     await page.addStyleTag({ content: '.desk3d canvas { visibility: hidden !important; }' });
     const off = await page.screenshot({ clip });

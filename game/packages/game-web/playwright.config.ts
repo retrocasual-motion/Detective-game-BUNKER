@@ -4,6 +4,13 @@ import { E2E } from './e2e/env.ts';
 // Экран тестов: по умолчанию 1366×768; другой — E2E_VIEWPORT=1920x1080 (проверка на разных экранах).
 const [vw, vh] = (process.env.E2E_VIEWPORT ?? '1366x768').split('x').map(Number);
 const viewport = { width: vw || 1366, height: vh || 768 };
+// `E2E_GPU=1` — отрисовка на видеокарте машины, а не программная (по умолчанию — программная, как в CI).
+// Нужно для окна 1920×1080: без видеокарты кадр вещи в руках там идёт около секунды, и тесты с
+// протяжками мышью не укладываются в свои 30 с (T-48).
+const gpu =
+  process.env.E2E_GPU === '1'
+    ? { launchOptions: { args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] } }
+    : {};
 
 export default defineConfig({
   testDir: './e2e',
@@ -20,18 +27,19 @@ export default defineConfig({
     viewport,
     reducedMotion: 'reduce',
     trace: 'retain-on-failure',
+    ...gpu,
   },
   projects: [
     {
       name: 'chromium',
       testIgnore: /motion-.*\.spec\.ts/,
-      use: { ...devices['Desktop Chrome'], viewport, reducedMotion: 'reduce' },
+      use: { ...devices['Desktop Chrome'], viewport, reducedMotion: 'reduce', ...gpu },
     },
     // Путь игрока с анимациями и настоящей мышью (RV-73, RV-74): анимации — как у игрока.
     {
       name: 'motion',
       testMatch: /motion-.*\.spec\.ts/,
-      use: { ...devices['Desktop Chrome'], viewport, reducedMotion: 'no-preference' },
+      use: { ...devices['Desktop Chrome'], viewport, reducedMotion: 'no-preference', ...gpu },
     },
   ],
   // Два процесса напрямую, без вложенного pnpm --parallel (под Playwright он зависал).

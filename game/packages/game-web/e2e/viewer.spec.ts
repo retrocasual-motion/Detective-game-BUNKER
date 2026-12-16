@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, must, STRIP, sheet, test, toWall } from './fixtures.ts';
+import { at, expect, must, STRIP, sheet, test, toWall } from './fixtures.ts';
 
 test.beforeEach(async ({ page }) => {
   await toWall(page);
@@ -124,8 +124,9 @@ test('лист чуть длиннее экрана — страницами, п
   await page.waitForTimeout(200);
   const box = await page.getByTestId('viewer-paper').boundingBox();
   if (!box) throw new Error('нет листа');
-  expect(Math.abs(box.y + box.height / 2 - 768 / 2)).toBeLessThan(2);
-  expect(box.y + box.height).toBeLessThanOrEqual(768);
+  const { height } = must(page.viewportSize(), 'окно');
+  expect(Math.abs(box.y + box.height / 2 - height / 2)).toBeLessThan(2);
+  expect(box.y + box.height).toBeLessThanOrEqual(height);
 });
 
 test('щелчок мимо листа закрывает просмотрщик', async ({ page }) => {
@@ -315,15 +316,15 @@ test.describe('живой лист (движение не уменьшено)', 
     expect(Math.abs(rx)).toBeLessThanOrEqual(6);
     expect(Math.abs(ry)).toBeLessThanOrEqual(6);
     // Тянуть мимо листа — лист не вертится и не закрывается.
-    await page.mouse.move(120, 300);
+    await page.mouse.move(...at(page, 120, 300));
     await page.mouse.down();
-    await page.mouse.move(470, 360, { steps: 12 });
+    await page.mouse.move(...at(page, 470, 360), { steps: 12 });
     await page.mouse.up();
     await expect(page.getByTestId('viewer')).toBeVisible();
     await expect(page.getByTestId('viewer-back')).toHaveCount(0);
     // Щелчок сразу после открытия — второй щелчок двойного, не «закрыть» (OPEN_GUARD_MS).
     await page.waitForTimeout(450);
-    await page.mouse.click(120, 300);
+    await page.mouse.click(...at(page, 120, 300));
     await expect(page.getByTestId('viewer')).toBeHidden();
   });
 });

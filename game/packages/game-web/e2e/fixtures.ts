@@ -113,6 +113,16 @@ export function must<T>(v: T | null | undefined, what = 'значение'): T {
 
 const EXPECT_ERRORS = 'expect-errors';
 /** Тест ломает сервер нарочно (503, 500) — ошибки страницы его не роняют. */
+/**
+ * Точка экрана, заданная числами окна 1366 × 768 (под него писались тесты): на другом окне
+ * (`E2E_VIEWPORT=1920x1080`) — то же место кадра. Окна тестов одной формы (16 : 9), игра
+ * масштабируется вместе с окном, поэтому точку достаточно растянуть. На 1366 × 768 числа те же.
+ */
+export function at(page: Page, x: number, y: number): [number, number] {
+  const v = must(page.viewportSize(), 'окно');
+  return [(x * v.width) / 1366, (y * v.height) / 768];
+}
+
 export const expectErrors = () =>
   base.info().annotations.push({ type: EXPECT_ERRORS, description: 'сервер ломается нарочно' });
 
