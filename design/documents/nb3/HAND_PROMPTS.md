@@ -49,6 +49,15 @@ HW-A2. Good, the text is exactly right - keep it letter for letter. Now make a n
 HW-A3. Keep the hand of version 1 in your last image exactly: same pen, same speed, same pressure, same size of letters. Now make a new flat scan of a plain white office sheet where the same man writes only a short date, the way he dates his resolutions: "03.10" (zero, three, dot, one, zero). Six versions in two columns and three rows, lots of empty space between them, each slightly different like real dates written on different days. Digits exactly 0 3 . 1 0, all readable, no other characters. Each date about 1.5 cm wide. Nothing else on the paper: no ruled lines, no printed text, no signature, no labels.
 ```
 
+### HW-A6 — дата Адама на кассете «06.10.08» (16.12, новый чат; картинка 1 — кадр HW-A3)
+
+```
+HW-A6. Image 1 shows six short dates written by one man with a dark blue ballpoint pen. Keep his hand exactly: same pen, same speed, same pressure, same slant, same shapes of digits. Make a new flat scan of a plain white office sheet where the same man writes only one short date: "06.10.08" (zero, six, dot, one, zero, dot, zero, eight). Six versions in two columns and three rows, lots of empty space between them, each slightly different like real dates written on different days. Digits exactly 0 6 . 1 0 . 0 8, all readable, no other characters. Every stroke is written once, nothing gone over twice. Each date about 2.5 cm wide. Nothing else on the paper: no ruled lines, no printed text, no signature, no labels.
+```
+
+Итог: одна генерация, шесть вариантов, все «06.10.08» цифра в цифру, рука как у HW-A3. Кадр — `hand/nb3_HW-A6_1.jpg`; на кассету взят вариант 1
+(`design/props-web/recorder462/tools/cass_date.py`).
+
 ### HW-D1 — Дэн, «Что сделано» (картинка 1 — его подписи SIG-D)
 
 ```

@@ -1,0 +1,32 @@
+<title>Конверт «Прил. 7» · белый свет</title>
+<meta charset="utf-8">
+<style>html, body { margin: 0; height: 100%; background: #8a8a8a; overflow: hidden } canvas { display: block; width: 100%; height: 100% }</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
+<canvas id="c"></canvas>
+<script type="module">
+// Просмотр конверта «Прил. 7 · Сервер VL-31» при белом свете (правило: вещь сначала показывается при нейтральном свете, лампа игры — потом).
+// Параметры: yaw, pitch (градусы), dist (м), flip=1 — оборотом вверх, bg — цвет фона, pack — адрес envelope7.json, look=x,y,z — куда смотреть, exp — экспозиция,
+// ok=0…1 — доля вскрытия, anim=1 — вскрытие по кругу, lift — приподнять над полом, м (вскрытый клапан в руках уходит вниз). window.__open(k), window.__set({…}).
+// Мышь: левая — поворот, колесо — приближение.
+import * as THREE from 'three';
+import { buildEnvelope7 } from './envelope7.js';
+const q = new URLSearchParams(location.search), num = (k, d) => (q.get(k) == null ? d : +q.get(k));
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); renderer.setPixelRatio(1); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = num('exp', 0.82); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(q.get('bg') ? '#' + q.get('bg') : '#8a8a8a');
+const camera = new THREE.PerspectiveCamera(30, 1, 0.01, 20);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8a8a, 0.75));
+const key = new THREE.DirectionalLight(0xffffff, 2.3); key.position.set(-0.7, 1.7, 0.35); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -0.3, right: 0.3, top: 0.3, bottom: -0.3, near: 0.1, far: 5 }); key.shadow.bias = -0.00004; key.shadow.normalBias = 0.00015; key.shadow.radius = 2; scene.add(key);
+const fill = new THREE.DirectionalLight(0xffffff, 0.45); fill.position.set(1.0, 0.5, 1.2); scene.add(fill);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(6, 6).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.28 })); floor.receiveShadow = true; scene.add(floor);
+const st = { yaw: num('yaw', 0), pitch: num('pitch', 62), dist: num('dist', 0.62), look: (q.get('look') || '0,0.003,0').split(',').map(Number) };
+const env = buildEnvelope7(THREE, { url: q.get('pack') || './envelope7.json', onChange: () => draw() }); scene.add(env);
+const lift = num('lift', 0); if (q.get('flip') === '1') { env.rotation.z = Math.PI; env.position.y = env.userData.dims.t + 0.0002 + lift; } else env.position.y = lift;
+function draw() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); const y = st.yaw * Math.PI / 180, p = st.pitch * Math.PI / 180, L = st.look;
+  camera.position.set(L[0] + st.dist * Math.sin(y) * Math.cos(p), L[1] + st.dist * Math.sin(p), L[2] + st.dist * Math.cos(y) * Math.cos(p)); camera.lookAt(L[0], L[1], L[2]); renderer.render(scene, camera); }
+let drag = null; addEventListener('pointerdown', (e) => { drag = [e.clientX, e.clientY]; }); addEventListener('pointerup', () => { drag = null; });
+addEventListener('pointermove', (e) => { if (!drag) return; st.yaw -= (e.clientX - drag[0]) * 0.3; st.pitch = Math.max(-85, Math.min(85, st.pitch + (e.clientY - drag[1]) * 0.3)); drag = [e.clientX, e.clientY]; draw(); });
+addEventListener('wheel', (e) => { st.dist = Math.max(0.06, Math.min(4, st.dist * Math.exp(e.deltaY * 0.001))); draw(); }, { passive: true }); addEventListener('resize', draw);
+const U = env.userData; window.__open = (k) => { U.setOpen(k); draw(); return U.openK(); };
+U.ready.then(() => { if (q.get('ok')) window.__open(+q.get('ok')); if (q.get('anim') === '1') { const t0 = performance.now(); const loop = () => { window.__open(Math.min(1, (((performance.now() - t0) / 1000) % 3.6) / 2.2)); requestAnimationFrame(loop); }; loop(); } });
+window.__set = (o) => { Object.assign(st, o); draw(); }; window.__dims = () => U.dims; U.ready.then(() => { draw(); requestAnimationFrame(() => { draw(); window.__ready = true; }); }); draw();
+</script>
