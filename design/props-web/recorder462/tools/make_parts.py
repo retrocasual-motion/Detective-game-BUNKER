@@ -3,7 +3,7 @@
 # Вход (папка gen24):  T3_cass.png, T4_right.png, T5_left.png, T6_top.png — фото строго в лоб, ровный свет, серый фон;
 #                      layout/L_cass.png, L_right.png, L_left.png, L_top.png — образцы раскладки;
 #                      masks/proc_right_L.png — слой значков клавиш из рисунка модели (tools/export_masks.py).
-#       (папка карт):  src/cass_ink.png — дата на полоске кассеты (вёрстка tools/label_make.html);
+#       (папка карт):  src/cass_ink.png — дата на полоске кассеты рукой Адама (NB3 HW-A6, tools/cass_date.py; шрифтовая — cass_ink_font.png);
 #                      src/_aligned_front.jpg, src/back_albedo.png — от tools/make_maps.py (запускать после него).
 # Выход: pack/ и pack_low/ — cass_{a.jpg,n.png,orm.jpg} 1320×2000 (400 пикс/см), right_* 960×4693 (427 пикс/см),
 #        left_* 480×2347, top_* 2560×960, glass_a.jpg (следы на стекле окна, 640×1120).

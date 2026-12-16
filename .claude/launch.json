@@ -15,6 +15,21 @@
       ],
       "port": 8768,
       "autoPort": false
+    },
+    {
+      "name": "desk-demo",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8752",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "E:/Projects/bunker-media/probes/3d/desk_demo"
+      ],
+      "port": 8752,
+      "autoPort": false
     }
   ]
 }

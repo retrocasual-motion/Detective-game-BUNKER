@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>Под столом · проба</title>
+<style>html, body { margin: 0; background: transparent; } canvas { display: block; }</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
+</head><body><canvas id="c"></canvas>
+<script type="module">
+// under_probe.html — проба вида «под столом» (11.12.2026): набор under.js настоящей камерой демо. Рисует только набор и короба на прозрачном фоне;
+// кадр комнаты (столешница с вещами) подкладывает сборщик tools/under_flow.py.
+// Камера: вид «Стол» — глаз (0; 1,24; 1,17), наклон −11°; вид «Под стол» — следователь нагнулся: глаз (0; 0,95; 1,25), наклон −34°. Угол зрения 45° не меняется.
+import * as THREE from 'three';
+import { buildUnder } from './under.js';
+import { buildEvBoxDummy } from './dev70/evbox_dummy.js';
+const P = new URLSearchParams(location.search), pf = (k, d) => (P.get(k) != null ? parseFloat(P.get(k)) : d), W = pf('w', 1600), H = pf('h', 900);
+const cv = document.getElementById('c'), R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true });
+R.setPixelRatio(1); R.setSize(W, H, false); cv.style.width = W + 'px'; cv.style.height = H + 'px'; R.setClearColor(0x000000, 0); R.shadowMap.enabled = true; R.shadowMap.type = THREE.VSMShadowMap;
+R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = pf('exp', 1); R.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(45, W / H, 0.05, 20); cam.rotation.order = 'YXZ';
+const CD = { y: 1.24, z: 1.17, p: -11 }, CU = { y: pf('uy', 0.95), z: pf('uz', 1.25), p: pf('up', -34) }, eyeAt = (c, out) => out.set(0, CD.y + (CU.y - CD.y) * c, CD.z + (CU.z - CD.z) * c), ED = eyeAt(0, new THREE.Vector3()), EU = eyeAt(1, new THREE.Vector3()), E = new THREE.Vector3();
+const mk = (v, inside) => () => buildEvBoxDummy(THREE, { v, inside });
+// короба в ряд у переднего края ниши, как на референсе; размеры — из игры (room/decor.ts): «Изъятое» 42 × 32 × 20, «Личные вещи» 28 × 20 × 14, короб 29 — 30 × 22 × 15, банк — 20 × 14 × 10.
+// Вид у трёх последних — заменители из болванок (чистового вида у них ещё нет).
+const ZB = pf('bz', 0.13), U = buildUnder(THREE, { base: './tex/', L: Object.fromEntries(['key', 'fill', 'soft', 'rim', 'offK', 'offF', 'kx', 'ky', 'kz', 'floor', 'wood'].filter((k) => P.get(k) != null).map((k) => [k, pf(k, 0)])), boxes: [
+  { id: 'seized', build: mk('3a', true), at: [0, 0, 0], ry: 0 }, { id: 'personal', build: mk('3a'), k: 0.67, at: [-0.08, 0, ZB + 0.05], ry: -0.05 },
+  { id: 'papers', build: mk('2'), k: 0.72, at: [0.25, 0, ZB + 0.04], ry: 0.04 }, { id: 'bank', build: mk('1'), k: 0.48, at: [0.515, 0, ZB + 0.08], ry: -0.04 }] });
+scene.add(U.group);
+// короб «Изъятое» — в держателе: начало держателя в середине короба, им и двигаем (один предмет на всём пути)
+const box = U.boxes.seized, lid = box.userData.lid, hold = new THREE.Group(); U.group.add(hold); hold.add(box); box.position.set(0, -0.1, 0); box.rotation.set(0, 0, 0);
+const P0 = new THREE.Vector3(pf('bx', -0.47), 0.1, ZB), Q0 = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0.06, 0)), P1 = new THREE.Vector3(0, pf('hy', 1.062), pf('hz', 0.41)), Q1 = new THREE.Quaternion().setFromEuler(new THREE.Euler(pf('hrx', 0.5), pf('hry', -0.35), 0, 'YXZ'));
+const hand = new THREE.PointLight(0xffffff, 0, 3, 1.5); scene.add(hand);
+const pol = (p, e) => [Math.atan2(e.y - p.y, e.z - p.z) * 180 / Math.PI, Math.hypot(e.y - p.y, e.z - p.z)], [F0, D0] = pol(P0, EU), [F1, D1] = pol(P1, ED), FA = pf('fa', F0 + 3), DA = pf('da', 0.7), UM = pf('um', 0.5), DM = pf('dm', 0.56), FP = pf('fp', 64), DP = pf('dp', 0.56);
+const sm = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
+let lampOn = true;
+// кадр: c — камера (0 — «Стол», 1 — «Под стол»); a — подход короба к сидящему (0…1); u — подъём с камерой (0…1); put — «Положить» (0…1): короб уходит вниз за ближний край стола;
+// spin — поворот короба в руках (рад); empty — короб пуст и стоит под столом открытым, крышка рядом. Сглаживание хода даёт сборщик.
+window.__frame = (q) => { if (q.lamp != null) { lampOn = !!q.lamp; U.setLamp(lampOn); }
+  const c = q.c != null ? q.c : 1, a = q.a || 0, u = q.u || 0, pt = q.put || 0; eyeAt(c, E); cam.position.copy(E); cam.rotation.set((CD.p + (CU.p - CD.p) * c) * Math.PI / 180, 0, 0);
+  // путь в руки — вокруг глаза, в два приёма. a: камера ещё смотрит под стол, короб идёт к сидящему по лучу взгляда (в кадре почти стоит на месте и растёт).
+  // u: камера поднимается, короб держится у середины кадра, проходит перед ближней кромкой стола и отходит на место «в руках».
+  let fi = F0, d = D0, kx = 0, kq = 0;
+  if (pt > 0) { fi = F1 + (FP - F1) * sm(pt); d = pt < 0.5 ? D1 + (DM - D1) * sm(pt * 2) : DM + (DP - DM) * sm(pt * 2 - 1); kx = 1; kq = 1 - sm(pt) * 0.8; eyeAt(0, E); }
+  else if (u > 0) { fi = FA + (F1 - FA) * u; d = u < UM ? DA + (DM - DA) * sm(u / UM) : DM + (D1 - DM) * sm((u - UM) / (1 - UM)); kx = 0.5 + 0.5 * sm(u); kq = sm(u); }
+  else if (a > 0) { fi = F0 + (FA - F0) * a; d = D0 + (DA - D0) * a; kx = 0.5 * a; }
+  if (pt > 0 || u > 0 || a > 0) { const r = fi * Math.PI / 180; hold.position.set(P0.x + (P1.x - P0.x) * kx, E.y - d * Math.sin(r), E.z - d * Math.cos(r)); hold.quaternion.slerpQuaternions(Q0, Q1, kq); } else { hold.position.copy(P0); hold.quaternion.copy(Q0); }
+  if (q.spin) hold.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), q.spin));
+  // пустой короб: крышка снята и стоит на ребре за коробом, прислонена к его задней стенке (слева и справа от короба места нет — ножка и соседний короб)
+  if (q.empty) { lid.rotation.set(Math.PI / 2 + 0.2, 0, 0.05); lid.position.set(0.012, 0.168, -0.16 - 0.048); } else { lid.rotation.set(0, 0, 0); lid.position.set(0, 0.202, 0); }
+  eyeAt(c, E); hand.position.copy(E).add(new THREE.Vector3(-0.3, 0.22, 0.05)); hand.intensity = (lampOn ? pf('hon', 2.6) : pf('hoff', 1.1)) * (pt > 0 ? 1 - 0.7 * sm(pt) : u > 0 ? 0.2 + 0.8 * u * u : 0.2 * a); hand.color.setRGB(...(lampOn ? [1.0, 0.86, 0.66] : [0.78, 0.86, 1.0]));
+  R.render(scene, cam); return q.url === false ? null : cv.toDataURL('image/png'); };
+// проходит ли короб мимо стола: на пути «в руки» и «положить» точки граней короба не должны попадать в столешницу, царгу, ножку и тумбу. Ответ: [задетых шагов, наименьший зазор (м)]
+window.__clear = () => { const pts = [], w = new THREE.Vector3(); for (let i = 0; i <= 8; i++) for (let j = 0; j <= 8; j++) for (const k of [-1, 1]) { const s1 = i / 4 - 1, s2 = j / 4 - 1; pts.push([s1 * 0.214, s2 * 0.101, k * 0.164], [s1 * 0.214, k * 0.101, s2 * 0.164], [k * 0.214, s1 * 0.101, s2 * 0.164]); }
+  let hit = 0, near = 9; const ts = [], one = (q, t) => { window.__frame(Object.assign({ url: false }, q)); hold.updateMatrixWorld(true); let h = false;
+    for (const p of pts) { w.set(p[0], p[1], p[2]).applyMatrix4(hold.matrixWorld); for (const b of U.solids) { if (b.containsPoint(w)) h = true; near = Math.min(near, b.distanceToPoint(w)); } } if (h) { hit += 1; ts.push(t, +hold.position.y.toFixed(2), +hold.position.z.toFixed(2)); } };
+  for (let n = 0; n <= 60; n++) one({ c: 1, a: n / 60 }, 'a' + n); for (let n = 1; n <= 200; n++) one({ c: 1 - n / 200, a: 1, u: n / 200 }, 'u' + n); for (let n = 1; n <= 100; n++) one({ c: 0, put: n / 100 }, 'p' + n);
+  window.__frame({ url: false }); return [hit, +near.toFixed(3), ts.slice(0, 24)]; };
+U.ready.then(() => { window.__frame({ c: pf('c', 1), lamp: pf('lamp', 1), empty: pf('empty', 0), url: false }); window.__ready = true; });
+</script></body></html>
