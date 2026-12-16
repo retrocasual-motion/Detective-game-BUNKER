@@ -37,7 +37,7 @@ def rows(pre=''):
     return ''.join(f'<div class="r{" on" if i == SEL else ""}">{pre}<div><span>{f}</span><u>{s}</u></div><i>{d[:5]}</i></div>' for i, (f, s, d) in enumerate(INBOX))
 
 
-WHO = f'{ME} &nbsp;·&nbsp; <a>Выйти</a>'
+WHO = ME  # «Выйти» убрано: ссылка, которая игроку ничего не даёт (правило автора 16.12)
 R = '.r{position:relative;white-space:nowrap;overflow:hidden;line-height:1.32;display:flex;align-items:center;gap:10px}.r span,.r u{display:block}.r u{text-decoration:none}.r i{position:absolute;right:12px;bottom:5px;font-style:normal}'
 FORM = '.i{display:block;height:36px;line-height:34px;margin:5px 0 14px;padding:0 10px;font-size:17px;border:1px solid #8fa9c8;background:#fff}.f{display:flex;align-items:center;justify-content:space-between;margin-top:20px}label{display:block}'
 FIELDS = f'<label>Адрес ящика<span class="i">{ME}</span></label><label>Пароль<span class="i">&nbsp;</span></label><div class="f"><span class="k">Войти</span><a>Забыли пароль?</a></div>'
