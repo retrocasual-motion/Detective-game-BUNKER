@@ -1,5 +1,5 @@
 """Почта Эммы (L453): тексты шести писем и их кадры в принятом виде C6. Запуск: python -X utf8 letters.py [номера]
-Письма sarah, bounce приняты автором 16.12 дословно; terms, AB, reAB, last ждут «да».
+Все шесть приняты автором 16.12 и внесены в L453 (A-335).
 Кадры — bunker-media/design_ui/web/mailbridge/L_*.png, показ — .preview/web/mailbridge-letters (вне git)."""
 import sys
 from playwright.sync_api import sync_playwright

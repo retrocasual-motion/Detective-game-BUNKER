@@ -35,7 +35,7 @@ E:\Projects\
 | Память Claude (локальная) | `C:\Users\USER\.claude\projects\E--Projects-Detective-game-BUNKER\memory\`; полная копия — `claude/memory/` (снята 09.12, процедура `claude/SAVE_ALL.md`); правила словами — `claude/RULES_FROM_MEMORY.md` |
 | Память проектов Studio (подкаст, AE, C4D) | `C:\Users\USER\.claude\projects\E--Projects\memory\`; копия — `E:\Projects\claude-sessions\<дата>\memory-E-Projects-Studio\` |
 | Полные переписки сессий | `E:\Projects\claude-sessions\<дата>\raw-projects\` — копия папок `C:\Users\USER\.claude\projects\…` (jsonl), вне git |
-| Локальные модели картинок | ComfyUI portable `D:\AI\ComfyUI_windows_portable\` (H3-Image, Qwen-Image, SeedVR2 7B), сервер `http://127.0.0.1:8188`, запускать с `PYTHONUTF8=1`; скрипты — `design/tools/comfy/` |
+| Локальные модели картинок | ComfyUI portable `D:\AI\Models\ComfyUI_windows_portable\` (H3-Image, Qwen-Image, SeedVR2 7B), сервер `http://127.0.0.1:8188`, запускать с `PYTHONUTF8=1`; скрипты — `design/tools/comfy/` |
 | Nano Banana 3 (NB3) | Google AI Studio в **Chrome Beta** (`C:\Program Files\Google\Chrome Beta\Application\chrome.exe`) с расширением Claude in Chrome. **С 15.12 — профиль Felix** (автор), расширение стоит только в нём; все сессии работают с AI Studio там. `/u/0/` = ULTRA, рабочий; `/u/1/` = PRO, запас при лимите. Сразу с NB3: `https://aistudio.google.com/u/0/prompts/new_chat?model=gemini-nano-banana-3`. Аккаунт сверять по метке внизу слева: номера в адресе могут поменяться. Входит в аккаунт только автор |
 
 Без `bunker-media` Claude видит только тексты: в облаке или на другом компьютере картинок, моделей и карт не будет.
@@ -173,7 +173,7 @@ $env:KIE_API_KEY = [Environment]::GetEnvironmentVariable('KIE_API_KEY','User')
 
 ## ComfyUI: апскейл SeedVR2 (09.12)
 
-- Узел `ComfyUI-SeedVR2_VideoUpscaler` в `D:/AI/ComfyUI_windows_portable/ComfyUI/custom_nodes/`, модель
+- Узел `ComfyUI-SeedVR2_VideoUpscaler` в `D:/AI/Models/ComfyUI_windows_portable/ComfyUI/custom_nodes/`, модель
   `models/SEEDVR2/seedvr2_ema_7b_fp16.safetensors` (16,5 ГБ) + `ema_vae_fp16.safetensors`.
 - ComfyUI запускать с `PYTHONUTF8=1 PYTHONIOENCODING=utf-8`, иначе падает на эмодзи в журнале узла (cp1251).
 - Апскейл без ComfyUI: `inference_cli.py` узла (см. `design/places/nb3/N3-21_upscale.md`); перед этим остановить

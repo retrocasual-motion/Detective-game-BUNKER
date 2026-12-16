@@ -12,7 +12,7 @@ job.json: {"outDir": "...", "server": "http://127.0.0.1:8188",
 import json, sys, time, uuid, pathlib, urllib.request, shutil
 from PIL import Image
 
-COMFY = pathlib.Path("D:/AI/ComfyUI_windows_portable/ComfyUI")
+COMFY = next(p for p in (pathlib.Path("D:/AI/Models/ComfyUI_windows_portable/ComfyUI"), pathlib.Path("D:/AI/ComfyUI_windows_portable/ComfyUI")) if p.exists())
 INPUT = COMFY / "input" / "bunker"
 
 
