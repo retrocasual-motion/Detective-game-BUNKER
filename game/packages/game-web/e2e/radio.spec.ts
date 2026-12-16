@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, at as onScreen, takeDevice, test } from './fixtures.ts';
+import { expect, at as onScreen, partAt, takeDevice, test } from './fixtures.ts';
 
 /**
  * Стойка радиопоста (этап 4d-1; решения автора 12.11 — PL-A, ST-A, NV-A с правками, PM-A, K8,
@@ -22,12 +22,12 @@ async function radioUp(page: Page) {
   await expect(page.getByTestId('radio-strip')).toBeVisible();
 }
 
-/** Середина детали на экране — по её невидимой кнопке (мышь та не ловит: щелчок идёт в модель). */
-async function partAt(page: Page, id: string) {
-  const b = await page.getByTestId(id).boundingBox();
-  if (!b) throw new Error(`нет детали ${id}`);
-  return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
-}
+/*
+ * Середина детали на экране — `partAt` из общих помощников: по её невидимой кнопке (мышь та не ловит:
+ * щелчок идёт в модель), когда кнопка перестала двигаться. Место кнопке ставит кадр сцены: сразу
+ * после перехода «вплотную» она ещё на прежнем месте (в CI ручку настройки вели вокруг точки в
+ * 55 px от ручки — шестой запуск).
+ */
 
 /** Нажать клавишу на корпусе мышью. */
 async function pressKey(page: Page, id: string) {

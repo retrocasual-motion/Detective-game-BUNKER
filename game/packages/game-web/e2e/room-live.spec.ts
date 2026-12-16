@@ -47,9 +47,23 @@ async function phoneUp(page: Page) {
  */
 async function record(page: Page, ms: number, act: () => Promise<void>): Promise<Sample[]> {
   await page.evaluate(() => {
-    const w = window as unknown as Hook & { __rec: unknown[]; __recT: number };
+    const w = window as unknown as Hook & {
+      __rec: unknown[];
+      __recT: number;
+      __recT0: number;
+      __recDown: number;
+    };
     w.__rec = [];
     const t0 = performance.now();
+    w.__recT0 = t0;
+    // Миг нажатия мыши — по часам страницы (до того, как нажатие дошло до игры).
+    window.addEventListener(
+      'pointerdown',
+      () => {
+        w.__recDown = performance.now();
+      },
+      { capture: true, once: true },
+    );
     w.__recT = window.setInterval(() => {
       const s = w.__roomLive();
       const lamp = document.querySelector('.scene')?.getAttribute('data-lamp') ?? '';
@@ -64,6 +78,13 @@ async function record(page: Page, ms: number, act: () => Promise<void>): Promise
     return w.__rec;
   });
 }
+
+/** Когда в последней записи нажали мышь — на той же шкале, что `t` у замеров. */
+const pressedAt = (page: Page) =>
+  page.evaluate(() => {
+    const w = window as unknown as { __recT0: number; __recDown: number };
+    return w.__recDown - w.__recT0;
+  });
 
 /** Сумма яркости заднего холста под вещью (по её зоне щелчка): меняется, когда вещь нарисована иначе. */
 async function inkUnder(page: Page, testId: string): Promise<number> {
@@ -224,19 +245,23 @@ test.describe('с движением', () => {
     await ready(page);
     await phoneUp(page);
     const up = await record(page, 900, () => page.getByTestId('dp-handset').click());
-    const last0 = must(
-      up.findLast((s) => s.hs === 0),
-      'трубка лежала',
-    );
+    const pressed = await pressedAt(page);
+    expect(up.some((s) => s.hs === 0)).toBe(true);
     const first1 = must(
       up.find((s) => s.hs === 1),
       'трубка не снялась',
     );
-    // Ход идёт по времени, а не по кадрам: быстрее 0,29 с не бывает.
-    expect(first1.t - last0.t).toBeGreaterThan(285);
-    expect(first1.t - last0.t).toBeLessThan(800);
+    // Ход идёт по времени, а не по кадрам: быстрее 0,29 с не бывает. Отсчёт — от нажатия, а не от
+    // последнего замера с лежащей трубкой: первый кадр хода на медленной машине приходит на десятки
+    // миллисекунд позже нажатия, и замер между ними ещё видит трубку на рычаге — «ход» выходил короче
+    // настоящего (CI, шестой запуск: 276 и 284 мс).
+    expect(first1.t - pressed).toBeGreaterThan(285);
+    expect(first1.t - pressed).toBeLessThan(800);
+    // И в каждый миг трубка не дальше, чем успела бы за ход в 0,285 с.
+    const ahead = Math.max(...up.map((s) => s.hs - Math.max(0, (s.t - pressed) / 285)));
+    expect(ahead).toBeLessThanOrEqual(0);
     // Между — только вперёд.
-    const mid = up.filter((s) => s.t > last0.t && s.t < first1.t).map((s) => s.hs);
+    const mid = up.filter((s) => s.t > pressed && s.t < first1.t).map((s) => s.hs);
     expect([...mid].sort((a, b) => a - b)).toEqual(mid);
     const key = await record(page, 600, () => page.getByTestId('dp-key-5').click());
     const depth = key.map((s) => s.press['5'] ?? 0);
