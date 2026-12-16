@@ -1,11 +1,11 @@
 ---
 name: nb3-author-runs-in-ai-studio
-description: Рендеры Nano Banana 3 автор делает сам в Google AI Studio — я шлю картинки для прикрепления и в чат только название + блок промпта
+description: NB3 по умолчанию гоняю сам через Claude in Chrome (Chrome Beta, профиль Felix, AI Studio /u/0/ ULTRA); руками автора — только если расширение не подключено
 metadata:
   type: feedback
 ---
 
-Nano Banana 3 (плитки карты и другое) автор запускает сам в Google AI Studio. Я присылаю: картинки для прикрепления
+**Главное (автор 10.12, сессия VOICE):** «у нас процесс работы с nb3 через расширение и chrome beta, ты сам все делаешь» — по умолчанию NB3 запускаю сам через Claude in Chrome (порядок ниже, «Через Claude in Chrome»); автору промпт не отдаю. Запасной путь, если расширение не отвечает: Nano Banana 3 автор запускает сам в Google AI Studio. Я присылаю: картинки для прикрепления
 файлами (SendUserFile, по номерам — «картинка1, 2, 3» в имени), а в чат — название промпта и один блок кода с самим
 промптом, чтобы нажать «Скопировать». Пересказывать текст промпта в чате не надо. Номер генерации — в начале промпта
 (AE-1…). К каждому промпту — настройки AI Studio по `design/places/nb3/LV15_EDITS.md` (ветка bunker-places): System instructions пусто (у кадров дела — «BUNKER photo»), Images only, Aspect Auto, 2K (4K — для принятого), Opaque, Thinking High, Google Search и Image search выкл. Если вид уже нравится — правка готовой картинки в том же чате («Keep everything … exactly as it is … and change only:» + список; образец картинкой «only a guide»), не новая генерация (автор 09.12). Промпт сохраняю в репо (`design/places/experiment/prompts/`).
@@ -16,7 +16,7 @@ Nano Banana 3 (плитки карты и другое) автор запуск�
 **How to apply:** сложную геометрию сначала собрать в Blender и дать макет картинкой 1; стиль — принятые плитки. Связано: [[chat-paste-numbering]], [[remote-control-no-local-files]], [[map-tiles-by-kitchen-gallery-refs]].
 
 **Через Claude in Chrome (09.12, работает):** когда автор подключил расширение, Claude сам гоняет NB3 в AI Studio:
-`aistudio.google.com/prompts/new_chat` → загрузка файла в скрытый file-input (файл должен лежать в рабочей папке
+адрес и аккаунт — [[ai-studio-second-account]] → загрузка файла в скрытый file-input (файл должен лежать в рабочей папке
 сессии — копировать в `.preview/` worktree, путь вне неё не пускает) → промпт в поле → Ctrl+Enter → ждать ~1–2 мин →
 кнопка Download у картинки → файл в `C:/Users/USER/Downloads/` (JPEG 2336 × 1752 при 2K 4:3). Застрял в чате — новый чат.
 Без расширения — как раньше, руками автора.
