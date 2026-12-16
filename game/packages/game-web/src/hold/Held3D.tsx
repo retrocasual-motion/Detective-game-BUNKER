@@ -4,6 +4,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type RefObject,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
@@ -202,10 +203,12 @@ interface Spot {
 const spots = new Map<string, Spot>();
 let spotList: Spot[] = [];
 const spotListeners = new Set<() => void>();
+/** Расставить кнопки частей по местам сейчас (сцена в руках жива) — см. `placeSpots` в `Rig`. */
+let placeNow: (() => void) | null = null;
 const changed = () => {
   spotList = [...spots.values()];
   for (const l of spotListeners) l();
-  // Новой кнопке части нужно место — его ставит кадр сцены.
+  // Новой кнопке части нужно место: сразу — `placeNow` после разметки (Held3D), точно — кадр сцены.
   invalidate();
 };
 
@@ -343,6 +346,40 @@ function Rig({
   const posed = useRef<number | null>(null);
   /** Что уже записано в стили экрана и кнопок: писать только изменения (иначе — раскладка каждый кадр). */
   const written = useRef(new WeakMap<HTMLElement, string>());
+  // Кнопки активных частей — за частями; у отвёрнутой от камеры части кнопки нет.
+  const placeSpots = () => {
+    for (const s of spots.values()) {
+      const b = buttons.current.get(s.id);
+      if (!b) continue;
+      const pos = s.obj.getWorldPosition(new Vector3());
+      const normal = new Vector3(0, 0, 1).applyQuaternion(
+        s.obj.getWorldQuaternion(new Quaternion()),
+      );
+      const facing = normal.dot(camera.position.clone().sub(pos)) > 0;
+      const p = pos.project(camera);
+      const left = (((p.x + 1) / 2) * size.width).toFixed(1);
+      const top = (((1 - p.y) / 2) * size.height).toFixed(1);
+      const place = facing ? `${left} ${top}` : '';
+      if (written.current.get(b) === place) continue;
+      written.current.set(b, place);
+      b.style.display = facing ? 'block' : 'none';
+      if (facing) {
+        b.style.left = `${left}px`;
+        b.style.top = `${top}px`;
+      }
+    }
+  };
+  // Новая кнопка получает место сразу, как появилась в разметке (T-57), а не со следующим кадром
+  // сцены: до кадра она стояла в углу экрана, и щелчок по ней попадал мимо вещи — вещь клали.
+  const placing = useRef(placeSpots);
+  placing.current = placeSpots;
+  useEffect(() => {
+    const place = () => placing.current();
+    placeNow = place;
+    return () => {
+      if (placeNow === place) placeNow = null;
+    };
+  }, []);
   useFrame((_, dt) => {
     const g = gesture.current;
     // Отошли от части — камера обратно, вещь снова в руках целиком.
@@ -496,27 +533,7 @@ function Rig({
         el.style.visibility = place ? 'visible' : 'hidden';
       }
     }
-    // Кнопки активных частей — за частями; у отвёрнутой от камеры части кнопки нет.
-    for (const s of spots.values()) {
-      const b = buttons.current.get(s.id);
-      if (!b) continue;
-      const pos = s.obj.getWorldPosition(new Vector3());
-      const normal = new Vector3(0, 0, 1).applyQuaternion(
-        s.obj.getWorldQuaternion(new Quaternion()),
-      );
-      const facing = normal.dot(camera.position.clone().sub(pos)) > 0;
-      const p = pos.project(camera);
-      const left = (((p.x + 1) / 2) * size.width).toFixed(1);
-      const top = (((1 - p.y) / 2) * size.height).toFixed(1);
-      const place = facing ? `${left} ${top}` : '';
-      if (written.current.get(b) === place) continue;
-      written.current.set(b, place);
-      b.style.display = facing ? 'block' : 'none';
-      if (facing) {
-        b.style.left = `${left}px`;
-        b.style.top = `${top}px`;
-      }
-    }
+    placeSpots();
   });
 
   // Вся вещь — попадание: щелчок по бумаге или корпусу не «мимо» и вещь не кладёт; кладёт только
@@ -614,6 +631,11 @@ export default function Held3D({
     },
     () => spotList,
   );
+  // Кнопки только что появились в разметке — по местам до того, как их увидит мышь или тест.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: расставить — именно когда сменился список
+  useLayoutEffect(() => {
+    placeNow?.();
+  }, [list]);
   // Положить: сначала убрать вещь, пока сцена жива, потом сцену.
   const [leaving, setLeaving] = useState(false);
   const leave = (then: () => void) => {

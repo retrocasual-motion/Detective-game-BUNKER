@@ -73,7 +73,15 @@ test('первое открытие — обложка: имя вписывае�
   expect(look.color).toBe('rgb(30, 44, 118)');
   expect(look.max).toBe(24);
   await owner.fill('Анна Соколова');
-  const saved = savedPut(page);
+  // Ждём сохранение именно с именем: любое другое (стол сохраняет раскладку вскоре после входа)
+  // приходило раньше, и проверка читала состояние ещё без имени (CI, пятый запуск).
+  const saved = page.waitForResponse(
+    (r) =>
+      r.url().endsWith('/api/state') &&
+      r.request().method() === 'PUT' &&
+      (r.request().postDataJSON() as { notebookOwner?: string } | null)?.notebookOwner ===
+        'Анна Соколова',
+  );
   await page.keyboard.press('Enter');
   await expect(text(page)).toBeFocused();
   await expect(page.getByTestId('notebook-cover')).toHaveCount(0);

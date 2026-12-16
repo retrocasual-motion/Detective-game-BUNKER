@@ -316,3 +316,35 @@ test.describe('новое дело', () => {
     await expect(page.getByTestId('device-29')).toHaveCount(1);
   });
 });
+
+test('кнопка части получает место сразу, как появилась: в углу экрана её не бывает (T-57)', async ({
+  page,
+}) => {
+  await page.getByTestId('device-29').dispatchEvent('click');
+  await expect(page.getByTestId('stack-П-03')).toHaveCount(1);
+  // Каждое изменение разметки: кнопка «перелистнуть» есть, а места у неё ещё нет — считаем.
+  await page.evaluate(() => {
+    const w = window as unknown as { __unplaced: number };
+    w.__unplaced = 0;
+    new MutationObserver(() => {
+      const b = document.querySelector<HTMLElement>('[data-testid="stack-leaf"]');
+      if (b && !b.style.left && b.style.display !== 'none') w.__unplaced += 1;
+    }).observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['style'],
+    });
+  });
+  await page.getByTestId('stack-П-03').dispatchEvent('click');
+  const leaf = page.getByTestId('stack-leaf');
+  await expect(leaf).toHaveCount(1);
+  // Место — на пачке (середина кадра), а не в углу.
+  const b = await leaf.boundingBox();
+  expect(Math.abs((b?.x ?? 0) + (b?.width ?? 0) / 2 - 683)).toBeLessThan(120);
+  await page.getByTestId('stack-leaf').click({ force: true });
+  await expect(page.getByTestId('held-caption')).toContainText('П-03 · лист 2 из');
+  expect(await page.evaluate(() => (window as unknown as { __unplaced: number }).__unplaced)).toBe(
+    0,
+  );
+});
