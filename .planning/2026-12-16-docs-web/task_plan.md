@@ -4,7 +4,7 @@
 У каждого сайта, почты и экрана — образец, выбранный автором вид, текст с «Зачем в деле», чистовая вёрстка и проверка при 1280×720.
 
 ## Next Step
-Ждать «да» автора на девять писем (`design/web/mailbridge/LETTERS.md`) и выбор K1/K2. Затем — чистовой вид и detective-auditor.
+Ждать «да» автора на шесть писем (`design/web/mailbridge/LETTERS.md`) и выбор HX1/HX2. Затем — чистовой вид и detective-auditor.
 
 ## Current Phase
 Phase 3
