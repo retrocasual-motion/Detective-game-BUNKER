@@ -346,11 +346,14 @@ function Rig({
   const posed = useRef<number | null>(null);
   /** Что уже записано в стили экрана и кнопок: писать только изменения (иначе — раскладка каждый кадр). */
   const written = useRef(new WeakMap<HTMLElement, string>());
-  // Кнопки активных частей — за частями; у отвёрнутой от камеры части кнопки нет.
-  const placeSpots = () => {
+  // Кнопки активных частей — за частями; у отвёрнутой от камеры части кнопки нет. `fresh` — только
+  // что появившиеся кнопки, до кадра сцены: им ставится одно место, а «видна или отвёрнута» решает
+  // кадр — поза вещи к этому мигу может быть прежней (отошли от части, вещь ещё не довернулась).
+  const placeSpots = (fresh = false) => {
     for (const s of spots.values()) {
       const b = buttons.current.get(s.id);
       if (!b) continue;
+      if (fresh && written.current.has(b)) continue;
       const pos = s.obj.getWorldPosition(new Vector3());
       const normal = new Vector3(0, 0, 1).applyQuaternion(
         s.obj.getWorldQuaternion(new Quaternion()),
@@ -359,6 +362,11 @@ function Rig({
       const p = pos.project(camera);
       const left = (((p.x + 1) / 2) * size.width).toFixed(1);
       const top = (((1 - p.y) / 2) * size.height).toFixed(1);
+      if (fresh) {
+        b.style.left = `${left}px`;
+        b.style.top = `${top}px`;
+        continue;
+      }
       const place = facing ? `${left} ${top}` : '';
       if (written.current.get(b) === place) continue;
       written.current.set(b, place);
@@ -374,7 +382,7 @@ function Rig({
   const placing = useRef(placeSpots);
   placing.current = placeSpots;
   useEffect(() => {
-    const place = () => placing.current();
+    const place = () => placing.current(true);
     placeNow = place;
     return () => {
       if (placeNow === place) placeNow = null;

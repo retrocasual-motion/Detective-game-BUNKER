@@ -22,6 +22,9 @@ function Pace() {
     const now = performance.now();
     if (skipTick(drew.current, now)) {
       drew.current = 0;
+      // Места вещей в сцене — свежие и без кадра: по ним луч мыши находит вещь (иначе вещь, только
+      // что вставшая на место, один такт «не ловилась»).
+      st.scene.updateMatrixWorld();
       st.invalidate();
       return;
     }
