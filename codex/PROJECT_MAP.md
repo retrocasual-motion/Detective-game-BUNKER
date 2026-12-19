@@ -3,7 +3,7 @@
 | Вопрос | Источник от корня |
 |---|---|
 | История, кто что знает | bunker/00_INDEX.md → свод 01, затем даты в claude/DECISIONS_LOG.md |
-| Что доказывает улика | Свод 02, путь игрока в 03, открытые вопросы в bunker/04_STATUS_AND_OPEN_QUESTIONS.md |
+| Источник, путь и необходимость улики | [Проверка по 01–03 и пакету](workflows/EVIDENCE.md), открытые вопросы в [04](../bunker/04_STATUS_AND_OPEN_QUESTIONS.md) |
 | Как проверить вывод | bunker/docs/DETECTIVE_DESIGN_PRINCIPLES.md и CLUE_INTERACTION_GUIDE.md в той же папке |
 | Текст для игрока | bunker/docs/DOCUMENT_TEXT_PRINCIPLES.md, design/documents/voice/, актуальный playtest/packs/ и индивидуальные решения |
 | Вид и принятие | design/README.md, design/DECISIONS.md, design/art-bible/ART_BIBLE.md, design/ASSET_REGISTRY.md и ASSET_STATUS.md |
